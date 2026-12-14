@@ -1,7 +1,8 @@
 import CFDLean.Schemes.Burgers.RusanovSSP
 import CFDLean.Exec.RealScalar
+import CFDLean.Exec.FV.SpatialCompatibility
 
-/-! Burgers E0-R, E0-S, E0-N, E0-D, E0-T: the array kernel of `CFDLean.Exec.Kernel`, instantiated at `ℝ`, computes the mathematical Rusanov scheme of
+/-! Burgers E0-R, E0-S, E0-N, E0-D, E0-T: the shared periodic Burgers operator, instantiated at `ℝ`, computes the mathematical Rusanov scheme of
 `CFDLean.Burgers.Rusanov` on the periodic grid `Fin n`. The stability and conservation theorems of the scheme then
 transfer to the arrays the kernel produces. -/
 noncomputable section
@@ -73,12 +74,15 @@ theorem Represents.getElem_eq {n : ℕ} {a : Array ℝ} {u : Fin n → ℝ} (h :
 
 /-! ### Refinement of the one-step maps -/
 
-/-- 1. The array Euler step computes the Rusanov Euler map on `finGrid n`. -/
-theorem eulerStepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
-    (h : Represents a u) : Represents (eulerStepArray dx dt a) (Rusanov.eulerStep (finGrid n) dx dt u) := by
+open FV1D.Compatibility in
+theorem uniformBurgersFirstOrder_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
+    (h : Represents a u) :
+    Represents (uniformBurgersFirstOrder dx dt a) (Rusanov.eulerStep (finGrid n) dx dt u) := by
   have hs : a.size = n := h.1
-  refine ⟨Array.size_ofFn.trans hs, fun i => ?_⟩
-  simp only [eulerStepArray, Array.getElem_ofFn, Fin.getElem_fin]
+  refine ⟨by simpa [uniformBurgersFirstOrder] using hs, fun i => ?_⟩
+  have localIndex : i.val < a.size := hs ▸ i.isLt
+  rw [uniformBurgersFirstOrder_apply dx dt a ⟨i.val, localIndex⟩]
+  simp only [nextIdx, prevIdx, Fin.getElem_fin]
   rw [h.getElem_eq _ _ i rfl, h.getElem_eq _ _ ((finGrid n).next i) (by rw [finGrid_next_val, hs]),
     h.getElem_eq _ _ ((finGrid n).prev i) (by rw [finGrid_prev_val, hs])]
   simp only [Rusanov.eulerStep, Time.ForwardEuler.step, FiniteVolume.rhs, FiniteVolume.interfaceFlux,
@@ -93,16 +97,16 @@ theorem axpby_refines {n : ℕ} (a b : ℝ) {x y : Array ℝ} {u v : Fin n → �
   refine ⟨by simp [axpby, hxs, hys], fun i => ?_⟩
   simp only [axpby, Array.getElem_zipWith, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hxu, hyv]
 
-/-- 3a. The array SSPRK2 step computes the Rusanov SSPRK2 map on `finGrid n`. -/
-theorem ssprk2StepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
-    (h : Represents a u) : Represents (ssprk2StepArray dx dt a) (Rusanov.ssprk2Step (finGrid n) dx dt u) :=
-  axpby_refines _ _ h (eulerStepArray_refines dx dt (eulerStepArray_refines dx dt h))
-
-/-- 3b. The array SSPRK3 step computes the Rusanov SSPRK3 map on `finGrid n`. -/
-theorem ssprk3StepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
-    (h : Represents a u) : Represents (ssprk3StepArray dx dt a) (Rusanov.ssprk3Step (finGrid n) dx dt u) :=
-  axpby_refines _ _ h (eulerStepArray_refines dx dt
-    (axpby_refines _ _ h (eulerStepArray_refines dx dt (eulerStepArray_refines dx dt h))))
+open FV1D.Compatibility in
+/-- The autonomous SSPRK3 tableau refines the real Rusanov step with the shared FE update. -/
+theorem uniformBurgersSSPRK3_refines {n : ℕ} [NeZero n] (dx dt : ℝ)
+    {a : Array ℝ} {u : Fin n → ℝ} (h : Represents a u) :
+    Represents
+      (runLegacySchedule .ssprk3
+        (uniformBurgersFirstOrder dx dt) axpby a)
+      (Rusanov.ssprk3Step (finGrid n) dx dt u) :=
+  axpby_refines _ _ h (uniformBurgersFirstOrder_refines dx dt
+    (axpby_refines _ _ h (uniformBurgersFirstOrder_refines dx dt (uniformBurgersFirstOrder_refines dx dt h))))
 
 /-- 4. Running a step that refines `T` for `k` steps refines `T^[k]`. -/
 theorem run_refines {n : ℕ} {step : Array ℝ → Array ℝ} {T : (Fin n → ℝ) → Fin n → ℝ}
@@ -120,16 +124,8 @@ theorem run_size {step : Array ℝ → Array ℝ} (hstep : ∀ a, (step a).size 
   | zero => rfl
   | succ k ih => exact (ih (step a)).trans (hstep a)
 
-theorem eulerStepArray_size (dx dt : ℝ) (a : Array ℝ) : (eulerStepArray dx dt a).size = a.size := by
-  simp [eulerStepArray]
-
 theorem axpby_size (a b : ℝ) (x y : Array ℝ) : (axpby a x b y).size = min x.size y.size := by
   simp [axpby]
-
-theorem ssprk3StepArray_size (dx dt : ℝ) (a : Array ℝ) : (ssprk3StepArray dx dt a).size = a.size := by
-  simp [ssprk3StepArray, axpby_size, eulerStepArray_size]
-
-/-! ### Diagnostics against their specifications -/
 
 theorem sumArray_eq {n : ℕ} {a : Array ℝ} {u : Fin n → ℝ} (h : Represents a u) : sumArray a = ∑ i, u i := by
   rw [(represents_iff_eq_ofFn a u).1 h, sumArray, ← Array.sum_toList, Array.toList_ofFn, List.sum_ofFn]
@@ -196,53 +192,5 @@ theorem run_totalVariationArray_le {step : Array ℝ → Array ℝ}
     rw [totalVariationArray_eq (run_refines (hT a.size) k (represents_self a)),
       totalVariationArray_eq (represents_self a)]
     exact hTv a.size _ k (self_mem_boundedStates hb)
-
-theorem eulerStepArray_refinedBy (dx dt : ℝ) :
-    RefinedBy (eulerStepArray dx dt) (fun n _ => Rusanov.eulerStep (finGrid n) dx dt) :=
-  fun _ _ _ _ h => eulerStepArray_refines dx dt h
-
-theorem ssprk3StepArray_refinedBy (dx dt : ℝ) :
-    RefinedBy (ssprk3StepArray dx dt) (fun n _ => Rusanov.ssprk3Step (finGrid n) dx dt) :=
-  fun _ _ _ _ h => ssprk3StepArray_refines dx dt h
-
-/-- 5a. After `k` kernel Euler steps (in `ℝ`) every entry stays in the initial bounds `[m, M]`. -/
-theorem run_eulerStepArray_bounds (dx dt m M : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
-    (hcfl : 2 * (dt * max |m| |M|) ≤ dx) (a : Array ℝ) (hb : EntriesBetween m M a) (k : ℕ) :
-    EntriesBetween m M (run (eulerStepArray dx dt) k a) :=
-  run_entriesBetween (eulerStepArray_size dx dt) (eulerStepArray_refinedBy dx dt)
-    (fun _ _ u k hu => (Rusanov.eulerStep_iterate_stable _ dx dt m M hdx hdt hcfl u hu k).1) hb k
-
-/-- 5b. After `k` kernel SSPRK3 steps (in `ℝ`) every entry stays in the initial bounds `[m, M]`. -/
-theorem run_ssprk3StepArray_bounds (dx dt m M : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
-    (hcfl : 2 * (dt * max |m| |M|) ≤ dx) (a : Array ℝ) (hb : EntriesBetween m M a) (k : ℕ) :
-    EntriesBetween m M (run (ssprk3StepArray dx dt) k a) :=
-  run_entriesBetween (ssprk3StepArray_size dx dt) (ssprk3StepArray_refinedBy dx dt)
-    (fun _ _ u k hu => (Rusanov.ssprk3Step_iterate_stable _ dx dt m M hdx hdt hcfl u hu k).1) hb k
-
-/-- 5c (optional). `k` kernel Euler steps (in `ℝ`) keep the sum of the entries when `dx ≠ 0`. -/
-theorem run_eulerStepArray_sum (dx dt : ℝ) (hdx : dx ≠ 0) (a : Array ℝ) (k : ℕ) :
-    sumArray (run (eulerStepArray dx dt) k a) = sumArray a :=
-  run_sumArray (eulerStepArray_size dx dt) (eulerStepArray_refinedBy dx dt)
-    (fun _ _ u => Rusanov.eulerStep_sum _ dx dt hdx u) a k
-
-/-- 5c (optional). `k` kernel SSPRK3 steps (in `ℝ`) keep the sum of the entries when `dx ≠ 0`. -/
-theorem run_ssprk3StepArray_sum (dx dt : ℝ) (hdx : dx ≠ 0) (a : Array ℝ) (k : ℕ) :
-    sumArray (run (ssprk3StepArray dx dt) k a) = sumArray a :=
-  run_sumArray (ssprk3StepArray_size dx dt) (ssprk3StepArray_refinedBy dx dt)
-    (fun _ _ u => Rusanov.ssprk3Step_sum _ dx dt hdx u) a k
-
-/-- 5d (optional). `k` kernel Euler steps (in `ℝ`) do not increase the periodic total variation of the entries. -/
-theorem run_eulerStepArray_totalVariation_le (dx dt m M : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
-    (hcfl : 2 * (dt * max |m| |M|) ≤ dx) (a : Array ℝ) (hb : EntriesBetween m M a) (k : ℕ) :
-    totalVariationArray (run (eulerStepArray dx dt) k a) ≤ totalVariationArray a :=
-  run_totalVariationArray_le (eulerStepArray_size dx dt) (eulerStepArray_refinedBy dx dt)
-    (fun _ _ u k hu => (Rusanov.eulerStep_iterate_stable _ dx dt m M hdx hdt hcfl u hu k).2) hb k
-
-/-- 5d (optional). `k` kernel SSPRK3 steps (in `ℝ`) do not increase the periodic total variation of the entries. -/
-theorem run_ssprk3StepArray_totalVariation_le (dx dt m M : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
-    (hcfl : 2 * (dt * max |m| |M|) ≤ dx) (a : Array ℝ) (hb : EntriesBetween m M a) (k : ℕ) :
-    totalVariationArray (run (ssprk3StepArray dx dt) k a) ≤ totalVariationArray a :=
-  run_totalVariationArray_le (ssprk3StepArray_size dx dt) (ssprk3StepArray_refinedBy dx dt)
-    (fun _ _ u k hu => (Rusanov.ssprk3Step_iterate_stable _ dx dt m M hdx hdt hcfl u hu k).2) hb k
 
 end CFDLean.Exec

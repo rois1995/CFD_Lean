@@ -5554,19 +5554,6 @@
       "source": "specifications/Burgers-B4-results.json B4-S; references/Burgers-B4.md"
     },
     {
-      "name": "CFDLean.Exec.eulerStepArray_size",
-      "id": "E0-K",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel Euler step returns an array of the same size.",
-      "source": "specifications/Burgers-E0-results.json E0-K; references/Burgers-E0.md"
-    },
-    {
       "name": "CFDLean.Exec.axpby_size",
       "id": "E0-K",
       "milestone": "E0",
@@ -5577,19 +5564,6 @@
         "FVM"
       ],
       "summary": "The kernel linear combination returns an array of the smaller of the two sizes.",
-      "source": "specifications/Burgers-E0-results.json E0-K; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.ssprk3StepArray_size",
-      "id": "E0-K",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel SSPRK3 step returns an array of the same size.",
       "source": "specifications/Burgers-E0-results.json E0-K; references/Burgers-E0.md"
     },
     {
@@ -5632,19 +5606,6 @@
       "source": "specifications/Burgers-E0-results.json E0-R; references/Burgers-E0.md"
     },
     {
-      "name": "CFDLean.Exec.eulerStepArray_refines",
-      "id": "E0-S",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n.",
-      "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
-    },
-    {
       "name": "CFDLean.Exec.axpby_refines",
       "id": "E0-S",
       "milestone": "E0",
@@ -5655,32 +5616,6 @@
         "FVM"
       ],
       "summary": "The kernel linear combination of two arrays represents the pointwise linear combination of the two cell functions.",
-      "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.ssprk2StepArray_refines",
-      "id": "E0-S",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel SSPRK2 step represents the Rusanov SSPRK2 step.",
-      "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.ssprk3StepArray_refines",
-      "id": "E0-S",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel SSPRK3 step represents the Rusanov SSPRK3 step.",
       "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
     },
     {
@@ -5721,84 +5656,6 @@
       ],
       "summary": "The kernel total-variation diagnostic of an array that represents u is the periodic total variation of u.",
       "source": "specifications/Burgers-E0-results.json E0-D; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_eulerStepArray_bounds",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "With real arithmetic, dx > 0, dt ≥ 0 and 2 · dt · max(|m|, |M|) ≤ dx, every entry stays in [m, M] after k kernel Euler steps.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_ssprk3StepArray_bounds",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The same bounds result after k kernel SSPRK3 steps.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_eulerStepArray_sum",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "With real arithmetic and dx ≠ 0, k kernel Euler steps keep the sum of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_ssprk3StepArray_sum",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "With real arithmetic and dx ≠ 0, k kernel SSPRK3 steps keep the sum of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_eulerStepArray_totalVariation_le",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Under the hypotheses of the bounds result, k kernel Euler steps do not increase the total variation of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Under the hypotheses of the bounds result, k kernel SSPRK3 steps do not increase the total variation of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
     },
     {
       "name": "CFDLean.Exec.instScalarReal_standard",
@@ -7208,19 +7065,6 @@
       "source": "references/FVP.md"
     },
     {
-      "name": "CFDLean.Exec.FV1D.burgers_refines",
-      "id": "FVA-B",
-      "milestone": "FVA",
-      "module": "CFDLean.Exec.FV1DRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared real Burgers array step equals the assembled B0 and existing E0 updates.",
-      "source": "references/FVA.md"
-    },
-    {
       "name": "CFDLean.Exec.FV1D.euler_refines",
       "id": "FVA-E",
       "milestone": "FVA",
@@ -7726,45 +7570,6 @@
       ],
       "summary": "Decoder succeeds exactly on finite binary64 values.",
       "source": "specifications/E1-results.json; frozen E1 obligation 1"
-    },
-    {
-      "name": "CFDLean.Exec.E1.cast_step",
-      "id": "E1-2",
-      "milestone": "E1",
-      "module": "CFDLean.Exec.E1.ExactStep",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Casting the rational Burgers update to reals agrees with the entire exact-real array step.",
-      "source": "specifications/E1-results.json; frozen E1 obligation 2"
-    },
-    {
-      "name": "CFDLean.Exec.E1.checkStep_sound",
-      "id": "E1-3",
-      "milestone": "E1",
-      "module": "CFDLean.Exec.E1.Budget",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Acceptance implies finite output and a per-cell bound for the represented inputs.",
-      "source": "specifications/E1-results.json; frozen E1 obligation 3"
-    },
-    {
-      "name": "CFDLean.Exec.E1.real_cell_bound",
-      "id": "E1-3",
-      "milestone": "E1",
-      "module": "CFDLean.Exec.E1.Budget",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Every present real-step output is within the supplied absolute budget of the decoded observed cell.",
-      "source": "specifications/E1-results.json; frozen E1 obligation 3"
     },
     {
       "name": "CFDLean.Exec.EulerTraces.face_admissible",
@@ -8701,32 +8506,6 @@
         "FVM"
       ],
       "summary": "The rational strict sign test agrees with the real test on the cast argument.",
-      "source": "references/E1M.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray",
-      "id": "E1M-1",
-      "milestone": "E1M",
-      "module": "CFDLean.Exec.E1.Limiter",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Casting the rational limiter step gives the pinned real step on the cast inputs.",
-      "source": "references/E1M.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.E1M.checkLimiterStep_sound",
-      "id": "E1M-2",
-      "milestone": "E1M",
-      "module": "CFDLean.Exec.E1.LimiterChecker",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "An accepted observation matches the Float step and its decoded cells satisfy the requested real budget.",
       "source": "references/E1M.md"
     },
     {
@@ -9718,71 +9497,6 @@
       "source": "references/MD-muscl-exec.md"
     },
     {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine",
-      "id": "MD-MUSCL-X-E",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Each indexed Forward Euler update agrees with its real reference.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Reading the indexed SSPRK2 result gives the existing real SSPRK2 map.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Reading the indexed SSPRK3 result gives the existing real SSPRK3 map.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The exact-real indexed SSPRK2 map preserves constants and scalar amount.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The exact-real indexed SSPRK3 map preserves constants and scalar amount.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
       "name": "CFDLean.Exec.FV1D.eulerMusclCell_refines",
       "id": "U-L1",
       "milestone": "FV1D-U",
@@ -10108,19 +9822,6 @@
       "source": "specifications/FV1D-unified-results.json"
     },
     {
-      "name": "CFDLean.Exec.FV1D.burgersStep_dispatch",
-      "id": "U-I",
-      "milestone": "FV1D-U",
-      "module": "CFDLean.Exec.FV1DUnifiedSSP",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared selectors dispatch Burgers to the frozen array kernels.",
-      "source": "specifications/FV1D-unified-results.json"
-    },
-    {
       "name": "CFDLean.Exec.FV1D.eulerStep_dispatch",
       "id": "U-I",
       "milestone": "FV1D-U",
@@ -10319,7 +10020,7 @@
       "name": "CFDLean.Exec.E1.Interval.scalar_min_encloses",
       "id": "E1I-B-1",
       "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "module": "CFDLean.Exec.E1.IntervalScalar",
       "status": "accepted",
       "layer": "Execution",
       "methods": [
@@ -10332,39 +10033,13 @@
       "name": "CFDLean.Exec.E1.Interval.maxmodSame_encloses",
       "id": "E1I-B-1",
       "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "module": "CFDLean.Exec.E1.IntervalScalar",
       "status": "accepted",
       "layer": "Execution",
       "methods": [
         "method-free"
       ],
       "summary": "The existing comparison-free maxmodSame expression preserves inclusion.",
-      "source": "references/E1I-B.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.euler_encloses",
-      "id": "E1I-B-2",
-      "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A successful interval forward Euler evaluation encloses the pinned real array step.",
-      "source": "references/E1I-B.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.ssprk3_encloses",
-      "id": "E1I-B-2",
-      "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A successful interval SSPRK3 evaluation encloses the pinned real array step.",
       "source": "references/E1I-B.md"
     },
     {
@@ -10378,19 +10053,6 @@
         "method-free"
       ],
       "summary": "The generic checker binds the observed words and encloses the exact trajectory at every prefix.",
-      "source": "references/E1I-B.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkBurgers_sound",
-      "id": "E1I-B-3",
-      "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The executable Burgers trace checker satisfies the generic prefix enclosure and word binding.",
       "source": "references/E1I-B.md"
     },
     {
@@ -10550,19 +10212,6 @@
       "source": "references/E1E.md"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.eulerStage_admissible",
-      "id": "E1E-1",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Every exact state used in a successfully audited Forward Euler stage satisfies the floors.",
-      "source": "references/E1E.md"
-    },
-    {
       "name": "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
       "id": "E1E-1",
       "milestone": "E1E",
@@ -10589,32 +10238,6 @@
       "source": "references/E1E.md"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.auditedEulerStep_eq",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch.",
-      "source": "references/E1E.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Successful audited dispatch encloses the exact-real Euler step.",
-      "source": "references/E1E.md"
-    },
-    {
       "name": "CFDLean.Exec.E1.Interval.unpackEuler_packEuler",
       "id": "E1E-2",
       "milestone": "E1E",
@@ -10638,32 +10261,6 @@
         "FVM"
       ],
       "summary": "A complete cell-major array of components round-trips exactly.",
-      "source": "references/E1E.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.eulerAdapter_sound",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The Euler adapter encloses the exact step on its flattened component array.",
-      "source": "references/E1E.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkEuler_sound",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "An accepted trajectory binds all step words and bounds every component discrepancy.",
       "source": "references/E1E.md"
     },
     {
@@ -10875,32 +10472,6 @@
       "source": "references/MD-burgers-2d.md"
     },
     {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero",
-      "id": "MD-BURGERS-2D-Z",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Explicit zero reconstruction factors recover first order.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero",
-      "id": "MD-BURGERS-2D-Z",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Explicit zero reconstruction factors recover first order.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
       "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
@@ -10950,45 +10521,6 @@
         "FVM"
       ],
       "summary": "Pointwise indexed and exact-real correspondence.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
-      "id": "MD-BURGERS-2D-E",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Pointwise indexed and exact-real correspondence.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine",
-      "id": "MD-BURGERS-2D-S",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Exact-real Shu–Osher refinement of the indexed SSP maps.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine",
-      "id": "MD-BURGERS-2D-S",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Exact-real Shu–Osher refinement of the indexed SSP maps.",
       "source": "references/MD-burgers-2d.md"
     },
     {
@@ -11148,84 +10680,6 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
     },
     {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared reconstruction uses the legacy indexed raw gradients.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared Barth–Jespersen factors agree with the indexed factors.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The per-incidence reconstruction agrees with the legacy scalar trace.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Supplied factors give the legacy trace on each incidence.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "On the scalar instance, the shared lift gives the ordered legacy face pair.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The face-rate capability reads the legacy Burgers dissipation on the shared traces.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
       "name": "CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric",
       "id": "KU2-E",
       "milestone": "KU2",
@@ -11291,45 +10745,6 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
-      "name": "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The periodic Burgers profile preserves the legacy flux operation order.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared lifted transfer array agrees with the array assembled from the legacy traces.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Supplied factors give the legacy pair through the shared positioned lift.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
       "name": "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
       "id": "KU2-E",
       "milestone": "KU2",
@@ -11343,186 +10758,17 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates",
+      "id": "C3-PER-RATE-BURGERS",
+      "milestone": "C3",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
+      "status": "candidate",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
-      "summary": "The shared periodic advection FE step equals the legacy step.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK2 tableau agrees with the legacy periodic advection schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK3 tableau agrees with the legacy periodic advection schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared periodic Burgers FE step equals the legacy step.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK2 tableau agrees with the legacy periodic Burgers schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK3 tableau agrees with the legacy periodic Burgers schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared Burgers transfer array agrees with the supplied-factor legacy array.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared Burgers FE update agrees with the supplied-factor legacy step.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A fixed supplied Burgers factor field gives the legacy SSPRK2 update.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A fixed supplied Burgers factor field gives the legacy SSPRK3 update.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.blend_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The model blend agrees with the legacy periodic vector blend.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Valid face and cell data give the legacy Burgers speed and first maximizing slot.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DRates",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared fold gives the legacy cellwise normalized Burgers rates.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DRates",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The legacy speed uses the shared first-on-tie maximum followed by the same scaling.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      "summary": "Valid periodic Burgers face and cell data give the shared cell-rate maximum and its slot.",
+      "source": "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json C3-PER-RATE-BURGERS"
     },
     {
       "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
@@ -12006,32 +11252,6 @@
       "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-D"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.directBurgersAdapter_eq",
-      "id": "KU5-P",
-      "milestone": "U5-E1I-B",
-      "module": "CFDLean.Exec.E1.SharedInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The direct and legacy adapter results agree, including the full interval failure result.",
-      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkDirectBurgers_eq",
-      "id": "KU5-P",
-      "milestone": "U5-E1I-B",
-      "module": "CFDLean.Exec.E1.SharedInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The direct checker returns the same ordered summaries or first rejection as the legacy checker.",
-      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
-    },
-    {
       "name": "CFDLean.Exec.FV.evaluateTableau_except_related",
       "id": "KU5-L",
       "milestone": "U5-E1I-M",
@@ -12186,19 +11406,6 @@
       ],
       "summary": "Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix.",
       "source": "specifications/KERNEL-UNIFY-U3-E1I-M-results.json U3-E1I-M-B"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq",
-      "id": "U3-E1E-A",
-      "milestone": "U3-E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Shared tableau execution preserves the complete audited Euler result.",
-      "source": "specifications/KERNEL-UNIFY-U3-E1E-results.json U3-E1E-A"
     },
     {
       "name": "CFDLean.Exec.E1.Interval.sharedEulerStage_admissible",
@@ -12526,17 +11733,2739 @@
       "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-COST"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.checkSharedEuler_eq",
-      "id": "E1E-SHARED-REBIND",
-      "milestone": "E1E-shared",
-      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_zero",
+      "id": "C1-FACE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
       "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
-      "summary": "The shared Euler checker returns exactly the accepted checker outcome.",
-      "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-REBIND"
+      "summary": "At zero face speed the executed transfer equals the central physical flux.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_face",
+      "id": "C1-FACE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The same executed Rusanov transfer supplies the left and right bar-state corrections.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_reverse",
+      "id": "C1-FACE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+      "id": "C1-FE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected first-order traces give the two-neighbour update of the assembled periodic step.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition",
+      "id": "C1-FE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_rusanov_mem",
+      "id": "C1-FE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE",
+      "also_satisfies": "BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_bounds",
+      "id": "C1-B",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_step_bounds",
+      "id": "C1-B",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared update recovers the original ZMod Burgers bounds with the accepted quantified type.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_profile_eq",
+      "id": "C1-B",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_balance",
+      "id": "C1-BAL",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected Burgers update preserves the volume-weighted state and its linear observations.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_split_update",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual real Euler step splits into the center, incoming positive and outgoing negative flux states.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_admissible",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E",
+      "also_satisfies": "BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_step_admissible",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_profile_eq",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_balance",
+      "id": "C1-BAL",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected Euler update preserves the volume-weighted state and every linear component observation.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP",
+      "also_satisfies": "BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP",
+      "also_satisfies": "BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_selected",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The guarded canonical Euler minmod trace equals the selected FVT side on a uniform line.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The uniform FV1D Euler minmod profile returns the FVT selected pair.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_reconstructed_cell",
+      "id": "C1b-UPDATE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed periodic scatter uses the four selected traces on the two external faces.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_reconstructed_halves",
+      "id": "C1b-UPDATE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two half-width updates with one common internal transfer give exactly the assembled mean update.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_reconstructed_mem",
+      "id": "C1b-UPDATE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A convex domain contains the reconstructed mean update when it contains both subcell updates.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE",
+      "also_satisfies": "BLK-HO-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_step_profile",
+      "id": "C1b-E",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_admissible",
+      "id": "C1b-E",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible",
+      "id": "C1b-E",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_profile",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared uniform Burgers MUSCL output samples the accepted periodic Rusanov step.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_profile",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The graded shared Burgers profile samples the accepted nonuniform step with its selected limiter.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A proved slope bound and uniform CFL imply array interval preservation and non-increasing total variation.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniform_minmod_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.graded_minmod_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_step_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The volume-weighted state change equals the loss returned on the boundary of the executed indexed step.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_stored_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Materializing a round-tripping state representation preserves the full indexed boundary balance.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_observable_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every real linear state observable inherits the boundary balance of the executed indexed step.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each of the four stored Euler components balances its own realized boundary transfers.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_step_balance",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Volume is conserved by the full scalar periodic step for arbitrary reconstruction, seam data and numerical transfer.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.generated_volume_positive",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every cell on the generated rectangular or sheared periodic mesh has strictly positive volume.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.generated_metric_closed",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed sum of the actual generated indexed area vectors vanishes at each periodic cell.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_advection_balance",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Instances.Burgers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic Burgers transfer uses the projected average physical flux minus the half-speed jump.",
+      "source": "specifications/CONTRACTS-C3-projected-burgers-disposition.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
+      "id": "C1g-BC",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BC"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_constant",
+      "id": "C1g-BC",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BC"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.witness_mem",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Enumeration includes every typed witness for the selected binary64 FV1D path.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.available_iff",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each available method family is witnessed on that exact path, and every witnessed family is available.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.available_nodup",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A resolved path lists each matching C2m family at most once.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The unavailability reason is absent exactly when a typed witness for that family exists.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "First-order Burgers dyadic and shadow one-step exact references agree under the finite array representation.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Dyadic and shadow references agree for any finite list of decoded timesteps.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The common exact discrete path preserves its initial cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The polymorphic first-order checker step equals the selected uniform Burgers dispatch.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The uniform Burgers native interval step equals the observed driver step at the selected time method.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct MUSCL native adapter equals the actual uniform Burgers driver step with its selected limiter.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The MUSCL interval exact reference uses the uniform Burgers dispatch with that limiter and integrator.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The packed Euler reference is the uniform first-order real driver scheme under its actual validity callback.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler native interval adapter equals the packed production-driver step with the actual validity callback.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+      "id": "C2m-INT",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful selected interval checker binds the decoded parameters, initial words, prefix zero and sound trace.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-INT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix",
+      "id": "C2m-INT",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At each positive prefix of an accepted interval trace the reported enclosure width and componentwise error bound hold on the decoded trajectory.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-INT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
+      "id": "C2m-NORM",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted L1 error is bounded by the common componentwise error times the width and cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix",
+      "id": "C2m-NORM",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each accepted first-order Burgers prefix bounds the native weighted L1 error at the same decoded timestep schedule.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Decoding the actual prefix timestep words yields precisely the indexed Burgers shadow reference trajectory, including decoder failure.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every packed Euler word at index 3i+k equals conserved component k of cell i.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted Euler run has exact packing round trips for the initial words, decoded real start and every observed output.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order Burgers exact reference equals the real uniform driver scheme with the selected integrator.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix",
+      "id": "C2m-INT",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The full report list links each positive prefix to its exact trajectory, observed words and checked component bounds.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-INT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted",
+      "id": "C2m-NORM",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.reconstructed_output",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The final reconstructed Burgers stage is the production step at the actual saved input and timestep.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound",
+      "id": "C2m-SHADOW",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For the accepted weighted L1 norm, the checker proves the prefix recurrence on stages bound to every saved word.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted",
+      "id": "C2m-SHADOW",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The initial checker report bounds weighted L1 error on the decoded initial frame and respects the requested budget.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix",
+      "id": "C2m-SHADOW",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each positive report bounds weighted L1 error on the observed output at its callback number and decoded timetable.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution.",
+      "source": "specifications/CONTRACTS-C3-uniform-first-order-results.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At each prefix, the shared Burgers schedule preserves the initial cell bounds and does not increase total variation under the proved CFL restriction.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Repeated shared uniform Burgers steps preserve the cell sum with a nonzero cell width.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared uniform Burgers schedule preserves the number of cells.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgersStep_shared_dispatch",
+      "id": "U-I",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Uniform Burgers selectors dispatch exactly to the selected shared schedule.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json U-I"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
+      "id": "FVA-B",
+      "milestone": "FVA",
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real one-dimensional Burgers array step equals the shared uniform Burgers schedule step.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json FVA-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgers_stepArray_refines",
+      "id": "FVA-B",
+      "milestone": "FVA",
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real one-dimensional Burgers array step returns the samples of the periodic Rusanov step.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json FVA-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scatter_eq_signedSum",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Scatter sums the signed occurrences in the same contribution index used by closure and the CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_decomposition",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The local CFL gives a unit-sum decomposition of the shared first-order step with nonnegative weights.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_cell_mem",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Actual face witnesses and local physical-flux cancellation give invariant-domain membership in one cell.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodic_scatter_agrees",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic gather agrees with the signed occurrence sum.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_scatter_agrees",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed face fold agrees with the signed occurrence sum.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem",
+      "id": "BLK-FE",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib",
+      "id": "BLK-FE",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Every computed slot preserves the invariant under convex blends and the guard on each actual FE input.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.fe_timeContract",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing Forward Euler tableau satisfies the time contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk2_timeContract",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing SSPRK2 tableau has convex blend coefficients.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk3_timeContract",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing SSPRK3 tableau has convex blend coefficients.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk2_stageSafety",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The exact autonomous SSPRK2 FE guards follow from its two original stage premises.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk3_stageSafety",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The exact autonomous SSPRK3 FE guards follow from its three original stage premises.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem",
+      "id": "BLK-PATH",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.rusanov_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Rusanov satisfies the two oriented face identities using its admissible bar state.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed upwind for one-dimensional advection satisfies the flux contract for any target set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection2D_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed upwind for two-dimensional advection satisfies the flux contract with the normal velocity.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One-dimensional Burgers Rusanov satisfies the flux contract on any closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers2D_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The existing diagonal Burgers transfer satisfies the flux contract on any closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The one-dimensional advection model meets the exact-real model contract on a convex set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection2D_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two-dimensional advection model meets the exact-real model contract on a convex set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The one-dimensional Burgers model meets the model contract on a closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "accepted",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The diagonal Burgers model meets the model contract on a closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "status": "accepted",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two-dimensional Euler model meets the model contract on the strictly admissible set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.euler2D_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed Euler transfer meets the split flux contract at half the maximum endpoint wave speed.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic line with positive cell widths satisfies the mesh contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Positive volumes and fixed mesh closure instantiate the indexed mesh contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.fixedExterior_contract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Fixed exterior values in the admissible set meet the exterior trace contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ownerExterior_contract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real owner-trace rule meets the exterior trace contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_ownerPair_eq",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real owner-trace rule supplies the same first-order face pair as the indexed owner-mean vector.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_firstOrderStep_eq",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared first-order step agrees with the indexed Euler step with fixed exterior data.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed Euler step preserves strict admissibility with fixed admissible exterior data and the split CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed Euler step preserves strict admissibility with copied owner means and the split CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The compatibility step preserves strict admissibility with fixed exterior data and the split CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk2_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "SSPRK2 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk3_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "SSPRK3 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Davis signal speeds bound the Burgers characteristic speed on the interval between the traces.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Burgers HLL with an additive area projection meets the two-sided flux contract on any closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For the asymmetric unit-area Burgers pair, HLL gives one half and Rusanov gives one quarter.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_run_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Burgers HLL flux contract gives interval preservation under the shared exact-real tableau theorem.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_standardTableau_contract",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The HLL path can use Forward Euler, SSPRK2 and SSPRK3 through their existing time contracts.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Burgers HLL preserves its interval on a periodic line with positive cell widths and actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Diagonal Burgers HLL preserves its interval on a positive closed indexed mesh with admissible exterior traces and actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal",
+      "id": "BLK-HLLX-KERNEL",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Coincident signal speeds give zero transfer in the polymorphic kernel.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-KERNEL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq",
+      "id": "BLK-HLLX-KERNEL",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Davis signals specialize to the accepted real signal pair.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-KERNEL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared line transfer and rate specialize to their accepted real definitions.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared diagonal transfer and rate specialize to their accepted real definitions.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The accepted real Davis rate is the absolute area projection times the larger absolute trace.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real HLL transfer on equal traces agrees with the oriented physical Burgers flux.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing the area and exchanging the two traces negates the real HLL transfer.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Coincident real Davis signals give zero HLL transfer and zero rate.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Unit normalization divides the occurrence-counted face sum by the cell measure.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers HLL periodic line run preserves the interval under the stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers HLL generated-grid run preserves the interval under the stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared stored first-order indexed update agrees with the real contract step.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical stored periodic Burgers HLL update agrees with the real contract step.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored update on the generated periodic grid is the contracted real FE step with owner exterior.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous FE and SSP tableaus use convex blends with their zero time offsets.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored periodic Burgers blend agrees cellwise with the exact-real interpreter.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences",
+      "id": "BLK-HO-RECON",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-RECON"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A nonnegative unit-weight average of admissible subcell states lies in the same convex set.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Averaging weighted subvolume updates advances the mean with the summed residual.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The sum of subcell residuals counts the exterior quadrature transfers and cancels all auxiliary transfers.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The residual of an unused sample vanishes independently of the flux.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The flux witnesses yield an admissible subcell update under the occurrence-counted local CFL.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem",
+      "id": "BLK-HO-FE",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem",
+      "id": "BLK-HO-PATH",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.limited_midpoints_mem",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_midpoints",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_mean",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_trace_mem",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_midpoints",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_mean",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_trace_mem",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_trace_bounds",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_mean",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_point",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.lobatto_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.transverse_quadrature_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.transverse_lineMeans_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_lobatto_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scaleFactor_eq_min",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scaled_sample_mem",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scaled_samples_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_gauss",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianIntegrate_eq_sum",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_strict_domain",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_modelContract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_fluxContract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.chain_reconstructionContract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Normalized line masses yield the reconstruction contract for the actual external sample slots.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.chain_partitionContract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "MUSCL and Lobatto chains have balanced signed full areas at every subcell.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_partition",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each line occurrence has a matching auxiliary transfer in the periodic partition.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Actual periodic left and right traces and conservative sample means instantiate the reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each Cartesian line and quadrature index has its own balanced subcell chain.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.unlimited_muscl_trace_outside",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An unlimited midpoint from actual uniform periodic means can exceed their interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.rawLineTraces_eq_lift",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The strict periodic provider evaluates the shared trace lift without fallback.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_periodic_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Bounded scalar periodic midpoint traces meet the reconstruction and partition contracts.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_cartesian_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed directional Cartesian limiter instantiates the interval reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_barth_jespersen_cartesian_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed Cartesian Barth–Jespersen path instantiates the interval reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_periodic_contract",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Conservative scaling of the actual periodic JS5 endpoints and midpoint supplies the interval guard.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianWenoPoint_component_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The raw Cartesian WENO endpoints and transverse Lobatto nodes recover each conserved mean.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_cartesian_contract",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One cellwise factor supplies the interval guard for the actual Cartesian WENO and Lobatto samples.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_lobatto_mean",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler three-node reconstruction recovers all three conserved components.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_reconstructedRun_mem",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The area-generic split proves strict Euler membership on the real periodic tableau under the actual stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_reconstructedRun_mem",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The accepted area-generic two-dimensional split proves strict Euler membership on the concrete Cartesian tableau under its actual stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_linear_pair_mean",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Opposite midpoints average to the mean for the selected Cartesian linear reconstruction.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_cartesian_midpoint_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual four midpoint samples with directional means instantiate the Cartesian interval contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_muscl_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The raw conserved periodic Euler MUSCL samples have the exact mean and satisfy the contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_weno_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Raw periodic Euler WENO endpoints and Lobatto samples satisfy the contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_muscl_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both actual Cartesian Euler MUSCL reconstruction routes satisfy the sample contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_weno_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Actual Cartesian Euler WENO and transverse Lobatto samples meet the conservative reconstruction contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.CartesianWeno.lineMeans_component",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A component of each reconstructed line mean is the shared transverse polynomial evaluated at that node.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The per-sample CFL equals the driver check with a rate normalized once by the weighted sample volume.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.point_reconstructedStep_eq_driver",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The one-point method uses the actual selected pair, shared scatter and inverse volume in the real driver update.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual shared Cartesian quadrature and ordered scatter give the real reconstructed driver update.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
     }
   ]
 }

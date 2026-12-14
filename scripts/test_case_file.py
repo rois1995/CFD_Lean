@@ -638,14 +638,14 @@ class SchemaTests(unittest.TestCase):
         code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "muscl"}))
         self.assertEqual((code, out["scheme"]["limiter"]), (0, "none"))
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": "vanLeer"}),
-                     "$.scheme.limiter: must be one of none, minmod, mc, superbee, vanleer, vanalbada")
+                     "$.scheme.limiter: must be one of none, minmod, mc, superbee, vanleer, vanalbada, barth-jespersen")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "first-order", "limiter": "minmod"}),
                      "$.scheme.limiter: limiter is only used with muscl")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": "mc",
                                                      "weno_epsilon": 1e-6}), "$.scheme.weno_epsilon: weno_epsilon")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "weno-js5", "weno_epsilon": -1}),
                      "$.scheme.weno_epsilon: must be greater than zero")
-        for limiter in ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada"]:
+        for limiter in ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada", "barth-jespersen"]:
             code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": limiter}))
             self.assertEqual(out["scheme"]["limiter"], limiter)
         code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "weno-js5"}))
@@ -721,6 +721,39 @@ class PlanarSchemaTests(unittest.TestCase):
         self.assertEqual(len(result["initial_condition"]["state"]), 9)
         self.assertIsNone(result["exact_solution"])
 
+    def test_planar_euler_model(self):
+        case = json.loads((ROOT / "cases/euler2d-density-wave.json").read_text())
+        code, result = run(case, "--cells", "3", "--time", "0.12")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["model"], {"name": "euler", "gamma_word": word(1.4)})
+        components = ["density", "x_momentum_density", "y_momentum_density", "total_energy_density"]
+        for condition, expected_hash in (
+            (result["initial_condition"], result["initial_state_words_sha256"]),
+            (result["exact_solution"], result["exact_solution"]["state_words_sha256"]),
+        ):
+            self.assertEqual(condition["components"], components)
+            rows = condition["state"]
+            self.assertEqual(len(rows), 9)
+            self.assertTrue(all(len(row) == len(components) for row in rows))
+            words = [row[k] for k in range(len(components)) for row in rows]
+            self.assertEqual(hashlib.sha256(json.dumps(words, separators=(",", ":")).encode()).hexdigest(),
+                             expected_hash)
+        self.assertNotEqual(result["initial_condition"]["state"], result["exact_solution"]["state"])
+
+    def test_planar_euler_composite_averaging(self):
+        case = json.loads((ROOT / "cases/euler2d-density-wave.json").read_text())
+        del case["exact_solution"]
+        case["initial_condition"] = {
+            "sampling": {"kind": "composite", "subcells": 32, "points": 4},
+            "density": "1", "velocity": ["0.4", "0.2"], "pressure": "1",
+        }
+        code, result = run(case, "--cells", "2")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(len(result["initial_condition"]["state"]), 4)
+        for row in result["initial_condition"]["state"]:
+            for value, expected in zip(map(f64, row), (1, .4, .2, 2.6), strict=True):
+                self.assertAlmostEqual(value, expected, delta=5e-12)
+
     def test_planar_rejections(self):
         variants = [
             ("mesh", "grading", {"kind": "uniform"}, "$.mesh.grading"),
@@ -730,9 +763,10 @@ class PlanarSchemaTests(unittest.TestCase):
             ("mesh", "shear", 1e200, "invalid periodic geometry"),
             ("model", "velocity", None, "$.model.velocity"),
             ("model", "velocity", [1], "$.model.velocity"),
-            ("model", "name", "euler", "advection, burgers"),
+            ("model", "name", "navier", "advection, burgers, euler"),
+            ("model", "name", "euler", "$.model.velocity"),
             ("model", "name", "burgers", "$.model.velocity"),
-            ("scheme", "reconstruction", "weno-js5", "first-order, muscl"),
+            ("scheme", "reconstruction", "weno-js5", "WENO is available for Burgers and Euler"),
             ("scheme", "limiter", "barth-jespersen", "limiter is only used with muscl"),
             ("initial_condition", "u", "xi", "physical x and y"),
             ("initial_condition", "u", "t", "only available in exact_solution"),
@@ -748,15 +782,38 @@ class PlanarSchemaTests(unittest.TestCase):
                 code, err = run(case, "--time", "0")
                 self.assertEqual(code, 1)
                 self.assertIn(message, err)
-        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada", "bj"):
+        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada"):
             case = self.case | {"scheme": {"reconstruction": "muscl", "limiter": limiter}}
             code, err = run(case, "--time", "0")
             self.assertEqual(code, 1)
-            self.assertIn("none, barth-jespersen", err)
-        case = burgers() | {"scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+            self.assertIn("$.scheme.limiter: directional limiters are available for Burgers and Euler", err)
+        case = self.case | {"scheme": {"reconstruction": "muscl", "limiter": "bj"}}
+        code, err = run(case, "--time", "0")
+        self.assertEqual(code, 1)
+        self.assertIn("$.scheme.limiter: must be one of", err)
+        case = burgers(grading={"kind": "widths", "values": [.2, .2, .2, .4]}) | {
+            "scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
         code, err = run(case)
         self.assertEqual(code, 1)
-        self.assertIn("none, minmod, mc, superbee, vanleer, vanalbada", err)
+        self.assertIn("$.scheme.limiter: Barth–Jespersen requires uniform 1D grading", err)
+        case = burgers() | {"model": {"name": "advection", "velocity": 1},
+                            "scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.scheme.limiter: Barth–Jespersen is available for Burgers and Euler", err)
+        case = json.loads((ROOT / "cases/burgers2d-sine-sheared-bj.json").read_text())
+        case["scheme"]["limiter"] = "minmod"
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.shear: directional limiters require a Cartesian mesh", err)
+        case["scheme"] = {"reconstruction": "weno-js5", "weno_epsilon": 1e-5}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.shear: WENO requires a Cartesian mesh", err)
+        case["mesh"]["shear"] = 0
+        code, result = run(case)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["scheme"], {"reconstruction": "weno-js5", "weno_epsilon_word": word(1e-5)})
         code, err = run(burgers() | {"mesh": self.case["mesh"]})
         self.assertEqual(code, 1)
         self.assertIn("$.mesh.kind", err)

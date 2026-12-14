@@ -106,7 +106,6 @@ import CFDLean.Exec.E1.EulerInterval
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.EulerTraces
-import CFDLean.Exec.Kernel
 import CFDLean.Exec.RealScalar
 import CFDLean.Exec.Refinement
 import CFDLean.Exec.MusclKernel
@@ -147,6 +146,7 @@ import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D
 import CFDLean.Exec.FV.Reconstruction2D
+import CFDLean.Exec.FV.CartesianWeno
 import CFDLean.Exec.FV.Tableau
 import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.FV.SpatialCompatibility
@@ -154,6 +154,7 @@ import CFDLean.Exec.FV.PeriodicRefinement
 import CFDLean.Exec.FV.Periodic2DRates
 import CFDLean.Exec.FV.Periodic2DAdvectionRate
 import CFDLean.Exec.FV.EulerCompatibility
+import CFDLean.Exec.FV.Contracts.Blocks
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.SharedLimiter

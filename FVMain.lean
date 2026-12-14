@@ -1,5 +1,6 @@
 import RunOutput
-import CFDLean.Exec.E1.SSPRK3Checker
+import CFDLean.Exec.FV.Contracts.RunManifest
+import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.EulerIntervalTrajectory
@@ -50,7 +51,7 @@ private def e1Revision (flag : String) : IO String := do
 private def e1Stage (budget : Rat) (revision : String) (dx dt : Float)
     (u first : Array Float) : IO (List (String × Json)) := do
   let words := toJson (u.map binary64Word)
-  let accepted := E1.checkStep dx dt u budget
+  let accepted := E1.sharedCheckStep dx dt u budget
   let app ← IO.appPath
   let exeHash ← sha256 #["--zero", "--", app.toString]
   let inputHash ← sha256 #[] (some words.compress)
@@ -74,7 +75,7 @@ private def e1Stage (budget : Rat) (revision : String) (dx dt : Float)
 private def e1sTrace (revision : String) (dx radius : Float) (initial : Array Float)
     (steps : Nat) (traceSteps : Array E1.SSPRK3.Step) : IO (List (String × Json)) := do
   let coefficients := E1.SSPRK3.kernelCoefficientWords
-  let bounds := E1.SSPRK3.checkTrace dx radius initial steps coefficients traceSteps
+  let bounds := E1.SSPRK3.sharedCheckTrace dx radius initial steps coefficients traceSteps
   let words (u : Array Float) := toJson (u.map binary64Word)
   let input := words initial
   let inputHash ← sha256 #[] (some input.compress)
@@ -133,7 +134,7 @@ private def burgersCertificates (eligible : Bool) (output : Option RunOutput.Opt
   let trace ← IO.mkRef (#[] : Array E1.SSPRK3.Step)
   return {
     observe := fun saved => do
-      let record := trajectory.map fun b => E1.SSPRK3.observe dx saved.dt saved.input ⟨b, b, b, b, b⟩
+      let record := trajectory.map fun b => E1.SSPRK3.observeShared dx saved.dt saved.input ⟨b, b, b, b, b⟩
       if let some observed := record then
         trace.modify (·.push observed)
       if let (1, some budget, some rev) := (saved.number, request, revision) then
@@ -283,6 +284,23 @@ private def eulerIntervalEvidence (request : RunOutput.IntervalLimits) (gamma : 
           "Faithful binary64 word recovery and accurate build provenance."])])
   }
 
+open FV.Contracts.Certification in
+private def unavailableGuarantees (reason : String) (claims : List String)
+    (request : Option GuaranteeRequest) : Json :=
+  let verdict := Json.mkObj (RunOutput.e1Status "unavailable" reason)
+  let methods := request.elim [] fun r =>
+    [(Family.burgersDyadic.key, r.burgers.isSome), (Family.musclDyadic.key, r.muscl.isSome),
+      (Family.eulerDyadic.key, r.euler.isSome), (Family.burgersShadow.key, r.shadow.isSome),
+      ("a-priori", r.aPriori.isSome)].filterMap fun (method, selected) =>
+        if selected then some (method, verdict) else none
+  let real := Json.mkObj [("arithmetic", "exact-real"), ("disposition", "conditional"),
+    ("legacy_refinement_ids", toJson ([] : List String)), ("refinement_ids", toJson claims),
+    ("statements", toJson ([] : List Json))]
+  Json.mkObj ([("schema_version", toJson (1 : Nat)), ("exact_real", real),
+    ("qualified_methods", toJson ([] : List Json)), ("legacy", Json.mkObj []),
+    ("request", toJson (request.map (·.source))), ("request_sha256", toJson (request.map (·.digest))),
+    ("replay", .null), ("results", Json.mkObj methods)] ++ RunOutput.e1Status "unavailable" reason)
+
 /-- Model parameters and manifest additions supplied by the case file. -/
 private structure RunSetup where
   modelParameters : List (String × Json)
@@ -294,14 +312,18 @@ private structure RunSetup where
   burgers : Bool := false
   flux : String := "rusanov"
   fluxDisplay : String := "Rusanov"
+  limiterLabel : Option String := none
+  certificateUnavailable : Option String := none
+  invariantDomain : Option CaseFile.InvariantDomain := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
     (reference : Float → Except String (Option (Array (List Float)))) (certificates : Certificates S)
     (r : FV1D.ReconstructionOption Float) (mesh : FV1D.MeshOption Float) (w xs : Array Float)
     (setup : RunSetup) (dump : Bool) (options : NumericalOptions) (output : Option RunOutput.Options)
-    (args : List String) : IO UInt32 := do
-  let h := minArray w
+    (args : List String) (path : FV.Contracts.Certification.Path) (legacyEligible : Bool)
+    (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+  let h := if setup.flux == "hll" || setup.invariantDomain.isSome then 1 else minArray w
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
     | .error msg =>
@@ -319,28 +341,41 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .firstOrder => ("first-order", none, none)
     | .muscl l => ("muscl", some (limiterName l), none)
     | .wenoJS5 e => ("weno-js5", none, some e)
+  let limiterLabel := setup.limiterLabel.or limiter
+  let claims := if let some selection := setup.invariantDomain then selection.claims
+    else if setup.flux == "hll" then burgersHLLClaims
+    else if setup.limiterLabel.isSome then [] else refinementIds model r options.integrator mesh
   let rows := Array.map row
   let modelName := match model with
     | .burgers => "burgers"
     | .euler => "euler"
     | .advection => "advection"
-  let interval ← (output.bind (·.interval)).mapM fun request =>
+  let certificateOutput := if setup.certificateUnavailable.isSome then none else output
+  let interval ← (certificateOutput.bind (·.interval)).mapM fun request =>
     intervalEvidence request setup.burgers r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
-  let eulerInterval ← (output.bind (·.eulerInterval)).mapM fun request =>
+  let eulerInterval ← (certificateOutput.bind (·.eulerInterval)).mapM fun request =>
     eulerIntervalEvidence request setup.gamma r mesh options modelName spatial setup.meshKind w.size (rows initial)
+  let guarantees ← certificateOutput.mapM fun _ => do
+    let provenance ← request.mapM fun _ => do
+      let revision ← e1Revision "--guarantees"
+      let executable ← IO.appPath
+      return (revision, ← sha256 #["--zero", "--", executable.toString])
+    FV.Contracts.Certification.collectGuarantees path request w.size plan.count options.cfl options.cflMax initial row provenance
   let target := options.schedule.target.elim Json.null RunOutput.number
-  let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiter
+  let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiterLabel
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
     (setup.modelParameters ++ [("cfl", RunOutput.number options.cfl),
       ("cfl_max", RunOutput.number options.cflMax), ("final_time", target), ("steps_planned", toJson plan.count),
-      ("reconstruction", toJson spatial), ("limiter", toJson limiter),
+      ("reconstruction", toJson spatial), ("limiter", toJson limiterLabel),
       ("weno_epsilon", epsilon.elim Json.null RunOutput.number)])
-    ([("exact_real_refinement", toJson (refinementIds model r options.integrator mesh))] ++ setup.extra)
+    ([("exact_real_refinement", toJson claims)] ++ setup.extra ++
+      setup.invariantDomain.toList.map (fun mode => ("invariant_domain", toJson mode.mode)))
   if let some writer := writer then
     writer.sample 0 0 0 (rows initial) (some options.cfl) none
     writer.diagnostics.flush
   let result ← evolve physics options plan h initial fun saved => do
     certificates.observe saved
+    if let some collector := guarantees then collector.observe saved
     if let some evidence := interval then evidence.observe saved.dt (rows saved.output)
     if let some evidence := eulerInterval then evidence.observe saved.dt (rows saved.output)
     if let some writer := writer then
@@ -361,14 +396,26 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     let (e1, e1s) ← certificates.finish steps
     let evidence ← interval.mapM (·.finish steps)
     let eulerEvidence ← eulerInterval.mapM (·.finish steps)
-    let runSummary := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
-      ("stage_cfl_above_planned", toJson summary.abovePlanned)]
-    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++ eulerEvidence.toList
+    let runSummary := Json.mkObj ([("max_stage_cfl", RunOutput.number summary.maximum),
+      ("stage_cfl_above_planned", toJson summary.abovePlanned)] ++
+      setup.invariantDomain.toList.flatMap (fun _ => [("scaled_cell_stages", toJson summary.scaledCells),
+        ("muscl_limited_cell_stages", toJson summary.limitedCells)]))
+    let guaranteed ← guarantees.mapM fun collector => do
+      let legacy := FV.Contracts.Certification.legacyReferences legacyEligible writer.options.e1sBudget.isSome
+        e1 e1s evidence eulerEvidence
+      return ("guarantees", ← collector.finish steps legacy)
+    let unavailable := setup.certificateUnavailable.toList.flatMap fun reason =>
+      let verdict := Json.mkObj (RunOutput.e1Status "unavailable" reason)
+      [("guarantees", unavailableGuarantees reason claims request)] ++
+        (writer.options.interval.toList.map fun _ => ("interval_trajectory_certification", verdict)) ++
+        (writer.options.eulerInterval.toList.map fun _ => ("euler_interval_trajectory_certification", verdict))
+    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++
+      eulerEvidence.toList ++ guaranteed.toList ++ unavailable
       }.finish steps time exact e1 e1s
   if summary.abovePlanned > 0 then
     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
       s!"at {summary.abovePlanned} FE inputs (max {sci summary.maximum}, cfl-max {sci options.cflMax})")
-  let scheme := limiter.elim spatial (fun name => s!"muscl({name})")
+  let scheme := limiterLabel.elim spatial (fun name => s!"muscl({name})")
   IO.println s!"{modelName} {setup.fluxDisplay} / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
   if let (true, some ref) := (setup.errors, exact) then
     let errors := (List.range columns.length).map fun k =>
@@ -427,11 +474,13 @@ private def wordsSha256 (words : Array String) : String :=
 /-- Run a resolved case through the unified interface. The case was validated before this call. -/
 private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : CaseFile.Resolved)
     (cellsOverride snapshotOverride : Option Nat) (dump : Bool) (output : Option RunOutput.Options)
-    (args : List String) : IO UInt32 := do
+    (args : List String) (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
   let c := res.case
   let n := res.mesh.widths.size
   let r : FV1D.ReconstructionOption Float := match c.scheme with
     | .firstOrder => .firstOrder
+    -- On a symmetric uniform cell, limiting both centred face traces gives the MC slope.
+    | .muscl "barth-jespersen" => .muscl .mc
     | .muscl name => .muscl ((limiterOfName? name).getD .none)
     | .weno ε => .wenoJS5 ε
   let integrator : FV1D.TimeIntegrator := match c.time.integrator with
@@ -481,20 +530,48 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     ++ extra)
   let run {S : Type} (model : FV1DDriver.Model) (physics : Physics S) (initial : Array S)
       (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup) :=
+    let setup := if let some selection := c.invariantDomain then
+      { setup with
+        invariantDomain := some selection
+        certificateUnavailable := some CaseFile.InvariantDomain.certificateReason }
+      else setup
+    let certificates := if c.invariantDomain.isSome then
+      let status := RunOutput.e1Status "unavailable" CaseFile.InvariantDomain.certificateReason
+      { finish := fun _ => pure (status, status) }
+      else certificates
+    let legacyEligible := c.invariantDomain.isNone &&
+      (match model with | .burgers => burgersEligible r options mesh | _ => false)
+    let setup := match c.scheme with
+      | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
+      | _ => setup
     driveUnified model physics initial columns row reference certificates r mesh w xs setup dump options output args
+      ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request
   let dispatch : IO UInt32 ← match c.model with
   | .burgers => do
     let initial := res.initial.map (·[0]!)
-    let physics := burgersPhysics r mesh n
-    let eligible := burgersEligible r options mesh
-    let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
-      (physics.radius initial).toOption.map Prod.fst |>.getD 0
-      else 0
-    let certificates ← burgersCertificates eligible output dx radius initial
-    let setup : RunSetup :=
-      { meshKind, modelParameters := [("initial_condition", initialCondition [])],
-        extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true }
-    pure (run .burgers physics initial ["u"] (fun q => [q]) certificates setup)
+    if c.flux == some .hll then
+      let status := RunOutput.e1Status "unavailable" burgersHLLCertificateReason
+      let certificates : Certificates Float := { finish := fun _ => pure (status, status) }
+      let setup : RunSetup :=
+        { meshKind, modelParameters := [("initial_condition", initialCondition [])],
+          extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true,
+          flux := "hll", fluxDisplay := "HLL", certificateUnavailable := some burgersHLLCertificateReason }
+      pure (run .burgers (burgersHLLPhysics mesh n) initial ["u"] (fun q => [q]) certificates setup)
+    else
+      let physics := match c.invariantDomain with
+        | some (.burgersCheck lo hi) => burgersInvariantPhysics r dx n lo hi false
+        | some (.burgersScale lo hi) => burgersInvariantPhysics r dx n lo hi true
+        | _ => burgersPhysics r mesh n
+      let eligible := c.invariantDomain.isNone && burgersEligible r options mesh
+      let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
+        (physics.radius initial).toOption.map Prod.fst |>.getD 0
+        else 0
+      let certificates ← if c.invariantDomain.isSome then pure {}
+        else burgersCertificates eligible output dx radius initial
+      let setup : RunSetup :=
+        { meshKind, modelParameters := [("initial_condition", initialCondition [])],
+          extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true }
+      pure (run .burgers physics initial ["u"] (fun q => [q]) certificates setup)
   | .euler γ => do
     let initial : Array State := res.initial.map fun q => FV1D.triple q[0]! q[1]! q[2]!
     let valid := admissibleWith γ
@@ -505,7 +582,9 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       { meshKind, gamma := some γ, extra := [("case", caseJson)], errors := c.exact.isSome,
         modelParameters := [("gamma", RunOutput.number γ),
           ("initial_condition", initialCondition [("gamma", RunOutput.number γ)])] }
-    pure (run .euler (eulerPhysics r mesh n γ valid) initial eulerColumns
+    let physics := if c.invariantDomain.isSome then eulerInvariantPhysics r dx n γ valid
+      else eulerPhysics r mesh n γ valid
+    pure (run .euler physics initial eulerColumns
       (fun q => [q 0, q 1, q 2]) {} setup)
   | .advection velocity => do
     let setup : RunSetup :=
@@ -516,7 +595,8 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
   dispatch
 
 /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
-private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options) : IO UInt32 := do
+private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options)
+    (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
@@ -531,6 +611,10 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   let c ← match CaseFile.decode text with
     | .ok c => pure c
     | .error e => return ← invalid e
+  if let .muscl "barth-jespersen" := c.scheme then
+    let budget := output.any (fun o => o.e1Budget.isSome || o.e1sBudget.isSome || o.interval.isSome || o.eulerInterval.isSome)
+    if c.invariantDomain.isNone && (request.isSome || budget) then
+      return ← invalid "$.scheme.limiter: certificate requests for this uniform slope use mc"
   if let (.widths values, some k) := (c.grading, cells) then
     if k != values.size then
       return ← invalid s!"--cells {k} conflicts with $.mesh.grading.values ({values.size} widths)"
@@ -543,14 +627,25 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   let output := output.map fun o => match snapshotOverride, c.snapshotEvery with
     | none, some k => { o with every := k }
     | _, _ => o
-  runCase path bytes content res cells snapshotOverride dump output args
+  runCase path bytes content res cells snapshotOverride dump output args request
 
 def main (args : List String) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
+  let (args, requestFile) ← match FV.Contracts.Certification.splitGuarantees args with
+    | .ok result => pure result
+    | .error msg => return ← bad msg
   let rawArgs := args
   let (args, output) ← match RunOutput.parse args (enableInterval := true) with
     | .ok result => pure result
     | .error e => return ← bad e
-  caseMain rawArgs args output
+  if requestFile.isSome && output.isNone then return ← bad "--guarantees requires --output"
+  let request ← match requestFile with
+    | none => pure none
+    | some file => do
+      let bytes ← try FP2RequestStream.read file catch e => return ← bad s!"cannot read {file}: {e}"
+      match FV.Contracts.Certification.parseGuarantees bytes with
+      | .error msg => return ← bad msg
+      | .ok value => pure (some value)
+  caseMain rawArgs args output request

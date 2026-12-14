@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenges.FP3Blend",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": ["CFDLeanFP.BurgersFE.blend_cell_finite"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

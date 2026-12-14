@@ -1,0 +1,42 @@
+{
+  "head": "131753f8068597880ddd4bc3b939f006be1045da",
+  "tested": "1b38e60d5b68cfe3ac530e121a3c8d11ae5ec57e",
+  "tree": "7c2455ae1c2afc0fb07adc6fe5ebdf3a21bdc237",
+  "artifact": 16477343589,
+  "artifact_sha256": "sha256:0e04475f98f48b2b03bbc1f91b8650aaca2f92e5606797c18e2f632ad9b13ffe",
+  "run": 48688540026,
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "replay": {
+    "compiled_coefficient_words": [
+      "3fe8000000000000",
+      "3fd0000000000000",
+      "3fd5555555555555",
+      "3fe5555555555555"
+    ],
+    "controls": [
+      "missing SSPRK3 qualification",
+      "FE record cannot authorize SSPRK3",
+      "SSPRK3 record cannot authorize FE",
+      "SSPRK2 path unavailable",
+      "wrong integrator",
+      "wrong theorem",
+      "wrong scientific revision",
+      "other executable",
+      "malformed SSPRK3 record",
+      "common fixture with external=False",
+      "common fixture with external=True",
+      "changed initial word outside the envelope",
+      "FE peak over the binary64 limit",
+      "requested timestep cap violates CFL",
+      "envelope has no retention margin",
+      "last prefix over budget",
+      "cap below first saved timestep",
+      "fixed plan above cap",
+      "independently revalidated strict prefix",
+      "later stage CFL rejection issues no manifest"
+    ],
+    "executable_sha256": "9a25342e1233e6d44a88b3a44d6f1ec0aa483a9abdb96a23accc03110aa283b2",
+    "qualification_sha256": "e01d1500b9f5cda41baff7a62cee4df26e3b4845ee6ea026c0541ec64cf879db",
+    "scientific_revision": "1b38e60d5b68cfe3ac530e121a3c8d11ae5ec57e"
+  }
+}

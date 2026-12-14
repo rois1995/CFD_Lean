@@ -69,15 +69,6 @@ private theorem weighted_triangle {n : Nat} {dx : ℚ} (hdx : 0 ≤ dx)
   simpa only [weightedDist, mul_add] using
     mul_le_mul_of_nonneg_left (E1.distance_triangle u v w) (show (0 : ℝ) ≤ dx by exact_mod_cast hdx)
 
-private theorem sharedExact_eq {n : Nat} [NeZero n] (method : Method) (dx dt : ℚ)
-    (state : Fin n → ℝ) :
-    Interval.sharedBurgersExact method dx dt (Array.ofFn state) =
-      Array.ofFn (Restart.realStep method dx dt state) := by
-  rw [Interval.sharedBurgersExact, Method.sharedStep_eq]
-  cases method
-  · exact (represents_iff_eq_ofFn _ _).mp (eulerStepArray_refines _ _ (represents_ofFn _))
-  · exact (represents_iff_eq_ofFn _ _).mp (ssprk3StepArray_refines _ _ (represents_ofFn _))
-
 private def defectBound {n : Nat} (dx : ℚ) (box : Array Interval.Dyadic)
     (shape : box.size = n) (next : Fin n → ℚ) : ℚ :=
   dx * (List.ofFn fun i : Fin n => Interval.cellBound (next i) (getElem box i.val (by simp [shape]))).sum
@@ -119,7 +110,7 @@ private def checkDefect {n : Nat} [NeZero n] (method : Method) (p : Nat) (dxWord
           rw [rel.cell i hv hi] at includes
           simpa [Interval.Encloses, values, Restart.real] using includes
         have sound : Interval.Enclosed box (Array.ofFn (Restart.realStep method dx dt (Restart.real center))) := by
-          simpa only [sharedExact_eq] using Interval.directBurgersAdapter_sound method p dxWord dx hinit result
+          simpa only [Restart.sharedExact_eq] using Interval.directBurgersAdapter_sound method p dxWord dx hinit result
         return ⟨defectBound dx box shape next, defectBound_sound hdx shape sound next⟩
       else throw .shape
 

@@ -1,4 +1,4 @@
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 import Mathlib.Basic.Real.Basic
 
 /-! Burgers E0: the real-number instance of the kernel arithmetic. With this instance the kernel is a (noncomputable)

@@ -58,7 +58,8 @@ def replay(baseline, candidate, revision):
         stop["time"] = {"integrator": "ssprk3", "cfl": 1, "cfl_max": 1, "steps": 1}
         failure = work / "burgers2d-stage-stop.json"
         write_case(failure, stop)
-        partial = replay_pair(binaries, digests, ["--case", failure], failure.stem, work, env, 2)
+        partial = replay_pair(binaries, digests, ["--case", failure], failure.stem, work, env,
+                              exit_status=2, cfl_stop=(1, 2))
         if not partial or "run.json" in partial:
             raise ValueError(f"{failure.stem}: expected partial snapshots without a completion manifest")
 

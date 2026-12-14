@@ -212,6 +212,12 @@
       <data key="node_module">CFDLean.Entropy.Scalar.Periodic</data>
       <data key="node_path">CFDLean/Entropy/Scalar/Periodic.lean</data>
     </node>
+    <node id="CFDLean.Exec.Arithmetic">
+      <data key="node_label">CFDLean.Exec.Arithmetic</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.Arithmetic</data>
+      <data key="node_path">CFDLean/Exec/Arithmetic.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.Binary64">
       <data key="node_label">CFDLean.Exec.E1.Binary64</data>
       <data key="node_layer">Exec</data>
@@ -260,12 +266,6 @@
       <data key="node_module">CFDLean.Exec.E1.ExactStep</data>
       <data key="node_path">CFDLean/Exec/E1/ExactStep.lean</data>
     </node>
-    <node id="CFDLean.Exec.E1.IntervalKernel">
-      <data key="node_label">CFDLean.Exec.E1.IntervalKernel</data>
-      <data key="node_layer">Exec</data>
-      <data key="node_module">CFDLean.Exec.E1.IntervalKernel</data>
-      <data key="node_path">CFDLean/Exec/E1/IntervalKernel.lean</data>
-    </node>
     <node id="CFDLean.Exec.E1.IntervalLimiter">
       <data key="node_label">CFDLean.Exec.E1.IntervalLimiter</data>
       <data key="node_layer">Exec</data>
@@ -277,6 +277,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.E1.IntervalQualification</data>
       <data key="node_path">CFDLean/Exec/E1/IntervalQualification.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.IntervalScalar">
+      <data key="node_label">CFDLean.Exec.E1.IntervalScalar</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.IntervalScalar</data>
+      <data key="node_path">CFDLean/Exec/E1/IntervalScalar.lean</data>
     </node>
     <node id="CFDLean.Exec.E1.IntervalTrajectory">
       <data key="node_label">CFDLean.Exec.E1.IntervalTrajectory</data>
@@ -434,11 +440,371 @@
       <data key="node_module">CFDLean.Exec.FV.AdvectionRefinement</data>
       <data key="node_path">CFDLean/Exec/FV/AdvectionRefinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.CartesianWeno">
+      <data key="node_label">CFDLean.Exec.FV.CartesianWeno</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.CartesianWeno</data>
+      <data key="node_path">CFDLean/Exec/FV/CartesianWeno.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.CellRates">
       <data key="node_label">CFDLean.Exec.FV.CellRates</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.CellRates</data>
       <data key="node_path">CFDLean/Exec/FV/CellRates.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.APriori">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APriori</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APriori</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APriori.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.APrioriNative">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriNative</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriNative</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriNative.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.APrioriRequest">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriRequest</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriRequest</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriRequest.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriRun</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriRun</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriRun.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.APrioriSSPRK3">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriSSPRK3</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriSSPRK3</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Extension/Paths.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/DriverRefinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Paths.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianChains.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianMUSCL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianSamples.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Chains</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Chains</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Chains.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/DriverRefinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Euler</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Euler</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/EulerReconstruction.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/EulerStages.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/ExecutedTransfers.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Local">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Local</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Local</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Local.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicChains.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Step">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Step</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Step</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Step.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Tableau.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.WENO</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.WENO</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/WENO.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/Geometry.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedEuler.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedScatter.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Interfaces">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Interfaces</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Interfaces</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Interfaces.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Tableau</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Tableau</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Tableau.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Burgers">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Burgers</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Burgers</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Burgers.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.BurgersMinmodTVD</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.BurgersMinmodTVD</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.C4CFL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.C4CFL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.C4CFL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/C4CFL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.C4Residual">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.C4Residual</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.C4Residual</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/C4Residual.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.CertificateSelection">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.CertificateSelection</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.CertificateSelection</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/CertificateSelection.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.DyadicEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.DyadicEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.DyadicEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/DyadicEvidence.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Euler</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Euler</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Euler.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerMinmodTraces">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerMinmodTraces</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerMinmodTraces</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerMinmodUpdate</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerMinmodUpdate</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.GuaranteeRequest</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.GuaranteeRequest</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.IndexedBalance">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.IndexedBalance</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.IndexedBalance</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/IndexedBalance.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.IndexedBoundary">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.IndexedBoundary</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.IndexedBoundary</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/IndexedBoundary.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/InvariantDomain.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.ManifestClaims">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ManifestClaims</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ManifestClaims</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ManifestClaims.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.ManifestEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ManifestEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ManifestEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ManifestEvidence.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Periodic2DBalance</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Periodic2DBalance</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.PeriodicBindings">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.PeriodicBindings</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.PeriodicBindings</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/PeriodicBindings.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.ReconstructedUpdate">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ReconstructedUpdate</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ReconstructedUpdate</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ReconstructedUpdate.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.RunManifest">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.RunManifest</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.RunManifest</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/RunManifest.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Rusanov">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Rusanov</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Rusanov</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Rusanov.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.SSP">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.SSP</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.SSP</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/SSP.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ShadowEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ShadowEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ShadowEvidence.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.EulerCompatibility">
       <data key="node_label">CFDLean.Exec.FV.EulerCompatibility</data>
@@ -451,6 +817,18 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Fixed2DCompatibility</data>
       <data key="node_path">CFDLean/Exec/FV/Fixed2DCompatibility.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.HighOrderNative">
+      <data key="node_label">CFDLean.Exec.FV.HighOrderNative</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.HighOrderNative</data>
+      <data key="node_path">CFDLean/Exec/FV/HighOrderNative.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.HighOrderSamples">
+      <data key="node_label">CFDLean.Exec.FV.HighOrderSamples</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.HighOrderSamples</data>
+      <data key="node_path">CFDLean/Exec/FV/HighOrderSamples.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Indexed2D">
       <data key="node_label">CFDLean.Exec.FV.Indexed2D</data>
@@ -476,11 +854,29 @@
       <data key="node_module">CFDLean.Exec.FV.Instances.Advection</data>
       <data key="node_path">CFDLean/Exec/FV/Instances/Advection.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Instances.AdvectionDiffusion">
+      <data key="node_label">CFDLean.Exec.FV.Instances.AdvectionDiffusion</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.AdvectionDiffusion</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/AdvectionDiffusion.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Instances.Burgers">
       <data key="node_label">CFDLean.Exec.FV.Instances.Burgers</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Instances.Burgers</data>
       <data key="node_path">CFDLean/Exec/FV/Instances/Burgers.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Instances.BurgersHLL">
+      <data key="node_label">CFDLean.Exec.FV.Instances.BurgersHLL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.BurgersHLL</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/BurgersHLL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Instances.BurgersPeriodic">
+      <data key="node_label">CFDLean.Exec.FV.Instances.BurgersPeriodic</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.BurgersPeriodic</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/BurgersPeriodic.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Instances.Euler">
       <data key="node_label">CFDLean.Exec.FV.Instances.Euler</data>
@@ -584,6 +980,12 @@
       <data key="node_module">CFDLean.Exec.FV.TimeCompatibility</data>
       <data key="node_path">CFDLean/Exec/FV/TimeCompatibility.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.TimeLegacyProofs">
+      <data key="node_label">CFDLean.Exec.FV.TimeLegacyProofs</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.TimeLegacyProofs</data>
+      <data key="node_path">CFDLean/Exec/FV/TimeLegacyProofs.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV1D">
       <data key="node_label">CFDLean.Exec.FV1D</data>
       <data key="node_layer">Exec</data>
@@ -637,12 +1039,6 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FixedMeshRefinement</data>
       <data key="node_path">CFDLean/Exec/FixedMeshRefinement.lean</data>
-    </node>
-    <node id="CFDLean.Exec.Kernel">
-      <data key="node_label">CFDLean.Exec.Kernel</data>
-      <data key="node_layer">Exec</data>
-      <data key="node_module">CFDLean.Exec.Kernel</data>
-      <data key="node_path">CFDLean/Exec/Kernel.lean</data>
     </node>
     <node id="CFDLean.Exec.LimiterKernel">
       <data key="node_label">CFDLean.Exec.LimiterKernel</data>
@@ -1658,6 +2054,42 @@
       <data key="node_module">CFDLean.Time.SSP</data>
       <data key="node_path">CFDLean/Time/SSP.lean</data>
     </node>
+    <node id="CFDLean.Verification.BlocksBLKChallenge">
+      <data key="node_label">CFDLean.Verification.BlocksBLKChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksBLKChallenge</data>
+      <data key="node_path">CFDLean/Verification/BlocksBLKChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksBLKVerify">
+      <data key="node_label">CFDLean.Verification.BlocksBLKVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksBLKVerify</data>
+      <data key="node_path">CFDLean/Verification/BlocksBLKVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHLLXChallenge">
+      <data key="node_label">CFDLean.Verification.BlocksHLLXChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHLLXChallenge</data>
+      <data key="node_path">CFDLean/Verification/BlocksHLLXChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHLLXVerify">
+      <data key="node_label">CFDLean.Verification.BlocksHLLXVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHLLXVerify</data>
+      <data key="node_path">CFDLean/Verification/BlocksHLLXVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHOChallenge">
+      <data key="node_label">CFDLean.Verification.BlocksHOChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHOChallenge</data>
+      <data key="node_path">CFDLean/Verification/BlocksHOChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHOVerify">
+      <data key="node_label">CFDLean.Verification.BlocksHOVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHOVerify</data>
+      <data key="node_path">CFDLean/Verification/BlocksHOVerify.lean</data>
+    </node>
     <node id="CFDLean.Verification.BurgersB0Challenge">
       <data key="node_label">CFDLean.Verification.BurgersB0Challenge</data>
       <data key="node_layer">Verification</data>
@@ -1730,17 +2162,17 @@
       <data key="node_module">CFDLean.Verification.BurgersB4Verify</data>
       <data key="node_path">CFDLean/Verification/BurgersB4Verify.lean</data>
     </node>
-    <node id="CFDLean.Verification.BurgersE0Challenge">
-      <data key="node_label">CFDLean.Verification.BurgersE0Challenge</data>
+    <node id="CFDLean.Verification.BurgersE0SharedChallenge">
+      <data key="node_label">CFDLean.Verification.BurgersE0SharedChallenge</data>
       <data key="node_layer">Verification</data>
-      <data key="node_module">CFDLean.Verification.BurgersE0Challenge</data>
-      <data key="node_path">CFDLean/Verification/BurgersE0Challenge.lean</data>
+      <data key="node_module">CFDLean.Verification.BurgersE0SharedChallenge</data>
+      <data key="node_path">CFDLean/Verification/BurgersE0SharedChallenge.lean</data>
     </node>
-    <node id="CFDLean.Verification.BurgersE0Verify">
-      <data key="node_label">CFDLean.Verification.BurgersE0Verify</data>
+    <node id="CFDLean.Verification.BurgersE0SharedVerify">
+      <data key="node_label">CFDLean.Verification.BurgersE0SharedVerify</data>
       <data key="node_layer">Verification</data>
-      <data key="node_module">CFDLean.Verification.BurgersE0Verify</data>
-      <data key="node_path">CFDLean/Verification/BurgersE0Verify.lean</data>
+      <data key="node_module">CFDLean.Verification.BurgersE0SharedVerify</data>
+      <data key="node_path">CFDLean/Verification/BurgersE0SharedVerify.lean</data>
     </node>
     <node id="CFDLean.Verification.BurgersE0bChallenge">
       <data key="node_label">CFDLean.Verification.BurgersE0bChallenge</data>
@@ -1765,6 +2197,132 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">CFDLean.Verification.BurgersE0cVerify</data>
       <data key="node_path">CFDLean/Verification/BurgersE0cVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsAPriori">
+      <data key="node_label">CFDLean.Verification.ContractsAPriori</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsAPriori</data>
+      <data key="node_path">CFDLean/Verification/ContractsAPriori.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsAPrioriCapture">
+      <data key="node_label">CFDLean.Verification.ContractsAPrioriCapture</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsAPrioriCapture</data>
+      <data key="node_path">CFDLean/Verification/ContractsAPrioriCapture.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsAPrioriRun">
+      <data key="node_label">CFDLean.Verification.ContractsAPrioriRun</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsAPrioriRun</data>
+      <data key="node_path">CFDLean/Verification/ContractsAPrioriRun.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsAPrioriSSPRK3Capture">
+      <data key="node_label">CFDLean.Verification.ContractsAPrioriSSPRK3Capture</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsAPrioriSSPRK3Capture</data>
+      <data key="node_path">CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsBurgersUniform">
+      <data key="node_label">CFDLean.Verification.ContractsBurgersUniform</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsBurgersUniform</data>
+      <data key="node_path">CFDLean/Verification/ContractsBurgersUniform.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1">
+      <data key="node_label">CFDLean.Verification.ContractsC1</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1Burgers">
+      <data key="node_label">CFDLean.Verification.ContractsC1Burgers</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1Burgers</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1Burgers.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1Euler">
+      <data key="node_label">CFDLean.Verification.ContractsC1Euler</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1Euler</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1Euler.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1SSP">
+      <data key="node_label">CFDLean.Verification.ContractsC1SSP</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1SSP</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1SSP.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1bTVD">
+      <data key="node_label">CFDLean.Verification.ContractsC1bTVD</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1bTVD</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1bTVD.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1bTraces">
+      <data key="node_label">CFDLean.Verification.ContractsC1bTraces</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1bTraces</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1bTraces.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC1bUpdate">
+      <data key="node_label">CFDLean.Verification.ContractsC1bUpdate</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1bUpdate</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1bUpdate.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsC4">
+      <data key="node_label">CFDLean.Verification.ContractsC4</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC4</data>
+      <data key="node_path">CFDLean/Verification/ContractsC4.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsCertificateSelection">
+      <data key="node_label">CFDLean.Verification.ContractsCertificateSelection</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsCertificateSelection</data>
+      <data key="node_path">CFDLean/Verification/ContractsCertificateSelection.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsDyadic">
+      <data key="node_label">CFDLean.Verification.ContractsDyadic</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsDyadic</data>
+      <data key="node_path">CFDLean/Verification/ContractsDyadic.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsFluxControl">
+      <data key="node_label">CFDLean.Verification.ContractsFluxControl</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsFluxControl</data>
+      <data key="node_path">CFDLean/Verification/ContractsFluxControl.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsGeometry">
+      <data key="node_label">CFDLean.Verification.ContractsGeometry</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsGeometry</data>
+      <data key="node_path">CFDLean/Verification/ContractsGeometry.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsGeometryPeriodic">
+      <data key="node_label">CFDLean.Verification.ContractsGeometryPeriodic</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsGeometryPeriodic</data>
+      <data key="node_path">CFDLean/Verification/ContractsGeometryPeriodic.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsMultiBlock">
+      <data key="node_label">CFDLean.Verification.ContractsMultiBlock</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsMultiBlock</data>
+      <data key="node_path">CFDLean/Verification/ContractsMultiBlock.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsRun">
+      <data key="node_label">CFDLean.Verification.ContractsRun</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsRun</data>
+      <data key="node_path">CFDLean/Verification/ContractsRun.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsShadow">
+      <data key="node_label">CFDLean.Verification.ContractsShadow</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsShadow</data>
+      <data key="node_path">CFDLean/Verification/ContractsShadow.lean</data>
     </node>
     <node id="CFDLean.Verification.FV1DNonuniformArrayChallenge">
       <data key="node_label">CFDLean.Verification.FV1DNonuniformArrayChallenge</data>
@@ -1874,6 +2432,24 @@
       <data key="node_module">CaseFile</data>
       <data key="node_path">CaseFile.lean</data>
     </node>
+    <node id="Challenges.BlocksBLK">
+      <data key="node_label">Challenges.BlocksBLK</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.BlocksBLK</data>
+      <data key="node_path">Challenges/BlocksBLK.lean</data>
+    </node>
+    <node id="Challenges.BlocksHLLX">
+      <data key="node_label">Challenges.BlocksHLLX</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.BlocksHLLX</data>
+      <data key="node_path">Challenges/BlocksHLLX.lean</data>
+    </node>
+    <node id="Challenges.BlocksHO">
+      <data key="node_label">Challenges.BlocksHO</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.BlocksHO</data>
+      <data key="node_path">Challenges/BlocksHO.lean</data>
+    </node>
     <node id="Challenges.BurgersB0">
       <data key="node_label">Challenges.BurgersB0</data>
       <data key="node_layer">Verification</data>
@@ -1910,11 +2486,11 @@
       <data key="node_module">Challenges.BurgersB4</data>
       <data key="node_path">Challenges/BurgersB4.lean</data>
     </node>
-    <node id="Challenges.BurgersE0">
-      <data key="node_label">Challenges.BurgersE0</data>
+    <node id="Challenges.BurgersE0Shared">
+      <data key="node_label">Challenges.BurgersE0Shared</data>
       <data key="node_layer">Verification</data>
-      <data key="node_module">Challenges.BurgersE0</data>
-      <data key="node_path">Challenges/BurgersE0.lean</data>
+      <data key="node_module">Challenges.BurgersE0Shared</data>
+      <data key="node_path">Challenges/BurgersE0Shared.lean</data>
     </node>
     <node id="Challenges.BurgersE0b">
       <data key="node_label">Challenges.BurgersE0b</data>
@@ -2012,6 +2588,42 @@
       <data key="node_module">StatementChecks</data>
       <data key="node_path">StatementChecks.lean</data>
     </node>
+    <node id="benchmarks.C3GenericFV1DArchiveIdentity">
+      <data key="node_label">benchmarks.C3GenericFV1DArchiveIdentity</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3GenericFV1DArchiveIdentity</data>
+      <data key="node_path">benchmarks/C3GenericFV1DArchiveIdentity.lean</data>
+    </node>
+    <node id="benchmarks.C3PeriodicRateArchive">
+      <data key="node_label">benchmarks.C3PeriodicRateArchive</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicRateArchive</data>
+      <data key="node_path">benchmarks/C3PeriodicRateArchive.lean</data>
+    </node>
+    <node id="benchmarks.C3PeriodicRateTypes">
+      <data key="node_label">benchmarks.C3PeriodicRateTypes</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicRateTypes</data>
+      <data key="node_path">benchmarks/C3PeriodicRateTypes.lean</data>
+    </node>
+    <node id="benchmarks.C3PeriodicReconstructionArchive">
+      <data key="node_label">benchmarks.C3PeriodicReconstructionArchive</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicReconstructionArchive</data>
+      <data key="node_path">benchmarks/C3PeriodicReconstructionArchive.lean</data>
+    </node>
+    <node id="benchmarks.C3PeriodicReconstructionTypes">
+      <data key="node_label">benchmarks.C3PeriodicReconstructionTypes</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicReconstructionTypes</data>
+      <data key="node_path">benchmarks/C3PeriodicReconstructionTypes.lean</data>
+    </node>
+    <node id="benchmarks.C3PeriodicResidualArchive">
+      <data key="node_label">benchmarks.C3PeriodicResidualArchive</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicResidualArchive</data>
+      <data key="node_path">benchmarks/C3PeriodicResidualArchive.lean</data>
+    </node>
     <node id="benchmarks.E1DirectIntervalLimiterReplay">
       <data key="node_label">benchmarks.E1DirectIntervalLimiterReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2024,12 +2636,6 @@
       <data key="node_module">benchmarks.E1DirectIntervalReplay</data>
       <data key="node_path">benchmarks/E1DirectIntervalReplay.lean</data>
     </node>
-    <node id="benchmarks.E1EulerIntervalReplay">
-      <data key="node_label">benchmarks.E1EulerIntervalReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1EulerIntervalReplay</data>
-      <data key="node_path">benchmarks/E1EulerIntervalReplay.lean</data>
-    </node>
     <node id="benchmarks.E1GenericIntervalQualification">
       <data key="node_label">benchmarks.E1GenericIntervalQualification</data>
       <data key="node_layer">Benchmarks</data>
@@ -2041,30 +2647,6 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.E1IntervalLimiterReplay</data>
       <data key="node_path">benchmarks/E1IntervalLimiterReplay.lean</data>
-    </node>
-    <node id="benchmarks.E1IntervalReplay">
-      <data key="node_label">benchmarks.E1IntervalReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1IntervalReplay</data>
-      <data key="node_path">benchmarks/E1IntervalReplay.lean</data>
-    </node>
-    <node id="benchmarks.E1LimiterReplay">
-      <data key="node_label">benchmarks.E1LimiterReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1LimiterReplay</data>
-      <data key="node_path">benchmarks/E1LimiterReplay.lean</data>
-    </node>
-    <node id="benchmarks.E1NativeReplay">
-      <data key="node_label">benchmarks.E1NativeReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1NativeReplay</data>
-      <data key="node_path">benchmarks/E1NativeReplay.lean</data>
-    </node>
-    <node id="benchmarks.E1PropagationReplay">
-      <data key="node_label">benchmarks.E1PropagationReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1PropagationReplay</data>
-      <data key="node_path">benchmarks/E1PropagationReplay.lean</data>
     </node>
     <node id="benchmarks.E1SSPRK3Replay">
       <data key="node_label">benchmarks.E1SSPRK3Replay</data>
@@ -2156,6 +2738,84 @@
       <data key="node_module">benchmarks.FV2DIndexedCaseReplay</data>
       <data key="node_path">benchmarks/FV2DIndexedCaseReplay.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.BlockControls">
+      <data key="node_label">benchmarks.ReviewCases.BlockControls</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockControls</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockControls.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockEuler">
+      <data key="node_label">benchmarks.ReviewCases.BlockEuler</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockEuler</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockEuler.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockFirstOrder">
+      <data key="node_label">benchmarks.ReviewCases.BlockFirstOrder</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockFirstOrder</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockFirstOrder.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockHLLX">
+      <data key="node_label">benchmarks.ReviewCases.BlockHLLX</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockHLLX</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockHLLX.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockHLLXDriver">
+      <data key="node_label">benchmarks.ReviewCases.BlockHLLXDriver</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockHLLXDriver</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockHLLXDriver.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockHOInstances">
+      <data key="node_label">benchmarks.ReviewCases.BlockHOInstances</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockHOInstances</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockHOInstances.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockHOLocal">
+      <data key="node_label">benchmarks.ReviewCases.BlockHOLocal</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockHOLocal</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockHOLocal.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.BlockTime">
+      <data key="node_label">benchmarks.ReviewCases.BlockTime</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockTime</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockTime.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.C3EulerClosure">
+      <data key="node_label">benchmarks.ReviewCases.C3EulerClosure</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C3EulerClosure</data>
+      <data key="node_path">benchmarks/ReviewCases/C3EulerClosure.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.C3EulerFV1DOperations">
+      <data key="node_label">benchmarks.ReviewCases.C3EulerFV1DOperations</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C3EulerFV1DOperations</data>
+      <data key="node_path">benchmarks/ReviewCases/C3EulerFV1DOperations.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.C3FV1DCertificateClosure">
+      <data key="node_label">benchmarks.ReviewCases.C3FV1DCertificateClosure</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C3FV1DCertificateClosure</data>
+      <data key="node_path">benchmarks/ReviewCases/C3FV1DCertificateClosure.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.C3FVDependencyClosure">
+      <data key="node_label">benchmarks.ReviewCases.C3FVDependencyClosure</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C3FVDependencyClosure</data>
+      <data key="node_path">benchmarks/ReviewCases/C3FVDependencyClosure.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.C4Fixture">
+      <data key="node_label">benchmarks.ReviewCases.C4Fixture</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C4Fixture</data>
+      <data key="node_path">benchmarks/ReviewCases/C4Fixture.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
       <data key="node_layer">Benchmarks</data>
@@ -2197,6 +2857,18 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.EulerTraces</data>
       <data key="node_path">benchmarks/ReviewCases/EulerTraces.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.FP2FECallbackType">
+      <data key="node_label">benchmarks.ReviewCases.FP2FECallbackType</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FP2FECallbackType</data>
+      <data key="node_path">benchmarks/ReviewCases/FP2FECallbackType.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.FP2FEFixture">
+      <data key="node_label">benchmarks.ReviewCases.FP2FEFixture</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FP2FEFixture</data>
+      <data key="node_path">benchmarks/ReviewCases/FP2FEFixture.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.FV1DUnified">
       <data key="node_label">benchmarks.ReviewCases.FV1DUnified</data>
@@ -2572,6 +3244,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.Budget" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.BurgersIntervalRelation" target="CFDLean.Exec.E1.DyadicRelation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -2592,7 +3269,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.DyadicRelation" target="CFDLean.Exec.E1.IntervalKernel">
+    <edge source="CFDLean.Exec.E1.DyadicRelation" target="CFDLean.Exec.E1.IntervalScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2617,22 +3294,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.ExactStep" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.ExactStep" target="CFDLean.Exec.RealScalar">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.E1.DyadicInterval">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.LimiterKernel">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.RealScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2672,7 +3339,22 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.IntervalKernel">
+    <edge source="CFDLean.Exec.E1.IntervalScalar" target="CFDLean.Exec.E1.DyadicInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalScalar" target="CFDLean.Exec.LimiterKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalScalar" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.IntervalScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2697,17 +3379,17 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.LimiterChecker" target="CFDLean.Exec.E1.Limiter">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.E1.LimiterChecker" target="CFDLean.Exec.E1.Propagation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.E1.PropagationChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.E1.SharedStep">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2802,6 +3484,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.SSPRK3Slots">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.ShadowBurgers" target="CFDLean.Exec.E1.RestartSoundness">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -2848,6 +3535,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.SharedIntervalLimiter" target="CFDLean.Exec.E1.SharedLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedLimiter" target="CFDLean.Exec.E1.Limiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2902,7 +3594,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.Euler2D" target="CFDLean.Exec.FV1D">
+    <edge source="CFDLean.Exec.Euler2D" target="CFDLean.Exec.FV.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2972,7 +3664,787 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Discrete.Periodic.WenoStencil">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Discrete.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Exec.MusclKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.CellRates" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriNative" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriRequest" target="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriRun" target="CFDLean.Exec.E1.RestartChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriRun" target="CFDLean.Exec.FV.Contracts.APrioriSSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriRun" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriSSPRK3" target="CFDLean.Exec.E1.SSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriSSPRK3" target="CFDLean.Exec.FV.Contracts.APriori">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" target="CFDLean.Exec.FV.Periodic1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" target="CFDLean.Exec.FV.Contracts.Blocks.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" target="CFDLean.Exec.FV.Instances.BurgersHLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" target="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" target="CFDLean.Exec.PeriodicMUSCLRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Step">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" target="CFDLean.Exec.FV.Contracts.Blocks.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Local" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Local" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL" target="CFDLean.Exec.FV.Reconstruction1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL" target="CFDLean.Exec.FV.Reconstruction2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL" target="CFDLean.Exec.LimiterRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL" target="CFDLean.Exec.PeriodicMUSCLRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains" target="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Step" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Local">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Step">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Local">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" target="CFDLean.Exec.FV.HighOrderSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" target="CFDLean.Exec.LimiterRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Contracts.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" target="CFDLean.Exec.FV.Indexed2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" target="CFDLean.Exec.FV.PeriodicRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Interfaces" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Interfaces" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Tableau" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Tableau" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Burgers" target="CFDLean.Exec.FV.Contracts.PeriodicBindings">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Burgers" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Burgers" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" target="CFDLean.Exec.NonuniformTransfer">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4CFL" target="CFDLean.Exec.FV.Contracts.C4Residual">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4CFL" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4Residual" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4Residual" target="CFDLean.Exec.FV.Instances.AdvectionDiffusion">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4Residual" target="CFDLean.Exec.FV.PeriodicRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.CertificateSelection" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.CertificateSelection" target="CFDLean.Exec.E1.ShadowBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.CertificateSelection" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.CertificateSelection" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.DyadicEvidence" target="CFDLean.Exec.FV.Contracts.CertificateSelection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Euler" target="CFDLean.Exec.FV.Contracts.PeriodicBindings">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Euler" target="CFDLean.Exec.FV.EulerCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Euler" target="CFDLean.Schemes.Euler.FV1DPositivity">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodTraces" target="CFDLean.Exec.EulerTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodTraces" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" target="CFDLean.Exec.FV.Contracts.EulerMinmodTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" target="CFDLean.Exec.FV.Contracts.ReconstructedUpdate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CFDLean.Exec.FV.Contracts.APrioriRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CaseFile.Sha256">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.IndexedBalance" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.IndexedBoundary" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.FV.Contracts.Rusanov">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.FV.PeriodicConservation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ManifestClaims" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ManifestEvidence" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Periodic2DBalance" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.PeriodicBindings" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ReconstructedUpdate" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Local">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ReconstructedUpdate" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.RunManifest" target="CFDLean.Exec.FV.Contracts.APrioriNative">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.RunManifest" target="CFDLean.Exec.FV.Contracts.ManifestClaims">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.RunManifest" target="CFDLean.Exec.FV.Contracts.ManifestEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Rusanov" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.SSP" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.SSP" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ShadowEvidence" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2998,6 +4470,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Fixed2DCompatibility" target="CFDLean.Exec.FV.Indexed2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.HighOrderNative" target="CFDLean.Exec.FV.HighOrderSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.HighOrderSamples" target="CFDLean.Exec.FV.CartesianWeno">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3047,12 +4529,37 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Instances.AdvectionDiffusion" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Instances.Burgers" target="CFDLean.Exec.FV.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Instances.Burgers" target="CFDLean.Exec.FV1D">
+    <edge source="CFDLean.Exec.FV.Instances.BurgersHLL" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersHLL" target="CFDLean.Exec.MusclKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.IndexedPeriodicFE">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.TimeCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3067,12 +4574,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3177,7 +4684,17 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Reconstruction2D" target="CFDLean.Exec.LimiterKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.SSPRK3Slots" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3187,12 +4704,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.TimeCompatibility">
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.TimeLegacyProofs">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3207,12 +4724,17 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.TimeCompatibility" target="CFDLean.Exec.FV1DUnifiedSSP">
+    <edge source="CFDLean.Exec.FV.TimeLegacyProofs" target="CFDLean.Exec.FV.TimeCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.TimeLegacyProofs" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.FV.Periodic1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3241,6 +4763,16 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.UnifiedMUSCL">
       <data key="edge_kind">import</data>
@@ -3307,7 +4839,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
-    <edge source="CFDLean.Exec.MusclKernel" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.MusclKernel" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3341,6 +4873,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.NonuniformKernel" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.NonuniformKernel" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>
@@ -3387,6 +4924,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.PeriodicBurgers" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.PeriodicBurgers" target="CFDLean.Exec.FV.Tableau">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3413,6 +4955,11 @@
       <data key="edge_target_layer">Physics</data>
     </edge>
     <edge source="CFDLean.Exec.PeriodicMUSCL" target="CFDLean.Exec.PeriodicMeshSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMUSCLRefinement" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3457,7 +5004,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.RealScalar" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.RealScalar" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3478,6 +5025,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Exec.ReconstructedKernel" target="CFDLean.Exec.NonuniformKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Refinement" target="CFDLean.Exec.FV.SpatialCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5192,6 +6744,116 @@
       <data key="edge_source_layer">Time</data>
       <data key="edge_target_layer">Time</data>
     </edge>
+    <edge source="CFDLean.Verification.BlocksBLKChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKChallenge" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Verification.BlocksBLKChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Verification.BlocksHLLXChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHOChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHOChallenge" target="CFDLean.Exec.FV.Contracts.ReconstructedUpdate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHOVerify" target="CFDLean.Verification.BlocksHOChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="CFDLean.Verification.BurgersB0Verify" target="CFDLean.Schemes.Burgers.RusanovForwardEuler">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -5252,27 +6914,32 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0Challenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0Challenge" target="CFDLean.Exec.RealScalar">
+    <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Exec.RealScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0Verify" target="CFDLean.Exec.Refinement">
+    <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Exec.FV1DUnifiedSSP">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0Verify" target="CFDLean.Verification.BurgersE0Challenge">
+    <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Verification.BurgersE0SharedChallenge">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0bChallenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Verification.ContractsBurgersUniform">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.BurgersE0bChallenge" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -5297,7 +6964,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0cChallenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.BurgersE0cChallenge" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -5332,12 +6999,177 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.FV1D">
+    <edge source="CFDLean.Verification.ContractsAPriori" target="CFDLean.Exec.FV.Contracts.APriori">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.ContractsAPriori" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsAPrioriCapture" target="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsAPrioriRun" target="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsAPrioriSSPRK3Capture" target="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsAPrioriSSPRK3Capture" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsBurgersUniform" target="CFDLean.Exec.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1Burgers" target="CFDLean.Exec.FV.Contracts.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1Euler" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1SSP" target="CFDLean.Exec.FV.Contracts.SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1bTVD" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1bTVD" target="CFDLean.Exec.E1.Limiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1bTVD" target="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1bTraces" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1bTraces" target="CFDLean.Exec.FV.Contracts.EulerMinmodTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC1bUpdate" target="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsC4" target="CFDLean.Exec.FV.Contracts.C4CFL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsCertificateSelection" target="CFDLean.Exec.FV.Contracts.CertificateSelection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsDyadic" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsFluxControl" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsFluxControl" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsGeometry" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsGeometry" target="CFDLean.Exec.FV.Contracts.IndexedBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsGeometry" target="CFDLean.Exec.FV.Contracts.IndexedBoundary">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsGeometry" target="CFDLean.Exec.FixedMeshFixtures">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsGeometryPeriodic" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsGeometryPeriodic" target="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsMultiBlock" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsMultiBlock" target="CFDLean.Exec.E1.Limiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsMultiBlock" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsRun" target="CFDLean.Exec.FV.Contracts.RunManifest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsShadow" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.Arithmetic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -5987,7 +7819,17 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.CartesianWeno">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.Blocks">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -6078,11 +7920,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FixedMeshRefinement">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Library</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean" target="CFDLean.Exec.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -6517,6 +8354,11 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
+    <edge source="CaseFile.Planar" target="CFDLean.Exec.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CaseFile.Planar" target="CFDLean.Exec.PeriodicMeshSeam">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -6567,6 +8409,21 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
+    <edge source="Challenges.BlocksBLK" target="CFDLean.Verification.BlocksBLKChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="Challenges.BlocksHLLX" target="CFDLean.Verification.BlocksHLLXChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="Challenges.BlocksHO" target="CFDLean.Verification.BlocksHOChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="Challenges.BurgersB0" target="CFDLean.Verification.BurgersB0Challenge">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -6597,7 +8454,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="Challenges.BurgersE0" target="CFDLean.Verification.BurgersE0Challenge">
+    <edge source="Challenges.BurgersE0Shared" target="CFDLean.Verification.BurgersE0SharedChallenge">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
@@ -6762,7 +8619,12 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV.TimeCompatibility">
+    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.CellRates">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
@@ -6772,7 +8634,17 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.HighOrderNative">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.Instances.BurgersHLL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
@@ -6806,6 +8678,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.FV.CartesianWeno">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="FV2Main" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>
@@ -6842,12 +8719,17 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FVMain" target="CFDLean.Exec.E1.SSPRK3Checker">
+    <edge source="FVMain" target="CFDLean.Exec.E1.SharedIntervalLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FVMain" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+    <edge source="FVMain" target="CFDLean.Exec.E1.SharedSSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.RunManifest">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
@@ -6871,6 +8753,21 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.BlocksBLKVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.BlocksHLLXVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.BlocksHOVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BurgersB0Verify">
       <data key="edge_kind">import</data>
@@ -6902,7 +8799,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0Verify">
+    <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0SharedVerify">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
@@ -6913,6 +8810,111 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0cVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPriori">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPrioriCapture">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPrioriSSPRK3Capture">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsBurgersUniform">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1bTVD">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1bTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1bUpdate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC4">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsCertificateSelection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsDyadic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsFluxControl">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsGeometryPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsMultiBlock">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsShadow">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
@@ -6952,22 +8954,72 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
     </edge>
+    <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.FV1DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.UnifiedBurgersRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicRateArchive" target="CFDLean.Exec.FV.Periodic2DAdvectionRate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicRateArchive" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicRateTypes" target="CFDLean.Exec.FV.Periodic2DAdvectionRate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicRateTypes" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicReconstructionArchive" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicReconstructionTypes" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicReconstructionTypes" target="CFDLean.Exec.FV.Periodic2DAdvectionRate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicResidualArchive" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="benchmarks.E1DirectIntervalLimiterReplay" target="CFDLean.Exec.E1.SharedIntervalLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1DirectIntervalReplay" target="CFDLean.Exec.E1.SharedInterval">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.Limiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
@@ -6988,31 +9040,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1IntervalLimiterReplay" target="CFDLean.Exec.E1.Limiter">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1IntervalReplay" target="CFDLean.Exec.E1.ExactStep">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1IntervalReplay" target="CFDLean.Exec.E1.IntervalTrajectory">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1LimiterReplay" target="CFDLean.Exec.E1.LimiterChecker">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1NativeReplay" target="CFDLean.Exec.Kernel">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1PropagationReplay" target="CFDLean.Exec.E1.PropagationChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
@@ -7112,12 +9139,207 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CaseFile.Indexed">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockFirstOrder" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockFirstOrder" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockFirstOrder" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockFirstOrder" target="CFDLean.Exec.FixedMeshFixtures">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHLLX" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHLLX" target="CFDLean.Exec.FV.Instances.BurgersHLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHLLXDriver" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHOInstances" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHOInstances" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHOInstances" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHOLocal" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockTime" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3EulerClosure" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3EulerFV1DOperations" target="CFDLean.Exec.E1.EulerInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FV1DCertificateClosure" target="FVMain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.RestartSoundness">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.ShadowBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedPropagation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedSSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.IndexedBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Periodic2DAdvectionRate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.UnifiedBurgersRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Verification.BurgersE0SharedVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Verification.ContractsBurgersUniform">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="FV2Main">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C4Fixture" target="CFDLean.Exec.FV.Contracts.C4CFL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="benchmarks.ReviewCases.E1.Binary64" target="CFDLean.Exec.E1.Binary64">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.E1.Budget" target="CFDLean.Exec.E1.Budget">
+    <edge source="benchmarks.ReviewCases.E1.Budget" target="CFDLean.Exec.E1.SharedStep">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
@@ -7143,6 +9365,16 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.EulerTraces" target="CFDLean.Exec.EulerTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FP2FECallbackType" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FP2FEFixture" target="CFDLean.Exec.FV.Contracts.APriori">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
@@ -7242,12 +9474,12 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.PeriodicBurgers" target="CFDLean.Exec.PeriodicBurgers">
+    <edge source="benchmarks.ReviewCases.PeriodicBurgers" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.PeriodicMUSCL" target="CFDLean.Exec.PeriodicMUSCL">
+    <edge source="benchmarks.ReviewCases.PeriodicMUSCL" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
@@ -7327,7 +9559,7 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="scripts.FV1DSmoke" target="CFDLean.Exec.FV1D">
+    <edge source="scripts.FV1DSmoke" target="CFDLean.Exec.NonuniformKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>

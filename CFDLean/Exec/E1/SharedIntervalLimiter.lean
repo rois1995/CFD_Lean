@@ -5,7 +5,7 @@ import CFDLean.Exec.E1.BurgersIntervalRelation
 namespace CFDLean.Exec.E1.Interval
 
 open CFDLean.Exec CFDLean.Exec.FV CFDLean.Exec.FV1D.Compatibility
-open CFDLean.Exec.FV1D (TimeIntegrator burgersStep burgersStep_dispatch)
+open CFDLean.Exec.FV1D (TimeIntegrator burgersStep)
 open CFDLean.Exec.Scalar
 
 def sharedMusclStep {σ : Type} [Scalar σ] [ScalarSign σ] (L : Limiter)
@@ -37,9 +37,8 @@ theorem sharedMusclStep_eq {σ : Type} [Scalar σ] [ScalarSign σ] [∀ n, OfNat
     sharedMusclStep L method dx dt u = burgersStep (.muscl L) method (.uniform dx) dt u := by
   have fe : E1M.sharedLimiterStep L dx dt = limiterEulerStepArray L dx dt :=
     funext (E1M.sharedLimiterStep_eq L dx dt)
-  rw [burgersStep_dispatch]
   cases method <;>
-    simp only [sharedMusclStep, runLegacySchedule, runAutonomous_fe, fe,
+    simp only [burgersStep, sharedMusclStep, runLegacySchedule, runAutonomous_fe, fe,
       limiterSsprk2StepArray_eqTableau, limiterSsprk3StepArray_eqTableau]
 
 theorem directAuditedMusclStep_eq {p : Nat} (L : Limiter) (method : TimeIntegrator) (dx dt : Eval p)

@@ -8,17 +8,10 @@ private def expectBudget (label : String) (dx dt : Float) (u : Array Float)
   unless checkStep dx dt u budget == expected do
     throw (IO.userError s!"shared E1 budget disagreement: {label}")
 
-private def compareWords (label : String) (dx dt : Float) (u : Array Float) : IO (Array UInt64) := do
-  let shared := (uniformBurgersFirstOrder dx dt u).map Float.toBits
-  let legacy := (eulerStepArray dx dt u).map Float.toBits
-  unless shared == legacy do
-    throw (IO.userError s!"shared E1 word disagreement: {label}")
-  return shared
-
 def main : IO Unit := do
   let rounding := #[1, 2, 0]
   let budget : Rat := 1 / 6755399441055744
-  let words ← compareWords "rounding" 3 1 rounding
+  let words := (uniformBurgersFirstOrder 3 1 rounding).map Float.toBits
   unless words == #[0x3feaaaaaaaaaaaab, 0x3ff1555555555556, 0x3ff1555555555555] do
     throw (IO.userError "shared E1 replay differs from the accepted independent words")
   expectBudget "rounding budget" 3 1 rounding budget true
@@ -27,13 +20,14 @@ def main : IO Unit := do
 
   let signedZero := Float.ofBits 0x8000000000000000
   let tiny := Float.ofBits 1
-  let checks := [
-    ("singleton seam", (1 : Float), (0.125 : Float), #[3]),
-    ("signed zero", 1, 0, #[signedZero, 0]),
-    ("zero timestep", 1, 0, #[1, -2, 3]),
-    ("finite underflow", 1, 1, #[tiny, 0, 0])]
-  for (label, dx, dt, u) in checks do
-    discard <| compareWords label dx dt u
+  let checks : List (String × Float × Float × Array Float × Array UInt64) := [
+    ("singleton seam", 1, 0.125, #[3], #[0x4008000000000000]),
+    ("signed zero", 1, 0, #[signedZero, 0], #[0x8000000000000000, 0]),
+    ("zero timestep", 1, 0, #[1, -2, 3], #[0x3ff0000000000000, 0xc000000000000000, 0x4008000000000000]),
+    ("finite underflow", 1, 1, #[tiny, 0, 0], #[1, 0, 0])]
+  for (label, dx, dt, u, expected) in checks do
+    unless (uniformBurgersFirstOrder dx dt u).map Float.toBits == expected do
+      throw (IO.userError s!"shared E1 replay word mismatch: {label}")
   expectBudget "singleton" 1 0.125 #[3] 0 true
   expectBudget "signed zero" 1 0 #[signedZero, 0] 0 true
   expectBudget "zero timestep" 1 0 #[1, -2, 3] 0 true

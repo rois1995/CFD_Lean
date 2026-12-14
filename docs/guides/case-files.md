@@ -11,7 +11,8 @@ lake build fv1d caseCheck
 .lake/build/bin/caseCheck cases/euler-density-wave.json --cells 64 --time 0.125
 ```
 
-[Version 2](#periodic-2d-schema-version-2) configures periodic advection or [indexed 2D runs](#indexed-2d-schema-version-2) in `fv2d`.
+[Version 2](#periodic-2d-schema-version-2) configures periodic advection, Burgers, Euler and
+[indexed 2D runs](#indexed-2d-schema-version-2) in `fv2d`.
 
 ## Running a case
 
@@ -64,6 +65,59 @@ planning CFL above 1 requires an explicit threshold at least as large as that CF
 | [`burgers-square-wave.json`](../../cases/burgers-square-wave.json) | `if` data, `composite` sampling, `map` grading, MUSCL without a limiter | `fv1d --case cases/burgers-square-wave.json` |
 | [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3, fixed policy; an artificial hot spot keeps the stage checks passing | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
 | [`euler-shock-tube-adaptive.json`](../../cases/euler-shock-tube-adaptive.json) | Plain shock tube, γ = 1.4, MUSCL van Leer, FE with the adaptive policy | `fv1d --case cases/euler-shock-tube-adaptive.json` |
+
+### Burgers flux selection
+
+Burgers cases accept optional `scheme.flux`. Use `"hll"` with
+`"reconstruction": "first-order"` or use `"rusanov"` to select the
+default Burgers flux explicitly. Advection and Euler cases reject
+`scheme.flux` at decode time. HLL supports FE, SSPRK2 and SSPRK3 on
+periodic 1D and periodic 2D meshes. Indexed Burgers supports FE, with
+prescribed boundary values and either HLL or Rusanov.
+
+The HLL scheduler sums the selected area-weighted Davis speeds over
+all face occurrences of each cell and divides once by its measure. The
+largest normalized cell rate plans the timestep and the guard checks it
+again at every FE input. On a uniform periodic line the resulting CFL
+can be twice the legacy maximum-face CFL at the same timestep. HLL and
+indexed Burgers require `0 < cfl ≤ cfl_max ≤ 1` for CFL-controlled
+runs. Indexed Burgers also checks the unit CFL limit on each explicitly
+fixed `dt` step.
+
+These runs report Float certification as unavailable. Their
+`exact_real_refinement` field identifies the conditional exact-real
+path. See the [periodic line](../../cases/hll-burgers-line.json),
+[periodic grid](../../cases/hll-burgers-periodic-grid.json) and
+[indexed triangles](../../cases/hll-burgers-indexed-triangles.json) examples.
+
+### Reconstructed invariant domains
+
+Set `scheme.invariant_domain` to opt in on a uniform periodic line or a
+zero-shear Cartesian mesh. The update uses Rusanov and supports FE, SSPRK2
+and SSPRK3. The configuration depends on the model and reconstruction.
+
+| Model and reconstruction | `invariant_domain` |
+| --- | --- |
+| Burgers MUSCL | `{"mode":"check","bounds":[-0.5,1.5]}` with minmod, MC, superbee, van Leer, van Albada or Barth–Jespersen |
+| Burgers WENO-JS5 | `{"mode":"scale","bounds":[-0.5,1.5]}` with finite ordered bounds that include the initial means |
+| Euler MUSCL or WENO-JS5 | `{"mode":"check"}` for strict positive density and pressure on all conserved samples |
+
+The CFL settings must satisfy `0 < cfl ≤ cfl_max ≤ 1`. The driver sums
+the external and auxiliary rates incident on each reconstruction sample,
+then divides by its weighted subcell volume. It plans with the largest of
+those normalized rates and checks it at every actual Forward Euler input.
+The diagnostic identifies the step, stage, cell and sample when a
+reconstruction or CFL check fails.
+
+Burgers WENO scales the raw face and interior samples about the cell mean
+with one factor per cell. The Euler guard requires admissible raw samples
+before flux evaluation. The run manifest records the selected mode,
+the maximum stage CFL and the number of cell-stage scaling or slope-limiter
+activations. The MUSCL count compares each cell's selected traces with the
+unlimited form of the same reconstruction.
+The conditional exact-real guarantees are listed in
+`exact_real_refinement`. Float certification is reported as unavailable
+with reason `unsupported-invariant-domain-reconstruction`.
 
 ## Convergence study of your own case
 
@@ -189,7 +243,9 @@ value of a duplicated key.
 | `initial_condition` | yes | `sampling` and the model fields |
 | `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
 | `scheme.reconstruction` | yes | `first-order`, `muscl` or `weno-js5` |
-| `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada` |
+| `scheme.flux` | no, Burgers only | `rusanov` (default) or `hll` with `first-order`. |
+| `scheme.invariant_domain` | no | [Reconstructed invariant-domain mode](#reconstructed-invariant-domains). |
+| `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada`. Uniform Burgers and Euler also accept `barth-jespersen`. |
 | `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
 | `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
 | `time.cfl` | yes | Finite positive planning CFL |
@@ -210,7 +266,10 @@ positive final time, the run takes one step and its exact reference preserves th
 step count requires a nonzero initial speed. The [periodic sine case](../../cases/advection-sine.json) includes a translated exact solution.
 
 A missing limiter selects unlimited MUSCL. The limiter names map to the Lean constructors `.none`, `.minmod`,
-`.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.
+`.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`. A uniform cell has symmetric face offsets. Bounding both
+centred traces by the three neighbouring means yields the MC slope in one dimension. The
+`barth-jespersen` setting uses that same implementation and records the selected name in the run.
+Requests for the existing certificates use the canonical `mc` setting and its established scope.
 
 ### Burgers example
 
@@ -310,22 +369,52 @@ lake build fv2d caseCheck
 .lake/build/bin/fv2d --case cases/burgers2d-sine-sheared-bj.json --cells 32 --output runs/burgers2d
 .lake/build/bin/fv2d --case cases/advection2d-sine-cosine.json --cells 32 --output runs/cartesian
 .lake/build/bin/fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --output runs/sheared
+.lake/build/bin/fv2d --case cases/euler2d-density-wave.json --cells 32 --output runs/euler2d
 .lake/build/bin/caseCheck cases/advection2d-sine-cosine-sheared-bj.json --cells 4 --time 0.5
 ```
 
 | Key | Rule |
 | --- | --- |
 | `schema_version` | `2`. Version 1 retains the 1D schema above. |
-| `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, or `{"name":"burgers"}`. Burgers fixes the flux direction to `(1,1)` and rejects `velocity`. |
-| `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. The domain is the affine image of the periodic unit square. |
-| `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling` and a scalar expression `u`. |
-| `scheme.reconstruction` | `first-order` or `muscl`. |
-| `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. |
+| `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, `{"name":"burgers"}` with flux direction `(1,1)`, or `{"name":"euler","gamma":1.4}` with `gamma > 1`. |
+| `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. Euler requires `s = 0`. |
+| `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling`. Scalar models use an expression `u`. Euler uses primitive expressions `density`, `velocity` as `[vx, vy]`, and `pressure`. |
+| `scheme.reconstruction` | `first-order` or `muscl` for all three models. Cartesian Burgers and Euler also accept `weno-js5`. |
+| `scheme.flux` | Optional on Burgers. `rusanov` (default) or `hll` with `first-order`. |
+| `scheme.invariant_domain` | Optional [reconstructed invariant-domain mode](#reconstructed-invariant-domains). |
+| `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. Cartesian Burgers and Euler also accept `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`. |
+| `scheme.weno_epsilon` | Positive regularization for `weno-js5`, default `1e-6`. |
 | `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
+
+Euler checks each sampled primitive state and averages conservative quantities over the cell. The
+[density wave example](../../cases/euler2d-density-wave.json) transports a two-dimensional density
+field with constant pressure and velocity. All three integrators (`fe`, `ssprk2`, `ssprk3`) use
+Rusanov with the selected reconstruction. At each Forward Euler input the driver validates the cell states
+and divides the sum of area-weighted incident wave speeds by twice the cell volume. The maximum
+cell rate sets the timestep scale. Output includes density, both momenta and total energy density.
+Periodic boundary transfer is zero. Runtime admissibility checks and numerical conservation controls
+cover this execution path.
+
+The directional limiter uses the generated row-major periodic cells and the east and north face families.
+Its backward and forward differences come from adjacent averages along the face normal. The shared limiter
+supplies one slope for the pair of faces in that direction.
+Barth–Jespersen in two dimensions scales a cell gradient using the bounds at its four faces.
+Euler checks the reconstructed conservative states. If any face trace is inadmissible, all traces
+from that cell use its average for that stage. The flux and CFL reduction consume the same traces.
+
+WENO uses five periodic cell averages in the direction normal to the face. The transverse CWENO
+reconstruction turns five of those face averages into a polynomial along the face. Three Gauss points
+then supply the pair states for the integrated Rusanov flux. If any point on a side is inadmissible,
+that side uses its cell mean at all three points. The stage CFL takes the largest wave speed among
+the points of each face. Euler and Burgers use the same reconstruction and quadrature interface.
+Choose `fe`, `ssprk2` or `ssprk3` independently of the reconstruction. A convergence study intended
+to measure fifth-order spatial behavior needs a separate time-step refinement check.
 
 The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
 and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant
-`s`. The benchmark files keep this constant equal to the mesh shear. Cases reject 1D grading and the 1D limiter names.
+`s`. The benchmark files keep this constant equal to the mesh shear. Periodic 2D cases reject 1D grading.
+Sheared cases retain unlimited
+MUSCL and Barth–Jespersen where supported. The directional limiters require a Cartesian grid.
 The generated geometry and logical wave speed must be finite. The Burgers study cases use
 `1 + sin(2*pi*(x - s*y + y))/4` with `s` equal to `mesh.shear`, as checked by the native regression.
 
@@ -356,11 +445,12 @@ lake exe fv2d --case cases/fixed-euler-triangles.json --dump --output runs/trian
 lake exe caseCheck cases/fixed-euler-triangles.json
 ```
 
-The four one-step fixtures are
+The one-step fixtures include
 [scalar triangles](../../cases/fixed-scalar-triangles.json),
 [scalar patch](../../cases/fixed-scalar-patch.json),
-[Euler triangles](../../cases/fixed-euler-triangles.json) and
-[Euler patch](../../cases/fixed-euler-patch.json).
+[Euler triangles](../../cases/fixed-euler-triangles.json),
+[Euler patch](../../cases/fixed-euler-patch.json) and
+[Burgers HLL triangles](../../cases/hll-burgers-indexed-triangles.json).
 The retired `--model` and `--mesh triangles|patch` options point to these cases.
 
 | Key | Indexed mesh setting |
@@ -370,18 +460,28 @@ The retired `--model` and `--mesh triangles|patch` options point to these cases.
 | `mesh.faces` | Ordered `{"owner":0,"neighbour":1,"area":[-1,2]}` records. The vector points outward from the owner. |
 | `mesh.boundaries` | Ordered records with `owner`, outward `area` and optional string `name`. |
 | `mesh.name` | Optional name written to the run manifest's `mesh.kind`, defaulting to `"indexed-2d"`. The bundled cases save their legacy fixture names. |
-| `model` | `{"name":"advection","velocity":[1,2]}` or `{"name":"euler","gamma":2}`. Gamma must exceed 1. |
-| `initial_condition.values` | One number per cell for advection, or one Euler primitive object such as `{"density":2,"velocity":[1,-1],"pressure":5}`. |
-| `boundary_condition` | Advection requires `{"kind":"prescribed","values":[…]}` with one number per boundary face. Euler requires `{"kind":"copy-owner"}` and uses the input state of each face's owner on every step. |
+| `model` | `{"name":"advection","velocity":[1,2]}`, `{"name":"burgers"}`, or `{"name":"euler","gamma":2}`. Gamma must exceed 1. |
+| `initial_condition.values` | One number per cell for advection and Burgers, or one Euler primitive object such as `{"density":2,"velocity":[1,-1],"pressure":5}`. |
+| `boundary_condition` | Advection and Burgers require `{"kind":"prescribed","values":[…]}` with one number per boundary face. Euler requires `{"kind":"copy-owner"}` and uses the input state of each face's owner on every step. |
 | `scheme.reconstruction` | `"first-order"`. |
+| `scheme.flux` | Optional on Burgers. `"rusanov"` (default) or `"hll"`. |
 | `time` | `{"integrator":"fe","policy":"fixed","dt":0.125,"steps":1}`. The timestep must be finite and positive, and the step count can be 0 through `10^9`. |
 | `output.snapshot_every` | Optional positive step count for structured output. `--snapshot-every` overrides it. |
 
 The reader checks volumes, finite coordinates and area vectors, valid indices and distinct interior owners and
 neighbours. Cell closure and agreement between polygon vertices, volumes and areas are the case author's
-responsibility. Indexed runs apply no CFL check, and `--cells` applies only to periodic cases.
+responsibility. The explicit `dt` benchmark mode uses its supplied timestep directly. `--cells` applies only to periodic cases.
 
-The driver prints initial and final amounts and the boundary rate of the last step. `--dump` prints the last
+Indexed Euler and Burgers can also use `"time":{"integrator":"fe","policy":"adaptive","cfl":0.15,"final_time":0.2}`.
+The driver checks the selected flux rate at every Forward Euler input and clips the final step to the
+requested time. The Burgers reduction divides by the cell volume. The Euler reduction divides by twice
+the cell volume and the Euler driver also checks density and pressure on the updated state. It accepts the same fixed and adaptive schedule fields as the periodic time
+reader. For this CFL-controlled route, `--dump` prints the final cell states in cell order. Structured output
+records the timestep and the signed boundary rate at each step, so the change in each weighted conserved
+quantity can be compared with the time-integrated boundary transfer. The CLI reports the completed step count
+and final time on the `steps` line.
+
+The driver prints initial and final amounts and the boundary rate of the last step. For explicit `dt` cases, `--dump` prints the last
 step's interior face transfers in record order, then final cell states in cell order. Zero steps produce a zero
 boundary rate and no face lines. `caseCheck` reports the decoded geometry and conserved initial and exterior
 state words with hashes. Geometry record hashes cover the compact JSON arrays, including indices and boundary

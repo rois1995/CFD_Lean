@@ -188,3 +188,25 @@ components through `storeCells` after both FE and blend. Check the existing
 stage boundaries before adding another copy. For a solver that only runs
 Forward Euler, profile repeated timesteps and test whether avoiding
 recomputation across steps offsets the cost of storing the components.
+
+
+## Keep fixed mesh data outside hot lookups
+
+A function that returns `Fin n → Float` can compile to a partially applied
+function that executes the whole body at each lookup. Inspect the generated
+code when profiling shows repeated array allocation. For a uniform grid,
+return the scalar width directly. For a graded grid, read the supplied width
+array. [The periodic 1D driver](../FV1DUnifiedDriver.lean) proves that both
+lookups agree with the original width field at every cell.
+
+Keep numerical literals separate from mesh data. The [Cartesian WENO driver](../FV2Main.lean)
+caches standard binary64 conversions of integer numerals through a compiler
+equality. The table is independent of the mesh. Data computed from stencil
+geometry must be refreshed when that geometry changes.
+
+Share reconstructed traces between CFL and flux when both consume the same
+stage state and mesh. The Cartesian WENO driver proves equality of the rate
+and Forward Euler projections of its prepared stage. Check complete paired
+runs for identical outputs and failed-stage diagnostics. Apply the same
+pattern to another scheme when profiling shows that the work saved outweighs
+the cost of retaining the traces.

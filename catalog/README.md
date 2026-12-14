@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-962 promised theorems, grouped by layer.
+1110 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -68,20 +68,20 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 93 | 0 | 61 | 4 | 28 |
+| Geometry | 97 | 0 | 65 | 4 | 28 |
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
-| Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 146 | 7 | 121 | 7 | 11 |
-| Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 333 | 0 | 311 | 0 | 22 |
-| **Total** | 962 | 17 | 722 | 30 | 193 |
+| Physics models | 98 | 0 | 5 | 0 | 93 |
+| Schemes | 162 | 7 | 137 | 7 | 11 |
+| Time | 134 | 0 | 107 | 0 | 27 |
+| Execution | 433 | 0 | 411 | 0 | 22 |
+| **Total** | 1110 | 17 | 864 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 752 |
-| method-free | 193 |
+| FVM | 894 |
+| method-free | 199 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -96,17 +96,17 @@ that this file equals the generated text. Do not edit by hand.
 | B2 | accepted | 23 |
 | B3 | accepted | 24 |
 | B4 | accepted | 14 |
-| E0 | accepted | 20 |
+| E0 | accepted | 9 |
 | E0b | accepted | 14 |
 | B3b | accepted | 40 |
 | E0c | accepted | 19 |
 | JST1 | candidate | 121 |
 | FV1D | accepted | 4 |
 | FVP | accepted | 1 |
-| FVA | accepted | 2 |
+| FVA | accepted | 3 |
 | FVN | accepted | 17 |
 | FVNA | accepted | 20 |
-| E1 | accepted | 4 |
+| E1 | accepted | 1 |
 | FVT | accepted | 5 |
 | WENO | accepted | 17 |
 | MD | accepted | 4 |
@@ -115,15 +115,19 @@ that this file equals the generated text. Do not edit by hand.
 | FGA | accepted | 4 |
 | E2 | accepted | 6 |
 | FV1D-U | accepted | 27 |
-| KU2 | accepted | 48 |
+| KU2 | accepted | 25 |
 | U3-E1 | accepted | 1 |
 | U3-E1P | accepted | 1 |
 | U3-E1S | accepted | 1 |
 | U3-E1M | accepted | 1 |
 | U3-E1I-B | accepted | 1 |
 | U3-E1I-M | accepted | 3 |
-| U3-E1E | accepted | 4 |
+| U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
+| C1 | accepted | 19 |
+| BLK | accepted | 45 |
+| BLK-HLLX | pending | 20 |
+| BLK-HO | accepted | 60 |
 
 ## Foundations (12)
 
@@ -142,7 +146,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (93)
+## Geometry (97)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -239,6 +243,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicMesh2D.liftedHead_sub_centroid` | MD-MESH-LR | FVM | accepted | The periodic lifted head advances by the prescribed displacement. |
 | `CFDLean.PeriodicMesh2D.displacement_det` | MD-MESH-LR | FVM | accepted | The east and north displacement determinant is the positive squared spacing. |
 | `CFDLean.PeriodicMesh2D.facePoint_offsets` | MD-MESH-LR | FVM | accepted | Both incident offsets reach the midpoint in the same lift. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract` | BLK-INST | FVM | accepted | The periodic line with positive cell widths satisfies the mesh contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract` | BLK-INST | FVM | accepted | Positive volumes and fixed mesh closure instantiate the indexed mesh contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract` | BLK-INST | FVM | accepted | The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures` | BLK-HLLX-PATH | FVM | pending | The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem. |
 
 ## Discrete operators (142)
 
@@ -424,7 +432,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Rusanov.energy_production_nonpos` | B4-S | FVM | accepted | The Burgers Rusanov operator does not produce energy: Σ u_i L_i(u) ≤ 0 for dx > 0. |
 | `CFDLean.JST1.Proofs.p4_15_5` | P4-15.5 | FVM | candidate | Linear wall-normal profile on a geometric mesh: L_k − L_s = (r−1)(ũ_k − ũ_s), and the fourth-difference wall flux produces ε4(r−1)λ[w]·[ũ] ≥ 0. |
 
-## Physics models (93)
+## Physics models (98)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -521,8 +529,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_2` | P5-20.2 | method-free | candidate | The paper's pressure, admissibility, velocity and primitive-to-conservative map equal M1's. |
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection_modelContract` | BLK-INST | FVM | accepted | The one-dimensional advection model meets the exact-real model contract on a convex set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection2D_modelContract` | BLK-INST | FVM | accepted | The two-dimensional advection model meets the exact-real model contract on a convex set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers_modelContract` | BLK-INST | FVM | accepted | The one-dimensional Burgers model meets the model contract on a closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract` | BLK-INST | FVM | accepted | The diagonal Burgers model meets the model contract on a closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract` | BLK-INST | FVM | accepted | The two-dimensional Euler model meets the model contract on the strictly admissible set. |
 
-## Schemes (146)
+## Schemes (162)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -672,8 +685,24 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicScalarMUSCL.traces_affine` | MD-MUSCL-A | FVM | accepted | Both chart-local limited traces reproduce the affine midpoint value. |
 | `CFDLean.Burgers.Rusanov.guarded_euler_monotone` | E1W-B-1 | FVM | accepted | Local center-slope bounds and face monotonicity imply order preservation on the product box. |
 | `CFDLean.Burgers.Rusanov.product_l1_contraction` | E1W-B-1 | FVM | accepted | Any order preserving conservative map contracts L¹ on the product box. |
+| `CFDLean.Exec.FV.Contracts.Blocks.rusanov_fluxContract` | BLK-INST | FVM | accepted | Rusanov satisfies the two oriented face identities using its admissible bar state. |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection_fluxContract` | BLK-INST | FVM | accepted | Signed upwind for one-dimensional advection satisfies the flux contract for any target set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection2D_fluxContract` | BLK-INST | FVM | accepted | Signed upwind for two-dimensional advection satisfies the flux contract with the normal velocity. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers_fluxContract` | BLK-INST | FVM | accepted | One-dimensional Burgers Rusanov satisfies the flux contract on any closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_fluxContract` | BLK-INST | FVM | accepted | The existing diagonal Burgers transfer satisfies the flux contract on any closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.euler2D_fluxContract` | BLK-INST | FVM | accepted | The indexed Euler transfer meets the split flux contract at half the maximum endpoint wave speed. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds` | BLK-EXT | FVM | accepted | Davis signal speeds bound the Burgers characteristic speed on the interval between the traces. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract` | BLK-EXT | FVM | accepted | Burgers HLL with an additive area projection meets the two-sided flux contract on any closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric` | BLK-EXT | FVM | accepted | For the asymmetric unit-area Burgers pair, HLL gives one half and Rusanov gives one quarter. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal` | BLK-HLLX-KERNEL | FVM | pending | Coincident signal speeds give zero transfer in the polymorphic kernel. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs` | BLK-HLLX-REFINE | FVM | pending | The accepted real Davis rate is the absolute area projection times the larger absolute trace. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent` | BLK-HLLX-REFINE | FVM | pending | The real HLL transfer on equal traces agrees with the oriented physical Burgers flux. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed` | BLK-HLLX-REFINE | FVM | pending | Reversing the area and exchanging the two traces negates the real HLL transfer. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | pending | Coincident real Davis signals give zero HLL transfer and zero rate. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem` | BLK-HO-LOCAL | FVM | accepted | A nonnegative unit-weight average of admissible subcell states lies in the same convex set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel` | BLK-HO-LOCAL | FVM | accepted | The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample. |
 
-## Time (111)
+## Time (134)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -788,30 +817,42 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
+| `CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves` | BLK-TIME | method-free | accepted | Every computed slot preserves the invariant under convex blends and the guard on each actual FE input. |
+| `CFDLean.Exec.FV.Contracts.Blocks.fe_timeContract` | BLK-TIME | method-free | accepted | The existing Forward Euler tableau satisfies the time contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk2_timeContract` | BLK-TIME | method-free | accepted | The existing SSPRK2 tableau has convex blend coefficients. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk3_timeContract` | BLK-TIME | method-free | accepted | The existing SSPRK3 tableau has convex blend coefficients. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk2_stageSafety` | BLK-TIME | method-free | accepted | The exact autonomous SSPRK2 FE guards follow from its two original stage premises. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk3_stageSafety` | BLK-TIME | method-free | accepted | The exact autonomous SSPRK3 FE guards follow from its three original stage premises. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem` | BLK-PATH | FVM | accepted | The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk2_mem` | BLK-RECOVER | FVM | accepted | SSPRK2 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk3_mem` | BLK-RECOVER | FVM | accepted | SSPRK3 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_run_mem` | BLK-EXT | FVM | accepted | The Burgers HLL flux contract gives interval preservation under the shared exact-real tableau theorem. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_standardTableau_contract` | BLK-EXT | FVM | accepted | The HLL path can use Forward Euler, SSPRK2 and SSPRK3 through their existing time contracts. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem` | BLK-EXT | FVM | accepted | Burgers HLL preserves its interval on a periodic line with positive cell widths and actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem` | BLK-EXT | FVM | accepted | Diagonal Burgers HLL preserves its interval on a positive closed indexed mesh with admissible exterior traces and actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem` | BLK-EXT | FVM | accepted | Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL periodic line run preserves the interval under the stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem` | BLK-HLLX-DRIVER | FVM | pending | The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract` | BLK-HLLX-DRIVER | FVM | pending | The autonomous FE and SSP tableaus use convex blends with their zero time offsets. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average` | BLK-HO-LOCAL | FVM | accepted | Averaging weighted subvolume updates advances the mean with the summed residual. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem` | BLK-HO-LOCAL | FVM | accepted | The flux witnesses yield an admissible subcell update under the occurrence-counted local CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | accepted | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | accepted | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (333)
+## Execution (433)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
-| `CFDLean.Exec.eulerStepArray_size` | E0-K | FVM | accepted | The kernel Euler step returns an array of the same size. |
 | `CFDLean.Exec.axpby_size` | E0-K | FVM | accepted | The kernel linear combination returns an array of the smaller of the two sizes. |
-| `CFDLean.Exec.ssprk3StepArray_size` | E0-K | FVM | accepted | The kernel SSPRK3 step returns an array of the same size. |
 | `CFDLean.Exec.run_size` | E0-K | FVM | accepted | Running a size-preserving step k times preserves the size. |
 | `CFDLean.Exec.rusanov_eq` | E0-R | FVM | accepted | With real arithmetic the kernel flux is the Burgers Rusanov flux. |
 | `CFDLean.Exec.represents_iff_eq_ofFn` | E0-R | FVM | accepted | An array represents a cell function on Fin n exactly when it is Array.ofFn of that function. |
-| `CFDLean.Exec.eulerStepArray_refines` | E0-S | FVM | accepted | If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n. |
 | `CFDLean.Exec.axpby_refines` | E0-S | FVM | accepted | The kernel linear combination of two arrays represents the pointwise linear combination of the two cell functions. |
-| `CFDLean.Exec.ssprk2StepArray_refines` | E0-S | FVM | accepted | The kernel SSPRK2 step represents the Rusanov SSPRK2 step. |
-| `CFDLean.Exec.ssprk3StepArray_refines` | E0-S | FVM | accepted | The kernel SSPRK3 step represents the Rusanov SSPRK3 step. |
 | `CFDLean.Exec.run_refines` | E0-N | FVM | accepted | k applications of a kernel step that refines T represent the k-fold iterate of T. |
 | `CFDLean.Exec.sumArray_eq` | E0-D | FVM | accepted | The kernel sum diagnostic of an array that represents u is the sum of the cell values of u. |
 | `CFDLean.Exec.totalVariationArray_eq` | E0-D | FVM | accepted | The kernel total-variation diagnostic of an array that represents u is the periodic total variation of u. |
-| `CFDLean.Exec.run_eulerStepArray_bounds` | E0-T | FVM | accepted | With real arithmetic, dx > 0, dt ≥ 0 and 2 · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel Euler steps. |
-| `CFDLean.Exec.run_ssprk3StepArray_bounds` | E0-T | FVM | accepted | The same bounds result after k kernel SSPRK3 steps. |
-| `CFDLean.Exec.run_eulerStepArray_sum` | E0-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel Euler steps keep the sum of the entries. |
-| `CFDLean.Exec.run_ssprk3StepArray_sum` | E0-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel SSPRK3 steps keep the sum of the entries. |
-| `CFDLean.Exec.run_eulerStepArray_totalVariation_le` | E0-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel Euler steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.run_ssprk3StepArray_totalVariation_le` | E0-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel SSPRK3 steps do not increase the total variation of the entries. |
 | `CFDLean.Exec.instScalarReal_standard` | E0-K | FVM | accepted | The real instance of the kernel arithmetic is the standard real arithmetic of Mathlib, field by field. |
 | `CFDLean.Exec.musclEulerStepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL Euler step returns an array of the same size. |
 | `CFDLean.Exec.musclSsprk2StepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL SSPRK2 step returns an array of the same size. |
@@ -846,7 +887,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.run_limiterSsprk3StepArray_bounds` | E0c-T | FVM | accepted | The same bounds result after k kernel MUSCL SSPRK3 steps. |
 | `CFDLean.Exec.run_limiterEulerStepArray_totalVariation_le` | E0c-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL Euler steps do not increase the total variation of the entries. |
 | `CFDLean.Exec.run_limiterSsprk3StepArray_totalVariation_le` | E0c-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.FV1D.burgers_refines` | FVA-B | FVM | accepted | The shared real Burgers array step equals the assembled B0 and existing E0 updates. |
 | `CFDLean.Exec.FV1D.euler_refines` | FVA-E | FVM | accepted | All three coordinates of the real Euler array step represent the assembled FV1D update. |
 | `CFDLean.Exec.burgers_nonuniform_refines` | FVNA-F | FVM | accepted | Over the reals the first-order non-uniform array kernel with the Burgers model stores the FVN first-order Burgers step on the mesh of the width array, in every cell. |
 | `CFDLean.Exec.euler_nonuniform_refines` | FVNA-F | FVM | accepted | For γ > 1 and an array storing an admissible Euler field, the first-order non-uniform array kernel stores the FVN Euler step on the mesh of the width array, in all three components of every cell. |
@@ -869,9 +909,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.run_nuLimiterSsprk2StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK2 kernel steps. |
 | `CFDLean.Exec.run_nuLimiterSsprk3StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK3 kernel steps. |
 | `CFDLean.Exec.E1.value_isSome` | E1-1 | method-free | accepted | Decoder succeeds exactly on finite binary64 values. |
-| `CFDLean.Exec.E1.cast_step` | E1-2 | FVM | accepted | Casting the rational Burgers update to reals agrees with the entire exact-real array step. |
-| `CFDLean.Exec.E1.checkStep_sound` | E1-3 | FVM | accepted | Acceptance implies finite output and a per-cell bound for the represented inputs. |
-| `CFDLean.Exec.E1.real_cell_bound` | E1-3 | FVM | accepted | Every present real-step output is within the supplied absolute budget of the decoded observed cell. |
 | `CFDLean.Exec.EulerTraces.face_admissible` | FVT-A | FVM | accepted | Every oriented face receives two admissible selected traces when all means are admissible. |
 | `CFDLean.Exec.EulerTraces.pair_sum` | FVT-M | FVM | accepted | The selected pair sums componentwise to twice its parent mean. |
 | `CFDLean.Exec.EulerTraces.retain_raw` | FVT-R | FVM | accepted | An admissible raw pair is retained exactly. |
@@ -893,8 +930,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.cell_error_le` | E1P-3, E1S-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
 | `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
 | `CFDLean.Exec.E1.E1M.cast_isPos` | E1M-1 | FVM | accepted | The rational strict sign test agrees with the real test on the cast argument. |
-| `CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray` | E1M-1 | FVM | accepted | Casting the rational limiter step gives the pinned real step on the cast inputs. |
-| `CFDLean.Exec.E1.E1M.checkLimiterStep_sound` | E1M-2 | FVM | accepted | An accepted observation matches the Float step and its decoded cells satisfy the requested real budget. |
 | `CFDLean.Exec.E1.SSPRK3.step_words` | E1S-1 | FVM | accepted | Accepted stage words equal the five observations of the logical SSPRK3 step. |
 | `CFDLean.Exec.E1.SSPRK3.local_bound` | E1S-1 | FVM | accepted | Three Euler and two affine budgets plus coefficient error enclose the weighted local discrepancy. |
 | `CFDLean.Exec.E1.SSPRK3.propagation_bound` | E1S-3 | FVM | accepted | Local arithmetic budgets bound every prefix of a variable-timestep SSPRK3 trajectory. |
@@ -911,11 +946,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine` | MD-MUSCL-X-E | FVM | accepted | The ordered indexed trace pair equals the mode's real reference. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine` | MD-MUSCL-X-E | FVM | accepted | One upwind transfer per indexed face equals the mathematical flux. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine` | MD-MUSCL-X-E | FVM | accepted | Indexed scatter agrees with the exact conservative residual. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine` | MD-MUSCL-X-E | FVM | accepted | Each indexed Forward Euler update agrees with its real reference. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK2 result gives the existing real SSPRK2 map. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK3 result gives the existing real SSPRK3 map. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK2 map preserves constants and scalar amount. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK3 map preserves constants and scalar amount. |
 | `CFDLean.Exec.FV1D.eulerMusclCell_refines` | U-L1 | FVM | accepted | Selected Euler MUSCL traces agree with the exact-real pair. |
 | `CFDLean.Exec.FV1D.eulerMusclStep_refines` | U-L2 | FVM | accepted | The Euler MUSCL step represents the oriented mathematical update. |
 | `CFDLean.Exec.FV1D.eulerMusclCell_minmod` | U-L3 | FVM | accepted | Aligned widths give the accepted minmod endpoints. |
@@ -941,7 +971,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV1D.eulerSsprk3Stages_constant` | U-S3 | FVM | accepted | Every Euler SSPRK3 FE output and blend preserves an admissible constant. |
 | `CFDLean.Exec.FV1D.eulerSsprk2Stage_tracesAdmissible` | U-S4 | FVM | accepted | The selected faces are admissible at an admissible Euler SSPRK2 FE input. |
 | `CFDLean.Exec.FV1D.eulerSsprk3Stage_tracesAdmissible` | U-S4 | FVM | accepted | The selected faces are admissible at an admissible Euler SSPRK3 FE input. |
-| `CFDLean.Exec.FV1D.burgersStep_dispatch` | U-I | FVM | accepted | The shared selectors dispatch Burgers to the frozen array kernels. |
 | `CFDLean.Exec.FV1D.eulerStep_dispatch` | U-I | FVM | accepted | The shared selectors dispatch Euler to the frozen array kernels. |
 | `CFDLean.Exec.E1.Interval.round_encloses` | E1I-B-1 | method-free | accepted | Outward rounding preserves enclosure. |
 | `CFDLean.Exec.E1.Interval.singleton_encloses` | E1I-B-1 | method-free | accepted | The finite represented dyadic input lies in its singleton. |
@@ -959,10 +988,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.positive_sound` | E1I-B-1 | method-free | accepted | The determined strict sign agrees with every represented real argument. |
 | `CFDLean.Exec.E1.Interval.scalar_min_encloses` | E1I-B-1 | method-free | accepted | The composed minimum encloses the real scalar minimum. |
 | `CFDLean.Exec.E1.Interval.maxmodSame_encloses` | E1I-B-1 | method-free | accepted | The existing comparison-free maxmodSame expression preserves inclusion. |
-| `CFDLean.Exec.E1.Interval.euler_encloses` | E1I-B-2 | FVM | accepted | A successful interval forward Euler evaluation encloses the pinned real array step. |
-| `CFDLean.Exec.E1.Interval.ssprk3_encloses` | E1I-B-2 | FVM | accepted | A successful interval SSPRK3 evaluation encloses the pinned real array step. |
 | `CFDLean.Exec.E1.Interval.check_sound` | E1I-B-3 | method-free | accepted | The generic checker binds the observed words and encloses the exact trajectory at every prefix. |
-| `CFDLean.Exec.E1.Interval.checkBurgers_sound` | E1I-B-3 | FVM | accepted | The executable Burgers trace checker satisfies the generic prefix enclosure and word binding. |
 | `CFDLean.Exec.E1.Interval.auditSign_agrees` | E1I-M-1 | FVM | accepted | A successful product sign audit agrees with the exact real sign. |
 | `CFDLean.Exec.E1.Interval.audit_guard_agrees` | E1I-M-1 | FVM | accepted | Each owner-cell guard agrees on all real differences in its interval inputs. |
 | `CFDLean.Exec.E1.Interval.limiterSlope_fits` | E1I-M-1 | FVM | accepted | All six slope limiters enclose their exact real result after guard validation. |
@@ -975,15 +1001,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sqrtInterval_encloses` | E1E-1 | FVM | accepted | The dyadic square-root operation encloses the real square root. |
 | `CFDLean.Exec.E1.Interval.evalSqrt_fits` | E1E-1 | FVM | accepted | The absorbing interval square-root callback refines real square root. |
 | `CFDLean.Exec.E1.Interval.auditEulerState_sound` | E1E-1 | FVM | accepted | A successful state audit proves the density and pressure floors for every enclosed state. |
-| `CFDLean.Exec.E1.Interval.eulerStage_admissible` | E1E-1 | FVM | accepted | Every exact state used in a successfully audited Forward Euler stage satisfies the floors. |
 | `CFDLean.Exec.E1.Interval.eulerSpeed_fits` | E1E-1 | FVM | accepted | The interval face dissipation speed encloses the real Euler Rusanov speed. |
 | `CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant` | E1E-2 | FVM | accepted | The first-order uniform dispatch is independent of the validity callback. |
-| `CFDLean.Exec.E1.Interval.auditedEulerStep_eq` | E1E-2 | FVM | accepted | A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch. |
-| `CFDLean.Exec.E1.Interval.auditedEulerStep_fits` | E1E-2 | FVM | accepted | Successful audited dispatch encloses the exact-real Euler step. |
 | `CFDLean.Exec.E1.Interval.unpackEuler_packEuler` | E1E-2 | FVM | accepted | Packing and unpacking preserves every conserved cell component. |
 | `CFDLean.Exec.E1.Interval.packEuler_unpackEuler` | E1E-2 | FVM | accepted | A complete cell-major array of components round-trips exactly. |
-| `CFDLean.Exec.E1.Interval.eulerAdapter_sound` | E1E-2 | FVM | accepted | The Euler adapter encloses the exact step on its flattened component array. |
-| `CFDLean.Exec.E1.Interval.checkEuler_sound` | E1E-2 | FVM | accepted | An accepted trajectory binds all step words and bounds every component discrepancy. |
 | `CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff` | E1E-3 | FVM | accepted | The resolved scope predicate selects uniform first-order Euler FE and SSPRK3. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
@@ -1000,15 +1021,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
 | `CFDLean.Exec.E1.Restart.guard_contraction` | E1W-B-1 | FVM | accepted | A rational local guard proves contraction for the exact periodic Burgers Euler map. |
 | `CFDLean.Exec.E1.Restart.local_ssprk3_contraction` | E1W-B-2 | FVM | accepted | Three checked stage rectangles give L¹ contraction for the Shu–Osher step. |
 | `CFDLean.Exec.E1.Restart.exact_local_defect` | E1W-B-2 | FVM | accepted | The rational restart defect equals the corresponding exact-real L¹ discrepancy. |
@@ -1019,35 +1035,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Indexed2D.incidenceFold_eq` | KU2-L | FVM | accepted | The shared ordered incidence fold agrees with the indexed interior and boundary folds. |
 | `CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric` | KU2-L | FVM | accepted | The shared signed scatter preserves the legacy interior and boundary order. |
 | `CFDLean.Exec.FV.cellRateMaximum_eq_ok` | KU2-L | FVM | accepted | After face and cell validation, the checked scan reads the pure cell-rate maximum. |
-| `CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric` | KU2-E | FVM | accepted | The shared reconstruction uses the legacy indexed raw gradients. |
-| `CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric` | KU2-E | FVM | accepted | The shared Barth–Jespersen factors agree with the indexed factors. |
-| `CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy` | KU2-E | FVM | accepted | The per-incidence reconstruction agrees with the legacy scalar trace. |
-| `CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy` | KU2-E | FVM | accepted | Supplied factors give the legacy trace on each incidence. |
-| `CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric` | KU2-E | FVM | accepted | On the scalar instance, the shared lift gives the ordered legacy face pair. |
-| `CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric` | KU2-E | FVM | accepted | The face-rate capability reads the legacy Burgers dissipation on the shared traces. |
 | `CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric` | KU2-E | FVM | accepted | The first-order shared lift gives the legacy interior and exterior transfer arrays. |
 | `CFDLean.Exec.FV.Fixed2D.advance_eqGeneric` | KU2-E | FVM | accepted | The shared update with supplied transfers agrees with the indexed legacy advance. |
 | `CFDLean.Exec.FV.Fixed2D.step_eqGeneric` | KU2-E | FVM | accepted | The shared first-order step agrees on cell values and both diagnostic transfer arrays. |
 | `CFDLean.Exec.FV.Fixed2D.flux_eqGeneric` | KU2-E | FVM | accepted | The generic Rusanov transfer gives the legacy fixed Euler flux. |
 | `CFDLean.Exec.FV.Fixed2D.eulerTransfer_eq_legacy` | KU2-E | FVM | accepted | The fixed Euler compatibility profile uses the legacy transfer. |
-| `CFDLean.Exec.FV.Periodic2D.flux_eqGeneric` | KU2-E | FVM | accepted | The periodic Burgers profile preserves the legacy flux operation order. |
-| `CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric` | KU2-E | FVM | accepted | The shared lifted transfer array agrees with the array assembled from the legacy traces. |
-| `CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric` | KU2-E | FVM | accepted | Supplied factors give the legacy pair through the shared positioned lift. |
 | `CFDLean.Exec.FV.Periodic2D.advance_eqGeneric` | KU2-E | FVM | accepted | The periodic indexed update preserves the legacy scatter and advance. |
-| `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric` | KU2-E | FVM | accepted | The shared periodic advection FE step equals the legacy step. |
-| `CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK2 tableau agrees with the legacy periodic advection schedule. |
-| `CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK3 tableau agrees with the legacy periodic advection schedule. |
-| `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric` | KU2-E | FVM | accepted | The shared periodic Burgers FE step equals the legacy step. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK2 tableau agrees with the legacy periodic Burgers schedule. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK3 tableau agrees with the legacy periodic Burgers schedule. |
-| `CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers transfer array agrees with the supplied-factor legacy array. |
-| `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers FE update agrees with the supplied-factor legacy step. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric` | KU2-E | FVM | accepted | A fixed supplied Burgers factor field gives the legacy SSPRK2 update. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric` | KU2-E | FVM | accepted | A fixed supplied Burgers factor field gives the legacy SSPRK3 update. |
-| `CFDLean.Exec.FV.Periodic2D.blend_eqGeneric` | KU2-E | FVM | accepted | The model blend agrees with the legacy periodic vector blend. |
-| `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy` | KU2-E | FVM | accepted | Valid face and cell data give the legacy Burgers speed and first maximizing slot. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric` | KU2-E | FVM | accepted | The shared fold gives the legacy cellwise normalized Burgers rates. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric` | KU2-E | FVM | accepted | The legacy speed uses the shared first-on-tie maximum followed by the same scaling. |
+| `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates` | C3-PER-RATE-BURGERS | FVM | candidate | Valid periodic Burgers face and cell data give the shared cell-rate maximum and its slot. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric` | KU2-E | FVM | accepted | Over the reals the oriented cell rate gives the legacy logical speed on sheared periodic cells. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric` | KU2-E | FVM | accepted | The exact-real periodic advection reduction returns the logical speed and first slot. |
 | `CFDLean.Exec.FV.lift_scalar` | KU2-R | FVM | accepted | With the scalar coordinate view and accepted traces, lifting preserves scalar reconstruction. |
@@ -1085,8 +1079,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related` | KU5-L | FVM | accepted | The labelled tableau relation yields interval inclusion for the SSPRK3 Burgers step. |
 | `CFDLean.Exec.E1.Interval.directBurgersAdapter_sound` | KU5-D | FVM | accepted | A successful direct interval stage composition encloses the shared exact Burgers transition. |
 | `CFDLean.Exec.E1.Interval.checkDirectBurgers_sound` | KU5-D | FVM | accepted | The direct Burgers checker certifies the initial enclosure and every observed prefix bound. |
-| `CFDLean.Exec.E1.Interval.directBurgersAdapter_eq` | KU5-P | FVM | accepted | The direct and legacy adapter results agree, including the full interval failure result. |
-| `CFDLean.Exec.E1.Interval.checkDirectBurgers_eq` | KU5-P | FVM | accepted | The direct checker returns the same ordered summaries or first rejection as the legacy checker. |
 | `CFDLean.Exec.FV.evaluateTableau_except_related` | KU5-L | FVM | accepted | A successful audited tableau relates all labelled slots to the pure reference. |
 | `CFDLean.Exec.E1.Interval.periodicBurgersReconstruction_related` | KU5-L | FVM | accepted | Related reconstructed periodic traces yield related uniform Burgers updates. |
 | `CFDLean.Exec.E1.Interval.auditedMusclFE_related` | KU5-L | FVM | accepted | A successful limiter audit and related inputs yield related shared MUSCL Euler states. |
@@ -1099,7 +1091,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | accepted | Shared tableau execution preserves the complete audited limiter result. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | accepted | The shared audited limiter schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | accepted | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
-| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq` | U3-E1E-A | FVM | accepted | Shared tableau execution preserves the complete audited Euler result. |
 | `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | accepted | A successful shared Euler stage certifies the original density and pressure floors. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | accepted | The shared audited Euler schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | accepted | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |
@@ -1125,4 +1116,165 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related` | KU5-L | FVM | accepted | Successful checked Forward Euler relates the collected interval field to the real step. |
 | `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | accepted | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
 | `CFDLean.Exec.E1.Interval.sharedEulerStep_compiled` | E1E-SHARED-COST | FVM | accepted | The compiled shared Euler schedule stores each stage without changing its result. |
-| `CFDLean.Exec.E1.Interval.checkSharedEuler_eq` | E1E-SHARED-REBIND | FVM | accepted | The shared Euler checker returns exactly the accepted checker outcome. |
+| `CFDLean.Exec.FV.Contracts.rusanov_zero` | C1-FACE | FVM | accepted | At zero face speed the executed transfer equals the central physical flux. |
+| `CFDLean.Exec.FV.Contracts.rusanov_face` | C1-FACE | FVM | accepted | The same executed Rusanov transfer supplies the left and right bar-state corrections. |
+| `CFDLean.Exec.FV.Contracts.rusanov_reverse` | C1-FACE | FVM | accepted | Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed. |
+| `CFDLean.Exec.FV.Contracts.advance_firstOrder` | C1-FE | FVM | accepted | The selected first-order traces give the two-neighbour update of the assembled periodic step. |
+| `CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition` | C1-FE | FVM | accepted | A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain. |
+| `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE, BLK-RECOVER | FVM | accepted | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
+| `CFDLean.Exec.FV.Contracts.burgers_bounds` | C1-B | FVM | accepted | The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL. |
+| `CFDLean.Exec.FV.Contracts.burgers_step_bounds` | C1-B | FVM | accepted | The shared update recovers the original ZMod Burgers bounds with the accepted quantified type. |
+| `CFDLean.Exec.FV.Contracts.burgers_profile_eq` | C1-B | FVM | accepted | The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field. |
+| `CFDLean.Exec.FV.Contracts.burgers_balance` | C1-BAL | FVM | accepted | The selected Burgers update preserves the volume-weighted state and its linear observations. |
+| `CFDLean.Exec.FV.Contracts.euler_split_update` | C1-E | FVM | accepted | The actual real Euler step splits into the center, incoming positive and outgoing negative flux states. |
+| `CFDLean.Exec.FV.Contracts.euler_admissible` | C1-E, BLK-RECOVER | FVM | accepted | Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two. |
+| `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | accepted | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
+| `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | accepted | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
+| `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | accepted | The selected Euler update preserves the volume-weighted state and every linear component observation. |
+| `CFDLean.Exec.FV.Contracts.ssprk2_mem` | C1-SSP, BLK-RECOVER | FVM | accepted | The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs. |
+| `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP, BLK-RECOVER | FVM | accepted | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
+| `CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible` | C1-SSP | FVM | accepted | The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks. |
+| `CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible` | C1-SSP | FVM | accepted | The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_selected` | C1b-TRACE | FVM | accepted | The guarded canonical Euler minmod trace equals the selected FVT side on a uniform line. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair` | C1b-TRACE | FVM | accepted | The uniform FV1D Euler minmod profile returns the FVT selected pair. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain` | C1b-TRACE | FVM | accepted | Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain` | C1b-TRACE | FVM | accepted | Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_cell` | C1b-UPDATE | FVM | accepted | The executed periodic scatter uses the four selected traces on the two external faces. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_halves` | C1b-UPDATE | FVM | accepted | Two half-width updates with one common internal transfer give exactly the assembled mean update. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_mem` | C1b-UPDATE, BLK-HO-RECOVER | FVM | accepted | A convex domain contains the reconstructed mean update when it contains both subcell updates. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_step_profile` | C1b-E | FVM | accepted | The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_admissible` | C1b-E | FVM | accepted | The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible` | C1b-E | FVM | accepted | Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs. |
+| `CFDLean.Exec.FV.Contracts.uniform_muscl_profile` | C1b-TVD | FVM | accepted | The shared uniform Burgers MUSCL output samples the accepted periodic Rusanov step. |
+| `CFDLean.Exec.FV.Contracts.graded_muscl_profile` | C1b-TVD | FVM | accepted | The graded shared Burgers profile samples the accepted nonuniform step with its selected limiter. |
+| `CFDLean.Exec.FV.Contracts.uniform_muscl_stable` | C1b-TVD | FVM | accepted | A proved slope bound and uniform CFL imply array interval preservation and non-increasing total variation. |
+| `CFDLean.Exec.FV.Contracts.graded_muscl_stable` | C1b-TVD | FVM | accepted | A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation. |
+| `CFDLean.Exec.FV.Contracts.uniform_minmod_stable` | C1b-TVD | FVM | accepted | Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL. |
+| `CFDLean.Exec.FV.Contracts.graded_minmod_stable` | C1b-TVD | FVM | accepted | On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL. |
+| `CFDLean.Exec.FV.Contracts.indexed_step_balance` | C1g-BAL | FVM | accepted | The volume-weighted state change equals the loss returned on the boundary of the executed indexed step. |
+| `CFDLean.Exec.FV.Contracts.indexed_stored_balance` | C1g-BAL | FVM | accepted | Materializing a round-tripping state representation preserves the full indexed boundary balance. |
+| `CFDLean.Exec.FV.Contracts.indexed_observable_balance` | C1g-BAL | FVM | accepted | Every real linear state observable inherits the boundary balance of the executed indexed step. |
+| `CFDLean.Exec.FV.Contracts.indexed_euler_component_balance` | C1g-BAL | FVM | accepted | Each of the four stored Euler components balances its own realized boundary transfers. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_step_balance` | C1g-PER | FVM | accepted | Volume is conserved by the full scalar periodic step for arbitrary reconstruction, seam data and numerical transfer. |
+| `CFDLean.Exec.FV.Contracts.generated_volume_positive` | C1g-PER | FVM | accepted | Every cell on the generated rectangular or sheared periodic mesh has strictly positive volume. |
+| `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | accepted | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | accepted | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | accepted | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
+| `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply` | C1g-PER | FVM | accepted | The periodic Burgers transfer uses the projected average physical flux minus the half-speed jump. |
+| `CFDLean.Exec.FV.Contracts.indexed_advection_boundary` | C1g-BC | FVM | accepted | The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed. |
+| `CFDLean.Exec.FV.Contracts.indexed_advection_constant` | C1g-BC | FVM | accepted | Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states. |
+| `CFDLean.Exec.FV.Contracts.Certification.witness_mem` | C2m-PATH | FVM | accepted | Enumeration includes every typed witness for the selected binary64 FV1D path. |
+| `CFDLean.Exec.FV.Contracts.Certification.available_iff` | C2m-PATH | FVM | accepted | Each available method family is witnessed on that exact path, and every witnessed family is available. |
+| `CFDLean.Exec.FV.Contracts.Certification.available_nodup` | C2m-PATH | FVM | accepted | A resolved path lists each matching C2m family at most once. |
+| `CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff` | C2m-PATH | FVM | accepted | The unavailability reason is absent exactly when a typed witness for that family exists. |
+| `CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound` | C2m-PATH | FVM | accepted | Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference` | C2m-REF | FVM | accepted | First-order Burgers dyadic and shadow one-step exact references agree under the finite array representation. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference` | C2m-REF | FVM | accepted | Dyadic and shadow references agree for any finite list of decoded timesteps. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size` | C2m-REF | FVM | accepted | The common exact discrete path preserves its initial cell count. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch` | C2m-REF | FVM | accepted | The polymorphic first-order checker step equals the selected uniform Burgers dispatch. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch` | C2m-REF | FVM | accepted | The uniform Burgers native interval step equals the observed driver step at the selected time method. |
+| `CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch` | C2m-REF | FVM | accepted | The direct MUSCL native adapter equals the actual uniform Burgers driver step with its selected limiter. |
+| `CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch` | C2m-REF | FVM | accepted | The MUSCL interval exact reference uses the uniform Burgers dispatch with that limiter and integrator. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch` | C2m-REF | FVM | accepted | The packed Euler reference is the uniform first-order real driver scheme under its actual validity callback. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch` | C2m-REF | FVM | accepted | The Euler native interval adapter equals the packed production-driver step with the actual validity callback. |
+| `CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound` | C2m-INT | FVM | accepted | A successful selected interval checker binds the decoded parameters, initial words, prefix zero and sound trace. |
+| `CFDLean.Exec.FV.Contracts.Certification.report_at_prefix` | C2m-INT | FVM | accepted | At each positive prefix of an accepted interval trace the reported enclosure width and componentwise error bound hold on the decoded trajectory. |
+| `CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise` | C2m-NORM | FVM | accepted | The weighted L1 error is bounded by the common componentwise error times the width and cell count. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix` | C2m-NORM | FVM | accepted | Each accepted first-order Burgers prefix bounds the native weighted L1 error at the same decoded timestep schedule. |
+| `CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference` | C2m-REF | FVM | accepted | Decoding the actual prefix timestep words yields precisely the indexed Burgers shadow reference trajectory, including decoder failure. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_packed_component` | C2m-REF | FVM | accepted | Every packed Euler word at index 3i+k equals conserved component k of cell i. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_run_packing` | C2m-REF | FVM | accepted | An accepted Euler run has exact packing round trips for the initial words, decoded real start and every observed output. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch` | C2m-REF | FVM | accepted | The first-order Burgers exact reference equals the real uniform driver scheme with the selected integrator. |
+| `CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix` | C2m-INT | FVM | accepted | The full report list links each positive prefix to its exact trajectory, observed words and checked component bounds. |
+| `CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted` | C2m-NORM | FVM | accepted | The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words. |
+| `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output` | C2m-REF | FVM | accepted | The final reconstructed Burgers stage is the production step at the actual saved input and timestep. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound` | C2m-SHADOW | FVM | accepted | For the accepted weighted L1 norm, the checker proves the prefix recurrence on stages bound to every saved word. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted` | C2m-SHADOW | FVM | accepted | The initial checker report bounds weighted L1 error on the decoded initial frame and respects the requested budget. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix` | C2m-SHADOW | FVM | accepted | Each positive report bounds weighted L1 error on the observed output at its callback number and decoded timetable. |
+| `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run. |
+| `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix` | C2m-RUN | FVM | accepted | At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count. |
+| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines` | C3-UNIFORM | FVM | candidate | Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution. |
+| `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable` | C3-UNIFORM | FVM | candidate | At each prefix, the shared Burgers schedule preserves the initial cell bounds and does not increase total variation under the proved CFL restriction. |
+| `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum` | C3-UNIFORM | FVM | candidate | Repeated shared uniform Burgers steps preserve the cell sum with a nonzero cell width. |
+| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size` | C3-UNIFORM | FVM | candidate | The shared uniform Burgers schedule preserves the number of cells. |
+| `CFDLean.Exec.FV1D.burgersStep_shared_dispatch` | U-I | FVM | accepted | Uniform Burgers selectors dispatch exactly to the selected shared schedule. |
+| `CFDLean.Exec.FV1D.burgers_stepArray_eq_shared` | FVA-B | FVM | accepted | The real one-dimensional Burgers array step equals the shared uniform Burgers schedule step. |
+| `CFDLean.Exec.FV1D.burgers_stepArray_refines` | FVA-B | FVM | accepted | The real one-dimensional Burgers array step returns the samples of the periodic Rusanov step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scatter_eq_signedSum` | BLK-LOCAL | FVM | accepted | Scatter sums the signed occurrences in the same contribution index used by closure and the CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_decomposition` | BLK-LOCAL | FVM | accepted | The local CFL gives a unit-sum decomposition of the shared first-order step with nonnegative weights. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_cell_mem` | BLK-LOCAL | FVM | accepted | Actual face witnesses and local physical-flux cancellation give invariant-domain membership in one cell. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodic_scatter_agrees` | BLK-LOCAL | FVM | accepted | The periodic gather agrees with the signed occurrence sum. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_scatter_agrees` | BLK-LOCAL | FVM | accepted | The indexed face fold agrees with the signed occurrence sum. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem` | BLK-FE | FVM | accepted | The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib` | BLK-FE | FVM | accepted | The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.fixedExterior_contract` | BLK-INST | FVM | accepted | Fixed exterior values in the admissible set meet the exterior trace contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ownerExterior_contract` | BLK-INST | FVM | accepted | The real owner-trace rule meets the exterior trace contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_ownerPair_eq` | BLK-INST | FVM | accepted | The real owner-trace rule supplies the same first-order face pair as the indexed owner-mean vector. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_firstOrderStep_eq` | BLK-RECOVER | FVM | accepted | The shared first-order step agrees with the indexed Euler step with fixed exterior data. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem` | BLK-RECOVER | FVM | accepted | The indexed Euler step preserves strict admissibility with fixed admissible exterior data and the split CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem` | BLK-RECOVER | FVM | accepted | The indexed Euler step preserves strict admissibility with copied owner means and the split CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem` | BLK-RECOVER | FVM | accepted | The compatibility step preserves strict admissibility with fixed exterior data and the split CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq` | BLK-HLLX-KERNEL | FVM | pending | The shared Davis signals specialize to the accepted real signal pair. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines` | BLK-HLLX-REFINE | FVM | pending | The shared line transfer and rate specialize to their accepted real definitions. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines` | BLK-HLLX-REFINE | FVM | pending | The shared diagonal transfer and rate specialize to their accepted real definitions. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum` | BLK-HLLX-PATH | FVM | pending | Unit normalization divides the occurrence-counted face sum by the cell measure. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq` | BLK-HLLX-DRIVER | FVM | pending | The shared stored first-order indexed update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The canonical stored periodic Burgers HLL update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored update on the generated periodic grid is the contracted real FE step with owner exterior. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq` | BLK-HLLX-DRIVER | FVM | pending | The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored periodic Burgers blend agrees cellwise with the exact-real interpreter. |
+| `CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences` | BLK-HO-RECON | FVM | accepted | The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum` | BLK-HO-LOCAL | FVM | accepted | The sum of subcell residuals counts the exterior quadrature transfers and cancels all auxiliary transfers. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero` | BLK-HO-LOCAL | FVM | accepted | The residual of an unused sample vanishes independently of the flux. |
+| `CFDLean.Exec.FV.Contracts.Blocks.limited_midpoints_mem` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_midpoints` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_mean` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_trace_mem` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_midpoints` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_mean` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_trace_mem` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_trace_bounds` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_mean` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_point` | BLK-HO-MUSCL | FVM | accepted | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.lobatto_mean` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.transverse_quadrature_mean` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.transverse_lineMeans_mean` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_lobatto_mean` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scaleFactor_eq_min` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scaled_sample_mem` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scaled_samples_mean` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_gauss` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianIntegrate_eq_sum` | BLK-HO-WENO | FVM | accepted | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_strict_domain` | BLK-HO-EULER | FVM | accepted | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_modelContract` | BLK-HO-EULER | FVM | accepted | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_fluxContract` | BLK-HO-EULER | FVM | accepted | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
+| `CFDLean.Exec.FV.Contracts.Blocks.chain_reconstructionContract` | BLK-HO-MUSCL | FVM | accepted | Normalized line masses yield the reconstruction contract for the actual external sample slots. |
+| `CFDLean.Exec.FV.Contracts.Blocks.chain_partitionContract` | BLK-HO-MUSCL | FVM | accepted | MUSCL and Lobatto chains have balanced signed full areas at every subcell. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodicChain_partition` | BLK-HO-MUSCL | FVM | accepted | Each line occurrence has a matching auxiliary transfer in the periodic partition. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction` | BLK-HO-MUSCL | FVM | accepted | Actual periodic left and right traces and conservative sample means instantiate the reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition` | BLK-HO-MUSCL | FVM | accepted | Each Cartesian line and quadrature index has its own balanced subcell chain. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction` | BLK-HO-MUSCL | FVM | accepted | The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.unlimited_muscl_trace_outside` | BLK-HO-MUSCL | FVM | accepted | An unlimited midpoint from actual uniform periodic means can exceed their interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.rawLineTraces_eq_lift` | BLK-HO-MUSCL | FVM | accepted | The strict periodic provider evaluates the shared trace lift without fallback. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_periodic_contract` | BLK-HO-MUSCL | FVM | accepted | Bounded scalar periodic midpoint traces meet the reconstruction and partition contracts. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_cartesian_contract` | BLK-HO-MUSCL | FVM | accepted | The executed directional Cartesian limiter instantiates the interval reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_barth_jespersen_cartesian_contract` | BLK-HO-MUSCL | FVM | accepted | The executed Cartesian Barth–Jespersen path instantiates the interval reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_periodic_contract` | BLK-HO-WENO | FVM | accepted | Conservative scaling of the actual periodic JS5 endpoints and midpoint supplies the interval guard. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianWenoPoint_component_mean` | BLK-HO-WENO | FVM | accepted | The raw Cartesian WENO endpoints and transverse Lobatto nodes recover each conserved mean. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_cartesian_contract` | BLK-HO-WENO | FVM | accepted | One cellwise factor supplies the interval guard for the actual Cartesian WENO and Lobatto samples. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_lobatto_mean` | BLK-HO-EULER | FVM | accepted | The Euler three-node reconstruction recovers all three conserved components. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_reconstructedRun_mem` | BLK-HO-EULER | FVM | accepted | The area-generic split proves strict Euler membership on the real periodic tableau under the actual stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_reconstructedRun_mem` | BLK-HO-EULER | FVM | accepted | The accepted area-generic two-dimensional split proves strict Euler membership on the concrete Cartesian tableau under its actual stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_linear_pair_mean` | BLK-HO-MUSCL | FVM | accepted | Opposite midpoints average to the mean for the selected Cartesian linear reconstruction. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_cartesian_midpoint_contract` | BLK-HO-MUSCL | FVM | accepted | The actual four midpoint samples with directional means instantiate the Cartesian interval contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_muscl_contract` | BLK-HO-EULER | FVM | accepted | The raw conserved periodic Euler MUSCL samples have the exact mean and satisfy the contract under strict membership. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_weno_contract` | BLK-HO-EULER | FVM | accepted | Raw periodic Euler WENO endpoints and Lobatto samples satisfy the contract under strict membership. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_muscl_contract` | BLK-HO-EULER | FVM | accepted | Both actual Cartesian Euler MUSCL reconstruction routes satisfy the sample contract under strict membership. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_weno_contract` | BLK-HO-EULER | FVM | accepted | Actual Cartesian Euler WENO and transverse Lobatto samples meet the conservative reconstruction contract under strict membership. |
+| `CFDLean.Exec.FV.CartesianWeno.lineMeans_component` | BLK-HO-WENO | FVM | accepted | A component of each reconstructed line mean is the shared transverse polynomial evaluated at that node. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized` | BLK-HO-DRIVER | FVM | accepted | The per-sample CFL equals the driver check with a rate normalized once by the weighted sample volume. |
+| `CFDLean.Exec.FV.Contracts.Blocks.point_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The one-point method uses the actual selected pair, shared scatter and inverse volume in the real driver update. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The actual shared Cartesian quadrature and ordered scatter give the real reconstructed driver update. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift` | BLK-HO-DRIVER | FVM | accepted | The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator. |

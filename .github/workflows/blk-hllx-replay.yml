@@ -1,0 +1,74 @@
+name: BLK-HLLX native replay
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/blk-hllx-replay.yml'
+      - 'CaseFile/**'
+      - 'CaseFile.lean'
+      - 'cases/**'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Exec/PeriodicMesh2D.lean'
+      - 'FV1DUnifiedDriver.lean'
+      - 'FVMain.lean'
+      - 'FV2Burgers.lean'
+      - 'FV2Main.lean'
+      - 'RunOutput.lean'
+      - 'benchmarks/ReviewCases/BlockHLLXDriver.lean'
+      - 'scripts/replay_blk_hllx.py'
+      - 'scripts/replay_u1_native.py'
+      - 'tools/convergence.py'
+      - 'tools/run_data.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blk-hllx-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .lake/build
+          key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Build candidate and replay the exact binary64 normalization control
+        run: ~/.elan/bin/lake build --wfail fv1d fv2d +ReviewCases.BlockHLLXDriver
+      - name: Build the unchanged case baseline with the same toolchain
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/blk-hllx-baseline"
+          git worktree add --detach "$baseline" 774ef3b1cc2ccba6171370c7396e0ce65a9ae5d0
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          cp -a --reflink=auto .lake/build "$baseline/.lake/build"
+          (cd "$baseline" && ~/.elan/bin/lake build --wfail fv1d fv2d)
+      - name: Replay candidate controls, convergence and the baseline case inventory
+        run: |
+          set -euo pipefail
+          python3 scripts/replay_blk_hllx.py "$RUNNER_TEMP/blk-hllx-baseline/.lake/build/bin" \
+            .lake/build/bin "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/blk-hllx-replay.jsonl"
+      - name: Upload the native report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: blk-hllx-replay
+          path: ${{ runner.temp }}/blk-hllx-replay.jsonl

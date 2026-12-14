@@ -1,4 +1,4 @@
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 
 /-! Burgers E0b-K, the MUSCL kernel: an executable array implementation of the second-order periodic MUSCL scheme with
 the minmod limiter and the Rusanov flux for the 1D Burgers equation, with Forward Euler and SSPRK2/SSPRK3 in Shu-Osher

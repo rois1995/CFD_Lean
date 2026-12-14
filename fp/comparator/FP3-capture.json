@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenges.FP3Capture",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.BurgersFE.scheduled_step_emits_pure_output",
+    "CFDLeanFP.BurgersFE.uniform_burgers_ssprk3_emits_observed_output",
+    "CFDLeanFP.BurgersFE.ssprk3_emitted_prefix_is_captured"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

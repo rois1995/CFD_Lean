@@ -289,6 +289,18 @@ class DriverTests(unittest.TestCase):
                         for got, expected in zip(map(float, row.split()), q, strict=True):
                             self.assertAlmostEqual(got, expected, delta=2e-10)
 
+    def test_uniform_barth_jespersen_equals_mc(self):
+        for model in ("burgers", "euler"):
+            for integrator in ("fe", "ssprk2", "ssprk3"):
+                with self.subTest(model=model, integrator=integrator):
+                    config = {"steps": 2, "cfl": .12, "policy": "fixed", "integrator": integrator}
+                    case = case_data(model, 8, scheme("muscl", "mc"), **config)
+                    reference = output(case, "--dump")
+                    case["scheme"]["limiter"] = "barth-jespersen"
+                    result = output(case, "--dump")
+                    self.assertIn("muscl(barth-jespersen)", result)
+                    self.assertEqual(result.replace("muscl(barth-jespersen)", "muscl(mc)"), reference)
+
 
 if __name__ == "__main__":
     unittest.main()

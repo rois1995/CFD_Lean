@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenges.FP3Step",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": ["CFDLeanFP.BurgersFE.step_bound"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

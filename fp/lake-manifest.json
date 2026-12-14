@@ -12,6 +12,16 @@
    "configFile": "lakefile.toml"
   },
   {
+   "type": "path",
+   "scope": "",
+   "name": "fp2_native",
+   "manifestFile": "lake-manifest.json",
+   "inherited": true,
+   "dir": ".lake/cfdlean-src/native/fp2",
+   "copy": false,
+   "configFile": "lakefile.lean"
+  },
+  {
    "url": "https://github.com/lean-dojo/FloatLib.git",
    "type": "git",
    "subDir": null,

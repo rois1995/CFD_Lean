@@ -1,0 +1,116 @@
+{
+  "scope": "specifications/CONTRACTS-C2m-proposal.md",
+  "status": "accepted",
+  "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
+  "results": [
+    {
+      "id": "C2m-PATH",
+      "claim": "Witness-indexed selection for the four qualified binary64 method families and legacy coverage.",
+      "principles": [
+        1,
+        2,
+        11,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.witness_mem",
+        "CFDLean.Exec.FV.Contracts.Certification.available_iff",
+        "CFDLean.Exec.FV.Contracts.Certification.available_nodup",
+        "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound"
+      ]
+    },
+    {
+      "id": "C2m-INT",
+      "claim": "Qualified dyadic bounds on accepted run prefixes and faithful rejection records.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+        "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix"
+      ]
+    },
+    {
+      "id": "C2m-SHADOW",
+      "claim": "Checked weighted L1 shadow bounds and their evidence on the observed Burgers trajectory.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix"
+      ]
+    },
+    {
+      "id": "C2m-RUN",
+      "claim": "Driver manifest ties reported bounds to run evidence and preserves old claims and output.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        15,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound",
+        "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix"
+      ]
+    },
+    {
+      "id": "C2m-REF",
+      "claim": "Four method-to-driver and exact-step bridges, including finite-array/indexed equality of the Burgers trajectory at every decoded timestep.",
+      "principles": [
+        1,
+        2,
+        11,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.reconstructed_output"
+      ]
+    },
+    {
+      "id": "C2m-NORM",
+      "claim": "Uniform scalar componentwise absolute errors imply the stated cell-width-weighted L1 bound at the same prefix.",
+      "principles": [
+        1,
+        2,
+        11
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted"
+      ]
+    }
+  ],
+  "reviewed_proposal_revision": "b4171349bfba97562e703685ef70544fb619e197",
+  "accepted_revision": "c30821b62ba78bb8a71ccfeb9652e2d0edfc221a",
+  "acceptance_record": "reviews/CONTRACTS/C2m-Acceptance.md"
+}

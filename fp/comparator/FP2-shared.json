@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenges.FP2Shared",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.BurgersFE.shared_fe_reference",
+    "CFDLeanFP.BurgersFE.shared_local_words",
+    "CFDLeanFP.BurgersFE.shared_local_finite",
+    "CFDLeanFP.BurgersFE.shared_local_defect"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

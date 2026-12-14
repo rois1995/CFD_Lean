@@ -11,6 +11,37 @@ Both native drivers can save versioned runs with conservative snapshots and diag
 The [run format](../docs/guides/run-output.md) supports offline SVG plots, temporal sequences, run comparison and 2D VTK export. The same files
 feed empirical Euler density-wave and smooth Burgers convergence studies.
 
+## Euler and Burgers executable parity
+
+The four paths are cell-centered Euler and Burgers in `fv1d` and `fv2d`. Use a uniform Cartesian
+reference geometry in each dimension for common acceptance. Keep the existing graded, sheared and indexed
+routes and their separate evidence. The target matrix uses first order, MUSCL (unlimited, minmod, MC,
+superbee, van Leer, van Albada and Barth–Jespersen), and WENO, each with FE, SSPRK2 and SSPRK3.
+The limiter options refer to MUSCL. A new dimensional adaptation needs a defined stencil and trace
+bounds for that geometry, plus Euler admissibility checks. WENO's stencil and admissibility policy
+have their own checks. Verify executable configurations through case files and record the selected
+blocks and outcomes.
+
+1. Euler 2D first order uses CFL-controlled Forward Euler on indexed meshes and all three time
+   tableaus on the periodic Cartesian reference route. Native cases exercise conservation, the
+   selected time tableau and rejection of inadmissible inputs before extending reconstruction.
+2. MUSCL and all common limiter choices run on uniform 1D and Cartesian periodic 2D Euler and
+   Burgers with each time tableau. The native matrix exercises conservative balance and Euler
+   admissibility. Directional face traces have an independent Burgers oracle.
+3. WENO uses the existing 1D path and a Cartesian 2D normal JS5 reconstruction with transverse
+   CWENO and face quadrature. The native controls cover both models, their time tableaus,
+   an independent Burgers transfer calculation and a smooth 2D Euler refinement check.
+4. After the capability changes merge, run representative first-order, MUSCL and WENO studies for
+   each equation and dimension. Compare at common final times on successively refined grids, separate
+   temporal error when measuring spatial order, and report weighted conservation and boundary
+   transfers. Use long runs with saved frames for videos, separately from smooth convergence cases.
+
+Finish and integrate each workstream before opening the next one. Use the ordinary integration
+profile and request a cumulative independent review of the workstream, covering its related changes
+together. Run the larger gate at promotion to main. Pause after this sequence before extending the
+existing shadow certificate to bound the exact-real versus binary64 discrepancy on the new paths.
+Discuss any entropy-based stability estimate at that point.
+
 ## Next multidimensional milestone
 
 The [fixed-mesh 2D scalar linear trace contract](../specifications/MD-linear-reconstruction-proposal.md)

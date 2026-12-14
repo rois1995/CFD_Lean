@@ -18,16 +18,13 @@ private def words (states : Array (Array Float)) : Array (Array UInt64) :=
 
 private def compareTrace (label : String) (dx dt A : Float) (initial : Array Float) (steps : Nat)
     (budget weightedBudget : Rat) : IO (Array (Array Float) × Json) := do
-  let legacy := trace (eulerStepArray dx dt) initial steps
   let shared := trace (uniformBurgersFirstOrder dx dt) initial steps
   let observed := words shared
-  unless observed == words legacy do
-    throw (IO.userError s!"E1P successor word mismatch: {label}")
   let budgets := Array.replicate steps budget
   let expected := (List.range (steps + 1)).map fun (k : Nat) => (k : Rat) * weightedBudget
   let some bounds := checkPropagation dx dt A shared budgets
     | throw (IO.userError s!"E1P rejected the shared trace: {label}")
-  unless bounds == expected && checkPropagation dx dt A legacy budgets == some bounds do
+  unless bounds == expected do
     throw (IO.userError s!"E1P prefix bound mismatch: {label}")
   return (shared, Json.mkObj [
     ("output_words", toJson ((observed.extract 1 observed.size).map (·.map UInt64.toNat))),

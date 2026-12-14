@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from verify import check_c1_independence, check_c2m_catalog
 from verify import ACCEPTED_BASELINE, M4_ACCEPTED_REVISION, M4A_ACCEPTED_REVISION, M3_ACCEPTED_REVISION, parse_axioms, check_promises, check_result_ids, check_inherited, check_m3_layout, check_m3_inherited, check_m4_layout, check_m4_inherited, check_m5_layout
 
 
@@ -14,6 +15,82 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_fp3_run_requires_the_exact_merged_scientific_revision_selector(self):
+        from unittest.mock import patch
+
+        path = verify.FP3_RUN_NATIVE_SELECTOR
+        read = verify.read_source
+        active = read(path)
+        predecessor = verify.git_blob(verify.FP3_RUN_SCIENTIFIC_REVISION, path)
+        self.assertEqual(verify.fp3_run_pre_activation(path, active), predecessor)
+        for changed in (predecessor, active.replace(verify.FP3_RUN_SCIENTIFIC_REVISION.encode(), b"0" * 40), active + b"\n"):
+            self.assertNotEqual(changed, active)
+            with patch.object(verify, "read_source", side_effect=lambda f: changed if f == path else read(f)):
+                with self.assertRaisesRegex(ValueError, "fixed SSPRK3 revision selector"):
+                    verify.check_fp3_run_candidate()
+
+    def test_fp2_rejects_a_permanently_true_finite_flag(self):
+        from unittest.mock import patch
+        read = verify.read_source
+        path = "fp/CFDLeanFP/BurgersFE/Trace.lean"
+        changed = read(path).replace(b"a.finite && b.finite && v.isFinite", b"true")
+        self.assertNotEqual(changed, read(path))
+        with patch.object(verify, "read_source", side_effect=lambda f: changed if f == path else read(f)):
+            with self.assertRaisesRegex(ValueError, "finite flag changed"):
+                verify.check_fp2_scope()
+
+    def test_fp2_scope_rejects_premature_production_binding(self):
+        from unittest.mock import patch
+        read = verify.read_source
+        path = "specifications/CONTRACTS-FP2-results.json"
+        record = json.loads(read(path))
+        record["results"][-1]["declarations"] = ["CFDLeanFP.unreviewed"]
+        verify.check_fp2_scope()
+        with patch.object(verify, "read_source", side_effect=lambda f: json.dumps(record).encode() if f == path else read(f)):
+            with self.assertRaisesRegex(ValueError, "FP2 result map"):
+                verify.check_fp2_scope()
+
+    def test_c2m_driver_patch_rejects_archive_and_active_mutations(self):
+        old = verify.git_blob(verify.E1E_REBIND_BASELINE, "FVMain.lean")
+        live = verify.read_source("FVMain.lean")
+        from unittest.mock import patch
+        blob = verify.git_blob
+        archive = blob(verify.C2M_DRIVER_ARCHIVE, "FVMain.lean")
+        def changed_archive(revision, path):
+            if (revision, path) == (verify.C2M_DRIVER_ARCHIVE, "FVMain.lean"):
+                return archive.replace(b"private def integral", b"def integral", 1)
+            return blob(revision, path)
+        self.assertTrue(verify.c2m_driver_live_match(old, live))
+        with patch.object(verify, "git_blob", changed_archive):
+            self.assertFalse(verify.c2m_driver_live_match(old, live))
+        different_patch = verify.read_source(verify.C2M_DRIVER_PATCH) + b"\n"
+        import hashlib
+        read = verify.read_source
+        with patch.object(verify, "read_source", lambda path: different_patch if path == verify.C2M_DRIVER_PATCH else read(path)), \
+                patch.object(verify, "C2M_PATCH_SHA256", hashlib.sha256(different_patch).hexdigest()):
+            self.assertFalse(verify.c2m_driver_live_match(old, live))
+        self.assertFalse(verify.c2m_driver_live_match(old.replace(b"import RunOutput", b"import Other", 1), live))
+        self.assertFalse(verify.c2m_driver_live_match(old, live.replace(b"private def integral", b"def integral", 1)))
+
+    def test_c2m_catalog_requires_the_applied_accepted_theorem(self):
+        bindings = [(rid, "theorem" + str(i)) for i, rid in
+                    enumerate(["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"])]
+        catalog = {"theorems": [{"id": rid, "name": name, "status": "accepted"} for rid, name in bindings]}
+        names = {name for _, name in bindings}
+        check_c2m_catalog(bindings, catalog, names)
+        with self.assertRaisesRegex(ValueError, "applied, accepted"):
+            check_c2m_catalog(bindings, catalog, names - {bindings[0][1]})
+        catalog["theorems"][-1]["status"] = "pending"
+        with self.assertRaisesRegex(ValueError, "applied, accepted"):
+            check_c2m_catalog(bindings, catalog, names)
+
+    def test_c1_rejects_transitive_legacy_endpoint(self):
+        rows = {"fresh": {"direct": ["helper"]}, "helper": {"direct": []}}
+        check_c1_independence(["fresh"], rows)
+        rows["helper"]["direct"] = ["CFDLean.Euler1D.step_admissible"]
+        with self.assertRaisesRegex(ValueError, "uses the legacy endpoint"):
+            check_c1_independence(["fresh"], rows)
+
     def test_qualified_namespace_collision_and_axiom_free(self):
         rows = parse_axioms(log(record("A.same"), record("B.same", ["propext"])))
         self.assertEqual(set(rows), {"A.same", "B.same"})
@@ -516,6 +593,10 @@ class CatalogTests(unittest.TestCase):
                                 ("M4", "specifications/M4-results.json"), ("M5", "specifications/M5-results.json"),
                                 ("MC-N", verify.MC_N_RESULTS), ("E1", "specifications/E1-results.json"),
                                 ("FVT", "specifications/FV1D-euler-traces-results.json"),
+                                ("C1", "specifications/CONTRACTS-C1-results.json"),
+                                ("C1b", "specifications/CONTRACTS-C1b-results.json"),
+                                ("C1g", "specifications/CONTRACTS-C1g-results.json"),
+                                ("C2m", "specifications/CONTRACTS-C2m-results.json"),
                                 ("WENO", "specifications/FV1D-WENO-reconstruction-results.json"),
                                 ("MD", "specifications/MD-fixed-mesh-assembly-results.json"),
                                 ("SA", "specifications/MD-scalar-advection-results.json"),
@@ -544,7 +625,10 @@ class CatalogTests(unittest.TestCase):
             expected.update(index)
         expected.update(verify.jst1_catalog_index([json.loads((root / path).read_text())
                                                    for path, _ in verify.JST1_RESULTS]))
-        expected.update(verify.u2_catalog_index())
+        u2 = verify.u2_catalog_index()
+        periodic_rate = verify.c3_periodic_rate_catalog_index(u2)
+        verify.retire_c3_periodic_reconstruction_catalog_entries(u2)
+        expected.update(u2)
         expected.update(verify.u3_e1_catalog_index())
         expected.update(verify.u3_e1p_catalog_index())
         expected.update(verify.u3_e1s_catalog_index())
@@ -567,12 +651,30 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared", "C1", "C1b", "C1g", "C2m"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
                          {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
-        self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
+        disposition, _ = verify.c3_projected_burgers_archive()
+        retired = disposition["archived_declaration"]
+        duplicate = {"combined": dict(expected), "duplicate": {retired: expected[retired]}}
+        with self.assertRaisesRegex(ValueError, "projected Burgers successor"):
+            verify.check_c3_archive_bindings(duplicate, rows)
+        verify.check_c3_archive_bindings({"combined": expected}, rows)
+        verify.retire_c3_periodic_catalog_entries({"combined": expected})
+        verify.check_c3_burgers_e1_archive_bindings({"combined": expected}, rows)
+        c3_uniform = verify.c3_uniform_refinement_index(rows)
+        verify.retire_c3_uniform_catalog_entries(
+            {"combined": expected, "C3-uniform": c3_uniform}, verify.read_c3_uniform_archive_bindings())
+        expected.update(c3_uniform)
+        expected.update(periodic_rate)
+        blk, recovered = verify.blk_catalog_bindings(rows)
+        expected.update(blk)
+        expected.update(verify.blk_followup_catalog_index("BLK-HLLX"))
+        high_order, ho_recovered = verify.blk_ho_catalog_bindings(rows)
+        expected.update(high_order)
+        self.assertEqual(verify.check_catalog(catalog, expected, rows, recovered | ho_recovered), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())
 
@@ -1145,6 +1247,76 @@ class MRLayoutTests(unittest.TestCase):
         changed = dict(files, **{"CFDLean/Physics/Euler/Flux.lean": self.NEW.replace(b"trivial", b"by trivial")})
         with self.assertRaises(ValueError):
             verify.check_mc_n_sources(sorted(changed), changed.__getitem__, blob, moves)
+
+
+class BlockComparatorTests(unittest.TestCase):
+    def fixture(self):
+        manifest = json.loads(verify.read_source(verify.BLOCK_CHALLENGE_INPUTS))
+        inputs = {item["path"] for item in manifest["modules"].values()}
+        inputs.add(verify.BLOCK_CHALLENGE_INPUTS)
+        indices = {}
+        rows = {}
+        for name, milestone in (("BlocksBLK", "BLK"), ("BlocksHLLX", "BLK-HLLX"), ("BlocksHO", "BLK-HO")):
+            results = json.loads(verify.read_source(f"specifications/CONTRACTS-{milestone}-results.json"))
+            indices[milestone] = {original for result in results["results"] for original in result["declarations"]}
+            originals = {original.rsplit(".", 1)[-1]: original
+                         for original in indices[milestone] | verify.BLOCK_CHALLENGE_SUPPLEMENTS[milestone]}
+            config_path = f"Challenges/{name}.comparator.json"
+            config = json.loads(verify.read_source(config_path))
+            statement_module = f"CFDLean.Verification.{name}Challenge"
+            inputs.update((config_path, f"Challenges/{name}.lean", f"CFDLean/Verification/{name}Challenge.lean"))
+            for bridge in config["theorem_names"]:
+                suffix = bridge.rsplit(".", 1)[-1]
+                statement = statement_module + "." + "".join(word[0].upper() + word[1:] for word in suffix.split("_"))
+                rows[statement] = dict(record(statement), kind="definition", module=statement_module, direct=[])
+                rows[bridge] = dict(record(bridge), module=config["solution_module"], type=statement,
+                                    direct=[statement, originals[suffix.removesuffix("_unfolded")]])
+        return rows, indices, {path: verify.read_source(path) for path in inputs}
+
+    def check(self, rows, indices, inputs):
+        return verify.check_block_challenges(rows, indices, inputs.__getitem__)
+
+    def test_registered_comparator_counts(self):
+        report = self.check(*self.fixture())
+        self.assertEqual({name: row["theorems"] for name, row in report.items()},
+                         {"BlocksBLK": 53, "BlocksHLLX": 22, "BlocksHO": 61})
+
+    def test_import_modifiers_count_toward_trusted_closure(self):
+        imports = b"module\npublic meta import all To.Pin\nmeta import Other.Input\nimport\n More.Local\n"
+        self.assertEqual(verify.imported_modules(imports), ["To.Pin", "Other.Input", "More.Local"])
+
+    def test_tampered_statement_hash(self):
+        rows, indices, inputs = self.fixture()
+        for name in verify.BLOCK_CHALLENGES:
+            with self.subTest(name=name):
+                path = f"CFDLean/Verification/{name}Challenge.lean"
+                updated = dict(inputs)
+                updated[path] += b"\n-- changed trusted statement\n"
+                with self.assertRaisesRegex(ValueError, "trusted statements changed"):
+                    self.check(rows, indices, updated)
+
+    def test_tampered_transitive_trusted_input(self):
+        rows, indices, inputs = self.fixture()
+        inputs["CFDLean/Exec/FV/Kernel.lean"] += b"\n-- changed trusted code\n"
+        with self.assertRaisesRegex(ValueError, "trusted input changed"):
+            self.check(rows, indices, inputs)
+
+    def test_missing_bridge(self):
+        rows, indices, inputs = self.fixture()
+        rows.pop("CFDLean.Verification.BlocksHOVerify.advance_reconstructed_mem")
+        with self.assertRaisesRegex(ValueError, "missing comparator bridge"):
+            self.check(rows, indices, inputs)
+
+    def test_indirect_solution_dependency(self):
+        rows, indices, inputs = self.fixture()
+        statement = rows["CFDLean.Verification.BlocksBLKChallenge.FirstOrderMem"]
+        statement["direct"] = ["CFDLean.Exec.FV.ContractProbe"]
+        rows["CFDLean.Exec.FV.ContractProbe"] = {
+            "module": "CFDLean.Exec.FV.Kernel",
+            "direct": ["CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem"],
+        }
+        with self.assertRaisesRegex(ValueError, "trusted statements depend on a solution proof"):
+            self.check(rows, indices, inputs)
 
 
 class BurgersTests(unittest.TestCase):

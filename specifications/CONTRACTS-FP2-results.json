@@ -1,0 +1,63 @@
+{
+  "scope": "specifications/CONTRACTS-FP2-proposal.md",
+  "status": "local and trajectory accepted",
+  "results": [
+    {
+      "id": "FP2-LOCAL",
+      "claim": "A computable local binary64 defect and finiteness for the actual uniform first-order Burgers FE update.",
+      "declarations": [
+        "CFDLeanFP.BurgersFE.local_words",
+        "CFDLeanFP.BurgersFE.local_finite",
+        "CFDLeanFP.BurgersFE.local_defect"
+      ],
+      "scope_status": "frozen",
+      "principles": [
+        1,
+        2,
+        11,
+        15,
+        18
+      ],
+      "comparator": [
+        "fp/comparator/FP2-local.json"
+      ]
+    },
+    {
+      "id": "FP2-TRAJ",
+      "claim": "Retention, finiteness and exact weighted L1 bounds for every prefix under a checked uniform envelope.",
+      "declarations": [
+        "CFDLeanFP.BurgersFE.trajectory_prefix"
+      ],
+      "scope_status": "frozen",
+      "principles": [
+        1,
+        2,
+        11,
+        15,
+        18
+      ],
+      "comparator": [
+        "fp/comparator/FP2-trajectory.json"
+      ]
+    },
+    {
+      "id": "FP2-RUN",
+      "claim": "Sound issuance of the a priori bounds through the production manifest on the same reference as dyadic intervals and shadows.",
+      "declarations": [],
+      "scope_status": "conditional amendment required",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        15,
+        18
+      ]
+    }
+  ],
+  "baseline": "3340bae0a10b8535b8d996a4b1e5945ea1f94e4f",
+  "freeze_record": "reviews/CONTRACTS/FP2-Contract-Freeze.md",
+  "reviewed_proposal_revision": "7fd8da4072de6d2662acc170595078ade8a45557",
+  "accepted_revision": "5d167ae7c2cd32d9f84bbe84ece39317b23e821b",
+  "acceptance_record": "reviews/CONTRACTS/FP2-Acceptance.md"
+}

@@ -1,4 +1,4 @@
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 
 /-! One interpreter for ordered Shu–Osher FE and blend instructions. -/
 

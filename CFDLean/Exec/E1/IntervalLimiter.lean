@@ -185,7 +185,7 @@ private theorem blendFits {a b : Eval p} {c d : ℝ} {xs ys : Array (Eval p)} {u
   simpa only [axpby, Array.getElem_zipWith] using
     addFits (mulFits ha (hx.cell i hi.1 hj.1)) (mulFits hb (hy.cell i hi.2 hj.2))
 
-open CFDLean.Exec.FV1D (TimeIntegrator burgersStep burgersStep_dispatch)
+open CFDLean.Exec.FV1D (TimeIntegrator burgersStep)
 
 /-- Guard the existing Euler stage before it runs. The Eval carrier propagates consumed errors. -/
 private def stage (L : Limiter) (dx dt : Eval p) (u : Array (Eval p)) :
@@ -250,7 +250,6 @@ theorem auditedStep_fits {L : Limiter} {method : TimeIntegrator} {dx dt : Eval p
     EvalArray out (burgersStep (.muscl L) method (.uniform x) t v) := by
   obtain ⟨first, hfirst, tail⟩ := bindOk success
   have firstFits := stageFits hdx hdt h hfirst
-  rw [burgersStep_dispatch]
   cases method
   · exact (Except.ok.inj tail) ▸ firstFits
   · obtain ⟨_, hsecond, result⟩ := bindOk tail

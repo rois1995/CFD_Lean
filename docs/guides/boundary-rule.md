@@ -1,0 +1,6 @@
+# Add a boundary rule
+
+1. Select the [mesh's boundary tags](../../CFDLean/Exec/FV/Mesh.lean) and provide an `ExteriorTrace` in the [shared kernel](../../CFDLean/Exec/FV/Kernel.lean). Define the exterior state from the tag, stage time and owner trace. State the orientation used by the numerical transfer. Represent a periodic seam with paired incidences in the mesh.
+2. Prove the rule produces traces in the required domain under explicit premises. If the rule depends on time, state what must hold at each FE stage. Check the [indexed advection boundary and constant-state examples](../../CFDLean/Exec/FV/Contracts/IndexedBoundary.lean).
+3. Reuse `facePair`, `transfers` and signed scatter. Reuse the [indexed first-order balance theorem](../../CFDLean/Exec/FV/Contracts/IndexedBalance.lean) where it applies to account for the outward transfer in the volume-weighted change. A closed-domain conservation claim needs a proof that the net boundary transfer vanishes.
+4. Bind the rule through the appropriate driver and [case-file schema](case-files.md). Exercise a tagged face with known outward transfer and a control with a missing tag or inadmissible exterior data, as required by the rule. A machine method also needs a sound treatment of the boundary data and any branches it uses. Record the results in the [guarantee evidence](../concepts/composable-guarantees.md).

@@ -2,7 +2,7 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Logic.Function.Iterate
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 import CFDLean.Exec.RealScalar
 import CFDLean.Exec.MusclKernel
 

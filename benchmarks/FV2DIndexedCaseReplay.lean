@@ -19,8 +19,10 @@ private def replay : IO Unit := do
       let file := s!"cases/fixed-{model}-{name}.json"
       let (header, version) ← IO.ofExcept (Planar.caseHeader (← IO.FS.readFile file))
       let c ← IO.ofExcept (Indexed.decode2 header)
+      let .benchmark dt steps := c.time
+        | throw (IO.userError s!"expected a fixed benchmark timestep: {file}")
       unless version == 2 && meshWords c.mesh == meshWords mesh &&
-          c.dt.toBits == (0.125 : Float).toBits && c.steps == 1 do
+          dt.toBits == (0.125 : Float).toBits && steps == 1 do
         throw (IO.userError s!"mesh or time words differ: {file}")
       match c.input with
       | .scalar velocity u exterior =>
@@ -28,6 +30,8 @@ private def replay : IO Unit := do
             u.toArray.map Float.toBits == fixture.means.map Float.toBits &&
             exterior.toArray.map Float.toBits == fixture.exterior.map Float.toBits do
           throw (IO.userError s!"scalar input words differ: {file}")
+      | .burgers .. =>
+        throw (IO.userError s!"unexpected Burgers model in historical fixture: {file}")
       | .euler gamma u =>
         let initial := Vector.ofFn fun i : Fin fixture.volumes.size =>
           if name == "triangles" && i.val == 1 then Euler.state 4 4 (-4) 14 else Euler.state 2 2 (-2) 7

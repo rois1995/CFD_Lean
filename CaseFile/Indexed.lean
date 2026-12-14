@@ -62,16 +62,21 @@ def decodeRecords (r : Records) : D (Records.Decoded r) := do
 
 inductive Input (n nb : Nat) where
   | scalar (velocity : Area Float) (state : Values Float n) (exterior : Values Float nb)
+  | burgers (state : Values Float n) (exterior : Values Float nb)
   | euler (gamma : Float) (state : Values (Euler.State Float) n)
+
+inductive TimeControl where
+  | benchmark (dt : Float) (steps : Nat)
+  | cfl (options : Time)
 
 structure Case where
   records : Records
   mesh : Records.Decoded records
   input : Input records.cells.size records.boundaries.size
   name : String
-  dt : Float
-  steps : Nat
+  time : TimeControl
   snapshotEvery : Option Nat
+  flux : Option BurgersFlux := none
 
 private def array (path : String) (j : Json) (read : String → Json → D α) : D (Array α) := do
   let .arr xs := j | throw s!"{path}: expected an array"
@@ -120,15 +125,22 @@ private def primitive (gamma : Float) (path : String) (j : Json) : D (Euler.Stat
 private def readInput (o : Obj) (n nb : Nat) : D (Input n nb) := do
   let j ← o.req "model"
   let model ← obj "$.model" j ["name", "velocity", "gamma"]
-  let name ← choice (model.at "name") ["advection", "euler"] (← model.req "name")
+  let name ← choice (model.at "name") ["advection", "euler", "burgers"] (← model.req "name")
   let initial ← obj "$.initial_condition" (← o.req "initial_condition") ["values"]
   let boundary ← o.req "boundary_condition"
+  let prescribed : D Obj := do
+    let b ← obj "$.boundary_condition" boundary ["kind", "values"]
+    let _ ← choice (b.at "kind") ["prescribed"] (← b.req "kind")
+    return b
   if name == "advection" then
     let model ← obj "$.model" j ["name", "velocity"]
     let velocity ← point (model.at "velocity") (← model.req "velocity")
-    let b ← obj "$.boundary_condition" boundary ["kind", "values"]
-    let _ ← choice (b.at "kind") ["prescribed"] (← b.req "kind")
+    let b ← prescribed
     return .scalar velocity (← values initial n number) (← values b nb number)
+  else if name == "burgers" then
+    let _ ← obj "$.model" j ["name"]
+    let b ← prescribed
+    return .burgers (← values initial n number) (← values b nb number)
   else
     let model ← obj "$.model" j ["name", "gamma"]
     let gamma ← number (model.at "gamma") (← model.req "gamma")
@@ -150,21 +162,35 @@ def decode2 (o : Obj) : D Case := do
   let records ← readRecords geometry
   let mesh ← decodeRecords records
   let input ← readInput o records.cells.size records.boundaries.size
-  let scheme ← obj "$.scheme" (← o.req "scheme") ["reconstruction"]
+  let scheme ← obj "$.scheme" (← o.req "scheme") ["reconstruction", "flux"]
   let _ ← choice (scheme.at "reconstruction") ["first-order"] (← scheme.req "reconstruction")
-  let time ← obj "$.time" (← o.req "time") ["integrator", "policy", "dt", "steps"]
-  let _ ← choice (time.at "integrator") ["fe"] (← time.req "integrator")
-  let _ ← choice (time.at "policy") ["fixed"] (← time.req "policy")
-  let dt ← positive (time.at "dt") (← time.req "dt")
-  let steps ← natAtLeast (time.at "steps") 0 (← time.req "steps")
-  if steps > 10^9 then throw "$.time.steps: must be at most 1000000000"
-  unless (dt * steps.toFloat).isFinite do throw "$.time.dt: total run time must be finite"
+  let isBurgers := match input with | .burgers .. => true | _ => false
+  let flux ← decodeBurgersFlux (scheme.get? "flux") isBurgers .firstOrder
+  let timeJson ← o.req "time"
+  let time ← obj "$.time" timeJson ["integrator", "policy", "dt", "steps", "final_time", "cfl", "cfl_max"]
+  let control ← if (time.get? "cfl").isSome || (time.get? "final_time").isSome then do
+    let field := if (time.get? "cfl").isSome then "cfl" else "final_time"
+    if let .scalar .. := input then
+      throw s!"{time.at field}: CFL-controlled indexed runs require Euler or Burgers"
+    let options ← decodeTime timeJson
+    if isBurgers then checkContractCfl options
+    let _ ← choice "$.time.integrator" ["fe"] (toJson options.integrator)
+    pure (TimeControl.cfl options)
+  else do
+    let time ← obj "$.time" timeJson ["integrator", "policy", "dt", "steps"]
+    let _ ← choice (time.at "integrator") ["fe"] (← time.req "integrator")
+    let _ ← choice (time.at "policy") ["fixed"] (← time.req "policy")
+    let dt ← positive (time.at "dt") (← time.req "dt")
+    let steps ← natAtLeast (time.at "steps") 0 (← time.req "steps")
+    if steps > 10^9 then throw "$.time.steps: must be at most 1000000000"
+    unless (dt * steps.toFloat).isFinite do throw "$.time.dt: total run time must be finite"
+    pure (TimeControl.benchmark dt steps)
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some j => do
       let out ← obj "$.output" j ["snapshot_every"]
       (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
-  return ⟨records, mesh, input, name, dt, steps, snapshotEvery⟩
+  return ⟨records, mesh, input, name, control, snapshotEvery, flux⟩
 
 def eulerCoordinates (u : Euler.State Float) : List Float := [u 0, u 1, u 2, u 3]
 
@@ -187,12 +213,15 @@ def report (c : Case) : Json :=
     | .scalar velocity u ext =>
       (Json.mkObj [("name", toJson "advection"), ("velocity_words", toJson (pair velocity))],
         ["u"], u.toArray.map fun x => [word x], ext.toArray.map fun x => [word x])
+    | .burgers u ext =>
+      (Json.mkObj [("name", toJson "burgers")], ["u"],
+        u.toArray.map fun x => [word x], ext.toArray.map fun x => [word x])
     | .euler gamma u =>
       (Json.mkObj [("name", toJson "euler"), ("gamma_word", toJson (word gamma))], eulerComponents,
         u.toArray.map (fun x => (eulerCoordinates x).map word),
         (copyOwner c.mesh u).toArray.map (fun x => (eulerCoordinates x).map word))
   let hash := fun j : Json => Sha256.hash j.compress.toUTF8
-  Json.mkObj [
+  Json.mkObj ([
     ("schema_version", toJson (2 : Nat)), ("model", model),
     ("mesh", Json.mkObj [("kind", toJson "indexed-2d"), ("name", toJson c.name),
       ("cells", toJson c.records.cells.size)]),
@@ -201,11 +230,19 @@ def report (c : Case) : Json :=
     ("vertices", toJson (c.records.cells.map (·.vertices.map pair))),
     ("initial_condition", Json.mkObj [("components", toJson components), ("state", toJson state)]),
     ("boundary_condition", Json.mkObj [("state", toJson exterior)]),
-    ("time", Json.mkObj [("integrator", toJson "fe"), ("policy", toJson "fixed"),
-      ("dt_word", toJson (word c.dt)), ("steps", toJson c.steps)]),
+    ("time", match c.time with
+      | .benchmark dt steps => Json.mkObj [("integrator", toJson "fe"), ("policy", toJson "fixed"),
+          ("dt_word", toJson (word dt)), ("steps", toJson steps)]
+      | .cfl options => Json.mkObj ([("integrator", toJson options.integrator), ("policy", toJson options.policy),
+          ("cfl_word", toJson (word options.cfl)), ("cfl_max_word", toJson (word options.cflMax))] ++
+          match options.stop with
+          | .finalTime t => [("final_time_word", toJson (word t))]
+          | .steps n => [("steps", toJson n)])),
     ("volumes_words_sha256", toJson (Planar.wordsHash volumes)),
     ("faces_words_sha256", toJson (hash (toJson faces))),
     ("boundaries_words_sha256", toJson (hash (toJson boundaries))),
     ("initial_state_words_sha256", toJson (Planar.wordsHash (state.flatMap List.toArray))),
-    ("exterior_state_words_sha256", toJson (Planar.wordsHash (exterior.flatMap List.toArray)))]
+    ("exterior_state_words_sha256", toJson (Planar.wordsHash (exterior.flatMap List.toArray)))] ++
+    (c.flux.toList.map fun flux => ("scheme", Json.mkObj [
+      ("reconstruction", toJson "first-order"), ("flux", toJson flux.name)])))
 end CaseFile.Indexed

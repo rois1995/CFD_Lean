@@ -1,0 +1,192 @@
+{
+  "archive": {
+    "revision": "d339a691d99601ec7dd67b565236a64deefa6f09",
+    "tree": "0c6a60485fb0a3aa9daf7904b443d99e9f159818",
+    "sources": {
+      "CFDLean/Exec/EulerReconstructionRefinement.lean": "4ed5c05ad5e321e09093aa11f310c5fd97e14ee30d02022c00493df15d40fd5c",
+      "CFDLean/Exec/FV/Contracts/Euler.lean": "eb8b927648c1aa8fc97ecdef88d561617ed7f2134bf9fadeb8732e196b45f20d",
+      "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean": "107cd5dc0de23218a58c5ac3df52080d5219f1062bce5e0e962004bac19b99e7",
+      "CFDLean/Exec/FV/EulerCompatibility.lean": "1bfee7118c998bb8314776051acc49f10ba7e5272f960fea2780018db2200f10",
+      "CFDLean/Exec/FV/Periodic1D.lean": "fbce0bdb86c6783e0d90e782400cbd885c266d4ed52e9d78e32335a101540f1c",
+      "CFDLean/Exec/FV/SpatialCompatibility.lean": "a385d043600dad8f25f70423a10e6f3ddc95b416f47e5be91f2f46b1568ac436",
+      "CFDLean/Exec/FV1D.lean": "fa5002adede8c927f3ec461df80be2f160b673442b00d0a7747336ffd359ac18",
+      "CFDLean/Exec/FV1DControls.lean": "d53ade7b447e09afacc79a9392231bd3afbad49e3c15513d32000e91e651747e",
+      "CFDLean/Exec/FV1DRefinement.lean": "31ad4820a77fbad7a5add8273be262b47991acaf432f5d1914f986099e1df754",
+      "CFDLean/Exec/FV1DUnifiedSSP.lean": "378f5d75282fe23edf62b0fa7f7dac04c8f12ce2320ca51479e55d9534f9aac4",
+      "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean": "a66d0d7b96f348f92a9f028e045ea2783e17ee354ad5df9bb7f32491dc135174",
+      "CFDLean/Exec/NonuniformKernel.lean": "4271b3c38ac584904f738563c6d68a6bacb35f97dbeed35ca532b832617b9433",
+      "CFDLean/Exec/NonuniformRefinement.lean": "5e3b0437a42b4ed88ea2a1e42c39a10bb1e0dc6bfd57772978adc326e7d846ab",
+      "CFDLean/Exec/ReconstructedKernel.lean": "c9a0b9d2de36f1e43b5e61a324f0fcb5efde6819d88bbeb9038cb303f5d5e712",
+      "CFDLean/Exec/UnifiedBurgersRefinement.lean": "86819b5cc737377f2e858c69ee4da24446ba9173da040c691aaccf64265fe622",
+      "CFDLean/Exec/UnifiedMUSCLRefinement.lean": "d9c3c50f619d486641c987e7f6e3052df9949cceb32ff763fdbb0e9527af2cbb",
+      "CFDLean/Exec/WenoRefinement.lean": "6f653e3fb109485ea4dbec73fef809a73a864802748aac4d31f3b5d8368198c1",
+      "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean": "33dfdff951a9f14d50599e0ebd80863052f653f5a0de7d1b26d434848ba656d5",
+      "CFDLean/Verification/FV1DNonuniformArrayVerify.lean": "cb7fc9c3e3f9843563fc451e936d955c931b4e1712d96fcd3b967c90514fc492",
+      "CFDLean/Verification/FV1DUnifiedChallenge.lean": "04b34344e44d219589d3bd664357808fcbcc02a8f3e2f2e80888c62de945cdf0",
+      "CFDLean/Verification/FV1DUnifiedVerify.lean": "2a956ad1405c76db0b65b47c406b31531b59285192b845d2de459c8c252c863f",
+      "Challenges/FV1DNonuniformArray.comparator.json": "49a805da609d70e7615a559b415d445a49d2c8829a72ef6021ee06c6535bd794",
+      "Challenges/FV1DNonuniformArray.lean": "3824441f5eb77e469bee99a16e17aa135a5e910aed543e383b6366df7ac73ebb",
+      "Challenges/FV1DUnified.comparator.json": "cb29658b5117011ab013472b81e5b1db4f705b43f76ba0767413a7747413a088",
+      "Challenges/FV1DUnified.lean": "358b928e9419a93d0dbb69cbf2bdd533a9ac0d7ffd4e7cc04740e453b16e9e2e",
+      "FV1DDriverStages.lean": "8ca6b1724d30c005e2ed1f015a8e7ee4f708c404fb33c636819e3ba8e3a8736a",
+      "FV1DUnifiedDriver.lean": "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
+      "StatementChecks.lean": "b2453c0e0a622239a5efe8743b533b7568759aeeebfecc055c9b0579e01abf6b",
+      "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "961b5ecd8729fd8405cad3faa1537ea630857b77b2d1f8fd8097e712700ca27a",
+      "benchmarks/ReviewCases/fv1d_unified_oracle.py": "4d2e7d6347ec82d14ac1ca88acae63d496f291acc6334b5173fc83151f66432e",
+      "evidence/kernel-inventory.log": "6bc81227bdc3778e4a70d302a77aed2d0277c3ecf085719bbbd58d3229e855e1",
+      "evidence/raw-types.json": "0083825e2299a0e9a4f60988a0911ff8bc227a8ec03789d3d5aa93daaf0639fb",
+      "lake-manifest.json": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+      "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+      "scripts/FV1DSmoke.lean": "dcf62f5430c1e8794e49c2dafeb0c686caf9e3c689bad863ccee40c6ce60d7d3",
+      "specifications/FV1D-array-results.json": "220d49bb8b11ff9e91759fe39fec1045805eba85bcafcfa0b6cb1b588341427d",
+      "specifications/FV1D-nonuniform-array-results.json": "518b13589e993707a048776c9927dafb88acca0d842d44a9e6c878e6f6f1cf28",
+      "specifications/FV1D-unified-results.json": "0f6a9753968255afa956f02ca9ac3ffcc5e95e627838824d73129faea345aa46",
+      "CFDLean/Exec/UnifiedMUSCL.lean": "fa44f82d3965db17c45a129bb0bd9e2060462ace2082be3698609b832155fb3e",
+      ".github/workflows/certificate-replay.yml": "c6e8d478bf0bd2c20b06b5fb6ece10e77ca5b9f9887c71a0cf74498627755717"
+    }
+  },
+  "crosswalk": {
+    "revision": "27a36d68d1dc40996f256bcc88a403f91e5f1290",
+    "tree": "e2f18ffa042ee03358a8fb1d75f41139b2aafa10",
+    "source": "benchmarks/C3GenericFV1DArchiveCrosswalk.lean",
+    "sha256": "cafaf70e6a8fc6d2f8b69d2fa892ebb4a15446f47dbf702d7b6198ead70e0779",
+    "identity": {
+      "source": "benchmarks/C3GenericFV1DArchiveIdentity.lean",
+      "sha256": "26f0c3a89e02b6805651009d258c228c3f15b32564614b4105b04ff775b93330",
+      "dependencies": {
+        "baseline": {
+          "count": 372,
+          "sha256": "744d34046f259636c8290e2a52a8c285ee96b8eae4916d5df5ca0c4f7ec6b79d"
+        },
+        "crosswalk": {
+          "count": 377,
+          "sha256": "547231d9cec38fecf415aed63c0bcde86c8801b03e94a11dcdbaec98124f9283"
+        },
+        "changed_bodies": [
+          "CFDLean.Exec.FV1D.Compatibility.unitModel",
+          "CFDLean.Exec.FV1D.eulerForwardEuler",
+          "CFDLean.Exec.FV1D.nonuniformStepArray",
+          "CFDLean.Exec.burgersWenoStep",
+          "CFDLean.Exec.reconstructedStep"
+        ]
+      }
+    }
+  },
+  "shared_sources": {
+    "CFDLean/Exec/EulerReconstructionRefinement.lean": "9bacb3ca537dfe13f11e4aeab07dda017056202629f9008b561d7550f3f344f8",
+    "CFDLean/Exec/FV/Contracts/Euler.lean": "6fc2e65852d05134150b8c2edf4b35d649004357642c7212b45fa0a46249d707",
+    "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean": "00959efd277355208a70a9a5869da1526798cb3760f510dfcb0c2d49809fe2f3",
+    "CFDLean/Exec/FV/EulerCompatibility.lean": "5fe121085c0f07f9143046209b22f54797520675a4247826d0d0d40b929b8e24",
+    "CFDLean/Exec/FV/Periodic1D.lean": "74d8c2e171c1d96a69b614d76310021edf3fe840dc66b1e089f41669189fa798",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "391df1b59f9acf4f98a33e9afca8fcb868632d3cfabcc6da30181d7fc116d246",
+    "CFDLean/Exec/FV1D.lean": "9698e845f4b6cbc1cb8dc7637561cd9b81766221d85eafcfd99ce10d5ca7ebdb",
+    "CFDLean/Exec/FV1DControls.lean": "bcc1ce20dba0b237a4fcfc2052f0c2343e51b198d50f6b0bc03dbda52d52647f",
+    "CFDLean/Exec/FV1DRefinement.lean": "d682cfac072b582c0e10afca7c28c575d07b14ac4c8f66e12bccda9393ec522f",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean": "8c5b1a00097802cc30874e5be26979301ef649b0fa06ecfbec49d94d0d9d6398",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean": "5e202f160e16bc989fa6b042073fe22b78f276b120e4a41dc6e553fe902c0114",
+    "CFDLean/Exec/NonuniformKernel.lean": "51283ecce3659fb2a6af1ccff22f45f3c709077e03a003e272827b2d35e96662",
+    "CFDLean/Exec/NonuniformRefinement.lean": "2d5732ac406ebd81ec6054a7c5db48158751a53ec913ee431053464003769049",
+    "CFDLean/Exec/ReconstructedKernel.lean": "1908ce375f833c2590f57273d56e7b5bc7ec3b3e98c824495cb92dd598f8d46e",
+    "CFDLean/Exec/UnifiedBurgersRefinement.lean": "649db8aaebcf08182d2f69a1ee78251fe4da1161c4e3d0311efa553d2de9be82",
+    "CFDLean/Exec/UnifiedMUSCLRefinement.lean": "6bb041b844bee723fff88c08577f3f491531f037035fb018a158a68cdf701a1d",
+    "CFDLean/Exec/WenoRefinement.lean": "b812fca9a991fe2447ec635375930df6fc671e5efad27f4c202244de623a86a6",
+    "CFDLean/Verification/FV1DUnifiedChallenge.lean": "8d6a3fb62640b09f2c3ee2b6320e1d2f2753367c2b8f027ba9aa08aed67c62d8",
+    "StatementChecks.lean": "b7c1a247ad4f2c7a85c986309cd9d7d050b576ff587d2184aa8eb52aa7d92692",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "7ff03943abefebf4fdf1c72faf44336cc286153a4f54c4b673be856b4c49aefe",
+    "scripts/FV1DSmoke.lean": "c7c0092bd2b5d4a08dcd560f692e1fd5f7cedbf3c9d62d11f4649d5e3852c59e",
+    "CFDLean/Exec/UnifiedMUSCL.lean": "361dcf7ea2e7b78604ac88e5acfad788efb1874d482886f47cea7c5680c26e65",
+    ".github/workflows/certificate-replay.yml": "175432faea005b8884931ffc382812e042922925db83f6d14e14bc68ed9bc28d"
+  },
+  "retired": [
+    "CFDLean.Exec.FV1D.face",
+    "CFDLean.Exec.FV1D.face_eq_components",
+    "CFDLean.Exec.FV1D.firstOrderArray",
+    "CFDLean.Exec.FV1D.firstOrderArray_eq_components",
+    "CFDLean.Exec.FV1D.stepArray",
+    "CFDLean.Exec.FV1D.stepArray_eq_components",
+    "CFDLean.Exec.FV1D.size_stepArray"
+  ],
+  "bindings": {
+    "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared": {
+      "baseline_raw_type_sha256": "56b0329de877395b722161da52586e3113bb111709a855a999241ea53a2c2dab",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.burgers_stepArray_eq_shared",
+      "crosswalk_raw_type_sha256": "56b0329de877395b722161da52586e3113bb111709a855a999241ea53a2c2dab",
+      "live_raw_type_sha256": "08dabac9fa8f79f930c1afc9bb893817be4334a89902a67b7e4605ddb504cc5c"
+    },
+    "CFDLean.Exec.FV1D.burgers_stepArray_refines": {
+      "baseline_raw_type_sha256": "3c4dd33ce28a5abe5216012a945f865d309d3d77d811b176be34fec368c24cfa",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.burgers_stepArray_refines",
+      "crosswalk_raw_type_sha256": "3c4dd33ce28a5abe5216012a945f865d309d3d77d811b176be34fec368c24cfa",
+      "live_raw_type_sha256": "3c09c026a83a78d633935591f21d903ad87860058d017ba2612c73a552cecbd1"
+    },
+    "CFDLean.Exec.FV1D.eulerStep_dispatch": {
+      "baseline_raw_type_sha256": "a16c9da27bb8057576c48abdda766912b3c63c83a885ebb0feabb37aff72f823",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch",
+      "crosswalk_raw_type_sha256": "16203468e2dab5ab5f442cce3e5e6fff7508626668512a6b52b9228f94458247",
+      "live_raw_type_sha256": "1483c9e35b63a7478de8bfc8d37e6b280c107b47a2b6b126b2b6e04054d2f5dc",
+      "generated_matcher_correspondence": {
+        "CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_6": "CFDLean.Exec.FV1D.eulerStep_dispatch.match_1",
+        "CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_3": "CFDLean.Exec.FV1D.eulerSelectedPair.match_1",
+        "CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_1": "CFDLean.Exec.FV1D.MeshOption.toWidths.match_1"
+      }
+    },
+    "CFDLean.Exec.FV1D.euler_refines": {
+      "baseline_raw_type_sha256": "2083560e3f369dac310ae7ce69e1993cf8e185568060d75e031c6f687911ce86",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.euler_refines",
+      "crosswalk_raw_type_sha256": "2083560e3f369dac310ae7ce69e1993cf8e185568060d75e031c6f687911ce86",
+      "live_raw_type_sha256": "47b008d68cf9a0b58ed548d2d616263d54c0511772126751581995a4d9447616"
+    },
+    "CFDLean.Exec.burgersWenoSsprk2_refines": {
+      "baseline_raw_type_sha256": "87b50cbfa35f0e8cb66a9a1787053d8df885d868d54b592a67adf65cd986bb50",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.burgersWenoSsprk2_refines",
+      "crosswalk_raw_type_sha256": "87b50cbfa35f0e8cb66a9a1787053d8df885d868d54b592a67adf65cd986bb50",
+      "live_raw_type_sha256": "0eac4b525b95e017e8a076ba85e3c87b5405bcd4f8626f3b5d2ddf8d7ab7ab1c"
+    },
+    "CFDLean.Exec.burgersWenoSsprk3_refines": {
+      "baseline_raw_type_sha256": "b568fa2c07ae7047b427ffc99795df438b6337d18f1e9c472b9d33fdfae07d87",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.burgersWenoSsprk3_refines",
+      "crosswalk_raw_type_sha256": "b568fa2c07ae7047b427ffc99795df438b6337d18f1e9c472b9d33fdfae07d87",
+      "live_raw_type_sha256": "b8af35ad6bea3b27b073594252a250b9c483a2cb2285ca271a3cdf5a172be4bf"
+    },
+    "CFDLean.Exec.burgersWenoStep_refines": {
+      "baseline_raw_type_sha256": "afde842296e5d9540b7123b7f14937a9b15cae85ba3ed16449dc2d1e93d5bb46",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.burgersWenoStep_refines",
+      "crosswalk_raw_type_sha256": "afde842296e5d9540b7123b7f14937a9b15cae85ba3ed16449dc2d1e93d5bb46",
+      "live_raw_type_sha256": "b69980bb7e0d5481200cfb051563a524e572f4ce880ee73da5afd22872d486d1"
+    },
+    "CFDLean.Exec.burgers_nonuniformStepArray_uniform": {
+      "baseline_raw_type_sha256": "111b4d96d89c5b15f2e124e86c67953c335e57b795908439198b1b8b0207583f",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.burgers_nonuniformStepArray_uniform",
+      "crosswalk_raw_type_sha256": "111b4d96d89c5b15f2e124e86c67953c335e57b795908439198b1b8b0207583f",
+      "live_raw_type_sha256": "6583abcb7c8e0f1197d522fb7a3b5c1f4250774126fa696437127c24cf350ec8"
+    },
+    "CFDLean.Exec.euler_nonuniformStepArray_uniform": {
+      "baseline_raw_type_sha256": "5d3bb67f9912f76ad2e95b5e6112bc4076b9111daa7d8345526bdad0daae513d",
+      "crosswalk": "CFDLean.Verification.GenericFV1DArchiveCrosswalk.euler_nonuniformStepArray_uniform",
+      "crosswalk_raw_type_sha256": "5d3bb67f9912f76ad2e95b5e6112bc4076b9111daa7d8345526bdad0daae513d",
+      "live_raw_type_sha256": "d19098a94e0d109dff3eb9a9f18b755bde920842ec234e65909d7cf254000c62"
+    }
+  },
+  "euler_executable_closure": {
+    "previous_sha256": "323b9d1562b97684cfaa228de1b80262cb55c12acc23d2de20f178908ca4acc9",
+    "candidate_sha256": "56cf8b10167560807cd713e436b21aed7c51bd834e3bde287c1ae5a4d5c55268",
+    "candidate_constant_count": 2028,
+    "changes": {
+      "CFDLean.Exec.FV1D.Compatibility.unitModel": {
+        "previous": "b323807bfb0b02320afd4fc1aba013d0abb8c5a663ef2fb6ced55787041c451b",
+        "shared": "09dcb631c4a7461143b7b7cddac8c9ca89c0b40c4fbb4415d9bdfc7826e71e22"
+      },
+      "CFDLean.Exec.FV1D.Model.toShared": {
+        "previous": null,
+        "shared": "9bb1411e32d948b269bd1cdfe672307f67ddc38b5a5428a860bc72bb7272521b"
+      }
+    },
+    "observation": {
+      "revision": "5b19ddc339f70d1c6e89ccd24c1a8f3e5a26772b",
+      "tree": "e408d8b32ef8e80fe696cdac625e939d462f1833",
+      "run": 48932846373,
+      "artifact": 16598647596,
+      "artifact_sha256": "d4652a51a73cb6ae19de1d6b5e8c3b2a51380062e47eb7c7a65286306ca6db3a"
+    }
+  }
+}

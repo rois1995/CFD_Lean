@@ -1,3 +1,5 @@
+import CFDLean.Exec.FV.TimeCompatibility
+import CFDLean.Exec.FV.Instances.BurgersPeriodic
 import CFDLean.Exec.UnifiedMUSCL
 
 /-! FV1D-U shared reconstruction, time integration and mesh selectors.
@@ -11,11 +13,6 @@ inductive ReconstructionOption (α : Type) where
   | firstOrder
   | muscl (limiter : Limiter)
   | wenoJS5 (epsilon : α)
-
-inductive TimeIntegrator where
-  | forwardEuler
-  | ssprk2
-  | ssprk3
 
 inductive MeshOption (α : Type) where
   | uniform (dx : α)
@@ -46,7 +43,9 @@ def eulerForwardEuler (reconstruction : ReconstructionOption α) (mesh : MeshOpt
   match reconstruction with
   | .firstOrder =>
     match mesh with
-    | .uniform dx => stepArray model half dx dt u
+    | .uniform dx =>
+      FV.Periodic1D.advanceFirstOrderArray model.sub model.scale
+        (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R) dt u (fun _ => dx)
     | .explicit widths => nonuniformStepArray model half dt widths u
   | .muscl .minmod => reconstructedStep model half dt w u (eulerSelectedPair (.muscl .minmod) valid w u)
   | .muscl L => eulerMusclStep L γ sqrt valid dt w u
@@ -71,15 +70,14 @@ def eulerSsprk2Step (reconstruction : ReconstructionOption α) (mesh : MeshOptio
     (γ : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
     (u : Array (EulerState α)) : Array (EulerState α) :=
   let E := eulerForwardEuler reconstruction mesh γ sqrt valid dt
-  eulerBlend half u half (E (E u))
+  Compatibility.runLegacySchedule .ssprk2 E eulerBlend u
 
 /-- The last Forward Euler evaluation uses the three-quarter, one-quarter blend. -/
 def eulerSsprk3Step (reconstruction : ReconstructionOption α) (mesh : MeshOption α)
     (γ : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
     (u : Array (EulerState α)) : Array (EulerState α) :=
   let E := eulerForwardEuler reconstruction mesh γ sqrt valid dt
-  let y₂ := eulerBlend threeQuarters u quarter (E (E u))
-  eulerBlend third u twoThirds (E y₂)
+  Compatibility.runLegacySchedule .ssprk3 E eulerBlend u
 
 /-- Euler dispatch for the chosen reconstruction, time integrator and mesh. -/
 def eulerStep (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator) (mesh : MeshOption α)
@@ -94,9 +92,9 @@ def eulerStep (reconstruction : ReconstructionOption α) (integrator : TimeInteg
 def burgersStep (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator)
     (mesh : MeshOption α) (dt : α) (u : Array α) : Array α :=
   match reconstruction, integrator, mesh with
-  | .firstOrder, .forwardEuler, .uniform dx => eulerStepArray dx dt u
-  | .firstOrder, .ssprk2, .uniform dx => ssprk2StepArray dx dt u
-  | .firstOrder, .ssprk3, .uniform dx => ssprk3StepArray dx dt u
+  | .firstOrder, .forwardEuler, .uniform dx => Compatibility.uniformBurgersSchedule .forwardEuler dx dt u
+  | .firstOrder, .ssprk2, .uniform dx => Compatibility.uniformBurgersSchedule .ssprk2 dx dt u
+  | .firstOrder, .ssprk3, .uniform dx => Compatibility.uniformBurgersSchedule .ssprk3 dx dt u
   | .firstOrder, .forwardEuler, .explicit w => nonuniformStepArray burgers half dt w u
   | .firstOrder, .ssprk2, .explicit w => burgersNonuniformSsprk2 dt w u
   | .firstOrder, .ssprk3, .explicit w => burgersNonuniformSsprk3 dt w u
@@ -109,35 +107,6 @@ def burgersStep (reconstruction : ReconstructionOption α) (integrator : TimeInt
   | .wenoJS5 ε, .forwardEuler, mesh => burgersWenoStep ε dt (mesh.toWidths u.size) u
   | .wenoJS5 ε, .ssprk2, mesh => burgersWenoSsprk2 ε dt (mesh.toWidths u.size) u
   | .wenoJS5 ε, .ssprk3, mesh => burgersWenoSsprk3 ε dt (mesh.toWidths u.size) u
-
-/-- U-I. Every Burgers selector combination reduces to its specified array kernel. -/
-theorem burgersStep_dispatch (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator)
-    (mesh : MeshOption α) (dt : α) (u : Array α) :
-    burgersStep reconstruction integrator mesh dt u =
-      match reconstruction with
-      | .firstOrder =>
-        match mesh, integrator with
-        | .uniform dx, .forwardEuler => eulerStepArray dx dt u
-        | .uniform dx, .ssprk2 => ssprk2StepArray dx dt u
-        | .uniform dx, .ssprk3 => ssprk3StepArray dx dt u
-        | .explicit w, .forwardEuler => nonuniformStepArray burgers half dt w u
-        | .explicit w, .ssprk2 => burgersNonuniformSsprk2 dt w u
-        | .explicit w, .ssprk3 => burgersNonuniformSsprk3 dt w u
-      | .muscl L =>
-        match mesh, integrator with
-        | .uniform dx, .forwardEuler => limiterEulerStepArray L dx dt u
-        | .uniform dx, .ssprk2 => limiterSsprk2StepArray L dx dt u
-        | .uniform dx, .ssprk3 => limiterSsprk3StepArray L dx dt u
-        | .explicit w, .forwardEuler => nuLimiterEulerStepArray L dt w u
-        | .explicit w, .ssprk2 => nuLimiterSsprk2StepArray L dt w u
-        | .explicit w, .ssprk3 => nuLimiterSsprk3StepArray L dt w u
-      | .wenoJS5 ε =>
-        let w := mesh.toWidths u.size
-        match integrator with
-        | .forwardEuler => burgersWenoStep ε dt w u
-        | .ssprk2 => burgersWenoSsprk2 ε dt w u
-        | .ssprk3 => burgersWenoSsprk3 ε dt w u := by
-  cases reconstruction <;> cases mesh <;> cases integrator <;> rfl
 
 /-- U-I. Every Euler selector combination reduces to its specified array kernel. -/
 theorem eulerStep_dispatch (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator)
@@ -153,7 +122,9 @@ theorem eulerStep_dispatch (reconstruction : ReconstructionOption α) (integrato
         match reconstruction with
         | .firstOrder =>
           match mesh with
-          | .uniform dx => stepArray model half dx dt u
+          | .uniform dx =>
+            FV.Periodic1D.advanceFirstOrderArray model.sub model.scale
+              (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R) dt u (fun _ => dx)
           | .explicit widths => nonuniformStepArray model half dt widths u
         | .muscl .minmod => reconstructedStep model half dt w u (eulerCell .minmod 0 valid w u)
         | .muscl L => eulerMusclStep L γ sqrt valid dt w u

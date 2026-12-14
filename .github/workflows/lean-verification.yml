@@ -40,6 +40,7 @@ jobs:
         run: |
           python3 -m unittest discover -s .github/scripts
           python3 .github/scripts/check_proposals.py "$BASE_SHA" HEAD
+          if git cat-file -e "$BASE_SHA:.github/scripts/check_blk_extension.py"; then git show "$BASE_SHA:.github/scripts/check_blk_extension.py" | python3 - "$BASE_SHA" HEAD; fi
           docs_only=$(python3 .github/scripts/check_docs.py "$BASE_SHA" "$HEAD_SHA")
           echo "Documentation fast path: $docs_only" >&2
           echo "only=$docs_only" >> "$GITHUB_OUTPUT"
@@ -87,7 +88,16 @@ jobs:
         run: |
           ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay CFDLean.Exec.FixedMeshFixtures
           ./.lake/build/bin/fv1dStageReplay
-          ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
+          stage_report="$RUNNER_TEMP/c3-periodic-stages"
+          mkdir -p "$stage_report"
+          CFDLEAN_FV2D_STAGE_REPORT="$stage_report/observations.json" \
+            ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum lean-toolchain lake-manifest.json benchmarks/FV2DDriverStageReplay.lean .lake/build/bin/fv2d
+            (cd "$stage_report" && sha256sum observations.json)
+          } > "$stage_report/provenance.txt"
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DIndexedCaseReplay.lean
           ./.lake/build/bin/fv1d --case cases/burgers-sine-e1s.json --cells 8
           ./.lake/build/bin/fv1d --case cases/euler-density-wave-vanleer.json
@@ -100,15 +110,22 @@ jobs:
           python3 scripts/test_fv2d_burgers.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
-      - name: Replay native U2 baseline bytes
+      - name: Upload the exact periodic stage observations
         if: steps.docs.outputs.only != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-periodic-stages
+          path: ${{ runner.temp }}/c3-periodic-stages/
+          if-no-files-found: error
+      - name: Replay native U2 baseline bytes
+        if: inputs.release
         id: u2-native-replay
         run: |
           set -euo pipefail
           baseline="$RUNNER_TEMP/cfdlean-u2-baseline"
           git worktree add --detach "$baseline" c376a0b3f3aefc415a21c23bd97d29cb7f965001
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           (cd "$baseline" && ~/.elan/bin/lake build --wfail fv2d)
@@ -121,17 +138,33 @@ jobs:
           name: u2-native-replay
           path: ${{ runner.temp }}/u2-native-replay.jsonl
       - name: Replay accepted native certificates
-        if: steps.docs.outputs.only != 'true'
+        id: certificate-replay
+        if: inputs.release
         uses: ./.github/actions/certificate-replay
-        with:
-          base: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Check proposed arithmetic and finite-volume controls
-        if: steps.docs.outputs.only != 'true'
+      - name: Compare the accepted trajectory with the archival replay
+        if: inputs.release
+        env:
+          UNIFORM_ARCHIVE: ${{ steps.certificate-replay.outputs.uniform-archive }}
         run: |
+          set -euo pipefail
           ~/.elan/bin/lake build --wfail ReviewCases e1TrajectoryReplay
           ~/.elan/bin/lean --version
-          sha256sum .lake/build/bin/e1TrajectoryReplay
-          .lake/build/bin/e1TrajectoryReplay
+          control="${UNIFORM_ARCHIVE:?missing uniform archive checkout}/.lake/build/bin/e1TrajectoryReplay"
+          active=.lake/build/bin/e1TrajectoryReplay
+          sha256sum "$control" "$active" .lake/build/bin/e1SharedIntervalReplay
+          archive_words="$RUNNER_TEMP/c3-archived-trajectory-words.txt"
+          active_words="$RUNNER_TEMP/c3-active-trajectory-words.txt"
+          "$control" > "$archive_words"
+          "$active" > "$active_words"
+          printf '%s  %s\n' e3ba5250fc422bbd38d93e5bbe4bff7cf1f1eeb665f92642c6ec60eb626970a3 "$archive_words" | sha256sum --check
+          cmp "$archive_words" "$active_words"
+          cat "$active_words"
+      - name: Check arithmetic and finite-volume controls
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls
+          python3 benchmarks/ReviewCases/blk_invariant_oracle.py
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
@@ -148,13 +181,13 @@ jobs:
           PATH="$HOME/.elan/bin:$PATH" python3 benchmarks/ReviewCases/fv1d_unified_physical_reference.py
           git rev-parse HEAD
           uname -sm
-          sha256sum .lake/build/bin/e1IntervalReplay
+          sha256sum .lake/build/bin/fv1d
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
       - name: Check implementation against trusted Burgers statements
         if: steps.docs.outputs.only != 'true'
-        run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0Verify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify
+        run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0SharedVerify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify
       # The machine size and the memory pressure during the build are logged, to explain slow builds (lines [mem …]).
       - name: Build full package and integrity target
         if: steps.docs.outputs.only != 'true'
@@ -187,15 +220,22 @@ jobs:
       - name: Audit axioms and unsafe dependency closure
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake env lean -DwarningAsError=true KernelAudit.lean
-      - name: Verifier fixtures
-        id: fixtures
-        if: steps.docs.outputs.only != 'true'
-        run: PATH="$HOME/.elan/bin:$PATH" python3 -m unittest discover -s scripts -p test_verify.py
       - name: Verify frozen contracts, result maps, catalog and trusted Burgers files
         id: verify
-        # also after a fixture failure: the fixtures read the committed evidence, which is stale in a PR with new results
-        if: ${{ !cancelled() && steps.docs.outputs.only != 'true' && (success() || steps.fixtures.outcome == 'failure') }}
+        if: steps.docs.outputs.only != 'true'
         run: PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify.py
+      - name: Verifier fixtures
+        id: fixtures
+        # Check the catalogue against the current audited declarations before comparing the committed bytes.
+        if: steps.docs.outputs.only != 'true'
+        run: PATH="$HOME/.elan/bin:$PATH" python3 -m unittest discover -s scripts -p test_verify.py
+      - name: Upload compiled contract replay output
+        if: ${{ !inputs.release && steps.docs.outputs.only != 'true' && steps.verify.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compiled-contract-replay-log
+          path: evidence/build.log
+          if-no-files-found: error
       - name: Committed evidence equals regenerated evidence
         id: evidence
         if: steps.docs.outputs.only != 'true'
@@ -246,6 +286,20 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Replay FP2-RUN with a sandboxed fixture qualification
+        if: inputs.release && hashFiles('benchmarks/ReviewCases/fp2_run_native_replay.py') != ''
+        run: |
+          set -euo pipefail
+          python3 benchmarks/ReviewCases/fp2_run_native_replay.py .lake/build/bin/fv1d "$GITHUB_SHA" "$("$HOME/.elan/bin/lean" --print-prefix)" \
+            > evidence/fp2-run-native-replay.json
+          cat evidence/fp2-run-native-replay.json
+      - name: Upload FP2-RUN native replay
+        if: steps.docs.outputs.only != 'true' && hashFiles('evidence/fp2-run-native-replay.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fp2-run-native-replay
+          path: evidence/fp2-run-native-replay.json
+          if-no-files-found: error
       - name: Judge each bridge against its trusted challenge (kernel and five external checkers)
         if: inputs.release
         run: |

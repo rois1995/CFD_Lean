@@ -34,6 +34,13 @@ class PostprocessingTests(unittest.TestCase):
                       "--variable", "velocity", "--save", plot)
             tag = "{http://www.w3.org/2000/svg}polyline"
             self.assertEqual(len(list(ET.parse(plot).iter(tag))), 4)
+            exact = root / "exact-steps.svg"
+            self.tool("plot_run.py", run.path, "--step", "0", "--step", str(run.manifest["steps"]), "--save", exact)
+            self.assertEqual(len(list(ET.parse(exact).iter(tag))), 2)
+            missing = subprocess.run([sys.executable, TOOLS / "plot_run.py", run.path, "--step", "100000"],
+                                     capture_output=True, text=True, check=False)
+            self.assertEqual(missing.returncode, 2)
+            self.assertIn("missing saved step(s) 100000", missing.stderr)
             self.tool("plot_run.py", run.path, "--frames", root / "frames")
             frames = list((root / "frames").glob("frame_*.svg"))
             self.assertEqual(len(frames), len(run.paths))

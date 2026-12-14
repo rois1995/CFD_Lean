@@ -82,17 +82,23 @@
       "source": "Benchmarks",
       "target": "Entry points",
       "kind": "import",
-      "count": 5
+      "count": 11
     },
     {
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 62
+      "count": 100
     },
     {
       "source": "Benchmarks",
       "target": "Schemes",
+      "kind": "import",
+      "count": 2
+    },
+    {
+      "source": "Benchmarks",
+      "target": "Verification",
       "kind": "import",
       "count": 2
     },
@@ -142,13 +148,19 @@
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
-      "count": 12
+      "count": 18
     },
     {
       "source": "Exec",
       "target": "Discrete",
       "kind": "import",
-      "count": 5
+      "count": 7
+    },
+    {
+      "source": "Exec",
+      "target": "Entry points",
+      "kind": "import",
+      "count": 3
     },
     {
       "source": "Exec",
@@ -160,7 +172,7 @@
       "source": "Exec",
       "target": "Schemes",
       "kind": "import",
-      "count": 15
+      "count": 16
     },
     {
       "source": "Exec",
@@ -208,7 +220,7 @@
       "source": "Library",
       "target": "Exec",
       "kind": "import",
-      "count": 65
+      "count": 66
     },
     {
       "source": "Library",
@@ -340,7 +352,7 @@
       "source": "Verification",
       "target": "Exec",
       "kind": "import",
-      "count": 27
+      "count": 79
     },
     {
       "source": "Verification",

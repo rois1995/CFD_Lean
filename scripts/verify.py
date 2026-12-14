@@ -1,5 +1,6 @@
 """Build, inventory elaborated mathematical declarations, and verify the frozen contracts."""
 from fractions import Fraction
+import difflib
 import hashlib
 import importlib.util
 import json
@@ -10,6 +11,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+import check_c3_euler_profile_closure as euler_profile_closure
+from compare_c3_periodic_rate_archive import check_statement as check_periodic_rate_statement
 import replay_e1_shared_euler_interval as e1e_replay
 import replay_e1_shared_interval as e1ib_replay
 import replay_e1_shared_interval_limiter as e1im_replay
@@ -87,7 +90,8 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
+                  "BLK": "accepted", "BLK-HLLX": "pending", "BLK-HO": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -272,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "9660a8d0e24b16b749742a6d9a3d08063eef0234aef22f784d10b04f65269f76"
+RAW_TYPES_SHA256 = "699f2184ceccc649841d1c2c233950b68de00170149435cd3c6e10b8c44fed12"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -365,6 +369,535 @@ def mr_paths():
 
 def read_source(path):
     return (ROOT / path).read_bytes()
+
+
+
+BLK_HLLX_DRIVER_BASE = "774ef3b1cc2ccba6171370c7396e0ce65a9ae5d0"
+BLK_HLLX_DRIVER_SOURCES = {
+    "CaseFile.lean": "696bbb9765e111d79f20c7ab2d1d42f40dacecca0040978206d98c224a7be939",
+    "CaseFile/Schema.lean": "b5f225b420020e217d0a6085cf3381c72e194813d96810526aa0afc24a6cd97f",
+    "CaseFile/Planar.lean": "c760289ad66c7090c728f1694d4aaff1e2a65ae65f9ad310ad244ba941c5f53d",
+    "CaseFile/Indexed.lean": "a2dd356fdcfeb8c28823b8fa3bd58f5ac8217e34ce475e6142476c0d0f16617f",
+    "FV1DUnifiedDriver.lean": "39538ff2b934cb8818ceb7d6c7066c6b703a63e8a8838d67e8a18b547b3c7f70",
+    "FVMain.lean": "b6fe3f735337b3bb7ac3eda3fa9ad2c4a7ce26018cf6a646b4cafb4f5ec1f987",
+    "FV2Burgers.lean": "87b1da21cf806e17021f7fcf5aadd4975c3aa89cbff1c9ff32d362304f4b7c0b",
+    "FV2Main.lean": "ad9d1628dd559e7d050e96d5c520b7e67e6e3ec5ba732f1d4e4282b6b629120a",
+}
+
+
+BLK_HO_DRIVER_BASE = "0c47d758fb03d17bb4b779929f1e4900f42d5869"
+BLK_HO_DRIVER_SOURCES = {
+    "CaseFile/Schema.lean": "6741416b2ebf19f95f7af7467e7aff356202f3d3d97c706b6112d743685571a7",
+    "CaseFile/Planar.lean": "759913581b5d3b71d5a38e9b8f743a2b601c3cde8bed5f8bc34fbd69809b1058",
+    "FV1DUnifiedDriver.lean": "cb655fc906c3e14732df91db69b911580f1f91c6c0c0f9c5e96df1514b2102b2",
+    "FVMain.lean": "38c58cb5f3ae3409d9fde547fcfc7c7b0a93eef8730c91c936bd61eb9a120391",
+    "FV2Main.lean": "89059673309fc55de4cbcc3b58407b3cb7f4e2ee7d57de1321f0b12c05fe00e5",
+    "FV2Burgers.lean": "5b3b7593ad9195b9fb17a36860cfff7c1b2763a35b9834af7de1f49d8820dc2e",
+}
+
+
+WENO_LITERAL_DRIVER_BASE = "4d9c8e472cfaaa26fa49686ea567de78ae7e786f"
+WENO_LITERAL_DRIVER_SOURCES = {
+    "FV2Main.lean": "791156f6253724245c5ebb39e1be8394aac2f69cbefcd2543f0af89010485bf8",
+}
+
+
+WENO_STAGE_DRIVER_BASE = "092bbe8e2781f2c29e8afac235edf5d93c509c5d"
+WENO_STAGE_DRIVER_SOURCES = {
+    "FV1DUnifiedDriver.lean": "737777dd4190d5c7bafdc693f9e99c7d2a54b3e0fd900c51381c9354b6771cfb",
+    "FV2Main.lean": "20e187f22b6b1a40a4c2fd6fbccd2627d2400a38cc5cc8aa5aaa691bd3836953",
+}
+
+
+FV1D_WIDTH_DRIVER_BASE = "830d4ba6d7b1a6d79ac1331de4497e5b465db082"
+FV1D_WIDTH_DRIVER_SOURCES = {
+    "FV1DUnifiedDriver.lean": "aa6b4d6bf09410b2339bd6431770480f0122ca52a1321ad354ed7f4628fefb95",
+}
+
+
+def blk_hllx_pre_driver(path, active):
+    """Follow exact, audited driver successors when checking older pins."""
+    for base, sources in (
+        (FV1D_WIDTH_DRIVER_BASE, FV1D_WIDTH_DRIVER_SOURCES),
+        (WENO_STAGE_DRIVER_BASE, WENO_STAGE_DRIVER_SOURCES),
+        (WENO_LITERAL_DRIVER_BASE, WENO_LITERAL_DRIVER_SOURCES),
+        (BLK_HO_DRIVER_BASE, BLK_HO_DRIVER_SOURCES),
+        (BLK_HLLX_DRIVER_BASE, BLK_HLLX_DRIVER_SOURCES),
+    ):
+        if hashlib.sha256(active).hexdigest() == sources.get(path):
+            active = git_blob(base, path)
+    return active
+
+
+C3_REMAINING_1D_BASE = "acf39d93c7f9ce71667c9afa37b9ad835a410c6b"
+C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
+C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
+C3_E1M_ARCHIVED_CONTROL = "benchmarks/E1LimiterReplay.lean"
+C3_E1_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1-archive-bindings.json"
+C3_E1_ARCHIVE_BINDINGS_SHA256 = "820cbfbc800b1e3f9d372b90945d7a7ba2efad78b865b4a72c07110b0222cb4a"
+C3_E1_ARCHIVE_REVISION = "1ce2f8d2eb9d54697a0acd208b0355aca70cb68c"
+C3_E1_ARCHIVED_CONTROL = "benchmarks/E1NativeReplay.lean"
+C3_E1_LIVE_SOURCES = {
+    ".github/actions/certificate-replay/action.yml": "e1edb06bf7aebc3efdadcb840b7322eb370fea4e941663267af807cc708179ff",
+    "CFDLean/Exec/E1/Budget.lean": "2738df841020f09cf86f50b2f989b26822e6c1dfa27d41fa59a338979adb11aa",
+    "CFDLean/Exec/E1/ExactStep.lean": "092f65546b96e3b949e957114f0ff203a573199ff1524fde73154545b89718c9",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "d5a9d2abf321d24c44ea61aafb575f0a5ad243e98aee56baa907ef8ad10bbc6d",
+    "benchmarks/ReviewCases/E1/Budget.lean": "02fe40e903f75d2819fc90bb8937aea94f53a945789fbd61e518bf3bf61c01c4",
+    "benchmarks/ReviewCases/E1/Controls.lean": "12927b4d8124cd642b5029cc9c53cb9d1fb7d1ea3ff412b8714529ff1518156a",
+    "benchmarks/ReviewCases/E1/ExactStep.lean": "4bfcfe43cc9a35f567c025902a50d8a045a149bd66ec90dd7c46a8340d4e9373",
+    "benchmarks/ReviewCases/E1/Trajectory.lean": "c3a25962cc094e5054c548b5da8f35a7fcebf3134945edde863250165d2823f9",
+    "lakefile.toml": "da10174c9cabe847115c09079340bfc128ead4c1a94a9505fd0654c6830f3d29",
+    "scripts/replay_e1_shared.py": "561f33dbd4843031ca066344a29c20afc2dc14e3f6e77d9c6c6a904f2684d327",
+}
+
+
+C3_SHARED_E0_BASE = "f6ca49a5f89c460f4650817542b814f0262d496c"
+C3_SHARED_E0_SUCCESSORS = {
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
+        "a55115b62309d8d1dbeeb30c8460445ff5162f89eb30b5a07c094032b558f0ce",
+}
+C3_SHARED_E0_CHALLENGE = {
+    "CFDLean/Verification/BurgersE0SharedChallenge.lean":
+        "aef3f7be686ae306485f93d312f10a86e7e0b3d72e7f3bd510ec480abd9c3280",
+    "Challenges/BurgersE0Shared.lean":
+        "e2099860cd94d291937ab49da3ce90720cabf3a869885062766cd50b16765c36",
+    "Challenges/BurgersE0Shared.comparator.json":
+        "48b971289e3d7c0d505b7a1ffe549bc482cda5b720a9508f7ac0e76980e90ecf",
+}
+
+
+def check_c3_shared_e0_challenge():
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                    C3_SHARED_E0_BASE, "HEAD"], check=True)
+    for path, digest in C3_SHARED_E0_CHALLENGE.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"Shared Burgers E0 challenge differs from its fixed source: {path}")
+
+
+C3_BURGERS_CONSUMER_BASE = "52d0b9388c57db8d393b10aaf178cafb6bd621e9"
+C3_BURGERS_CONSUMER_SOURCES = {
+    "CFDLean/Exec/E1/IntervalLimiter.lean":
+        "7b9cedb3c2ba4d00f37b635dd5e0131d895ff33d3e49038333c948d625da2f75",
+    "CFDLean/Exec/E1/SharedIntervalLimiter.lean":
+        "32a45e59dd852cc8f5473a47543d8e2f942e74ff7b750afafac8520af7540367",
+    "CFDLean/Exec/FV/Contracts/Burgers.lean":
+        "02dc304a98f34c411231ab2ccc7f4f520525fdf30323354d62a9541ae35638dd",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "560c5814ed9d44bac42757a73aaf6a893759c7316a0b5ed98439f638b0f31cf5",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
+        "68d58ff42c20bd9873604fc7bc0cb861b740c627b88345c8ce6446b5b293a08b",
+}
+
+
+def c3_pre_burgers_consumer_proofs(path, active):
+    if path in C3_SHARED_E0_SUCCESSORS:
+        if hashlib.sha256(active).hexdigest() != C3_SHARED_E0_SUCCESSORS[path]:
+            raise ValueError(f"Shared Burgers E0 successor differs from its fixed source: {path}")
+        active = git_blob(C3_SHARED_E0_BASE, path)
+    if path not in C3_BURGERS_CONSUMER_SOURCES:
+        return active
+    if hashlib.sha256(active).hexdigest() != C3_BURGERS_CONSUMER_SOURCES[path]:
+        raise ValueError(f"Shared Burgers consumer differs from its fixed source: {path}")
+    return git_blob(C3_BURGERS_CONSUMER_BASE, path)
+
+
+def c3_pre_e1_retirement(path):
+    if path == C3_E1_ARCHIVED_CONTROL:
+        if (ROOT / path).exists():
+            raise ValueError(f"Retired Burgers one-step control remains live: {path}")
+    else:
+        active = c3_pre_burgers_consumer_proofs(path, c3_uniform_historical_source(path))
+        if path not in C3_E1_LIVE_SOURCES:
+            return active
+        if hashlib.sha256(active).hexdigest() != C3_E1_LIVE_SOURCES[path]:
+            raise ValueError(f"Shared Burgers one-step source differs from its fixed source: {path}")
+    return git_blob(C3_E1_ARCHIVE_REVISION, path)
+
+
+C3_E1IB_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1ib-archive-bindings.json"
+C3_E1IB_ARCHIVE_BINDINGS_SHA256 = "30edf641f59bb13e02f6a0e82d852325b884f005d174712342c5707a02117718"
+C3_E1IB_ARCHIVED_ONLY = {"CFDLean/Exec/E1/IntervalKernel.lean", "benchmarks/E1IntervalReplay.lean"}
+C3_E1IB_LIVE_SOURCES = {
+    ".github/workflows/lean-verification.yml": "e31bc6cfe2f8ba16640b06f94beb40dac8084863510f34cd0bfa4a63197b4589",
+    "scripts/check_c3_euler_profile_closure.py": "5a55e98b10b7b2bf2785b733714da032712d0bd2aef939c2b55c6b190581f042",
+    ".github/actions/certificate-replay/action.yml": "2a5714a8afa6de911496cb0e76eb0b417b50e1dfe2cfe0f1aa7af28f80dc03ef",
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "3b2b233abd64863648ba10af745f62d3ac3afb827335c608435887a3694cab40",
+    "CFDLean/Exec/E1/SharedInterval.lean": "d1a7959a7811ae67c3dddaf0b8b0f5b019f1336a8ba284842212883f07c6d3e2",
+    "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean": "73fef9c2b55dbc97ccce75cca03313e0ad149bef7f9170920a07c37f98243127",
+    "benchmarks/E1SharedIntervalReplay.lean": "855066101d94942e00718c61315c7a7ad150490717d41e6430b8140105abe8ff",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "7c4ce44f476b693d693dd861e315d64c20fd6290a05289b93be84f0b549f82b5",
+    "lakefile.toml": "2204e4d90cc88e0d2bbc99d2d11cd6601a7828cf1fd24112a2cf753ceff3087f",
+    "scripts/replay_e1_shared_interval.py": "b895cbc46fff7b723ddf3a296d2b422b11770d7d88beb6245c64a0b8b00b0950",
+    "scripts/replay_u5_e1ib.py": "6d17fd3b0f945ded5a0b9b493318a46a2f59f2a495aae13d572803a0bfe939f1",
+}
+
+
+def c3_pre_e1ib_retirement(path):
+    if path in C3_E1IB_ARCHIVED_ONLY:
+        if (ROOT / path).exists():
+            raise ValueError(f"Retired Burgers interval source remains live: {path}")
+    else:
+        active = c3_pre_e1_retirement(path)
+        if path not in C3_E1IB_LIVE_SOURCES:
+            return active
+        if hashlib.sha256(active).hexdigest() != C3_E1IB_LIVE_SOURCES[path]:
+            raise ValueError(f"Shared Burgers interval source differs from its fixed source: {path}")
+    return git_blob(e1ib_replay.ARCHIVE_REVISION, path)
+
+
+C3_REMAINING_1D_SOURCES = {
+    "CFDLean/Exec/E1/DyadicRelation.lean":
+        "5ac7bd2c8d7d6195627338140afd594965f52f14d884c2e51562ddb99789b28f",
+    "CFDLean/Exec/E1/IntervalKernel.lean":
+        "fbe0341461b46437c96af85f10931b81f7bb60102a54ffc65d31a4a8c2654248",
+    "CFDLean/Exec/E1/Limiter.lean":
+        "57216d6748c4a626c00de80def5dfeaf38b8e234808ee3dd440864f07a69bf6b",
+    "CFDLean/Exec/E1/LimiterChecker.lean":
+        "f34de8d5df0e26011e2f13dd1de235d2cd75bfb2499ba874e05b68b7315b3e09",
+    "CFDLean/Exec/E1/SharedLimiter.lean":
+        "2de20594bb0ce21c1ec0dec0dd0a326d1f9f3d1bab1e19f6b25f6e3f8e6af8db",
+    "benchmarks/E1SharedLimiterReplay.lean":
+        "b3c3c651b20c3d0a25ca79ae231c7c39a69dde86735b6ff6b4a4ce2d14122e26",
+    "lakefile.toml":
+        "ea982be2b67474c1e1bcccb0c5bda513337cb06ff0e2e40131f85bc2538b0832",
+    "CFDLean/Exec/EulerReconstructionRefinement.lean":
+        "4ed5c05ad5e321e09093aa11f310c5fd97e14ee30d02022c00493df15d40fd5c",
+    "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean":
+        "107cd5dc0de23218a58c5ac3df52080d5219f1062bce5e0e962004bac19b99e7",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "fbce0bdb86c6783e0d90e782400cbd885c266d4ed52e9d78e32335a101540f1c",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "5b686dad8acac3dfbe9b8b448ff2b6ad781e6649d7ccc600dc7801123ce74806",
+    "CFDLean/Exec/FV/TimeCompatibility.lean":
+        "4f182c488597bc8052455eee82ef6f64019126bdc44685b529135231c468ba48",
+    "CFDLean/Exec/FV1D.lean":
+        "fa5002adede8c927f3ec461df80be2f160b673442b00d0a7747336ffd359ac18",
+    "CFDLean/Exec/FV1DControls.lean":
+        "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean":
+        "1a767df499f2eddda08cbb9c8293230e0ca259af414485df9b02b449c06552a4",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
+        "a66d0d7b96f348f92a9f028e045ea2783e17ee354ad5df9bb7f32491dc135174",
+    "CFDLean/Exec/NonuniformControls.lean":
+        "dc377f0aadee695f247f95f82b38e9a56d5349895fde63400dd6827c4b4af0d3",
+    "CFDLean/Exec/NonuniformKernel.lean":
+        "4271b3c38ac584904f738563c6d68a6bacb35f97dbeed35ca532b832617b9433",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "5e3b0437a42b4ed88ea2a1e42c39a10bb1e0dc6bfd57772978adc326e7d846ab",
+    "CFDLean/Exec/ReconstructedKernel.lean":
+        "c9a0b9d2de36f1e43b5e61a324f0fcb5efde6819d88bbeb9038cb303f5d5e712",
+    "CFDLean/Exec/UnifiedBurgersRefinement.lean":
+        "86819b5cc737377f2e858c69ee4da24446ba9173da040c691aaccf64265fe622",
+    "CFDLean/Exec/UnifiedMUSCL.lean":
+        "fa44f82d3965db17c45a129bb0bd9e2060462ace2082be3698609b832155fb3e",
+    "CFDLean/Exec/UnifiedMUSCLRefinement.lean":
+        "d9c3c50f619d486641c987e7f6e3052df9949cceb32ff763fdbb0e9527af2cbb",
+    "CFDLean/Exec/WenoRefinement.lean":
+        "6f653e3fb109485ea4dbec73fef809a73a864802748aac4d31f3b5d8368198c1",
+}
+
+
+def c3_pre_remaining_1d(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_REMAINING_1D_SOURCES.get(path):
+        return git_blob(C3_REMAINING_1D_BASE, path)
+    return active
+
+
+def check_c3_remaining_1d_sources():
+    for path, digest in C3_REMAINING_1D_SOURCES.items():
+        if hashlib.sha256(c3_pre_e1ib_retirement(path)).hexdigest() != digest:
+            raise ValueError(f"C3 1D migration differs from its fixed source: {path}")
+
+
+C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
+C3_OBSOLETE_PROFILES_SOURCES = {
+    "CFDLean/Exec/FV/Kernel.lean":
+        "13574110d444a84d2d9206e28ef79b637665574c4c8a1ef4f966116cc58ae7c1",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "3b252f1a55f5845b93051dbe135fb25d30961be7a958408eacee7332d71b2cf9",
+}
+
+
+def c3_pre_obsolete_profiles(path, active):
+    active = c3_pre_remaining_1d(path, active)
+    if hashlib.sha256(active).hexdigest() == C3_OBSOLETE_PROFILES_SOURCES.get(path):
+        return git_blob(C3_OBSOLETE_PROFILES_ARCHIVE, path)
+    return active
+
+
+def check_c3_obsolete_profile_sources():
+    subprocess.run(["git", "merge-base", "--is-ancestor", C3_OBSOLETE_PROFILES_ARCHIVE, "HEAD"], check=True)
+    for path, digest in C3_OBSOLETE_PROFILES_SOURCES.items():
+        if hashlib.sha256(c3_pre_remaining_1d(path, c3_generic_fv1d_prior_source(path))).hexdigest() != digest:
+            raise ValueError(f"C3 obsolete profile removal differs from its fixed source: {path}")
+
+
+C3_FP2_SHARED_BASE = "4a79f4cfe5908135f998a6df01887cbeee02c816"
+C3_FP2_SHARED_SOURCES = {
+    "fp/CFDLeanFP/BurgersFE/Trace.lean":
+        "8d23632d37888846d16aaa276e1c5e7ac05004b98565bdbee285cc91095a3f37",
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "9357ca1feead1ac80fb5e4a2a03bab99507accfd3d94e179fe59d020e99d52d7",
+    "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+        "476fe0f3ef9a2d49658c8ba775915cd197f185694b87fd51cbaccd2e46c7608b",
+}
+
+
+C3_SHARED_GATHER_BASE = "22c255f3a863ec0c33cc962b0158c405ddc788aa"
+C3_SHARED_GATHER_SOURCES = {
+    "CFDLean/Exec/FV1DControls.lean":
+        "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
+        "7d117421e57bc8703c590a14b3ee50e9ba289a4502044b1488a33cf784c2c407",
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "1cb1aea52e353297eb8c156480fb551dd61c46ca65240347aab4e43c0cf1e884",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "e9aa966386cd1a07afe74751afd9fbfd5a99c84e560151fa1046bbe22f249a86",
+    "CFDLean/Exec/FV1D.lean":
+        "e1b15417a01573aa5e8c00baac3a8825881e53f228e09f4724a7c21455092717",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "0c66c11401c7c37cd0be21f36a8ab961cfc087ff482c3ca4e6feee42b736e5ee",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "0c6acb00cfae160d698f0083bac113bcf3c7e6f7a46da1eba393d3471a5560bd",
+}
+
+
+def check_c3_shared_gather_sources():
+    result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             C3_SHARED_GATHER_BASE, "HEAD"], check=False)
+    if result.returncode:
+        raise ValueError("The exact C3 gather predecessor must remain in the candidate history")
+    for path, digest in C3_SHARED_GATHER_SOURCES.items():
+        if hashlib.sha256(c3_pre_obsolete_profiles(path, c3_pre_burgers_consumer_proofs(path, c3_uniform_historical_source(path)))).hexdigest() != digest:
+            raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
+
+
+def c3_pre_shared_gather(path, active):
+    active = c3_pre_obsolete_profiles(path, active)
+    if hashlib.sha256(active).hexdigest() == C3_SHARED_GATHER_SOURCES.get(path):
+        return git_blob(C3_SHARED_GATHER_BASE, path)
+    return active
+
+
+C3_SHARED_FACE_BASE = "fd679acc9aae735808c2cf9bd4ba043dced0757b"
+C3_SHARED_FACE_SOURCES = {
+    "CFDLean/Exec/EulerReconstructionRefinement.lean":
+        "f7a44586b9380e3ef096c5ff3e3fb4e614e87196e72a4c4d42ec929571217887",
+    "CFDLean/Exec/FV1D.lean":
+        "162129205bb3a83ebfeb6a6330c6e29fea044b1c7d5cb8c4538b685e9247bc5c",
+    "CFDLean/Exec/FV1DControls.lean":
+        "99e1c0af9df95a9902b9e353c74a4687ca79e4875475e5a6ce851369ca9f78b6",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "f824e1c271dd2590cfef006c901255b5d17d4453ed1d37437e0283bfdafef0f7",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "b30eac9a439ca320e439367171c5d62d0fad6d55f519a82b746022561bf2b722",
+}
+
+
+def check_c3_shared_face_sources():
+    result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             C3_SHARED_FACE_BASE, "HEAD"], check=False)
+    if result.returncode:
+        raise ValueError("The exact C3 face predecessor must remain in the candidate history")
+    for path, digest in C3_SHARED_FACE_SOURCES.items():
+        if hashlib.sha256(c3_pre_shared_gather(path, c3_pre_burgers_consumer_proofs(path, c3_uniform_historical_source(path)))).hexdigest() != digest:
+            raise ValueError(f"C3 shared face differs from its fixed source: {path}")
+
+
+def c3_pre_shared_face(path, active):
+    active = c3_pre_shared_gather(path, active)
+    if hashlib.sha256(active).hexdigest() == C3_SHARED_FACE_SOURCES.get(path):
+        return git_blob(C3_SHARED_FACE_BASE, path)
+    return active
+
+
+C3_INDEXED_UNIFORM_BASE = "2709040335ffa93e286acee74a0e1ef106aae302"
+C3_INDEXED_UNIFORM_SOURCES = {
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "8f41c726d1898b43574c4ab291ba8f93d8e9cb9c01b899718d6e200d52ed2fa5",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean":
+        "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4",
+}
+
+
+def c3_pre_indexed_uniform(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_INDEXED_UNIFORM_SOURCES.get(path):
+        return git_blob(C3_INDEXED_UNIFORM_BASE, path)
+    return active
+
+
+C3_ARRAY_RETIREMENT_BASE = "ff92cd9e905451a08dec6e4baefcd24bdb298c78"
+C3_ARRAY_RETIREMENT_SOURCES = {
+    "CFDLean/Exec/E1/ExactStep.lean":
+        "3c1de24685803b882ed46a71298fe054e1ed2fdba647004743dd63bc77a3c916",
+    "CFDLean/Exec/E1/IntervalKernel.lean":
+        "fe9220aaad484ad0b2920cba8df60db1361147082d77887ec1a7b6917399fcae",
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "bc252216c391a2a1aaf85e102e73bfcc08f383c355566bba263a968c4cffc7e6",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "a86dd37c526aeb44cef33cb51165542a3d6088ddf33c4c7b4a81eb528e0858c5",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "7db139fd88541919fdb77b6c0de72e60ea143aaecfe0aea1e92077e2943d8146",
+    "CFDLean/Exec/Kernel.lean":
+        "3312edf0d819586e907e23a1303f37366bf073798a1dc0b07dc8dfbc1c075a78",
+    "CFDLean/Exec/Refinement.lean":
+        "26b060263dbfe8a24634be79cebfd87e6300bbddc200ab9f64f11cc87767138f",
+    "CFDLean/Verification/ContractsBurgersUniform.lean":
+        "564ba5eb56176be5cf559f18e279d621d538278d6f06e351079a8ed25167bb73",
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "2ad69deda53de180bfb9c8703e7e057585418c61a28b20a55dc0d181b73be000",
+    "fp/CFDLeanFP/BurgersFE/Trace.lean":
+        "1067b44e1e69b41c967b3110d2ce4f40fb761500206b052e3c542d84b671f4ae",
+}
+C3_FP2_SHARED_CHALLENGES = {
+    "fp/Challenges/FP2Shared.lean":
+        "1501dd5b99e53af5cb8b7ebd156d2d88901c308a60a506e05b1ae1b6f8e453da",
+    "fp/comparator/FP2-shared.json":
+        "cc8b28af2c2b9b896b4fb9a87a1adc0585fa971bcaa2f36bf255104340975960",
+}
+
+
+def c3_pre_fp2_shared(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_FP2_SHARED_SOURCES.get(path):
+        return git_blob(C3_FP2_SHARED_BASE, path)
+    return active
+
+
+def check_c3_array_retirement_sources():
+    for path, digest in C3_INDEXED_UNIFORM_SOURCES.items():
+        if hashlib.sha256(c3_pre_shared_gather(path, c3_pre_burgers_consumer_proofs(path, c3_uniform_historical_source(path)))).hexdigest() != digest:
+            raise ValueError(f"C3 indexed uniform compilation source differs from its pin: {path}")
+    for path, digest in (C3_FP2_SHARED_SOURCES | C3_FP2_SHARED_CHALLENGES).items():
+        if hashlib.sha256(fp3_run_pre_candidate(path, c3_uniform_historical_source(path))).hexdigest() != digest:
+            raise ValueError(f"C3 shared FP2 proof differs from its fixed source: {path}")
+    for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
+        active = c3_pre_fp2_shared(path, fp3_run_pre_candidate(path, c3_pre_e1ib_retirement(path)))
+        active = c3_pre_remaining_1d(path, active)
+        active = c3_pre_indexed_uniform(path, c3_pre_shared_face(path, active))
+        if hashlib.sha256(active).hexdigest() != digest:
+            raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
+
+
+def c3_pre_array_retirement(path, active):
+    active = c3_pre_fp2_shared(path, fp3_run_pre_candidate(path, active))
+    active = c3_pre_shared_face(path, active)
+    active = c3_pre_indexed_uniform(path, active)
+    if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
+        return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
+    return active
+
+
+C3_AUTONOMOUS_BASE = "e9a8dc8bf20008aa3ee54ddb77bcba5c04696fd0"
+C3_AUTONOMOUS_PINS = {
+    "FV1DDriverStages.lean":
+        "8ca6b1724d30c005e2ed1f015a8e7ee4f708c404fb33c636819e3ba8e3a8736a",
+    "CFDLean/Exec/E1/SharedInterval.lean":
+        "b826c77bbcff52d91d081d83cab979a04a8f8ce173cc505832fe9da8a814fbf2",
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "7e2143d0dbb06ec138678513877f35fa282e3c41a341657aac1df784471608c6",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "dc87db6b997b2a1ed44381c19e039dd82536d6620d930c00549e851f8891c5c4",
+    "CFDLean/Exec/FV/TimeCompatibility.lean":
+        "a6ac8d45d7801f1a403f5543f9bf99e407413c4b20234b936e779dcdc6d798a0",
+    "CFDLean/Exec/FV/TimeLegacyProofs.lean":
+        "073d3538b439337e9ddcb35fcdd048ed17f58b229bdcd598aa59631f772b8ccc",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean":
+        "ef0a1ebbcc2f41d4044c1af1783da2a9ecad565bc2c6c61e331f7e6ae4ae2784",
+    "CFDLean/Verification/ContractsBurgersUniform.lean":
+        "8502d22322951c85702c998d5a95cc04170459cfc84f0d26891a6111d5c3f367",
+}
+C3_AUTONOMOUS_MOVED = {
+    "CFDLean/Exec/E1/SharedInterval.lean", "CFDLean/Exec/FV/SpatialCompatibility.lean",
+    "CFDLean/Exec/FV/TimeCompatibility.lean", "CFDLean/Exec/FV1DUnifiedSSP.lean",
+    "FV1DDriverStages.lean",
+}
+
+
+def check_c3_autonomous_sources():
+    for path, digest in C3_AUTONOMOUS_PINS.items():
+        if hashlib.sha256(c3_pre_array_retirement(path, c3_pre_e1ib_retirement(path))).hexdigest() != digest:
+            raise ValueError(f"C3 autonomous split differs from its fixed source: {path}")
+    retired_imports = {"CFDLean.Exec.Kernel", "CFDLean.Exec.FV1DUnifiedSSP",
+                       "CFDLean.Exec.FV.SpatialCompatibility", "CFDLean.Exec.FV.TimeLegacyProofs"}
+    pending = ["CFDLean.Exec.FV.TimeCompatibility", "CFDLean.Exec.FV.Instances.BurgersPeriodic"]
+    seen = set()
+    while pending:
+        module = pending.pop()
+        if module in seen or not module.startswith("CFDLean."):
+            continue
+        if module in retired_imports:
+            raise ValueError(f"Pure uniform Burgers imports a historical proof module: {module}")
+        seen.add(module)
+        pending.extend(imported_modules(read_source(module.replace(".", "/") + ".lean")))
+
+
+def c3_pre_autonomous_split(path, active):
+    active = c3_pre_array_retirement(path, active)
+    if path not in C3_AUTONOMOUS_MOVED or hashlib.sha256(active).hexdigest() != C3_AUTONOMOUS_PINS[path]:
+        return active
+    check_c3_autonomous_sources()
+    return git_blob(C3_AUTONOMOUS_BASE, path)
+
+
+C3_ARITHMETIC_BASE = "204c5626da6421a6a9129623c55272f173f664e3"
+C3_ARITHMETIC_PATH = "CFDLean/Exec/Arithmetic.lean"
+C3_ARITHMETIC_PINS = {
+    "CFDLean/Exec/Arithmetic.lean":
+        "1435125437df660db88c19a2a5ed2293a659891bea6d347a757195d7b753edda",
+    "CFDLean/Exec/FV/Kernel.lean":
+        "8be5574a50b329ed4534589f55bc7f5889645846ed19d108de89bc8705d89cd9",
+    "CFDLean/Exec/FV/Tableau.lean":
+        "223f4f707025432164db6770fe2a86d18101c93966a9c1bbc89e0969dc956f54",
+    "CFDLean/Exec/FV1D.lean":
+        "139ede09569cc03520bcc2e5661d29565a56dacfeefebee0549130741dac56c2",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean":
+        "3802d1d56516414f2fc347f75589c6df5016fc1555ae8186e1218a1eb8382500",
+    "CFDLean/Exec/Kernel.lean":
+        "f3e97cf5a27e5a8f104035b3a602ab8f49a0377084625e18293e1a8ec200ebcd",
+    "CFDLean/Exec/MusclKernel.lean":
+        "8206db3b381877ff48cff4031d931481edb60bfb69532c9b9f14c4ba2b508c33",
+}
+
+
+C3_E0_MOVED_DECLARATIONS = {
+    "CFDLean.Exec.Scalar", "CFDLean.Exec.instScalarFloat",
+    "CFDLean.Exec.Scalar.burgersFlux", "CFDLean.Exec.Scalar.rusanov",
+    "CFDLean.Exec.succ_mod_lt", "CFDLean.Exec.pred_mod_lt",
+    "CFDLean.Exec.axpby", "CFDLean.Exec.run", "CFDLean.Exec.sumArray",
+    "CFDLean.Exec.maxArray", "CFDLean.Exec.minArray", "CFDLean.Exec.totalVariationArray",
+}
+
+
+C3_E0_MOVED_THEOREM_TYPES = {
+    "CFDLean.Exec.pred_mod_lt":
+        "e7f65bee8b4e7fdad2994769ebe7d7d597ac69607dc20e23bc32485214787e0f",
+    "CFDLean.Exec.succ_mod_lt":
+        "418be92a0efafa1ef8a389961486f7b5fcee1b9329aa92cf9c5d118ca33641cc",
+}
+
+
+def check_c3_arithmetic_split():
+    for path, digest in C3_ARITHMETIC_PINS.items():
+        if hashlib.sha256(c3_pre_autonomous_split(path, c3_uniform_historical_source(path))).hexdigest() != digest:
+            raise ValueError(f"C3 scalar split differs from its fixed source: {path}")
+
+
+def c3_pre_arithmetic_split(path, active):
+    active = c3_pre_obsolete_profiles(path, active)
+    if path == C3_ARITHMETIC_PATH or hashlib.sha256(active).hexdigest() != C3_ARITHMETIC_PINS.get(path):
+        return active
+    check_c3_arithmetic_split()
+    return git_blob(C3_ARITHMETIC_BASE, path)
+
+
+def historical_fv_source(path):
+    if path == C3_E1M_ARCHIVED_CONTROL:
+        if (ROOT / path).exists():
+            raise ValueError("The archived E1M control is still live")
+        return git_blob(C3_E1M_ARCHIVE_REVISION, path)
+    return c3_pre_arithmetic_split(path, c3_pre_autonomous_split(path, c3_pre_e1ib_retirement(path)))
 
 
 def same_or_ported_source(path, accepted_sha256, moves=None, read=read_source, blob=None,
@@ -608,7 +1141,138 @@ def check_mc_n_sources(paths, read, base, moves=None):
 
 def imported_modules(data):
     """Every module named by an `import` line of a Lean source, wherever the line is."""
-    return re.findall(r"^[ \t]*(?:public[ \t]+)?import[ \t]+(\S+)", data.decode(), re.MULTILINE)
+    return re.findall(
+        r"^[ \t]*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)", data.decode(), re.MULTILINE)
+
+
+BLOCK_CHALLENGE_INPUTS = "specifications/CONTRACTS-BLK-comparator-inputs.json"
+BLOCK_CHALLENGE_INPUTS_SHA256 = "749347a33922d4f2ab86e908d416bb460bed4191938d4ae57fe2fa296e124e98"
+BLOCK_CHALLENGES = {
+    "BlocksBLK": {
+        "statements_sha256": "90efa7b06ec98e5806eed5273f78be28efc9d9ba7cc86ea5ef8d272e1f9ba647",
+        "challenge_sha256": "435e06294dded35ae53f7fbef5023542e0d97baeb2415c5190fcd6f6aaad6ad8",
+        "count": 50, "bridges": 53,
+    },
+    "BlocksHLLX": {
+        "statements_sha256": "1167c3fe0e1f7194a2135f926219498bd7d1d99b78701f229b83a0b4226c21e2",
+        "challenge_sha256": "aa36d365e445c3d597cebbbf9e03083b421d99b5b5a74c6d4182f9671f8e2589",
+        "count": 22, "bridges": 22,
+    },
+    "BlocksHO": {
+        "statements_sha256": "3583daff4e543c1150a6a546e7f2be4f7c7e41071e19ceebca2d7c045059cd46",
+        "challenge_sha256": "c1fdac3357d83535125c83a012755d435d435e879fc920c4623330f2165f4c25",
+        "count": 61, "bridges": 61,
+    },
+}
+
+
+BLOCK_CHALLENGE_SUPPLEMENTS = {
+    "BLK": {"CFDLean.Exec.FV.Contracts.Blocks.signed_upwind_fluxContract"},
+    "BLK-HLLX": {"CFDLean.Exec.FV.Contracts.Blocks.HLLX.transfer_eq",
+                 "CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_eq"},
+    "BLK-HO": set(),
+}
+BLOCK_CHALLENGE_UNFOLDED = {"firstOrder_mem", "firstOrderRun_mem", "burgersHLL_fluxContract"}
+
+
+def check_block_challenges(rows, indices, read=read_source):
+    """Check the three block comparator configurations against the frozen result bindings."""
+    manifest = read(BLOCK_CHALLENGE_INPUTS)
+    if hashlib.sha256(manifest).hexdigest() != BLOCK_CHALLENGE_INPUTS_SHA256:
+        raise ValueError("Block comparator trusted input manifest changed")
+    inputs = json.loads(manifest)
+    if (set(inputs["sets"]) != set(BLOCK_CHALLENGES)
+            or set(inputs["modules"]) != set().union(*map(set, inputs["sets"].values()))):
+        raise ValueError("Block comparator trusted input manifest has the wrong coverage")
+
+    imports_by_module = {}
+    for module, item in inputs["modules"].items():
+        path = module.replace(".", "/") + ".lean"
+        if item["path"] != path:
+            raise ValueError(f"Block comparator trusted input has the wrong path: {module}")
+        source = read(path)
+        if hashlib.sha256(source).hexdigest() != item["sha256"]:
+            raise ValueError(f"Block comparator trusted input changed: {module}")
+        imports_by_module[module] = imported_modules(source)
+
+    targets = {milestone: set(names) | BLOCK_CHALLENGE_SUPPLEMENTS[milestone]
+               for milestone, names in indices.items()}
+    library_proofs = set().union(*targets.values())
+    report = {}
+    for name, milestone in (("BlocksBLK", "BLK"), ("BlocksHLLX", "BLK-HLLX"), ("BlocksHO", "BLK-HO")):
+        pins = BLOCK_CHALLENGES[name]
+        statements_module = f"CFDLean.Verification.{name}Challenge"
+        solution_module = f"CFDLean.Verification.{name}Verify"
+        challenge_module = f"Challenges.{name}"
+        statements = read(statements_module.replace(".", "/") + ".lean")
+        challenge = read(challenge_module.replace(".", "/") + ".lean")
+        if hashlib.sha256(statements).hexdigest() != pins["statements_sha256"]:
+            raise ValueError(f"{name} trusted statements changed")
+        if hashlib.sha256(challenge).hexdigest() != pins["challenge_sha256"]:
+            raise ValueError(f"{name} comparator challenge changed")
+        if imported_modules(challenge) != [statements_module]:
+            raise ValueError(f"{name} challenge must import only its trusted statements")
+
+        closure = set()
+        todo = imported_modules(statements)
+        while todo:
+            module = todo.pop()
+            if module in closure or module.split(".")[0] in {"Mathlib", "Init", "Std"}:
+                continue
+            if module not in imports_by_module:
+                raise ValueError(f"{name} has an unpinned trusted input: {module}")
+            closure.add(module)
+            todo.extend(imports_by_module[module])
+        if sorted(closure) != inputs["sets"][name]:
+            raise ValueError(f"{name} trusted input closure differs from the manifest")
+
+        bindings = {original.rsplit(".", 1)[-1]: original for original in targets[milestone]}
+        if len(bindings) != len(targets[milestone]) or len(bindings) != pins["count"]:
+            raise ValueError(f"{name} original comparator bindings differ from the frozen scope")
+        if milestone == "BLK":
+            bindings.update({f"{suffix}_unfolded": bindings[suffix] for suffix in BLOCK_CHALLENGE_UNFOLDED})
+        bridges = {f"{solution_module}.{suffix}" for suffix in bindings}
+        config = json.loads(read(f"Challenges/{name}.comparator.json"))
+        if (len(bridges) != pins["bridges"] or config.get("challenge_module") != challenge_module
+                or config.get("solution_module") != solution_module
+                or sorted(config.get("theorem_names", [])) != sorted(bridges)
+                or config.get("definition_names") != [] or set(config.get("permitted_axioms", [])) != ALLOWED):
+            raise ValueError(f"{name} comparator configuration differs from the trusted bindings")
+
+        statements_seen = set()
+        for suffix, original in bindings.items():
+            statement = statements_module + "." + "".join(part[0].upper() + part[1:] for part in suffix.split("_"))
+            bridge = f"{solution_module}.{suffix}"
+            row = rows.get(bridge)
+            if (row is None or row["module"] != solution_module or row["kind"] != "theorem"
+                    or not row["root"] or row["unsafe"] or set(row["axioms"]) - ALLOWED):
+                raise ValueError(f"{name} missing comparator bridge: {bridge}")
+            if row["type"] != statement or original not in row["direct"]:
+                raise ValueError(f"{name} bridge differs from its trusted statement or original proof: {bridge}")
+            definition = rows.get(statement)
+            if definition is None or definition["module"] != statements_module or definition["kind"] != "definition":
+                raise ValueError(f"{name} missing trusted statement: {statement}")
+            statements_seen.add(statement)
+
+        # The imported modules can also declare library proofs. Only the dependency
+        # closure rooted at the statement definitions belongs to the challenge export.
+        statement_modules = closure | {statements_module}
+        visited = set()
+        todo = list(statements_seen)
+        while todo:
+            dependency = todo.pop()
+            if dependency in visited:
+                continue
+            if dependency in library_proofs or dependency.startswith(f"{solution_module}."):
+                raise ValueError(f"{name} trusted statements depend on a solution proof: {dependency}")
+            row = rows.get(dependency)
+            if row is None or row["module"] not in statement_modules:
+                raise ValueError(f"{name} trusted statements depend on an unpinned declaration: {dependency}")
+            visited.add(dependency)
+            todo.extend(row["direct"])
+        report[name] = {"theorems": len(bridges), "trusted_inputs": len(closure)}
+
+    return report
 
 
 def burgers_bridge(milestone, pins=None):
@@ -630,7 +1294,7 @@ def burgers_acceptance(milestone):
     return "accepted at " + BURGERS_ACCEPTED_REVISION, f"reviews/Burgers-{milestone}/Acceptance.md"
 
 
-def check_burgers(milestone, rows, record, contract_text, read=read_source, pins=None):
+def check_burgers(milestone, rows, record, contract_text, read=historical_fv_source, pins=None):
     """One Burgers milestone: the result map covers exactly the frozen IDs; each bound definition and theorem is in its
     module, each theorem is a root theorem with standard axioms; the results file records "pending" acceptance exactly
     when the pins say `pending`; the trusted statements and the comparator challenge are the pinned files and import
@@ -642,12 +1306,24 @@ def check_burgers(milestone, rows, record, contract_text, read=read_source, pins
     if (record["independent_acceptance"] == "pending") != bool(pins.get("pending")):
         raise ValueError(f"{milestone} results file and pins disagree on pending acceptance")
     modules = record["modules"]
+    if milestone == "E0":
+        check_c3_arithmetic_split()
+        old_steps = {"CFDLean.Exec.eulerStepArray", "CFDLean.Exec.ssprk2StepArray",
+                     "CFDLean.Exec.ssprk3StepArray"}
+        if C3_E0_MOVED_DECLARATIONS != {
+                name for name, module in modules.items() if module == "CFDLean.Exec.Kernel"} - old_steps:
+            raise ValueError("The E0 arithmetic move differs from its declared scope")
+        modules = {name: "CFDLean.Exec.Arithmetic" if name in C3_E0_MOVED_DECLARATIONS else module
+                   for name, module in modules.items()}
 
     def theorem(name, module):
         row = rows.get(name)
         if (row is None or row["kind"] != "theorem" or not row["root"] or row["unsafe"]
                 or set(row["axioms"]) - ALLOWED or row["module"] != module):
             raise ValueError(f"Missing {milestone} theorem: {name}")
+        if milestone == "E0" and name in C3_E0_MOVED_THEOREM_TYPES:
+            if hashlib.sha256(row["raw_type"].encode()).hexdigest() != C3_E0_MOVED_THEOREM_TYPES[name]:
+                raise ValueError(f"E0 moved theorem type differs from its predecessor: {name}")
         return row
 
     def definition(name, module):
@@ -754,20 +1430,50 @@ def e1s_catalog_index(record, e1p_index):
     return index
 
 
-def check_catalog(record, expected, rows):
+def check_c1_independence(index, rows):
+    """Check transitive project dependencies of the new proofs against the two old endpoints."""
+    endpoints = {"CFDLean.Burgers.Schemes.RusanovForwardEuler.step_bounds",
+                 "CFDLean.Burgers.Rusanov.step_bounds", "CFDLean.Euler1D.step_admissible"}
+    reached = set()
+    todo = list(index)
+    while todo:
+        name = todo.pop()
+        if name in endpoints:
+            raise ValueError(f"C1 proof uses the legacy endpoint {name}")
+        if name in reached:
+            continue
+        reached.add(name)
+        todo.extend(rows[name]["direct"])
+
+
+def check_c2m_catalog(bindings, catalog, direct):
+    expected_ids = ["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"]
+    entries = {row["name"]: row for row in catalog["theorems"]}
+    if [rid for rid, _ in bindings] != expected_ids:
+        raise ValueError("C2m family IDs differ from the frozen table")
+    for rid, name in bindings:
+        row = entries.get(name)
+        if not row or row["id"] != rid or row["status"] != "accepted" or name not in direct:
+            raise ValueError(f"C2m {rid} does not name its applied, accepted soundness theorem")
+
+
+def check_catalog(record, expected, rows, additional_results=None):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
     names = [entry.get("name") for entry in entries]
     if len(set(names)) != len(names) or set(names) != set(expected):
         raise ValueError("Catalog does not cover exactly the promised theorems")
+    shared = dict(additional_results or {})
+    if expected.get(E1S_PER_CELL) == ("E1P", "E1P-3"):
+        shared[E1S_PER_CELL] = "E1S-3"
     for entry in entries:
         name = entry["name"]
         milestone, result_id = expected[name]
         fields = set(CATALOG_FIELDS)
-        if name == E1S_PER_CELL and (milestone, result_id) == ("E1P", "E1P-3"):
+        if name in shared:
             fields.add("also_satisfies")
-            if entry.get("also_satisfies") != "E1S-3":
-                raise ValueError("Catalog is missing the shared E1S per-cell result")
+            if entry.get("also_satisfies") != shared[name]:
+                raise ValueError(f"Catalog is missing the shared result {shared[name]} for {name}")
         if set(entry) != fields or any(
                 not isinstance(entry[field], str) or not entry[field].strip()
                 for field in CATALOG_FIELDS if field != "methods"):
@@ -1001,6 +1707,81 @@ def git_blob(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], stderr=subprocess.DEVNULL)
 
 
+def blk_catalog_bindings(rows):
+    """Keep the scientific scope frozen and share the recovered C1 catalog entries."""
+    path = "specifications/CONTRACTS-BLK-results.json"
+    revision = "7d9303357eeae491c2782d10a8aa26b3b3910322"
+    record = json.loads(read_source(path))
+    frozen = json.loads(git_blob(revision, path))
+    freeze = "reviews/CONTRACTS/BLK-Contract-Freeze.md"
+    if (record.get("reviewed_proposal_revision") != revision or record.get("freeze_record") != freeze
+            or revision not in read_source(freeze).decode()
+            or record["baseline"] != frozen["baseline"] or record["scope"] != frozen["scope"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
+        raise ValueError("BLK claims differ from the independently frozen proposal")
+    accepted = "986131332e50121ceebe374f58243d5792e650de"
+    archive = "reviews/CONTRACTS/BLK-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted
+            or record.get("acceptance_record") != archive or accepted not in read_source(archive).decode()
+            or record["results"] != json.loads(git_blob(accepted, path))["results"]):
+        raise ValueError("BLK acceptance differs from the independently reviewed bindings")
+    index = catalog_index("BLK", record)
+    original = json.loads(git_blob(frozen["baseline"], RAW_TYPES))["theorems"]
+    recovered = {}
+    for theorem, route in (
+            ("advance_rusanov_mem", "periodic_mem_of_witnesses"),
+            ("euler_admissible", "periodic_mem_of_witnesses"),
+            ("ssprk2_mem", "runTableau_preserves"),
+            ("ssprk3_mem", "runTableau_preserves")):
+        name = f"CFDLean.Exec.FV.Contracts.{theorem}"
+        if (index.pop(name, None) != ("BLK", "BLK-RECOVER")
+                or rows[name]["raw_type"] != original[name]["raw_type"]
+                or rows[name]["type"] != original[name]["type"]
+                or f"CFDLean.Exec.FV.Contracts.Blocks.{route}" not in rows[name]["direct"]):
+            raise ValueError(f"BLK recovery changed its original statement or proof route: {name}")
+        recovered[name] = "BLK-RECOVER"
+    return index, recovered
+
+
+
+def blk_followup_catalog_index(milestone):
+    """Match the reviewed proposal bytes and claims before adding theorem bindings."""
+    path = f"specifications/CONTRACTS-{milestone}-results.json"
+    revision = "97817a4b54ff96b8caf1a681389efa3ffb7cd05c"
+    freeze = f"reviews/CONTRACTS/{milestone}-Contract-Freeze.md"
+    record = json.loads(read_source(path))
+    frozen = json.loads(git_blob(revision, path))
+    status = "accepted" if milestone == "BLK-HO" else "scope frozen pending implementation"
+    if (record.get("reviewed_proposal_revision") != revision or record.get("freeze_record") != freeze
+            or revision not in read_source(freeze).decode()
+            or record.get("status") != status
+            or record["baseline"] != frozen["baseline"] or record["scope"] != frozen["scope"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
+        raise ValueError(f"{milestone} claims differ from the independently frozen proposal")
+    if milestone == "BLK-HO":
+        accepted = "4d9c8e472cfaaa26fa49686ea567de78ae7e786f"
+        acceptance = "reviews/CONTRACTS/BLK-HO-Acceptance.md"
+        if (record.get("accepted_revision") != accepted or record.get("acceptance_record") != acceptance
+                or accepted not in read_source(acceptance).decode()
+                or record["results"] != json.loads(git_blob(accepted, path))["results"]):
+            raise ValueError("BLK-HO bindings differ from the owner's accepted implementation")
+    return catalog_index(milestone, record)
+
+
+def blk_ho_catalog_bindings(rows):
+    index = blk_followup_catalog_index("BLK-HO")
+    recovery = "CFDLean.Exec.FV.Contracts.advance_reconstructed_mem"
+    accepted = "ceff2a932eea11eedc6077ef891e4969882df914"
+    pinned = json.loads(git_blob(accepted, RAW_TYPES))["theorems"][recovery]
+    actual = rows[recovery]
+    if (index.pop(recovery, None) != ("BLK-HO", "BLK-HO-RECOVER")
+            or actual["raw_type"] != pinned["raw_type"] or actual["type"] != pinned["type"]
+            or "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem" not in actual["direct"]):
+        raise ValueError("BLK-HO recovery differs from the accepted type or the shared subcell proof")
+    return index, {recovery: "BLK-HO-RECOVER"}
+
 
 U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
 U1_DRIVER_FREEZE = "4400083fcc99bb8fc6a847ec32db318102ef5fdf"
@@ -1037,16 +1818,292 @@ U2_DECODER_PATHS = {"CaseFile/Planar.lean", "CaseFile/Indexed.lean"}
 
 
 FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
+C3_PERIODIC_TRANSFER_SOURCES = {
+    "CFDLean/Exec/PeriodicBurgers.lean": "a416a2bb7c4650a1420566dd08fab60d8390e11c304ddbacfbf17fdd52836d64",
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean": "989ae25f02c3bdc301689d9bb81de47d590d988c166713865cb1390fcfa61142",
+    "CFDLean/Exec/FV/Instances/Burgers.lean": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe",
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "018906a453ccefbed1eabdd5f9aa81818fa59811a5051c5deeb9abe464789796",
+    "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
+    "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
+}
+C3_PERIODIC_STAGE_BASE = "eaa3dde36d1e3ef6d308fe9cfbbc29c53e20b7f4"
+C3_PERIODIC_FE_SOURCES = {
+    "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
+        "44eca9c015f8141921e7bb1b92bc8256fe11b21f40bc4082c8683904ca7e0f5c",
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
+        "d9439802b19d0cf795c4cdce5dc4979f43f91173c24d61037cef5d1dcf4bf804",
+    "CFDLean/Exec/FV/Indexed2DRefinement.lean":
+        "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f",
+    "CFDLean/Exec/PeriodicBurgers.lean":
+        "e606ddd124e1214321c1d89fea24b5f5ece7059e3ff5c02f610209c7328fb370",
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean":
+        "18637618c0187d47c4cab6ab67e16247e1d218df6d13d773608986ccb4989230",
+    "CFDLean/Exec/PeriodicMUSCL.lean":
+        "0947ed627f8f57d7bb609744f13dbbbed82bca6ec0952be21bd63d7b6eeb2689",
+}
+C3_PERIODIC_RESIDUAL_BASE = "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9"
+C3_PERIODIC_RESIDUAL_FREEZE = "34fcf839a4e5e70018e0bdbba10406a0d55d8a1b"
+C3_PERIODIC_RESIDUAL_LEDGER = "specifications/CONTRACTS-C3-periodic-residual-retirement-results.json"
+C3_PERIODIC_RESIDUAL_CLOSURE = "benchmarks/ReviewCases/C3FVDependencyClosure.lean"
+C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256 = "7ff03943abefebf4fdf1c72faf44336cc286153a4f54c4b673be856b4c49aefe"
+C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e"
+C3_PERIODIC_RATE_FREEZE = "48099b888c593fd202e8ad1f2bc741f34988bd84"
+C3_PERIODIC_RATE_LEDGER = "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json"
+C3_PERIODIC_RECONSTRUCTION_FREEZE = "eb24e5c15de23080a78052bc8ca1331682d8c682"
+C3_PERIODIC_RECONSTRUCTION_LEDGER = (
+    "specifications/CONTRACTS-C3-periodic-reconstruction-retirement-results.json"
+)
+
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
     "FV2Main.lean": "f38da9905d70d6d9194cdb571ae173f212a48192e4e6481cb499268c8466269b",
 }
+C3_INDEXED_TRANSFER_SOURCES = {
+    "CFDLean/Exec/Euler2D.lean": "d307e1d6478ca409c2f09635afe783c80a1ec2fb0e99a4cd73c8bf4b19249f14",
+    "CFDLean/Exec/Euler2DRefinement.lean": "ead64c30ab79d9bdafe288ce2f4d9886ba84613047a576cb3850354264af821d",
+    "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627",
+}
+C3_INDEXED_TRANSFER_ARCHIVE = "6c152fb928e5e8174b06a8237b97d0cf05723d55"
 
 
 def fv_materialize_live_match(path, expected, active):
-    return (expected == git_blob(FV_MATERIALIZE_BASE, path)
-            and hashlib.sha256(active).hexdigest() == FV_MATERIALIZE_PINS[path])
+    active = c3_pre_arithmetic_split(path, indexed_euler_pre_time_control(path, active))
+    if expected != git_blob(FV_MATERIALIZE_BASE, path):
+        return False
+    digest = hashlib.sha256(active).hexdigest()
+    if path == "CFDLean/Exec/FV/Fixed2DCompatibility.lean":
+        archived = git_blob(C3_INDEXED_TRANSFER_ARCHIVE, path)
+        if hashlib.sha256(archived).hexdigest() != FV_MATERIALIZE_PINS[path]:
+            return False
+        return (digest == C3_INDEXED_TRANSFER_SOURCES[path]
+                and all(hashlib.sha256(read_source(name)).hexdigest() == pin
+                        for name, pin in C3_INDEXED_TRANSFER_SOURCES.items()))
+    if path == "FV2Main.lean":
+        archived = git_blob(C3_INDEXED_TRANSFER_ARCHIVE, path)
+        return (hashlib.sha256(archived).hexdigest() == FV_MATERIALIZE_PINS[path]
+                and digest == C3_PERIODIC_TRANSFER_SOURCES[path]
+                and c3_periodic_transfer_matches())
+    return digest == FV_MATERIALIZE_PINS[path]
+
+
+def c3_periodic_residual_ledger():
+    return json.loads(read_source(C3_PERIODIC_RESIDUAL_LEDGER))
+
+
+def c3_periodic_rate_ledger():
+    return json.loads(read_source(C3_PERIODIC_RATE_LEDGER))
+
+
+def c3_periodic_reconstruction_ledger():
+    return json.loads(read_source(C3_PERIODIC_RECONSTRUCTION_LEDGER))
+
+
+INDEXED_EULER_TIME_BASE = "e2980fb02792f9d3992f022d7b79f72069a77db0"
+INDEXED_EULER_TIME_SOURCES = {
+    "FV2Main.lean": "e8b8924960cd9c996b0e3896b4d7a2f48be87b1ef92b2ee2e0167a837ec503f1",
+    "CaseFile/Indexed.lean": "45448483f658a6d1d66df9231cd384335434e6f9afb8f3fb7b9598895c69ada2",
+}
+
+
+PERIODIC_EULER_BASE = "cc50795987a8d26def506e427010f78b4771141d"
+PERIODIC_EULER_SOURCES = {
+    "CaseFile/Planar.lean": "6fa8649d526dc52e224a9bdb160e0701430d7aa021fce9d9535871f2e7df5026",
+    "FV2Main.lean": "2573772aac8f49d1ef2db2b00db8a6944c29c5bf4a390073acd70760246e52bf",
+}
+
+MUSCL_PARITY_BASE = "914ec2412718b1c8aaa292ec50eb3026ea0d5db6"
+MUSCL_PARITY_SOURCES = {
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "f4735ce2587c47a3c53e242bf54a2535d145301253fb5f22f8b839bf25eb4c7e",
+    "CFDLean/Exec/FV/Reconstruction2D.lean": "8937c3053d726716a189c0e0ab59fbe0424e7f8adfec06a1b7d8df3bfb9806d4",
+    "CaseFile/Planar.lean": "618bc9bba2ee7916c020148b34d2f403c687e9e99527407f3ed503e212372ff0",
+    "CaseFile/Schema.lean": "b5aeb679fc0e780ab2396aecefcfff61fa361d09abe09fea807b5bebc60fa748",
+    "FV2Burgers.lean": "c5aa016d0eabb63e5495eb5243e24fe7da1b5005a2df497a92e3e275802eb5a6",
+    "FV2Main.lean": "3ed77c3b0f4f6532429c3d07f7fe7b7ce478c3ecb749e62ee58ce19cec179f19",
+    "FVMain.lean": "230d0732f9696e39a6e27c31d658df01597c90c0b24f98246a323ec09f2c764f",
+}
+
+
+WENO_PARITY_BASE = "6ad9dbcc8c9d96e48d23eca53513b78f2d1e35ca"
+WENO_PARITY_SOURCES = {
+    "CFDLean.lean": "5cf14a2c677dc8e5af8f86a8f96e28e0b6efbf73ccfb5d4d7ab5829b4b2586b6",
+    "CaseFile/Planar.lean": "1efd282cb8d06bd1c7c1b4ee79083dcbef9c62f0ee0d01b4934e52f3e0c4413c",
+    "FV2Main.lean": "4e3d00b5da20e40140298c82b844808b22e5b4a6090a5ca31f43b078a3de2f4a",
+}
+
+
+def weno_pre_parity(path, active):
+    active = blk_hllx_pre_driver(path, active)
+    if path == "CFDLean.lean":
+        # Compare the historical umbrella without the single BLK import.
+        active = active.replace(b"\nimport CFDLean.Exec.FV.Contracts.Blocks\n", b"\n", 1)
+    if WENO_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        return git_blob(WENO_PARITY_BASE, path)
+    return active
+
+
+def muscl_pre_parity(path, active):
+    active = weno_pre_parity(path, active)
+    # Native CI still exercises the live drivers. Historical contracts keep their exact source bindings.
+    if MUSCL_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        return git_blob(MUSCL_PARITY_BASE, path)
+    return active
+
+
+def indexed_euler_pre_time_control(path, active):
+    active = muscl_pre_parity(path, active)
+    if PERIODIC_EULER_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        active = git_blob(PERIODIC_EULER_BASE, path)
+    # Reuse the accepted driver and decoder for historical source bindings. The
+    # native regressions still exercise the live legacy route.
+    if INDEXED_EULER_TIME_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        return git_blob(INDEXED_EULER_TIME_BASE, path)
+    return active
+
+
+def c3_pre_periodic_reconstruction_retirement(path, active, ledger):
+    active = indexed_euler_pre_time_control(path, active)
+    binding = ledger["source_bindings"].get(path) or ledger["fixture_bindings"].get(path)
+    if binding is None:
+        return active
+    archived = git_blob(ledger["baseline"], path)
+    if hashlib.sha256(archived).hexdigest() != binding["archived_sha256"]:
+        raise ValueError(f"Periodic reconstruction baseline source differs from its fixed archive: {path}")
+    if binding["live_sha256"] is None:
+        if active != archived:
+            raise ValueError(f"Periodic reconstruction successor has no fixed source: {path}")
+        return active
+    if hashlib.sha256(active).hexdigest() != binding["live_sha256"]:
+        raise ValueError(f"Periodic reconstruction successor differs from its fixed source: {path}")
+    if binding["state"] == "unchanged" and active != archived:
+        raise ValueError(f"A retained periodic reconstruction input changed: {path}")
+    return archived
+
+
+def check_c3_periodic_reconstruction_sources():
+    ledger = c3_periodic_reconstruction_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RECONSTRUCTION_FREEZE, C3_PERIODIC_RECONSTRUCTION_LEDGER))
+    baseline = ledger["baseline"]
+    if (baseline != frozen["baseline"]
+            or subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", baseline + "^{tree}"],
+                text=True).strip() != frozen["tree"]):
+        raise ValueError("Periodic reconstruction archive differs from the frozen baseline tree")
+    if read_source(frozen["scope"]) != git_blob(C3_PERIODIC_RECONSTRUCTION_FREEZE, frozen["scope"]):
+        raise ValueError("Periodic reconstruction proposal differs from its freeze")
+    for group in ("source_bindings", "fixture_bindings"):
+        for path, binding in ledger[group].items():
+            c3_pre_periodic_reconstruction_retirement(path, read_source(path), ledger)
+            if binding["state"] == "successor":
+                binding["live_sha256"] = None
+    for binding in ledger["transported_statements"].values():
+        binding["live_raw_type_sha256"] = binding["crosswalk_raw_type_sha256"] = None
+    for binding in ledger["new_statements"].values():
+        binding["live_raw_type_sha256"] = binding["axioms"] = None
+    if ledger != frozen:
+        raise ValueError("Periodic reconstruction inventory differs from its freeze")
+
+
+def c3_pre_periodic_rate_retirement(path, active, ledger):
+    active = c3_pre_periodic_reconstruction_retirement(path, active, c3_periodic_reconstruction_ledger())
+    binding = ledger["source_bindings"].get(path)
+    if binding is None:
+        return active
+    archived = git_blob(ledger["baseline"], path)
+    if (hashlib.sha256(active).hexdigest() != binding["live_sha256"]
+            or hashlib.sha256(archived).hexdigest() != binding["archived_sha256"]):
+        raise ValueError(f"Periodic rate source differs from its fixed archive or successor: {path}")
+    if binding["state"] == "unchanged" and active != archived:
+        raise ValueError(f"A retained periodic rate input changed: {path}")
+    return archived
+
+
+def check_c3_periodic_rate_sources():
+    ledger = c3_periodic_rate_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RATE_FREEZE, C3_PERIODIC_RATE_LEDGER))
+    if (ledger["baseline"] != frozen["baseline"]
+            or subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", ledger["baseline"] + "^{tree}"],
+                text=True).strip() != frozen["tree"]):
+        raise ValueError("Periodic rate archive differs from the frozen baseline tree")
+    proposal = read_source(frozen["scope"])
+    if proposal != git_blob(C3_PERIODIC_RATE_FREEZE, frozen["scope"]):
+        raise ValueError("Periodic rate proposal differs from its freeze")
+    reconstruction = c3_periodic_reconstruction_ledger()
+    compatibility = "CFDLean/Exec/FV/Periodic2DCompatibility.lean"
+    source = c3_pre_periodic_reconstruction_retirement(compatibility, read_source(compatibility), reconstruction)
+    check_periodic_rate_statement(ledger, proposal, source)
+    for path, binding in ledger["source_bindings"].items():
+        c3_pre_periodic_rate_retirement(path, read_source(path), ledger)
+        if binding["state"] == "successor":
+            binding["live_sha256"] = None
+    fixtures = ledger.pop("fixture_bindings", None)
+    if fixtures is None or set(fixtures) != {"benchmarks/ReviewCases/Indexed2D.lean",
+                                             "benchmarks/ReviewCases/PeriodicBurgers.lean"}:
+        raise ValueError("Periodic rate fixture evidence differs from the preserved control set")
+    for path, binding in fixtures.items():
+        historical = git_blob(ledger["baseline"], path)
+        active = c3_pre_periodic_reconstruction_retirement(path, read_source(path), reconstruction)
+        if (hashlib.sha256(historical).hexdigest() != binding["archived_sha256"]
+                or hashlib.sha256(active).hexdigest() != binding["live_sha256"]):
+            raise ValueError(f"Periodic rate fixture differs from its fixed source: {path}")
+    ledger["active_burgers_type_sha256"] = None
+    ledger.pop("active_burgers_catalog_binding", None)
+    if ledger != frozen:
+        raise ValueError("Periodic rate source or theorem inventory differs from its freeze")
+
+
+def c3_pre_periodic_residual_retirement(path, active, bindings):
+    active = c3_pre_periodic_rate_retirement(path, active, c3_periodic_rate_ledger())
+    if path == C3_PERIODIC_RESIDUAL_CLOSURE:
+        archived = git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
+        if (hashlib.sha256(active).hexdigest() != C3_PERIODIC_RESIDUAL_CLOSURE_SHA256
+                or hashlib.sha256(archived).hexdigest() != C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256):
+            raise ValueError(f"Periodic residual dependency control differs from its fixed source: {path}")
+        return archived
+    if path not in bindings:
+        return active
+    binding = bindings[path]
+    archived = git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
+    if (hashlib.sha256(active).hexdigest() != binding["live_sha256"]
+            or hashlib.sha256(archived).hexdigest() != C3_PERIODIC_FE_SOURCES[path]):
+        raise ValueError(f"Periodic residual source differs from its archive binding: {path}")
+    return archived
+
+
+def check_c3_periodic_residual_sources():
+    ledger = c3_periodic_residual_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RESIDUAL_FREEZE, C3_PERIODIC_RESIDUAL_LEDGER))
+    if (ledger["baseline"] != C3_PERIODIC_RESIDUAL_BASE
+            or ledger["baseline"] != frozen["baseline"]
+            or set(ledger["source_bindings"]) != C3_PERIODIC_FE_SOURCES.keys()
+            or read_source(ledger["scope"]) != git_blob(C3_PERIODIC_RESIDUAL_FREEZE, frozen["scope"])):
+        raise ValueError("Periodic residual source scope differs from its review freeze")
+    projection = json.loads(read_source(C3_PERIODIC_RESIDUAL_LEDGER))
+    for path, binding in projection["source_bindings"].items():
+        if binding["archived_sha256"] != C3_PERIODIC_FE_SOURCES[path]:
+            raise ValueError(f"Periodic residual archive pin differs from the original source: {path}")
+        c3_pre_periodic_residual_retirement(path, read_source(path), ledger["source_bindings"])
+        binding["live_sha256"] = None
+    for binding in projection["statement_bindings"].values():
+        binding["replacement_raw_type_sha256"] = None
+    if projection != frozen:
+        raise ValueError("Periodic residual retirement differs from its frozen binding scope")
+
+
+def c3_periodic_transfer_matches():
+    pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
+    bindings = c3_periodic_residual_ledger()["source_bindings"]
+    return all(hashlib.sha256(c3_pre_periodic_residual_retirement(path, read_source(path), bindings))
+               .hexdigest() == digest for path, digest in pins.items())
+
+
+def c3_pre_periodic_stage_successors(path, active):
+    active = c3_pre_periodic_residual_retirement(path, active, c3_periodic_residual_ledger()["source_bindings"])
+    if (path in {"CFDLean/Exec/PeriodicMUSCL.lean", "CFDLean/Exec/PeriodicMUSCLRefinement.lean"}
+            and hashlib.sha256(active).hexdigest() == C3_PERIODIC_FE_SOURCES[path]):
+        return git_blob(C3_PERIODIC_STAGE_BASE, path)
+    return active
 
 
 def check_u2_driver_pins():
@@ -1065,12 +2122,16 @@ def check_u2_driver_pins():
     for path, digest in record["active_sha256"].items():
         source = git_blob(record["source_revision"], path)
         active = read_source(path)
-        matches = (fv_materialize_live_match(path, source, active)
-                   if path in FV_MATERIALIZE_PINS else active == source)
+        if path in FV_MATERIALIZE_PINS:
+            matches = fv_materialize_live_match(path, source, active)
+        elif path == "FV2Burgers.lean":
+            matches = c3_periodic_transfer_matches()
+        else:
+            matches = active == source
         if hashlib.sha256(source).hexdigest() != digest or not matches:
             raise ValueError(f"U2 active driver differs from its binding: {path}")
     for path in U2_DECODER_PATHS:
-        if read_source(path) != git_blob(U2_DRIVER_BASELINE, path):
+        if indexed_euler_pre_time_control(path, read_source(path)) != git_blob(U2_DRIVER_BASELINE, path):
             raise ValueError(f"U2 inherited decoder differs from its pin: {path}")
 
 
@@ -2123,11 +3184,1285 @@ CURRENT_CERTIFICATE_WORKFLOWS = {
 }
 
 
+C3_PROOF_BASE = "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+C3_PROOF_SOURCE = {
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "17628ce3138c64356fb389928177ad0b286b6dfe6e74bc859c3d475c591cadf4",
+    "CFDLean/Exec/E1/EulerInterval.lean": "5d939202e526dc636c7070e43b6595b130317f401309666c865c54f8b4dcf248",
+    "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": "7fea33dc18c20e5b43084f25d3d2cc34dd8925a26eb8d556a03649f7db7735a9",
+}
+
+C3_ARCHIVE_FREEZE = "ed04aa1b81c7818cc230bc58ee9bd6a243a8346a"
+C3_ARCHIVE_RESULTS = "specifications/CONTRACTS-C3-E1E-archival-results.json"
+C3_ARCHIVE_SCOPE = "specifications/CONTRACTS-C3-E1E-archival-proposal.md"
+C3_EULER_RETIRED_REPLAY = "benchmarks/E1EulerIntervalReplay.lean"
+C3_EULER_REPLAY_TARGET = (
+    b'[[lean_exe]]\nname = "e1EulerIntervalReplay"\nsrcDir = "benchmarks"\nroot = "E1EulerIntervalReplay"\n\n'
+)
+C3_EULER_RETIRED_NAMES = {
+    "eulerStage", "auditedEulerStep", "eulerStage_admissible", "eulerStage_eq",
+    "auditedEulerStep_eq", "auditedEulerStep_fits", "sharedEulerStage_eq", "sharedAuditedEulerStep_eq",
+    "intervalEulerStep", "eulerExact", "eulerAdapter", "eulerAdapter_sound", "checkEuler",
+    "checkEuler_sound", "sharedEulerAdapter_eq", "sharedEulerExact_eq", "checkSharedEuler_eq",
+}
+C3_ARCHIVE_SUCCESSORS = {
+    "CFDLean/Exec/E1/EulerInterval.lean": "dd7f87d39708e9e682166f4530905e22f3ab6d98cfd6fc16b000091c15c57bd6",
+    "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": "4afb3f5f35c473abc2ecb2c4d86e817edd0df9a1c88b7954b91e930ea4ddb0bd",
+    "benchmarks/E1SharedEulerIntervalReplay.lean": "9319e2a7ca48a51ec029dba6562d83277c3af218a62603fa68adbd26d1c81e5e",
+}
+C3_EULER_STAGE_SOURCE = {
+    "CFDLean/Exec/E1/EulerInterval.lean": "9a60261e499ba5e3a4ae8ed0ac5548de5010c216e6c2f2a8b9b90dd3940c444f",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "3f607159f03e8169de925a9f1172577921bb5cb53e1e41a1e353f273fa038af7",
+}
+
+
+C3_EULER_DISPATCH_SOURCE = "bed52963f7f01610afb4d0b72248edad9190451b572d05ba87cb9e9574a0199d"
+
+
+def c3_pre_proofs(path, active):
+    # Only the pinned proof changes can stand in for the archived source.
+    digest = hashlib.sha256(active).hexdigest()
+    if digest in (C3_PROOF_SOURCE.get(path), C3_ARCHIVE_SUCCESSORS.get(path), C3_EULER_STAGE_SOURCE.get(path)) or (
+            path == "CFDLean/Exec/E1/EulerInterval.lean" and digest == C3_EULER_DISPATCH_SOURCE):
+        return git_blob(C3_PROOF_BASE, path)
+    return active
+
+
+FP2_NATIVE_SOURCE = "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb"
+FP2_NATIVE_BASE = "5c412c05a4f859d5fc0b4405d72d826d743308ce"
+FP2_NATIVE_TRANSITIONS = ("FV1DUnifiedDriver.lean", "FVMain.lean", "lakefile.toml", "lake-manifest.json")
+FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
+    "CFDLean/Verification/ContractsAPrioriCapture.lean", "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+    "CFDLean/Exec/FV/Contracts/APrioriRequest.lean", "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean",
+    "CFDLean/Exec/FV/Contracts/RunManifest.lean", "fp/check_manifest.py", "fp/lake-manifest.json",
+    "native/fp2/Fp2Native.lean", "native/fp2/fpenv.c", "native/fp2/lakefile.lean",
+    "native/fp2/lake-manifest.json", "benchmarks/ReviewCases/fp2_run_native_replay.py",
+    "benchmarks/ReviewCases/contracts_manifest_replay.py", ".github/workflows/lean-verification.yml",
+    "reviews/CONTRACTS/FP2-RUN-Native-Provenance.md", "scripts/compare_replay_manifest.py",
+    ".github/actions/certificate-replay/action.yml", ".github/workflows/certificate-replay.yml",
+    ".github/workflows/fv-state-materialization.yml",
+)
+
+
+C3_EULER_DRIVER_PROOF = "1bc648079a7ff9fdb1912e7f4685e7c237be71958f3a70030d85cd32cba11c8d"
+
+C3_BURGERS_UNIT_MODEL_DRIVER_PROOF = "ead117bc17de5fceb1a37111cf56929365fddb0c5138798f24041928ddaf5d36"
+
+
+C3_BURGERS_OBSERVATION_DRIVER_PROOF = "ff93f192c4f83c797cacd4a45abace695a6488125733b649054d4af45e349f19"
+
+
+FP3_RUN_PREDECESSOR = "146f2d2ae09607e0f9e1fd5805ca17a7d2e25052"
+FP3_RUN_SCIENTIFIC_REVISION = "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2"
+FP3_RUN_NATIVE_SELECTOR = "CFDLean/Exec/FV/Contracts/APrioriNative.lean"
+FP3_RUN_CAPTURE_BASE = "9b32816f14b8ed3b628e162d1d52e4207ee8beb2"
+FP3_RUN_CAPTURE_SOURCES = (
+    "FVMain.lean", "FV1DUnifiedDriver.lean", "CFDLean/Exec/FV/Contracts/RunManifest.lean",
+    "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
+)
+FP3_RUN_CANDIDATE_SOURCES = {
+    "FV1DUnifiedDriver.lean":
+        "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
+    "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
+        "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
+    FP3_RUN_NATIVE_SELECTOR:
+        "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
+}
+
+
+FP3_RUN_FP2_SHARED_BASE = "b60c9c5a047d50becf14fa3d38a0de073de7b960"
+FP3_RUN_FP2_SHARED_SOURCES = {
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "341d7d35f21a2859ebd7d681418b9cf22bb761036505261935b2c5b946402396",
+    "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+        "e8f7ad7c17b5a9869b7ad7a0eb6d92cf64e1a034cf4b341d6feb66be67b21bca",
+}
+
+
+def fp3_run_pre_activation(path, active):
+    if path != FP3_RUN_NATIVE_SELECTOR:
+        return active
+    predecessor = git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)
+    disabled = b"  collectPriorWithFP3 none p selection cells planned initial\n"
+    enabled = (f'  collectPriorWithFP3 (some "{FP3_RUN_SCIENTIFIC_REVISION}") '
+               'p selection cells planned initial\n').encode()
+    if predecessor.count(disabled) == 1 and active == predecessor.replace(disabled, enabled, 1):
+        return predecessor
+    return active
+
+
+def fp3_run_pre_candidate(path, active):
+    active = blk_hllx_pre_driver(path, active)
+    # The FP2 certificate is checked against its exact archived definitions for candidate source changes.
+    digest = hashlib.sha256(fp3_run_pre_activation(path, active)).hexdigest()
+    if digest == FP3_RUN_FP2_SHARED_SOURCES.get(path):
+        return git_blob(FP3_RUN_FP2_SHARED_BASE, path)
+    if digest == FP3_RUN_CANDIDATE_SOURCES.get(path):
+        return git_blob(FP3_RUN_PREDECESSOR, path)
+    return active
+
+
+def c3_euler_driver_pre_proof(path, active):
+    if path == "FV1DUnifiedDriver.lean" and hashlib.sha256(active).hexdigest() in (
+            C3_EULER_DRIVER_PROOF, C3_BURGERS_UNIT_MODEL_DRIVER_PROOF,
+            C3_BURGERS_OBSERVATION_DRIVER_PROOF):
+        return git_blob(FP2_NATIVE_SOURCE, path)
+    return active
+
+
+def fp2_pre_activation(path, active):
+    # Compare historical claims against the byte-pinned predecessor of this activation.
+    active = c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, active))
+    if path in FP2_NATIVE_TRANSITIONS and active == git_blob(FP2_NATIVE_SOURCE, path):
+        return git_blob(FP2_NATIVE_BASE, path)
+    return active
+
+
+PRE_CI_PROFILES = "0e72aed15663f3a4b610f1ebb31bd58fca9519f7"
+CI_PROFILE_WORKFLOWS = {
+    ".github/actions/certificate-replay/action.yml": "e46bc36b93462750cf36bd65589b64b5ab114988dfcdcf1890c166a8a0299d81",
+    ".github/workflows/lean-verification.yml": "52edafaaaa4a81805eba169dc72d9fc62da7f06110fb246372305516cd58d837",
+    ".github/workflows/certificate-replay.yml": "b5ac9b35edc66ccebb2846d9821521e3bc8b3c133b2ae056c0456b17aa276b20",
+    ".github/workflows/fv-state-materialization.yml": "02e9599a7c7a405a60215645031bdfac926fc3d4939ff68a33c5183e1ef63bb2",
+}
+
+
+def ci_pre_profiles(path, active):
+    if path == ".github/workflows/lean-verification.yml":
+        # The BLK exact replay and extension check are separate from the archived workflow.
+        active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
+        active = active.replace(b"\n          python3 benchmarks/ReviewCases/blk_invariant_oracle.py\n", b"\n", 1)
+        active = active.replace(
+            b'\n          if git cat-file -e "$BASE_SHA:.github/scripts/check_blk_extension.py"; then git show '
+            b'"$BASE_SHA:.github/scripts/check_blk_extension.py" | python3 - "$BASE_SHA" HEAD; fi\n', b"\n", 1)
+    if path in CI_PROFILE_WORKFLOWS and hashlib.sha256(active).hexdigest() == CI_PROFILE_WORKFLOWS[path]:
+        return git_blob(PRE_CI_PROFILES, path)
+    return active
+
+
+def c3_pre_archive(path, active):
+    active = ci_pre_profiles(path, active)
+    if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() in {
+            "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46",
+            "fcaff73304032fb7b1f3eaf1252c388616b536e79d37b7c77029e59599322ba0"}:
+        return git_blob(FP2_NATIVE_SOURCE, path)
+    if path == "lakefile.toml":
+        active = c3_pre_remaining_1d(path, active)
+        anchor = b"# User-defined case files are trusted driver code outside the proofs"
+        if active.count(anchor) != 1 or C3_EULER_REPLAY_TARGET in active:
+            raise ValueError("Unexpected archived Euler replay registration")
+        return active.replace(anchor, C3_EULER_REPLAY_TARGET + anchor, 1)
+    if path == ".github/workflows/certificate-replay.yml":
+        historical = git_blob(FP2_NATIVE_SOURCE, path)
+        milestone = b"\n  euler-cost:\n"
+        prefix, separator, job = active.partition(milestone)
+        # The second version also uploads the exact closure delta before applying the same gates.
+        if not separator or hashlib.sha256(job).hexdigest() not in {
+                "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84",
+                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898",
+                "065244008f50c332e29b30a3198ae51ecf84399fc5885a66e397aef5f4860c94"}:
+            raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
+        limiter = b"\n  limiter-cost:\n"
+        restart = b"\n  restart-paired:\n"
+        before_limiter, limiter_start, after_limiter_start = prefix.partition(limiter)
+        limiter_job, restart_start, after_limiter = after_limiter_start.partition(restart)
+        # The hosted build can use swap. The frozen measurement and the other jobs still have exact pins.
+        if (limiter_start and restart_start and hashlib.sha256(limiter_job).hexdigest() ==
+                "bb7f770d854c185656dda5ff9b89a8251f8907e1ab73e33ec7cde0731a4432d3"):
+            old_limiter_job = historical.partition(limiter)[2].partition(restart)[0]
+            prefix = before_limiter + limiter_start + old_limiter_job + restart_start + after_limiter
+        return prefix + separator + historical.partition(milestone)[2]
+    if path == ".github/actions/certificate-replay/action.yml":
+        if hashlib.sha256(active).hexdigest() not in {
+                "50da7135ae3f49f87e783981f5561ee992927280abf4cc6c6fb959edd8917792",
+                "841c08ca77db07b21633cfcdaacd2f8c4b2ccc607fe261e82048777cc49c2f36"}:
+            raise ValueError("C3 archived certificate replay action differs from its pinned source")
+        return git_blob(FP2_NATIVE_SOURCE, path)
+    return active
+
+
+C3_BURGERS_BASE = "443ac2714e60dd429c91709a23d1754fec04d539"
+C3_BURGERS_SOURCES = {
+    "FVMain.lean": "5ebbb90d01631c3c8279d93109754c7c5732af04d88c651ca8303a7a823a4cd7",
+    "CFDLean/Exec/E1/Budget.lean": "2a4320b6259a914d7f1dfbd537527ca251e951533e6813abcabd047756243193",
+    "CFDLean/Exec/E1/PropagationChecker.lean": "0731535cece7180e9528cd26da07c381925d32f7ec385b41c35fe1ee424667ea",
+    "CFDLean/Exec/E1/Propagation.lean": "c705c293ab37299c5d5c6f465c6f43a1fc4830b244324912efd524d81ebe72d4",
+    "CFDLean/Exec/E1/SharedPropagation.lean": "fc5fc5aa7c5a770effde1f1c06e87a71f5b706242ea10c77ddddf44585beb36c",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "915e295f09fd9dc8ea251cf9f424d07e44e0f847679758db21e2b757729de7d2",
+    "CFDLean/Exec/E1/SSPRK3.lean": "f4c714ca946a8826e619725e845ecf153d94ec5e0c74096c46f49476bfc00f82",
+}
+
+C3_BURGERS_FE_SOURCES = {
+    "CFDLean/Exec/E1/Budget.lean": "8d4e0ce5c70326467aefeb6a5b84236ba27a38f444bf5f74e062148881480d8c",
+    "CFDLean/Exec/E1/ExactStep.lean": "752e866326ff13ed8416d915107fb799c532322566bdc6d4150ea998e000b85d",
+    "CFDLean/Exec/E1/SharedStep.lean": "c66d1988a075dcd65ae8048f89d21a7797f9823ff4c57b10841c5ff7ff6b4b8a",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "94a9d761e2a94a973763c9d4b06e69982e4f27ff72b52999f4849c8174d51217",
+}
+
+C3_BURGERS_PROPAGATION_SOURCES = {
+    "CFDLean/Exec/Refinement.lean": "02008d167d19014b1416f0baaf6e8076a8c6e66d10c61c0e4d1a294bed82c8fa",
+    "CFDLean/Exec/E1/Propagation.lean": "c2a2047c207d3abab9a91868c8ca4bd91b343c3dec614fc241f7f56d87672a3f",
+    "CFDLean/Exec/E1/PropagationChecker.lean": "d88fac8fc044c1785243873b94c84cc9f118da3e71527987426145f43a787c00",
+    "CFDLean/Exec/E1/SharedPropagation.lean": "0fb674578e879c991147515336a4b8920a3ed77de1be92ac0517adb5aa3b97ac",
+    "CFDLean/Exec/E1/SSPRK3.lean": "5379e358e7b455875f96b375371703d04d77b5cc711d340f176766d95bee9c95",
+}
+
+
+C3_BURGERS_SSPRK3_SOURCES = {
+    "CFDLean/Exec/E1/RestartChecker.lean": "243e23bc9610fabe5ade5c395f3a4509a589f023430bb1c890f93e7b30d5bfd2",
+    "CFDLean/Exec/E1/SSPRK3.lean": "e0d7c44d85e0bce4287603b0af848562e966da71881c9be2f054b5b4538bc39d",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "634aa06aa30d0fa66abe7fcc83623b5eaf840ca419144e50eeed3e700b035a4a",
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": "9e5acab858e3e48c4031a5edcf0352c7b84fbdff0d576905d64e82da5769fb26",
+}
+
+
+# The unit-face model replacement is definitionally equal to the pinned model.
+# The shared model has a different fully qualified dependency and is pinned as a source change.
+C3_BURGERS_UNIT_MODEL_SHA256 = "22c1b28f0549eb127e89fd4f7f7f0324ddfdc1c8e0bfc94a4cd33757f052e663"
+
+
+C3_BURGERS_COMMON_REFERENCE_SOURCES = {
+    "CFDLean/Exec/Refinement.lean": "03f4399735dce62b97eb5acb75dbab2264b3c25d653c74b916a57b52dbe128c7",
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": "72f9f6588be4fcf5593a74599a277099698d5622f1cac21fce86e0e341f47cf7",
+}
+
+
+C3_BURGERS_SHADOW_SOURCES = {
+    "CFDLean/Exec/E1/RestartArithmetic.lean": "9f78890972126f800dfbd61a016dbcf358099962bcca3efff11b862452e37b93",
+    "CFDLean/Exec/E1/RestartChecker.lean": "9b6e6ac68a5ae3187ca717a4549582337bdcfe90831b0eaf2f5b4e57ed552391",
+    "CFDLean/Exec/E1/ShadowBurgers.lean": "f6c5f2f40bf650d483829bd6200ec2dd4d2df857546817e1f3814c2c7d02111f",
+}
+
+
+C3_BURGERS_RESTART_TABLEAU_SOURCES = {
+    "CFDLean/Exec/E1/RestartArithmetic.lean":
+        "efa94de771b6177e266c6af599683f2e7eadb362643fec721b1cfc7a6737110c",
+    "CFDLean/Exec/E1/RestartChecker.lean":
+        "d4fa6e1da5548283ea8ced274cbfea69563a297f95bdd3eccb81866bcd3fb662",
+}
+
+
+def c3_burgers_pre_crosswalk(path, active):
+    active = muscl_pre_parity(path, active)
+    active = c3_pre_autonomous_split(path, active)
+    digest = hashlib.sha256(active).hexdigest()
+    if path == "CFDLean/Exec/FV/SpatialCompatibility.lean" and digest == C3_BURGERS_UNIT_MODEL_SHA256:
+        return git_blob(C3_BURGERS_BASE, path)
+    if digest in (
+            C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path),
+            C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path),
+            C3_BURGERS_COMMON_REFERENCE_SOURCES.get(path), C3_BURGERS_SHADOW_SOURCES.get(path),
+            C3_BURGERS_RESTART_TABLEAU_SOURCES.get(path)):
+        return git_blob(C3_BURGERS_BASE, path)
+    return active
+
+
 def certificate_source(path):
     # Accepted replay digests bind the workflow that produced the evidence.
     if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
         return git_blob(PRE_CI_CLEANUP, path)
-    return read_source(path)
+    if path == C3_EULER_RETIRED_REPLAY:
+        if (ROOT / path).exists():
+            raise ValueError("Archived Euler replay is still in the active package")
+        return git_blob(C3_PROOF_BASE, path)
+    active = c3_pre_archive(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
+    return c3_pre_proofs(path, fp2_pre_activation(path, active))
+
+
+def c3_archive_results():
+    for path in (C3_ARCHIVE_SCOPE, C3_ARCHIVE_RESULTS):
+        if read_source(path) != git_blob(C3_ARCHIVE_FREEZE, path):
+            raise ValueError(f"C3 Euler archival freeze changed: {path}")
+    return json.loads(read_source(C3_ARCHIVE_RESULTS))
+
+
+def check_c3_euler_profile_scope(archive):
+    scope = "specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"
+    data = read_source(scope)
+    if hashlib.sha256(data).hexdigest() != "2a091f627dc46aadafd462e214a9cbd5ce738b908c9d7efa6d4dcbc0fd00386a":
+        raise ValueError("C3 Euler profile closure differs from the frozen source disposition")
+    binding = json.loads(data)
+    historical = archive["executable_closure"]
+    if (binding["archive_revision"] != archive["archives"]["functional"]["revision"]
+            or binding["historical_sha256"] != historical["historical_sha256"]
+            or binding["archive_constant_count"] != historical["constants"]):
+        raise ValueError("C3 Euler profile closure differs from the accepted archived checker")
+    for path, key in (("benchmarks/ReviewCases/C3EulerFV1DOperations.lean", "operations_sha256"),
+                      ("scripts/check_c3_euler_profile_closure.py", "validator_sha256")):
+        if hashlib.sha256(c3_pre_e1ib_retirement(path)).hexdigest() != binding[key]:
+            raise ValueError(f"C3 Euler profile qualification source differs from its pin: {path}")
+    observation = binding["observation"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{observation['checkout']}^{{tree}}"], text=True).strip()
+    if tree != observation["tree"]:
+        raise ValueError("C3 Euler closure diagnostic differs from its observed checkout")
+
+
+C3_PROJECTED_BURGERS_RESULTS = "specifications/CONTRACTS-C3-projected-burgers-disposition.json"
+C3_PROJECTED_BURGERS_RESULTS_SHA256 = "d03f82ebe82b256d24050825a693f58e93eed1bc911628da73c8a4edcb0fcac6"
+
+
+def c3_projected_burgers_archive():
+    content = read_source(C3_PROJECTED_BURGERS_RESULTS)
+    if hashlib.sha256(content).hexdigest() != C3_PROJECTED_BURGERS_RESULTS_SHA256:
+        raise ValueError("C3 periodic Burgers archive disposition differs from its fixed scope")
+    record = json.loads(content)
+    revision = record["archived_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if tree != record["archived_tree"]:
+        raise ValueError("C3 periodic Burgers archive differs from the frozen tree")
+    types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+    historical = types[record["archived_declaration"]]
+    if hashlib.sha256(historical["raw_type"].encode()).hexdigest() != record["archived_raw_type_sha256"]:
+        raise ValueError("C3 projected Burgers historical theorem type changed")
+    return record, historical
+
+
+C3_UNIFORM_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json"
+C3_UNIFORM_ARCHIVE_CROSSWALK = "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
+C3_UNIFORM_ARCHIVE_BINDINGS_SHA256 = "106b8ae9d6533310ebfb723bf1aeb0da342aa253baeb95db86eeaaf47a178d5a"
+
+
+C3_UNIFORM_PROOF_REVISION = "44fe4e34607a40cb789405d46810f27e969dded6"
+C3_UNIFORM_PROOF_TREE = "4b5856781d431446cb3110b4c1e7304050909e54"
+C3_UNIFORM_ARCHIVED_ONLY = {
+    "CFDLean/Exec/Kernel.lean",
+    "CFDLean/Verification/BurgersE0Challenge.lean",
+    "CFDLean/Verification/BurgersE0Verify.lean",
+    "Challenges/BurgersE0.comparator.json",
+    "Challenges/BurgersE0.lean",
+    "benchmarks/E1PropagationReplay.lean",
+    "fp/Challenges/FP2.lean",
+    "fp/comparator/FP2-local.json",
+    C3_UNIFORM_ARCHIVE_CROSSWALK,
+}
+C3_UNIFORM_LIVE_PROJECTIONS = {
+    ".github/actions/certificate-replay/action.yml":
+        "9ccb8b90d4a2d98f0ab24f54a3a87331ea0b27614f367b3c5ca3eea1808b05b5",
+    ".github/workflows/lean-verification.yml":
+        "abaaefa55f964dfafa7bc81733f2e1bc7fb34e106311c2be2505ff0ea39bc979",
+    "CFDLean.lean":
+        "997ffb7187a7cc4c8a7b063d428b416a43b61a39597fe6a9dc227ba24d85f854",
+    "CFDLean/Exec/E1/RestartArithmetic.lean":
+        "82810cb8e5f9881f71c7799b9c20f83cfc5a69243a69fb8564c20c122babfccd",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean":
+        "eb9f660b4bd26d8db89fb9003f7fdcda7462ab6d4e83df09d07028dae991c82b",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "a385d043600dad8f25f70423a10e6f3ddc95b416f47e5be91f2f46b1568ac436",
+    "CFDLean/Exec/FV/TimeLegacyProofs.lean":
+        "bd50eb4223479d850160898494885420ff42748f700c3659486747709ee36149",
+    "CFDLean/Exec/FV1DControls.lean":
+        "d53ade7b447e09afacc79a9392231bd3afbad49e3c15513d32000e91e651747e",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "31ad4820a77fbad7a5add8273be262b47991acaf432f5d1914f986099e1df754",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean":
+        "378f5d75282fe23edf62b0fa7f7dac04c8f12ce2320ca51479e55d9534f9aac4",
+    "CFDLean/Exec/RealScalar.lean":
+        "a4160912491c06159548fa90c7cae9a15fc1b71a2ab67c2d7641084672d872da",
+    "CFDLean/Exec/Refinement.lean":
+        "1373e78eb110d6d24eee8d07c1a6e5e071d2872060435588a66938db15875590",
+    "CFDLean/Verification/BurgersE0bChallenge.lean":
+        "3d567c89e6d24781a003bf40cd2942e257ce9388b7c0dcf74d282f59f165cbf5",
+    "CFDLean/Verification/BurgersE0cChallenge.lean":
+        "86d5028c22a51d73faffbfd6bb20e944f4e593831ec4d6f4bd1f25396d876601",
+    "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean":
+        "33dfdff951a9f14d50599e0ebd80863052f653f5a0de7d1b26d434848ba656d5",
+    "benchmarks/E1SharedPropagationReplay.lean":
+        "2b3700a171a4dc8059c34148fc792f1b4a90f5b9cf8cc8e351ac21d4659bb549",
+    "benchmarks/E1SharedReplay.lean":
+        "8010e5aba31d88fbfc5dba73b8a51e64cfb46074118ecbba23214659e9c2521c",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
+        "961b5ecd8729fd8405cad3faa1537ea630857b77b2d1f8fd8097e712700ca27a",
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "e8f126c7773eb8c9a08e7260d8370eb54763a0db84ac347421b39a776b44aab3",
+    "lakefile.toml":
+        "677236d52d28951b09a68650aab0b96863e029d142b3a2f74e3a6730a9d192b4",
+    "scripts/replay_e1_shared_propagation.py":
+        "8a6987ad2c878a11ccb18794b048cb3737b0cd10ff826e63062a338f3acd165d",
+    "benchmarks/E1TrajectoryReplay.lean":
+        "c76d5f4a06f78886b5cedcd9db74eb03045ae0b7c21d64ae7ba1b96cd5946a15",
+}
+
+
+C3_GENERIC_FV1D_BINDINGS = "specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json"
+C3_GENERIC_FV1D_BINDINGS_SHA256 = "ca40af201de33fedb2c84225d9d29a8d007c5d3a8cd1b5911954863bfe9f39b8"
+
+
+def c3_generic_fv1d_archive_record():
+    payload = read_source(C3_GENERIC_FV1D_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_GENERIC_FV1D_BINDINGS_SHA256:
+        raise ValueError("The generic FV1D archive ledger differs from its fixed scope")
+    return json.loads(payload)
+
+
+def c3_generic_fv1d_prior_source(path):
+    active = ci_pre_profiles(path, weno_pre_parity(path, read_source(path)))
+    # BLK re-proves euler_admissible with the same type. The active binding is
+    # checked by blk_catalog_bindings; the archived crosswalk uses the old proof.
+    if (path == "CFDLean/Exec/FV/Contracts/Euler.lean"
+            and hashlib.sha256(active).hexdigest() == "6e296e62080143ee5fbee249af45209ae1998a0cea954d8413e0436c1b7fb8b5"):
+        active = git_blob("6059847d0dad2dd2dc421863db10857303e0185e", path)
+    if path == C3_PERIODIC_RESIDUAL_CLOSURE:
+        active = c3_pre_periodic_residual_retirement(path, active, {})
+    ledger = c3_generic_fv1d_archive_record()
+    digest = ledger["shared_sources"].get(path)
+    if digest is None:
+        return active
+    if hashlib.sha256(active).hexdigest() != digest:
+        raise ValueError(f"Shared generic FV1D source differs from its fixed source: {path}")
+    return git_blob(ledger["archive"]["revision"], path)
+
+
+def check_c3_generic_fv1d_archive():
+    ledger = c3_generic_fv1d_archive_record()
+    archive, crosswalk = ledger["archive"], ledger["crosswalk"]
+    observation = ledger["euler_executable_closure"]["observation"]
+    for record in (archive, crosswalk, observation):
+        revision = record["revision"]
+        tree = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", revision + "^{tree}"], text=True).strip()
+        if tree != record["tree"]:
+            raise ValueError("A generic FV1D archive revision differs from its fixed tree")
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    if ((ROOT / crosswalk["source"]).exists()
+            or hashlib.sha256(git_blob(crosswalk["revision"], crosswalk["source"])).hexdigest()
+            != crosswalk["sha256"]):
+        raise ValueError("Generic FV1D archival proof source differs from its fixed revision")
+    identity = crosswalk["identity"]
+    if hashlib.sha256(read_source(identity["source"])).hexdigest() != identity["sha256"]:
+        raise ValueError("Generic FV1D identity check differs from its fixed source")
+    for path, digest in archive["sources"].items():
+        if hashlib.sha256(git_blob(archive["revision"], path)).hexdigest() != digest:
+            raise ValueError(f"Generic FV1D historical source differs from its pin: {path}")
+    for path in ledger["shared_sources"]:
+        c3_generic_fv1d_prior_source(path)
+    baseline = json.loads(git_blob(archive["revision"], RAW_TYPES))["theorems"]
+    expected = {name for name, row in baseline.items()
+                if any(alias in row["raw_type"] for alias in ledger["retired"])}
+    if expected != set(ledger["bindings"]):
+        raise ValueError("The generic FV1D archive must cover every affected assigned type")
+    for name in expected:
+        if hashlib.sha256(baseline[name]["raw_type"].encode()).hexdigest() != (
+                ledger["bindings"][name]["baseline_raw_type_sha256"]):
+            raise ValueError(f"Generic FV1D historical type differs from its pin: {name}")
+    return ledger, {name: baseline[name]["raw_type"] for name in expected}
+
+
+def check_c3_generic_fv1d_live(rows, ledger):
+    retired = set(ledger["retired"])
+    if remaining := retired.intersection(rows):
+        raise ValueError(f"Retired generic FV1D declarations remain live: {sorted(remaining)}")
+    if dependent := {name for name, row in rows.items() if retired.intersection(row["direct"])}:
+        raise ValueError(f"Active declarations reach the generic FV1D archive: {sorted(dependent)}")
+    for name, binding in ledger["bindings"].items():
+        row = rows[name]
+        if not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest() != (
+                binding["live_raw_type_sha256"]):
+            raise ValueError(f"Live generic FV1D type differs from its pinned successor: {name}")
+
+
+def check_c3_generic_fv1d_crosswalk_output(stdout, ledger):
+    baseline = json.loads(git_blob(ledger["archive"]["revision"], RAW_TYPES))["theorems"]
+    expected = {}
+    matchers = set()
+    for name, binding in ledger["bindings"].items():
+        expected[name] = (name, binding["live_raw_type_sha256"])
+        expected[binding["crosswalk"]] = (name, binding["crosswalk_raw_type_sha256"])
+        matchers.update(binding.get("generated_matcher_correspondence", {}).items())
+    seen = set()
+    seen_matchers = set()
+    for line in stdout.splitlines():
+        if "FV1D_MATCHER " in line:
+            generated, historical = json.loads(line.split("FV1D_MATCHER ", 1)[1])
+            pair = (generated, historical)
+            if pair not in matchers or pair in seen_matchers:
+                raise ValueError(f"Unexpected generic FV1D matcher equivalence: {pair}")
+            seen_matchers.add(pair)
+        if "FV1D_TYPE " not in line:
+            continue
+        row = json.loads(line.split("FV1D_TYPE ", 1)[1])
+        target = row["name"]
+        binding = (row["original"], hashlib.sha256(row["raw_type"].encode()).hexdigest())
+        if (target in seen or expected.get(target) != binding or not set(row["axioms"]) <= ALLOWED):
+            raise ValueError(f"Generic FV1D crosswalk evidence differs from its pin: {target}")
+        if target != row["original"]:
+            original = baseline[row["original"]]["raw_type"]
+            matching = ledger["bindings"][row["original"]].get("generated_matcher_correspondence")
+            if matching:
+                renamed = row["raw_type"]
+                for generated, historical in matching.items():
+                    if renamed.count(generated) != 1:
+                        raise ValueError(f"Missing unique archived matcher {generated}")
+                    renamed = renamed.replace(generated, historical)
+                if renamed.split() != original.split():
+                    raise ValueError(f"Matcher renaming changed the historical proposition: {target}")
+            elif row["raw_type"] != original:
+                raise ValueError(f"Generic FV1D crosswalk differs from its historical type: {target}")
+        seen.add(target)
+    if seen != set(expected) or seen_matchers != matchers:
+        raise ValueError("Generic FV1D crosswalk evidence does not cover every original, successor and matcher")
+
+
+def check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger):
+    expected = ledger["crosswalk"]["identity"]["dependencies"]
+    revisions = {}
+    for label, output in (("baseline", baseline), ("crosswalk", crosswalk)):
+        declarations = {}
+        for line in output.splitlines():
+            if "FV1D_DEPENDENCY " not in line:
+                continue
+            row = json.loads(line.split("FV1D_DEPENDENCY ", 1)[1])
+            name = row["name"]
+            if name in declarations:
+                raise ValueError(f"Duplicate generic FV1D {label} dependency: {name}")
+            declarations[name] = row
+        canonical = json.dumps(declarations, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        if (len(declarations) != expected[label]["count"]
+                or hashlib.sha256(canonical).hexdigest() != expected[label]["sha256"]):
+            raise ValueError(f"Generic FV1D {label} dependency closure differs from its pin")
+        revisions[label] = declarations
+    before, after = revisions["baseline"], revisions["crosswalk"]
+    changed = {name for name in before.keys() & after.keys() if before[name] != after[name]}
+    if changed != set(expected["changed_bodies"]):
+        raise ValueError("Generic FV1D changed dependency declarations differ from the equivalence scope")
+    for name in changed:
+        if (before[name]["type"] != after[name]["type"] or before[name]["levels"] or after[name]["levels"]
+                or not isinstance(before[name]["body"], str) or not isinstance(after[name]["body"], str)):
+            raise ValueError(f"Generic FV1D changed dependency requires more than body equivalence: {name}")
+    return before
+
+
+def c3_generic_fv1d_body_checks(baseline, crosswalk, ledger):
+    archived = check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger)
+    names = ledger["crosswalk"]["identity"]["dependencies"]["changed_bodies"]
+    bound = "CFDLean.Exec.reconstructedStep._proof_2"
+    # The array bound is proof-irrelevant. Reconstitute it and check it against the exact
+    # archived expression before comparing the computational bodies that mention it.
+    code = [f"""import Lean.Elab.Command
+import CFDLean.Exec.FV.SpatialCompatibility
+import benchmarks.C3GenericFV1DArchiveCrosswalk
+
+open Lean Elab Command
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1500000
+
+set_option linter.auxLemma false in
+theorem {bound} {{S : Type}} (old : Array S) (i : Fin old.size) : i.val < old.size := i.isLt
+
+run_cmd do
+  let boundType : Expr := ({archived[bound]["type"]})
+  liftCoreM <| Lean.addDecl (.thmDecl {{
+    name := `CFDLean.Exec.reconstructedStep.archiveBoundIdentity
+    levelParams := []
+    type := boundType
+    value := Expr.const `{bound} [] }})
+"""]
+    for name in names:
+        # Quote the hygiene component that Name.repr may print without delimiters.
+        former = archived[name]["body"].replace("._@.", ".«_@».")
+        code.append(f"""
+run_cmd do
+  let former : Expr := ({former})
+  let current := Expr.const `{name} []
+  let (type, proof) ← liftTermElabM do
+    return (← Meta.mkEq current former, ← Meta.mkEqRefl current)
+  liftCoreM <| Lean.addDecl (.thmDecl {{
+    name := `{name}.matchesArchive, levelParams := [], type := type, value := proof }})
+  logInfo "FV1D_BODY {name}"
+""")
+    return "".join(code)
+
+
+def check_c3_generic_fv1d_body_output(stdout, ledger):
+    expected = ledger["crosswalk"]["identity"]["dependencies"]["changed_bodies"]
+    proved = [line.split("FV1D_BODY ", 1)[1] for line in stdout.splitlines() if "FV1D_BODY " in line]
+    if proved != expected:
+        raise ValueError("Generic FV1D kernel body equivalence checks are missing or out of scope")
+
+
+def check_c3_generic_fv1d_euler_closure(archive_path, live_path):
+    check_c3_euler_profile_scope(c3_archive_results())
+    profile = json.loads(read_source("specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"))
+    prior = c3_e1ib_archive_record()["euler_scalar_move"]
+    updated = c3_generic_fv1d_archive_record()["euler_executable_closure"]
+    if updated["previous_sha256"] != prior["candidate_sha256"]:
+        raise ValueError("Generic FV1D Euler closure does not extend the qualified scalar move")
+    previous = euler_profile_closure.read_closure(
+        archive_path, profile["historical_sha256"], profile["archive_constant_count"])
+    for name, binding in profile["changes"].items():
+        if previous.get(name) != binding["archive"]:
+            raise ValueError(f"Original Euler closure change differs at {name}")
+        if binding["candidate"] is None:
+            del previous[name]
+        else:
+            previous[name] = binding["candidate"]
+    live = euler_profile_closure.read_closure(
+        live_path, updated["candidate_sha256"], updated["candidate_constant_count"], scalar_move=True)
+    delta = {name: {"previous": previous.get(name), "shared": live.get(name)}
+             for name in previous.keys() | live.keys() if previous.get(name) != live.get(name)}
+    if delta != updated["changes"]:
+        raise ValueError("Euler executable closure differs outside the generic FV1D model adapter")
+    print(f"Verified the generic FV1D Euler closure and its {len(delta)} model adapter changes")
+
+
+def c3_uniform_historical_source(path):
+    if path in C3_UNIFORM_ARCHIVED_ONLY:
+        if (ROOT / path).exists():
+            raise ValueError(f"Retired uniform Burgers source remains live: {path}")
+        return git_blob(C3_UNIFORM_PROOF_REVISION, path)
+    active = c3_generic_fv1d_prior_source(path)
+    # PR #311 added only license metadata to Lake's configuration. Match the
+    # exact integrated blob before projecting it to the historical build input.
+    if path == "lakefile.toml" and active == git_blob("cc83ce7610faa71b6eeff12a45f70483ccb0e747", path):
+        active = git_blob("cd54b225c11cd9a422bdb587e847c76f85da99f0", path)
+    digest = C3_UNIFORM_LIVE_PROJECTIONS.get(path)
+    if digest is None:
+        return active
+    if hashlib.sha256(active).hexdigest() != digest:
+        raise ValueError(f"Uniform Burgers migration changed after its archival source mapping: {path}")
+    return git_blob(C3_UNIFORM_PROOF_REVISION, path)
+
+
+def check_c3_uniform_archive_sources():
+    tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", C3_UNIFORM_PROOF_REVISION + "^{tree}"], text=True).strip()
+    if tree != C3_UNIFORM_PROOF_TREE:
+        raise ValueError("Uniform Burgers proof archive differs from its fixed tree")
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                    C3_UNIFORM_PROOF_REVISION, "HEAD"], check=True)
+    for path in C3_UNIFORM_ARCHIVED_ONLY | C3_UNIFORM_LIVE_PROJECTIONS.keys():
+        c3_uniform_historical_source(path)
+
+
+def read_c3_uniform_archive_bindings():
+    payload = read_source(C3_UNIFORM_ARCHIVE_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_UNIFORM_ARCHIVE_BINDINGS_SHA256:
+        raise ValueError("The uniform Burgers archive ledger differs from its fixed scope")
+    return json.loads(payload)
+
+
+def check_c3_uniform_proof_receipt(ledger, archive_revision):
+    crosswalk = ledger["crosswalk"]
+    proof = crosswalk["qualification"]
+    groups = (ledger["bindings"], ledger["supporting"], ledger["e0_comparator"]["rebound_bridges"],
+              ledger["e0_comparator"]["restated_diagnostics"])
+    expected = [entry["crosswalk"] for group in groups for entry in group]
+    expected.extend(ledger["e0_comparator"]["proposition_crosswalk"].values())
+    digest = hashlib.sha256(json.dumps(sorted(expected), separators=(",", ":")).encode()).hexdigest()
+    if (crosswalk["source"] != C3_UNIFORM_ARCHIVE_CROSSWALK
+            or crosswalk["sha256"] != hashlib.sha256(
+                c3_uniform_historical_source(C3_UNIFORM_ARCHIVE_CROSSWALK)).hexdigest()
+            or (proof["head"], proof["tree"]) != (C3_UNIFORM_PROOF_REVISION, C3_UNIFORM_PROOF_TREE)
+            or len(expected) != 35 or len(set(expected)) != 35 or proof["declarations_sha256"] != digest
+            or not re.fullmatch(r"[a-f0-9]{64}", proof["job_log_sha256"])
+            or any(type(proof[key]) is not int or proof[key] <= 0 for key in ("run_id", "run_attempt", "job_id"))):
+        raise ValueError("The uniform Burgers archive crosswalk differs from its hosted proof receipt")
+    for path in ("CFDLean/Verification/BurgersE0Challenge.lean", "CFDLean/Verification/BurgersE0Verify.lean",
+                 "Challenges/BurgersE0.comparator.json", "Challenges/BurgersE0.lean"):
+        if git_blob(C3_UNIFORM_PROOF_REVISION, path) != git_blob(archive_revision, path):
+            raise ValueError(f"The proof archive changed a signed Burgers E0 comparator source: {path}")
+
+
+def check_c3_uniform_archive_crosswalk():
+    ledger = read_c3_uniform_archive_bindings()
+    revision = ledger["archive_revision"]
+    if revision != "c1ac5946fb8c6375c4b06544773041fea6405f64":
+        raise ValueError("The uniform Burgers archive differs from the qualified predecessor")
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    tree = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", revision + "^{tree}"], text=True).strip()
+    if ledger["archive_tree"] != tree:
+        raise ValueError("The uniform Burgers archive differs from its fixed tree")
+    tested_heads = {ledger["source_gate"]["tested_head"], ledger["baseline_replay"]["head"],
+                    ledger["e0_comparator"]["qualification_head"], ledger["fp2_comparator"]["qualification_head"]}
+    tested_heads.update(record["archive_qualification_head"] for record in ledger["unchanged_comparators"].values())
+    for head in tested_heads:
+        tested_tree = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", head + "^{tree}"], text=True).strip()
+        if tested_tree != tree:
+            raise ValueError(f"Uniform Burgers qualification used a different tree: {head}")
+    for path, digest in ledger["sources"].items():
+        if hashlib.sha256(git_blob(revision, path)).hexdigest() != digest:
+            raise ValueError(f"The uniform Burgers archive source differs from its pin: {path}")
+    check_c3_uniform_proof_receipt(ledger, revision)
+
+    rows = parse_axioms(git_blob(revision, "evidence/kernel-inventory.log").decode())
+    raw_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+    groups = (ledger["bindings"], ledger["supporting"], ledger["e0_comparator"]["rebound_bridges"])
+    for group in groups:
+        for binding in group:
+            for entry in [binding["original"], *(binding.get("successors") or [binding["successor"]])]:
+                name = entry["declaration"]
+                row = rows[name]
+                if (row["kind"] != "theorem" or row["unsafe"] or row["module"] != entry["module"]
+                        or set(row["axioms"]) - ALLOWED
+                        or hashlib.sha256(row["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
+                    raise ValueError(f"Uniform Burgers archive theorem differs from its fixed type: {name}")
+    aliases = set(ledger["archived_definitions"])
+    expected = {"CFDLean.Exec." + name for name in ("eulerStepArray", "ssprk2StepArray", "ssprk3StepArray")}
+    if aliases != expected or any(rows[name]["kind"] != "definition" for name in aliases):
+        raise ValueError("The uniform Burgers archive lists unexpected alias definitions")
+    pinned = {name for name, row in raw_types.items() if any(alias in row["raw_type"] for alias in aliases)}
+    if pinned != {entry["original"]["declaration"] for entry in ledger["bindings"]}:
+        raise ValueError("The uniform Burgers archive does not cover every catalog binding that uses the aliases")
+    reached = set(aliases)
+    while True:
+        dependents = {name for name, row in rows.items() if reached.intersection(row["direct"])} - reached
+        if not dependents:
+            break
+        reached.update(dependents)
+    dispositions = ledger["dependent_declarations"]
+    if set(dispositions) != reached - aliases:
+        raise ValueError("The uniform Burgers archive does not cover every audited alias dependency")
+    for name, disposition in dispositions.items():
+        if rows[name]["module"] != disposition["module"]:
+            raise ValueError(f"Uniform Burgers alias consumer differs from its audited module: {name}")
+    for group in groups:
+        for binding in group:
+            for successor in binding.get("successors") or [binding["successor"]]:
+                if successor["declaration"] in reached:
+                    raise ValueError(f"Uniform Burgers successor reaches the aliases: {successor['declaration']}")
+    for entry in ledger["e0_comparator"]["restated_diagnostics"]:
+        row = rows[entry["original"]]
+        if hashlib.sha256(row["raw_type"].encode()).hexdigest() != entry["original_raw_type_sha256"]:
+            raise ValueError(f"Archived E0 diagnostic type differs from its fixed source: {entry['original']}")
+
+
+def c3_uniform_successor_result(entry):
+    if entry["milestone"] == "E0":
+        return "C3", "C3-UNIFORM"
+    return entry["milestone"], entry["id"]
+
+
+def retire_c3_uniform_catalog_entries(indices, ledger):
+    for entry in ledger["bindings"]:
+        milestone, result_id = entry["milestone"], entry["id"]
+        original = entry["original"]["declaration"]
+        matches = [index for index in indices.values() if original in index]
+        if len(matches) != 1 or matches[0].pop(original) != (milestone, result_id):
+            raise ValueError(f"Retired uniform Burgers theorem had no matching result: {original}")
+        target = indices["C3-uniform"] if milestone == "E0" else matches[0]
+        binding = c3_uniform_successor_result(entry)
+        for successor in entry["successors"]:
+            name = successor["declaration"]
+            if target.setdefault(name, binding) != binding:
+                raise ValueError(f"Conflicting catalog binding for uniform Burgers theorem: {name}")
+
+
+def check_c3_uniform_live_bindings(rows, historical, ledger, prior_types):
+    migrated = {"archive-and-prove-shared-output", "migrate-live-control"}
+    retired = set(ledger["archived_definitions"]) | {
+        name for name, entry in ledger["dependent_declarations"].items()
+        if entry["disposition"] not in migrated
+    }
+    retired.update(entry["original"] for entry in ledger["e0_comparator"]["restated_diagnostics"])
+    if remaining := retired.intersection(rows):
+        raise ValueError(f"Retired uniform Burgers declarations remain live: {sorted(remaining)}")
+    if reachable := {name for name, row in rows.items() if retired.intersection(row["direct"])}:
+        raise ValueError(f"Active declarations reach the uniform Burgers archive: {sorted(reachable)}")
+
+    for entry in ledger["bindings"]:
+        for successor in entry["successors"]:
+            name = successor["declaration"]
+            row = rows[name]
+            if (not trusted_theorem(row) or row["module"] != successor["module"]
+                    or hashlib.sha256(prior_types.get(name, row["raw_type"]).encode()).hexdigest()
+                    != successor["raw_type_sha256"]):
+                raise ValueError(f"Live uniform Burgers theorem differs from the frozen successor: {name}")
+
+    for name, entry in ledger["dependent_declarations"].items():
+        if entry["disposition"] not in migrated or name == "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1":
+            continue
+        row = rows[name]
+        prior = historical[name]
+        if (row["kind"] != prior["kind"] or row["module"] != prior["module"]
+                or row["unsafe"] or set(row["axioms"]) - ALLOWED):
+            raise ValueError(f"Migrated uniform Burgers consumer failed the active trust check: {name}")
+
+
+def c3_uniform_refinement_index(rows):
+    name = "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines"
+    row = rows.get(name)
+    if (row is None or row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+            or set(row["axioms"]) - ALLOWED or row["raw_type"] is None
+            or hashlib.sha256(row["raw_type"].encode()).hexdigest() !=
+            "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"):
+        raise ValueError("The live uniform Burgers schedule does not match the reviewed E0-S type")
+    source = read_source("specifications/CONTRACTS-C3-uniform-first-order-results.json")
+    if hashlib.sha256(source).hexdigest() != "9ba935a318545073c9247e97532f18bc26a611a67026b0bb0bbed843bcb8576b":
+        raise ValueError("The live uniform Burgers schedule differs from the frozen result binding")
+    return catalog_index("C3", json.loads(source))
+
+
+def c3_historical_types():
+    types = json.loads(read_source(RAW_TYPES))["theorems"]
+    reconstruction = c3_periodic_reconstruction_ledger()
+    prior = json.loads(git_blob(reconstruction["baseline"], RAW_TYPES))["theorems"]
+    reconstructed = reconstruction["archived_statements"] | {
+        name: binding["archived"] for name, binding in reconstruction["transported_statements"].items()
+    }
+    for name, binding in reconstructed.items():
+        if binding["catalog_binding"] is not None:
+            entry = prior[name]
+            if hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+                raise ValueError(f"Periodic reconstruction historical type differs from its fixed archive: {name}")
+            types[name] = entry
+    generic = c3_generic_fv1d_archive_record()
+    generic_types = json.loads(git_blob(generic["archive"]["revision"], RAW_TYPES))["theorems"]
+    for name in generic["bindings"]:
+        types[name] = generic_types[name]
+    residual = c3_periodic_residual_ledger()
+    original_residual = json.loads(git_blob(C3_PERIODIC_RESIDUAL_BASE, RAW_TYPES))["theorems"]
+    residual_catalog = {name for name, binding in residual["statement_bindings"].items()
+                        if binding["catalog_status"] == "accepted"}
+    if residual["statement_bindings"].keys() & original_residual.keys() != residual_catalog:
+        raise ValueError("Periodic residual archive differs from the frozen catalog scope")
+    for name in residual_catalog:
+        entry = original_residual[name]
+        if hashlib.sha256(entry["raw_type"].encode()).hexdigest() != (
+                residual["statement_bindings"][name]["archived_raw_type_sha256"]):
+            raise ValueError(f"Periodic residual raw type differs from its historical binding: {name}")
+        types[name] = entry
+    rate = c3_periodic_rate_ledger()
+    original_rate = json.loads(git_blob(rate["baseline"], RAW_TYPES))["theorems"]
+    for name, binding in rate["archived_statements"].items():
+        if binding["catalog_binding"] is not None:
+            entry = original_rate[name]
+            # During regeneration the old ledger still contains these rows.
+            if (types.get(name, entry) != entry
+                    or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+                raise ValueError(f"Periodic rate theorem differs from its historical binding: {name}")
+            types[name] = entry
+    historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
+    for entry in c3_archive_results()["archived_bindings"]:
+        name = entry["declaration"]
+        recorded = historical[name]
+        if (name in types or entry["type_source"] != C3_PROOF_BASE
+                or hashlib.sha256(recorded["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
+            raise ValueError(f"C3 archived type differs from its pin: {name}")
+        types[name] = recorded
+    projected, historical = c3_projected_burgers_archive()
+    retired = projected["archived_declaration"]
+    if retired in types:
+        raise ValueError("C3 projected Burgers historical theorem is still in the active raw type ledger")
+    types[retired] = historical
+    e1m = c3_e1m_archive_record()
+    original_e1m = json.loads(git_blob(e1m["archive"]["revision"], RAW_TYPES))["theorems"]
+    for binding in e1m["bindings"]:
+        name = binding["archived_declaration"]
+        entry = original_e1m[name]
+        if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+            raise ValueError(f"E1M raw type differs from its historical binding: {name}")
+        types[name] = entry
+    for record in (c3_e1_archive_record(), c3_e1ib_archive_record()):
+        original = json.loads(git_blob(record["archive_revision"], RAW_TYPES))["theorems"]
+        for binding in record["bindings"]:
+            name = binding["archived_declaration"]
+            entry = original[name]
+            if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+                raise ValueError(f"Burgers E1 raw type differs from its historical binding: {name}")
+            types[name] = entry
+    uniform = read_c3_uniform_archive_bindings()
+    original = json.loads(git_blob(uniform["archive_revision"], RAW_TYPES))["theorems"]
+    for binding in uniform["bindings"]:
+        name = binding["original"]["declaration"]
+        entry = original[name]
+        if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["original"]["raw_type_sha256"]:
+            raise ValueError(f"Uniform Burgers raw type differs from its historical binding: {name}")
+        types[name] = entry
+    stages = c3_periodic_stage_record()
+    original = json.loads(git_blob(stages["archive_revision"], RAW_TYPES))["theorems"]
+    for binding in stages["bindings"]:
+        if not binding["retired"]:
+            continue
+        name = binding["archived_declaration"]
+        entry = original[name]
+        if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+            raise ValueError(f"Periodic stage raw type differs from its historical binding: {name}")
+        types[name] = entry
+    return types
+
+
+def c3_e1_archive_record():
+    payload = read_source(C3_E1_ARCHIVE_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_E1_ARCHIVE_BINDINGS_SHA256:
+        raise ValueError("C3 E1 one-step disposition differs from the frozen claims")
+    record = json.loads(payload)
+    revision = record["archive_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if revision != C3_E1_ARCHIVE_REVISION or record["archive_tree"] != tree:
+        raise ValueError("C3 E1 archive differs from its pinned tree")
+    subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    for path, digest in record["sources"].items():
+        if hashlib.sha256(c3_pre_e1_retirement(path)).hexdigest() != digest:
+            raise ValueError(f"C3 E1 source differs from its archive: {path}")
+    qualification = read_source(record["qualification"])
+    if (qualification != git_blob(revision, record["qualification"])
+            or hashlib.sha256(qualification).hexdigest() != record["qualification_sha256"]):
+        raise ValueError("C3 E1 accepted replay differs from its archive")
+    return record
+
+
+def c3_e1ib_archive_record():
+    payload = read_source(C3_E1IB_ARCHIVE_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_E1IB_ARCHIVE_BINDINGS_SHA256:
+        raise ValueError("C3 E1I-B disposition differs from the frozen claims")
+    record = json.loads(payload)
+    revision = record["archive_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if (revision, record["archive_tree"], tree) != (e1ib_replay.ARCHIVE_REVISION,
+                                                  e1ib_replay.ARCHIVE_TREE, e1ib_replay.ARCHIVE_TREE):
+        raise ValueError("C3 E1I-B archive differs from its pinned tree")
+    subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    for path, digest in record["sources"].items():
+        if hashlib.sha256(c3_pre_e1ib_retirement(path)).hexdigest() != digest:
+            raise ValueError(f"C3 E1I-B source differs from its archive: {path}")
+    observation = record["euler_scalar_move"]
+    probe_tree = subprocess.check_output(
+        ["git", "rev-parse", f"{observation['candidate']}^{{tree}}"], text=True).strip()
+    if probe_tree != observation["tree"]:
+        raise ValueError("C3 Euler scalar relocation differs from its diagnosed tree")
+    qualification = read_source(record["qualification"])
+    if (qualification != git_blob(revision, record["qualification"])
+            or hashlib.sha256(qualification).hexdigest() != record["qualification_sha256"]):
+        raise ValueError("C3 E1I-B accepted replay differs from its archive")
+    return record
+
+
+def check_c3_burgers_e1_archive_bindings(indices, rows):
+    for record in (c3_e1_archive_record(), c3_e1ib_archive_record()):
+        historical = json.loads(git_blob(record["archive_revision"], "evidence/verification.json"))["declarations"]
+        for binding in record["bindings"]:
+            name = binding["archived_declaration"]
+            original = historical[name]
+            claim = (binding["milestone"], binding["id"])
+            matches = [index for index in indices.values() if name in index]
+            if (name in rows or len(matches) != 1 or matches[0][name] != claim or not trusted_theorem(original)
+                    or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+                raise ValueError(f"C3 E1I-B theorem no longer matches its frozen binding: {name}")
+            if "shared_successor" in binding:
+                successor = rows[binding["shared_successor"]]
+                if (not trusted_theorem(successor) or hashlib.sha256(successor["raw_type"].encode()).hexdigest()
+                        != binding["successor_raw_type_sha256"]):
+                    raise ValueError(f"C3 E1I-B successor differs from its pinned type: {name}")
+            del matches[0][name]
+
+
+def c3_e1m_archive_record():
+    source = read_source(C3_E1M_ARCHIVE_BINDINGS)
+    if hashlib.sha256(source).hexdigest() != "fad071687decef90487aab9aed70d07f8f9309c8a3c4ba75da07a1e5b778a961":
+        raise ValueError("C3 E1M disposition differs from the frozen claims")
+    record = json.loads(source)
+    archive = record["archive"]
+    if (archive["revision"] != C3_E1M_ARCHIVE_REVISION or
+            subprocess.check_output(["git", "rev-parse", f"{archive['revision']}^{{tree}}"],
+                                    text=True).strip() != archive["tree"]):
+        raise ValueError("C3 E1M archive differs from its pinned tree")
+    for path, digest in archive["sources"].items():
+        if hashlib.sha256(git_blob(archive["revision"], path)).hexdigest() != digest:
+            raise ValueError(f"C3 E1M source differs from its archive: {path}")
+    qualification = read_source(record["qualification"])
+    if qualification != git_blob(archive["revision"], record["qualification"]):
+        raise ValueError("C3 E1M accepted replay differs from the archive bytes")
+    original = json.loads(qualification)
+    provenance = record["qualification_provenance"]
+    if (any(original[key] != value for key, value in provenance.items()) or
+            subprocess.check_output(["git", "rev-parse", f"{provenance['candidate']}^{{tree}}"],
+                                    text=True).strip() != provenance["tested_tree"]):
+        raise ValueError("C3 E1M original qualification differs from its pinned tree or binaries")
+    return record
+
+
+C3_PERIODIC_STAGE_DISPOSITIONS = "specifications/CONTRACTS-C3-periodic-stage-dispositions.json"
+
+
+def c3_periodic_stage_record():
+    source = read_source(C3_PERIODIC_STAGE_DISPOSITIONS)
+    if hashlib.sha256(source).hexdigest() != "eb24bbb5358a66e84b50a60511171caf2b9e3adf60e2279188c75d74caf2bc09":
+        raise ValueError("C3 periodic stage disposition differs from the frozen claims")
+    return json.loads(source)
+
+
+def check_c3_periodic_stage_dispositions(rows, archived_successors):
+    successors = archived_successors | rows
+    record = c3_periodic_stage_record()
+    revision = record["archive_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if tree != record["archive_tree"]:
+        raise ValueError("C3 periodic stage archive differs from the recorded tree")
+    historical = json.loads(git_blob(revision, "evidence/verification.json"))["declarations"]
+    result_maps = {path: {claim["id"]: claim["declarations"]
+                         for claim in json.loads(git_blob(revision, path))["results"]}
+                   for path in {binding["result_map"] for binding in record["bindings"]}}
+    archived_rows = {}
+    for binding in record["bindings"]:
+        name = binding["archived_declaration"]
+        archived = historical[name]
+        if binding["retired"]:
+            if name in rows or name in archived_rows:
+                raise ValueError(f"Retired periodic stage theorem is live or archived twice: {name}")
+            archived_rows[name] = archived
+        successor = successors.get(binding["shared_successor"])
+        if (name not in result_maps[binding["result_map"]][binding["id"]]
+                or archived["kind"] != "theorem" or not archived["root"] or archived["unsafe"]
+                or not set(archived["axioms"]) <= ALLOWED
+                or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 periodic stage archive binding changed: {name}")
+        if successor is None or not trusted_theorem(successor):
+            raise ValueError(f"C3 periodic stage successor failed the trust check: {binding['shared_successor']}")
+    return archived_rows
+
+
+def retire_c3_periodic_catalog_entries(indices):
+    for binding in c3_periodic_stage_record()["bindings"]:
+        if not binding["retired"]:
+            continue
+        name = binding["archived_declaration"]
+        matches = [index for index in indices.values() if name in index]
+        if len(matches) != 1 or matches[0][name][1] != binding["id"]:
+            raise ValueError(f"Historical periodic stage theorem has no unique catalog binding: {name}")
+        del matches[0][name]
+
+
+def trusted_theorem(row):
+    return (row["kind"] == "theorem" and row["root"] and not row["unsafe"]
+            and row["raw_type"] is not None and set(row["axioms"]) <= ALLOWED)
+
+
+def check_c3_periodic_residual_types(rows):
+    ledger = c3_periodic_residual_ledger()
+    original = json.loads(git_blob(C3_PERIODIC_RESIDUAL_BASE, "evidence/verification.json"))["declarations"]
+    retired = tuple(ledger["retired"])
+    if remaining := set(retired) & rows.keys():
+        raise ValueError(f"Retired periodic residual declarations remain active: {sorted(remaining)}")
+    if any(name.startswith(tuple(old + "." for old in retired)) for name in rows):
+        raise ValueError("A generated periodic residual declaration remains active")
+    archived_rows = {}
+    for name, binding in ledger["statement_bindings"].items():
+        archived = original[name]
+        live = rows[name]
+        if (not trusted_theorem(archived)
+                or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["archived_raw_type_sha256"]
+                or not trusted_theorem(live)
+                or hashlib.sha256(live["raw_type"].encode()).hexdigest() != binding["replacement_raw_type_sha256"]):
+            raise ValueError(f"Periodic residual type differs from its archive binding: {name}")
+        archived_rows[name] = archived
+    unchanged = next(claim["statement_unchanged"] for claim in ledger["results"]
+                     if claim["id"] == "C3-PER-RESIDUAL-REFINE")
+    for name, digest in unchanged.items():
+        live = rows[name]
+        if not trusted_theorem(live) or hashlib.sha256(live["raw_type"].encode()).hexdigest() != digest:
+            raise ValueError(f"Periodic residual retirement changed an indexed FE type: {name}")
+    return archived_rows
+
+
+def check_c3_periodic_reconstruction_types(rows):
+    ledger = c3_periodic_reconstruction_ledger()
+    original = json.loads(git_blob(ledger["baseline"], "evidence/verification.json"))["declarations"]
+    removed = set(ledger["retired_definitions"]) | ledger["archived_statements"].keys()
+    prefixes = tuple(name + "." for name in removed)
+    if remaining := sorted(name for name in rows if name in removed or name.startswith(prefixes)):
+        raise ValueError(f"Retired periodic reconstruction declarations remain active: {remaining}")
+    archived = ledger["archived_statements"] | {
+        name: binding["archived"] for name, binding in ledger["transported_statements"].items()
+    }
+    for name, binding in (archived | ledger["statement_unchanged"]).items():
+        row = rows[name] if name in ledger["statement_unchanged"] else original[name]
+        if (not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest()
+                != binding["raw_type_sha256"] or set(row["axioms"]) != set(binding["axioms"])):
+            raise ValueError(f"Periodic reconstruction theorem differs from its pinned type or axioms: {name}")
+    new = ledger["new_statements"]
+    for name, binding in (ledger["transported_statements"] | new).items():
+        row = rows[name]
+        if not trusted_theorem(row) or row["module"] != binding.get("live_module", binding.get("module")):
+            raise ValueError(f"Periodic reconstruction successor failed the trust check: {name}")
+        digest = binding["live_raw_type_sha256"]
+        if digest is not None and hashlib.sha256(row["raw_type"].encode()).hexdigest() != digest:
+            raise ValueError(f"Periodic reconstruction successor differs from its compiled type pin: {name}")
+        if name in new and binding["axioms"] is not None and set(row["axioms"]) != set(binding["axioms"]):
+            raise ValueError(f"Periodic reconstruction helper differs from its compiled axiom pin: {name}")
+    return {name: original[name] for name in archived}
+
+
+def retire_c3_periodic_reconstruction_catalog_entries(u2):
+    ledger = c3_periodic_reconstruction_ledger()
+    original = {entry["name"]: entry for entry in json.loads(git_blob(ledger["baseline"], CATALOG))["theorems"]}
+    for name, row in ledger["archived_statements"].items():
+        binding = row["catalog_binding"]
+        if binding is None:
+            if name in original or name in u2:
+                raise ValueError(f"Unexpected U2 catalog binding for archived reconstruction witness: {name}")
+        elif original.get(name) != binding or u2.pop(name, None) != (binding["milestone"], binding["id"]):
+            raise ValueError(f"Archived periodic reconstruction binding differs from the signed U2 catalog: {name}")
+
+
+def check_c3_periodic_rate_types(rows):
+    ledger = c3_periodic_rate_ledger()
+    original = json.loads(git_blob(ledger["baseline"], "evidence/verification.json"))["declarations"]
+    removed = set(ledger["retired"]) | ledger["archived_statements"].keys()
+    prefixes = tuple(name + "." for name in removed)
+    if remaining := sorted(name for name in rows if name in removed or name.startswith(prefixes)):
+        raise ValueError(f"Retired periodic CFL declarations remain active: {remaining}")
+    for name, binding in ledger["archived_statements"].items():
+        row = original[name]
+        if (not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest()
+                != binding["raw_type_sha256"] or set(row["axioms"]) != set(binding["axioms"])):
+            raise ValueError(f"Periodic rate theorem differs from its archived type or axioms: {name}")
+    for name, binding in ledger["statement_unchanged"].items():
+        row = rows[name]
+        if not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+            raise ValueError(f"The shared advection result changed type: {name}")
+    name, = next(result["declarations"] for result in ledger["results"] if result["id"] == "C3-PER-RATE-BURGERS")
+    row = rows[name]
+    if not trusted_theorem(row):
+        raise ValueError(f"The shared periodic Burgers result is not a trusted theorem: {name}")
+    if hashlib.sha256(row["raw_type"].encode()).hexdigest() != ledger["active_burgers_type_sha256"]:
+        raise ValueError(f"The shared periodic Burgers theorem differs from its compiled raw type pin: {name}")
+
+
+def c3_periodic_rate_catalog_index(u2):
+    ledger = c3_periodic_rate_ledger()
+    baseline = json.loads(git_blob(ledger["baseline"], CATALOG))
+    original = {entry["name"]: entry for entry in baseline["theorems"]}
+    for name, row in ledger["archived_statements"].items():
+        binding = row["catalog_binding"]
+        if binding is None:
+            if name in original or name in u2:
+                raise ValueError(f"Unexpected U2 catalog binding for archived rate witness: {name}")
+        elif original.get(name) != binding or u2.pop(name, None) != (binding["milestone"], binding["id"]):
+            raise ValueError(f"Archived periodic rate catalog binding differs from U2: {name}")
+    for name, row in ledger["statement_unchanged"].items():
+        binding = row["catalog_binding"]
+        if original.get(name) != binding or u2.get(name) != (binding["milestone"], binding["id"]):
+            raise ValueError(f"Shared advection catalog binding differs from U2: {name}")
+    result = next(result for result in ledger["results"] if result["id"] == "C3-PER-RATE-BURGERS")
+    name, = result["declarations"]
+    binding = ledger["active_burgers_catalog_binding"]
+    current = json.loads(read_source(CATALOG))
+    if (binding["name"], binding["milestone"], binding["id"]) != (name, "C3", result["id"]) or not any(
+            row == binding for row in current["theorems"]):
+        raise ValueError("Shared Burgers rate catalog binding differs from the rate ledger")
+    return catalog_index("C3", {"results": [result]})
+
+
+def check_c3_burgers_checker_bindings(rows):
+    source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-archive-bindings.json")
+    if hashlib.sha256(source).hexdigest() != "64146c3e9b73ea32e993c2be532db83280217a794ea6b4a396fc135778765f7e":
+        raise ValueError("C3 Burgers checker disposition differs from the frozen result map")
+    record = json.loads(source)
+
+    def tree(revision):
+        return subprocess.check_output(
+            ["git", "rev-parse", f"{revision}^{{tree}}"], text=True
+        ).strip()
+
+    def digest(statement):
+        return hashlib.sha256(statement.encode()).hexdigest()
+
+    intermediate = record["intermediate_revision"]
+    archive = record["functional_archive"]
+    replay = record["integrated_fe_replay"]
+    if (intermediate != "464754f682c4c2929496ec954adfa60fb3df1b7b"
+            or replay["integrated_revision"] != "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"):
+        raise ValueError("C3 Burgers comparison or integration revision differs from merged develop history")
+    if (archive != "443ac2714e60dd429c91709a23d1754fec04d539"
+            or record["archive_tree"] != "a824fb278156f9b202335a3a534f8f1440842bce"
+            or tree(archive) != record["archive_tree"]):
+        raise ValueError("C3 Burgers functional archive does not match the frozen revision and tree")
+    for revision in (archive, intermediate):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, replay["integrated_revision"]],
+                          check=False).returncode:
+            raise ValueError(f"C3 Burgers archive is outside the recorded develop ancestry: {revision}")
+    if tree(intermediate) != record["intermediate_tree"]:
+        raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
+    comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
+    for path, digest_pin in record["archive_sha256"].items():
+        if hashlib.sha256(git_blob(archive, path)).hexdigest() != digest_pin:
+            raise ValueError(f"C3 Burgers historical source differs from its pin: {path}")
+    historical = json.loads(git_blob(archive, "evidence/verification.json"))["declarations"]
+    for claim in record["results"]:
+        for name, type_pin in claim["intermediate_theorems"].items():
+            row = comparison[name]
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers historical comparison binding changed: {name}")
+        for name, type_pin in claim["live_guarantees_and_refinement"].items():
+            row = rows[name]
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers live guarantee or refinement differs from its pin: {name}")
+    for name, binding in record["archive_dispositions"].items():
+        row = historical[name]
+        raw_type_pin = digest(row["raw_type"]) if row["raw_type"] else None
+        if (row["kind"] != binding["kind"] or not row["root"] or row["unsafe"]
+                or (row["kind"] == "theorem" and not trusted_theorem(row))
+                or row["module"].replace(".", "/") + ".lean" != binding["source"]
+                or digest(row["type"]) != binding["type_sha256"]
+                or raw_type_pin != binding.get("raw_type_sha256")):
+            raise ValueError(f"C3 Burgers archive binding changed: {name}")
+    if tree(replay["integrated_revision"]) != replay["tested_tree"]:
+        raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
+
+    paired = record["uniform_array_archive_replay"]
+    archived = paired["provenance"]["archive"]
+    tested = paired["provenance"]["live"]
+    if (tree(paired["head"]) != paired["tested_tree"] or tested["tree"] != paired["tested_tree"]
+            or tested["revision"] != paired["tested_checkout"] or tree(archived["revision"]) != archived["tree"]):
+        raise ValueError("C3 Burgers paired replay source trees differ from their attestations")
+    for revision in (archived["revision"], C3_INDEXED_UNIFORM_BASE):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=False).returncode:
+            raise ValueError(f"C3 Burgers paired replay source is outside the candidate ancestry: {revision}")
+
+
+def check_c3_archive_bindings(indices, rows):
+    archive = c3_archive_results()
+    check_c3_euler_profile_scope(archive)
+    retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
+    for name in rows:
+        if ("." + name).endswith(retired_suffixes):
+            raise ValueError(f"C3 retired definition remains in Lean's active inventory: {name}")
+    historical_types = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
+    for binding in archive["archived_bindings"]:
+        name = binding["declaration"]
+        raw = historical_types[name]["raw_type"].encode()
+        matches = [index for index in indices.values() if name in index]
+        if (len(matches) != 1 or matches[0][name][1] != binding["result"]
+                or binding["type_source"] != C3_PROOF_BASE or name in rows
+                or hashlib.sha256(raw).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 archived theorem differs from its accepted binding: {name}")
+        del matches[0][name]
+    projected, _ = c3_projected_burgers_archive()
+    retired = projected["archived_declaration"]
+    successor = projected["successor"]
+    matches = [index for index in indices.values() if retired in index]
+    claim = (projected["milestone"], projected["result"])
+    active = rows.get(successor)
+    if (retired in rows or len(matches) != 1 or matches[0][retired] != claim
+            or any(successor in index for index in indices.values())
+            or active is None or active["kind"] != "theorem" or not active["root"] or active["unsafe"]
+            or set(active["axioms"]) - ALLOWED or active["raw_type"] is None
+            or hashlib.sha256(active["raw_type"].encode()).hexdigest() != projected["successor_raw_type_sha256"]):
+        raise ValueError("C3 projected Burgers successor does not preserve its signed disposition")
+    del matches[0][retired]
+    matches[0][successor] = claim
+
+    for binding in archive["live_bindings"]:
+        name = binding["declaration"]
+        row = rows[name]
+        if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                or hashlib.sha256(row["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 live theorem differs from its accepted statement: {name}")
+
+    e1m = c3_e1m_archive_record()
+    e1m_archive = e1m["archive"]["revision"]
+    archived_e1m = json.loads(git_blob(e1m_archive, "evidence/verification.json"))["declarations"]
+    if read_source("specifications/E1M-results.json") != git_blob(e1m_archive, "specifications/E1M-results.json"):
+        raise ValueError("C3 E1M must preserve the accepted result map")
+    for binding in e1m["bindings"]:
+        name = binding["archived_declaration"]
+        original = archived_e1m[name]
+        live = rows[binding["shared_successor"]]
+        matches = [index for index in indices.values() if name in index]
+        if (len(matches) != 1 or matches[0][name] != ("E1M", binding["id"]) or name in rows
+                or not trusted_theorem(original) or not trusted_theorem(live)
+                or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]
+                or hashlib.sha256(live["raw_type"].encode()).hexdigest() != binding["successor_raw_type_sha256"]):
+            raise ValueError(f"C3 E1M theorem no longer matches its frozen binding: {name}")
+        del matches[0][name]
 
 
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
@@ -2211,12 +4546,42 @@ def e1e_driver_live_match(expected, active):
             and hashlib.sha256(active).hexdigest() == E1E_REBIND_SHA256)
 
 
+C2M_DRIVER_ARCHIVE = "596787c637f365bb1233e57e6b3dcba9e8b4e092"
+C2M_DRIVER_PATCH = "reviews/CONTRACTS/C2m-FVMain.patch"
+C2M_PATCH_SHA256 = "ef5a33e13ae486e19a8102ef16beca63f40490174989f375daba4c2cd934fe27"
+C2M_DRIVER_SHA256 = "6bfe872a3f8cc166abe5ffad13f407f8b9eaa837501e6ce7ad3e0b12c75d3f99"
+C2M_CLAIMS = "catalog/fv1d-guarantee-claims.json"
+
+
+def c2m_driver_live_match(expected, active):
+    active = fp2_pre_activation("FVMain.lean", c3_burgers_pre_crosswalk("FVMain.lean", active))
+    archive = git_blob(C2M_DRIVER_ARCHIVE, "FVMain.lean")
+    if not e1e_driver_live_match(expected, archive):
+        return False
+    patch = read_source(C2M_DRIVER_PATCH)
+    actual = b"".join(difflib.diff_bytes(difflib.unified_diff, archive.splitlines(True),
+                                         active.splitlines(True), b"a/FVMain.lean", b"b/FVMain.lean"))
+    return (hashlib.sha256(active).hexdigest() == C2M_DRIVER_SHA256 and
+            hashlib.sha256(patch).hexdigest() == C2M_PATCH_SHA256 and re.sub(rb"^ $", b"", actual, flags=re.M) == patch)
+
+
+def check_c2m_claims(entries, catalog, declarations):
+    expected = {row["name"]: row for row in catalog["theorems"]}
+    for key, entry in entries.items():
+        name = entry["declaration"]
+        row = expected.get(name)
+        if (row is None or key != name.rsplit(".", 1)[-1] or name not in declarations or
+                entry != {"declaration": name, "id": row["id"], "summary": row["summary"],
+                          "catalog_status": row["status"], "statement": declarations[name]["type"]}):
+            raise ValueError(f"C2m manifest statement or catalog disposition mismatch: {key}")
+
+
 def u5_generic_live_match(path, expected):
     active = certificate_source(path)
     if path in FV_MATERIALIZE_PINS:
         return fv_materialize_live_match(path, expected, active)
     if path == "FVMain.lean":
-        return e1e_driver_live_match(expected, active)
+        return c2m_driver_live_match(expected, active)
     if path == E1E_STAGE_PATH:
         return e1e_stage_live_match(expected, active)
     if path != "CFDLean.lean":
@@ -2409,7 +4774,7 @@ def u5_e1wb_ledger():
 def u5_e1wb_live_match(path, expected):
     if path not in U5_E1WB_LIVE_SUCCESSORS:
         return u5_shadow_live_match(path, expected)
-    active = read_source(path)
+    active = c3_burgers_pre_crosswalk(path, read_source(path))
     bindings = u5_e1wb_ledger()
     return (expected == git_blob(bindings["baseline_revision"], path)
             and active == git_blob(bindings["source_revision"], path)
@@ -2421,7 +4786,7 @@ def check_u5_e1wb_source_scope():
     imports = re.findall(rb"^import ([^\n]+)$", read_source(U5_E1WB_RADIUS), re.MULTILINE)
     if imports != [b"Mathlib.Data.Rat.Cast.Order", b"Mathlib.Basic.Real.Basic"]:
         raise ValueError("U5 E1W-B generic recurrence imports differ from their approved model-independent scope")
-    checker = read_source(U3_E1WB_CHECKER)
+    checker = c3_burgers_pre_crosswalk(U3_E1WB_CHECKER, read_source(U3_E1WB_CHECKER))
     before = git_blob(baseline, U3_E1WB_CHECKER).split(b"\ndef checkShared ", 1)[0]
     before = before.replace(b"import CFDLean.Exec.FV.SSPRK3Slots\n",
                             b"import CFDLean.Exec.FV.SSPRK3Slots\nimport CFDLean.Exec.RestartRadius\n", 1)
@@ -2510,7 +4875,7 @@ def check_u5_e1im_source_scope():
     call = b"            else checkMuscl L method count limits dx initial saved"
     import_line = b"import CFDLean.Exec.E1.IntervalLimiter\n"
     if (driver.count(call) != 1 or driver.count(import_line) != 1
-            or not e1e_driver_live_match(driver.replace(
+            or not c2m_driver_live_match(driver.replace(
                 import_line, import_line + b"import CFDLean.Exec.E1.SharedIntervalLimiter\n", 1
             ).replace(call, call.replace(b"checkMuscl", b"checkDirectMuscl"), 1),
                 read_source("FVMain.lean"))):
@@ -2529,7 +4894,7 @@ def check_u5_e1im_source_scope():
         b"import CFDLean.Exec.E1.SharedLimiter\nimport CFDLean.Exec.E1.BurgersIntervalRelation\n", 1
     ).replace(b"open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility",
               b"open CFDLean.Exec CFDLean.Exec.FV CFDLean.Exec.FV1D.Compatibility", 1)
-    if not read_source(shared).startswith(expected):
+    if not c3_pre_burgers_consumer_proofs(shared, read_source(shared)).startswith(expected):
         raise ValueError("U5 E1I-M changed the limiter preamble outside the approved imports")
 
 
@@ -2567,7 +4932,7 @@ def u5_e1im_catalog_index():
     if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
             or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
             or report["platform"] != "Linux x86_64" or not report["runner_image"]
-            or report["lake_manifest_sha256"] != hashlib.sha256(read_source("lake-manifest.json")).hexdigest()
+            or report["lake_manifest_sha256"] != hashlib.sha256(certificate_source("lake-manifest.json")).hexdigest()
             or report["fixture_sha256"] != bindings["active_sha256"][u5_e1im_replay.CONTROL]
             or report["build_command"] != u5_e1im_replay.BUILD
             or set(report["executable_sha256"]) != {
@@ -2590,7 +4955,7 @@ def u5_e1ib_live_match(path, expected):
         return u5_e1im_live_match(path, expected + u5_e1ib_replay.REGISTRATION)
     if path == U5_E1IB_SHARED:
         bindings = u5_e1ib_ledger()
-        active = read_source(path)
+        active = historical_fv_source(path)
         return (expected == git_blob(bindings["baseline_revision"], path)
                 and active == git_blob(bindings["source_revision"], path)
                 and hashlib.sha256(active).hexdigest() == bindings["active_sha256"][path])
@@ -2643,7 +5008,7 @@ def u5_e1ib_catalog_index():
         source = git_blob(revision, path)
         if hashlib.sha256(source).hexdigest() != digest or not u5_e1im_live_match(path, source):
             raise ValueError(f"U5 E1I-B replacement source differs from its pin: {path}")
-    check_u5_e1ib_shared_scope(git_blob(baseline, U5_E1IB_SHARED), read_source(U5_E1IB_SHARED))
+    check_u5_e1ib_shared_scope(git_blob(baseline, U5_E1IB_SHARED), historical_fv_source(U5_E1IB_SHARED))
 
     payload = read_source(U5_E1IB_REPLAY)
     if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
@@ -2653,7 +5018,7 @@ def u5_e1ib_catalog_index():
     if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
             or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
             or report["exit_status"] != 0 or report["platform"] != "Linux x86_64" or not report["runner_image"]
-            or report["lake_manifest_sha256"] != hashlib.sha256(read_source("lake-manifest.json")).hexdigest()
+            or report["lake_manifest_sha256"] != hashlib.sha256(certificate_source("lake-manifest.json")).hexdigest()
             or report["fixture_sha256"] != bindings["active_sha256"][u5_e1ib_replay.CONTROL]
             or report["build_commands"] != {"candidate": u5_e1ib_replay.BUILD,
                                             "baseline": u5_e1ib_replay.BASELINE_BUILD}
@@ -2722,7 +5087,228 @@ def check_u4_helpers(rows):
     return replay_paths
 
 
+def check_fp2_scope():
+    scope = "specifications/CONTRACTS-FP2-proposal.md"
+    freeze = "reviews/CONTRACTS/FP2-Contract-Freeze.md"
+    contract = "specifications/CONTRACTS-FP2-results.json"
+    frozen = "7fd8da4072de6d2662acc170595078ade8a45557"
+    recorded = "bf1409838c2ac200bdbcb6cb08eb5d719576b709"
+    if read_source(scope) != git_blob(frozen, scope) or read_source(freeze) != git_blob(recorded, freeze):
+        raise ValueError("FP2 frozen scope or independent verdict changed")
+    statement_candidate = "d5b3cba2469ad2129c1cb4d67f0cd2baf15bb1f8"
+    for path in ("CFDLean/Exec/FV/Contracts/APriori.lean", "fp/CFDLeanFP/BurgersFE/Trace.lean",
+                 "fp/Challenges/FP2.lean", "fp/comparator/FP2-local.json"):
+        if c3_pre_array_retirement(path, c3_uniform_historical_source(path)) != git_blob(statement_candidate, path):
+            raise ValueError(f"FP2 local statement, arithmetic or finite flag changed: {path}")
+    trajectory_candidate = "b4a0d71048dd7cf4cd2a09772a1f45c478d9f095"
+    for path in ("fp/Challenges/FP2Trajectory.lean", "fp/comparator/FP2-trajectory.json"):
+        if read_source(path) != git_blob(trajectory_candidate, path):
+            raise ValueError(f"FP2 trajectory challenge changed: {path}")
+    expected = json.loads(git_blob(recorded, contract))
+    row = expected["results"][0]
+    row["declarations"] = ["CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")]
+    row["comparator"] = ["fp/comparator/FP2-local.json"]
+    trajectory = expected["results"][1]
+    trajectory["declarations"] = ["CFDLeanFP.BurgersFE.trajectory_prefix"]
+    trajectory["comparator"] = ["fp/comparator/FP2-trajectory.json"]
+    accepted_revision = "5d167ae7c2cd32d9f84bbe84ece39317b23e821b"
+    acceptance = "reviews/CONTRACTS/FP2-Acceptance.md"
+    if accepted_revision.encode() not in read_source(acceptance) or expected != json.loads(git_blob(accepted_revision, contract)):
+        raise ValueError("FP2 acceptance differs from the reviewed local and trajectory bindings")
+    expected.update(status="local and trajectory accepted", accepted_revision=accepted_revision, acceptance_record=acceptance)
+    if json.loads(read_source(contract)) != expected:
+        raise ValueError("FP2 result map differs from its reviewed scope and implementation bindings")
+
+
+def check_fp2_run_scope():
+    scope = "specifications/CONTRACTS-FP2-run-amendment-proposal.md"
+    contract = "specifications/CONTRACTS-FP2-run-amendment-results.json"
+    patch = "specifications/CONTRACTS-FP2-run-FV1D-driver.patch"
+    frozen = "4fc38cc4ad9ec38f6a2aca412a47207c4370e4dc"
+    recorded = "5841354811cc47f5b644979a3fa0a58753f1d08e"
+    for path in (scope, patch):
+        if read_source(path) != git_blob(frozen, path):
+            raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
+    for path in FP2_NATIVE_INPUTS:
+        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, c3_pre_e1ib_retirement(path))))
+        if c3_pre_archive(path, live) != git_blob(FP2_NATIVE_SOURCE, path):
+            raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
+    expected = json.loads(git_blob(recorded, contract))
+    expected["status"] = "checker pending implementation acceptance; activation pending"
+    expected["results"][0]["declarations"] = ["CFDLeanFP.BurgersFE.manifest_sound"]
+    expected["results"][0]["comparator"] = ["fp/comparator/FP2-run.json"]
+    if json.loads(read_source(contract)) != expected:
+        raise ValueError("FP2-RUN checker bindings differ from the approved proposal")
+    # The independently stated theorem uses these concrete checked definitions.
+    for path, digest in {
+        "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
+            "6d3b0209d8db6e9929ddcc61b808555753a490a8ba0825a446c15c3808820569",
+        "CFDLean/Exec/FV/Contracts/APriori.lean":
+            "b6ec55ec38536cab8e66ac0003f35428185d115fe4faa4b8cc91e021d70c8154",
+        "CFDLean/Exec/E1/RestartChecker.lean":
+            "c08be2b81fc2e53cf1ce8d06377b20dac794a032419fcd6c0ce70539bdc2dd75",
+        "CFDLean/Exec/E1/RestartArithmetic.lean":
+            "2a5d6cea74a7b519071fc9402a2eb6f1870c1a7c3e513bc5d60978ef28a6b01d",
+        "CFDLean/Time/L1Contraction.lean":
+            "ca1579da5c9ea7e2552f660996e0d843ce0b106d2209fb43f8931b0e9c8fb9ab",
+        "FV1DDriverStages.lean":
+            "f176cb7193e1009009d716a73261148054979958ca4e16c525fac80188c284ae",
+        "FV1DUnifiedDriver.lean":
+            "e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a",
+        "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+            "d946a4ef65b00d40b984f901ca05d0a7d33b9662295b4be0e932926f37dc35bb",
+        "fp/Challenges/FP2Run.lean":
+            "6a6f6eb38aa443f79122d28554f00c08028b42336e1013987f72a51eeaced253",
+        "fp/comparator/FP2-run.json":
+            "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
+    }.items():
+        source = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(
+            path, fp3_run_pre_candidate(path, c3_uniform_historical_source(path))))
+        if hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"FP2-RUN checker definition or challenge changed: {path}")
+
+
+def check_fp3_run_candidate():
+    ledger = json.loads(read_source("specifications/CONTRACTS-FP3-run-amendment-results.json"))
+    sources = {
+        "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean",
+        "CFDLean/Exec/FV/Contracts/APrioriRun.lean",
+        FP3_RUN_NATIVE_SELECTOR,
+        "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
+        "FV1DUnifiedDriver.lean",
+        "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean",
+        "fp/Challenges/FP3Run.lean",
+        "fp/comparator/FP3-run.json",
+        "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+    }
+    candidate = ledger["candidate_sources_sha256"]
+    if set(candidate) != sources:
+        raise ValueError("FP3-RUN candidate source scope changed")
+    for path, digest in candidate.items():
+        active = read_source(path)
+        historical_source = fp3_run_pre_activation(path, blk_hllx_pre_driver(path, active))
+        if path == FP3_RUN_NATIVE_SELECTOR and historical_source == active:
+            raise ValueError("FP3-RUN activation must change only the fixed SSPRK3 revision selector")
+        if hashlib.sha256(historical_source).hexdigest() != digest:
+            raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    for path in FP3_RUN_CAPTURE_SOURCES:
+        if muscl_pre_parity(path, read_source(path)) != git_blob(FP3_RUN_CAPTURE_BASE, path):
+            raise ValueError(f"FP3-RUN source differs from the native capture data flow: {path}")
+    if ledger["qualification"]["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION:
+        raise ValueError("FP3-RUN runtime and qualification ledger name different scientific revisions")
+    fixture_entry = ledger["qualification"]["experimental_native_replay"]
+    fixture = read_source(fixture_entry["path"])
+    if hashlib.sha256(fixture).hexdigest() != fixture_entry["sha256"]:
+        raise ValueError("The FP3 experimental native replay differs from its fixed artifact")
+    attestation = json.loads(fixture)
+    tested_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", attestation["head"] + "^{tree}"], text=True).strip()
+    if (tested_tree != attestation["tree"]
+            or attestation["replay"]["scientific_revision"] != attestation["tested"]):
+        raise ValueError("The FP3 experimental native replay does not bind its compiled tree")
+    comparison = ledger["proof_evidence"]["run_comparison"]
+    comparison_bytes = json.dumps(comparison, sort_keys=True, separators=(",", ":")).encode()
+    if hashlib.sha256(comparison_bytes).hexdigest() != "27cd90f8f89191e332fe87512c600a35f95e7e6eedbab49ef6cb7b72b8d2c2ea":
+        raise ValueError("FP3-RUN independent comparison metadata differs from the attested artifact")
+    if comparison["head"] != attestation["head"] or comparison["tree"] != tested_tree:
+        raise ValueError("FP3-RUN theorem comparison and experimental replay differ in tested tree")
+    for path, digest in comparison["sources"].items():
+        if (hashlib.sha256(git_blob(comparison["head"], path)).hexdigest() != digest
+                or hashlib.sha256(git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)).hexdigest() != digest
+                or hashlib.sha256(read_source(path)).hexdigest() != digest):
+            raise ValueError(f"FP3-RUN independent comparison source has changed: {path}")
+    freeze = ledger["proof_evidence"]["statement_freeze"]
+    freeze_paths = {
+        "fp/Challenges/FP3Run.lean", "fp/Challenges/FP3Capture.lean",
+        "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json",
+    }
+    if freeze["source_sha256"].keys() != freeze_paths:
+        raise ValueError("FP3-RUN statement freeze does not bind exactly the two comparator challenges")
+    if freeze["tree"] != subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{freeze['candidate']}^{{tree}}"], text=True).strip():
+        raise ValueError("FP3-RUN statement freeze differs from the reviewed tree")
+    if not all(freeze[field].encode() in read_source(freeze["record"])
+               for field in ("candidate", "tree", "verdict_sha256")):
+        raise ValueError("FP3-RUN statement freeze does not match the review record")
+    for path, digest in freeze["source_sha256"].items():
+        if (hashlib.sha256(git_blob(freeze["candidate"], path)).hexdigest() != digest
+                or hashlib.sha256(read_source(path)).hexdigest() != digest):
+            raise ValueError(f"FP3-RUN source differs from its independent statement freeze: {path}")
+    acceptance = ledger.get("implementation_acceptance")
+    if acceptance is None:
+        if (ledger["status"] != "proposed" or
+                ledger["qualification"]["fp3_implementation_revision"] is not None or
+                any(r["declarations"] for r in ledger["results"])):
+            raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
+        return
+    check_fp3_run_acceptance(ledger, acceptance)
+    return acceptance
+
+
+def check_fp3_run_acceptance(ledger, acceptance):
+    reviewed = acceptance["reviewed_revision"]
+    qualification = ledger["qualification"]
+    reviewed_ledger = json.loads(git_blob(reviewed, "specifications/CONTRACTS-FP3-run-amendment-results.json"))
+    reviewed_results = [dict(row, declarations=row["planned_declarations"]) for row in reviewed_ledger["results"]]
+    if (ledger["status"] != "implementation accepted"
+            or qualification["fp3_implementation_revision"] != reviewed
+            or ledger["proof_evidence"]["accepted_develop_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or ledger["results"] != reviewed_results):
+        raise ValueError("FP3-RUN accepted statements or revisions differ from the qualified scope")
+    tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", f"{reviewed}^{{tree}}"], text=True).strip()
+    if acceptance["reviewed_tree"] != tree:
+        raise ValueError("FP3-RUN implementation review names the wrong candidate tree")
+    record = read_source(acceptance["record"])
+    if not all(acceptance[field].encode() in record for field in (
+            "reviewed_revision", "reviewed_tree", "verdict_sha256", "dossier_sha256")):
+        raise ValueError("FP3-RUN implementation review does not match the acceptance record")
+    entry = acceptance["native_replay"]
+    report_bytes = read_source(entry["path"])
+    if hashlib.sha256(report_bytes).hexdigest() != entry["sha256"]:
+        raise ValueError("FP3-RUN native replay differs from the accepted report")
+    report = json.loads(report_bytes)
+    executable = report["fixture_qualification"]
+    if (report["head"] != reviewed or report["tree"] != tree
+            or report["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or executable["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or executable["checker_theorem"] != "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
+            or executable["method"] != "ssprk3"
+            or executable["executable_sha256"] != report["executable_sha256"]):
+        raise ValueError("FP3-RUN native report names a different executable, scheme or reviewed tree")
+    workflow = ".github/workflows/fp-verification.yml"
+    native_job = b"\n  fp3-native-replay:\n"
+    next_job = b"\n  fp-comparator:\n"
+    reviewed_native = git_blob(reviewed, workflow).split(native_job, 1)[1].split(next_job, 1)[0]
+    if read_source(workflow).split(native_job, 1)[1].split(next_job, 1)[0] != reviewed_native:
+        raise ValueError("FP3-RUN production job differs from the reviewed build")
+    for path in (FP3_RUN_NATIVE_SELECTOR, "benchmarks/ReviewCases/fp3_run_native_replay.py",
+                 "benchmarks/ReviewCases/FP2FECallbackType.lean", "benchmarks/ReviewCases/fp3_arithmetic_controls.py"):
+        if read_source(path) != git_blob(reviewed, path):
+            raise ValueError(f"FP3-RUN native qualification source differs from the reviewed build: {path}")
+
+
 def main(record_raw_types=False):
+    check_c3_periodic_reconstruction_sources()
+    check_c3_periodic_rate_sources()
+    check_c3_periodic_residual_sources()
+    generic_fv1d, prior_fv1d_types = check_c3_generic_fv1d_archive()
+    check_c3_uniform_archive_sources()
+    check_c3_uniform_archive_crosswalk()
+    check_c3_shared_e0_challenge()
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                    C3_BURGERS_CONSUMER_BASE, "HEAD"], check=True)
+    check_c3_remaining_1d_sources()
+    check_c3_obsolete_profile_sources()
+    check_c3_shared_gather_sources()
+    check_c3_shared_face_sources()
+    check_c3_array_retirement_sources()
+    check_c3_autonomous_sources()
+    check_c3_arithmetic_split()
+    check_fp2_scope()
+    check_fp2_run_scope()
+    fp3_acceptance = check_fp3_run_candidate()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -2740,11 +5326,11 @@ def main(record_raw_types=False):
                                 lambda path: (ROOT / path).is_file())
     check_mc_n_module_paths(moves)
     for module, record in accepted_evidence["source_modules"].items():
-        if module != "CFDLean" and not same_or_ported_source(record["path"], record["sha256"]):
+        if module != "CFDLean" and not same_or_ported_source(record["path"], record["sha256"], read=historical_fv_source):
             raise ValueError(f"Accepted mathematical source changed: {record['path']}")
     check_result_ids(contract, frozen.decode())
     for name, expected in contract["accepted_m1_sources"].items():
-        if not same_or_ported_source(name, expected):
+        if not same_or_ported_source(name, expected, read=historical_fv_source):
             raise ValueError(f"Accepted M1 source changed: {name}")
     m3 = json.loads((ROOT / "specifications/M3-results.json").read_text())
     for field, digest_field in [("contract", "contract_sha256"), ("representation_contract", "representation_sha256")]:
@@ -2777,13 +5363,64 @@ def main(record_raw_types=False):
     with (evidence / "build.log").open("w") as log:
         subprocess.run(["lake", "build"], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
-        bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
+        bridges = [burgers_bridge(m) for m in BURGERS if m != "E0"] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
+                        "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+        c4_fixture = subprocess.check_output(
+            ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
+            cwd=ROOT, env=env, stderr=log)
+        c4_expected = subprocess.check_output(
+            [sys.executable, "benchmarks/ReviewCases/c4_periodic_transport_oracle.py"],
+            cwd=ROOT, env=env, stderr=log)
+        if json.loads(c4_fixture) != json.loads(c4_expected):
+            raise ValueError("C4 kernel fixtures differ from the independent rational oracle")
+        log.write(c4_fixture.decode())
+        for file in ("benchmarks/ReviewCases/C3FVDependencyClosure.lean",
+                     "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"):
+            subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", file],
+                           cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), revision], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), revision], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
+    check_c3_burgers_checker_bindings(rows)
+    archived_reconstruction_rows = check_c3_periodic_reconstruction_types(rows)
+    archived_periodic_rows = check_c3_periodic_stage_dispositions(rows, archived_reconstruction_rows)
+    archived_residual_rows = check_c3_periodic_residual_types(rows | archived_reconstruction_rows)
+    check_c3_periodic_rate_types(rows)
+    if overlap := archived_periodic_rows.keys() & (archived_reconstruction_rows.keys() | archived_residual_rows.keys()):
+        raise ValueError(f"Periodic stage archive bindings overlap with later migrations: {sorted(overlap)}")
+    # The residual verifier already checked the intermediate replacement types in the
+    # reconstruction archive. For shared names, keep the older residual rows for the original claim.
+    archived_periodic_rows = archived_reconstruction_rows | archived_periodic_rows | archived_residual_rows
+    c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
+    c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
+    c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
+    c4_reviewed = json.loads(git_blob(c4_accepted, "specifications/CONTRACTS-C4-results.json"))
+    c4_reviewed.update(status="accepted", accepted_revision=c4_accepted, acceptance_record=c4_acceptance)
+    if c4_results != c4_reviewed or c4_accepted.encode() not in read_source(c4_acceptance):
+        raise ValueError("C4 acceptance differs from the independently reviewed bindings")
+    c4_names = [name for claim in c4_results["results"] for name in claim["declarations"]]
+    if len(c4_names) != len(set(c4_names)) or set(c4_names) != c4_results["raw_type_sha256"].keys():
+        raise ValueError("C4 claim bindings and theorem type pins differ")
+    for name in c4_names:
+        row = rows[name]
+        if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                or hashlib.sha256(row["raw_type"].encode()).hexdigest() != c4_results["raw_type_sha256"][name]):
+            raise ValueError(f"C4 theorem differs from its reviewed type: {name}")
     modules = [json.loads(line.split("CFDLEAN_MODULES ", 1)[1])
                for line in result.stdout.splitlines() if "CFDLEAN_MODULES " in line]
     closures = [json.loads(line.split("CFDLEAN_CLOSURE ", 1)[1])
@@ -2807,6 +5444,8 @@ def main(record_raw_types=False):
         raise ValueError("MC-N scope differs from the recorded specification")
     mcn_promised = check_mc_n(rows, mcn, promised, mcn_spec.decode())
     burgers, burgers_promised, burgers_bridges = {}, {}, {}
+    uniform = read_c3_uniform_archive_bindings()
+    uniform_historical = parse_axioms(git_blob(uniform["archive_revision"], "evidence/kernel-inventory.log").decode())
     for milestone, pins in BURGERS.items():
         record = json.loads((ROOT / pins["results"]).read_text())
         data = (ROOT / record["contract"]).read_bytes()
@@ -2816,7 +5455,8 @@ def main(record_raw_types=False):
             raise ValueError(f"Burgers {milestone} contract differs from frozen approval")
         if (ROOT / record["approval_record"]).read_bytes() != git_blob(pins["approved"], record["approval_record"]):
             raise ValueError(f"Burgers {milestone} approval record differs from immutable authorization")
-        names, bridges = check_burgers(milestone, rows, record, data.decode())
+        audit_rows = uniform_historical if milestone == "E0" else rows
+        names, bridges = check_burgers(milestone, audit_rows, record, data.decode())
         taken = set(promised) | set(mcn_promised) | {n for other in burgers_promised.values() for n in other}
         if set(names) & taken:
             raise ValueError(f"Burgers {milestone} rebinds a theorem promised by another milestone")
@@ -2858,7 +5498,7 @@ def main(record_raw_types=False):
     native = e1["results"][-1]
     replay = json.loads(read_source(native["provenance"]))
     if (native["proposal_obligation"] != 4 or native["declarations"] or not native["native_assumption"]
-            or replay["control"] != native["control"] or not (ROOT / native["control"]).is_file()
+            or replay["control"] != native["control"] or native["control"] != C3_E1_ARCHIVED_CONTROL
             or replay["exit_status"] != 0 or not re.fullmatch(r"[0-9a-f]{64}", replay["executable_sha256"])
             or replay["output_bits_hex"] != ["3feaaaaaaaaaaaab", "3ff1555555555556", "3ff1555555555555"]):
         raise ValueError("Incomplete E1 native execution record")
@@ -2868,7 +5508,7 @@ def main(record_raw_types=False):
                  "CFDLean/Exec/E1/Binary64.lean", "CFDLean/Exec/E1/ExactStep.lean",
                  "CFDLean/Exec/E1/Budget.lean", native["control"], native["provenance"],
                  "specifications/E1-results.json"):
-        if read_source(path) != git_blob(E1_ACCEPTED_REVISION, path):
+        if c3_burgers_pre_crosswalk(path, historical_fv_source(path)) != git_blob(E1_ACCEPTED_REVISION, path):
             raise ValueError(f"E1 accepted source differs from reviewed revision: {path}")
     fv_indices["E1"] = catalog_index("E1", e1)
     traces = json.loads(read_source("specifications/FV1D-euler-traces-results.json"))
@@ -2982,7 +5622,7 @@ def main(record_raw_types=False):
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("E1M oracle differs from its pinned proposal revision")
             for path, digest in (reviewed["kernel_source_sha256"] | reviewed["e1_source_sha256"]).items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                if hashlib.sha256(certificate_source(path)).hexdigest() != digest:
                     raise ValueError(f"E1M source differs from its pinned revision: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -3000,7 +5640,7 @@ def main(record_raw_types=False):
             if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
                                      "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1M implementation bindings or changed frozen scope")
-            read_source(replay)
+            historical_fv_source(replay)
             read_source(acceptance)
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
@@ -3014,7 +5654,7 @@ def main(record_raw_types=False):
                 raise ValueError("E1I-B oracle differs from its pinned proposal revision")
             pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
             for path, digest in pinned_sources.items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                if hashlib.sha256(certificate_source(path)).hexdigest() != digest:
                     raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -3036,7 +5676,7 @@ def main(record_raw_types=False):
             if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
                                      "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1I-B implementation bindings or changed frozen scope")
-            read_source(replay)
+            certificate_source(replay)
             if b"ea3af6aeb1d82021649276f7d2e53d26e4b1dbed" not in read_source(acceptance):
                 raise ValueError("E1I-B acceptance lacks its reviewed implementation revision")
             fv_indices[milestone] = catalog_index(milestone, record)
@@ -3057,7 +5697,7 @@ def main(record_raw_types=False):
             accepted = record["status"] == "accepted"
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    source = read_source(path)
+                    source = certificate_source(path)
                     if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
                         constructor = b"  | undecidedSign\n"
                         preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
@@ -3095,7 +5735,7 @@ def main(record_raw_types=False):
             for replay in e1im_replays:
                 read_source(replay)
             old_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
-            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            current_types = c3_historical_types()
             for name in fv_indices["E1I-B"]:
                 if current_types.get(name) != old_types[name]:
                     raise ValueError(f"E1I-M changed an accepted E1I-B theorem type: {name}")
@@ -3113,14 +5753,15 @@ def main(record_raw_types=False):
                     raise ValueError(f"E1E reviewed input differs from its pin: {path}")
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    if hashlib.sha256(certificate_source(path)).hexdigest() != digest:
                         raise ValueError(f"E1E source differs from its pin: {path}")
             frozen = record["status"] == "frozen"
             for path, digest in reviewed["driver_baseline_sha256"].items():
                 baseline = git_blob(reviewed["driver_revision"], path)
                 mutable = not frozen and path in {"FVMain.lean", "RunOutput.lean"}
                 active = baseline if frozen else active_u1_driver.get(path, baseline)
-                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and read_source(path) != active):
+                current = read_source(path) if frozen else fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
+                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and current != active):
                     raise ValueError(f"E1E driver differs from its verified source: {path}")
             lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
             for path, digest in reviewed["toolchain_source_sha256"].items():
@@ -3152,9 +5793,9 @@ def main(record_raw_types=False):
                                      "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1E acceptance bindings or changed frozen scope")
             for control in e1e_controls:
-                read_source(control)
+                certificate_source(control)
             baseline_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
-            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            current_types = c3_historical_types()
             for name, previous in baseline_types.items():
                 if current_types.get(name) != previous:
                     raise ValueError(f"E1E changed an accepted theorem type: {name}")
@@ -3180,12 +5821,13 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
+                if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
                 raise ValueError("E1W-B freeze record changed")
             baseline_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
-            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            current_types = c3_historical_types()
             if any(current_types.get(name) != previous for name, previous in baseline_types.items()):
                 raise ValueError("E1W-B changed an accepted theorem type")
             fv_indices[milestone] = catalog_index(milestone, record)
@@ -3234,11 +5876,12 @@ def main(record_raw_types=False):
                     if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
                         raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
                     baseline = active_u1_driver[path]
-                if read_source(path) != baseline:
+                active = c3_pre_periodic_stage_successors(path, read_source(path))
+                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, active)) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:
-                    entry = rows[name]
+                    entry = archived_periodic_rows[name] if name in archived_periodic_rows else rows[name]
                     if "✝" in entry["type"] or "_private." in json.dumps(entry["raw_type"]):
                         raise ValueError(f"MD-BURGERS-2D binding exposes a private definition: {name}")
         if milestone == "MD-MUSCL-X":
@@ -3303,7 +5946,48 @@ def main(record_raw_types=False):
             fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
+    implementation_acceptance = {
+        "C2m": "c30821b62ba78bb8a71ccfeb9652e2d0edfc221a",
+        "C1": "509e0da2516987ef08e9e04ce23118b4e3648512",
+        "C1b": "c281eb1d38e82ee355e9a0c046e90bd094854f21",
+        "C1g": "0b8ced26d7dff5ee8cbcd71352fd8c21096629ba",
+    }
+    for milestone, freeze in (("C1", "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"),
+                              ("C1b", "dfb5b956fc7682960c19d150facdf3f4a2109cc8"),
+                              ("C1g", "06879f72455e70bc4365faa98f5c44c1c5e9fd59"),
+                              ("C2m", "b4171349bfba97562e703685ef70544fb619e197")):
+        stem = f"specifications/CONTRACTS-{milestone}"
+        path = stem + "-results.json"
+        current = json.loads(read_source(path))
+        frozen = json.loads(git_blob(freeze, path))
+        if (current["reviewed_proposal_revision"] != freeze or current["scope"] != frozen["scope"] or
+                read_source(current["scope"]) != git_blob(freeze, frozen["scope"])):
+            raise ValueError(f"{milestone} scientific scope differs from its independent freeze")
+        if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
+                [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
+            raise ValueError(f"{milestone} claims differ from the frozen result map")
+        if any(not row["declarations"] for row in current["results"]):
+            raise ValueError(f"Missing {milestone} result bindings")
+        if milestone in implementation_acceptance:
+            revision = implementation_acceptance[milestone]
+            record = f"reviews/CONTRACTS/{milestone}-Acceptance.md"
+            if (current.get("status") != "accepted" or current.get("accepted_revision") != revision or
+                    current.get("acceptance_record") != record or revision not in read_source(record).decode() or
+                    current["results"] != json.loads(git_blob(revision, path))["results"]):
+                raise ValueError(f"{milestone} acceptance differs from the independently reviewed bindings")
+        fv_indices[milestone] = catalog_index(milestone, current)
+    check_c1_independence(fv_indices["C1"], rows)
+    fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
+    fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
+    fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
+    block_comparators = check_block_challenges(rows, {
+        "BLK": fv_indices["BLK"].keys() | blk_recovered.keys(),
+        "BLK-HLLX": fv_indices["BLK-HLLX"],
+        "BLK-HO": fv_indices["BLK-HO"].keys() | ho_recovered.keys(),
+    })
     fv_indices["KU2"] = u2_catalog_index()
+    fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
+    retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
     fv_indices["U3-E1"] = u3_e1_catalog_index()
     fv_indices["U3-E1P"] = u3_e1p_catalog_index()
     fv_indices["U3-E1S"] = u3_e1s_catalog_index()
@@ -3313,18 +5997,29 @@ def main(record_raw_types=False):
     fv_indices["U3-E1E"] = u3_e1e_catalog_index()
     fv_indices["U3-E1W-B"] = u3_e1wb_catalog_index()
     check_u3_e1wb_types(rows)
-    u4_helper_replays = check_u4_helpers(rows)
+    archive_helper = "CFDLean.Exec.E1.Restart.eulerStepArray_rat_eqGeneric"
+    u4_helper_replays = check_u4_helpers(rows | {archive_helper: uniform_historical[archive_helper]})
     fv_indices["U5-E1I-B"] = u5_e1ib_catalog_index()
     fv_indices["U5-E1I-M"] = u5_e1im_catalog_index()
     fv_indices["U5-E1W-B"] = u5_e1wb_catalog_index()
     fv_indices["U5-shadow"] = u5_shadow_catalog_index()
     fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
     fv_indices["E1E-shared"] = e1e_shared_catalog_index()
+    check_c3_archive_bindings(fv_indices, rows)
+    retire_c3_periodic_catalog_entries(fv_indices)
+    check_c3_burgers_e1_archive_bindings(fv_indices, rows)
+    fv_indices["C3-uniform"] = c3_uniform_refinement_index(rows)
     check_u3_e1m_rational_sign(rows)
+    burger_indices = {milestone: catalog_index(milestone, record) for milestone, record in burgers.items()}
+    retire_c3_uniform_catalog_entries({"E0": burger_indices["E0"], **fv_indices}, uniform)
+    check_c3_generic_fv1d_live(rows, generic_fv1d)
+    check_c3_uniform_live_bindings(rows, uniform_historical, uniform, prior_fv1d_types)
+    burgers_promised["E0"] = sorted(burger_indices["E0"])
+    all_burgers = {name for names in burgers_promised.values() for name in names}
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
-                             [("M2", contract), ("M3", m3), ("M4", m4), ("M5", m5), ("MC-N", mcn)] + list(
-                                 burgers.items())] + [("JST1", jst1_catalog_index(jst1))] + list(fv_indices.items()):
+                             [("M2", contract), ("M3", m3), ("M4", m4), ("M5", m5), ("MC-N", mcn)]] + list(
+                                 burger_indices.items()) + [("JST1", jst1_catalog_index(jst1))] + list(fv_indices.items()):
         if set(index) & set(catalog_expected):
             raise ValueError(f"{milestone} rebinds a theorem promised by another milestone")
         catalog_expected.update(index)
@@ -3332,7 +6027,19 @@ def main(record_raw_types=False):
             mcn_promised) | all_burgers | set(jst1_promised) | set().union(*fv_indices.values()):
         raise ValueError("Catalog promise index differs from the active promised theorems")
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
-    catalog_entries = check_catalog(catalog, catalog_expected, rows)
+    if not set(blk_recovered) <= set(catalog_expected):
+        raise ValueError("BLK recovers a theorem missing from the original catalog")
+    catalog_entries = check_catalog(catalog, catalog_expected, rows, blk_recovered | ho_recovered)
+    family_query = """import CFDLean.Exec.FV.Contracts.CertificateSelection
+open CFDLean.Exec.FV.Contracts.Certification
+#eval IO.println (Lean.toJson ([Family.burgersDyadic, .musclDyadic, .eulerDyadic, .burgersShadow].map
+  fun f => [f.binding.1, f.binding.2.toString])).compress
+"""
+    bindings = subprocess.check_output(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
+                                       input=family_query, text=True, env=env)
+    check_c2m_claims(json.loads(read_source(C2M_CLAIMS)), catalog, rows)
+    check_c2m_catalog(json.loads(bindings), catalog,
+                      rows["CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound"]["direct"])
     check_catalog_readme(catalog, (ROOT / CATALOG_README).read_text(encoding="utf-8"), load_catalog_renderer())
     types = promised_types(rows, catalog_expected)
     if record_raw_types:
@@ -3355,12 +6062,19 @@ def main(record_raw_types=False):
         "current_type": rows[name]["type"]
     } for name in promised}, indent=2) + "\n")
     (evidence / "bindings-diff.patch").write_bytes(subprocess.check_output(
-        ["git", "diff", ACCEPTED_BASELINE, "--", "specifications/M2-results.json", "specifications/M3-results.json", "specifications/M4-results.json", "specifications/M5-results.json"]))
+        ["git", "diff", "--full-index", ACCEPTED_BASELINE, "--",
+         "specifications/M2-results.json", "specifications/M3-results.json",
+         "specifications/M4-results.json", "specifications/M5-results.json"]))
     with (evidence / "statement-checks.log").open("w") as log:
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "StatementChecks.lean"],
                        env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
     manifest = json.loads((ROOT / "lake-manifest.json").read_text())
     for package in manifest["packages"]:
+        if package["type"] == "path":
+            if (package["name"], package["dir"]) != ("fp2_native", "native/fp2"):
+                raise ValueError(f"Unexpected local dependency: {package['name']}")
+            # check_fp2_run_scope already verified the tracked local package source.
+            continue
         path = ROOT / ".lake/packages" / package["name"]
         revision = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
         dirty = subprocess.check_output(
@@ -3401,7 +6115,9 @@ def main(record_raw_types=False):
     if "E1I-M" in fv_indices:
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     if "E1E" in fv_indices:
-        files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
+        files.extend(ROOT / path for path in (
+            *(control for control in e1e_controls if control != C3_EULER_RETIRED_REPLAY),
+            "reviews/E1E/Acceptance.md"))
     if "E1W-B" in fv_indices:
         files.extend(ROOT / path for path in ("reviews/E1W-B/Contract_Freeze.md",
             "reviews/E1W-B/Acceptance.md",
@@ -3415,6 +6131,17 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
                                           "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
     files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
+    files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
+                                          "benchmarks/ReviewCases/contracts_manifest_replay.py",
+                                          "benchmarks/ReviewCases/FP2FEFixture.lean",
+                                          "benchmarks/ReviewCases/FP2FECallbackType.lean",
+                                          "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+                                          "evidence/CONTRACTS/fp3-native-fixture-131753f.json"))
+    files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
+    files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
+                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md",
+                 c4_acceptance))
+    files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
@@ -3422,17 +6149,62 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
+    files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
+    files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C3FVDependencyClosure.lean",
+                                          "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"))
+    files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
+    files.extend(ROOT / path for path in (
+        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
+        "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md", "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md",
+        "reviews/CONTRACTS/BLK-HO-Acceptance.md",
+        ".github/workflows/blk-hllx-replay.yml", "scripts/replay_blk_hllx.py",
+        ".github/workflows/blk-ho-replay.yml", "scripts/replay_blk_ho.py", "scripts/replay_blk_ho_controls.py",
+        "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/hll-burgers-line.json",
+        "cases/hll-burgers-periodic-grid.json", "cases/hll-burgers-indexed-triangles.json",
+        "benchmarks/ReviewCases/BlockHLLX.lean", "benchmarks/ReviewCases/BlockFirstOrder.lean",
+        "benchmarks/ReviewCases/BlockHOLocal.lean", "benchmarks/ReviewCases/BlockHOInstances.lean",
+        "benchmarks/ReviewCases/blk_ho_oracle.py",
+        "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
+        "benchmarks/ReviewCases/BlockEuler.lean",
+        "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",
+        ".github/scripts/test_check_blk_extension.py"))
+    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
+                                          "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
+    if fp3_acceptance is not None:
+        files.extend(ROOT / path for path in (fp3_acceptance["record"], fp3_acceptance["native_replay"]["path"]))
+    files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
+    files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
+    files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
+    files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
+    files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
+    files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
+        "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
+        "benchmarks/C3PeriodicRateArchive.lean", "benchmarks/C3PeriodicRateTypes.lean",
+        "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md", "reviews/CONTRACTS/C3-Periodic-Rate-Acceptance.md",
+        "benchmarks/C3PeriodicReconstructionArchive.lean", "benchmarks/C3PeriodicReconstructionTypes.lean",
+        "reviews/CONTRACTS/C3-Periodic-Reconstruction-Freeze.md",
+        "reviews/MD-BURGERS-2D/C3-Residual-Amendment.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
     # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).
     files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
+    files.extend(ROOT / path for path in FP2_NATIVE_INPUTS)
     files.append(ROOT / "reviews/FP1/Acceptance.md")
+    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
+        "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
+        "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
+        "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
+        "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "benchmarks/ReviewCases/fp3_arithmetic_controls.py",
+        "reviews/CONTRACTS/FP3-Contract-Freeze.md",
+        ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}\n"
-        for path in sorted(set(files))))
+        for path in sorted(set(files) - {ROOT / path for path in
+                           C3_E1IB_ARCHIVED_ONLY | C3_UNIFORM_ARCHIVED_ONLY | {C3_E1M_ARCHIVED_CONTROL}})))
     (evidence / "verification.json").write_text(json.dumps({
         "lean": subprocess.check_output(["lean", "--version"], text=True).strip(),
         "stage": m5["current_stage"], "m4_stage": m4["current_stage"], "m3_stage": m3["current_stage"], "m2_stage": contract["current_stage"], "promised_theorems": promised,
@@ -3441,6 +6213,7 @@ def main(record_raw_types=False):
             "path": module.replace(".", "/") + ".lean",
             "sha256": hashlib.sha256((ROOT / (module.replace(".", "/") + ".lean")).read_bytes()).hexdigest()
         } for module in sorted(modules[0])},
+        "block_comparators": block_comparators,
         "declarations": dict(sorted(rows.items())),
         "deferred_result_ids": [r["id"] for r in m4["results"] if
             ("M4a", "M4b").index(r["stage"]) > ("M4a", "M4b").index(m4["current_stage"])],

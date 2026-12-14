@@ -189,10 +189,37 @@ fixture at CFL 0.5 rejected with `width-budget` at prefix 19 for FE and 11 for S
 These horizons apply to that fixture.
 [Proof and replay map](../../references/E1E.md) · [Hosted measurements](../../reviews/E1E/Acceptance.md)
 
+## A priori evidence for first-order Burgers
+
+Use the `a-priori` method in the guarantees request for periodic Burgers with
+first-order reconstruction, Rusanov transfer and an implicit uniform mesh.
+The requested integrator selects the Forward Euler or SSPRK3 checker. The
+method checks the decoded amplitude, timestep cap, maximum steps and error
+budget against the saved native observations. An accepted row certifies a
+weighted-L1 error bound against the exact discrete trajectory.
+
+The SSPRK3 checker requires its own qualification of the installed `fv1d`
+executable. The installer uses `/usr/share/cfdlean/fp3-qualified/<sha256>.json`
+for the reviewed record tied to that executable, the scientific revision and
+the SSPRK3 checker theorem. An unqualified binary can still run the solver and
+reports `native-qualification-unavailable` for this method. The build fixture
+replays the native path in an isolated namespace. The release workflow packages
+the tested binary and its matching record for review alongside the source,
+compiler, linker, disassembly and replay evidence. The distribution authority
+installs the authenticated record only alongside the matching binary after that
+review. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
+the trust assumptions for the shared mesh width, callback and stored trace.
+The [FP3 development acceptance](../../reviews/CONTRACTS/FP3-RUN-Acceptance.md)
+links the exact tested executable, comparator reports and artifact digests.
+
+See the [SSPRK3 run contract](../../specifications/CONTRACTS-FP3-run-amendment-proposal.md)
+for the supported request, guard order and argument for the error bound.
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh
 python3 tools/plot_run.py runs/wave --time 0 --time 0.125 --variable density
+python3 tools/plot_run.py runs/wave --step 0 --step 10 --variable density
 python3 tools/plot_run.py runs/wave --frames runs/wave-frames --variable pressure
 python3 tools/plot_run.py runs/wave --diagnostic drift_density
 lake exe fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave-fine --snapshot-every 10
@@ -201,8 +228,9 @@ python3 tools/export_vtk.py runs/triangles --save triangles.vtk
 ```
 
 The tools use only Python's standard library. Open the SVG files in a browser. Spatial plots show piecewise
-constant cell means. `--time` selects the nearest saved snapshot and the legend shows its actual time. With no
-time argument the plot uses the final snapshot. The frame sequence contains one SVG per saved step.
+constant cell means. `--time` selects the nearest saved snapshot, and `--step` selects an exact saved index.
+Both can be repeated to overlay profiles. The legend shows the actual time of each snapshot. With no selector,
+the plot uses the final snapshot. The frame sequence contains one SVG per saved step.
 Each frame labels physical time and uses its own axis range. Use the diagnostic column names from
 `diagnostics.csv` to plot the full time history.
 
@@ -301,3 +329,24 @@ python3 tools/periodic_convergence.py runs/burgers2d-study --case cases/burgers2
 Compare successive grids at the same final time by volume-averaging their four fine cell means
 onto each coarse cell. The reported rates and shock visualization are empirical.
 [Exact-real contract](../../specifications/MD-burgers-2d-proposal.md)
+
+## Euler and Burgers parity studies
+
+The study uses periodic uniform 1D and Cartesian 2D meshes. It compares first order with forward Euler,
+MUSCL with van Leer and SSPRK2, and WENO5 with SSPRK3. Run it with the native drivers from the revision you want to measure.
+
+```sh
+lake build --wfail fv1d fv2d
+python3 tools/fv_parity_study.py euler-2d runs/euler-2d --revision "$(git rev-parse HEAD)"
+python3 tools/render_fv_parity_study.py runs/euler-2d figures
+```
+
+The other scenarios are `euler-1d`, `burgers-1d` and `burgers-2d`. The renderer requires NumPy, Matplotlib and FFmpeg.
+The workflow **Euler and Burgers numerical studies** can run the numerical studies separately from ordinary PR CI.
+
+The smooth tests compare volume-weighted errors for each conserved component with cell averages of a translated
+Euler contact or the pre-shock Burgers characteristic solution. A halved planning CFL on the finest WENO grid
+measures timestep sensitivity. Periodic balance is checked against the initial integral at every recorded step.
+The longer runs produce native snapshots for a Burgers shock or an Euler pressure pulse. The video shows the three
+methods on the same display scale and labels the actual sampled physical time in every panel. The recorded values
+and observed refinement rates describe binary64 simulations.

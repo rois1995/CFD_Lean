@@ -1,4 +1,4 @@
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.FV.Periodic1D
 
 namespace CFDLean.Exec.FV1D
 
@@ -12,18 +12,24 @@ structure Model (α S : Type) where
 
 variable {α S : Type}
 
-def face [Mul α] (M : Model α S) (half : α) (L R : S) : S :=
-  M.sub (M.scale half (M.add (M.flux L) (M.flux R)))
-    (M.scale (M.speed L R * half) (M.sub R L))
+/-- Lift a unit-face model to the shared transfer and supply the domain data for the caller. -/
+@[inline] def Model.toShared {Area : Type} (model : Model α S) (zero : S) (valid : S → Bool) :
+    FV.Model α Area S where
+  zero := zero
+  add := model.add
+  sub := model.sub
+  scale := model.scale
+  flux := fun _ => model.flux
+  speed := fun _ => model.speed
+  admissible := fun u => valid u = true
+  testAdmissible := valid
 
-def stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) : Array S :=
-  Array.ofFn fun i : Fin old.size =>
-    let L := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
-    let R := old[(i.val + 1) % old.size]'(succ_mod_lt i)
-    M.sub old[i] (M.scale (dt/dx) (M.sub (face M half old[i] R) (face M half L old[i])))
-
-@[simp] theorem size_stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) :
-    (stepArray M half dx dt old).size = old.size := Array.size_ofFn
+/-- The transfer depends only on the arithmetic, flux and wave speed of the lifted model. -/
+theorem Model.rusanov_toShared_eq_components {Area : Type} [Mul α]
+    (model : Model α S) (zero : S) (valid : S → Bool) (area : Area) (half : α) (L R : S) :
+    FV.rusanov (model.toShared zero valid) half area L R =
+      model.sub (model.scale half (model.add (model.flux L) (model.flux R)))
+        (model.scale (model.speed L R * half) (model.sub R L)) := rfl
 
 def burgers [Scalar α] : Model α α where
   add := (· + ·)

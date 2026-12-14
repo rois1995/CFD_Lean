@@ -1,4 +1,5 @@
 import CFDLean.Exec.E1.PropagationChecker
+import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.Refinement
 import CFDLean.Schemes.Burgers.RusanovContraction
 
@@ -135,6 +136,7 @@ theorem prefixBounds_get {dx : ℚ} {n : ℕ} {budgets : Array ℚ}
         getElem!_pos budgets k hk', hc]
       ring
 
+open FV1D.Compatibility in
 /-- Successful checking binds every decoded prefix to the returned arithmetic enclosure. -/
 theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
     {budgets : Array ℚ} {bounds : List ℚ}
@@ -151,15 +153,15 @@ theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
           (x : ℝ) * l1Distance (U k)
             ((eulerStep (finGrid (states[0]?.getD #[]).size) (x : ℝ) (t : ℝ))^[k] (U 0)) ≤ (b : ℝ) := by
   cases hx : value dx with
-  | none => simp [checkPropagation, hx] at accepted
+  | none => simp [checkPropagation, checkPropagationWith, hx] at accepted
   | some x =>
     cases ht : value dt with
-    | none => simp [checkPropagation, hx, ht] at accepted
+    | none => simp [checkPropagation, checkPropagationWith, hx, ht] at accepted
     | some t =>
       cases ha : value A with
-      | none => simp [checkPropagation, hx, ht, ha] at accepted
+      | none => simp [checkPropagation, checkPropagationWith, hx, ht, ha] at accepted
       | some a =>
-        simp only [checkPropagation, hx, ht, ha, Bool.and_eq_true,
+        simp only [checkPropagation, checkPropagationWith, hx, ht, ha, Bool.and_eq_true,
           decide_eq_true_eq] at accepted
         split at accepted
         next h =>
@@ -195,16 +197,16 @@ theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
           have localError (k : ℕ) (hk : k < budgets.size) (i : Fin n) :
               |U (k+1) i - eulerStep (finGrid n) (x : ℝ) (t : ℝ) (U k) i| ≤ (budgets[k]! : ℝ) := by
             have hs := h.2 ⟨k, hk⟩
-            simp only [stepOK, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
+            simp only [stepOK, stepOKWith, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
             have hwords := (Array.map_inj_right (fun _ _ hw => toBits_injective hw)).mp hs.1
-            have href := eulerStepArray_refines (x : ℝ) (t : ℝ) (rep k hk.le)
-            have hi : i.val < (eulerStepArray (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ))).size := by
+            have href := uniformBurgersFirstOrder_refines (x : ℝ) (t : ℝ) (rep k hk.le)
+            have hi : i.val < (uniformBurgersFirstOrder (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ))).size := by
               rw [href.1]
               exact i.isLt
-            have hget : (eulerStepArray (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ)))[i.val]? =
+            have hget : (uniformBurgersFirstOrder (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ)))[i.val]? =
                 some (eulerStep (finGrid n) (x : ℝ) (t : ℝ) (U k) i) :=
               getElem?_eq_some_iff.mpr ⟨hi, href.getElem_eq i.val hi i rfl⟩
-            obtain ⟨q, hq, herr⟩ := real_cell_bound hs.2 hx ht (facts k hk.le).1 _ _ hget
+            obtain ⟨q, hq, herr⟩ := real_shared_cell_bound hs.2 hx ht (facts k hk.le).1 _ _ hget
             rw [← hwords, decoded_entry (facts (k+1) hk).1] at hq
             have hindex : i.val < (Q (k+1)).size := by
               rw [(facts (k+1) hk).2.1]

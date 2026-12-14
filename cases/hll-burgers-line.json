@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mesh": {
+    "cells": 64,
+    "grading": {
+      "kind": "uniform"
+    }
+  },
+  "model": {
+    "name": "burgers"
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "gauss",
+      "points": 8
+    },
+    "u": "0.5 + sin(2*pi*x)"
+  },
+  "scheme": {
+    "reconstruction": "first-order",
+    "flux": "hll"
+  },
+  "time": {
+    "integrator": "fe",
+    "policy": "adaptive",
+    "cfl": 0.4,
+    "cfl_max": 1,
+    "final_time": 0.1
+  },
+  "output": {
+    "snapshot_every": 1000000000
+  }
+}

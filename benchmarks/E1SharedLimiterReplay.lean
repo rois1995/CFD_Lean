@@ -20,10 +20,9 @@ private def rationalStep (L : Limiter) (dx dt : Rat) (u : Array Rat) : IO (Array
   requireCase "rational cells differ from the legacy step" (shared == limiterEulerStepArray L dx dt u)
   return shared
 
-private def checkBoth (label : String) (L : Limiter) (dx dt : Float) (u observed : Array Float)
+private def checkVerdict (label : String) (L : Limiter) (dx dt : Float) (u observed : Array Float)
     (budget : Rat) (expected : Bool) : IO Unit :=
-  requireCase label (checkSharedLimiterStep L dx dt u observed budget == expected &&
-    checkLimiterStep L dx dt u observed budget == expected)
+  requireCase label (checkSharedLimiterStep L dx dt u observed budget == expected)
 
 private def fraction (b : Rat) : String := s!"{b.num}/{b.den}"
 
@@ -37,21 +36,21 @@ private def roundedAndControls (L : Limiter) : IO Json := do
   let budget : Rat := 1 / 2^49
   let rounded ← floatStep L dx dt u
   let exact ← rationalStep L 3 (1/16) #[-2,-1,1,4,0,-3/2]
-  checkBoth "rounded budget" L dx dt u rounded budget true
+  checkVerdict "rounded budget" L dx dt u rounded budget true
 
   let singleton ← floatStep L dx dt #[1]
   requireCase "singleton word" (outputWords singleton == #[0x3ff0000000000000])
-  checkBoth "singleton at zero budget" L dx dt #[1] singleton 0 true
+  checkVerdict "singleton at zero budget" L dx dt #[1] singleton 0 true
 
   let pair ← floatStep L 1 dt #[1, 2]
   let pairExact ← rationalStep L 1 (1/16) #[1, 2]
   requireCase "two-cell exact fixture" (outputWords pair == #[0x3ff2000000000000, 0x3ffe000000000000] &&
     pairExact == #[9/8, 15/8])
-  checkBoth "two-cell exact step" L 1 dt #[1, 2] pair 0 true
+  checkVerdict "two-cell exact step" L 1 dt #[1, 2] pair 0 true
 
   let negativeZero := Float.ofBits 0x8000000000000000
   let zero ← floatStep L dx negativeZero #[negativeZero]
-  checkBoth "signed zero at zero budget" L dx negativeZero #[negativeZero] zero 0 true
+  checkVerdict "signed zero at zero budget" L dx negativeZero #[negativeZero] zero 0 true
 
   let nan := Float.ofBits 0x7ff8000000000000
   let inf := Float.ofBits 0x7ff0000000000000
@@ -77,23 +76,19 @@ private def roundedAndControls (L : Limiter) : IO Json := do
     ("opposite zero word", dx, negativeZero, #[negativeZero], #[-zero[0]!], 0),
     ("nonfinite kernel output", dx, (0 : Float), overflowInput, overflow, budget)]
   for (label, x, t, input, observed, b) in rejected do
-    checkBoth label L x t input observed b false
+    checkVerdict label L x t input observed b false
 
   let n := 4096
   let smoke := Array.ofFn fun i : Fin n => (((17 * i.val) % 31).toFloat - 15) / 16
   let smokeDx := 1 / n.toFloat
   let smokeDt := 1 / (8 * n.toFloat)
   let smokeOutput ← floatStep L smokeDx smokeDt smoke
-  let legacyStart ← IO.monoNanosNow
-  requireCase "legacy smoke budget" (checkLimiterStep L smokeDx smokeDt smoke smokeOutput budget)
-  let legacyElapsed := (← IO.monoNanosNow) - legacyStart
   let sharedStart ← IO.monoNanosNow
   requireCase "shared smoke budget" (checkSharedLimiterStep L smokeDx smokeDt smoke smokeOutput budget)
   let sharedElapsed := (← IO.monoNanosNow) - sharedStart
   return Json.mkObj (observation rounded exact ++ [
     ("accepted_cases", toJson (["rounded", "singleton", "two-cell", "signed zero", "4096-cell smoke"] : List String)),
     ("rejected_cases", toJson (rejected.map (·.1))),
-    ("legacy_checker_ns", toJson legacyElapsed),
     ("shared_checker_ns", toJson sharedElapsed)])
 
 private def underflow (L : Limiter) : IO Json := do
@@ -107,8 +102,8 @@ private def underflow (L : Limiter) : IO Json := do
   let output ← floatStep L h 0.0625 u
   let exact ← rationalStep L q (1/16) #[0, q, 2*q, 0]
   let budget := (3/16) * q
-  checkBoth "underflow boundary budget" L h 0.0625 u output budget true
-  checkBoth "underflow half-budget rejection" L h 0.0625 u output (budget/2) false
+  checkVerdict "underflow boundary budget" L h 0.0625 u output budget true
+  checkVerdict "underflow half-budget rejection" L h 0.0625 u output (budget/2) false
   return Json.mkObj (observation output exact ++ [
     ("float_positive_guard", toJson false), ("rational_positive_guard", toJson true),
     ("accepted_budget", toJson (fraction budget)), ("rejected_budget", toJson (fraction (budget/2)))])

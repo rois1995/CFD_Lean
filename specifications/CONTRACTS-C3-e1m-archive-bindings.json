@@ -1,0 +1,41 @@
+{
+  "status": "candidate E1M checker retirement",
+  "archive": {
+    "revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+    "tree": "f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d",
+    "sources": {
+      "benchmarks/E1LimiterReplay.lean": "3646dfbd3f70a4723e8d86bdcc6d12b85b41421d557c7ec0abb19ebc974c7f28",
+      "benchmarks/E1SharedLimiterReplay.lean": "58e6dce5cfa2927cb300d581ae72aaaa1f796a95c450b82830c1f13a6fc4d8b6",
+      "CFDLean/Exec/E1/LimiterChecker.lean": "66eb4b6da8948bfb1069612b22f15c16fe2051ec473a7b8e01132144cd62d8c1",
+      "CFDLean/Exec/E1/Limiter.lean": "bac137464591bd677acae0b6aff170b1ba9af295d3afe7277443c64313caf9dc",
+      "CFDLean/Exec/E1/SharedLimiter.lean": "a57439127ede5db3884dbc044bf8083cbf66eb1538c772ec1114630a3022ce69"
+    }
+  },
+  "qualification": "evidence/E1/u3-shared-limiter-native-replay.json",
+  "bindings": [
+    {
+      "id": "E1M-1",
+      "archived_declaration": "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray",
+      "retired": true,
+      "raw_type_sha256": "92f3c197dfdd8cedf049ff182d0b39e4f3a8f875e03208065ef06b51cbf154b2",
+      "shared_successor": "CFDLean.Exec.E1.E1M.cast_sharedLimiterStep",
+      "successor_raw_type_sha256": "b6a075a9a9f1db1a2d493cfb85c5928d050c226f65a96f1a494fb3dbe54db59e"
+    },
+    {
+      "id": "E1M-2",
+      "archived_declaration": "CFDLean.Exec.E1.E1M.checkLimiterStep_sound",
+      "retired": true,
+      "raw_type_sha256": "41bd099b1998e3fc1426a7ec2fc9fa82342e4959e9c1cc07212cc49bce3030e6",
+      "shared_successor": "CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound",
+      "successor_raw_type_sha256": "1dc0280b01f066a49bebde0fd05df3af97aa4b095bc9fc4db6895dee68de367f"
+    }
+  ],
+  "qualification_provenance": {
+    "candidate": "1e53aa47dc894b337c1329d5949e195523ea7557",
+    "tested_tree": "04a1c971fb698d02c02a44373bb0db706b3841f3",
+    "executable_sha256": {
+      "legacy": "203fb7ad3f67e5cd43e18bd82312c27e23764cbcc9b2911dc30e68552c288be6",
+      "shared": "b6d5e6b0cc3277238301ebc40348c557cf97d1d3dac4d1bd4b7cc962887cd107"
+    }
+  }
+}

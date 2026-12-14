@@ -8,6 +8,7 @@ CFD_Lean develops finite-volume methods in Lean. It connects mathematical claims
 | Which Lean layers and modules depend on each other | [Architecture graph](ARCHITECTURE-GRAPH.md) and [interactive graphs](graphs.md) |
 | How to build, run a case and validate a change | [Getting started](getting-started.md) |
 | Where new physics, discretization or proofs belong | [Building blocks](concepts/overview.md) and the contributor guides |
+| How a path inherits mathematical and machine guarantees | [Composable guarantees](concepts/composable-guarantees.md) |
 | How a claim moves from proposal to reviewed result | [Trust chain](concepts/trust-chain.md) and [proposal to acceptance](guides/proposal-to-acceptance.md) |
 
 The site header identifies the release or development revision. Links to repository artifacts are pinned to that commit. Repository access may be required to open them.

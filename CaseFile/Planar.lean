@@ -1,4 +1,5 @@
 import CaseFile
+import CFDLean.Exec.Euler2D
 import CFDLean.Exec.PeriodicMeshSeam
 
 /-! Schema version 2 and tensor-product sampling on the periodic affine mesh. -/
@@ -9,10 +10,15 @@ open Lean CFDLean.Exec.Mesh2D
 inductive Model where
   | advection (velocity : Area Float)
   | burgers
+  | euler (gamma : Float)
+
+inductive Fields where
+  | scalar (u : Field)
+  | euler (density vx vy pressure : Field)
 
 structure Condition where
   sampling : Sampling
-  u : Field
+  fields : Fields
 
 structure Case where
   model : Model
@@ -22,12 +28,20 @@ structure Case where
   initial : Condition
   exact : Option Condition
   scheme : Reconstruction
+  flux : Option BurgersFlux := none
+  invariantDomain : Option InvariantDomain := none
   time : Time
   snapshotEvery : Option Nat
 
 private def decodeModel (j : Json) : D Model := do
+  let o ← obj "$.model" j ["name", "velocity", "gamma"]
+  let name ← choice (o.at "name") ["advection", "burgers", "euler"] (← o.req "name")
+  if name == "euler" then
+    let o ← obj "$.model" j ["name", "gamma"]
+    let gamma ← number (o.at "gamma") (← o.req "gamma")
+    if gamma ≤ 1 then throw "$.model.gamma: must be greater than 1"
+    return .euler gamma
   let o ← obj "$.model" j ["name", "velocity"]
-  let name ← choice (o.at "name") ["advection", "burgers"] (← o.req "name")
   if name == "burgers" then
     if (o.get? "velocity").isSome then throw "$.model.velocity: Burgers has a fixed flux direction"
     return .burgers
@@ -35,11 +49,21 @@ private def decodeModel (j : Json) : D Model := do
     | throw "$.model.velocity: expected two finite numbers [ax, ay]"
   return .advection (← number "$.model.velocity[0]" x, ← number "$.model.velocity[1]" y)
 
-private def decodeCondition (path : String) (names : Array String) (hasTime : Bool) (j : Json) :
-    D Condition := do
+private def decodeCondition (model : Model) (path : String) (names : Array String) (hasTime : Bool)
+    (j : Json) : D Condition := do
+  let vars := Expr.Scope.planar names hasTime
+  if let .euler _ := model then
+    let o ← obj path j ["sampling", "density", "velocity", "pressure"]
+    let sampling ← decodeSampling (o.at "sampling") (← o.req "sampling")
+    let rho ← expression (o.at "density") vars (← o.req "density")
+    let .arr #[x, y] ← o.req "velocity" | throw s!"{path}.velocity: expected two expressions [vx, vy]"
+    let vx ← expression (o.at "velocity" ++ "[0]") vars x
+    let vy ← expression (o.at "velocity" ++ "[1]") vars y
+    let p ← expression (o.at "pressure") vars (← o.req "pressure")
+    return ⟨sampling, .euler rho vx vy p⟩
   let o ← obj path j ["sampling", "u"]
   return ⟨← decodeSampling (o.at "sampling") (← o.req "sampling"),
-    ← expression (o.at "u") (.planar names hasTime) (← o.req "u")⟩
+    .scalar (← expression (o.at "u") vars (← o.req "u"))⟩
 
 def caseHeader (text : String) : D (Obj × Nat) := do
   let j ← match Json.parse text with
@@ -52,16 +76,6 @@ def caseHeader (text : String) : D (Obj × Nat) := do
     throw "$.boundary_condition: unknown key"
   return (o, version)
 
-private def decodeScheme (j : Json) : D Reconstruction := do
-  let o ← obj "$.scheme" j ["reconstruction", "limiter"]
-  let scheme ← choice (o.at "reconstruction") ["first-order", "muscl"] (← o.req "reconstruction")
-  match scheme, o.get? "limiter" with
-  | "muscl", some limiter =>
-    return .muscl (← choice (o.at "limiter") ["none", "barth-jespersen"] limiter)
-  | "muscl", none => return .muscl "none"
-  | _, some _ => throw "$.scheme.limiter: limiter is only used with muscl reconstruction"
-  | _, none => return .firstOrder
-
 def decode2 (o : Obj) : D Case := do
   if (o.get? "boundary_condition").isSome then throw "$.boundary_condition: unknown key"
   let _ ← (o.get? "description").mapM (str (o.at "description"))
@@ -73,16 +87,34 @@ def decode2 (o : Obj) : D Case := do
   let cells ← natAtLeast (mesh.at "cells") 2 (← mesh.req "cells")
   if cells * cells > maxCells then throw s!"$.mesh.cells: squared cell count must be at most {maxCells}"
   let shear ← (mesh.get? "shear").elim (pure 0) (number (mesh.at "shear"))
-  let initial ← decodeCondition "$.initial_condition" names false (← o.req "initial_condition")
-  let exact ← (o.get? "exact_solution").mapM (decodeCondition "$.exact_solution" names true)
-  let scheme ← decodeScheme (← o.req "scheme")
+  let initial ← decodeCondition model "$.initial_condition" names false (← o.req "initial_condition")
+  let exact ← (o.get? "exact_solution").mapM (decodeCondition model "$.exact_solution" names true)
+  let schemeJson ← o.req "scheme"
+  let scheme ← CaseFile.decodeScheme schemeJson
+  let isBurgers := match model with | .burgers => true | _ => false
+  let flux ← decodeBurgersFlux (schemeJson.getObjVal? "flux").toOption isBurgers scheme
+  let modelName := match model with | .burgers => "burgers" | .euler _ => "euler" | .advection _ => "advection"
+  let invariantDomain ← decodeInvariantDomain schemeJson modelName scheme (shear == 0)
+  if let .euler _ := model then
+    if shear != 0 then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
+  if let .muscl limiter := scheme then
+    if limiter != "none" && limiter != "barth-jespersen" then
+      if let .advection _ := model then
+        throw "$.scheme.limiter: directional limiters are available for Burgers and Euler in 2D"
+      if shear != 0 then throw "$.mesh.shear: directional limiters require a Cartesian mesh"
+  if let .weno _ := scheme then
+    if let .advection _ := model then
+      throw "$.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
+    if shear != 0 then throw "$.mesh.shear: WENO requires a Cartesian mesh"
   let time ← decodeTime (← o.req "time")
+  if flux == some .hll then checkContractCfl time
+  if invariantDomain.isSome then checkInvariantDomainCfl time
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some j => do
       let out ← obj "$.output" j ["snapshot_every"]
       (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
-  return { model, constants, cells, shear, initial, exact, scheme, time, snapshotEvery }
+  return { model, constants, cells, shear, initial, exact, scheme, flux, invariantDomain, time, snapshotEvery }
 
 def decode (text : String) : D Case := do
   let (o, version) ← caseHeader text
@@ -91,26 +123,55 @@ def decode (text : String) : D Case := do
 
 private def finitePoint (p : Area Float) : Bool := p.1.isFinite && p.2.isFinite
 
+/-- Store density, the two momenta and energy as values at the driver boundary. -/
+abbrev EulerCell := Vector Float 4
+
+def eulerCell (u : Euler.State Float) : EulerCell := #v[u 0, u 1, u 2, u 3]
+
+def eulerCoordinates (u : EulerCell) : List Float := u.toArray.toList
+
+def eulerComponents : List String :=
+  ["density", "x_momentum_density", "y_momentum_density", "total_energy_density"]
+
+def eulerAdmissible (gamma : Float) (u : EulerCell) : Bool :=
+  let p := Euler.pressure gamma u.get
+  u.toArray.all (·.isFinite) && u[0] > 0 && p.isFinite && p > 0
+
+inductive Sampled where
+  | scalar (values : Array Float)
+  | euler (values : Array EulerCell)
+
+def Sampled.scalar? : Sampled → Option (Array Float)
+  | .scalar values => some values
+  | _ => none
+
+def Sampled.euler? : Sampled → Option (Array EulerCell)
+  | .euler values => some values
+  | _ => none
+
+private def Sampled.rows : Sampled → Array (List Float)
+  | .scalar values => values.map fun u => [u]
+  | .euler values => values.map eulerCoordinates
+
+private def Sampled.components : Sampled → List String
+  | .scalar _ => ["u"]
+  | .euler _ => eulerComponents
+
 structure Resolved (n : Nat) where
   grid : Periodic.Generated Float n
   seam : Periodic.SeamData Float n
   vertices : Array (List (Area Float))
-  initial : Array Float
+  initial : Sampled
 
 def spacing (n : Nat) : Float := 1 / n.toFloat
 variable {n : Nat}
 
-private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n) (condition : Condition)
-    (t : Float) : D (Array Float) := do
-  let consts := c.constants.map (·.value)
-  let evaluate (x y : Float) := Expr.eval { x, y, t, consts } condition.u.expr
-  let checked (i : Nat) (x y : Float) : D Float := do
-    let u := evaluate x y
-    if !x.isFinite || !y.isFinite || !u.isFinite then
-      throw s!"{path}.u: non-finite value or sample point in cell {i} (x = {x}, y = {y})"
-    return u
+private def sampleField {S : Type} (c : Case) (grid : Periodic.Generated Float n)
+    (sampling : Sampling) (zero : S) (add : S → S → S) (scale : Float → S → S)
+    (checked : Nat → Float → Float → D S) (valid : S → Bool) (averageError : Nat → String) :
+    D (Array S) := do
   let q := spacing n
-  let (split, points) := match condition.sampling with
+  let (split, points) := match sampling with
     | .center => (1, 0)
     | .gauss k => (1, k)
     | .composite m k => (m, k)
@@ -130,14 +191,45 @@ private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n
       let (x, y) := grid.centers.toArray[i]!
       result := result.push (← checked i x y)
     else
-      let mut sum := 0.0
+      let mut sum := zero
       for (y, wy) in xs[i / n]! do
         for (xi, wx) in xs[i % n]! do
           let u ← checked i (xi + c.shear * y) y
-          sum := sum + (wx * wy) * u
-      if !sum.isFinite then throw s!"{path}.u: non-finite average in cell {i}"
+          sum := add sum (scale (wx * wy) u)
+      unless valid sum do throw (averageError i)
       result := result.push sum
   return result
+
+private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n) (condition : Condition)
+    (t : Float) : D Sampled := do
+  let consts := c.constants.map (·.value)
+  let evaluate (field : Field) (key : String) (i : Nat) (x y : Float) : D Float := do
+    let value := Expr.eval { x, y, t, consts } field.expr
+    if !x.isFinite || !y.isFinite || !value.isFinite then
+      throw s!"{path}.{key}: non-finite value or sample point in cell {i} (x = {x}, y = {y})"
+    return value
+  match c.model, condition.fields with
+  | .advection _, .scalar u | .burgers, .scalar u =>
+    return .scalar (← sampleField c grid condition.sampling 0 (· + ·) (· * ·)
+      (evaluate u "u") Float.isFinite (fun i => s!"{path}.u: non-finite average in cell {i}"))
+  | .euler gamma, .euler rho vx vy p =>
+    let checked (i : Nat) (x y : Float) : D EulerCell := do
+      let r ← evaluate rho "density" i x y
+      let u ← evaluate vx "velocity[0]" i x y
+      let v ← evaluate vy "velocity[1]" i x y
+      let pressure ← evaluate p "pressure" i x y
+      unless r > 0 do throw s!"{path}.density: must be positive in cell {i}"
+      unless pressure > 0 do throw s!"{path}.pressure: must be positive in cell {i}"
+      let mx := r * u
+      let my := r * v
+      let q := #v[r, mx, my, pressure / (gamma - 1) + (mx * u + my * v) / 2]
+      unless eulerAdmissible gamma q do throw s!"{path}: inadmissible conserved state in cell {i}"
+      return q
+    return .euler (← sampleField c grid condition.sampling (#v[0, 0, 0, 0])
+      (fun a b => Vector.ofFn fun k => a[k] + b[k]) (fun w a => Vector.ofFn fun k => w * a[k])
+      checked (eulerAdmissible gamma)
+      (fun i => s!"{path}: inadmissible averaged state in cell {i}"))
+  | _, _ => throw s!"{path}: fields do not match the model"
 
 def resolve (c : Case) {n : Nat} (h : 2 ≤ n) : D (Resolved n) := do
   if n * n > maxCells then throw s!"$.mesh.cells: squared cell count must be at most {maxCells}"
@@ -165,7 +257,7 @@ def resolve (c : Case) {n : Nat} (h : 2 ≤ n) : D (Resolved n) := do
     throw "$.mesh.shear: invalid periodic geometry"
   return ⟨grid, seam, vertices, ← sample "$.initial_condition" c grid c.initial 0⟩
 
-def reference (c : Case) (r : Resolved n) (time : Option Float) : D (Option (Array Float)) := do
+def reference (c : Case) (r : Resolved n) (time : Option Float) : D (Option Sampled) := do
   match c.exact, time with
   | none, _ => pure none
   | some _, none => throw "$.exact_solution: the case has an exact solution, so a time is required"
@@ -175,6 +267,10 @@ def reference (c : Case) (r : Resolved n) (time : Option Float) : D (Option (Arr
 
 def wordsHash (words : Array String) : String :=
   Sha256.hash (Lean.toJson words).compress.toUTF8
+
+private def Sampled.words : Sampled → Array String
+  | .scalar values => values.map word
+  | .euler values => (Array.ofFn fun i : Fin 4 => values.map (fun q => word q[i])).flatten
 
 def samplingJson (sampling : Sampling) : Json :=
   let rule := match sampling with
@@ -191,20 +287,26 @@ def geometryHashes (r : Resolved n) : List (String × Json) :=
   [("widths_words_sha256", toJson (wordsHash (Array.replicate (n * n) (word (spacing n))))),
    ("centers_words_sha256", toJson (wordsHash (r.grid.centers.toArray.flatMap (pointWords · |>.toArray)))),
    ("vertices_words_sha256", toJson (wordsHash (r.vertices.flatMap (fun vs => (vs.flatMap pointWords).toArray)))),
-   ("initial_state_words_sha256", toJson (wordsHash (r.initial.map word)))]
+   ("initial_state_words_sha256", toJson (wordsHash r.initial.words))]
 
 def report (c : Case) (r : Resolved n) (t : Option Float) : D Json := do
   let exact ← reference c r t
-  let condition (f : Condition) (values : Array Float) (extra : List (String × Json)) :=
-    Json.mkObj ([("sampling", samplingJson f.sampling), ("fields", Json.mkObj [("u", toJson f.u.source)]),
-      ("components", toJson ["u"]), ("state", toJson (values.map fun x => [word x]))] ++ extra)
+  let condition (f : Condition) (values : Sampled) (extra : List (String × Json)) :=
+    let fields := match f.fields with
+      | .scalar u => [("u", toJson u.source)]
+      | .euler rho vx vy p => [("density", toJson rho.source), ("velocity", toJson [vx.source, vy.source]),
+          ("pressure", toJson p.source)]
+    Json.mkObj ([("sampling", samplingJson f.sampling), ("fields", Json.mkObj fields),
+      ("components", toJson values.components), ("state", toJson (values.rows.map fun row => row.map word))] ++ extra)
   let model := match c.model with
     | .advection (ax, ay) =>
       Json.mkObj [("name", toJson "advection"), ("velocity_words", toJson [word ax, word ay])]
     | .burgers => Json.mkObj [("name", toJson "burgers")]
+    | .euler gamma => Json.mkObj [("name", toJson "euler"), ("gamma_word", toJson (word gamma))]
   let scheme := match c.scheme with
     | .muscl limiter => [("reconstruction", toJson "muscl"), ("limiter", toJson limiter)]
-    | _ => [("reconstruction", toJson "first-order")]
+    | .weno epsilon => [("reconstruction", toJson "weno-js5"), ("weno_epsilon_word", toJson (word epsilon))]
+    | .firstOrder => [("reconstruction", toJson "first-order")]
   let stop := match c.time.stop with
     | .finalTime finish => ("final_time_word", toJson (word finish))
     | .steps count => ("steps", toJson count)
@@ -219,9 +321,9 @@ def report (c : Case) (r : Resolved n) (t : Option Float) : D Json := do
     ("exact_solution", match c.exact, exact, t with
       | some f, some values, some time =>
         condition f values [("time_word", toJson (word time)),
-          ("state_words_sha256", toJson (wordsHash (values.map word)))]
+          ("state_words_sha256", toJson (wordsHash values.words))]
       | _, _, _ => Json.null),
-    ("scheme", Json.mkObj scheme),
+    ("scheme", Json.mkObj (scheme ++ (c.flux.toList.map fun flux => ("flux", toJson flux.name)))),
     ("time", Json.mkObj ([("integrator", toJson c.time.integrator), ("policy", toJson c.time.policy),
       ("cfl_word", toJson (word c.time.cfl)), ("cfl_max_word", toJson (word c.time.cflMax)), stop])),
     ("output", Json.mkObj [("snapshot_every", toJson c.snapshotEvery)])] ++ geometryHashes r)

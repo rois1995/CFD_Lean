@@ -1,5 +1,5 @@
 import CFDLean.Exec.E1.Binary64
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 import CFDLeanFP.Binary64.Constants
 import FloatLib.Floats.Formats.IEEE754.Native.Roundoff
 import FloatLib.Floats.Formats.BinaryInterchange.Model.RealSemantics

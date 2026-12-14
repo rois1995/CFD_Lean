@@ -1,0 +1,109 @@
+--- a/FVMain.lean
++++ b/FVMain.lean
+@@ -1,4 +1,5 @@
+ import RunOutput
++import CFDLean.Exec.FV.Contracts.RunManifest
+ import CFDLean.Exec.E1.SSPRK3Checker
+ import CFDLean.Exec.E1.IntervalLimiter
+ import CFDLean.Exec.E1.SharedIntervalLimiter
+@@ -300,7 +301,8 @@
+     (reference : Float → Except String (Option (Array (List Float)))) (certificates : Certificates S)
+     (r : FV1D.ReconstructionOption Float) (mesh : FV1D.MeshOption Float) (w xs : Array Float)
+     (setup : RunSetup) (dump : Bool) (options : NumericalOptions) (output : Option RunOutput.Options)
+-    (args : List String) : IO UInt32 := do
++    (args : List String) (path : FV.Contracts.Certification.Path) (legacyEligible : Bool)
++    (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+   let h := minArray w
+   let plan ← match planRun options h physics initial with
+     | .ok plan => pure plan
+@@ -328,6 +330,12 @@
+     intervalEvidence request setup.burgers r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
+   let eulerInterval ← (output.bind (·.eulerInterval)).mapM fun request =>
+     eulerIntervalEvidence request setup.gamma r mesh options modelName spatial setup.meshKind w.size (rows initial)
++  let guarantees ← output.mapM fun _ => do
++    let provenance ← request.mapM fun _ => do
++      let revision ← e1Revision "--guarantees"
++      let executable ← IO.appPath
++      return (revision, ← sha256 #["--zero", "--", executable.toString])
++    FV.Contracts.Certification.collectGuarantees path request w.size plan.count options.cfl options.cflMax initial row provenance
+   let target := options.schedule.target.elim Json.null RunOutput.number
+   let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiter
+     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
+@@ -341,6 +349,7 @@
+     writer.diagnostics.flush
+   let result ← evolve physics options plan h initial fun saved => do
+     certificates.observe saved
++    if let some collector := guarantees then collector.observe saved
+     if let some evidence := interval then evidence.observe saved.dt (rows saved.output)
+     if let some evidence := eulerInterval then evidence.observe saved.dt (rows saved.output)
+     if let some writer := writer then
+@@ -363,7 +372,11 @@
+     let eulerEvidence ← eulerInterval.mapM (·.finish steps)
+     let runSummary := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
+       ("stage_cfl_above_planned", toJson summary.abovePlanned)]
+-    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++ eulerEvidence.toList
++    let guaranteed ← guarantees.mapM fun collector => do
++      let legacy := FV.Contracts.Certification.legacyReferences legacyEligible writer.options.e1sBudget.isSome
++        e1 e1s evidence eulerEvidence
++      return ("guarantees", ← collector.finish steps legacy)
++    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++ eulerEvidence.toList ++ guaranteed.toList
+       }.finish steps time exact e1 e1s
+   if summary.abovePlanned > 0 then
+     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
+@@ -427,7 +440,7 @@
+ /-- Run a resolved case through the unified interface. The case was validated before this call. -/
+ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : CaseFile.Resolved)
+     (cellsOverride snapshotOverride : Option Nat) (dump : Bool) (output : Option RunOutput.Options)
+-    (args : List String) : IO UInt32 := do
++    (args : List String) (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+   let c := res.case
+   let n := res.mesh.widths.size
+   let r : FV1D.ReconstructionOption Float := match c.scheme with
+@@ -481,7 +494,9 @@
+     ++ extra)
+   let run {S : Type} (model : FV1DDriver.Model) (physics : Physics S) (initial : Array S)
+       (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup) :=
++    let legacyEligible := match model with | .burgers => burgersEligible r options mesh | _ => false
+     driveUnified model physics initial columns row reference certificates r mesh w xs setup dump options output args
++      ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request
+   let dispatch : IO UInt32 ← match c.model with
+   | .burgers => do
+     let initial := res.initial.map (·[0]!)
+@@ -516,7 +531,8 @@
+   dispatch
+
+ /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
+-private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options) : IO UInt32 := do
++private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options)
++    (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+   let bad (msg : String) : IO UInt32 := do
+     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
+     return 1
+@@ -543,14 +559,25 @@
+   let output := output.map fun o => match snapshotOverride, c.snapshotEvery with
+     | none, some k => { o with every := k }
+     | _, _ => o
+-  runCase path bytes content res cells snapshotOverride dump output args
++  runCase path bytes content res cells snapshotOverride dump output args request
+
+ def main (args : List String) : IO UInt32 := do
+   let bad (msg : String) : IO UInt32 := do
+     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
+     return 1
++  let (args, requestFile) ← match FV.Contracts.Certification.splitGuarantees args with
++    | .ok result => pure result
++    | .error msg => return ← bad msg
+   let rawArgs := args
+   let (args, output) ← match RunOutput.parse args (enableInterval := true) with
+     | .ok result => pure result
+     | .error e => return ← bad e
+-  caseMain rawArgs args output
++  if requestFile.isSome && output.isNone then return ← bad "--guarantees requires --output"
++  let request ← match requestFile with
++    | none => pure none
++    | some file => do
++      let bytes ← try IO.FS.readBinFile file catch e => return ← bad s!"cannot read {file}: {e}"
++      match FV.Contracts.Certification.parseGuarantees bytes with
++      | .error msg => return ← bad msg
++      | .ok value => pure (some value)
++  caseMain rawArgs args output request

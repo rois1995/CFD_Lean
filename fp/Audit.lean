@@ -146,3 +146,35 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 -- Lean core, route for -
 #print axioms Float.Model.UnpackedFloat.unpackExponent_packComponents
 #print axioms Float.Model.UnpackedFloat.unpackMantissa_packComponents
+
+-- FP2-LOCAL theorem types and transitive axiom dependencies
+
+-- C3 replacement statements over the shared kernel
+#check @CFDLeanFP.BurgersFE.shared_fe_reference
+#print axioms CFDLeanFP.BurgersFE.shared_fe_reference
+#check @CFDLeanFP.BurgersFE.shared_local_words
+#print axioms CFDLeanFP.BurgersFE.shared_local_words
+#check @CFDLeanFP.BurgersFE.shared_local_finite
+#print axioms CFDLeanFP.BurgersFE.shared_local_finite
+#check @CFDLeanFP.BurgersFE.shared_local_defect
+#print axioms CFDLeanFP.BurgersFE.shared_local_defect
+
+-- FP2-TRAJ prefix theorem and its transitive axiom dependencies
+#check @CFDLeanFP.BurgersFE.trajectory_prefix
+#print axioms CFDLeanFP.BurgersFE.trajectory_prefix
+
+-- FP2-RUN, pure checker with an explicit driver capture premise
+#check @CFDLeanFP.BurgersFE.manifest_sound
+#print axioms CFDLeanFP.BurgersFE.manifest_sound
+
+#print axioms CFDLeanFP.BurgersFE.blend_cell_finite
+#print axioms CFDLeanFP.BurgersFE.step_bound
+#print axioms CFDLeanFP.BurgersFE.ssprk3_trajectory_prefix
+
+-- FP3-RUN, serialized prefix bounds with the explicit driver capture premise
+#check @CFDLeanFP.BurgersFE.ssprk3_manifest_sound
+#print axioms CFDLeanFP.BurgersFE.ssprk3_manifest_sound
+
+#print axioms CFDLeanFP.BurgersFE.scheduled_step_emits_pure_output
+#print axioms CFDLeanFP.BurgersFE.uniform_burgers_ssprk3_emits_observed_output
+#print axioms CFDLeanFP.BurgersFE.ssprk3_emitted_prefix_is_captured

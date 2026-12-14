@@ -1,0 +1,103 @@
+{
+  "scope": "specifications/CONTRACTS-C1-proposal.md",
+  "status": "accepted",
+  "baseline": "286f3097c1577cce970ee0539304297509748bec",
+  "results": [
+    {
+      "id": "C1-FACE",
+      "claim": "Identity for the executed Rusanov face transfer, its orientation and the zero-rate branch.",
+      "principles": [
+        3,
+        5,
+        7,
+        17
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.rusanov_zero",
+        "CFDLean.Exec.FV.Contracts.rusanov_face",
+        "CFDLean.Exec.FV.Contracts.rusanov_reverse"
+      ]
+    },
+    {
+      "id": "C1-FE",
+      "claim": "A convex decomposition of the shared first-order periodic cell update, with a Rusanov bar-state realization.",
+      "principles": [
+        3,
+        5,
+        7,
+        8
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+        "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition",
+        "CFDLean.Exec.FV.Contracts.advance_rusanov_mem"
+      ]
+    },
+    {
+      "id": "C1-B",
+      "claim": "Uniform periodic Burgers interval preservation at the accepted per-interface CFL.",
+      "principles": [
+        3,
+        7,
+        8,
+        16
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.burgers_bounds",
+        "CFDLean.Exec.FV.Contracts.burgers_step_bounds",
+        "CFDLean.Exec.FV.Contracts.burgers_profile_eq"
+      ]
+    },
+    {
+      "id": "C1-E",
+      "claim": "Uniform periodic ideal-gas Euler strict admissibility at the accepted FVP-P adjacent-rate CFL.",
+      "principles": [
+        3,
+        7,
+        8,
+        16
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.euler_split_update",
+        "CFDLean.Exec.FV.Contracts.euler_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_step_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_profile_eq"
+      ]
+    },
+    {
+      "id": "C1-BAL",
+      "claim": "Volume-weighted periodic conservation for the two instantiated shared updates.",
+      "principles": [
+        3,
+        5,
+        7,
+        8
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.burgers_balance",
+        "CFDLean.Exec.FV.Contracts.euler_balance"
+      ]
+    },
+    {
+      "id": "C1-SSP",
+      "claim": "SSPRK2/3 convex-domain lift with stagewise CFL and ideal-gas Euler positivity on the executed real tableau.",
+      "principles": [
+        2,
+        7,
+        8,
+        10,
+        11
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+        "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+        "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible"
+      ]
+    }
+  ],
+  "freeze": "reviews/CONTRACTS/C1-Contract-Freeze.md",
+  "reviewed_proposal_revision": "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c",
+  "accepted_revision": "509e0da2516987ef08e9e04ce23118b4e3648512",
+  "acceptance_record": "reviews/CONTRACTS/C1-Acceptance.md"
+}
