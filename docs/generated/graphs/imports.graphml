@@ -500,6 +500,18 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Paths.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
       <data key="node_layer">Exec</data>
@@ -3560,6 +3572,26 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" target="CFDLean.Exec.FV.Instances.BurgersHLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3680,6 +3712,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3696,11 +3733,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Instances.BurgersHLL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>

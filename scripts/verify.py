@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1554,6 +1554,23 @@ def blk_catalog_bindings(rows):
         recovered[name] = "BLK-RECOVER"
     return index, recovered
 
+
+
+def blk_followup_catalog_index(milestone):
+    """Match the reviewed proposal bytes and claims before adding theorem bindings."""
+    path = f"specifications/CONTRACTS-{milestone}-results.json"
+    revision = "97817a4b54ff96b8caf1a681389efa3ffb7cd05c"
+    freeze = f"reviews/CONTRACTS/{milestone}-Contract-Freeze.md"
+    record = json.loads(read_source(path))
+    frozen = json.loads(git_blob(revision, path))
+    if (record.get("reviewed_proposal_revision") != revision or record.get("freeze_record") != freeze
+            or revision not in read_source(freeze).decode()
+            or record.get("status") != "scope frozen pending implementation"
+            or record["baseline"] != frozen["baseline"] or record["scope"] != frozen["scope"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
+        raise ValueError(f"{milestone} claims differ from the independently frozen proposal")
+    return catalog_index(milestone, record)
 
 
 U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
@@ -5749,6 +5766,7 @@ def main(record_raw_types=False):
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
+    fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -5919,7 +5937,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
-        "benchmarks/ReviewCases/BlockFirstOrder.lean",
+        "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md",
+        "benchmarks/ReviewCases/BlockHLLX.lean", "benchmarks/ReviewCases/BlockFirstOrder.lean",
         "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
         "benchmarks/ReviewCases/BlockEuler.lean",
         "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",

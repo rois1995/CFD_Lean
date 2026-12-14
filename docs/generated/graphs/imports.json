@@ -575,6 +575,20 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/Paths.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
@@ -4322,6 +4336,34 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "target": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
       "kind": "import",
@@ -4491,6 +4533,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
       "kind": "import",
       "source_layer": "Exec",
@@ -4513,13 +4562,6 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.FV.Contracts.Blocks",
-      "target": "CFDLean.Exec.FV.Instances.BurgersHLL",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

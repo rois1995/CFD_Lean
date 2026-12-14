@@ -13,7 +13,10 @@
         17,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq"
+      ]
     },
     {
       "id": "BLK-HLLX-REFINE",
@@ -26,7 +29,14 @@
         16,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident"
+      ]
     },
     {
       "id": "BLK-HLLX-PATH",
@@ -42,7 +52,12 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem"
+      ]
     },
     {
       "id": "BLK-HLLX-DRIVER",
