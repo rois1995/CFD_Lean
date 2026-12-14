@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "5137f7f162ce9e38b4f4d555ff309c8b0de29c68d8b18c84041caf0a93899ef7"
+RAW_TYPES_SHA256 = "6b145b356af7f15ffd9b2627330ff6631e1b0b5aae345ad87125d0d5c346a620"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -3093,8 +3093,12 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
-        # The BLK exact replay is separate from the archived verification workflow.
+        # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
+        active = active.replace(b"\n          python3 benchmarks/ReviewCases/blk_invariant_oracle.py\n", b"\n", 1)
+        active = active.replace(
+            b'\n          if git cat-file -e "$BASE_SHA:.github/scripts/check_blk_extension.py"; then git show '
+            b'"$BASE_SHA:.github/scripts/check_blk_extension.py" | python3 - "$BASE_SHA" HEAD; fi\n', b"\n", 1)
     if path in CI_PROFILE_WORKFLOWS and hashlib.sha256(active).hexdigest() == CI_PROFILE_WORKFLOWS[path]:
         return git_blob(PRE_CI_PROFILES, path)
     return active
@@ -5909,7 +5913,10 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
-        "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean"))
+        "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
+        "benchmarks/ReviewCases/BlockEuler.lean",
+        "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",
+        ".github/scripts/test_check_blk_extension.py"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:

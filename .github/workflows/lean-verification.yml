@@ -40,6 +40,7 @@ jobs:
         run: |
           python3 -m unittest discover -s .github/scripts
           python3 .github/scripts/check_proposals.py "$BASE_SHA" HEAD
+          if git cat-file -e "$BASE_SHA:.github/scripts/check_blk_extension.py"; then git show "$BASE_SHA:.github/scripts/check_blk_extension.py" | python3 - "$BASE_SHA" HEAD; fi
           docs_only=$(python3 .github/scripts/check_docs.py "$BASE_SHA" "$HEAD_SHA")
           echo "Documentation fast path: $docs_only" >&2
           echo "only=$docs_only" >> "$GITHUB_OUTPUT"
@@ -163,6 +164,7 @@ jobs:
         run: |
           set -euo pipefail
           ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls
+          python3 benchmarks/ReviewCases/blk_invariant_oracle.py
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
