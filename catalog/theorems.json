@@ -14167,6 +14167,149 @@
       ],
       "summary": "The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.unlimited_muscl_trace_outside",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An unlimited midpoint from actual uniform periodic means can exceed their interval.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.rawLineTraces_eq_lift",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The strict periodic provider evaluates the shared trace lift without fallback.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_periodic_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Bounded scalar periodic midpoint traces meet the reconstruction and partition contracts.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_cartesian_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed directional Cartesian limiter instantiates the interval reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_barth_jespersen_cartesian_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed Cartesian Barth–Jespersen path instantiates the interval reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_periodic_contract",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Conservative scaling of the actual periodic JS5 endpoints and midpoint supplies the interval guard.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianWenoPoint_component_mean",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The raw Cartesian WENO endpoints and transverse Lobatto nodes recover each conserved mean.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_cartesian_contract",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One cellwise factor supplies the interval guard for the actual Cartesian WENO and Lobatto samples.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_lobatto_mean",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler three-node reconstruction recovers all three conserved components.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_reconstructedRun_mem",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The area-generic split proves strict Euler membership on the real periodic tableau under the actual stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_reconstructedRun_mem",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The accepted area-generic two-dimensional split proves strict Euler membership on the concrete Cartesian tableau under its actual stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
     }
   ]
 }

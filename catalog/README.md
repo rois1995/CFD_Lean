@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1087 promised theorems, grouped by layer.
+1098 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 410 | 0 | 388 | 0 | 22 |
-| **Total** | 1087 | 17 | 841 | 30 | 199 |
+| Execution | 421 | 0 | 399 | 0 | 22 |
+| **Total** | 1098 | 17 | 852 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 871 |
+| FVM | 882 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -127,7 +127,7 @@ that this file equals the generated text. Do not edit by hand.
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
 | BLK-HLLX | pending | 20 |
-| BLK-HO | pending | 37 |
+| BLK-HO | pending | 48 |
 
 ## Foundations (12)
 
@@ -841,7 +841,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | pending | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | pending | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (410)
+## Execution (421)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1255,3 +1255,14 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction` | BLK-HO-MUSCL | FVM | pending | Actual periodic left and right traces and conservative sample means instantiate the reconstruction contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition` | BLK-HO-MUSCL | FVM | pending | Each Cartesian line and quadrature index has its own balanced subcell chain. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction` | BLK-HO-MUSCL | FVM | pending | The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.unlimited_muscl_trace_outside` | BLK-HO-MUSCL | FVM | pending | An unlimited midpoint from actual uniform periodic means can exceed their interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.rawLineTraces_eq_lift` | BLK-HO-MUSCL | FVM | pending | The strict periodic provider evaluates the shared trace lift without fallback. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_periodic_contract` | BLK-HO-MUSCL | FVM | pending | Bounded scalar periodic midpoint traces meet the reconstruction and partition contracts. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_cartesian_contract` | BLK-HO-MUSCL | FVM | pending | The executed directional Cartesian limiter instantiates the interval reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_barth_jespersen_cartesian_contract` | BLK-HO-MUSCL | FVM | pending | The executed Cartesian Barth–Jespersen path instantiates the interval reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_periodic_contract` | BLK-HO-WENO | FVM | pending | Conservative scaling of the actual periodic JS5 endpoints and midpoint supplies the interval guard. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianWenoPoint_component_mean` | BLK-HO-WENO | FVM | pending | The raw Cartesian WENO endpoints and transverse Lobatto nodes recover each conserved mean. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_cartesian_contract` | BLK-HO-WENO | FVM | pending | One cellwise factor supplies the interval guard for the actual Cartesian WENO and Lobatto samples. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_lobatto_mean` | BLK-HO-EULER | FVM | pending | The Euler three-node reconstruction recovers all three conserved components. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_reconstructedRun_mem` | BLK-HO-EULER | FVM | pending | The area-generic split proves strict Euler membership on the real periodic tableau under the actual stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_reconstructedRun_mem` | BLK-HO-EULER | FVM | pending | The accepted area-generic two-dimensional split proves strict Euler membership on the concrete Cartesian tableau under its actual stage guards. |

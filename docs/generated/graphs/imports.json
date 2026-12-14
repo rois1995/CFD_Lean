@@ -603,6 +603,20 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianChains.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianMUSCL.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianSamples.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
@@ -615,6 +629,13 @@
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/EulerStages.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
@@ -650,6 +671,13 @@
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicChains.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
@@ -4511,6 +4539,41 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
       "kind": "import",
@@ -4534,6 +4597,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "target": "CFDLean.Exec.FV.Contracts.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4618,6 +4695,41 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4855,7 +4967,28 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4884,6 +5017,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

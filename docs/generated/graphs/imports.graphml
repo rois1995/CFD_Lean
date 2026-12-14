@@ -524,6 +524,18 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianChains.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianMUSCL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianSamples.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Chains</data>
       <data key="node_layer">Exec</data>
@@ -535,6 +547,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Euler</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/EulerStages.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers</data>
@@ -565,6 +583,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicChains.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Step">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Step</data>
@@ -3713,6 +3737,31 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3729,6 +3778,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3789,6 +3848,31 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3958,7 +4042,22 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3979,6 +4078,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
