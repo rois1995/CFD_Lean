@@ -78,6 +78,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriRequest" [label="CFDLean.Exec.FV.Contracts.APrioriRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRequest", path="CFDLean/Exec/FV/Contracts/APrioriRequest.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" [label="CFDLean.Exec.FV.Contracts.APrioriRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRun", path="CFDLean/Exec/FV/Contracts/APrioriRun.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" [label="CFDLean.Exec.FV.Contracts.APrioriSSPRK3", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriSSPRK3", path="CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" [label="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL", path="CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [label="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder", path="CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" [label="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D", path="CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" [label="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes", path="CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean"];
@@ -604,6 +605,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriRun" -> "FV1DUnifiedDriver" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" -> "CFDLean.Exec.FV.Contracts.Blocks.Interfaces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -628,6 +630,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Blocks.Interfaces" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.Tableau" -> "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.Tableau" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" [kind="import", source_layer="Exec", target_layer="Exec"];

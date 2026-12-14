@@ -554,6 +554,13 @@
       "path": "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
@@ -4238,6 +4245,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "target": "CFDLean.Exec.FV.CellRates",
       "kind": "import",
@@ -4401,6 +4415,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
       "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

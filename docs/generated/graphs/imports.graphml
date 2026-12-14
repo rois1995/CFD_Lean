@@ -482,6 +482,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriSSPRK3</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
       <data key="node_layer">Exec</data>
@@ -3496,6 +3502,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" target="CFDLean.Exec.FV.CellRates">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3612,6 +3623,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Tableau" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
