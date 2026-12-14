@@ -33,3 +33,23 @@ Explore the capability hierarchy or follow Lean imports. Import arrows point fro
 </section>
 
 Use the [capability map](CAPABILITIES.md) and [architecture graph](ARCHITECTURE-GRAPH.md) for static diagrams, evidence and GraphML/DOT downloads.
+The capability graph includes the first-order block contracts, the HLL
+paths and the reconstructed invariant-domain paths. In the module graph,
+search for `CFDLean.Exec.FV.Contracts.Blocks` to follow their imports and
+for `CFDLean.Verification.Blocks` to find the proof bridges.
+
+## Regenerate the graphs
+
+Generate the capability hierarchy from [the capability registry](../catalog/capabilities.json)
+and the theorem catalog. Generate the module graph from the actual Lean
+imports. Commit the generated diagrams and JSON, DOT and GraphML exports.
+
+```sh
+python3 scripts/generate_capabilities.py
+python3 scripts/generate_import_graph.py
+python3 scripts/generate_capabilities.py --check
+python3 scripts/generate_import_graph.py --check
+```
+
+The documentation CI and [release documentation workflow](../.github/workflows/documentation-release.yml)
+check those exports and build the site from the selected revision.

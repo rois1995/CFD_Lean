@@ -44,6 +44,8 @@ The [retirement audit](../../reviews/CONTRACTS/C3-Closure-Audit.md) traces the o
 
 ## Contributor guides by block
 
+Choose the shared extension point in the [block extension guide](../guides/block-extensions.md) before following the guide for that block.
+
 | To add | Guide |
 | --- | --- |
 | An equation or physical model | [Physics model](../guides/physics-model.md) |
@@ -55,3 +57,4 @@ The [retirement audit](../../reviews/CONTRACTS/C3-Closure-Audit.md) traces the o
 | A diffusive term or source | [Diffusion and sources](../guides/residual-terms.md) |
 | An execution representation or backend | [Executable kernel](../guides/executable-kernel.md) |
 | A proof or machine certificate | [Proof certificate](../guides/proof-certificate.md) |
+| A versioned run manifest or payload | [Manifest schema](../guides/manifest-schema.md) |

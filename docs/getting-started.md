@@ -9,6 +9,8 @@ lake exe fv1d --case cases/burgers-sine.json
 
 The [execution guide](../CFDLean/Exec/README.md) lists the driver arguments and refinement modules. The [FV1D benchmarks](../benchmarks/fv1d/README.md) describe an independent Euler density-wave control. Read the [Lean performance guide](LEAN_PERFORMANCE.md#6-run-lean-under-a-memory-cap) before a local Lean run.
 
+For existing cases and output readers, see [upgrade to v0.3](guides/upgrade-v0.3.md). For new numerical paths, follow [the block interfaces](guides/block-extensions.md).
+
 For changes that affect capabilities or imports, regenerate and commit the affected files.
 
 ```bash

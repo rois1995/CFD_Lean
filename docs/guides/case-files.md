@@ -73,16 +73,18 @@ Burgers cases accept optional `scheme.flux`. Use `"hll"` with
 default Burgers flux explicitly. Advection and Euler cases reject
 `scheme.flux` at decode time. HLL supports FE, SSPRK2 and SSPRK3 on
 periodic 1D and periodic 2D meshes. Indexed Burgers supports FE, with
-prescribed boundary values and either HLL or Rusanov.
+prescribed boundary values and either HLL or Rusanov. Its time settings
+select either an explicit fixed `dt` or a fixed or adaptive CFL-controlled
+schedule.
 
 The HLL scheduler sums the selected area-weighted Davis speeds over
 all face occurrences of each cell and divides once by its measure. The
 largest normalized cell rate plans the timestep and the guard checks it
 again at every FE input. On a uniform periodic line the resulting CFL
-can be twice the legacy maximum-face CFL at the same timestep. HLL and
-indexed Burgers require `0 < cfl ≤ cfl_max ≤ 1` for CFL-controlled
-runs. Indexed Burgers also checks the unit CFL limit on each explicitly
-fixed `dt` step.
+can be twice the legacy maximum-face CFL at the same timestep.
+CFL-controlled HLL and indexed Burgers cases require
+`0 < cfl ≤ cfl_max ≤ 1`. With explicit `dt`, indexed Burgers checks the
+unit CFL limit at each step.
 
 These runs report Float certification as unavailable. Their
 `exact_real_refinement` field identifies the conditional exact-real

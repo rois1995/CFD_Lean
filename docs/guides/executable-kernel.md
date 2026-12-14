@@ -1,5 +1,7 @@
 # Add an executable kernel
 
+Choose the interface that owns the new behavior in the [finite-volume blocks](block-extensions.md).
+
 1. Start in [Exec](../../CFDLean/Exec/README.md). Reuse the existing state operations, array traversal and indexing checks. Keep parsing, output, initialization and backend selection in the driver.
 2. Use the frozen mathematical operator as the specification. Propose and freeze a representation contract when adding new refinement promises, including storage, lengths, boundary handling, domain checks and execution scope. See the [FV1D array contract](../../specifications/FV1D-array.md).
 3. Prove the representation relation and exact-real pointwise refinement over ℝ, including degenerate valid sizes. Transfer only the invariants supported by the mathematical and representation hypotheses.

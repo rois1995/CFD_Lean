@@ -34,6 +34,9 @@ For inherited theorem types, see the [v4.36 port notes](evidence/port-types.md) 
 | Transfer and residual | [`NumericalTransfer`, `ExteriorTrace`, `fvResidual` and `SemiDiscrete`](CFDLean/Exec/FV/Kernel.lean) assemble oriented upwind or Rusanov transfers, signed residuals and volume mass action. Periodic faces use their neighbors. Fixed indexed fixtures supply exterior face states through the [fixed 2D adapter](CFDLean/Exec/FV/Fixed2DCompatibility.lean). |
 | Time | [`FV.runTableau`](CFDLean/Exec/FV/Tableau.lean) runs FE, SSPRK2 and SSPRK3 through the same callbacks. The [driver stage binding](FV1DDriverStages.lean) connects FE and blend actions to the stage observations and failure handling. |
 
+Follow the [block extension guide](docs/guides/block-extensions.md) for exact-real contract
+witnesses, driver selection and manifest changes.
+
 Trace the native entry points through [`fv1d` physics bindings](FV1DUnifiedDriver.lean), the shared
 [`fv2d` periodic binding](FV2Burgers.lean) and the [`fv2d` periodic and fixed dispatch](FV2Main.lean).
 For a missing capability, generalize the existing path with equality witnesses for its affected instances,
