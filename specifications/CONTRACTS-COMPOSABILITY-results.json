@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-COMPOSABILITY-proposal.md",
-  "status": "proposed",
+  "status": "frozen",
   "baseline": "b0553dcc230fae0621895813d3927d11ebd17371",
   "results": [
     {
@@ -98,5 +98,7 @@
         ]
       }
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "8e21c8ddaa84852117de995ecc4b5b894ddd0fd9",
+  "freeze_record": "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md"
 }
