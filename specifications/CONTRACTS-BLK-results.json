@@ -48,7 +48,14 @@
         10,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves",
+        "CFDLean.Exec.FV.Contracts.Blocks.fe_timeContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ssprk2_timeContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ssprk3_timeContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ssprk2_stageSafety",
+        "CFDLean.Exec.FV.Contracts.Blocks.ssprk3_stageSafety"
+      ]
     },
     {
       "id": "BLK-PATH",
@@ -61,7 +68,9 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem"
+      ]
     },
     {
       "id": "BLK-INST",
@@ -86,7 +95,9 @@
       ],
       "declarations": [
         "CFDLean.Exec.FV.Contracts.advance_rusanov_mem",
-        "CFDLean.Exec.FV.Contracts.euler_admissible"
+        "CFDLean.Exec.FV.Contracts.euler_admissible",
+        "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+        "CFDLean.Exec.FV.Contracts.ssprk3_mem"
       ]
     },
     {

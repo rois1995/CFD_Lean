@@ -1534,13 +1534,17 @@ def blk_catalog_bindings(rows):
     index = catalog_index("BLK", record)
     original = json.loads(git_blob(frozen["baseline"], RAW_TYPES))["theorems"]
     recovered = {}
-    for theorem in ("advance_rusanov_mem", "euler_admissible"):
+    for theorem, route in (
+            ("advance_rusanov_mem", "periodic_mem_of_witnesses"),
+            ("euler_admissible", "periodic_mem_of_witnesses"),
+            ("ssprk2_mem", "runTableau_preserves"),
+            ("ssprk3_mem", "runTableau_preserves")):
         name = f"CFDLean.Exec.FV.Contracts.{theorem}"
         if (index.pop(name, None) != ("BLK", "BLK-RECOVER")
                 or rows[name]["raw_type"] != original[name]["raw_type"]
                 or rows[name]["type"] != original[name]["type"]
-                or "CFDLean.Exec.FV.Contracts.Blocks.periodic_mem_of_witnesses" not in rows[name]["direct"]):
-            raise ValueError(f"BLK spatial recovery changed its original statement or proof route: {name}")
+                or f"CFDLean.Exec.FV.Contracts.Blocks.{route}" not in rows[name]["direct"]):
+            raise ValueError(f"BLK recovery changed its original statement or proof route: {name}")
         recovered[name] = "BLK-RECOVER"
     return index, recovered
 
@@ -5905,7 +5909,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
-        "benchmarks/ReviewCases/BlockControls.lean"))
+        "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:

@@ -11940,7 +11940,8 @@
         "FVM"
       ],
       "summary": "The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs.",
-      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP",
+      "also_satisfies": "BLK-RECOVER"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.ssprk3_mem",
@@ -11953,7 +11954,8 @@
         "FVM"
       ],
       "summary": "The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input.",
-      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP",
+      "also_satisfies": "BLK-RECOVER"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
@@ -12929,6 +12931,97 @@
       ],
       "summary": "The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL.",
       "source": "specifications/CONTRACTS-BLK-results.json BLK-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Every computed slot preserves the invariant under convex blends and the guard on each actual FE input.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.fe_timeContract",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing Forward Euler tableau satisfies the time contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk2_timeContract",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing SSPRK2 tableau has convex blend coefficients.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk3_timeContract",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing SSPRK3 tableau has convex blend coefficients.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk2_stageSafety",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The exact autonomous SSPRK2 FE guards follow from its two original stage premises.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ssprk3_stageSafety",
+      "id": "BLK-TIME",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The exact autonomous SSPRK3 FE guards follow from its three original stage premises.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-TIME"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem",
+      "id": "BLK-PATH",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-PATH"
     }
   ]
 }
