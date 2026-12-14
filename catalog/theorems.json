@@ -14310,6 +14310,97 @@
       ],
       "summary": "The accepted area-generic two-dimensional split proves strict Euler membership on the concrete Cartesian tableau under its actual stage guards.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_linear_pair_mean",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Opposite midpoints average to the mean for the selected Cartesian linear reconstruction.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scalar_cartesian_midpoint_contract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual four midpoint samples with directional means instantiate the Cartesian interval contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_muscl_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The raw conserved periodic Euler MUSCL samples have the exact mean and satisfy the contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_weno_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Raw periodic Euler WENO endpoints and Lobatto samples satisfy the contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_muscl_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both actual Cartesian Euler MUSCL reconstruction routes satisfy the sample contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_weno_contract",
+      "id": "BLK-HO-EULER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Actual Cartesian Euler WENO and transverse Lobatto samples meet the conservative reconstruction contract under strict membership.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.CartesianWeno.lineMeans_component",
+      "id": "BLK-HO-WENO",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A component of each reconstructed line mean is the shared transverse polynomial evaluated at that node.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-WENO"
     }
   ]
 }

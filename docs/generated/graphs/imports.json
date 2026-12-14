@@ -631,6 +631,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/EulerReconstruction.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
@@ -4602,6 +4609,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
       "kind": "import",
@@ -4982,6 +5003,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

@@ -10,14 +10,14 @@ namespace CFDLean.ReviewCases.BlockHOInstances
 open Exec Exec.FV Exec.FV.Contracts.Blocks
 open scoped BigOperators
 
-private abbrev repeated : Mesh ℝ where
+private abbrev repeatedMesh (α : Type) [Neg α] [OfNat α 1] : Mesh α where
   Cell := Unit
   Face := Bool
   Edge := Empty
   Node := Empty
   Incidence := Bool
   Point := Unit
-  Area := ℝ
+  Area := α
   BoundaryTag := Unit
   cells := #[()]
   orderedFaces := #[false, true, false, true, false, true]
@@ -30,6 +30,8 @@ private abbrev repeated : Mesh ℝ where
   incidences := fun _ => #[false, true]
   owner := id
   neighbor := fun _ => .inr ()
+
+private abbrev repeated : Mesh ℝ := repeatedMesh ℝ
 
 private abbrev one : FaceQuadrature repeated where
   count := fun _ => 1
@@ -107,6 +109,21 @@ private local instance : Scalar Rat where
   quarter := 1 / 4
   threeQuarters := 3 / 4
 
+private def repeatedUpdate (dt : Rat) : Rat :=
+  let mesh := repeatedMesh Rat
+  let cells : CellIndex mesh :=
+    { slot := fun _ => 0
+      cell_at_slot := by intro c; cases c; rfl
+      slot_of_cell := by intro i; change (0 : Fin 1) = i; exact Subsingleton.elim _ _ }
+  let model := Instances.advection (1 : Rat)
+  let pairValues (side : mesh.Incidence) : Rat := if side then 1 else 0
+  let ordered := transfers (m := mesh) (upwind id) (fun (_ : Unit) _ _ _ => 0) () pairValues
+  let op := fvOperator (m := mesh) model 1 (fun _ _ => scatter model cells ordered)
+  advanceFV model op 0 dt (fun _ => 1/2) ()
+
+#guard repeatedUpdate (1/4) == -1/4
+#guard repeatedUpdate (1/12) == 1/4
+
 private def stepMean (c : Fin 8) : Rat := if c.val < 4 then 0 else 1
 
 private def stepRaw (c : Fin 8) : Rat × Rat × Rat :=
@@ -123,6 +140,18 @@ private def stepScaled (c : Fin 8) : Rat × (Rat × Rat × Rat) :=
 private def stepTransfer (c : Fin 8) : Rat :=
   Scalar.rusanov (stepScaled c).2.2.2 (stepScaled (nextIdx c)).2.1
 
+private def guardedWenoCell (c : Fin 8) : Bool :=
+  let (l, m, r) := (stepScaled c).2
+  let rate (l r : Rat) := max (Scalar.abs l) (Scalar.abs r)
+  let lExt := rate (stepScaled (prevIdx c)).2.2.2 l
+  let rExt := rate r (stepScaled (nextIdx c)).2.1
+  let lAux := rate l m
+  let rAux := rate m r
+  let dt : Rat := 1/16
+  decide (0 ≤ l ∧ l ≤ 1 ∧ 0 ≤ m ∧ m ≤ 1 ∧ 0 ≤ r ∧ r ≤ 1 ∧
+    dt * (lExt + lAux) ≤ 1/6 ∧ dt * (lAux + rAux) ≤ 2/3 ∧ dt * (rAux + rExt) ≤ 1/6)
+
+#guard (List.finRange 8).all guardedWenoCell
 #guard stepRaw 2 == (1/487230, 211129/443141531760, -9/2273780)
 #guard stepScaled 2 == (0, 0, 0, 0)
 #guard stepTransfer 1 == 0 && stepTransfer 2 == 0

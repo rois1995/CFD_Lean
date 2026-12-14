@@ -548,6 +548,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Euler</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/EulerReconstruction.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages</data>
       <data key="node_layer">Exec</data>
@@ -3782,6 +3788,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages" target="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -4053,6 +4069,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
