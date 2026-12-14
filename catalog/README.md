@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-999 promised theorems, grouped by layer.
+1022 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -68,19 +68,19 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 93 | 0 | 61 | 4 | 28 |
+| Geometry | 96 | 0 | 64 | 4 | 28 |
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
-| Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 146 | 7 | 121 | 7 | 11 |
-| Time | 118 | 0 | 91 | 0 | 27 |
-| Execution | 363 | 0 | 341 | 0 | 22 |
-| **Total** | 999 | 17 | 753 | 30 | 199 |
+| Physics models | 98 | 0 | 5 | 0 | 93 |
+| Schemes | 152 | 7 | 127 | 7 | 11 |
+| Time | 120 | 0 | 93 | 0 | 27 |
+| Execution | 370 | 0 | 348 | 0 | 22 |
+| **Total** | 1022 | 17 | 776 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 783 |
+| FVM | 806 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -125,7 +125,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
-| BLK | pending | 14 |
+| BLK | pending | 37 |
 
 ## Foundations (12)
 
@@ -144,7 +144,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (93)
+## Geometry (96)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -241,6 +241,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicMesh2D.liftedHead_sub_centroid` | MD-MESH-LR | FVM | accepted | The periodic lifted head advances by the prescribed displacement. |
 | `CFDLean.PeriodicMesh2D.displacement_det` | MD-MESH-LR | FVM | accepted | The east and north displacement determinant is the positive squared spacing. |
 | `CFDLean.PeriodicMesh2D.facePoint_offsets` | MD-MESH-LR | FVM | accepted | Both incident offsets reach the midpoint in the same lift. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract` | BLK-INST | FVM | pending | The periodic line with positive cell widths satisfies the mesh contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract` | BLK-INST | FVM | pending | Positive volumes and fixed mesh closure instantiate the indexed mesh contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract` | BLK-INST | FVM | pending | The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear. |
 
 ## Discrete operators (142)
 
@@ -426,7 +429,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Rusanov.energy_production_nonpos` | B4-S | FVM | accepted | The Burgers Rusanov operator does not produce energy: Σ u_i L_i(u) ≤ 0 for dx > 0. |
 | `CFDLean.JST1.Proofs.p4_15_5` | P4-15.5 | FVM | candidate | Linear wall-normal profile on a geometric mesh: L_k − L_s = (r−1)(ũ_k − ũ_s), and the fourth-difference wall flux produces ε4(r−1)λ[w]·[ũ] ≥ 0. |
 
-## Physics models (93)
+## Physics models (98)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -523,8 +526,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_2` | P5-20.2 | method-free | candidate | The paper's pressure, admissibility, velocity and primitive-to-conservative map equal M1's. |
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection_modelContract` | BLK-INST | FVM | pending | The one-dimensional advection model meets the exact-real model contract on a convex set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection2D_modelContract` | BLK-INST | FVM | pending | The two-dimensional advection model meets the exact-real model contract on a convex set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers_modelContract` | BLK-INST | FVM | pending | The one-dimensional Burgers model meets the model contract on a closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract` | BLK-INST | FVM | pending | The diagonal Burgers model meets the model contract on a closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract` | BLK-INST | FVM | pending | The two-dimensional Euler model meets the model contract on the strictly admissible set. |
 
-## Schemes (146)
+## Schemes (152)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -674,8 +682,14 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicScalarMUSCL.traces_affine` | MD-MUSCL-A | FVM | accepted | Both chart-local limited traces reproduce the affine midpoint value. |
 | `CFDLean.Burgers.Rusanov.guarded_euler_monotone` | E1W-B-1 | FVM | accepted | Local center-slope bounds and face monotonicity imply order preservation on the product box. |
 | `CFDLean.Burgers.Rusanov.product_l1_contraction` | E1W-B-1 | FVM | accepted | Any order preserving conservative map contracts L¹ on the product box. |
+| `CFDLean.Exec.FV.Contracts.Blocks.rusanov_fluxContract` | BLK-INST | FVM | pending | Rusanov satisfies the two oriented face identities using its admissible bar state. |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection_fluxContract` | BLK-INST | FVM | pending | Signed upwind for one-dimensional advection satisfies the flux contract for any target set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.advection2D_fluxContract` | BLK-INST | FVM | pending | Signed upwind for two-dimensional advection satisfies the flux contract with the normal velocity. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers_fluxContract` | BLK-INST | FVM | pending | One-dimensional Burgers Rusanov satisfies the flux contract on any closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_fluxContract` | BLK-INST | FVM | pending | The existing diagonal Burgers transfer satisfies the flux contract on any closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.euler2D_fluxContract` | BLK-INST | FVM | pending | The indexed Euler transfer meets the split flux contract at half the maximum endpoint wave speed. |
 
-## Time (118)
+## Time (120)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -797,8 +811,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.ssprk2_stageSafety` | BLK-TIME | method-free | pending | The exact autonomous SSPRK2 FE guards follow from its two original stage premises. |
 | `CFDLean.Exec.FV.Contracts.Blocks.ssprk3_stageSafety` | BLK-TIME | method-free | pending | The exact autonomous SSPRK3 FE guards follow from its three original stage premises. |
 | `CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem` | BLK-PATH | FVM | pending | The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk2_mem` | BLK-RECOVER | FVM | pending | SSPRK2 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk3_mem` | BLK-RECOVER | FVM | pending | SSPRK3 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL. |
 
-## Execution (363)
+## Execution (370)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1165,3 +1181,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.indexed_scatter_agrees` | BLK-LOCAL | FVM | pending | The indexed face fold agrees with the signed occurrence sum. |
 | `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem` | BLK-FE | FVM | pending | The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib` | BLK-FE | FVM | pending | The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.fixedExterior_contract` | BLK-INST | FVM | pending | Fixed exterior values in the admissible set meet the exterior trace contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ownerExterior_contract` | BLK-INST | FVM | pending | The real owner-trace rule meets the exterior trace contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_ownerPair_eq` | BLK-INST | FVM | pending | The real owner-trace rule supplies the same first-order face pair as the indexed owner-mean vector. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_firstOrderStep_eq` | BLK-RECOVER | FVM | pending | The shared first-order step agrees with the indexed Euler step with fixed exterior data. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem` | BLK-RECOVER | FVM | pending | The indexed Euler step preserves strict admissibility with fixed admissible exterior data and the split CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem` | BLK-RECOVER | FVM | pending | The indexed Euler step preserves strict admissibility with copied owner means and the split CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem` | BLK-RECOVER | FVM | pending | The compatibility step preserves strict admissibility with fixed exterior data and the split CFL. |

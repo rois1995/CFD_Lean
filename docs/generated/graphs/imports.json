@@ -561,6 +561,34 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Geometry.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedEuler.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
@@ -2927,6 +2955,13 @@
       "path": "benchmarks/ReviewCases/BlockControls.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.BlockEuler",
+      "label": "benchmarks.ReviewCases.BlockEuler",
+      "module": "benchmarks.ReviewCases.BlockEuler",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/BlockEuler.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.BlockFirstOrder",
       "label": "benchmarks.ReviewCases.BlockFirstOrder",
       "module": "benchmarks.ReviewCases.BlockFirstOrder",
@@ -4217,6 +4252,97 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "target": "CFDLean.Exec.FV.Contracts.Burgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "target": "CFDLean.Exec.FV.Instances.Advection",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "target": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "kind": "import",
@@ -4282,6 +4408,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10924,6 +11057,34 @@
     },
     {
       "source": "benchmarks.FV2DIndexedCaseReplay",
+      "target": "CaseFile.Indexed",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockEuler",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockEuler",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockEuler",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockEuler",
       "target": "CaseFile.Indexed",
       "kind": "import",
       "source_layer": "Benchmarks",

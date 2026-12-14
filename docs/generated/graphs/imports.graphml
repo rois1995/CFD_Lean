@@ -488,6 +488,30 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/Geometry.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedEuler.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter</data>
       <data key="node_layer">Exec</data>
@@ -2516,6 +2540,12 @@
       <data key="node_module">benchmarks.ReviewCases.BlockControls</data>
       <data key="node_path">benchmarks/ReviewCases/BlockControls.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.BlockEuler">
+      <data key="node_label">benchmarks.ReviewCases.BlockEuler</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockEuler</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockEuler.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.BlockFirstOrder">
       <data key="node_label">benchmarks.ReviewCases.BlockFirstOrder</data>
       <data key="node_layer">Benchmarks</data>
@@ -3476,6 +3506,71 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Contracts.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3522,6 +3617,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -8267,6 +8367,26 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.FV2DIndexedCaseReplay" target="CaseFile.Indexed">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockEuler" target="CaseFile.Indexed">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>

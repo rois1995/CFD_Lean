@@ -13022,6 +13022,305 @@
       ],
       "summary": "The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL.",
       "source": "specifications/CONTRACTS-BLK-results.json BLK-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.rusanov_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Rusanov satisfies the two oriented face identities using its admissible bar state.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed upwind for one-dimensional advection satisfies the flux contract for any target set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection2D_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed upwind for two-dimensional advection satisfies the flux contract with the normal velocity.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One-dimensional Burgers Rusanov satisfies the flux contract on any closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers2D_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The existing diagonal Burgers transfer satisfies the flux contract on any closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The one-dimensional advection model meets the exact-real model contract on a convex set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.advection2D_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two-dimensional advection model meets the exact-real model contract on a convex set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The one-dimensional Burgers model meets the model contract on a closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "status": "pending",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The diagonal Burgers model meets the model contract on a closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "status": "pending",
+      "layer": "Physics models",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two-dimensional Euler model meets the model contract on the strictly admissible set.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.euler2D_fluxContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed Euler transfer meets the split flux contract at half the maximum endpoint wave speed.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic line with positive cell widths satisfies the mesh contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Positive volumes and fixed mesh closure instantiate the indexed mesh contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.fixedExterior_contract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Fixed exterior values in the admissible set meet the exterior trace contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ownerExterior_contract",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real owner-trace rule meets the exterior trace contract.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_ownerPair_eq",
+      "id": "BLK-INST",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real owner-trace rule supplies the same first-order face pair as the indexed owner-mean vector.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-INST"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_firstOrderStep_eq",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared first-order step agrees with the indexed Euler step with fixed exterior data.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed Euler step preserves strict admissibility with fixed admissible exterior data and the split CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed Euler step preserves strict admissibility with copied owner means and the split CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The compatibility step preserves strict admissibility with fixed exterior data and the split CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk2_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "SSPRK2 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk3_mem",
+      "id": "BLK-RECOVER",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "SSPRK3 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
     }
   ]
 }

@@ -10,6 +10,7 @@
 | BLK-FE | [Interfaces](../CFDLean/Exec/FV/Contracts/Blocks/Interfaces.lean) specifies the model, flux, mesh and boundary obligations. `firstOrder_mem` obtains cancellation from area additivity and closure, then instantiates the local decomposition using the contract rates and the actual face pairs. |
 | BLK-TIME | [Tableau](../CFDLean/Exec/FV/Contracts/Blocks/Tableau.lean) checks each Forward Euler guard on the slot read from the interpreter's evaluated prefix. `runTableau_preserves` proves that every computed slot satisfies the invariant. The FE, SSPRK2 and SSPRK3 tableaus have convex blends, and the autonomous SSP guard lemmas recover the exact states in the original stage premises. |
 | BLK-PATH | `firstOrderRun_mem` composes the spatial and temporal results. Each executed Forward Euler instruction supplies its own timestep, selected coordinate round trip and occurrence-based CFL. Convexity of the model domain gives preservation under the kernel blend. |
+| BLK-INST | [Fluxes](../CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean) binds generic bar-state Rusanov, signed upwind, advection and Burgers. [Euler2D](../CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean) proves convex strict admissibility and the split witnesses for the actual indexed Rusanov speed. [Geometry](../CFDLean/Exec/FV/Contracts/Blocks/Instances/Geometry.lean) binds the three mesh families and both exterior rules. |
 | BLK-RECOVER | [PeriodicLine](../CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean) reduces the two periodic contributions to opposite unit-area terms, which cancel for any physical flux. The original periodic [Rusanov](../CFDLean/Exec/FV/Contracts/InvariantDomain.lean) and [Euler](../CFDLean/Exec/FV/Contracts/Euler.lean) statements use this reduction. The Euler proof uses split witnesses with half the speed in each weight. The original [periodic SSP statements](../CFDLean/Exec/FV/Contracts/SSP.lean) now apply the generic tableau theorem with their original stage premises. |
 
 [PeriodicLine](../CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean) and
@@ -19,10 +20,26 @@ The mesh contract depends only on the mesh. The cell index is an argument to the
 theorems, and the same contribution set is used for any valid index of that mesh.
 `cellRateSums_eq_contrib` relates the executable rate reduction to the formal contribution sum.
 
+[IndexedEuler](../CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedEuler.lean) binds the shared Forward
+Euler theorem to the indexed step with fixed admissible data or copied owner means. The first-order lift
+returns the owner mean under the selected round trip. The signed occurrence sum coincides with the fixed
+mesh closure. The generated grid inherits that closure and positive measures from the periodic 2D
+balance proof. The two indexed SSP corollaries use the CFL on each actual Forward Euler input in the
+pure interpreter.
+
+The Euler rate bound uses half the maximum endpoint wave speed per occurrence. Each split witness
+stays strictly admissible for `γ > 1` because its density is positive and the correction to the scaled
+internal energy is strictly smaller than that energy. A zero area gives zero speed and transfer.
+
 The [first-order replay](../benchmarks/ReviewCases/BlockFirstOrder.lean) uses exact rationals with the
 production indexed and generic kernels. It checks the accepted and rejected triangle timesteps,
 the reversed normal with a valid CFL, and the repeated-face counterexample.
 The [negative-blend replay](../benchmarks/ReviewCases/BlockTime.lean) checks that the actual tableau
 leaves the admissible interval even though its Forward Euler result lies inside it.
 Run `lake build +ReviewCases.BlockControls` with the pinned toolchain.
-The third PR will add the independent rational oracle for all seven controls, before the HLL extension exercises its scope guard.
+The [indexed Euler replay](../benchmarks/ReviewCases/BlockEuler.lean) verifies the owner-data selector
+against the driver. On two cells at `dt = 3/8`, the split CFL factor is `3/4` at each cell and the
+bar CFL factor is `3/2`. Both states retain positive density and pressure.
+The [independent rational oracle](../benchmarks/ReviewCases/blk_invariant_oracle.py) computes all seven
+controls. Integration CI runs it and evaluates the HLL extension diff using the
+[scope check](../.github/scripts/check_blk_extension.py) from the PR's `develop` base.

@@ -82,7 +82,25 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.rusanov_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.advection_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.advection2D_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgers_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgers2D_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.advection_modelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.advection2D_modelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgers_modelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2D_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.fixedExterior_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ownerExterior_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexed_ownerPair_eq"
+      ]
     },
     {
       "id": "BLK-RECOVER",
@@ -97,7 +115,13 @@
         "CFDLean.Exec.FV.Contracts.advance_rusanov_mem",
         "CFDLean.Exec.FV.Contracts.euler_admissible",
         "CFDLean.Exec.FV.Contracts.ssprk2_mem",
-        "CFDLean.Exec.FV.Contracts.ssprk3_mem"
+        "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_firstOrderStep_eq",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk2_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk3_mem"
       ]
     },
     {
