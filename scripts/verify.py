@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "360e414751f02f611ff484569f51895cca86984621a47667922328bfc6d8d298"
+RAW_TYPES_SHA256 = "ff88de6a94dcee54712a2482edc8ab15462d0a75021b37d4f43fb3cb57020520"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1592,6 +1592,19 @@ def blk_followup_catalog_index(milestone):
             or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
         raise ValueError(f"{milestone} claims differ from the independently frozen proposal")
     return catalog_index(milestone, record)
+
+
+def blk_ho_catalog_bindings(rows):
+    index = blk_followup_catalog_index("BLK-HO")
+    recovery = "CFDLean.Exec.FV.Contracts.advance_reconstructed_mem"
+    accepted = "ceff2a932eea11eedc6077ef891e4969882df914"
+    pinned = json.loads(git_blob(accepted, RAW_TYPES))["theorems"][recovery]
+    actual = rows[recovery]
+    if (index.pop(recovery, None) != ("BLK-HO", "BLK-HO-RECOVER")
+            or actual["raw_type"] != pinned["raw_type"] or actual["type"] != pinned["type"]
+            or "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem" not in actual["direct"]):
+        raise ValueError("BLK-HO recovery differs from the accepted type or the shared subcell proof")
+    return index, {recovery: "BLK-HO-RECOVER"}
 
 
 U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
@@ -5790,7 +5803,7 @@ def main(record_raw_types=False):
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
-    fv_indices["BLK-HO"] = blk_followup_catalog_index("BLK-HO")
+    fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -5835,7 +5848,7 @@ def main(record_raw_types=False):
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
     if not set(blk_recovered) <= set(catalog_expected):
         raise ValueError("BLK recovers a theorem missing from the original catalog")
-    catalog_entries = check_catalog(catalog, catalog_expected, rows, blk_recovered)
+    catalog_entries = check_catalog(catalog, catalog_expected, rows, blk_recovered | ho_recovered)
     family_query = """import CFDLean.Exec.FV.Contracts.CertificateSelection
 open CFDLean.Exec.FV.Contracts.Certification
 #eval IO.println (Lean.toJson ([Family.burgersDyadic, .musclDyadic, .eulerDyadic, .burgersShadow].map
@@ -5966,6 +5979,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/hll-burgers-line.json",
         "cases/hll-burgers-periodic-grid.json", "cases/hll-burgers-indexed-triangles.json",
         "benchmarks/ReviewCases/BlockHLLX.lean", "benchmarks/ReviewCases/BlockFirstOrder.lean",
+        "benchmarks/ReviewCases/BlockHOLocal.lean", "benchmarks/ReviewCases/blk_ho_oracle.py",
         "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
         "benchmarks/ReviewCases/BlockEuler.lean",
         "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1051 promised theorems, grouped by layer.
+1059 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -72,15 +72,15 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
-| Schemes | 160 | 7 | 135 | 7 | 11 |
-| Time | 130 | 0 | 103 | 0 | 27 |
-| Execution | 380 | 0 | 358 | 0 | 22 |
-| **Total** | 1051 | 17 | 805 | 30 | 199 |
+| Schemes | 162 | 7 | 137 | 7 | 11 |
+| Time | 134 | 0 | 107 | 0 | 27 |
+| Execution | 382 | 0 | 360 | 0 | 22 |
+| **Total** | 1059 | 17 | 813 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 835 |
+| FVM | 843 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -127,7 +127,7 @@ that this file equals the generated text. Do not edit by hand.
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
 | BLK-HLLX | pending | 20 |
-| BLK-HO | pending | 1 |
+| BLK-HO | pending | 9 |
 
 ## Foundations (12)
 
@@ -535,7 +535,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract` | BLK-INST | FVM | accepted | The diagonal Burgers model meets the model contract on a closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract` | BLK-INST | FVM | accepted | The two-dimensional Euler model meets the model contract on the strictly admissible set. |
 
-## Schemes (160)
+## Schemes (162)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -699,8 +699,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent` | BLK-HLLX-REFINE | FVM | pending | The real HLL transfer on equal traces agrees with the oriented physical Burgers flux. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed` | BLK-HLLX-REFINE | FVM | pending | Reversing the area and exchanging the two traces negates the real HLL transfer. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | pending | Coincident real Davis signals give zero HLL transfer and zero rate. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem` | BLK-HO-LOCAL | FVM | pending | A nonnegative unit-weight average of admissible subcell states lies in the same convex set. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel` | BLK-HO-LOCAL | FVM | pending | The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample. |
 
-## Time (130)
+## Time (134)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -834,8 +836,12 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem` | BLK-HLLX-DRIVER | FVM | pending | The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract` | BLK-HLLX-DRIVER | FVM | pending | The autonomous FE and SSP tableaus use convex blends with their zero time offsets. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average` | BLK-HO-LOCAL | FVM | pending | Averaging weighted subvolume updates advances the mean with the summed residual. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem` | BLK-HO-LOCAL | FVM | pending | The flux witnesses yield an admissible subcell update under the occurrence-counted local CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | pending | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | pending | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (380)
+## Execution (382)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1135,7 +1141,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain` | C1b-TRACE | FVM | accepted | Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean. |
 | `CFDLean.Exec.FV.Contracts.advance_reconstructed_cell` | C1b-UPDATE | FVM | accepted | The executed periodic scatter uses the four selected traces on the two external faces. |
 | `CFDLean.Exec.FV.Contracts.advance_reconstructed_halves` | C1b-UPDATE | FVM | accepted | Two half-width updates with one common internal transfer give exactly the assembled mean update. |
-| `CFDLean.Exec.FV.Contracts.advance_reconstructed_mem` | C1b-UPDATE | FVM | accepted | A convex domain contains the reconstructed mean update when it contains both subcell updates. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_mem` | C1b-UPDATE, BLK-HO-RECOVER | FVM | accepted | A convex domain contains the reconstructed mean update when it contains both subcell updates. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_step_profile` | C1b-E | FVM | accepted | The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_admissible` | C1b-E | FVM | accepted | The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible` | C1b-E | FVM | accepted | Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs. |
@@ -1219,3 +1225,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq` | BLK-HLLX-DRIVER | FVM | pending | The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored periodic Burgers blend agrees cellwise with the exact-real interpreter. |
 | `CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences` | BLK-HO-RECON | FVM | pending | The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum` | BLK-HO-LOCAL | FVM | pending | The sum of subcell residuals counts the exterior quadrature transfers and cancels all auxiliary transfers. |
+| `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero` | BLK-HO-LOCAL | FVM | pending | The residual of an unused sample vanishes independently of the flux. |

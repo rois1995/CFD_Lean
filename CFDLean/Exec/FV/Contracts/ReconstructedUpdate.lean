@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.InvariantDomain
+import CFDLean.Exec.FV.Contracts.Blocks.HO.Local
 
 noncomputable section
 namespace CFDLean.Exec.FV.Contracts
@@ -52,6 +53,14 @@ theorem advance_reconstructed_mem {K : Set S} (convex : Convex ℝ K)
       localUpdate (flux 1) (2*dt/width c) (t (c,false)) (t (c,true)) (t (nextIdx c,false)) ∈ K) :
     (advancePeriodic width 1 model coordinates reconstruct stencil flux time dt u).get c ∈ K := by
   rw [advance_reconstructed_halves _ _ _ _ _ _ _ _ _ _ ops mean]
-  exact convex left right (by norm_num) (by norm_num) (by norm_num)
+  let t := reconstructedTrace width model coordinates reconstruct stencil u
+  let s := 2 * dt / width c
+  let first := localUpdate (flux 1) s (t (prevIdx c,true)) (t (c,false)) (t (c,true))
+  let second := localUpdate (flux 1) s (t (c,false)) (t (c,true)) (t (nextIdx c,false))
+  have recovered := Blocks.subcell_average_mem (I := Bool) convex (fun _ => (1/2 : ℝ))
+    (fun b => if b then first else second) (fun _ => by norm_num) (by norm_num [Fintype.sum_bool])
+    (fun b => by cases b <;> (first | exact right | exact left))
+  simpa only [Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false, first, second, t, s]
+    using recovered
 
 end CFDLean.Exec.FV.Contracts

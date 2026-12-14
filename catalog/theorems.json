@@ -12072,7 +12072,8 @@
         "FVM"
       ],
       "summary": "A convex domain contains the reconstructed mean update when it contains both subcell updates.",
-      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE"
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE",
+      "also_satisfies": "BLK-HO-RECOVER"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.euler_minmod_step_profile",
@@ -13698,6 +13699,110 @@
       ],
       "summary": "The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-RECON"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A nonnegative unit-weight average of admissible subcell states lies in the same convex set.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Averaging weighted subvolume updates advances the mean with the summed residual.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The sum of subcell residuals counts the exterior quadrature transfers and cancels all auxiliary transfers.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The residual of an unused sample vanishes independently of the flux.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem",
+      "id": "BLK-HO-LOCAL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The flux witnesses yield an admissible subcell update under the occurrence-counted local CFL.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem",
+      "id": "BLK-HO-FE",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem",
+      "id": "BLK-HO-PATH",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-PATH"
     }
   ]
 }
