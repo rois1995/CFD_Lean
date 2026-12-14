@@ -79,6 +79,13 @@ theorem uniform_muscl_trace_mem {n : ℕ} (width : ℝ) (positive : 0 < width)
   · exact ⟨(le_min (means _).1 (means _).1).trans left.1, left.2.trans (max_le (means _).2 (means _).2)⟩
   · exact ⟨(le_min (means _).1 (means _).1).trans right.1, right.2.trans (max_le (means _).2 (means _).2)⟩
 
+/-- An unlimited centered slope can leave the interval on an actual uniform midpoint trace. -/
+theorem unlimited_muscl_trace_outside :
+    ¬ Periodic1D.muscl (width := fun _ : Fin 3 => (1 : ℝ)) (unitArea := 1)
+      (limiterSlope .none) (fun j => if j.val = 2 then 1 else 0) 1 (1, false) ∈ Set.Icc 0 1 := by
+  rw [uniform_muscl_midpoints 1 zero_lt_one, limiterSlope_eq]
+  norm_num [Limiter.slopeFn, CFDLean.Scalar.FiniteVolume.centralSlope, prevIdx, nextIdx, Set.mem_Icc]
+
 open Mesh2D.PeriodicMUSCL (Grid)
 open CFDLean.PeriodicMesh2D (Cell Face cellIndex faceIndex neighbor)
 
@@ -127,13 +134,16 @@ theorem directional_muscl_trace_mem {n : ℕ} (g : Grid ℝ n)
   · exact ⟨(le_min (means _).1 (means _).1).trans right.1, right.2.trans (max_le (means _).2 (means _).2)⟩
   · exact ⟨(le_min (means _).1 (means _).1).trans left.1, left.2.trans (max_le (means _).2 (means _).2)⟩
 
-private abbrev bjPair {n : ℕ} (h : 2 ≤ n) (u : Mesh2D.Values ℝ (n * n)) (face : Face n) :=
+abbrev cartesianLinearPairs {n : ℕ} (h : 2 ≤ n) (mode : Mesh2D.PeriodicMUSCL.Mode) (u : Mesh2D.Values ℝ (n * n)) (face : Face n) :=
   let g := Mesh2D.PeriodicMUSCL.realMesh h 0
   let t := Periodic2D.generatedTopology n (fun n => (n : ℝ)) 0
   let z := Mesh2D.PeriodicMUSCL.realSeam h 0
   facePair (m := Indexed2D.mesh g t) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) ()
     (Periodic2D.stageTraces g t z (Periodic2D.advectionModel (0, 0))
-      (Reconstruction2D.reconstruct g t z .musclBJ 1) u) (.inl (faceIndex n face))
+      (Reconstruction2D.reconstruct g t z mode 1) u) (.inl (faceIndex n face))
+
+abbrev cartesianBJPairs {n : ℕ} (h : 2 ≤ n) (u : Mesh2D.Values ℝ (n * n)) :=
+  cartesianLinearPairs h .musclBJ u
 
 /-- The executed Barth–Jespersen pair satisfies the local stencil bounds on each side. -/
 theorem cartesian_barth_jespersen_trace_bounds {n : ℕ} (h : 2 ≤ n)
@@ -141,24 +151,24 @@ theorem cartesian_barth_jespersen_trace_bounds {n : ℕ} (h : 2 ≤ n)
     let data := Mesh2D.PeriodicMUSCL.read u
     let inc := PeriodicScalarMUSCL.incidences 0
     let sides := (CFDLean.PeriodicMesh2D.geometry h 0).interfaces
-    bjPair h u face ∈ Set.Icc (ScalarMUSCL.stencilMin data inc (sides.tail face),
+    cartesianBJPairs h u face ∈ Set.Icc (ScalarMUSCL.stencilMin data inc (sides.tail face),
       ScalarMUSCL.stencilMin data inc (sides.head face)) (ScalarMUSCL.stencilMax data inc (sides.tail face),
       ScalarMUSCL.stencilMax data inc (sides.head face)) := by
   have ref := Mesh2D.PeriodicMUSCL.traces_refine .musclBJ h 0 (0, 0) u face
-  change bjPair h u face = _ at ref
+  change cartesianBJPairs h u face = _ at ref
   rw [ref]
   obtain ⟨l, r⟩ := PeriodicScalarMUSCL.trace_bounds h 0 (Mesh2D.PeriodicMUSCL.read u) face
   exact ⟨⟨l.1, r.1⟩, ⟨l.2, r.2⟩⟩
 
 /-- Opposite midpoint offsets are negatives, even when a periodic incidence crosses the seam. -/
-theorem cartesian_barth_jespersen_mean {n : ℕ} (h : 2 ≤ n)
+theorem cartesian_linear_pair_mean {n : ℕ} (h : 2 ≤ n) (mode : Mesh2D.PeriodicMUSCL.Mode)
     (u : Mesh2D.Values ℝ (n * n)) (d : Fin 2) (k : Cell n) :
-    ((bjPair h u (d, k)).1 + (bjPair h u (d, (neighbor d).symm k)).2) / 2 =
+    ((cartesianLinearPairs h mode u (d, k)).1 + (cartesianLinearPairs h mode u (d, (neighbor d).symm k)).2) / 2 =
       u[cellIndex n k] := by
-  rw [show bjPair h u (d, k) = _ from
-      Mesh2D.PeriodicMUSCL.traces_refine .musclBJ h 0 (0, 0) u (d, k),
-    show bjPair h u (d, (neighbor d).symm k) = _ from
-      Mesh2D.PeriodicMUSCL.traces_refine .musclBJ h 0 (0, 0) u (d, (neighbor d).symm k)]
+  rw [show cartesianLinearPairs h mode u (d, k) = _ from
+      Mesh2D.PeriodicMUSCL.traces_refine mode h 0 (0, 0) u (d, k),
+    show cartesianLinearPairs h mode u (d, (neighbor d).symm k) = _ from
+      Mesh2D.PeriodicMUSCL.traces_refine mode h 0 (0, 0) u (d, (neighbor d).symm k)]
   have opposite :
       (CFDLean.PeriodicMesh2D.faceOffsets 0 (d, (neighbor d).symm k)).2 =
         -(CFDLean.PeriodicMesh2D.faceOffsets 0 (d, k)).1 := by
@@ -172,6 +182,12 @@ theorem cartesian_barth_jespersen_mean {n : ℕ} (h : 2 ≤ n)
     FixedMesh.Reconstruction.evaluateAt, Mesh2D.PeriodicMUSCL.read]
   simp [CFDLean.dot, Fin.sum_univ_two]
   ring
+
+theorem cartesian_barth_jespersen_mean {n : ℕ} (h : 2 ≤ n)
+    (u : Mesh2D.Values ℝ (n * n)) (d : Fin 2) (k : Cell n) :
+    ((cartesianBJPairs h u (d, k)).1 + (cartesianBJPairs h u (d, (neighbor d).symm k)).2) / 2 =
+      u[cellIndex n k] :=
+  cartesian_linear_pair_mean h .musclBJ u d k
 
 end CFDLean.Exec.FV.Contracts.Blocks
 

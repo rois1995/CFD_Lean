@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1088 promised theorems, grouped by layer.
+1109 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 411 | 0 | 389 | 0 | 22 |
-| **Total** | 1088 | 17 | 842 | 30 | 199 |
+| Execution | 432 | 0 | 410 | 0 | 22 |
+| **Total** | 1109 | 17 | 863 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 872 |
+| FVM | 893 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -127,7 +127,7 @@ that this file equals the generated text. Do not edit by hand.
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
 | BLK-HLLX | pending | 20 |
-| BLK-HO | pending | 38 |
+| BLK-HO | pending | 59 |
 
 ## Foundations (12)
 
@@ -841,7 +841,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | pending | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | pending | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (411)
+## Execution (432)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1255,4 +1255,25 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction` | BLK-HO-MUSCL | FVM | pending | Actual periodic left and right traces and conservative sample means instantiate the reconstruction contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition` | BLK-HO-MUSCL | FVM | pending | Each Cartesian line and quadrature index has its own balanced subcell chain. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction` | BLK-HO-MUSCL | FVM | pending | The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.unlimited_muscl_trace_outside` | BLK-HO-MUSCL | FVM | pending | An unlimited midpoint from actual uniform periodic means can exceed their interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.rawLineTraces_eq_lift` | BLK-HO-MUSCL | FVM | pending | The strict periodic provider evaluates the shared trace lift without fallback. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_periodic_contract` | BLK-HO-MUSCL | FVM | pending | Bounded scalar periodic midpoint traces meet the reconstruction and partition contracts. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_cartesian_contract` | BLK-HO-MUSCL | FVM | pending | The executed directional Cartesian limiter instantiates the interval reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_barth_jespersen_cartesian_contract` | BLK-HO-MUSCL | FVM | pending | The executed Cartesian Barth–Jespersen path instantiates the interval reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_periodic_contract` | BLK-HO-WENO | FVM | pending | Conservative scaling of the actual periodic JS5 endpoints and midpoint supplies the interval guard. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianWenoPoint_component_mean` | BLK-HO-WENO | FVM | pending | The raw Cartesian WENO endpoints and transverse Lobatto nodes recover each conserved mean. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_cartesian_contract` | BLK-HO-WENO | FVM | pending | One cellwise factor supplies the interval guard for the actual Cartesian WENO and Lobatto samples. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_lobatto_mean` | BLK-HO-EULER | FVM | pending | The Euler three-node reconstruction recovers all three conserved components. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_reconstructedRun_mem` | BLK-HO-EULER | FVM | pending | The area-generic split proves strict Euler membership on the real periodic tableau under the actual stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_reconstructedRun_mem` | BLK-HO-EULER | FVM | pending | The accepted area-generic two-dimensional split proves strict Euler membership on the concrete Cartesian tableau under its actual stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_linear_pair_mean` | BLK-HO-MUSCL | FVM | pending | Opposite midpoints average to the mean for the selected Cartesian linear reconstruction. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scalar_cartesian_midpoint_contract` | BLK-HO-MUSCL | FVM | pending | The actual four midpoint samples with directional means instantiate the Cartesian interval contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_muscl_contract` | BLK-HO-EULER | FVM | pending | The raw conserved periodic Euler MUSCL samples have the exact mean and satisfy the contract under strict membership. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_weno_contract` | BLK-HO-EULER | FVM | pending | Raw periodic Euler WENO endpoints and Lobatto samples satisfy the contract under strict membership. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_muscl_contract` | BLK-HO-EULER | FVM | pending | Both actual Cartesian Euler MUSCL reconstruction routes satisfy the sample contract under strict membership. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_weno_contract` | BLK-HO-EULER | FVM | pending | Actual Cartesian Euler WENO and transverse Lobatto samples meet the conservative reconstruction contract under strict membership. |
+| `CFDLean.Exec.FV.CartesianWeno.lineMeans_component` | BLK-HO-WENO | FVM | pending | A component of each reconstructed line mean is the shared transverse polynomial evaluated at that node. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized` | BLK-HO-DRIVER | FVM | pending | The per-sample CFL equals the driver check with a rate normalized once by the weighted sample volume. |
+| `CFDLean.Exec.FV.Contracts.Blocks.point_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | pending | The one-point method uses the actual selected pair, shared scatter and inverse volume in the real driver update. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | pending | The actual shared Cartesian quadrature and ordered scatter give the real reconstructed driver update. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift` | BLK-HO-DRIVER | FVM | pending | The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map. |

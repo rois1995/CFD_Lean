@@ -440,16 +440,27 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     (fun a l b r => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) l r)
     (fun state =>
       let u := field state
+      let lines := epsilon.map fun e => Array.ofFn fun cell : Fin (n * n) =>
+        (CartesianWeno.lineMeans coordinates e quadrature u true cell,
+          CartesianWeno.lineMeans coordinates e quadrature u false cell)
       let lineMean (cell direction : Nat) (line : HighOrderNative.Line) :=
-        if let some e := epsilon then
-          if bound : cell < n * n then
-            (CartesianWeno.lineMeans coordinates e quadrature u (direction / qCount == 0) ⟨cell, bound⟩).toArray[line.node]!
-          else model.zero
+        if let some means := lines then
+          let (x, y) := means[cell]!
+          let values := if direction / qCount == 0 then x else y
+          values.toArray[line.node]!
         else state[cell]!
       let advance dt (ts : Array S) :=
         (Fixed2D.advanceFromTransfers records topology model 1 dt u
           (Vector.ofFn fun j => ts[j.val]!) (Vector.ofFn Fin.elim0)).toArray
-      HighOrderNative.prepare layout model coordinates policy flux rate state (raw u) lineMean advance)
+      let integrate (area : Area Float) (pair : Nat → S × S) :=
+        if epsilon.isSome then
+          let left := Vector.ofFn fun j : Fin 3 => (pair j.val).1
+          let right := Vector.ofFn fun j : Fin 3 => (pair j.val).2
+          CartesianWeno.integrate model flux quadrature area left right
+        else
+          let states := pair 0
+          flux area states.1 states.2
+      HighOrderNative.prepare layout coordinates policy rate integrate state (raw u) lineMean advance)
 
 open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
@@ -693,6 +704,16 @@ private def optionValue (flag : String) : List String → Option String
     else if arg.startsWith (flag ++ "=") then some ((arg.drop (flag.length + 1)).toString)
     else optionValue flag rest
 
+private def hasInvariantDomainSelection (args : List String) : IO Bool := do
+  let some path := optionValue "--case" args | return false
+  try
+    let text ← IO.FS.readFile path
+    let .ok (header, 2) := CaseFile.Planar.caseHeader text | return false
+    if CaseFile.Indexed.selected header then return false
+    let some scheme := header.get? "scheme" | return false
+    return (scheme.getObjVal? "invariant_domain").isOk
+  catch _ => return false
+
 def main (args : List String) : IO UInt32 := do
   let original := args
   let caseRun := args.contains "--case" || args.contains "--cells"
@@ -712,6 +733,9 @@ def main (args : List String) : IO UInt32 := do
     return 1
   let budgetRequested := args.any (fun arg =>
     ["--e1-", "--e1s-", "--e1i-", "--e1e-"].any (fun start => arg.startsWith start))
+  if caseRun && budgetRequested && !(← hasInvariantDomainSelection args) then
+    IO.eprintln "fv2d: 2D cases do not support certification budgets"
+    return 1
   let (args, output) ← match RunOutput.parse args (enableInterval := true) with
     | .ok result => pure result
     | .error e =>

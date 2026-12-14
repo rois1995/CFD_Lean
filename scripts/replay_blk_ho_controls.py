@@ -44,6 +44,11 @@ def execute(binary, case, directory, label, revision, flags=(), failure=None):
 
 
 def guarded_controls(directory, candidate, revision):
+    request = directory / "guarantees.json"
+    method = {"precision": 40, "width_budget": "1", "error_budget": "1"}
+    request.write_text(json.dumps({"schema_version": 1,
+                                   "methods": {"burgers-dyadic": method, "a-priori": {}}}),
+                       encoding="utf-8")
     for name, scenario in SCENARIOS.items():
         binary = candidate / f"fv{scenario.dimension}d"
         for method in ("muscl", "weno"):
@@ -53,10 +58,17 @@ def guarded_controls(directory, candidate, revision):
                 selection["bounds"] = [-0.5, 1.5]
             case["scheme"]["invariant_domain"] = selection
             label = f"{name}-{method}-certificates"
-            run = execute(binary, case, directory, label, revision, BUDGETS)
+            flags = (*BUDGETS, "--guarantees", str(request)) if scenario.dimension == 1 else BUDGETS
+            run = execute(binary, case, directory, label, revision, flags)
             meta = run.manifest
-            for key in ("guarantees", "interval_trajectory_certification", "euler_interval_trajectory_certification"):
+            for key in ("certification", "trajectory_certification", "guarantees",
+                        "interval_trajectory_certification", "euler_interval_trajectory_certification"):
                 assert meta[key]["status"] == "unavailable" and meta[key]["reason"] == REASON
+            if scenario.dimension == 1:
+                assert meta["guarantees"]["replay"] is None
+                results = meta["guarantees"]["results"]
+                assert results.keys() == {"burgers-dyadic", "a-priori"}
+                assert all(row["status"] == "unavailable" and row["reason"] == REASON for row in results.values())
             assert meta["invariant_domain"] == selection["mode"] and "BLK-HO-PATH" in meta["exact_real_refinement"]
             print(json.dumps({"control": label, "certificate": "unavailable", "reason": REASON}), flush=True)
 

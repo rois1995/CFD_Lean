@@ -13,4 +13,9 @@ import CFDLean.Exec.FV.Contracts.Blocks.HO.Euler
 import CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers
 import CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains
 import CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains
+import CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples
+import CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples
+import CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL
+import CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages
+import CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction
 import CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement

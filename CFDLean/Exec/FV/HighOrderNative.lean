@@ -72,8 +72,9 @@ private def checkedRate (rate : Float) (cell line : Nat) (sample : String) : Exc
 
 /-- Form the pairs used by both the CFL check and the original ordered scatter. -/
 def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
-    (model : FV.Model Float A S) (coordinates : Components Float S) (policy : Policy S)
-    (flux : NumericalTransfer A S) (rate : A → S → S → Float) (u : Array S) (raw : Array (Array (S × S)))
+    (coordinates : Components Float S) (policy : Policy S)
+    (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
+    (u : Array S) (raw : Array (Array (S × S)))
     (lineMean : Nat → Nat → Line → S)
     (advance : Float → Array S → Array S) : Except String (Prepared S) := do
   let mut selected := #[]
@@ -90,8 +91,11 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
           HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
             (coordinates.unpack left k) (coordinates.unpack right k))) else none
       ({ left, middle, right } : Samples S)
-    checkedSamples policy.finite cell localLines "nonfinite reconstruction sample"
-    let (active, candidates) := policy.scale.elim (false, localLines) (fun scale => scale mean localLines)
+    let (active, candidates) ← match policy.scale with
+      | none => pure (false, localLines)
+      | some scale => do
+        checkedSamples policy.finite cell localLines "nonfinite reconstruction sample"
+        pure (scale mean localLines)
     if active then scaledCells := scaledCells + 1
     checkedSamples policy.valid cell candidates "inadmissible reconstruction sample"
     selected := selected.push candidates
@@ -135,14 +139,7 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
         if best.1 < rate then best := (rate, cell, s!"line {j} {sample}")
 
   return ⟨best.1, best.2.1, best.2.2, scaledCells, fun dt =>
-    let transfers := layout.faces.map fun face =>
-      if qCount == 1 then
-        let states := pair face 0
-        flux face.area states.1 states.2
-      else
-        (List.range qCount).foldl (fun total q =>
-          let states := pair face q
-          model.add total (model.scale layout.multipliers[q]! (flux face.area states.1 states.2))) model.zero
+    let transfers := layout.faces.map fun face => integrate face.area (pair face)
     advance dt transfers⟩
 
 end CFDLean.Exec.FV.HighOrderNative

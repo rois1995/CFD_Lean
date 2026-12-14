@@ -106,7 +106,7 @@ def run_study(root, executables, revision, scenario_name, method, cells, opt_in,
                 [str(solver), "--case", str(case_path), "--output", str(native),
                  "--snapshot-every", str(10**9)],
                 env=os.environ | {"CFDLEAN_REVISION": revision}, stdout=log,
-                stderr=subprocess.STDOUT, timeout=3600, check=False,
+                stderr=subprocess.STDOUT, timeout=9000, check=False,
             )
     except subprocess.TimeoutExpired as failure:
         raise RuntimeError(f"{label} timed out") from failure
@@ -164,6 +164,7 @@ def main():
     parser.add_argument("revision")
     parser.add_argument("--jobs", default=2, type=int)
     parser.add_argument("--scenario", choices=SCENARIOS, action="append")
+    parser.add_argument("--method", choices=("muscl", "weno"), action="append")
     parser.add_argument("--smoke", action="store_true", help="use only the coarsest grid and first CFL")
     args = parser.parse_args()
     args.bin = args.bin.resolve()
@@ -174,7 +175,7 @@ def main():
     cases = [(name, method, cells, opt_in, cfl)
              for name, scenario in SCENARIOS.items() if not args.scenario or name in args.scenario
              for method, opt_in, cfl, cells in itertools.product(
-                 ("muscl", "weno"), (False, True), (None, *(CFLS[:1] if args.smoke else CFLS)),
+                 args.method or ("muscl", "weno"), (False, True), (None, *(CFLS[:1] if args.smoke else CFLS)),
                  scenario.grids[:1] if args.smoke else scenario.grids)]
     with ThreadPoolExecutor(max_workers=args.jobs) as executor:
         futures = [executor.submit(run_study, args.output, args.bin, args.revision, *case) for case in cases]

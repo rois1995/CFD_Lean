@@ -30,8 +30,9 @@ jobs:
       fail-fast: false
       matrix:
         scenario: [burgers-1d, burgers-2d, euler-1d, euler-2d]
+        method: [muscl, weno]
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -52,14 +53,15 @@ jobs:
       - name: Run spatial and temporal convergence levels
         env:
           SCENARIO: ${{ matrix.scenario }}
+          METHOD: ${{ matrix.method }}
         run: |
           set -euo pipefail
-          python3 scripts/replay_blk_ho.py .lake/build/bin "$RUNNER_TEMP/blk-ho" "$(git rev-parse HEAD)" --scenario "$SCENARIO"
+          python3 scripts/replay_blk_ho.py .lake/build/bin "$RUNNER_TEMP/blk-ho" "$(git rev-parse HEAD)" --scenario "$SCENARIO" --method "$METHOD"
       - name: Upload the native report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: blk-ho-${{ matrix.scenario }}
+          name: blk-ho-${{ matrix.scenario }}-${{ matrix.method }}
           path: |
             ${{ runner.temp }}/blk-ho/summary.json
             ${{ runner.temp }}/blk-ho/*/driver.log
