@@ -107,6 +107,14 @@ with `firstOrderRun_mem`, and records `BLK-HLLX-DRIVER`, `BLK-INST` and
 `BLK-PATH` as conditional exact-real provenance. HLL runs use the
 canonical arithmetic profile.
 
+The indexed Burgers Rusanov route uses the BLK-INST contract rate of its
+diagonal transfer at every occurrence. Prove that the selected executable
+rate equals the contract rate over `ℝ` and bind the resulting guarded
+path theorem under BLK-HLLX-DRIVER. This route uses the checked cell-rate
+reduction with normalization factor one, unit scheduler scale and
+`0 < cfl ≤ cfl_max ≤ 1` under CFL control. Each explicit fixed step
+uses the unit limit.
+
 For HLL, form the occurrence-counted sum of the selected HLL rate at each cell
 and reduce `sum / volume` over cells for planning. On the new path, call the
 existing checked cell-rate reduction with normalization factor one, and pass

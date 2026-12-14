@@ -46,7 +46,7 @@
     },
     {
       "id": "BLK-HLLX-DRIVER",
-      "claim": "The Burgers HLL case choice reaches fv1d and both fv2d mesh paths, checks the once-normalized HLL occurrence rate, and records the exact-real refinement. The new indexed default diagonal Rusanov route has a guarded FE real binding. Both new routes report Float certificates unavailable and preserve legacy case outputs. Native controls and first-order convergence are measured evidence.",
+      "claim": "The Burgers HLL case choice reaches fv1d and both fv2d mesh paths, checks the once-normalized HLL occurrence rate, and records the exact-real refinement. The new indexed default diagonal Rusanov route binds its occurrence-counted contract rate to the guarded FE real path. Both new routes report Float certificates unavailable and preserve legacy case outputs. Native controls and first-order convergence are measured evidence.",
       "principles": [
         2,
         11,

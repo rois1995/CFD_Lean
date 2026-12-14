@@ -225,6 +225,11 @@ path. Burgers scaling checks the scaled values and Burgers MUSCL checks its
 selected linear traces. Reuse shared stage validation and stop on failure
 with step, stage, cell and trace or interior node. The diagnostic
 distinguishes inadmissibility and sample CFL failure.
+
+The opt-in Burgers WENO path also uses the raw sample provider in both
+dimensions. Its exact-real instance feeds the raw WENO candidates directly
+to the scaling adapter. A nonfinite raw candidate on the Float path stops
+the stage with the same diagnostic before scaling.
 Use the same sample layout and rate calculation for planning and the actual
 stage guard. Normalize the rate by the sample volume once, and use unit
 scheduler scale for the normalized rate. Require `0 < cfl ≤ cfl_max ≤ 1`
