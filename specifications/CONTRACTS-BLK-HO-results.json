@@ -64,7 +64,7 @@
     },
     {
       "id": "BLK-HO-PATH",
-      "claim": "The pure Shu\u2013Osher interpreter with FE, SSPRK2 or SSPRK3 preserves the set under the reconstruction, boundary and CFL premises on the actual input of every forward stage.",
+      "claim": "The pure Shu–Osher interpreter with FE, SSPRK2 or SSPRK3 preserves the set under the reconstruction, boundary and CFL premises on the actual input of every forward stage.",
       "principles": [
         7,
         8,
@@ -76,7 +76,7 @@
     },
     {
       "id": "BLK-HO-MUSCL",
-      "claim": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth\u2013Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "claim": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
       "principles": [
         3,
         5,
@@ -89,7 +89,7 @@
     },
     {
       "id": "BLK-HO-WENO",
-      "claim": "The evaluated Burgers WENO boundary traces and Gauss\u2013Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang\u2013Shu factor preserves that mean and puts all samples in the interval.",
+      "claim": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
       "principles": [
         3,
         5,

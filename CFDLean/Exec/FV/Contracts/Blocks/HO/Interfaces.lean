@@ -15,7 +15,7 @@ structure FaceQuadrature {α : Type} (m : Mesh α) where
 
 /-- An external sample retains both the ordered scatter occurrence and the quadrature index. -/
 abbrev ExternalOccurrence {α : Type} {m : Mesh α} (rule : FaceQuadrature m) (cell : m.Cell) :=
-  Σ occurrence : { k // k ∈ contrib m cell }, Fin (rule.count occurrence.val.face)
+  Σ occurrence : (contrib m cell), Fin (rule.count occurrence.val.face)
 
 namespace FaceQuadrature
 
@@ -49,6 +49,7 @@ structure ReconstructionContract {rule : FaceQuadrature m} (samples : Reconstruc
   weights_sum : ∀ cell, ∑ j, samples.weight cell j = 1
   mean : ∀ cell, ∑ j, samples.weight cell j • samples.value cell j = u cell
   samples_mem : ∀ cell j, samples.value cell j ∈ K
+  count_pos : ∀ face, 0 < rule.count face
   multipliers_nonneg : ∀ face q, 0 ≤ rule.multiplier face q
   selected : ∀ cell (occurrence : ExternalOccurrence rule cell),
     let k := occurrence.1.val
@@ -110,23 +111,12 @@ end SubcellPartition
 
 noncomputable section
 
-open Classical in
-noncomputable instance {α : Type} {mesh : Mesh α} {rule : FaceQuadrature mesh} {cell : mesh.Cell} :
-    Fintype (ExternalOccurrence rule cell) := by
-  letI : Fintype { k // k ∈ contrib mesh cell } :=
-    Fintype.ofFinset (contrib mesh cell) (fun _ => Iff.rfl)
-  infer_instance
-
 /-- The external sum is exactly the scatter-occurrence sum followed by the face quadrature sum. -/
 theorem sum_externalOccurrences {rule : FaceQuadrature m} {Y : Type} [AddCommMonoid Y]
     (cell : m.Cell) (value : ∀ k : Contribution m, Fin (rule.count k.face) → Y) :
     (∑ e : ExternalOccurrence rule cell, value e.1.val e.2) =
       ∑ k ∈ contrib m cell, ∑ j, value k j := by
   classical
-  let _ : Fintype { k // k ∈ contrib m cell } :=
-    Fintype.ofFinset (contrib m cell) (fun _ => Iff.rfl)
-  change (∑ e : (Σ k : { k // k ∈ contrib m cell }, Fin (rule.count k.val.face)),
-    value e.1.val e.2) = _
   rw [Fintype.sum_sigma]
   change ∑ k ∈ (contrib m cell).attach, ∑ j, value k.val j = _
   exact Finset.sum_attach (contrib m cell)
