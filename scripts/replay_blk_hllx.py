@@ -190,7 +190,8 @@ def compatibility(baseline, candidate, revision, work):
                 continue
             case = work / Path(path).name
             case.write_bytes(content)
-            replay_pair(binaries, digests, ["--case", case], path, work, env, snapshot_every=None, timeout=900)
+            # The replay job bounds the full-resolution historical runs.
+            replay_pair(binaries, digests, ["--case", case], path, work, env, snapshot_every=None, timeout=None)
 
 
 if __name__ == "__main__":
