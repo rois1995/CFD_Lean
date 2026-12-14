@@ -28,6 +28,7 @@ structure Case where
   initial : Condition
   exact : Option Condition
   scheme : Reconstruction
+  flux : Option BurgersFlux := none
   time : Time
   snapshotEvery : Option Nat
 
@@ -87,7 +88,10 @@ def decode2 (o : Obj) : D Case := do
   let shear ← (mesh.get? "shear").elim (pure 0) (number (mesh.at "shear"))
   let initial ← decodeCondition model "$.initial_condition" names false (← o.req "initial_condition")
   let exact ← (o.get? "exact_solution").mapM (decodeCondition model "$.exact_solution" names true)
-  let scheme ← CaseFile.decodeScheme (← o.req "scheme")
+  let schemeJson ← o.req "scheme"
+  let scheme ← CaseFile.decodeScheme schemeJson
+  let isBurgers := match model with | .burgers => true | _ => false
+  let flux ← decodeBurgersFlux (schemeJson.getObjVal? "flux").toOption isBurgers scheme
   if let .euler _ := model then
     if shear != 0 then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
   if let .muscl limiter := scheme then
@@ -100,12 +104,13 @@ def decode2 (o : Obj) : D Case := do
       throw "$.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
     if shear != 0 then throw "$.mesh.shear: WENO requires a Cartesian mesh"
   let time ← decodeTime (← o.req "time")
+  if flux == some .hll then checkContractCfl time
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some j => do
       let out ← obj "$.output" j ["snapshot_every"]
       (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
-  return { model, constants, cells, shear, initial, exact, scheme, time, snapshotEvery }
+  return { model, constants, cells, shear, initial, exact, scheme, flux, time, snapshotEvery }
 
 def decode (text : String) : D Case := do
   let (o, version) ← caseHeader text
@@ -314,7 +319,7 @@ def report (c : Case) (r : Resolved n) (t : Option Float) : D Json := do
         condition f values [("time_word", toJson (word time)),
           ("state_words_sha256", toJson (wordsHash values.words))]
       | _, _, _ => Json.null),
-    ("scheme", Json.mkObj scheme),
+    ("scheme", Json.mkObj (scheme ++ (c.flux.toList.map fun flux => ("flux", toJson flux.name)))),
     ("time", Json.mkObj ([("integrator", toJson c.time.integrator), ("policy", toJson c.time.policy),
       ("cfl_word", toJson (word c.time.cfl)), ("cfl_max_word", toJson (word c.time.cflMax)), stop])),
     ("output", Json.mkObj [("snapshot_every", toJson c.snapshotEvery)])] ++ geometryHashes r)

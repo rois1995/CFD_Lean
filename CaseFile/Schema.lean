@@ -54,6 +54,15 @@ inductive Reconstruction
   | muscl (limiter : String)
   | weno (epsilon : Float)
 
+inductive BurgersFlux
+  | rusanov
+  | hll
+  deriving BEq
+
+def BurgersFlux.name : BurgersFlux → String
+  | .rusanov => "rusanov"
+  | .hll => "hll"
+
 inductive Stop
   | finalTime (t : Float)
   | steps (n : Nat)
@@ -77,6 +86,7 @@ structure Case where
   initial : Condition
   exact : Option Condition
   scheme : Reconstruction
+  flux : Option BurgersFlux := none
   time : Time
   snapshotEvery : Option Nat
 
@@ -266,18 +276,32 @@ def decodeScheme (j : Json) : D Reconstruction := do
     if k == "limiter" then some "limiter is only used with muscl reconstruction"
     else if k == "weno_epsilon" then some "weno_epsilon is only used with weno-js5 reconstruction" else none
   match r with
-  | "first-order" => _ ← obj path j ["reconstruction"] foreign; return .firstOrder
+  | "first-order" => _ ← obj path j ["reconstruction", "flux"] foreign; return .firstOrder
   | "muscl" =>
-    let o ← obj path j ["reconstruction", "limiter"] foreign
+    let o ← obj path j ["reconstruction", "limiter", "flux"] foreign
     -- Without a limiter, MUSCL is unlimited (`none`), as in the unified fv1d interface.
     match o.get? "limiter" with
     | some l => return .muscl (← choice (o.at "limiter") limiters l)
     | none => return .muscl "none"
   | _ =>
-    let o ← obj path j ["reconstruction", "weno_epsilon"] foreign
+    let o ← obj path j ["reconstruction", "weno_epsilon", "flux"] foreign
     match o.get? "weno_epsilon" with
     | some e => return .weno (← positive (o.at "weno_epsilon") e)
     | none => return .weno 1e-6
+
+def decodeBurgersFlux (j : Option Json) (burgers : Bool)
+    (reconstruction : Reconstruction) : D (Option BurgersFlux) := do
+  let some value := j | return none
+  let path := "$.scheme.flux"
+  unless burgers do err path "flux selection is only available for Burgers"
+  let name ← choice path ["rusanov", "hll"] value
+  if name == "rusanov" then return some .rusanov
+  match reconstruction with
+  | .firstOrder => return some .hll
+  | _ => err path "hll requires first-order reconstruction"
+
+def checkContractCfl (time : Time) : D Unit := do
+  if time.cflMax > 1 then err "$.time.cfl_max" "must be at most 1 for the selected flux path"
 
 def decodeTime (j : Json) : D Time := do
   let o ← obj "$.time" j ["integrator", "cfl", "cfl_max", "policy", "final_time", "steps"]
@@ -320,7 +344,10 @@ def decode (text : String) : D Case := do
   let grading ← decodeGrading names (← mesh.req "grading")
   let initial ← decodeCondition (o.at "initial_condition") model (.initial names) (← o.req "initial_condition")
   let exact ← (o.get? "exact_solution").mapM (decodeCondition (o.at "exact_solution") model (.exact names))
-  let scheme ← decodeScheme (← o.req "scheme")
+  let schemeJson ← o.req "scheme"
+  let scheme ← decodeScheme schemeJson
+  let isBurgers := match model with | .burgers => true | _ => false
+  let flux ← decodeBurgersFlux (schemeJson.getObjVal? "flux").toOption isBurgers scheme
   if let .muscl "barth-jespersen" := scheme then
     match grading with
     | .uniform => pure ()
@@ -328,11 +355,12 @@ def decode (text : String) : D Case := do
     if let .advection _ := model then
       throw "$.scheme.limiter: Barth–Jespersen is available for Burgers and Euler in 1D"
   let time ← decodeTime (← o.req "time")
+  if flux == some .hll then checkContractCfl time
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some out => do
       let oo ← obj (o.at "output") out ["snapshot_every"]
       (oo.get? "snapshot_every").mapM (natAtLeast (oo.at "snapshot_every") 1)
-  return { description, model, constants, cells, grading, initial, exact, scheme, time, snapshotEvery }
+  return { description, model, constants, cells, grading, initial, exact, scheme, flux, time, snapshotEvery }
 
 end CaseFile

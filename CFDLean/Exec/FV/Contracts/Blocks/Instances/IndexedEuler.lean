@@ -42,22 +42,8 @@ private theorem indexedEuler_roundTrip (u : Fin n → State ℝ) (c : Fin n) :
 theorem indexedEuler_firstOrderStep_eq (time dt : ℝ) (u : Values (State ℝ) n)
     (ext : Values (State ℝ) nb) :
     firstOrderStep model coords stencil cells incidences transfer (fixedExterior ext.get) time dt u.get =
-      (Fixed2D.firstOrderStep records topology model coords transfer 1 dt u ext).1.get := by
-  let traces := lift (m := mesh) model coords firstOrder stencil cells incidences u.get
-  let faces := Fixed2D.faceArrays records topology transfer traces ext
-  have pair (f : Indexed2D.Face ni nb) :
-      Indexed2D.faceValues faces.1.get faces.2.get f =
-      transfers (m := mesh) transfer (fixedExterior ext.get) time traces f := by
-    cases f <;> simp [faces, Fixed2D.faceArrays, Indexed2D.faceValues, Vector.get] <;> rfl
-  funext c
-  change u.get c - (model).scale (dt / (mesh).measure c)
-    (scatter model cells (transfers (m := mesh) transfer (fixedExterior ext.get) time traces) c) =
-    (Fixed2D.advanceFromTransfers records topology model 1 dt u faces.1 faces.2).get c
-  rw [← funext pair]
-  let step (c : Fin n) := u.get c - (model).scale (dt / (mesh).measure c)
-    (scatter model cells (Indexed2D.faceValues faces.1.get faces.2.get) c)
-  change step c = (Vector.ofFn step)[c]
-  exact (Vector.getElem_ofFn (f := step) c.isLt).symm
+      (Fixed2D.firstOrderStep records topology model coords transfer 1 dt u ext).1.get :=
+  indexed_firstOrderStep_eq records topology model coords transfer time dt u ext
 
 theorem indexedEuler_fixed_mem (hg : 1 < γ) (positive : ∀ c : Fin n, 0 < records.volume[c])
     (closed : IndexedClosure records) (time dt : ℝ) (u : Values (State ℝ) n) (ext : Values (State ℝ) nb)

@@ -13594,6 +13594,97 @@
       ],
       "summary": "The shared real Burgers HLL generated-grid run preserves the interval under the stage guards.",
       "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared stored first-order indexed update agrees with the real contract step.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical stored periodic Burgers HLL update agrees with the real contract step.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored update on the generated periodic grid is the contracted real FE step with owner exterior.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous FE and SSP tableaus use convex blends with their zero time offsets.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored periodic Burgers blend agrees cellwise with the exact-real interpreter.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
     }
   ]
 }

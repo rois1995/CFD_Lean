@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Fixed2DCompatibility
 import CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter
 import CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine
 import CFDLean.Exec.FV.Contracts.Periodic2DBalance
@@ -130,5 +131,39 @@ theorem indexed_ownerPair_eq {S : Type} [AddCommGroup S] [Module ℝ S]
     have h : trace = u records.boundary[tag].1 :=
       lift_firstOrder_at _ _ _ _ _ _ _ (roundTrip _)
     rw [h, indexedOwnerMeans_get]
+
+section FirstOrderStep
+
+variable {State : Type} (records : Mesh2D.Mesh ℝ n ni nb)
+variable (topology : Indexed2D.Topology ℝ n ni nb)
+variable (model : Model ℝ (Mesh2D.Area ℝ) State) (coords : Components ℝ State)
+variable (flux : NumericalTransfer (Mesh2D.Area ℝ) State)
+local notation "mesh" => Indexed2D.mesh records topology
+local notation "cells" => Indexed2D.cellIndex records topology
+local notation "incidences" => Indexed2D.incidenceIndex records topology
+local notation "stencil" => (fun c : Fin n => #[c])
+
+/-- The shared indexed driver's stored face transfers give the contracted FE step. -/
+theorem indexed_firstOrderStep_eq (time dt : ℝ) (u : Mesh2D.Values State n)
+    (ext : Mesh2D.Values State nb) :
+    firstOrderStep model coords stencil cells incidences flux (fixedExterior ext.get) time dt u.get =
+      (Fixed2D.firstOrderStep records topology model coords flux 1 dt u ext).1.get := by
+  let traces := lift (m := mesh) model coords firstOrder stencil cells incidences u.get
+  let faces := Fixed2D.faceArrays records topology flux traces ext
+  have pair (f : Indexed2D.Face ni nb) :
+      Indexed2D.faceValues faces.1.get faces.2.get f =
+      transfers (m := mesh) flux (fixedExterior ext.get) time traces f := by
+    cases f <;> simp [faces, Fixed2D.faceArrays, Indexed2D.faceValues, Vector.get] <;> rfl
+  funext c
+  change model.sub (u.get c) (model.scale (dt / (mesh).measure c)
+    (scatter model cells (transfers (m := mesh) flux (fixedExterior ext.get) time traces) c)) =
+    (Fixed2D.advanceFromTransfers records topology model 1 dt u faces.1 faces.2).get c
+  rw [← funext pair]
+  let step (c : Fin n) := model.sub (u.get c) (model.scale (dt / (mesh).measure c)
+    (scatter model cells (Indexed2D.faceValues faces.1.get faces.2.get) c))
+  change step c = (Vector.ofFn step)[c]
+  exact (Vector.getElem_ofFn (f := step) c.isLt).symm
+
+end FirstOrderStep
 
 end CFDLean.Exec.FV.Contracts.Blocks

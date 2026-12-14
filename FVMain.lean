@@ -284,6 +284,23 @@ private def eulerIntervalEvidence (request : RunOutput.IntervalLimits) (gamma : 
           "Faithful binary64 word recovery and accurate build provenance."])])
   }
 
+open FV.Contracts.Certification in
+private def unavailableGuarantees (reason : String) (claims : List String)
+    (request : Option GuaranteeRequest) : Json :=
+  let verdict := Json.mkObj (RunOutput.e1Status "unavailable" reason)
+  let methods := request.elim [] fun r =>
+    [(Family.burgersDyadic.key, r.burgers.isSome), (Family.musclDyadic.key, r.muscl.isSome),
+      (Family.eulerDyadic.key, r.euler.isSome), (Family.burgersShadow.key, r.shadow.isSome),
+      ("a-priori", r.aPriori.isSome)].filterMap fun (method, selected) =>
+        if selected then some (method, verdict) else none
+  let real := Json.mkObj [("arithmetic", "exact-real"), ("disposition", "conditional"),
+    ("legacy_refinement_ids", toJson ([] : List String)), ("refinement_ids", toJson claims),
+    ("statements", toJson ([] : List Json))]
+  Json.mkObj ([("schema_version", toJson (1 : Nat)), ("exact_real", real),
+    ("qualified_methods", toJson ([] : List Json)), ("legacy", Json.mkObj []),
+    ("request", toJson (request.map (·.source))), ("request_sha256", toJson (request.map (·.digest))),
+    ("replay", .null), ("results", Json.mkObj methods)] ++ RunOutput.e1Status "unavailable" reason)
+
 /-- Model parameters and manifest additions supplied by the case file. -/
 private structure RunSetup where
   modelParameters : List (String × Json)
@@ -296,6 +313,7 @@ private structure RunSetup where
   flux : String := "rusanov"
   fluxDisplay : String := "Rusanov"
   limiterLabel : Option String := none
+  certificateUnavailable : Option String := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -304,7 +322,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     (setup : RunSetup) (dump : Bool) (options : NumericalOptions) (output : Option RunOutput.Options)
     (args : List String) (path : FV.Contracts.Certification.Path) (legacyEligible : Bool)
     (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
-  let h := minArray w
+  let h := if setup.flux == "hll" then 1 else minArray w
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
     | .error msg =>
@@ -323,17 +341,19 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .muscl l => ("muscl", some (limiterName l), none)
     | .wenoJS5 e => ("weno-js5", none, some e)
   let limiterLabel := setup.limiterLabel.or limiter
-  let claims := if setup.limiterLabel.isSome then [] else refinementIds model r options.integrator mesh
+  let claims := if setup.flux == "hll" then burgersHLLClaims
+    else if setup.limiterLabel.isSome then [] else refinementIds model r options.integrator mesh
   let rows := Array.map row
   let modelName := match model with
     | .burgers => "burgers"
     | .euler => "euler"
     | .advection => "advection"
-  let interval ← (output.bind (·.interval)).mapM fun request =>
+  let certificateOutput := if setup.certificateUnavailable.isSome then none else output
+  let interval ← (certificateOutput.bind (·.interval)).mapM fun request =>
     intervalEvidence request setup.burgers r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
-  let eulerInterval ← (output.bind (·.eulerInterval)).mapM fun request =>
+  let eulerInterval ← (certificateOutput.bind (·.eulerInterval)).mapM fun request =>
     eulerIntervalEvidence request setup.gamma r mesh options modelName spatial setup.meshKind w.size (rows initial)
-  let guarantees ← output.mapM fun _ => do
+  let guarantees ← certificateOutput.mapM fun _ => do
     let provenance ← request.mapM fun _ => do
       let revision ← e1Revision "--guarantees"
       let executable ← IO.appPath
@@ -379,7 +399,13 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       let legacy := FV.Contracts.Certification.legacyReferences legacyEligible writer.options.e1sBudget.isSome
         e1 e1s evidence eulerEvidence
       return ("guarantees", ← collector.finish steps legacy)
-    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++ eulerEvidence.toList ++ guaranteed.toList
+    let unavailable := setup.certificateUnavailable.toList.flatMap fun reason =>
+      let verdict := Json.mkObj (RunOutput.e1Status "unavailable" reason)
+      [("guarantees", unavailableGuarantees reason claims request)] ++
+        (writer.options.interval.toList.map fun _ => ("interval_trajectory_certification", verdict)) ++
+        (writer.options.eulerInterval.toList.map fun _ => ("euler_interval_trajectory_certification", verdict))
+    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++
+      eulerEvidence.toList ++ guaranteed.toList ++ unavailable
       }.finish steps time exact e1 e1s
   if summary.abovePlanned > 0 then
     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
@@ -508,16 +534,25 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
   let dispatch : IO UInt32 ← match c.model with
   | .burgers => do
     let initial := res.initial.map (·[0]!)
-    let physics := burgersPhysics r mesh n
-    let eligible := burgersEligible r options mesh
-    let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
-      (physics.radius initial).toOption.map Prod.fst |>.getD 0
-      else 0
-    let certificates ← burgersCertificates eligible output dx radius initial
-    let setup : RunSetup :=
-      { meshKind, modelParameters := [("initial_condition", initialCondition [])],
-        extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true }
-    pure (run .burgers physics initial ["u"] (fun q => [q]) certificates setup)
+    if c.flux == some .hll then
+      let status := RunOutput.e1Status "unavailable" burgersHLLCertificateReason
+      let certificates : Certificates Float := { finish := fun _ => pure (status, status) }
+      let setup : RunSetup :=
+        { meshKind, modelParameters := [("initial_condition", initialCondition [])],
+          extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true,
+          flux := "hll", fluxDisplay := "HLL", certificateUnavailable := some burgersHLLCertificateReason }
+      pure (run .burgers (burgersHLLPhysics mesh n) initial ["u"] (fun q => [q]) certificates setup)
+    else
+      let physics := burgersPhysics r mesh n
+      let eligible := burgersEligible r options mesh
+      let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
+        (physics.radius initial).toOption.map Prod.fst |>.getD 0
+        else 0
+      let certificates ← burgersCertificates eligible output dx radius initial
+      let setup : RunSetup :=
+        { meshKind, modelParameters := [("initial_condition", initialCondition [])],
+          extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true }
+      pure (run .burgers physics initial ["u"] (fun q => [q]) certificates setup)
   | .euler γ => do
     let initial : Array State := res.initial.map fun q => FV1D.triple q[0]! q[1]! q[2]!
     let valid := admissibleWith γ

@@ -3,6 +3,8 @@ import FV1DDriverStages
 import CaseFile.Schema
 import CFDLean.Exec.FV.EulerCompatibility
 import CFDLean.Exec.FV.Instances.Advection
+import CFDLean.Exec.FV.Instances.BurgersHLL
+import CFDLean.Exec.FV.CellRates
 
 /-! Unified native driver options, CFL and stage checks. -/
 
@@ -84,6 +86,7 @@ structure Physics (S : Type) where
   radius : Array S → Radius
   fe : Float → Array S → Array S
   blend : Float → Array S → Float → Array S → Array S
+  invalidRate : String := "invalid Rusanov face speed"
 
 open FV in
 private def periodicReconstruction {n : Nat} (width : Fin n → Float)
@@ -131,7 +134,44 @@ private def periodicPhysics {n : Nat} {S : Type} (width : Fin n → Float)
       (Internal.advanceIndexedProfile profile width 1 model coordinates reconstruct stencil flux 0 dt (state u)).toArray
   let blendCells a u b v :=
     storeCells coordinates (Vector.ofFn (blend (m := mesh) model a (state u) b (state v))).toArray
-  ⟨validMean, invalid, radius, fe, blendCells⟩
+  { valid := validMean, invalid, radius, fe, blend := blendCells }
+
+open FV Instances.BurgersHLL in
+/-- Validate the actual oriented Davis signals and the transfer that consumes them. -/
+def checkedHLLRate {A : Type} (project : A → Float) : FaceRate A Float Float :=
+  fun area left right => do
+    let normal := project area
+    if !(normal.isFinite && left.isFinite && right.isFinite) then none else
+    let speeds := signals normal left right
+    let (low, high) := speeds
+    let gap := high - low
+    if !(low.isFinite && high.isFinite && gap.isFinite) || high < low then none else
+    if low < high && !(0 < gap) then none else
+    if !(fromSignals normal left right speeds).isFinite then none else
+    some (signalRate speeds)
+
+def burgersHLLClaims : List String := ["BLK-HLLX-REFINE", "BLK-HLLX-PATH", "BLK-EXT"]
+
+def burgersHLLCertificateReason : String := "requires-rusanov-flux"
+
+open FV Instances.BurgersHLL in
+def burgersHLLPhysics (mesh : MeshOption Float) (n : Nat) : Physics Float :=
+  let widths := mesh.toWidths n
+  let width (i : Fin n) := widths[i.val]!
+  let model := Instances.burgers (α := Float)
+  let base := periodicPhysics width model (scalarComponents Float) .firstOrder
+    (transfer line) .canonical Float.isFinite "non-finite Burgers state"
+  let geometry := Periodic1D.mesh width 1
+  let indices := Periodic1D.cellIndex width 1
+  let sides := Periodic1D.incidenceIndex width 1
+  { base with
+    radius := fun u =>
+      let stored := liftCells (m := geometry) model (scalarComponents Float) firstOrder
+        (fun i => #[i]) (fun i => u[i.val]?.getD model.zero)
+      let pairs := facePair (m := geometry) (fun (_ : Unit) _ tag _ => nomatch tag) ()
+        (stored.get indices sides)
+      cellRateMaximum (m := geometry) indices 1 Float.isFinite (checkedHLLRate line) pairs
+    invalidRate := "invalid Burgers HLL face signal, transfer or cell rate" }
 
 open FV in
 theorem periodicPhysics_fe_eq {n : Nat} {S : Type} (width : Fin n → Float)
@@ -544,7 +584,7 @@ private def checkedRadius {S : Type} (physics : Physics S) (step : Nat) (stage :
     (u : Array S) : Except String (Float × Nat) := do
   checkState physics step stage u
   (physics.radius u).mapError fun cell =>
-    s!"step {step} stage {stage} cell {cell}: invalid Rusanov face speed"
+    s!"step {step} stage {stage} cell {cell}: {physics.invalidRate}"
 
 /-- Nat is unbounded. Decode an integral binary64 value without a saturating UInt64 conversion. -/
 private def stepCount (ratio : Float) : Except String Nat := do

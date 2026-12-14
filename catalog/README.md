@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1043 promised theorems, grouped by layer.
+1050 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -73,14 +73,14 @@ that this file equals the generated text. Do not edit by hand.
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 160 | 7 | 135 | 7 | 11 |
-| Time | 128 | 0 | 101 | 0 | 27 |
-| Execution | 374 | 0 | 352 | 0 | 22 |
-| **Total** | 1043 | 17 | 797 | 30 | 199 |
+| Time | 130 | 0 | 103 | 0 | 27 |
+| Execution | 379 | 0 | 357 | 0 | 22 |
+| **Total** | 1050 | 17 | 804 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 827 |
+| FVM | 834 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -126,7 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
-| BLK-HLLX | pending | 13 |
+| BLK-HLLX | pending | 20 |
 
 ## Foundations (12)
 
@@ -699,7 +699,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed` | BLK-HLLX-REFINE | FVM | pending | Reversing the area and exchanging the two traces negates the real HLL transfer. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | pending | Coincident real Davis signals give zero HLL transfer and zero rate. |
 
-## Time (128)
+## Time (130)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -831,8 +831,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL periodic line run preserves the interval under the stage guards. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem` | BLK-HLLX-DRIVER | FVM | pending | The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract` | BLK-HLLX-DRIVER | FVM | pending | The autonomous FE and SSP tableaus use convex blends with their zero time offsets. |
 
-## Execution (374)
+## Execution (379)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1210,3 +1212,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines` | BLK-HLLX-REFINE | FVM | pending | The shared line transfer and rate specialize to their accepted real definitions. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines` | BLK-HLLX-REFINE | FVM | pending | The shared diagonal transfer and rate specialize to their accepted real definitions. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum` | BLK-HLLX-PATH | FVM | pending | Unit normalization divides the occurrence-counted face sum by the cell measure. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq` | BLK-HLLX-DRIVER | FVM | pending | The shared stored first-order indexed update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The canonical stored periodic Burgers HLL update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored update on the generated periodic grid is the contracted real FE step with owner exterior. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq` | BLK-HLLX-DRIVER | FVM | pending | The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored periodic Burgers blend agrees cellwise with the exact-real interpreter. |
