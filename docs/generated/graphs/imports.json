@@ -2388,6 +2388,48 @@
       "path": "CFDLean/Time/SSP.lean"
     },
     {
+      "id": "CFDLean.Verification.BlocksBLKChallenge",
+      "label": "CFDLean.Verification.BlocksBLKChallenge",
+      "module": "CFDLean.Verification.BlocksBLKChallenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BlocksBLKChallenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.BlocksBLKVerify",
+      "label": "CFDLean.Verification.BlocksBLKVerify",
+      "module": "CFDLean.Verification.BlocksBLKVerify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BlocksBLKVerify.lean"
+    },
+    {
+      "id": "CFDLean.Verification.BlocksHLLXChallenge",
+      "label": "CFDLean.Verification.BlocksHLLXChallenge",
+      "module": "CFDLean.Verification.BlocksHLLXChallenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BlocksHLLXChallenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.BlocksHLLXVerify",
+      "label": "CFDLean.Verification.BlocksHLLXVerify",
+      "module": "CFDLean.Verification.BlocksHLLXVerify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BlocksHLLXVerify.lean"
+    },
+    {
+      "id": "CFDLean.Verification.BlocksHOChallenge",
+      "label": "CFDLean.Verification.BlocksHOChallenge",
+      "module": "CFDLean.Verification.BlocksHOChallenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BlocksHOChallenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.BlocksHOVerify",
+      "label": "CFDLean.Verification.BlocksHOVerify",
+      "module": "CFDLean.Verification.BlocksHOVerify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BlocksHOVerify.lean"
+    },
+    {
       "id": "CFDLean.Verification.BurgersB0Challenge",
       "label": "CFDLean.Verification.BurgersB0Challenge",
       "module": "CFDLean.Verification.BurgersB0Challenge",
@@ -2785,6 +2827,27 @@
       "module": "CaseFile",
       "layer": "Entry points",
       "path": "CaseFile.lean"
+    },
+    {
+      "id": "Challenges.BlocksBLK",
+      "label": "Challenges.BlocksBLK",
+      "module": "Challenges.BlocksBLK",
+      "layer": "Verification",
+      "path": "Challenges/BlocksBLK.lean"
+    },
+    {
+      "id": "Challenges.BlocksHLLX",
+      "label": "Challenges.BlocksHLLX",
+      "module": "Challenges.BlocksHLLX",
+      "layer": "Verification",
+      "path": "Challenges/BlocksHLLX.lean"
+    },
+    {
+      "id": "Challenges.BlocksHO",
+      "label": "Challenges.BlocksHO",
+      "module": "Challenges.BlocksHO",
+      "layer": "Verification",
+      "path": "Challenges/BlocksHO.lean"
     },
     {
       "id": "Challenges.BurgersB0",
@@ -8669,6 +8732,160 @@
       "target_layer": "Time"
     },
     {
+      "source": "CFDLean.Verification.BlocksBLKChallenge",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKChallenge",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKChallenge",
+      "target": "CFDLean.Exec.FV.Contracts.Euler",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Exec.FV.Contracts.SSP",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksBLKVerify",
+      "target": "CFDLean.Verification.BlocksBLKChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHLLXChallenge",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHLLXVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHLLXVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHLLXVerify",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHLLXVerify",
+      "target": "CFDLean.Verification.BlocksHLLXChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHOChallenge",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHOChallenge",
+      "target": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BlocksHOVerify",
+      "target": "CFDLean.Verification.BlocksHOChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean.Verification.BurgersB0Verify",
       "target": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
       "kind": "import",
@@ -10846,6 +11063,27 @@
       "target_layer": "Entry points"
     },
     {
+      "source": "Challenges.BlocksBLK",
+      "target": "CFDLean.Verification.BlocksBLKChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "Challenges.BlocksHLLX",
+      "target": "CFDLean.Verification.BlocksHLLXChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "Challenges.BlocksHO",
+      "target": "CFDLean.Verification.BlocksHOChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Challenges.BurgersB0",
       "target": "CFDLean.Verification.BurgersB0Challenge",
       "kind": "import",
@@ -11306,6 +11544,27 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.BlocksBLKVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.BlocksHLLXVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.BlocksHOVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
     },
     {
       "source": "KernelAudit",

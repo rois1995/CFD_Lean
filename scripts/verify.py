@@ -1141,7 +1141,138 @@ def check_mc_n_sources(paths, read, base, moves=None):
 
 def imported_modules(data):
     """Every module named by an `import` line of a Lean source, wherever the line is."""
-    return re.findall(r"^[ \t]*(?:public[ \t]+)?import[ \t]+(\S+)", data.decode(), re.MULTILINE)
+    return re.findall(
+        r"^[ \t]*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)", data.decode(), re.MULTILINE)
+
+
+BLOCK_CHALLENGE_INPUTS = "specifications/CONTRACTS-BLK-comparator-inputs.json"
+BLOCK_CHALLENGE_INPUTS_SHA256 = "749347a33922d4f2ab86e908d416bb460bed4191938d4ae57fe2fa296e124e98"
+BLOCK_CHALLENGES = {
+    "BlocksBLK": {
+        "statements_sha256": "90efa7b06ec98e5806eed5273f78be28efc9d9ba7cc86ea5ef8d272e1f9ba647",
+        "challenge_sha256": "435e06294dded35ae53f7fbef5023542e0d97baeb2415c5190fcd6f6aaad6ad8",
+        "count": 50, "bridges": 53,
+    },
+    "BlocksHLLX": {
+        "statements_sha256": "1167c3fe0e1f7194a2135f926219498bd7d1d99b78701f229b83a0b4226c21e2",
+        "challenge_sha256": "aa36d365e445c3d597cebbbf9e03083b421d99b5b5a74c6d4182f9671f8e2589",
+        "count": 22, "bridges": 22,
+    },
+    "BlocksHO": {
+        "statements_sha256": "3583daff4e543c1150a6a546e7f2be4f7c7e41071e19ceebca2d7c045059cd46",
+        "challenge_sha256": "c1fdac3357d83535125c83a012755d435d435e879fc920c4623330f2165f4c25",
+        "count": 61, "bridges": 61,
+    },
+}
+
+
+BLOCK_CHALLENGE_SUPPLEMENTS = {
+    "BLK": {"CFDLean.Exec.FV.Contracts.Blocks.signed_upwind_fluxContract"},
+    "BLK-HLLX": {"CFDLean.Exec.FV.Contracts.Blocks.HLLX.transfer_eq",
+                 "CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_eq"},
+    "BLK-HO": set(),
+}
+BLOCK_CHALLENGE_UNFOLDED = {"firstOrder_mem", "firstOrderRun_mem", "burgersHLL_fluxContract"}
+
+
+def check_block_challenges(rows, indices, read=read_source):
+    """Check the three block comparator configurations against the frozen result bindings."""
+    manifest = read(BLOCK_CHALLENGE_INPUTS)
+    if hashlib.sha256(manifest).hexdigest() != BLOCK_CHALLENGE_INPUTS_SHA256:
+        raise ValueError("Block comparator trusted input manifest changed")
+    inputs = json.loads(manifest)
+    if (set(inputs["sets"]) != set(BLOCK_CHALLENGES)
+            or set(inputs["modules"]) != set().union(*map(set, inputs["sets"].values()))):
+        raise ValueError("Block comparator trusted input manifest has the wrong coverage")
+
+    imports_by_module = {}
+    for module, item in inputs["modules"].items():
+        path = module.replace(".", "/") + ".lean"
+        if item["path"] != path:
+            raise ValueError(f"Block comparator trusted input has the wrong path: {module}")
+        source = read(path)
+        if hashlib.sha256(source).hexdigest() != item["sha256"]:
+            raise ValueError(f"Block comparator trusted input changed: {module}")
+        imports_by_module[module] = imported_modules(source)
+
+    targets = {milestone: set(names) | BLOCK_CHALLENGE_SUPPLEMENTS[milestone]
+               for milestone, names in indices.items()}
+    library_proofs = set().union(*targets.values())
+    report = {}
+    for name, milestone in (("BlocksBLK", "BLK"), ("BlocksHLLX", "BLK-HLLX"), ("BlocksHO", "BLK-HO")):
+        pins = BLOCK_CHALLENGES[name]
+        statements_module = f"CFDLean.Verification.{name}Challenge"
+        solution_module = f"CFDLean.Verification.{name}Verify"
+        challenge_module = f"Challenges.{name}"
+        statements = read(statements_module.replace(".", "/") + ".lean")
+        challenge = read(challenge_module.replace(".", "/") + ".lean")
+        if hashlib.sha256(statements).hexdigest() != pins["statements_sha256"]:
+            raise ValueError(f"{name} trusted statements changed")
+        if hashlib.sha256(challenge).hexdigest() != pins["challenge_sha256"]:
+            raise ValueError(f"{name} comparator challenge changed")
+        if imported_modules(challenge) != [statements_module]:
+            raise ValueError(f"{name} challenge must import only its trusted statements")
+
+        closure = set()
+        todo = imported_modules(statements)
+        while todo:
+            module = todo.pop()
+            if module in closure or module.split(".")[0] in {"Mathlib", "Init", "Std"}:
+                continue
+            if module not in imports_by_module:
+                raise ValueError(f"{name} has an unpinned trusted input: {module}")
+            closure.add(module)
+            todo.extend(imports_by_module[module])
+        if sorted(closure) != inputs["sets"][name]:
+            raise ValueError(f"{name} trusted input closure differs from the manifest")
+
+        bindings = {original.rsplit(".", 1)[-1]: original for original in targets[milestone]}
+        if len(bindings) != len(targets[milestone]) or len(bindings) != pins["count"]:
+            raise ValueError(f"{name} original comparator bindings differ from the frozen scope")
+        if milestone == "BLK":
+            bindings.update({f"{suffix}_unfolded": bindings[suffix] for suffix in BLOCK_CHALLENGE_UNFOLDED})
+        bridges = {f"{solution_module}.{suffix}" for suffix in bindings}
+        config = json.loads(read(f"Challenges/{name}.comparator.json"))
+        if (len(bridges) != pins["bridges"] or config.get("challenge_module") != challenge_module
+                or config.get("solution_module") != solution_module
+                or sorted(config.get("theorem_names", [])) != sorted(bridges)
+                or config.get("definition_names") != [] or set(config.get("permitted_axioms", [])) != ALLOWED):
+            raise ValueError(f"{name} comparator configuration differs from the trusted bindings")
+
+        statements_seen = set()
+        for suffix, original in bindings.items():
+            statement = statements_module + "." + "".join(part[0].upper() + part[1:] for part in suffix.split("_"))
+            bridge = f"{solution_module}.{suffix}"
+            row = rows.get(bridge)
+            if (row is None or row["module"] != solution_module or row["kind"] != "theorem"
+                    or not row["root"] or row["unsafe"] or set(row["axioms"]) - ALLOWED):
+                raise ValueError(f"{name} missing comparator bridge: {bridge}")
+            if row["type"] != statement or original not in row["direct"]:
+                raise ValueError(f"{name} bridge differs from its trusted statement or original proof: {bridge}")
+            definition = rows.get(statement)
+            if definition is None or definition["module"] != statements_module or definition["kind"] != "definition":
+                raise ValueError(f"{name} missing trusted statement: {statement}")
+            statements_seen.add(statement)
+
+        # The imported modules can also declare library proofs. Only the dependency
+        # closure rooted at the statement definitions belongs to the challenge export.
+        statement_modules = closure | {statements_module}
+        visited = set()
+        todo = list(statements_seen)
+        while todo:
+            dependency = todo.pop()
+            if dependency in visited:
+                continue
+            if dependency in library_proofs or dependency.startswith(f"{solution_module}."):
+                raise ValueError(f"{name} trusted statements depend on a solution proof: {dependency}")
+            row = rows.get(dependency)
+            if row is None or row["module"] not in statement_modules:
+                raise ValueError(f"{name} trusted statements depend on an unpinned declaration: {dependency}")
+            visited.add(dependency)
+            todo.extend(row["direct"])
+        report[name] = {"theorems": len(bridges), "trusted_inputs": len(closure)}
+
+    return report
 
 
 def burgers_bridge(milestone, pins=None):
@@ -5849,6 +5980,11 @@ def main(record_raw_types=False):
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
+    block_comparators = check_block_challenges(rows, {
+        "BLK": fv_indices["BLK"].keys() | blk_recovered.keys(),
+        "BLK-HLLX": fv_indices["BLK-HLLX"],
+        "BLK-HO": fv_indices["BLK-HO"].keys() | ho_recovered.keys(),
+    })
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -6077,6 +6213,7 @@ open CFDLean.Exec.FV.Contracts.Certification
             "path": module.replace(".", "/") + ".lean",
             "sha256": hashlib.sha256((ROOT / (module.replace(".", "/") + ".lean")).read_bytes()).hexdigest()
         } for module in sorted(modules[0])},
+        "block_comparators": block_comparators,
         "declarations": dict(sorted(rows.items())),
         "deferred_result_ids": [r["id"] for r in m4["results"] if
             ("M4a", "M4b").index(r["stage"]) > ("M4a", "M4b").index(m4["current_stage"])],

@@ -2054,6 +2054,42 @@
       <data key="node_module">CFDLean.Time.SSP</data>
       <data key="node_path">CFDLean/Time/SSP.lean</data>
     </node>
+    <node id="CFDLean.Verification.BlocksBLKChallenge">
+      <data key="node_label">CFDLean.Verification.BlocksBLKChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksBLKChallenge</data>
+      <data key="node_path">CFDLean/Verification/BlocksBLKChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksBLKVerify">
+      <data key="node_label">CFDLean.Verification.BlocksBLKVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksBLKVerify</data>
+      <data key="node_path">CFDLean/Verification/BlocksBLKVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHLLXChallenge">
+      <data key="node_label">CFDLean.Verification.BlocksHLLXChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHLLXChallenge</data>
+      <data key="node_path">CFDLean/Verification/BlocksHLLXChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHLLXVerify">
+      <data key="node_label">CFDLean.Verification.BlocksHLLXVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHLLXVerify</data>
+      <data key="node_path">CFDLean/Verification/BlocksHLLXVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHOChallenge">
+      <data key="node_label">CFDLean.Verification.BlocksHOChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHOChallenge</data>
+      <data key="node_path">CFDLean/Verification/BlocksHOChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.BlocksHOVerify">
+      <data key="node_label">CFDLean.Verification.BlocksHOVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.BlocksHOVerify</data>
+      <data key="node_path">CFDLean/Verification/BlocksHOVerify.lean</data>
+    </node>
     <node id="CFDLean.Verification.BurgersB0Challenge">
       <data key="node_label">CFDLean.Verification.BurgersB0Challenge</data>
       <data key="node_layer">Verification</data>
@@ -2395,6 +2431,24 @@
       <data key="node_layer">Entry points</data>
       <data key="node_module">CaseFile</data>
       <data key="node_path">CaseFile.lean</data>
+    </node>
+    <node id="Challenges.BlocksBLK">
+      <data key="node_label">Challenges.BlocksBLK</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.BlocksBLK</data>
+      <data key="node_path">Challenges/BlocksBLK.lean</data>
+    </node>
+    <node id="Challenges.BlocksHLLX">
+      <data key="node_label">Challenges.BlocksHLLX</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.BlocksHLLX</data>
+      <data key="node_path">Challenges/BlocksHLLX.lean</data>
+    </node>
+    <node id="Challenges.BlocksHO">
+      <data key="node_label">Challenges.BlocksHO</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.BlocksHO</data>
+      <data key="node_path">Challenges/BlocksHO.lean</data>
     </node>
     <node id="Challenges.BurgersB0">
       <data key="node_label">Challenges.BurgersB0</data>
@@ -6690,6 +6744,116 @@
       <data key="edge_source_layer">Time</data>
       <data key="edge_target_layer">Time</data>
     </edge>
+    <edge source="CFDLean.Verification.BlocksBLKChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKChallenge" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Exec.FV.Contracts.SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksBLKVerify" target="CFDLean.Verification.BlocksBLKChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHLLXVerify" target="CFDLean.Verification.BlocksHLLXChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHOChallenge" target="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHOChallenge" target="CFDLean.Exec.FV.Contracts.ReconstructedUpdate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.BlocksHOVerify" target="CFDLean.Verification.BlocksHOChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="CFDLean.Verification.BurgersB0Verify" target="CFDLean.Schemes.Burgers.RusanovForwardEuler">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -8245,6 +8409,21 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
+    <edge source="Challenges.BlocksBLK" target="CFDLean.Verification.BlocksBLKChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="Challenges.BlocksHLLX" target="CFDLean.Verification.BlocksHLLXChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="Challenges.BlocksHO" target="CFDLean.Verification.BlocksHOChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="Challenges.BurgersB0" target="CFDLean.Verification.BurgersB0Challenge">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -8574,6 +8753,21 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.BlocksBLKVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.BlocksHLLXVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.BlocksHOVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BurgersB0Verify">
       <data key="edge_kind">import</data>

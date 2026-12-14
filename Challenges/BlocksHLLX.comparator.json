@@ -1,0 +1,34 @@
+{
+  "challenge_module": "Challenges.BlocksHLLX",
+  "solution_module": "CFDLean.Verification.BlocksHLLXVerify",
+  "theorem_names": [
+    "CFDLean.Verification.BlocksHLLXVerify.transfer_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.rate_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.line_refines",
+    "CFDLean.Verification.BlocksHLLXVerify.diagonal_refines",
+    "CFDLean.Verification.BlocksHLLXVerify.periodicLine_mem",
+    "CFDLean.Verification.BlocksHLLXVerify.indexed_mem",
+    "CFDLean.Verification.BlocksHLLXVerify.periodicGrid_mem",
+    "CFDLean.Verification.BlocksHLLXVerify.periodic_line_step_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.periodic_grid_step_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.indexed_firstOrderStep_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.fromSignals_equal",
+    "CFDLean.Verification.BlocksHLLXVerify.signals_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.rate_abs",
+    "CFDLean.Verification.BlocksHLLXVerify.consistent",
+    "CFDLean.Verification.BlocksHLLXVerify.reversed",
+    "CFDLean.Verification.BlocksHLLXVerify.zero_rate_of_coincident",
+    "CFDLean.Verification.BlocksHLLXVerify.cellRates_eq_sum",
+    "CFDLean.Verification.BlocksHLLXVerify.generated_measures",
+    "CFDLean.Verification.BlocksHLLXVerify.diagonal_checkedRate_eq",
+    "CFDLean.Verification.BlocksHLLXVerify.indexed_rusanov_mem",
+    "CFDLean.Verification.BlocksHLLXVerify.driver_tableaux_contract",
+    "CFDLean.Verification.BlocksHLLXVerify.periodic_grid_blend_eq"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

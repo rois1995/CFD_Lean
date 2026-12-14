@@ -1,4 +1,7 @@
 import Integrity
+import CFDLean.Verification.BlocksBLKVerify
+import CFDLean.Verification.BlocksHLLXVerify
+import CFDLean.Verification.BlocksHOVerify
 import CFDLean.Verification.BurgersB0Verify
 import CFDLean.Verification.BurgersB1Verify
 import CFDLean.Verification.BurgersB2Verify
