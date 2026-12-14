@@ -63,6 +63,23 @@ def BurgersFlux.name : BurgersFlux → String
   | .rusanov => "rusanov"
   | .hll => "hll"
 
+inductive InvariantDomain where
+  | burgersCheck (lo hi : Float)
+  | burgersScale (lo hi : Float)
+  | eulerCheck
+  deriving Repr
+
+def InvariantDomain.mode : InvariantDomain → String
+  | .burgersScale .. => "scale"
+  | _ => "check"
+
+def InvariantDomain.claims : InvariantDomain → List String
+  | .burgersCheck .. => ["BLK-HO-FE", "BLK-HO-PATH", "BLK-HO-MUSCL"]
+  | .burgersScale .. => ["BLK-HO-FE", "BLK-HO-PATH", "BLK-HO-WENO"]
+  | .eulerCheck => ["BLK-HO-FE", "BLK-HO-PATH", "BLK-HO-EULER"]
+
+def InvariantDomain.certificateReason : String := "unsupported-invariant-domain-reconstruction"
+
 inductive Stop
   | finalTime (t : Float)
   | steps (n : Nat)
@@ -87,6 +104,7 @@ structure Case where
   exact : Option Condition
   scheme : Reconstruction
   flux : Option BurgersFlux := none
+  invariantDomain : Option InvariantDomain := none
   time : Time
   snapshotEvery : Option Nat
 
@@ -276,15 +294,15 @@ def decodeScheme (j : Json) : D Reconstruction := do
     if k == "limiter" then some "limiter is only used with muscl reconstruction"
     else if k == "weno_epsilon" then some "weno_epsilon is only used with weno-js5 reconstruction" else none
   match r with
-  | "first-order" => _ ← obj path j ["reconstruction", "flux"] foreign; return .firstOrder
+  | "first-order" => _ ← obj path j ["reconstruction", "flux", "invariant_domain"] foreign; return .firstOrder
   | "muscl" =>
-    let o ← obj path j ["reconstruction", "limiter", "flux"] foreign
+    let o ← obj path j ["reconstruction", "limiter", "flux", "invariant_domain"] foreign
     -- Without a limiter, MUSCL is unlimited (`none`), as in the unified fv1d interface.
     match o.get? "limiter" with
     | some l => return .muscl (← choice (o.at "limiter") limiters l)
     | none => return .muscl "none"
   | _ =>
-    let o ← obj path j ["reconstruction", "weno_epsilon", "flux"] foreign
+    let o ← obj path j ["reconstruction", "weno_epsilon", "flux", "invariant_domain"] foreign
     match o.get? "weno_epsilon" with
     | some e => return .weno (← positive (o.at "weno_epsilon") e)
     | none => return .weno 1e-6
@@ -300,8 +318,32 @@ def decodeBurgersFlux (j : Option Json) (burgers : Bool)
   | .firstOrder => return some .hll
   | _ => err path "hll requires first-order reconstruction"
 
+def decodeInvariantDomain (j : Json) (model : String) (reconstruction : Reconstruction)
+    (periodicUniform : Bool) : D (Option InvariantDomain) := do
+  let some value := (j.getObjVal? "invariant_domain").toOption | return none
+  let path := "$.scheme.invariant_domain"
+  unless periodicUniform do err path "requires a uniform periodic line or a zero-shear Cartesian mesh"
+  unless model == "burgers" || model == "euler" do err path "only available for Burgers and Euler"
+  let keys := if model == "burgers" then ["mode", "bounds"] else ["mode"]
+  let o ← obj path value keys
+  let mode ← choice (o.at "mode") ["check", "scale"] (← o.req "mode")
+  match model, reconstruction, mode with
+  | "euler", .muscl _, "check" | "euler", .weno _, "check" => return some .eulerCheck
+  | "burgers", .muscl limiter, "check" =>
+    if limiter == "none" then err "$.scheme.limiter" "invariant-domain checking requires a bounded limiter"
+  | "burgers", .weno _, "scale" => pure ()
+  | _, _, _ => err (o.at "mode") "use check for Burgers MUSCL and Euler MUSCL/WENO, or scale for Burgers WENO"
+  let .arr #[l, r] ← o.req "bounds" | err (o.at "bounds") "expected [lo, hi]"
+  let lo ← number (o.at "bounds[0]") l
+  let hi ← number (o.at "bounds[1]") r
+  if hi < lo then err (o.at "bounds") "expected lo ≤ hi"
+  return some (if mode == "scale" then .burgersScale lo hi else .burgersCheck lo hi)
+
 def checkContractCfl (time : Time) : D Unit := do
   if time.cflMax > 1 then err "$.time.cfl_max" "must be at most 1 for the selected flux path"
+
+def checkInvariantDomainCfl (time : Time) : D Unit := do
+  if time.cflMax > 1 then err "$.time.cfl_max" "must be at most 1 for invariant-domain reconstruction"
 
 def decodeTime (j : Json) : D Time := do
   let o ← obj "$.time" j ["integrator", "cfl", "cfl_max", "policy", "final_time", "steps"]
@@ -348,6 +390,9 @@ def decode (text : String) : D Case := do
   let scheme ← decodeScheme schemeJson
   let isBurgers := match model with | .burgers => true | _ => false
   let flux ← decodeBurgersFlux (schemeJson.getObjVal? "flux").toOption isBurgers scheme
+  let modelName := match model with | .burgers => "burgers" | .euler _ => "euler" | .advection _ => "advection"
+  let uniform := match grading with | .uniform => true | _ => false
+  let invariantDomain ← decodeInvariantDomain schemeJson modelName scheme uniform
   if let .muscl "barth-jespersen" := scheme then
     match grading with
     | .uniform => pure ()
@@ -356,11 +401,12 @@ def decode (text : String) : D Case := do
       throw "$.scheme.limiter: Barth–Jespersen is available for Burgers and Euler in 1D"
   let time ← decodeTime (← o.req "time")
   if flux == some .hll then checkContractCfl time
+  if invariantDomain.isSome then checkInvariantDomainCfl time
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some out => do
       let oo ← obj (o.at "output") out ["snapshot_every"]
       (oo.get? "snapshot_every").mapM (natAtLeast (oo.at "snapshot_every") 1)
-  return { description, model, constants, cells, grading, initial, exact, scheme, flux, time, snapshotEvery }
+  return { description, model, constants, cells, grading, initial, exact, scheme, flux, invariantDomain, time, snapshotEvery }
 
 end CaseFile

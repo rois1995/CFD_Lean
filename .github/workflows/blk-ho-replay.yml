@@ -1,0 +1,107 @@
+name: BLK-HO native replay
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/blk-ho-replay.yml'
+      - 'CaseFile/**'
+      - 'CFDLean/Exec/FV/HighOrder*.lean'
+      - 'CFDLean/Exec/FV/CartesianWeno.lean'
+      - 'FV1DUnifiedDriver.lean'
+      - 'FVMain.lean'
+      - 'FV2Main.lean'
+      - 'RunOutput.lean'
+      - 'scripts/replay_blk_ho*.py'
+      - 'benchmarks/ReviewCases/BlockHO*.lean'
+      - 'benchmarks/ReviewCases/blk_ho_oracle.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blk-ho-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [burgers-1d, burgers-2d, euler-1d, euler-2d]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .lake/build
+          key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Build native drivers and exact reconstruction controls
+        run: ~/.elan/bin/lake build --wfail fv1d fv2d +ReviewCases.BlockHOInstances
+      - name: Run spatial and temporal convergence levels
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          python3 scripts/replay_blk_ho.py .lake/build/bin "$RUNNER_TEMP/blk-ho" "$(git rev-parse HEAD)" --scenario "$SCENARIO"
+      - name: Upload the native report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: blk-ho-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/blk-ho/summary.json
+            ${{ runner.temp }}/blk-ho/*/driver.log
+            ${{ runner.temp }}/blk-ho/*/case.json
+
+  existing-cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .lake/build
+          key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Build the candidate and the BLK-HLLX baseline
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail fv1d fv2d
+          baseline="$RUNNER_TEMP/blk-ho-baseline"
+          git worktree add --detach "$baseline" 0c47d758fb03d17bb4b779929f1e4900f42d5869
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          cp -a --reflink=auto .lake/build "$baseline/.lake/build"
+          (cd "$baseline" && ~/.elan/bin/lake build --wfail fv1d fv2d)
+      - name: Compare all existing case outputs and check opt-in failures
+        run: |
+          set -euo pipefail
+          python3 scripts/replay_blk_ho_controls.py "$RUNNER_TEMP/blk-ho-baseline/.lake/build/bin"             .lake/build/bin "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/blk-ho-controls.jsonl"
+      - name: Upload compatibility and control results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: blk-ho-compatibility
+          path: ${{ runner.temp }}/blk-ho-controls.jsonl

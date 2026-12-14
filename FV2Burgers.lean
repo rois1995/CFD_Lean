@@ -14,7 +14,7 @@ private def periodicScalarPhysics {n : Nat} (model : FV.Model Float (Area Float)
   ⟨Float.isFinite, "non-finite periodic state", fun u => readout (field u),
     fun dt u => (Periodic2D.step r.grid.mesh topology r.seam model reconstruction transfer 1 dt (field u)).toArray,
     fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
-    "invalid Rusanov face speed"⟩
+    "invalid Rusanov face speed", none⟩
 
 /-- Preserve the previously qualified scalar route and its arithmetic order. -/
 def periodicPhysics {n : Nat} (model : FV.Model Float (Area Float) Float)

@@ -14167,6 +14167,19 @@
       ],
       "summary": "The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The per-sample CFL equals the driver check with a rate normalized once by the weighted sample volume.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
     }
   ]
 }

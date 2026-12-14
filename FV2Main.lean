@@ -120,7 +120,7 @@ private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Flo
           Fixed2D.faceArrays records topology flux traces (exterior u))
         (Fixed2D.advanceFromTransfers records topology model 1 dt u inside outside).toArray,
       fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
-      "invalid Rusanov face speed"⟩
+      "invalid Rusanov face speed", none⟩
 
 open FV1DDriver CaseFile.Planar in
 private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)
@@ -382,7 +382,74 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
         CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
       (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray,
     fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
-      "invalid Rusanov face speed"⟩
+      "invalid Rusanov face speed", none⟩
+
+private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
+    (r : CaseFile.Planar.Resolved n) (scheme : CaseFile.Reconstruction)
+    (model : Model Float (Area Float) S) (coordinates : Components Float S)
+    (flux : NumericalTransfer (Area Float) S) (rate : Area Float → S → S → Float)
+    (policy : HighOrderNative.Policy S) :
+    FV1DDriver.Physics S :=
+  let records := r.grid.mesh
+  let topology := Periodic2D.generatedTopology n Nat.toFloat 0
+  let mesh := Indexed2D.mesh records topology
+  let indices := Indexed2D.cellIndex records topology
+  let cellIndex := CFDLean.PeriodicMesh2D.cellIndex n
+  let faceIndex := CFDLean.PeriodicMesh2D.faceIndex n
+  let gauss := CaseFile.gaussRule 3
+  let quadrature : CartesianWeno.Quadrature Float := Vector.ofFn fun i =>
+    let (node, weight) := gauss[i.val]!
+    (node / 2, weight / 2)
+  let epsilon := match scheme with | .weno e => some e | _ => none
+  let qCount := if epsilon.isSome then 3 else 1
+  let multipliers := if epsilon.isSome then quadrature.toArray.map Prod.snd else #[1]
+  let field (state : Array S) : Values S (n * n) := Vector.ofFn fun i => state[i.val]!
+  let layout : HighOrderNative.Layout (Area Float) :=
+    { faces := Array.ofFn fun f : Fin (2 * (n * n)) =>
+        let inside := records.interior[f]
+        ⟨inside.owner.val, inside.neighbor.val, (faceIndex.symm f).1.val, inside.area⟩
+      lines := fun cell =>
+        if bound : cell < n * n then
+          let label := cellIndex.symm ⟨cell, bound⟩
+          (Array.ofFn fun direction : Fin 2 =>
+            let incoming := faceIndex (direction, (CFDLean.PeriodicMesh2D.neighbor direction).symm label)
+            let outgoing := faceIndex (direction, label)
+            (Array.range qCount).map fun q => (⟨incoming.val, outgoing.val, q⟩ : HighOrderNative.Line)).flatten
+        else #[]
+      volume := fun cell => records.volume.toArray[cell]!
+      multipliers
+      lobatto := epsilon.isSome }
+  let raw (u : Values S (n * n)) : Array (Array (S × S)) :=
+    match epsilon with
+    | some e =>
+      let points := CartesianWeno.faceSamples records coordinates (fun _ => true) e quadrature u
+      points.toArray.map fun (l, r) => Array.ofFn fun j : Fin 3 => (l[j], r[j])
+    | none =>
+      let reconstruction := match scheme with
+        | .muscl "barth-jespersen" => Reconstruction2D.reconstruct records topology r.seam .musclBJ 1
+        | .muscl name => match limiterOfName? name with
+          | some .none | none => Reconstruction2D.reconstruct records topology r.seam .musclNone 1
+          | some limiter => Reconstruction2D.directional records topology limiter
+        | _ => firstOrder
+      let traces := liftCells (m := mesh) { model with testAdmissible := fun _ => true }
+        coordinates reconstruction (Reconstruction2D.stencilCells r.seam) u.get
+      let lookup := traces.get indices (Indexed2D.incidenceIndex records topology)
+      Array.ofFn fun f : Fin (2 * (n * n)) =>
+        #[facePair (m := mesh) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () lookup (.inl f)]
+  FV1DDriver.nativeHighOrderPhysics policy
+    (fun a l b r => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) l r)
+    (fun state =>
+      let u := field state
+      let lineMean (cell direction : Nat) (line : HighOrderNative.Line) :=
+        if let some e := epsilon then
+          if bound : cell < n * n then
+            (CartesianWeno.lineMeans coordinates e quadrature u (direction / qCount == 0) ⟨cell, bound⟩).toArray[line.node]!
+          else model.zero
+        else state[cell]!
+      let advance dt (ts : Array S) :=
+        (Fixed2D.advanceFromTransfers records topology model 1 dt u
+          (Vector.ofFn fun j => ts[j.val]!) (Vector.ofFn Fin.elim0)).toArray
+      HighOrderNative.prepare layout model coordinates policy flux rate state (raw u) lineMean advance)
 
 open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
@@ -445,10 +512,20 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     | .ok result => pure result
     | .error msg => return ← fail 2 msg
   if let some out := writer then
-    let info := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
-      ("stage_cfl_above_planned", toJson summary.abovePlanned)]
+    let info := Json.mkObj ([("max_stage_cfl", RunOutput.number summary.maximum),
+      ("stage_cfl_above_planned", toJson summary.abovePlanned)] ++
+      c.invariantDomain.toList.map (fun _ => ("scaled_cell_stages", toJson summary.scaledCells)))
     let out := { out with metadata := out.metadata ++ [("run_summary", info)] }
-    if execution.flux == "hll" then
+    if let some mode := c.invariantDomain then
+      let reason := CaseFile.InvariantDomain.certificateReason
+      let status := RunOutput.e1Status "unavailable" reason
+      let verdict := Json.mkObj status
+      let out := { out with metadata := out.metadata ++ [
+        ("invariant_domain", toJson mode.mode), ("guarantees", verdict)] ++
+        (out.options.interval.toList.map fun _ => ("interval_trajectory_certification", verdict)) ++
+        (out.options.eulerInterval.toList.map fun _ => ("euler_interval_trajectory_certification", verdict)) }
+      out.finish steps time (exact.map rows) status status
+    else if execution.flux == "hll" then
       let status := RunOutput.e1Status "unavailable" burgersHLLCertificateReason
       out.finish steps time (exact.map rows) status status
     else
@@ -484,6 +561,30 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
       (claims : List String) : IO UInt32 :=
     runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
       model, flux, params, claims⟩ caseJson dump output args
+  if let some domain := c.invariantDomain then
+    let params := match c.scheme with
+      | .weno epsilon => [("weno_epsilon", RunOutput.number epsilon)]
+      | _ => []
+    match domain, c.model with
+    | .burgersCheck lo hi, .burgers | .burgersScale lo hi, .burgers =>
+      let model := Periodic2D.burgersModel (α := Float)
+      let policy := HighOrderNative.interval lo hi (domain.mode == "scale")
+      let physics := periodicInvariantPhysics r c.scheme model (scalarComponents Float)
+        Periodic2D.burgersTransfer model.speed policy
+      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+        "burgers", "rusanov", params, domain.claims⟩ caseJson dump output args
+    | .eulerCheck, .euler gamma =>
+      let model := eulerCellModel gamma
+      let policy : HighOrderNative.Policy CaseFile.Planar.EulerCell :=
+        { finite := fun u => u.toArray.all Float.isFinite, valid := CaseFile.Planar.eulerAdmissible gamma }
+      let physics := periodicInvariantPhysics r c.scheme model ⟨4, Vector.ofFn, Vector.get⟩
+        (rusanov model (1 / 2)) (fun a l r => model.speed a l r / 2) policy
+      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+        CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params,
+        domain.claims⟩ caseJson dump output args
+    | _, _ =>
+      IO.eprintln "fv2d: $.scheme.invariant_domain: selected mode does not match the model"
+      return 1
   if c.flux == some .hll then
     return ← runPeriodicModel c r ⟨FV2Driver.periodicHLLPhysics r c.shear, 1,
       CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"], "burgers", "hll", [],
@@ -537,7 +638,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
       CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩
       caseJson dump output args
 
-private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot : Bool) : IO UInt32 := do
+private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot budgetRequested : Bool) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do IO.eprintln s!"fv2d: {msg}"; return 1
   let (path, cells, dump) ← match parseCaseArgs args none none false with
     | .ok parsed => pure parsed
@@ -549,6 +650,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
     | .error msg => return ← bad msg
   if version != 2 then return ← bad "$.schema_version: fv2d requires schema version 2"
   if CaseFile.Indexed.selected header then
+    if budgetRequested then return ← bad "2D cases do not support certification budgets"
     if cells.isSome then return ← bad "$.mesh.cells: --cells is only available for periodic-2d"
     let c ← match CaseFile.Indexed.decode2 header with
       | .ok c => pure c
@@ -559,6 +661,8 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
   let c ← match CaseFile.Planar.decode2 header with
     | .ok c => pure c
     | .error msg => return ← bad msg
+  if budgetRequested && c.invariantDomain.isNone then
+    return ← bad "2D cases do not support certification budgets"
   let n := cells.getD c.cells
   if h : 2 ≤ n then
     let r ← match CaseFile.Planar.resolve c h with
@@ -606,16 +710,14 @@ def main (args : List String) : IO UInt32 := do
     else
       IO.eprintln s!"fv2d: {flag} was retired; see the fixed-mesh cases (docs/guides/case-files.md)"
     return 1
-  if caseRun && args.any (fun arg =>
-      ["--e1-", "--e1s-", "--e1i-", "--e1e-"].any (fun start => arg.startsWith start)) then
-    IO.eprintln "fv2d: 2D cases do not support certification budgets"
-    return 1
-  let (args, output) ← match RunOutput.parse args with
+  let budgetRequested := args.any (fun arg =>
+    ["--e1-", "--e1s-", "--e1i-", "--e1e-"].any (fun start => arg.startsWith start))
+  let (args, output) ← match RunOutput.parse args (enableInterval := true) with
     | .ok result => pure result
     | .error e =>
       IO.eprintln s!"fv2d: {e}"
       return if caseRun then 1 else 2
-  if caseRun then return ← caseMain args output (original.contains "--snapshot-every")
+  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested
   if args == ["--help"] then
     IO.println usage
     return 0

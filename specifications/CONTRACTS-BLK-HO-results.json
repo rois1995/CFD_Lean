@@ -172,7 +172,9 @@
         16,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized"
+      ]
     }
   ],
   "reviewed_proposal_revision": "97817a4b54ff96b8caf1a681389efa3ffb7cd05c",

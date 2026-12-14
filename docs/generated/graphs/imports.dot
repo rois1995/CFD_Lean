@@ -86,6 +86,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" [label="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement", path="CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains", path="CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianChains.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.Chains", path="CFDLean/Exec/FV/Contracts/Blocks/HO/Chains.lean"];
+  "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement", path="CFDLean/Exec/FV/Contracts/Blocks/HO/DriverRefinement.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.Euler", path="CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers", path="CFDLean/Exec/FV/Contracts/Blocks/HO/ExecutedTransfers.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces", path="CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean"];
@@ -128,6 +129,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.ShadowEvidence" [label="CFDLean.Exec.FV.Contracts.ShadowEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.ShadowEvidence", path="CFDLean/Exec/FV/Contracts/ShadowEvidence.lean"];
   "CFDLean.Exec.FV.EulerCompatibility" [label="CFDLean.Exec.FV.EulerCompatibility", layer="Exec", module="CFDLean.Exec.FV.EulerCompatibility", path="CFDLean/Exec/FV/EulerCompatibility.lean"];
   "CFDLean.Exec.FV.Fixed2DCompatibility" [label="CFDLean.Exec.FV.Fixed2DCompatibility", layer="Exec", module="CFDLean.Exec.FV.Fixed2DCompatibility", path="CFDLean/Exec/FV/Fixed2DCompatibility.lean"];
+  "CFDLean.Exec.FV.HighOrderNative" [label="CFDLean.Exec.FV.HighOrderNative", layer="Exec", module="CFDLean.Exec.FV.HighOrderNative", path="CFDLean/Exec/FV/HighOrderNative.lean"];
   "CFDLean.Exec.FV.HighOrderSamples" [label="CFDLean.Exec.FV.HighOrderSamples", layer="Exec", module="CFDLean.Exec.FV.HighOrderSamples", path="CFDLean/Exec/FV/HighOrderSamples.lean"];
   "CFDLean.Exec.FV.Indexed2D" [label="CFDLean.Exec.FV.Indexed2D", layer="Exec", module="CFDLean.Exec.FV.Indexed2D", path="CFDLean/Exec/FV/Indexed2D.lean"];
   "CFDLean.Exec.FV.Indexed2DRefinement" [label="CFDLean.Exec.FV.Indexed2DRefinement", layer="Exec", module="CFDLean.Exec.FV.Indexed2DRefinement", path="CFDLean/Exec/FV/Indexed2DRefinement.lean"];
@@ -644,6 +646,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Local" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -692,6 +695,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -752,6 +756,7 @@ digraph {
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Fixed2DCompatibility" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Fixed2DCompatibility" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.HighOrderNative" -> "CFDLean.Exec.FV.HighOrderSamples" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.HighOrderSamples" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Indexed2D" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Indexed2D" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1558,6 +1563,7 @@ digraph {
   "FV1DDriverStages" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.HighOrderNative" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.Instances.BurgersHLL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];

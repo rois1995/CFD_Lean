@@ -610,6 +610,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Chains.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/DriverRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
@@ -902,6 +909,13 @@
       "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Fixed2DCompatibility.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.HighOrderNative",
+      "label": "CFDLean.Exec.FV.HighOrderNative",
+      "module": "CFDLean.Exec.FV.HighOrderNative",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/HighOrderNative.lean"
     },
     {
       "id": "CFDLean.Exec.FV.HighOrderSamples",
@@ -4518,6 +4532,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
       "kind": "import",
@@ -4849,6 +4870,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5269,6 +5297,13 @@
     {
       "source": "CFDLean.Exec.FV.Fixed2DCompatibility",
       "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.HighOrderNative",
+      "target": "CFDLean.Exec.FV.HighOrderSamples",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10911,6 +10946,13 @@
     {
       "source": "FV1DUnifiedDriver",
       "target": "CFDLean.Exec.FV.EulerCompatibility",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV1DUnifiedDriver",
+      "target": "CFDLean.Exec.FV.HighOrderNative",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
