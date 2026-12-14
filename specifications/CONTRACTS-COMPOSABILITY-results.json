@@ -12,7 +12,15 @@
         11,
         14
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_deliverables": {
+        "outputs": [
+          "roadmap/CURRENT.md",
+          "roadmap/NEXT.md",
+          "TODO.md"
+        ],
+        "binding_verification": "scripts/verify.py"
+      }
     },
     {
       "id": "COMP-MATRIX",
@@ -30,7 +38,15 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_deliverables": {
+        "outputs": [
+          "specifications/CONTRACTS-COMPOSABILITY-matrix.json"
+        ],
+        "checks": [
+          "benchmarks/ReviewCases/finite_volume_composability.py"
+        ]
+      }
     },
     {
       "id": "COMP-DRIVER",
@@ -43,7 +59,16 @@
         14,
         16
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_deliverables": {
+        "checks": [
+          "benchmarks/ReviewCases/finite_volume_composability.py",
+          "CaseCheckMain.lean"
+        ],
+        "ci": [
+          ".github/workflows/lean-verification.yml"
+        ]
+      }
     },
     {
       "id": "COMP-REPLAY",
@@ -56,7 +81,17 @@
         16,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_deliverables": {
+        "checks": [
+          "benchmarks/ReviewCases/contracts_multi_block_replay.py",
+          "benchmarks/ReviewCases/fp3_run_native_replay.py",
+          "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"
+        ],
+        "ci": [
+          ".github/workflows/lean-verification.yml"
+        ]
+      }
     }
   ]
 }
