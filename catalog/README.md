@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-985 promised theorems, grouped by layer.
+992 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 356 | 0 | 334 | 0 | 22 |
-| **Total** | 985 | 17 | 745 | 30 | 193 |
+| Execution | 363 | 0 | 341 | 0 | 22 |
+| **Total** | 992 | 17 | 752 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 775 |
+| FVM | 782 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -125,6 +125,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
+| BLK | pending | 7 |
 
 ## Foundations (12)
 
@@ -790,7 +791,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (356)
+## Execution (363)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1070,13 +1071,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.rusanov_reverse` | C1-FACE | FVM | accepted | Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed. |
 | `CFDLean.Exec.FV.Contracts.advance_firstOrder` | C1-FE | FVM | accepted | The selected first-order traces give the two-neighbour update of the assembled periodic step. |
 | `CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition` | C1-FE | FVM | accepted | A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain. |
-| `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE | FVM | accepted | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
+| `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE, BLK-RECOVER | FVM | accepted | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
 | `CFDLean.Exec.FV.Contracts.burgers_bounds` | C1-B | FVM | accepted | The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL. |
 | `CFDLean.Exec.FV.Contracts.burgers_step_bounds` | C1-B | FVM | accepted | The shared update recovers the original ZMod Burgers bounds with the accepted quantified type. |
 | `CFDLean.Exec.FV.Contracts.burgers_profile_eq` | C1-B | FVM | accepted | The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field. |
 | `CFDLean.Exec.FV.Contracts.burgers_balance` | C1-BAL | FVM | accepted | The selected Burgers update preserves the volume-weighted state and its linear observations. |
 | `CFDLean.Exec.FV.Contracts.euler_split_update` | C1-E | FVM | accepted | The actual real Euler step splits into the center, incoming positive and outgoing negative flux states. |
-| `CFDLean.Exec.FV.Contracts.euler_admissible` | C1-E | FVM | accepted | Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two. |
+| `CFDLean.Exec.FV.Contracts.euler_admissible` | C1-E, BLK-RECOVER | FVM | accepted | Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two. |
 | `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | accepted | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
 | `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | accepted | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
 | `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | accepted | The selected Euler update preserves the volume-weighted state and every linear component observation. |
@@ -1150,3 +1151,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV1D.burgersStep_shared_dispatch` | U-I | FVM | accepted | Uniform Burgers selectors dispatch exactly to the selected shared schedule. |
 | `CFDLean.Exec.FV1D.burgers_stepArray_eq_shared` | FVA-B | FVM | accepted | The real one-dimensional Burgers array step equals the shared uniform Burgers schedule step. |
 | `CFDLean.Exec.FV1D.burgers_stepArray_refines` | FVA-B | FVM | accepted | The real one-dimensional Burgers array step returns the samples of the periodic Rusanov step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scatter_eq_signedSum` | BLK-LOCAL | FVM | pending | Scatter sums the signed occurrences in the same contribution index used by closure and the CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_decomposition` | BLK-LOCAL | FVM | pending | The local CFL gives a unit-sum decomposition of the shared first-order step with nonnegative weights. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_cell_mem` | BLK-LOCAL | FVM | pending | Actual face witnesses and local physical-flux cancellation give invariant-domain membership in one cell. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodic_scatter_agrees` | BLK-LOCAL | FVM | pending | The periodic gather agrees with the signed occurrence sum. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_scatter_agrees` | BLK-LOCAL | FVM | pending | The indexed face fold agrees with the signed occurrence sum. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem` | BLK-FE | FVM | pending | The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib` | BLK-FE | FVM | pending | The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL. |

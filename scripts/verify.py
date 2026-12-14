@@ -90,7 +90,8 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
+                  "BLK": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -275,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "655242912596f014343b397692989399ce03ba0d7f30919fc5fad1e890f36782"
+RAW_TYPES_SHA256 = "a5f60b03e6e0b07f628544c952494dd93c6eb952677107239e0848f02124fa0e"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1267,20 +1268,23 @@ def check_c2m_catalog(bindings, catalog, direct):
             raise ValueError(f"C2m {rid} does not name its applied, accepted soundness theorem")
 
 
-def check_catalog(record, expected, rows):
+def check_catalog(record, expected, rows, additional_results=None):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
     names = [entry.get("name") for entry in entries]
     if len(set(names)) != len(names) or set(names) != set(expected):
         raise ValueError("Catalog does not cover exactly the promised theorems")
+    shared = dict(additional_results or {})
+    if expected.get(E1S_PER_CELL) == ("E1P", "E1P-3"):
+        shared[E1S_PER_CELL] = "E1S-3"
     for entry in entries:
         name = entry["name"]
         milestone, result_id = expected[name]
         fields = set(CATALOG_FIELDS)
-        if name == E1S_PER_CELL and (milestone, result_id) == ("E1P", "E1P-3"):
+        if name in shared:
             fields.add("also_satisfies")
-            if entry.get("also_satisfies") != "E1S-3":
-                raise ValueError("Catalog is missing the shared E1S per-cell result")
+            if entry.get("also_satisfies") != shared[name]:
+                raise ValueError(f"Catalog is missing the shared result {shared[name]} for {name}")
         if set(entry) != fields or any(
                 not isinstance(entry[field], str) or not entry[field].strip()
                 for field in CATALOG_FIELDS if field != "methods"):
@@ -1514,6 +1518,33 @@ def git_blob(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], stderr=subprocess.DEVNULL)
 
 
+def blk_catalog_bindings(rows):
+    """Keep the scientific scope frozen and share the recovered C1 catalog entries."""
+    path = "specifications/CONTRACTS-BLK-results.json"
+    revision = "7d9303357eeae491c2782d10a8aa26b3b3910322"
+    record = json.loads(read_source(path))
+    frozen = json.loads(git_blob(revision, path))
+    freeze = "reviews/CONTRACTS/BLK-Contract-Freeze.md"
+    if (record.get("reviewed_proposal_revision") != revision or record.get("freeze_record") != freeze
+            or revision not in read_source(freeze).decode()
+            or record["baseline"] != frozen["baseline"] or record["scope"] != frozen["scope"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
+        raise ValueError("BLK claims differ from the independently frozen proposal")
+    index = catalog_index("BLK", record)
+    original = json.loads(git_blob(frozen["baseline"], RAW_TYPES))["theorems"]
+    recovered = {}
+    for theorem in ("advance_rusanov_mem", "euler_admissible"):
+        name = f"CFDLean.Exec.FV.Contracts.{theorem}"
+        if (index.pop(name, None) != ("BLK", "BLK-RECOVER")
+                or rows[name]["raw_type"] != original[name]["raw_type"]
+                or rows[name]["type"] != original[name]["type"]
+                or "CFDLean.Exec.FV.Contracts.Blocks.periodic_mem_of_witnesses" not in rows[name]["direct"]):
+            raise ValueError(f"BLK spatial recovery changed its original statement or proof route: {name}")
+        recovered[name] = "BLK-RECOVER"
+    return index, recovered
+
+
 
 U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
 U1_DRIVER_FREEZE = "4400083fcc99bb8fc6a847ec32db318102ef5fdf"
@@ -1665,6 +1696,9 @@ WENO_PARITY_SOURCES = {
 
 
 def weno_pre_parity(path, active):
+    if path == "CFDLean.lean":
+        # Compare the historical umbrella without the single BLK import.
+        active = active.replace(b"\nimport CFDLean.Exec.FV.Contracts.Blocks\n", b"\n", 1)
     if WENO_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
         return git_blob(WENO_PARITY_BASE, path)
     return active
@@ -3054,6 +3088,9 @@ CI_PROFILE_WORKFLOWS = {
 
 
 def ci_pre_profiles(path, active):
+    if path == ".github/workflows/lean-verification.yml":
+        # The BLK exact replay is separate from the archived verification workflow.
+        active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
     if path in CI_PROFILE_WORKFLOWS and hashlib.sha256(active).hexdigest() == CI_PROFILE_WORKFLOWS[path]:
         return git_blob(PRE_CI_PROFILES, path)
     return active
@@ -3315,6 +3352,11 @@ def c3_generic_fv1d_archive_record():
 
 def c3_generic_fv1d_prior_source(path):
     active = ci_pre_profiles(path, weno_pre_parity(path, read_source(path)))
+    # BLK re-proves euler_admissible with the same type. The active binding is
+    # checked by blk_catalog_bindings; the archived crosswalk uses the old proof.
+    if (path == "CFDLean/Exec/FV/Contracts/Euler.lean"
+            and hashlib.sha256(active).hexdigest() == "6e296e62080143ee5fbee249af45209ae1998a0cea954d8413e0436c1b7fb8b5"):
+        active = git_blob("6059847d0dad2dd2dc421863db10857303e0185e", path)
     if path == C3_PERIODIC_RESIDUAL_CLOSURE:
         active = c3_pre_periodic_residual_retirement(path, active, {})
     ledger = c3_generic_fv1d_archive_record()
@@ -5692,6 +5734,7 @@ def main(record_raw_types=False):
                 raise ValueError(f"{milestone} acceptance differs from the independently reviewed bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
+    fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -5734,7 +5777,9 @@ def main(record_raw_types=False):
             mcn_promised) | all_burgers | set(jst1_promised) | set().union(*fv_indices.values()):
         raise ValueError("Catalog promise index differs from the active promised theorems")
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
-    catalog_entries = check_catalog(catalog, catalog_expected, rows)
+    if not set(blk_recovered) <= set(catalog_expected):
+        raise ValueError("BLK recovers a theorem missing from the original catalog")
+    catalog_entries = check_catalog(catalog, catalog_expected, rows, blk_recovered)
     family_query = """import CFDLean.Exec.FV.Contracts.CertificateSelection
 open CFDLean.Exec.FV.Contracts.Certification
 #eval IO.println (Lean.toJson ([Family.burgersDyadic, .musclDyadic, .eulerDyadic, .burgersShadow].map
@@ -5858,6 +5903,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C3FVDependencyClosure.lean",
                                           "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"))
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
+    files.extend(ROOT / path for path in (
+        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
+        "benchmarks/ReviewCases/BlockControls.lean"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:
