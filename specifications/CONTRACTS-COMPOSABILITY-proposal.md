@@ -45,7 +45,7 @@ The following production bindings are reused.
 
 | Route | Reused instances, mesh view and arithmetic |
 | --- | --- |
-| 1D Burgers Rusanov | [`burgersPhysics`](../FV1DUnifiedDriver.lean) uses the legacy Burgers model and `Periodic1D.mesh`. The `uniformBurgers` profile is used for implicit uniform first order and MUSCL. The `gradedBurgersMUSCL` profile is used for explicitly supplied widths with MUSCL. The other cases use `fv1d`. |
+| 1D Burgers Rusanov | [`burgersPhysics`](../FV1DUnifiedDriver.lean) uses the legacy Burgers model and `Periodic1D.mesh`. The `uniformBurgers` profile is used for implicit uniform first order and MUSCL. The `gradedBurgersMUSCL` profile is used for MUSCL on every explicit view (`geometric`, `widths` and `map`). The other cases use `fv1d`. |
 | 1D Burgers HLL | [`burgersHLLPhysics`](../FV1DUnifiedDriver.lean) uses the HLL line transfer, the periodic line mesh, and the `canonical` profile. |
 | 1D Euler | [`eulerPhysics`](../FV1DUnifiedDriver.lean) uses the Euler Rusanov model, conserved coordinates, the periodic line mesh and the `fv1d` profile. |
 | 1D reconstructed-domain guard | [`uniformHoPhysics`](../FV1DUnifiedDriver.lean) shares the line mesh and existing high-order preparation. It lifts using `uniformBurgers`, uses the respective Burgers or Euler transfer profile, then runs the stored transfer scatter and canonical `advanceFV`. |
@@ -178,15 +178,37 @@ Compare saved words and weighted L1 bounds with the retained
 exact-rational oracle.
 
 The reusable [Lean verification job](../.github/workflows/lean-verification.yml)
-already runs the multi-block demo in the verifier. PR 1C adds a required
-composability step to the non-documentation Integration job (including
-stacked PR targets) and the release job, using the existing
-[FP3 native replay](../benchmarks/ReviewCases/fp3_run_native_replay.py)
-with bubblewrap and GDB. The isolated fixture record authorizes that
-test build only inside the replay sandbox. Its digest and binary are
-different from the independently accepted historical development build.
-This work adds no production qualification or distribution. Preserve
-the original FP3 verification workflow and accepted callback boundary.
+already runs the multi-block demo in the verifier. The driver-and-replay
+work package adds a required composability step to the non-documentation
+Integration job (including stacked PR targets) and the release job.
+The new `benchmarks/ReviewCases/composability_fp3_replay.py` adapter calls
+the existing [FP3 native replay](../benchmarks/ReviewCases/fp3_run_native_replay.py)
+entry point `replay` in a temporary directory, retaining every original
+control and both original shadow producers. The adapter locates the
+captured internal-producer request bytes by the returned request digest.
+It uses those exact bytes, the original `fixture("ssprk3")` input
+and the sandbox-only record emitted by the original replay, checked against
+the returned qualification digest. The original first-order result from
+that replay is the accepted control. The adapter changes the reconstruction
+and limiter for the MUSCL refusal and the flux for the HLL refusal.
+The HLL run requests the interval method already present in those same
+bytes. The adapter checks both refused dispositions in the emitted
+manifest and no reported prefixes.
+
+The new adapter repeats only the OS mount setup for the two additional
+compiled runs. This test harness exception uses bubblewrap with a read-only
+root, an isolated `/usr/share`, the temporary case work directory and a
+read-only bind of the original FP3 fixture record. The original replay
+owns generation of the record and request, compiler and GDB observations,
+the numerical oracle and every existing rejection check. Reuse
+`fixture`, `digest` and `require` from the existing replay helpers.
+Keep `fp3_run_native_replay.py`, `fp3_ssprk3_oracle.py`,
+`FV1DUnifiedDriver.lean` and the `fp3-native-replay` job in
+`.github/workflows/fp-verification.yml` byte-for-byte unchanged. Retain all
+other existing qualification pins. The isolated record applies to that
+test build inside the replay sandbox. Its digest and binary differ from
+the independently accepted historical development build. Production
+qualification and distribution are outside this work package.
 
 ## Executable crosswalk and pins
 
@@ -207,8 +229,10 @@ accepted mesh class or distribution qualification is introduced.
 
 ## Acceptance checks
 
-- Reconcile the roadmap with the baseline and check that all accepted
-  binding names in the matrix resolve to cataloged and audited declarations.
+- Reconcile the roadmap with the baseline. Verify catalog-backed declarations
+  against the accepted catalog and exact audit pins, C4 against its ten map-local
+  SHA-256 pins and the Lean audit, and FP3 against its floating-point comparator
+  pins and accepted capture bindings, as stated in the crosswalk.
 - Run the compatibility checker against the compiled normal entry points.
   Emit the exact checkout, fixture list, observed selectors, relevant
   manifests and the counts of supported and excluded classes. Each

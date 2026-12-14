@@ -85,11 +85,16 @@
       "planned_deliverables": {
         "checks": [
           "benchmarks/ReviewCases/contracts_multi_block_replay.py",
-          "benchmarks/ReviewCases/fp3_run_native_replay.py",
-          "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"
+          "benchmarks/ReviewCases/composability_fp3_replay.py"
         ],
         "ci": [
           ".github/workflows/lean-verification.yml"
+        ],
+        "unchanged_evidence": [
+          "benchmarks/ReviewCases/fp3_run_native_replay.py",
+          "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+          "FV1DUnifiedDriver.lean",
+          ".github/workflows/fp-verification.yml#fp3-native-replay"
         ]
       }
     }
