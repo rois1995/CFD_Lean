@@ -409,9 +409,16 @@ WENO_STAGE_DRIVER_SOURCES = {
 }
 
 
+FV1D_WIDTH_DRIVER_BASE = "830d4ba6d7b1a6d79ac1331de4497e5b465db082"
+FV1D_WIDTH_DRIVER_SOURCES = {
+    "FV1DUnifiedDriver.lean": "aa6b4d6bf09410b2339bd6431770480f0122ca52a1321ad354ed7f4628fefb95",
+}
+
+
 def blk_hllx_pre_driver(path, active):
     """Follow exact, audited driver successors when checking older pins."""
     for base, sources in (
+        (FV1D_WIDTH_DRIVER_BASE, FV1D_WIDTH_DRIVER_SOURCES),
         (WENO_STAGE_DRIVER_BASE, WENO_STAGE_DRIVER_SOURCES),
         (WENO_LITERAL_DRIVER_BASE, WENO_LITERAL_DRIVER_SOURCES),
         (BLK_HO_DRIVER_BASE, BLK_HO_DRIVER_SOURCES),
