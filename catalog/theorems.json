@@ -14089,6 +14089,84 @@
       ],
       "summary": "On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-EULER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.chain_reconstructionContract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Normalized line masses yield the reconstruction contract for the actual external sample slots.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.chain_partitionContract",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "MUSCL and Lobatto chains have balanced signed full areas at every subcell.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_partition",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each line occurrence has a matching auxiliary transfer in the periodic partition.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Actual periodic left and right traces and conservative sample means instantiate the reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each Cartesian line and quadrature index has its own balanced subcell chain.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction",
+      "id": "BLK-HO-MUSCL",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-MUSCL"
     }
   ]
 }

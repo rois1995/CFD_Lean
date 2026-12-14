@@ -11,3 +11,5 @@ import CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL
 import CFDLean.Exec.FV.Contracts.Blocks.HO.WENO
 import CFDLean.Exec.FV.Contracts.Blocks.HO.Euler
 import CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers
+import CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains
+import CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains

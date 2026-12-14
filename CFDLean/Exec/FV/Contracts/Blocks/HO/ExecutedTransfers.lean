@@ -11,7 +11,7 @@ variable {S : Type} [AddCommGroup S] [Module ℝ S] {m : Mesh ℝ}
 def timeOnlyExterior (exterior : ExteriorTrace ℝ m S) : ExteriorTrace (ℝ × Nat) m S :=
   fun time face tag owner => exterior time.1 face tag owner
 
-def pointQuadrature (m : Mesh ℝ) : FaceQuadrature m :=
+abbrev pointQuadrature (m : Mesh ℝ) : FaceQuadrature m :=
   ⟨fun _ => 1, fun _ _ => 1⟩
 
 theorem reconstructedTransfer_point (traces : m.Incidence → S) (exterior : ExteriorTrace ℝ m S)

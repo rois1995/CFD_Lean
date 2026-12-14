@@ -108,7 +108,13 @@
         "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_trace_mem",
         "CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_trace_bounds",
         "CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_mean",
-        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_point"
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_point",
+        "CFDLean.Exec.FV.Contracts.Blocks.chain_reconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.chain_partitionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_partition",
+        "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction"
       ]
     },
     {

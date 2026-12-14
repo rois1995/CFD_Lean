@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1081 promised theorems, grouped by layer.
+1087 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 404 | 0 | 382 | 0 | 22 |
-| **Total** | 1081 | 17 | 835 | 30 | 199 |
+| Execution | 410 | 0 | 388 | 0 | 22 |
+| **Total** | 1087 | 17 | 841 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 865 |
+| FVM | 871 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -127,7 +127,7 @@ that this file equals the generated text. Do not edit by hand.
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
 | BLK-HLLX | pending | 20 |
-| BLK-HO | pending | 31 |
+| BLK-HO | pending | 37 |
 
 ## Foundations (12)
 
@@ -841,7 +841,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | pending | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | pending | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (404)
+## Execution (410)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1249,3 +1249,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_strict_domain` | BLK-HO-EULER | FVM | pending | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
 | `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_modelContract` | BLK-HO-EULER | FVM | pending | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
 | `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_fluxContract` | BLK-HO-EULER | FVM | pending | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
+| `CFDLean.Exec.FV.Contracts.Blocks.chain_reconstructionContract` | BLK-HO-MUSCL | FVM | pending | Normalized line masses yield the reconstruction contract for the actual external sample slots. |
+| `CFDLean.Exec.FV.Contracts.Blocks.chain_partitionContract` | BLK-HO-MUSCL | FVM | pending | MUSCL and Lobatto chains have balanced signed full areas at every subcell. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodicChain_partition` | BLK-HO-MUSCL | FVM | pending | Each line occurrence has a matching auxiliary transfer in the periodic partition. |
+| `CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction` | BLK-HO-MUSCL | FVM | pending | Actual periodic left and right traces and conservative sample means instantiate the reconstruction contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition` | BLK-HO-MUSCL | FVM | pending | Each Cartesian line and quadrature index has its own balanced subcell chain. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction` | BLK-HO-MUSCL | FVM | pending | The weighted directional mean and actual Cartesian traces instantiate the reconstruction contract. |

@@ -596,6 +596,20 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianChains.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Chains.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
@@ -629,6 +643,13 @@
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicChains.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
@@ -3088,6 +3109,13 @@
       "path": "benchmarks/ReviewCases/BlockHLLXDriver.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.BlockHOInstances",
+      "label": "benchmarks.ReviewCases.BlockHOInstances",
+      "module": "benchmarks.ReviewCases.BlockHOInstances",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/BlockHOInstances.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.BlockHOLocal",
       "label": "benchmarks.ReviewCases.BlockHOLocal",
       "module": "benchmarks.ReviewCases.BlockHOLocal",
@@ -4455,6 +4483,41 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "target": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
       "kind": "import",
@@ -4534,6 +4597,27 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
       "target": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4764,6 +4848,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
       "kind": "import",
       "source_layer": "Exec",
@@ -4786,6 +4877,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -11572,6 +11670,27 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHOInstances",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHOInstances",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHOInstances",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.BlockHOLocal",
