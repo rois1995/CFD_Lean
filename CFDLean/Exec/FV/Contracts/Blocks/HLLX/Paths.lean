@@ -72,7 +72,7 @@ section PeriodicGrid
 
 variable {N : ℕ} (h : 2 ≤ N) (shear : ℝ)
 
-local notation "gridRecords" => Mesh2D.PeriodicMUSCL.realMesh h shear
+local notation "gridRecords" => Mesh2D.Periodic.Generated.mesh (Mesh2D.Periodic.generate h (fun n => (n : ℝ)) shear)
 local notation "gridTopology" => Periodic2D.generatedTopology N (fun i => (i : ℝ)) shear
 local notation "gridMesh" => Indexed2D.mesh gridRecords gridTopology
 local notation "gridCells" => Indexed2D.cellIndex gridRecords gridTopology
@@ -82,6 +82,20 @@ local notation "diagonalModel" => (Instances.burgersDiagonal (α := ℝ))
 local notation "diagonalFlux" => transfer (diagonal (α := ℝ))
 local notation "diagonalRate" => rate (diagonal (α := ℝ))
 local notation "coordinates" => scalarComponents ℝ
+
+/-- The executable generated records use the measures and oriented areas of the real grid. -/
+theorem generated_measures :
+    let q : ℝ := 1 / (N : ℝ)
+    (∀ c : Fin (N * N), (gridRecords).volume[c] = q * q) ∧
+    (∀ f : Fin (2 * (N * N)), (gridRecords).interior[f].area =
+      if ((CFDLean.PeriodicMesh2D.faceIndex N).symm f).1 = 0 then (q, -(shear * q)) else (0, q)) := by
+  dsimp only
+  constructor
+  · intro c
+    simp [Mesh2D.Periodic.generate]
+  · intro f
+    cases direction : (CFDLean.PeriodicMesh2D.faceIndex N).symm f with
+    | mk d k => simp [Mesh2D.Periodic.generate, direction]
 
 theorem periodicGrid_mem {lo hi : ℝ}
     (tab : ShuOsherTableau ℝ) (contract : TimeContract tab) (stageTime : ℝ → ℝ → ℝ → ℝ)

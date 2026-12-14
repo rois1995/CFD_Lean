@@ -7,21 +7,11 @@ namespace CFDLean.Exec.FV.Contracts.Blocks.HLLX
 
 open Instances.BurgersHLL
 
-private theorem negMax (a b : ℝ) : -max a b = min (-a) (-b) := by
-  rcases le_total a b with h | h
-  · rw [max_eq_right h, min_eq_right (neg_le_neg h)]
-  · rw [max_eq_left h, min_eq_left (neg_le_neg h)]
-
-private theorem negMin (a b : ℝ) : -min a b = max (-a) (-b) := by
-  rcases le_total a b with h | h
-  · rw [min_eq_left h, max_eq_left (neg_le_neg h)]
-  · rw [min_eq_right h, max_eq_right (neg_le_neg h)]
-
 theorem signals_eq (normal left right : ℝ) :
     signals normal left right = (hllLeft normal left right, hllRight normal left right) := by
   change (-max (-0) (-(-max (-(normal * left)) (-(normal * right)))),
     max 0 (max (normal * left) (normal * right))) = _
-  simp [hllLeft, hllRight, negMax]
+  simp [hllLeft, hllRight, ← min_neg_neg]
 
 theorem transfer_eq {A : Type} [AddCommGroup A] (p : A →+ ℝ) :
     transfer p = burgersHLL p := by
@@ -58,12 +48,12 @@ theorem fromSignals_equal {α : Type} [Scalar α] [Preorder α] [DecidableLT α]
   simp [fromSignals]
 
 theorem rate_abs {A : Type} [AddCommGroup A] (p : A →+ ℝ) (area : A) (l r : ℝ) :
-    rate p area l r = |p area| * max |l| |r| := by
-  rw [rate_eq, burgersHLLRate]
+    burgersHLLRate p area l r = |p area| * max |l| |r| := by
+  rw [burgersHLLRate]
   unfold hllLeft hllRight
   have extrema (x y : ℝ) :
       max (-min 0 (min x y)) (max 0 (max x y)) = max |x| |y| := by
-    rw [negMin, neg_zero, negMin]
+    rw [← max_neg_neg, neg_zero, ← max_neg_neg]
     calc
       _ = max (max 0 0) (max (max x (-x)) (max y (-y))) := by ac_rfl
       _ = max |x| |y| := by
@@ -95,10 +85,10 @@ theorem consistent {A : Type} [AddCommGroup A] (p : A →+ ℝ) (area : A) (u : 
 theorem reversed {A : Type} [AddCommGroup A] (p : A →+ ℝ) (area : A) (l r : ℝ) :
     transfer p (-area) r l = -transfer p area l r := by
   have left (a x y : ℝ) : hllLeft (-a) y x = -hllRight a x y := by
-    simp only [hllLeft, hllRight, negMax, neg_zero, neg_mul]
+    simp only [hllLeft, hllRight, ← min_neg_neg, neg_zero, neg_mul]
     rw [min_comm (-(a * y)) (-(a * x))]
   have right (a x y : ℝ) : hllRight (-a) y x = -hllLeft a x y := by
-    simp only [hllLeft, hllRight, negMin, neg_zero, neg_mul]
+    simp only [hllLeft, hllRight, ← max_neg_neg, neg_zero, neg_mul]
     rw [max_comm (-(a * y)) (-(a * x))]
   simp only [transfer, map_neg, signals_eq, left, right, fromSignals, neg_lt_neg_iff]
   split

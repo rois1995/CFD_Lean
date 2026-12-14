@@ -8,6 +8,8 @@ open CFDLean.Exec CFDLean.Exec.FV Instances.BurgersHLL
 private def word (x : Float) : UInt64 := x.toBits
 
 #guard word (transfer line 1 1 2) == word 0.5
+#guard word (transfer diagonal (0.5, 0.5) 1 2) == word 0.5
+#guard word (rate line 1 1 2) == word 2
 #guard word (Scalar.rusanov (1 : Float) 2) == word 0.25
 #guard word (transfer line (-1) 2 1) == word (-0.5)
 #guard word (transfer line 1 2 2) == word 2

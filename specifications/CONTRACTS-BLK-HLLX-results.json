@@ -56,6 +56,7 @@
         "CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum",
         "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem",
         "CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures",
         "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem"
       ]
     },

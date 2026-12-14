@@ -13488,7 +13488,7 @@
       "methods": [
         "FVM"
       ],
-      "summary": "The shared real Davis rate is the absolute area projection times the larger absolute trace.",
+      "summary": "The accepted real Davis rate is the absolute area projection times the larger absolute trace.",
       "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
     },
     {
@@ -13567,6 +13567,19 @@
         "FVM"
       ],
       "summary": "The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem.",
       "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
     },
     {
