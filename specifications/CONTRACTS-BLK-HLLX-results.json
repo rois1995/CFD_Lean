@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-BLK-HLLX-proposal.md",
-  "status": "scope frozen pending implementation",
+  "status": "accepted",
   "baseline": "ceff2a932eea11eedc6077ef891e4969882df914",
   "results": [
     {
@@ -85,5 +85,7 @@
     }
   ],
   "reviewed_proposal_revision": "97817a4b54ff96b8caf1a681389efa3ffb7cd05c",
-  "freeze_record": "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md"
+  "freeze_record": "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md",
+  "accepted_revision": "0c47d758fb03d17bb4b779929f1e4900f42d5869",
+  "acceptance_record": "reviews/CONTRACTS/BLK-HLLX-Acceptance.md"
 }
