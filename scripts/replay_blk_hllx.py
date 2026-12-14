@@ -20,9 +20,9 @@ from run_data import Run
 BASELINE = "774ef3b1cc2ccba6171370c7396e0ce65a9ae5d0"
 CLAIMS = ["BLK-HLLX-REFINE", "BLK-HLLX-PATH", "BLK-EXT"]
 HLL_CASES = {
-    "fv1d": "burgers-hll-sine.json",
-    "periodic": "burgers2d-hll-sine.json",
-    "indexed": "fixed-burgers-hll-triangles.json",
+    "fv1d": "hll-burgers-line.json",
+    "periodic": "hll-burgers-periodic-grid.json",
+    "indexed": "hll-burgers-indexed-triangles.json",
 }
 
 

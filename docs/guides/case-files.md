@@ -86,9 +86,9 @@ fixed `dt` step.
 
 These runs report Float certification as unavailable. Their
 `exact_real_refinement` field identifies the conditional exact-real
-path. See the [periodic line](../../cases/burgers-hll-sine.json),
-[periodic grid](../../cases/burgers2d-hll-sine.json) and
-[indexed triangles](../../cases/fixed-burgers-hll-triangles.json) examples.
+path. See the [periodic line](../../cases/hll-burgers-line.json),
+[periodic grid](../../cases/hll-burgers-periodic-grid.json) and
+[indexed triangles](../../cases/hll-burgers-indexed-triangles.json) examples.
 
 ## Convergence study of your own case
 
@@ -419,7 +419,7 @@ The one-step fixtures include
 [scalar patch](../../cases/fixed-scalar-patch.json),
 [Euler triangles](../../cases/fixed-euler-triangles.json),
 [Euler patch](../../cases/fixed-euler-patch.json) and
-[Burgers HLL triangles](../../cases/fixed-burgers-hll-triangles.json).
+[Burgers HLL triangles](../../cases/hll-burgers-indexed-triangles.json).
 The retired `--model` and `--mesh triangles|patch` options point to these cases.
 
 | Key | Indexed mesh setting |
