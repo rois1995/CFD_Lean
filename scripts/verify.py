@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "ff88de6a94dcee54712a2482edc8ab15462d0a75021b37d4f43fb3cb57020520"
+RAW_TYPES_SHA256 = "a969684e10f051dfc4c814936fad5e97b4d614d18db404d947d0ce03bea3d83b"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -5979,7 +5979,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/hll-burgers-line.json",
         "cases/hll-burgers-periodic-grid.json", "cases/hll-burgers-indexed-triangles.json",
         "benchmarks/ReviewCases/BlockHLLX.lean", "benchmarks/ReviewCases/BlockFirstOrder.lean",
-        "benchmarks/ReviewCases/BlockHOLocal.lean", "benchmarks/ReviewCases/blk_ho_oracle.py",
+        "benchmarks/ReviewCases/BlockHOLocal.lean", "benchmarks/ReviewCases/BlockHOInstances.lean",
+        "benchmarks/ReviewCases/blk_ho_oracle.py",
         "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
         "benchmarks/ReviewCases/BlockEuler.lean",
         "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",

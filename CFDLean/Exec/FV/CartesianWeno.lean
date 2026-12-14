@@ -16,9 +16,9 @@ abbrev Quadrature (α : Type) := _root_.Vector (α × α) 3
 private def square (a : α) : α := a * a
 
 /-- Nonconstant coefficients in the zero-mean basis ξ, ξ²−1/12, ξ³, ξ⁴−1/80. -/
-private abbrev Polynomial (α : Type) := _root_.Vector α 4
+abbrev Polynomial (α : Type) := _root_.Vector α 4
 
-private def evaluate (mean : α) (p : Polynomial α) (x : α) : α :=
+def evaluate (mean : α) (p : Polynomial α) (x : α) : α :=
   let xx := square x
   let averageSquare : α := (1 : α) / (12 : α)
   let averageFourth : α := (1 : α) / (80 : α)
@@ -38,7 +38,7 @@ private def smoothness (p : Polynomial α) : α :=
 /-- Transverse CWENO. The three quadratic polynomials fit consecutive triples of cell averages.
 The fourth polynomial makes the positive ideal blend (1/2, 1/6, 1/6, 1/6) equal the quartic
 that fits all five averages. Coefficients use differences from the central mean. -/
-private def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
+def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
   let l₂ := u.farLeft - u.center
   let l := u.left - u.center
   let r := u.right - u.center
@@ -113,6 +113,37 @@ def faceSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     let left := sideSamples (n := n) coordinates valid epsilon quadrature (fun i => normal[i].1) f u[inside.owner]
     let right := sideSamples (n := n) coordinates valid epsilon quadrature (fun i => normal[i].2) f u[inside.neighbor]
     (left, right)
+
+/-- The transverse polynomial of one conserved cell component. -/
+def linePolynomial (epsilon : α) (u : Fin (n * n) → α)
+    (normalX : Bool) (cell : Fin (n * n)) : Polynomial α :=
+  let index := PeriodicMesh2D.cellIndex n
+  let move (step : Fin n → Fin n) (i : Fin (n * n)) :=
+    index (shiftCell (!normalX) step (index.symm i))
+  transverse epsilon (GradedWeno.gather (move prevIdx) (move nextIdx) u cell)
+
+/-- The conserved line means at the same transverse nodes used by the face rule.
+The stencil here holds cell averages, rather than normal reconstructed endpoints. -/
+def lineMeans (coordinates : Components α S) (epsilon : α) (quadrature : Quadrature α)
+    (u : Values S (n * n)) (normalX : Bool) (cell : Fin (n * n)) : _root_.Vector S 3 :=
+  let p : _root_.Vector (Polynomial α) coordinates.count := _root_.Vector.ofFn fun k =>
+    linePolynomial (n := n) epsilon (fun i => coordinates.unpack u[i] k) normalX cell
+  quadrature.map fun (x, _) =>
+    let values := _root_.Vector.ofFn fun k => evaluate (coordinates.unpack u[cell] k) p[k] x
+    coordinates.pack values.get
+
+theorem lineMeans_component (coordinates : Components α S) (epsilon : α)
+    (quadrature : Quadrature α) (u : Values S (n * n)) (normalX : Bool) (cell : Fin (n * n))
+    (q : Fin 3) (k : Fin coordinates.count)
+    (roundTrip : ∀ values, coordinates.unpack (coordinates.pack values) k = values k) :
+    coordinates.unpack (lineMeans coordinates epsilon quadrature u normalX cell)[q] k =
+      evaluate (coordinates.unpack u[cell] k)
+        (linePolynomial (n := n) epsilon (fun i => coordinates.unpack u[i] k) normalX cell)
+        (quadrature[q]).1 := by
+  have get (f : Fin coordinates.count → α) : (Vector.ofFn f).get k = f k := by
+    change (Vector.ofFn f)[k.val] = f k
+    rw [Vector.getElem_ofFn]
+  simp only [lineMeans, Fin.getElem_fin, Vector.getElem_map, roundTrip, get, Vector.getElem_ofFn]
 
 /-- Integrate one oriented transfer, using the full face area at each quadrature point. -/
 def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)

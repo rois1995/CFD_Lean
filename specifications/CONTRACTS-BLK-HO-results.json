@@ -98,7 +98,31 @@
         9,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.limited_midpoints_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_midpoints",
+        "CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_trace_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_midpoints",
+        "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_trace_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_trace_bounds",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_point",
+        "CFDLean.Exec.FV.Contracts.Blocks.chain_reconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.chain_partitionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_partition",
+        "CFDLean.Exec.FV.Contracts.Blocks.periodicChain_reconstruction",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_partition",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesianChain_reconstruction",
+        "CFDLean.Exec.FV.Contracts.Blocks.unlimited_muscl_trace_outside",
+        "CFDLean.Exec.FV.Contracts.Blocks.rawLineTraces_eq_lift",
+        "CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_periodic_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.scalar_muscl_cartesian_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.scalar_barth_jespersen_cartesian_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_linear_pair_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.scalar_cartesian_midpoint_contract"
+      ]
     },
     {
       "id": "BLK-HO-WENO",
@@ -111,7 +135,21 @@
         9,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.lobatto_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.transverse_quadrature_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.transverse_lineMeans_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_lobatto_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.scaleFactor_eq_min",
+        "CFDLean.Exec.FV.Contracts.Blocks.scaled_sample_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.scaled_samples_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_gauss",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesianIntegrate_eq_sum",
+        "CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_periodic_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesianWenoPoint_component_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.scalar_weno_cartesian_contract",
+        "CFDLean.Exec.FV.CartesianWeno.lineMeans_component"
+      ]
     },
     {
       "id": "BLK-HO-EULER",
@@ -126,7 +164,18 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_strict_domain",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_modelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_lobatto_mean",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_reconstructedRun_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_reconstructedRun_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_muscl_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerLine_weno_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_muscl_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesian_weno_contract"
+      ]
     },
     {
       "id": "BLK-HO-DRIVER",
