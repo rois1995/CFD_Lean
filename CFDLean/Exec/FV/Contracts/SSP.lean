@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.Euler
+import CFDLean.Exec.FV.Contracts.Blocks.Tableau
 
 noncomputable section
 namespace CFDLean.Exec.FV.Contracts
@@ -20,20 +21,23 @@ include ops convex forward
 theorem ssprk2_mem (u : Fin n → S) (hu : ∀ i, u i ∈ K) (s0 : safe u) (s1 : safe (E u)) (c : Fin n) :
     runTableau (M := Id) (ssprk2Tableau (1 : ℝ)) (T := Unit) (fun _ _ _ => ())
       (fun _ _ _ => E) (fun _ => blend (m := mesh (fun _ : Fin n => (1 : ℝ)) 1) model) () () u c ∈ K := by
-  rw [ssprk2Tableau_autonomous]
-  exact blend_mem model ops convex (by change 0 ≤ (1/2 : ℝ); norm_num)
-    (by change 0 ≤ (1/2 : ℝ); norm_num) (by change (1/2 : ℝ)+1/2=1; norm_num)
-    hu (forward _ (forward _ hu s0) s1) c
+  let mix := blend (m := mesh (fun _ : Fin n => (1 : ℝ)) 1) model
+  exact Blocks.runTableau_preserves _ Blocks.ssprk2_timeContract (fun _ _ _ => ())
+    (fun _ _ _ => E) (fun _ => mix) (fun v => ∀ i, v i ∈ K) (fun _ _ _ => safe) () () u hu
+    (fun _ _ _ v hv hs => forward v hv hs)
+    (fun _ _ _ _ _ ha hb hs hl hr => blend_mem model ops convex ha hb hs hl hr)
+    (Blocks.ssprk2_stageSafety E mix safe u s0 s1) c
 
 theorem ssprk3_mem (u : Fin n → S) (hu : ∀ i, u i ∈ K) (s0 : safe u) (s1 : safe (E u))
     (s2 : safe (blend (m := mesh (fun _ : Fin n => (1 : ℝ)) 1) model (3/4) u (1/4) (E (E u)))) (c : Fin n) :
     runTableau (M := Id) (ssprk3Tableau (1 : ℝ)) (T := Unit) (fun _ _ _ => ())
       (fun _ _ _ => E) (fun _ => blend (m := mesh (fun _ : Fin n => (1 : ℝ)) 1) model) () () u c ∈ K := by
-  rw [ssprk3Tableau_autonomous]
-  have hy := blend_mem model ops convex (a := 3/4) (b := 1/4) (by norm_num) (by norm_num) (by norm_num)
-    hu (forward _ (forward _ hu s0) s1)
-  exact blend_mem model ops convex (a := 1/3) (b := 2/3) (by norm_num) (by norm_num) (by norm_num)
-    hu (forward _ hy s2) c
+  let mix := blend (m := mesh (fun _ : Fin n => (1 : ℝ)) 1) model
+  exact Blocks.runTableau_preserves _ Blocks.ssprk3_timeContract (fun _ _ _ => ())
+    (fun _ _ _ => E) (fun _ => mix) (fun v => ∀ i, v i ∈ K) (fun _ _ _ => safe) () () u hu
+    (fun _ _ _ v hv hs => forward v hv hs)
+    (fun _ _ _ _ _ ha hb hs hl hr => blend_mem model ops convex ha hb hs hl hr)
+    (Blocks.ssprk3_stageSafety E mix safe u s0 s1 s2) c
 
 end CFDLean.Exec.FV.Contracts
 

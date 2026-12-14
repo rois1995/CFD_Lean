@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-992 promised theorems, grouped by layer.
+999 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -73,15 +73,15 @@ that this file equals the generated text. Do not edit by hand.
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
-| Time | 111 | 0 | 90 | 0 | 21 |
+| Time | 118 | 0 | 91 | 0 | 27 |
 | Execution | 363 | 0 | 341 | 0 | 22 |
-| **Total** | 992 | 17 | 752 | 30 | 193 |
+| **Total** | 999 | 17 | 753 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 782 |
-| method-free | 193 |
+| FVM | 783 |
+| method-free | 199 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -125,7 +125,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
-| BLK | pending | 7 |
+| BLK | pending | 14 |
 
 ## Foundations (12)
 
@@ -675,7 +675,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Rusanov.guarded_euler_monotone` | E1W-B-1 | FVM | accepted | Local center-slope bounds and face monotonicity imply order preservation on the product box. |
 | `CFDLean.Burgers.Rusanov.product_l1_contraction` | E1W-B-1 | FVM | accepted | Any order preserving conservative map contracts L¹ on the product box. |
 
-## Time (111)
+## Time (118)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -790,6 +790,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
+| `CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves` | BLK-TIME | method-free | pending | Every computed slot preserves the invariant under convex blends and the guard on each actual FE input. |
+| `CFDLean.Exec.FV.Contracts.Blocks.fe_timeContract` | BLK-TIME | method-free | pending | The existing Forward Euler tableau satisfies the time contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk2_timeContract` | BLK-TIME | method-free | pending | The existing SSPRK2 tableau has convex blend coefficients. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk3_timeContract` | BLK-TIME | method-free | pending | The existing SSPRK3 tableau has convex blend coefficients. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk2_stageSafety` | BLK-TIME | method-free | pending | The exact autonomous SSPRK2 FE guards follow from its two original stage premises. |
+| `CFDLean.Exec.FV.Contracts.Blocks.ssprk3_stageSafety` | BLK-TIME | method-free | pending | The exact autonomous SSPRK3 FE guards follow from its three original stage premises. |
+| `CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem` | BLK-PATH | FVM | pending | The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL. |
 
 ## Execution (363)
 
@@ -1081,8 +1088,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | accepted | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
 | `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | accepted | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
 | `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | accepted | The selected Euler update preserves the volume-weighted state and every linear component observation. |
-| `CFDLean.Exec.FV.Contracts.ssprk2_mem` | C1-SSP | FVM | accepted | The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs. |
-| `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP | FVM | accepted | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
+| `CFDLean.Exec.FV.Contracts.ssprk2_mem` | C1-SSP, BLK-RECOVER | FVM | accepted | The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs. |
+| `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP, BLK-RECOVER | FVM | accepted | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
 | `CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible` | C1-SSP | FVM | accepted | The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks. |
 | `CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible` | C1-SSP | FVM | accepted | The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_selected` | C1b-TRACE | FVM | accepted | The guarded canonical Euler minmod trace equals the selected FVT side on a uniform line. |
