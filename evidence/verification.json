@@ -294,6 +294,9 @@
     "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
     "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
     "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
     "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
     "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
     "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
@@ -584,9 +587,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11971,
+    "roots": 12043,
     "unsafe_reached": [],
-    "visited": 75800
+    "visited": 75872
   },
   "source_modules": {
     "CFDLean": {
@@ -911,7 +914,7 @@
     },
     "CFDLean.Exec.FV.Contracts.Blocks": {
       "path": "CFDLean/Exec/FV/Contracts/Blocks.lean",
-      "sha256": "143313e4a068432a5f76575903486a396cdb5da903f38ca905c76fbbd7c849db"
+      "sha256": "27659ebdd33de3d64d50083af6aa66132bbc599408452c776e1723a6b3097cbe"
     },
     "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL": {
       "path": "CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean",
@@ -940,6 +943,18 @@
     "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces": {
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean",
       "sha256": "bf77d3edf3b40ee0e1a1fcaad0d8dc475ee2d66fc7f40cc21d8bba9e91e52f72"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Local": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Local.lean",
+      "sha256": "dda82da21f3edbb38f5d12d11b8f3b0f452ee95881d848a1c42e49be87816374"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Step": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Step.lean",
+      "sha256": "99158e3f5ab4719b4d46d6305e22163508c46b779d870ad6ac2b289075ea0937"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Tableau.lean",
+      "sha256": "445a8aa6d0e9b63a727b24cb64ffbecd2ded5b4a521141f99d0c8148f4dd3166"
     },
     "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D": {
       "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean",
@@ -1043,7 +1058,7 @@
     },
     "CFDLean.Exec.FV.Contracts.ReconstructedUpdate": {
       "path": "CFDLean/Exec/FV/Contracts/ReconstructedUpdate.lean",
-      "sha256": "757380f2a4c13d15b568654ce260dc2be9075005177097c5ba3eb8a9de4965b9"
+      "sha256": "63f0f5c8bfc4af9b2a2dc68b893c1bf702b2f60d0a09a4a1bfca16b40c5a188e"
     },
     "CFDLean.Exec.FV.Contracts.RunManifest": {
       "path": "CFDLean/Exec/FV/Contracts/RunManifest.lean",
@@ -68757,6 +68772,26 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.facePair",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m)\n  (traces : rule.Traces) (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod \u03b1 Nat) m S) (time : \u03b1) (face : m.Face)\n  (point : Fin (rule.count face)),\n  Eq (rule.pair traces exterior time face point)\n    (CFDLean.Exec.FV.facePair exterior (Prod.mk time point.val) (traces face point) face)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m)\n  (traces : rule.Traces) (exterior : CFDLean.Exec.FV.ExteriorTrace (\u03b1 \u00d7 \u2115) m S) (time : \u03b1) (face : m.Face)\n  (point : Fin (rule.count face)),\n  rule.pair traces exterior time face point = CFDLean.Exec.FV.facePair exterior (time, \u2191point) (traces face point) face",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.rec": {
       "axioms": [],
       "direct": [
@@ -70327,6 +70362,70 @@
       "type": "{A S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [inst_1 : _root_.Module \u211d S] \u2192\n      {model : CFDLean.Exec.FV.Model \u211d A S} \u2192\n        [inst_2 : AddCommGroup A] \u2192\n          {K : Set S} \u2192\n            {motive : CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192 Sort u} \u2192\n              (t : CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K) \u2192\n                ((ops : CFDLean.Exec.FV.Contracts.Blocks.StateOps model) \u2192\n                    (convex : Convex \u211d K) \u2192\n                      (fluxAdd : \u2200 (a b : A) (u : S), model.flux (a + b) u = model.flux a u + model.flux b u) \u2192\n                        motive \u22ef) \u2192\n                  motive t",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.weight",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples \u2192\n          rule.Traces \u2192 CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192 (m.Area \u2192 S \u2192 S \u2192 \u211d) \u2192 \u211d \u2192 \u211d \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedStageSafety": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.StageSafety",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedForwardEuler",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.samples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.partition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedStageSafety",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n          CFDLean.Exec.FV.Model \u211d m.Area S \u2192\n            CFDLean.Exec.FV.CellIndex m \u2192\n              CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192\n                CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192\n                  (\u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192\n                    [AddCommGroup m.Area] \u2192\n                      Set S \u2192\n                        (m.Area \u2192 S \u2192 S \u2192 \u211d) \u2192\n                          CFDLean.Exec.FV.ShuOsherTableau \u211d \u2192\n                            (\u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d) \u2192 \u211d \u2192 \u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 Prop",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract": {
       "axioms": [
         "propext",
@@ -71144,6 +71243,412 @@
       "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {S : Type} \u2192\n        (self : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) \u2192\n          (cell : m.Cell) \u2192 Fin (self.count cell) \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211d} \u2192 CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage._sizeOf_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.rec",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      [SizeOf S] \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage._sizeOf_inst": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage._sizeOf_1",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) \u2192\n      [SizeOf S] \u2192 SizeOf (CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.rec",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {motive : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192 Sort u} \u2192\n        (t : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192\n          ((samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) \u2192\n              (traces : rule.Traces) \u2192\n                (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n                  motive { samples := samples, traces := traces, partition := partition }) \u2192\n            motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.ctorIdx": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      (samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) \u2192\n        rule.Traces \u2192\n          CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples \u2192\n            CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk._flat_ctor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      (samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) \u2192\n        rule.Traces \u2192\n          CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples \u2192\n            CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.inj": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.noConfusion",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.inj",
+      "raw_type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh Real} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {traces : rule.Traces}\n  {partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples}\n  {samples_1 : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {traces_1 : rule.Traces}\n  {partition_1 : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples_1},\n  Eq { samples := samples, traces := traces, partition := partition }\n      { samples := samples_1, traces := traces_1, partition := partition_1 } \u2192\n    And (Eq samples samples_1) (And (Eq traces traces_1) (HEq partition partition_1))",
+      "root": true,
+      "type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh \u211d} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {traces : rule.Traces}\n  {partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples}\n  {samples_1 : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {traces_1 : rule.Traces}\n  {partition_1 : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples_1},\n  { samples := samples, traces := traces, partition := partition } =\n      { samples := samples_1, traces := traces_1, partition := partition_1 } \u2192\n    samples = samples_1 \u2227 traces = traces_1 \u2227 partition \u224d partition_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.injEq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.inj",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.injEq",
+      "raw_type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh Real} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  (samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) (traces : rule.Traces)\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples)\n  (samples_1 : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) (traces_1 : rule.Traces)\n  (partition_1 : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples_1),\n  Eq\n    (Eq { samples := samples, traces := traces, partition := partition }\n      { samples := samples_1, traces := traces_1, partition := partition_1 })\n    (And (Eq samples samples_1) (And (Eq traces traces_1) (HEq partition partition_1)))",
+      "root": true,
+      "type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh \u211d} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  (samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) (traces : rule.Traces)\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples)\n  (samples_1 : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) (traces_1 : rule.Traces)\n  (partition_1 : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples_1),\n  ({ samples := samples, traces := traces, partition := partition } =\n      { samples := samples_1, traces := traces_1, partition := partition_1 }) =\n    (samples = samples_1 \u2227 traces = traces_1 \u2227 partition \u224d partition_1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.noConfusion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusion",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {P : Sort u} \u2192\n        {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n          {traces : rule.Traces} \u2192\n            {partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples} \u2192\n              {samples' : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n                {traces' : rule.Traces} \u2192\n                  {partition' : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples'} \u2192\n                    { samples := samples, traces := traces, partition := partition } =\n                        { samples := samples', traces := traces', partition := partition' } \u2192\n                      (samples \u224d samples' \u2192 traces \u224d traces' \u2192 partition \u224d partition' \u2192 P) \u2192 P",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.sizeOf_spec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk.sizeOf_spec",
+      "raw_type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh Real} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  [inst : SizeOf S] (samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) (traces : rule.Traces)\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n  Eq (sizeOf { samples := samples, traces := traces, partition := partition })\n    (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf samples)) (sizeOf partition))",
+      "root": true,
+      "type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh \u211d} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} [inst : SizeOf S]\n  (samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) (traces : rule.Traces)\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n  sizeOf { samples := samples, traces := traces, partition := partition } = 1 + sizeOf samples + sizeOf partition",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.casesOn",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusionType",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {S : Type} \u2192\n    {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n      {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n        {t : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule} \u2192\n          {S' : Type} \u2192\n            {m' : CFDLean.Exec.FV.Mesh \u211d} \u2192\n              {rule' : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m'} \u2192\n                {t' : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule'} \u2192\n                  S = S' \u2192\n                    m = m' \u2192\n                      rule \u224d rule' \u2192\n                        t \u224d t' \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusionType": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.casesOn",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192\n  {S : Type} \u2192\n    {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n      {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192\n          {S' : Type} \u2192\n            {m' : CFDLean.Exec.FV.Mesh \u211d} \u2192\n              {rule' : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m'} \u2192\n                CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule' \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.partition": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.samples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.partition",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      (self : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition self.samples",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {motive : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192 Sort u} \u2192\n        ((samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) \u2192\n            (traces : rule.Traces) \u2192\n              (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n                motive { samples := samples, traces := traces, partition := partition }) \u2192\n          (t : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.recOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.rec",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.mk",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {motive : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192 Sort u} \u2192\n        (t : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192\n          ((samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S) \u2192\n              (traces : rule.Traces) \u2192\n                (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n                  motive { samples := samples, traces := traces, partition := partition }) \u2192\n            motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.samples": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.samples",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.traces",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule \u2192 rule.Traces",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.SelectedRoundTripAt": {
       "axioms": [
         "propext"
@@ -71601,6 +72106,64 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area.eq_1",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  Eq (partition.area cell (Sum.inl edge)) (mesh.area edge.fst.val.face)",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  partition.area cell (Sum.inl edge) = mesh.area (\u2191edge.fst).face",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area.eq_2",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : Fin (partition.auxiliaryCount cell)) (incoming : Bool),\n  Eq (partition.area cell (Sum.inr (Prod.mk edge incoming))) (partition.auxiliary cell edge).area",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : Fin (partition.auxiliaryCount cell)) (incoming : Bool),\n  partition.area cell (Sum.inr (edge, incoming)) = (partition.auxiliary cell edge).area",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary": {
       "axioms": [
         "propext",
@@ -71824,6 +72387,60 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming.eq_1",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  Eq (partition.incoming cell (Sum.inl edge)) edge.fst.val.2",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  partition.incoming cell (Sum.inl edge) = (\u2191edge.fst).2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming.eq_2",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : Fin (partition.auxiliaryCount cell)) (incoming : Bool),\n  Eq (partition.incoming cell (Sum.inr (Prod.mk edge incoming))) incoming",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : Fin (partition.auxiliaryCount cell)) (incoming : Bool),\n  partition.incoming cell (Sum.inr (edge, incoming)) = incoming",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.mk": {
       "axioms": [
@@ -72052,6 +72669,63 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier.eq_1",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  Eq (partition.multiplier cell (Sum.inl edge)) (rule.multiplier edge.fst.val.face edge.snd)",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  partition.multiplier cell (Sum.inl edge) = rule.multiplier (\u2191edge.fst).face edge.snd",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier.eq_2",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : Fin (partition.auxiliaryCount cell)) (incoming : Bool),\n  Eq (partition.multiplier cell (Sum.inr (Prod.mk edge incoming))) (partition.auxiliary cell edge).multiplier",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell)\n  (edge : Fin (partition.auxiliaryCount cell)) (incoming : Bool),\n  partition.multiplier cell (Sum.inr (edge, incoming)) = (partition.auxiliary cell edge).multiplier",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.noConfusion": {
       "axioms": [
         "propext",
@@ -72161,6 +72835,251 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient.eq_1",
+      "raw_type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell) {Y : Type} [inst : Neg Y]\n  (edge : partition.Occurrence cell) (value : Y),\n  Eq (partition.orient cell edge value) (ite (Eq (partition.incoming cell edge) true) (Neg.neg value) value)",
+      "root": true,
+      "type": "\u2200 {\u03b1 X : Type} {mesh : CFDLean.Exec.FV.Mesh \u03b1} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : mesh.Cell) {Y : Type} [inst : Neg Y]\n  (edge : partition.Occurrence cell) (value : Y),\n  partition.orient cell edge value = if partition.incoming cell edge = true then -value else value",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.neighbor",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.match_1",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.owner",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n        (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n          (cell : m.Cell) \u2192\n            rule.Traces \u2192 CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192 \u211d \u2192 partition.Occurrence cell \u2192 S \u00d7 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.eq_1",
+      "raw_type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh Real} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (time : Real)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  Eq (partition.pair cell traces exterior time (Sum.inl edge))\n    (rule.pair traces exterior time edge.fst.val.face edge.snd)",
+      "root": true,
+      "type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh \u211d} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (time : \u211d)\n  (edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell),\n  partition.pair cell traces exterior time (Sum.inl edge) = rule.pair traces exterior time (\u2191edge.fst).face edge.snd",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.neighbor",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.owner",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.eq_2",
+      "raw_type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh Real} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (time : Real)\n  (edge : Fin (partition.auxiliaryCount cell)) (snd : Bool),\n  Eq (partition.pair cell traces exterior time (Sum.inr (Prod.mk edge snd)))\n    (Prod.mk (samples.value cell (partition.auxiliary cell edge).owner)\n      (samples.value cell (partition.auxiliary cell edge).neighbor))",
+      "root": true,
+      "type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh \u211d} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (time : \u211d) (edge : Fin (partition.auxiliaryCount cell))\n  (snd : Bool),\n  partition.pair cell traces exterior time (Sum.inr (edge, snd)) =\n    (samples.value cell (partition.auxiliary cell edge).owner,\n      samples.value cell (partition.auxiliary cell edge).neighbor)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.match_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n        (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n          (cell : m.Cell) \u2192\n            (motive : partition.Occurrence cell \u2192 Sort u_1) \u2192\n              (x : partition.Occurrence cell) \u2192\n                ((edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell) \u2192 motive (Sum.inl edge)) \u2192\n                  ((edge : Fin (partition.auxiliaryCount cell)) \u2192 (snd : Bool) \u2192 motive (Sum.inr (edge, snd))) \u2192\n                    motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples \u2192\n          (cell : m.Cell) \u2192\n            rule.Traces \u2192\n              CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192 (m.Area \u2192 S \u2192 S \u2192 \u211d) \u2192 \u211d \u2192 Fin (samples.count cell) \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum.eq_1",
+      "raw_type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh Real} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (rate : m.Area \u2192 S \u2192 S \u2192 Real) (time : Real)\n  (j : Fin (samples.count cell)),\n  Eq (partition.rateSum cell traces exterior rate time j)\n    (Finset.univ.sum fun e =>\n      ite (Eq (partition.sample cell e) j)\n        (have states := partition.pair cell traces exterior time e;\n        HMul.hMul (partition.multiplier cell e) (rate (partition.area cell e) states.1 states.2))\n        (OfNat.ofNat 0))",
+      "root": true,
+      "type": "\u2200 {S : Type} {m : CFDLean.Exec.FV.Mesh \u211d} {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (rate : m.Area \u2192 S \u2192 S \u2192 \u211d) (time : \u211d)\n  (j : Fin (samples.count cell)),\n  partition.rateSum cell traces exterior rate time j =\n    \u2211 e,\n      if partition.sample cell e = j then\n        have states := partition.pair cell traces exterior time e;\n        partition.multiplier cell e * rate (partition.area cell e) states.1 states.2\n      else 0",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rec": {
       "axioms": [
         "propext",
@@ -72212,6 +73131,41 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n      {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n        {motive : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples \u2192 Sort u} \u2192\n          (t : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n            ((auxiliaryCount : m.Cell \u2192 \u2115) \u2192\n                (auxiliary :\n                    (cell : m.Cell) \u2192\n                      Fin (auxiliaryCount cell) \u2192\n                        CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer m.Area (samples.count cell)) \u2192\n                  (groupCount : m.Cell \u2192 \u2115) \u2192\n                    (group :\n                        (cell : m.Cell) \u2192\n                          CFDLean.Exec.FV.Contracts.Blocks.SubcellOccurrence rule cell (auxiliaryCount cell) \u2192\n                            Fin (groupCount cell)) \u2192\n                      (groupMultiplier : (cell : m.Cell) \u2192 Fin (groupCount cell) \u2192 \u03b1) \u2192\n                        motive\n                          { auxiliaryCount := auxiliaryCount, auxiliary := auxiliary, groupCount := groupCount,\n                            group := group, groupMultiplier := groupMultiplier }) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.residual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.residual",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n          {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n            CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples \u2192\n              (cell : m.Cell) \u2192\n                rule.Traces \u2192\n                  CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192\n                    CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192 \u211d \u2192 Fin (samples.count cell) \u2192 S",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample": {
@@ -72290,6 +73244,100 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 X : Type} \u2192\n  {mesh : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature mesh} \u2192\n      {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule X} \u2192\n        (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n          (cell : mesh.Cell) \u2192\n            (motive : partition.Occurrence cell \u2192 Sort u_1) \u2192\n              (x : partition.Occurrence cell) \u2192\n                ((edge : CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence rule cell) \u2192 motive (Sum.inl edge)) \u2192\n                  ((edge : Fin (partition.auxiliaryCount cell)) \u2192\n                      (incoming : Bool) \u2192 motive (Sum.inr (edge, incoming))) \u2192\n                    motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n          {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} \u2192\n            (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) \u2192\n              (cell : m.Cell) \u2192\n                rule.Traces \u2192\n                  CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192\n                    CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192 \u211d \u2192 partition.Occurrence cell \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer.eq_1",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (time : Real) (e : partition.Occurrence cell),\n  Eq (partition.signedTransfer cell traces exterior flux time e)\n    (HSMul.hSMul (partition.multiplier cell e)\n      (partition.orient cell e\n        (flux (partition.area cell e) (partition.pair cell traces exterior time e).1\n          (partition.pair cell traces exterior time e).2)))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S) (time : \u211d)\n  (e : partition.Occurrence cell),\n  partition.signedTransfer cell traces exterior flux time e =\n    partition.multiplier cell e \u2022\n      partition.orient cell e\n        (flux (partition.area cell e) (partition.pair cell traces exterior time e).1\n          (partition.pair cell traces exterior time e).2)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract": {
@@ -75700,6 +76748,343 @@
       "type": "\u2200 {n : \u2115} (width : Fin n \u2192 \u211d) (area : \u211d) {X : Type} [inst : AddCommMonoid X] (c : Fin n)\n  (z : CFDLean.Exec.FV.Contracts.Blocks.Contribution (CFDLean.Exec.FV.Periodic1D.mesh width area) \u2192 X),\n  \u2211 k \u2208 CFDLean.Exec.FV.Contracts.Blocks.contrib (CFDLean.Exec.FV.Periodic1D.mesh width area) c, z k =\n    z (CFDLean.Exec.FV.Contracts.Blocks.periodicSide width area c false) +\n      z (CFDLean.Exec.FV.Contracts.Blocks.periodicSide width area (CFDLean.Exec.prevIdx c) true)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedForwardEuler": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.traces",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedForwardEuler",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n          CFDLean.Exec.FV.Model \u211d m.Area S \u2192\n            CFDLean.Exec.FV.CellIndex m \u2192\n              CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192\n                CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192\n                  (\u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192\n                    \u211d \u2192 \u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.CellField m S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedForwardEuler",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} \u2192\n          CFDLean.Exec.FV.Model \u211d m.Area S \u2192\n            CFDLean.Exec.FV.CellIndex m \u2192\n              CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192\n                CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192\n                  (\u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule) \u2192\n                    CFDLean.Exec.FV.ShuOsherTableau \u211d \u2192\n                      (\u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d) \u2192 \u211d \u2192 \u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.CellField m S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract.ops",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedForwardEuler",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract.convex",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.samples",
+        "CFDLean.Exec.FV.Contracts.Blocks.MeshContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedStageSafety",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage.partition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves",
+        "CFDLean.Exec.FV.Contracts.Blocks.FluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.StateOps.add",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.StateOps.scale",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract",
+        "CFDLean.Exec.FV.blend",
+        "CFDLean.Exec.FV.Contracts.Blocks.TimeContract"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} (model : CFDLean.Exec.FV.Model Real m.Area S)\n  (cells : CFDLean.Exec.FV.CellIndex m) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S)\n  (reconstruct : Real \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule)\n  [inst_2 : AddCommGroup m.Area] {K : Set S} {rate : m.Area \u2192 S \u2192 S \u2192 Real} {central : Real},\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.MeshContract m \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n          \u2200 (tab : CFDLean.Exec.FV.ShuOsherTableau Real),\n            CFDLean.Exec.FV.Contracts.Blocks.TimeContract tab \u2192\n              \u2200 (stageTime : Real \u2192 Real \u2192 Real \u2192 Real) (time dt : Real) (initial : CFDLean.Exec.FV.CellField m S),\n                (\u2200 (cell : m.Cell), Membership.mem K (initial cell)) \u2192\n                  CFDLean.Exec.FV.Contracts.Blocks.ReconstructedStageSafety model cells flux exterior reconstruct K rate\n                      tab stageTime time dt initial \u2192\n                    \u2200 (cell : m.Cell),\n                      Membership.mem K\n                        (CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun model cells flux exterior reconstruct tab\n                          stageTime time dt initial cell)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m} (model : CFDLean.Exec.FV.Model \u211d m.Area S)\n  (cells : CFDLean.Exec.FV.CellIndex m) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S)\n  (reconstruct : \u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.Contracts.Blocks.ReconstructionStage rule)\n  [inst_2 : AddCommGroup m.Area] {K : Set S} {rate : m.Area \u2192 S \u2192 S \u2192 \u211d} {central : \u211d},\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.MeshContract m \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n          \u2200 (tab : CFDLean.Exec.FV.ShuOsherTableau \u211d),\n            CFDLean.Exec.FV.Contracts.Blocks.TimeContract tab \u2192\n              \u2200 (stageTime : \u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d) (time dt : \u211d) (initial : CFDLean.Exec.FV.CellField m S),\n                (\u2200 (cell : m.Cell), initial cell \u2208 K) \u2192\n                  CFDLean.Exec.FV.Contracts.Blocks.ReconstructedStageSafety model cells flux exterior reconstruct K rate\n                      tab stageTime time dt initial \u2192\n                    \u2200 (cell : m.Cell),\n                      CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun model cells flux exterior reconstruct tab\n                          stageTime time dt initial cell \u2208\n                        K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        CFDLean.Exec.FV.Model \u211d m.Area S \u2192\n          CFDLean.Exec.FV.CellIndex m \u2192\n            (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) \u2192\n              rule.Traces \u2192\n                CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192\n                  CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192\n                    \u211d \u2192 \u211d \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.CellField m S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep.eq_1",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  (model : CFDLean.Exec.FV.Model Real m.Area S) (cells : CFDLean.Exec.FV.CellIndex m)\n  (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (time dt : Real) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep model cells rule traces exterior flux time dt u)\n    (CFDLean.Exec.FV.advanceFV model\n      (CFDLean.Exec.FV.fvOperator model (OfNat.ofNat 1) fun x x_1 =>\n        CFDLean.Exec.FV.scatter model cells\n          (CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer rule traces exterior flux time))\n      time dt u)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  (model : CFDLean.Exec.FV.Model \u211d m.Area S) (cells : CFDLean.Exec.FV.CellIndex m)\n  (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (time dt : \u211d) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep model cells rule traces exterior flux time dt u =\n    CFDLean.Exec.FV.advanceFV model\n      (CFDLean.Exec.FV.fvOperator model 1 fun x x_1 =>\n        CFDLean.Exec.FV.scatter model cells\n          (CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer rule traces exterior flux time))\n      time dt u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.multiplier",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [_root_.Module \u211d S] \u2192\n      {m : CFDLean.Exec.FV.Mesh \u211d} \u2192\n        (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) \u2192\n          rule.Traces \u2192\n            CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S \u2192 CFDLean.Exec.FV.NumericalTransfer m.Area S \u2192 \u211d \u2192 m.Face \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.multiplier",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer.eq_1",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (time : Real) (face : m.Face),\n  Eq (CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer rule traces exterior flux time face)\n    (Finset.univ.sum fun j =>\n      have states := rule.pair traces exterior time face j;\n      HSMul.hSMul (rule.multiplier face j) (flux (m.area face) states.1 states.2))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  (rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S) (time : \u211d)\n  (face : m.Face),\n  CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer rule traces exterior flux time face =\n    \u2211 j,\n      have states := rule.pair traces exterior time face j;\n      rule.multiplier face j \u2022 flux (m.area face) states.1 states.2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.mean",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average",
+        "CFDLean.Exec.FV.SemiDiscrete.mk",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.SemiDiscrete.residual",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract.ops",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract.convex",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer",
+        "CFDLean.Exec.FV.SemiDiscrete",
+        "CFDLean.Exec.FV.Contracts.Blocks.StateOps.zero",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.weights_sum",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum",
+        "CFDLean.Exec.FV.Contracts.Blocks.MeshContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL",
+        "CFDLean.Exec.FV.Contracts.Blocks.StateOps.sub",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.weights_nonneg",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.samples_mem",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Contracts.Blocks.scatter_eq_signedSum",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.weight",
+        "CFDLean.Exec.FV.Contracts.Blocks.FluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.StateOps.add",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.orient",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.StateOps.scale",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.residual",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.FV.Contracts.Blocks.MeshContract.positive"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S} {model : CFDLean.Exec.FV.Model Real m.Area S}\n  {flux : CFDLean.Exec.FV.NumericalTransfer m.Area S} {rate : m.Area \u2192 S \u2192 S \u2192 Real} {central : Real}\n  [inst_2 : AddCommGroup m.Area] (cells : CFDLean.Exec.FV.CellIndex m),\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.MeshContract m \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n          \u2200 (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n            CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n              CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n                \u2200 (dt : Real),\n                  LE.le (OfNat.ofNat 0) dt \u2192\n                    CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL partition traces exterior rate time dt \u2192\n                      \u2200 (cell : m.Cell),\n                        Membership.mem K\n                          (CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep model cells rule traces exterior flux time\n                            dt u cell)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S} {model : CFDLean.Exec.FV.Model \u211d m.Area S}\n  {flux : CFDLean.Exec.FV.NumericalTransfer m.Area S} {rate : m.Area \u2192 S \u2192 S \u2192 \u211d} {central : \u211d}\n  [inst_2 : AddCommGroup m.Area] (cells : CFDLean.Exec.FV.CellIndex m),\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.MeshContract m \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n          \u2200 (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n            CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n              CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n                \u2200 (dt : \u211d),\n                  0 \u2264 dt \u2192\n                    CFDLean.Exec.FV.Contracts.Blocks.ReconstructedCFL partition traces exterior rate time dt \u2192\n                      \u2200 (cell : m.Cell),\n                        CFDLean.Exec.FV.Contracts.Blocks.reconstructedStep model cells rule traces exterior flux time dt\n                            u cell \u2208\n                          K",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Blocks.runTableau_preserves": {
       "axioms": [
         "propext",
@@ -76040,6 +77425,349 @@
       "raw_type": "CFDLean.Exec.FV.Contracts.Blocks.TimeContract (CFDLean.Exec.FV.ssprk3Tableau (OfNat.ofNat 1))",
       "root": true,
       "type": "CFDLean.Exec.FV.Contracts.Blocks.TimeContract (CFDLean.Exec.FV.ssprk3Tableau 1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {I : Type} [inst_2 : Fintype I] {K : Set S},\n  Convex Real K \u2192\n    \u2200 (weight : I \u2192 Real) (updated : I \u2192 S),\n      (\u2200 (i : I), LE.le (OfNat.ofNat 0) (weight i)) \u2192\n        Eq (Finset.univ.sum fun i => weight i) (OfNat.ofNat 1) \u2192\n          (\u2200 (i : I), Membership.mem K (updated i)) \u2192\n            Membership.mem K (Finset.univ.sum fun i => HSMul.hSMul (weight i) (updated i))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {I : Type} [inst_2 : Fintype I] {K : Set S},\n  Convex \u211d K \u2192\n    \u2200 (weight : I \u2192 \u211d) (updated : I \u2192 S),\n      (\u2200 (i : I), 0 \u2264 weight i) \u2192 \u2211 i, weight i = 1 \u2192 (\u2200 (i : I), updated i \u2208 K) \u2192 \u2211 i, weight i \u2022 updated i \u2208 K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract.closed",
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.group",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract.fluxAdd",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.weight",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract.same_multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.groupMultiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.groupCount",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Local.0.CFDLean.Exec.FV.Contracts.Blocks.sum_by_group",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} [inst_2 : AddCommGroup m.Area] {K : Set S}\n  (model : CFDLean.Exec.FV.Model Real m.Area S),\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    \u2200 (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n      CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n        \u2200 (cell : m.Cell) (j : Fin (samples.count cell)),\n          LT.lt (OfNat.ofNat 0) (samples.weight cell j) \u2192\n            Eq\n              (Finset.univ.sum fun e =>\n                ite (Eq (partition.sample cell e) j)\n                  (HSMul.hSMul (partition.multiplier cell e)\n                    (partition.orient cell e (model.flux (partition.area cell e) (samples.value cell j))))\n                  (OfNat.ofNat 0))\n              (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} [inst_2 : AddCommGroup m.Area] {K : Set S}\n  (model : CFDLean.Exec.FV.Model \u211d m.Area S),\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    \u2200 (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n      CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n        \u2200 (cell : m.Cell) (j : Fin (samples.count cell)),\n          0 < samples.weight cell j \u2192\n            (\u2211 e,\n                if partition.sample cell e = j then\n                  partition.multiplier cell e \u2022\n                    partition.orient cell e (model.flux (partition.area cell e) (samples.value cell j))\n                else 0) =\n              0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract.convex",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.rateSum",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.samples_mem",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.multiplier_nonneg",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.weight",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.subcell_witness",
+        "CFDLean.Exec.FV.Contracts.Blocks.FluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ModelContract",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.residual",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell)\n  {model : CFDLean.Exec.FV.Model Real m.Area S} {flux : CFDLean.Exec.FV.NumericalTransfer m.Area S}\n  {rate : m.Area \u2192 S \u2192 S \u2192 Real} {central : Real} [inst_2 : AddCommGroup m.Area],\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n          CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n            \u2200 (dt : Real),\n              LE.le (OfNat.ofNat 0) dt \u2192\n                LT.lt (OfNat.ofNat 0) (m.measure cell) \u2192\n                  \u2200 (j : Fin (samples.count cell)),\n                    LT.lt (OfNat.ofNat 0) (samples.weight cell j) \u2192\n                      LE.le (HMul.hMul dt (partition.rateSum cell traces exterior rate time j))\n                          (HMul.hMul (samples.weight cell j) (m.measure cell)) \u2192\n                        Membership.mem K\n                          (HSub.hSub (samples.value cell j)\n                            (HSMul.hSMul (HDiv.hDiv dt (HMul.hMul (samples.weight cell j) (m.measure cell)))\n                              (partition.residual cell traces exterior flux time j)))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell)\n  {model : CFDLean.Exec.FV.Model \u211d m.Area S} {flux : CFDLean.Exec.FV.NumericalTransfer m.Area S}\n  {rate : m.Area \u2192 S \u2192 S \u2192 \u211d} {central : \u211d} [inst_2 : AddCommGroup m.Area],\n  CFDLean.Exec.FV.Contracts.Blocks.ModelContract model K \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n        CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n          CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n            \u2200 (dt : \u211d),\n              0 \u2264 dt \u2192\n                0 < m.measure cell \u2192\n                  \u2200 (j : Fin (samples.count cell)),\n                    0 < samples.weight cell j \u2192\n                      dt * partition.rateSum cell traces exterior rate time j \u2264 samples.weight cell j * m.measure cell \u2192\n                        samples.value cell j -\n                            (dt / (samples.weight cell j * m.measure cell)) \u2022\n                              partition.residual cell traces exterior flux time j \u2208\n                          K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.neighbor",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.owner",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum._simp_1_1",
+        "CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.residual",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (time : Real) (cell : m.Cell),\n  Eq (Finset.univ.sum fun j => partition.residual cell traces exterior flux time j)\n    ((CFDLean.Exec.FV.Contracts.Blocks.contrib m cell).sum fun k =>\n      k.orient (CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer rule traces exterior flux time k.face))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (traces : rule.Traces)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S) (time : \u211d)\n  (cell : m.Cell),\n  \u2211 j, partition.residual cell traces exterior flux time j =\n    \u2211 k \u2208 CFDLean.Exec.FV.Contracts.Blocks.contrib m cell,\n      k.orient (CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer rule traces exterior flux time k.face)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : Fintype \u03b1] (x : \u03b1), Eq (Membership.mem Finset.univ x) True",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : Fintype \u03b1] (x : \u03b1), (x \u2208 Finset.univ) = True",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.signedTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.weight",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract.zero_weight",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.residual",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} [inst_2 : AddCommGroup m.Area]\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n  CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n    \u2200 (traces : rule.Traces) (exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S)\n      (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S) (time : Real) (cell : m.Cell) (j : Fin (samples.count cell)),\n      Eq (samples.weight cell j) (OfNat.ofNat 0) \u2192\n        Eq (partition.residual cell traces exterior flux time j) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} [inst_2 : AddCommGroup m.Area]\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples),\n  CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n    \u2200 (traces : rule.Traces) (exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S)\n      (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S) (time : \u211d) (cell : m.Cell) (j : Fin (samples.count cell)),\n      samples.weight cell j = 0 \u2192 partition.residual cell traces exterior flux time j = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {I : Type} [inst_2 : Fintype I] (weight : I \u2192 Real)\n  (sample residual : I \u2192 S) (dt volume : Real),\n  LT.lt (OfNat.ofNat 0) volume \u2192\n    (\u2200 (i : I), Eq (weight i) (OfNat.ofNat 0) \u2192 Eq (residual i) (OfNat.ofNat 0)) \u2192\n      Eq\n        (Finset.univ.sum fun i =>\n          HSMul.hSMul (weight i)\n            (HSub.hSub (sample i) (HSMul.hSMul (HDiv.hDiv dt (HMul.hMul (weight i) volume)) (residual i))))\n        (HSub.hSub (Finset.univ.sum fun i => HSMul.hSMul (weight i) (sample i))\n          (HSMul.hSMul (HDiv.hDiv dt volume) (Finset.univ.sum fun i => residual i)))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {I : Type} [inst_2 : Fintype I] (weight : I \u2192 \u211d)\n  (sample residual : I \u2192 S) (dt volume : \u211d),\n  0 < volume \u2192\n    (\u2200 (i : I), weight i = 0 \u2192 residual i = 0) \u2192\n      \u2211 i, weight i \u2022 (sample i - (dt / (weight i * volume)) \u2022 residual i) =\n        \u2211 i, weight i \u2022 sample i - (dt / volume) \u2022 \u2211 i, residual i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 (OfNat.ofNat 2)] [NeZero (OfNat.ofNat 2)],\n  Eq (Eq (OfNat.ofNat 2) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 2] [NeZero 2], (2 = 0) = False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 (OfNat.ofNat 3)] [NeZero (OfNat.ofNat 3)],\n  Eq (Eq (OfNat.ofNat 3) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 3] [NeZero 3], (3 = 0) = False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_3",
+      "raw_type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 (OfNat.ofNat 4)] [NeZero (OfNat.ofNat 4)],\n  Eq (Eq (OfNat.ofNat 4) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 4] [NeZero 4], (4 = 0) = False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_4": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_4",
+      "raw_type": "\u2200 {M\u2080 : Type u_1} [inst : Mul M\u2080] [inst_1 : Zero M\u2080] [NoZeroDivisors M\u2080] {a b : M\u2080},\n  Ne a (OfNat.ofNat 0) \u2192 Ne b (OfNat.ofNat 0) \u2192 Eq (Eq (HMul.hMul a b) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {M\u2080 : Type u_1} [inst : Mul M\u2080] [inst_1 : Zero M\u2080] [NoZeroDivisors M\u2080] {a b : M\u2080}, a \u2260 0 \u2192 b \u2260 0 \u2192 (a * b = 0) = False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_5": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_5",
+      "raw_type": "\u2200 {M\u2080 : Type u_1} [inst : MonoidWithZero M\u2080] {a : M\u2080} [IsReduced M\u2080] (n : Nat),\n  Ne a (OfNat.ofNat 0) \u2192 Eq (Eq (HPow.hPow a n) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {M\u2080 : Type u_1} [inst : MonoidWithZero M\u2080] {a : M\u2080} [IsReduced M\u2080] (n : \u2115), a \u2260 0 \u2192 (a ^ n = 0) = False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_6": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_6",
+      "raw_type": "\u2200 {G\u2080 : Type u_3} [inst : GroupWithZero G\u2080] {a : G\u2080} (n : Int),\n  Ne a (OfNat.ofNat 0) \u2192 Eq (Eq (HPow.hPow a n) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {G\u2080 : Type u_3} [inst : GroupWithZero G\u2080] {a : G\u2080} (n : \u2124), a \u2260 0 \u2192 (a ^ n = 0) = False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_7": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average._simp_1_7",
+      "raw_type": "\u2200 {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] (n : Nat),\n  Eq (Eq (HAdd.hAdd n.cast (OfNat.ofNat 1)) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] (n : \u2115), (\u2191n + 1 = 0) = False",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences": {
@@ -90836,6 +92564,7 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
         "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
         "CFDLean.Exec.FV.Contracts.reconstructedTrace",
         "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.FV.Contracts.RealStateOps",
@@ -339418,6 +341147,336 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Local.0.CFDLean.Exec.FV.Contracts.Blocks.sum_by_group": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Local.0.CFDLean.Exec.FV.Contracts.Blocks.sum_by_group",
+      "raw_type": "\u2200 {I G X : Type} [inst : Fintype I] [inst_1 : Fintype G] [inst_2 : DecidableEq G] [inst_3 : AddCommMonoid X]\n  (group : I \u2192 G) (value : I \u2192 X),\n  Eq (Finset.univ.sum fun g => Finset.univ.sum fun i => ite (Eq (group i) g) (value i) (OfNat.ofNat 0))\n    (Finset.univ.sum fun i => value i)",
+      "root": true,
+      "type": "\u2200 {I G X : Type} [inst : Fintype I] [inst_1 : Fintype G] [inst_2 : DecidableEq G] [inst_3 : AddCommMonoid X]\n  (group : I \u2192 G) (value : I \u2192 X), (\u2211 g, \u2211 i, if group i = g then value i else 0) = \u2211 i, value i",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.face_sample_pair_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract.inK",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.face_sample_pair_mem._proof_1",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.facePair.match_1",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.samples_mem",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.selected",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.neighbor",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.boundary",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.face_sample_pair_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S},\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n      \u2200 (ordinal : Fin m.orderedFaces.size) (point : Fin (rule.count (getElem m.orderedFaces ordinal \u22ef))),\n        have pair := rule.pair traces exterior time (getElem m.orderedFaces ordinal \u22ef) point;\n        And (Membership.mem K pair.1) (Membership.mem K pair.2)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S},\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n      \u2200 (ordinal : Fin m.orderedFaces.size) (point : Fin (rule.count m.orderedFaces[ordinal])),\n        have pair := rule.pair traces exterior time m.orderedFaces[ordinal] point;\n        pair.1 \u2208 K \u2227 pair.2 \u2208 K",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.face_sample_pair_mem._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.face_sample_pair_mem._proof_1",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Real} (ordinal : Fin m.orderedFaces.size),\n  Not (LT.lt ordinal.val m.orderedFaces.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211d} (ordinal : Fin m.orderedFaces.size), \u00ac\u2191ordinal < m.orderedFaces.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.multiplier_nonneg": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.multipliers_nonneg",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract.auxiliary_nonneg",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.multiplier",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.multiplier_nonneg",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell)\n  [inst_2 : AddCommGroup m.Area],\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n      \u2200 (e : partition.Occurrence cell), LE.le (OfNat.ofNat 0) (partition.multiplier cell e)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell)\n  [inst_2 : AddCommGroup m.Area],\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.SubcellPartitionContract partition \u2192\n      \u2200 (e : partition.Occurrence cell), 0 \u2264 partition.multiplier cell e",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.pair_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliary",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.face_sample_pair_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.neighbor",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.samples_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.count",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution",
+        "CFDLean.Exec.FV.Contracts.Blocks.AuxiliaryTransfer.owner",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Contracts.Blocks.contrib",
+        "CFDLean.Exec.FV.Contracts.Blocks.Contribution.face",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.pair_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell),\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n      \u2200 (e : partition.Occurrence cell),\n        have pair := partition.pair cell traces exterior time e;\n        And (Membership.mem K pair.1) (Membership.mem K pair.2)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell),\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n      \u2200 (e : partition.Occurrence cell),\n        have pair := partition.pair cell traces exterior time e;\n        pair.1 \u2208 K \u2227 pair.2 \u2208 K",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.sample_eq_side": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.auxiliaryCount",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract.selected",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.ExternalOccurrence",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.sample_eq_side",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell),\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    \u2200 (e : partition.Occurrence cell),\n      have pair := partition.pair cell traces exterior time e;\n      Eq (samples.value cell (partition.sample cell e)) (ite (Eq (partition.incoming cell e) true) pair.2 pair.1)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell),\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    \u2200 (e : partition.Occurrence cell),\n      have pair := partition.pair cell traces exterior time e;\n      samples.value cell (partition.sample cell e) = if partition.incoming cell e = true then pair.2 else pair.1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.subcell_witness": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.Occurrence",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.pair",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.sample",
+        "CFDLean.Exec.FV.Contracts.Blocks.FluxContract.neighbor",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.sample_eq_side",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.area",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature.Traces",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.orient",
+        "CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Contracts.Blocks.FluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition.incoming",
+        "CFDLean.Exec.FV.Contracts.Blocks.FluxContract.owner",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.pair_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition",
+        "CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.subcell_witness",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : Real} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell)\n  {model : CFDLean.Exec.FV.Model Real m.Area S} {flux : CFDLean.Exec.FV.NumericalTransfer m.Area S}\n  {rate : m.Area \u2192 S \u2192 S \u2192 Real} {central : Real},\n  CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n        \u2200 (e : partition.Occurrence cell),\n          have pair := partition.pair cell traces exterior time e;\n          have x := samples.value cell (partition.sample cell e);\n          Exists fun \u03bc =>\n            And (Membership.mem (Set.Icc (OfNat.ofNat 0) (rate (partition.area cell e) pair.1 pair.2)) \u03bc)\n              (Exists fun y =>\n                And (Membership.mem K y)\n                  (Eq (partition.orient cell e (flux (partition.area cell e) pair.1 pair.2))\n                    (HAdd.hAdd (HSMul.hSMul central (partition.orient cell e (model.flux (partition.area cell e) x)))\n                      (HSMul.hSMul \u03bc (HSub.hSub x y)))))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {K : Set S}\n  {u : CFDLean.Exec.FV.CellField m S} {time : \u211d} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S}\n  (partition : CFDLean.Exec.FV.Contracts.Blocks.SubcellPartition samples) (cell : m.Cell)\n  {model : CFDLean.Exec.FV.Model \u211d m.Area S} {flux : CFDLean.Exec.FV.NumericalTransfer m.Area S}\n  {rate : m.Area \u2192 S \u2192 S \u2192 \u211d} {central : \u211d},\n  CFDLean.Exec.FV.Contracts.Blocks.FluxContract model K flux rate central \u2192\n    CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n      CFDLean.Exec.FV.Contracts.Blocks.BoundaryContract exterior K \u2192\n        \u2200 (e : partition.Occurrence cell),\n          have pair := partition.pair cell traces exterior time e;\n          have x := samples.value cell (partition.sample cell e);\n          \u2203 \u03bc \u2208 Set.Icc 0 (rate (partition.area cell e) pair.1 pair.2),\n            \u2203 y \u2208 K,\n              partition.orient cell e (flux (partition.area cell e) pair.1 pair.2) =\n                central \u2022 partition.orient cell e (model.flux (partition.area cell e) x) + \u03bc \u2022 (x - y)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1",
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem._simp_1_3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {K : Set S} {I : Type} [inst_2 : Fintype I],\n  Convex Real K \u2192\n    \u2200 (x : S),\n      Membership.mem K x \u2192\n        \u2200 (w : I \u2192 Real) (y : I \u2192 S),\n          (\u2200 (i : I), LE.le (OfNat.ofNat 0) (w i)) \u2192\n            LE.le (Finset.univ.sum fun i => w i) (OfNat.ofNat 1) \u2192\n              (\u2200 (i : I), Membership.mem K (y i)) \u2192\n                Membership.mem K (HSub.hSub x (Finset.univ.sum fun i => HSMul.hSMul (w i) (HSub.hSub x (y i))))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {K : Set S} {I : Type} [inst_2 : Fintype I],\n  Convex \u211d K \u2192\n    \u2200 x \u2208 K,\n      \u2200 (w : I \u2192 \u211d) (y : I \u2192 S),\n        (\u2200 (i : I), 0 \u2264 w i) \u2192 \u2211 i, w i \u2264 1 \u2192 (\u2200 (i : I), y i \u2208 K) \u2192 x - \u2211 i, w i \u2022 (x - y i) \u2208 K",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem._simp_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem._simp_1_3",
+      "raw_type": "\u2200 {\u03b9 : Type u_1} {R : Type u_5} {M : Type u_6} [inst : Semiring R] [inst_1 : AddCommMonoid M]\n  [inst_2 : _root_.Module R M] {f : \u03b9 \u2192 R} {s : Finset \u03b9} {x : M},\n  Eq (s.sum fun i => HSMul.hSMul (f i) x) (HSMul.hSMul (s.sum fun i => f i) x)",
+      "root": true,
+      "type": "\u2200 {\u03b9 : Type u_1} {R : Type u_5} {M : Type u_6} [inst : Semiring R] [inst_1 : AddCommMonoid M]\n  [inst_2 : _root_.Module R M] {f : \u03b9 \u2192 R} {s : Finset \u03b9} {x : M}, \u2211 i \u2208 s, f i \u2022 x = (\u2211 i \u2208 s, f i) \u2022 x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{I : Type} \u2192\n  (motive : Option I \u2192 Sort u_1) \u2192 (x : Option I) \u2192 (Unit \u2192 motive none) \u2192 ((i : I) \u2192 motive (some i)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.eq_1": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.eq_1",
+      "raw_type": "\u2200 {I : Type} (motive : Option I \u2192 Sort u_1) (h_1 : Unit \u2192 motive none) (h_2 : (i : I) \u2192 motive (some i)),\n  Eq (CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1\u271d motive none h_1 h_2) (h_1 Unit.unit)",
+      "root": true,
+      "type": "\u2200 {I : Type} (motive : Option I \u2192 Sort u_1) (h_1 : Unit \u2192 motive none) (h_2 : (i : I) \u2192 motive (some i)),\n  (match none with\n    | none => h_1 ()\n    | some i => h_2 i) =\n    h_1 ()",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.eq_2": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.eq_2",
+      "raw_type": "\u2200 {I : Type} (motive : Option I \u2192 Sort u_1) (i : I) (h_1 : Unit \u2192 motive none) (h_2 : (i : I) \u2192 motive (some i)),\n  Eq (CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1\u271d motive (some i) h_1 h_2) (h_2 i)",
+      "root": true,
+      "type": "\u2200 {I : Type} (motive : Option I \u2192 Sort u_1) (i : I) (h_1 : Unit \u2192 motive none) (h_2 : (i : I) \u2192 motive (some i)),\n  (match some i with\n    | none => h_1 ()\n    | some i => h_2 i) =\n    h_2 i",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.splitter": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{I : Type} \u2192\n  (motive : Option I \u2192 Sort u_1) \u2192 (x : Option I) \u2192 (Unit \u2192 motive none) \u2192 ((i : I) \u2192 motive (some i)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Blocks.HO.Step.0.CFDLean.Exec.FV.Contracts.Blocks.weighted_update_mem.match_1_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D.0.CFDLean.Exec.FV.Contracts.Blocks.endpointRate": {
       "axioms": [
         "propext",
@@ -375785,7 +377844,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1051,
+  "catalog_entries": 1059,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
     "CFDLean.Exec.FV1D.burgers_stepArray_refines",
@@ -376379,5 +378438,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1051
+  "raw_types_checked": 1059
 }
