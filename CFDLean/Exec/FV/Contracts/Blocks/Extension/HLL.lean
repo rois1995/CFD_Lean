@@ -1,6 +1,9 @@
 import CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes
+import CFDLean.Exec.FV.Periodic1D
+import CFDLean.Exec.RealScalar
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-! Scalar HLL for Burgers with an additive projection of the oriented area. -/
 
@@ -143,6 +146,44 @@ theorem burgersHLL_fluxContract (model : Model ℝ A ℝ)
       simp only [burgersHLL, ite_eq_right separated.ne, smul_eq_mul, one_mul, physical]
       exact (hllFormula_faces _ _ _ _ _ _ separated).2
 
+/-- Control (g) compares the actual real transfers on an asymmetric face. -/
+theorem burgersHLL_asymmetric :
+    burgersHLL lineBurgersProjection 1 1 2 = 1/2 ∧
+      rusanov (Instances.burgers (α := ℝ)) (1/2) 1 1 2 = 1/4 := by
+  constructor
+  · norm_num [burgersHLL, lineBurgersProjection, hllLeft, hllRight, hllFormula, Scalar.burgersFlux]
+    change (2 : ℝ)⁻¹ = 1/2
+    norm_num
+  · rw [rusanov_eq_real _ ⟨rfl, rfl, rfl, rfl⟩]
+    norm_num [Instances.burgers, Scalar.burgersFlux, smul_eq_mul]
+    change (1/2 : ℝ) * ((2 : ℝ)⁻¹ + 4/2) - |(1 : ℝ)| * max |(1 : ℝ)| |(2 : ℝ)| * (1/2) = 1/4
+    norm_num
+
 end
+
+section InvalidSignalControl
+
+private local instance : Scalar Rat where
+  abs x := max x (-x)
+  max := max
+  two := 2
+  half := 1 / 2
+  third := 1 / 3
+  twoThirds := 2 / 3
+  quarter := 1 / 4
+  threeQuarters := 3 / 4
+
+private def invalidSignalStep : Array Rat :=
+  let width : Fin 3 → Rat := fun _ => 1
+  let initial : _root_.Vector Rat 3 := #v[2, 2, 1]
+  let invalidTransfer : NumericalTransfer Rat Rat := fun a L R =>
+    hllFormula (a * Scalar.burgersFlux L) (a * Scalar.burgersFlux R) L R 1 2
+  (Periodic1D.advancePeriodic width 1 Instances.burgers (scalarComponents Rat) firstOrder
+    (fun c => #[c]) invalidTransfer 0 (1/8) initial.get).toArray
+
+-- Control (d) deliberately uses the two-wave formula with a positive left speed.
+#guard invalidSignalStep == #[15/8, 33/16, 17/16]
+
+end InvalidSignalControl
 
 end CFDLean.Exec.FV.Contracts.Blocks

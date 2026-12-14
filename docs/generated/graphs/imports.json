@@ -561,6 +561,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Extension/Paths.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
@@ -4252,6 +4259,41 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "target": "CFDLean.Exec.FV.Periodic1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "target": "CFDLean.Exec.FV.CellRates",
       "kind": "import",
@@ -4421,7 +4463,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
-      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

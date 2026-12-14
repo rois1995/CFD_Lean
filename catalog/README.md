@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1022 promised theorems, grouped by layer.
+1030 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -72,15 +72,15 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
-| Schemes | 152 | 7 | 127 | 7 | 11 |
-| Time | 120 | 0 | 93 | 0 | 27 |
+| Schemes | 155 | 7 | 130 | 7 | 11 |
+| Time | 125 | 0 | 98 | 0 | 27 |
 | Execution | 370 | 0 | 348 | 0 | 22 |
-| **Total** | 1022 | 17 | 776 | 30 | 199 |
+| **Total** | 1030 | 17 | 784 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 806 |
+| FVM | 814 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -125,7 +125,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
-| BLK | pending | 37 |
+| BLK | pending | 45 |
 
 ## Foundations (12)
 
@@ -532,7 +532,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract` | BLK-INST | FVM | pending | The diagonal Burgers model meets the model contract on a closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract` | BLK-INST | FVM | pending | The two-dimensional Euler model meets the model contract on the strictly admissible set. |
 
-## Schemes (152)
+## Schemes (155)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -688,8 +688,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers_fluxContract` | BLK-INST | FVM | pending | One-dimensional Burgers Rusanov satisfies the flux contract on any closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_fluxContract` | BLK-INST | FVM | pending | The existing diagonal Burgers transfer satisfies the flux contract on any closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.euler2D_fluxContract` | BLK-INST | FVM | pending | The indexed Euler transfer meets the split flux contract at half the maximum endpoint wave speed. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds` | BLK-EXT | FVM | pending | Davis signal speeds bound the Burgers characteristic speed on the interval between the traces. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract` | BLK-EXT | FVM | pending | Burgers HLL with an additive area projection meets the two-sided flux contract on any closed interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric` | BLK-EXT | FVM | pending | For the asymmetric unit-area Burgers pair, HLL gives one half and Rusanov gives one quarter. |
 
-## Time (120)
+## Time (125)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -813,6 +816,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.firstOrderRun_mem` | BLK-PATH | FVM | pending | The shared FV step and a convex tableau compose to preserve every cell of the output under the actual-stage CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk2_mem` | BLK-RECOVER | FVM | pending | SSPRK2 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_ssprk3_mem` | BLK-RECOVER | FVM | pending | SSPRK3 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_run_mem` | BLK-EXT | FVM | pending | The Burgers HLL flux contract gives interval preservation under the shared exact-real tableau theorem. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_standardTableau_contract` | BLK-EXT | FVM | pending | The HLL path can use Forward Euler, SSPRK2 and SSPRK3 through their existing time contracts. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem` | BLK-EXT | FVM | pending | Burgers HLL preserves its interval on a periodic line with positive cell widths and actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem` | BLK-EXT | FVM | pending | Diagonal Burgers HLL preserves its interval on a positive closed indexed mesh with admissible exterior traces and actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem` | BLK-EXT | FVM | pending | Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL. |
 
 ## Execution (370)
 
