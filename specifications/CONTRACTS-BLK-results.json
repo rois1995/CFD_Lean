@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-BLK-proposal.md",
-  "status": "implementation pending independent acceptance",
+  "status": "accepted",
   "baseline": "8d7aa5cb92b75a413ab3d95f712cd1e6ebf94532",
   "results": [
     {
@@ -145,5 +145,7 @@
     }
   ],
   "reviewed_proposal_revision": "7d9303357eeae491c2782d10a8aa26b3b3910322",
-  "freeze_record": "reviews/CONTRACTS/BLK-Contract-Freeze.md"
+  "freeze_record": "reviews/CONTRACTS/BLK-Contract-Freeze.md",
+  "accepted_revision": "986131332e50121ceebe374f58243d5792e650de",
+  "acceptance_record": "reviews/CONTRACTS/BLK-Acceptance.md"
 }

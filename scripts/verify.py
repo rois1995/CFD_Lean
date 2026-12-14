@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "pending"}
+                  "BLK": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1531,6 +1531,12 @@ def blk_catalog_bindings(rows):
             or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
             or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
         raise ValueError("BLK claims differ from the independently frozen proposal")
+    accepted = "986131332e50121ceebe374f58243d5792e650de"
+    archive = "reviews/CONTRACTS/BLK-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted
+            or record.get("acceptance_record") != archive or accepted not in read_source(archive).decode()
+            or record["results"] != json.loads(git_blob(accepted, path))["results"]):
+        raise ValueError("BLK acceptance differs from the independently reviewed bindings")
     index = catalog_index("BLK", record)
     original = json.loads(git_blob(frozen["baseline"], RAW_TYPES))["theorems"]
     recovered = {}
@@ -5912,7 +5918,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"))
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
-        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
+        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
+        "benchmarks/ReviewCases/BlockFirstOrder.lean",
         "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
         "benchmarks/ReviewCases/BlockEuler.lean",
         "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",
