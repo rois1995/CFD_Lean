@@ -14,14 +14,19 @@ The [kernel Integration run](https://github.com/rois1995/CFD_Lean/actions/runs/4
 and the [driver Integration run](https://github.com/rois1995/CFD_Lean/actions/runs/49263152907)
 passed. The [native replay](https://github.com/rois1995/CFD_Lean/actions/runs/49263152932)
 used the accepted tree, matched all 39 historical cases byte for byte, and
-recorded six convergence measurements across 1D and 2D. The replay report
+recorded six convergence measurements across 1D and 2D. Snapshots were
+compared at each case's own output cadence. The original 64×64 sheared shock
+comparison took 31 minutes and 4 seconds on the CI runner. The replay report
 SHA-256 is `49586fdf84626b907e1269ab3cdfd96b12131cb2c022a42813d5d3514e851020`.
 The [release comparator run](https://github.com/rois1995/CFD_Lean/actions/runs/49350778394)
 accepted all 22 BLK-HLLX comparator targets in all six kernels, including the
 two transfer and rate statements included as challenge supplements.
 
 The PR #328 handoff records the Claude Opus 5.5 implementation review, session
-`e38bceeb-f0fa-430b-98aa-879b1f567ffb`. The Lean guarantees apply over the exact
+`e38bceeb-f0fa-430b-98aa-879b1f567ffb`, with conditional approvals for source,
+evidence and merge. The owner supplied the implementation acceptance.
+
+The Lean guarantees apply over the exact
 reals under the stated mesh, trace, boundary and stage hypotheses. The native
 binary64 runs provide regression and convergence evidence. A backend-specific
 refinement or error theorem would be needed to transfer those exact-real
