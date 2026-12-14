@@ -7,3 +7,7 @@ import CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths
 import CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement
 import CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces
 import CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau
+import CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL
+import CFDLean.Exec.FV.Contracts.Blocks.HO.WENO
+import CFDLean.Exec.FV.Contracts.Blocks.HO.Euler
+import CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers

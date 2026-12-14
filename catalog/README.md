@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1059 promised theorems, grouped by layer.
+1081 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 382 | 0 | 360 | 0 | 22 |
-| **Total** | 1059 | 17 | 813 | 30 | 199 |
+| Execution | 404 | 0 | 382 | 0 | 22 |
+| **Total** | 1081 | 17 | 835 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 843 |
+| FVM | 865 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -127,7 +127,7 @@ that this file equals the generated text. Do not edit by hand.
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
 | BLK-HLLX | pending | 20 |
-| BLK-HO | pending | 9 |
+| BLK-HO | pending | 31 |
 
 ## Foundations (12)
 
@@ -841,7 +841,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | pending | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | pending | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (382)
+## Execution (404)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1227,3 +1227,25 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences` | BLK-HO-RECON | FVM | pending | The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum` | BLK-HO-LOCAL | FVM | pending | The sum of subcell residuals counts the exterior quadrature transfers and cancels all auxiliary transfers. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero` | BLK-HO-LOCAL | FVM | pending | The residual of an unused sample vanishes independently of the flux. |
+| `CFDLean.Exec.FV.Contracts.Blocks.limited_midpoints_mem` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_midpoints` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_mean` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.uniform_muscl_trace_mem` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_midpoints` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_mean` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.directional_muscl_trace_mem` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_trace_bounds` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_barth_jespersen_mean` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_point` | BLK-HO-MUSCL | FVM | pending | The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses. |
+| `CFDLean.Exec.FV.Contracts.Blocks.lobatto_mean` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.transverse_quadrature_mean` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.transverse_lineMeans_mean` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_lobatto_mean` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scaleFactor_eq_min` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scaled_sample_mem` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.scaled_samples_mean` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.reconstructedTransfer_gauss` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesianIntegrate_eq_sum` | BLK-HO-WENO | FVM | pending | The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_strict_domain` | BLK-HO-EULER | FVM | pending | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_modelContract` | BLK-HO-EULER | FVM | pending | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
+| `CFDLean.Exec.FV.Contracts.Blocks.eulerLine_fluxContract` | BLK-HO-EULER | FVM | pending | On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage. |
