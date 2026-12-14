@@ -41,8 +41,7 @@ private def splitProbe : Option (Array (Array Rat) × Array Rat × Array Rat × 
   let m := Indexed2D.mesh records topology
   let cells := Indexed2D.cellIndex records topology
   let dt : Rat := 3 / 8
-  let initial : State Rat := state 1 0 0 2
-  let u := Vector.replicate 2 initial
+  let u : Mesh2D.Values (State Rat) 2 := #v[state 1 0 0 2, state 4 0 0 2]
   let ext := records.boundary.map fun b => u[b.1]
   let model := Fixed2D.eulerModel (2 : Rat) Scalar.abs rationalSqrt max (fun _ => True) (fun _ => true)
   let transfer := Fixed2D.eulerTransfer (2 : Rat) Scalar.abs rationalSqrt max (fun _ => True) (fun _ => true)
@@ -60,9 +59,9 @@ private def splitProbe : Option (Array (Array Rat) × Array Rat × Array Rat × 
   return (next.toArray.map (Array.ofFn ·), splitFactors, barFactors,
     splitFactors.map (fun x => decide (x ≤ 1)), barFactors.map (fun x => decide (x ≤ 1)))
 
--- Control (e). The sound-speed radicand is 4 and each area-norm radicand is 1.
+-- Control (e). The sound-speed radicands are 4 and 1, and each area-norm radicand is 1.
 #guard rationalSqrt 4 == 2 && rationalSqrt 1 == 1
-#guard splitProbe == some (#[#[1, 0, 0, 2], #[1, 0, 0, 2]], #[3/4, 3/4], #[3/2, 3/2],
+#guard splitProbe == some (#[#[17/8, 0, 0, 2], #[23/8, 0, 0, 2]], #[3/4, 9/16], #[3/2, 9/8],
   #[true, true], #[false, false])
 
 end CFDLean.ReviewCases.BlockEuler

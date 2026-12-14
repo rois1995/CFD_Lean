@@ -38,8 +38,9 @@ The [negative-blend replay](../benchmarks/ReviewCases/BlockTime.lean) checks tha
 leaves the admissible interval even though its Forward Euler result lies inside it.
 Run `lake build +ReviewCases.BlockControls` with the pinned toolchain.
 The [indexed Euler replay](../benchmarks/ReviewCases/BlockEuler.lean) verifies the owner-data selector
-against the driver. On two cells at `dt = 3/8`, the split CFL factor is `3/4` at each cell and the
-bar CFL factor is `3/2`. Both states retain positive density and pressure.
+against the driver. On two cells at `dt = 3/8`, the split CFL factors `(3/4, 9/16)` are valid
+and the bar CFL factors `(3/2, 9/8)` exceed one. The step moves the densities from `(1, 4)`
+to `(17/8, 23/8)` while both pressures stay positive.
 The [independent rational oracle](../benchmarks/ReviewCases/blk_invariant_oracle.py) computes all seven
 controls. Integration CI runs it and evaluates the HLL extension diff using the
 [scope check](../.github/scripts/check_blk_extension.py) from the PR's `develop` base.

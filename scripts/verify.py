@@ -5915,7 +5915,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
         "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
         "benchmarks/ReviewCases/BlockEuler.lean",
-        "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py"))
+        "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py",
+        ".github/scripts/test_check_blk_extension.py"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:

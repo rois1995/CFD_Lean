@@ -61,13 +61,21 @@ def euler_flux_and_rate(state, area):
 
 
 def euler_split_control():
-    state = tuple(map(Q, (1, 0, 0, 2)))
-    inner, inner_rate = euler_flux_and_rate(state, (1, 0))
-    outer_left, left_rate = euler_flux_and_rate(state, (-1, 0))
-    outer_right, right_rate = euler_flux_and_rate(state, (1, 0))
+    def rusanov(left, right, area):
+        f_left, speed_left = euler_flux_and_rate(left, area)
+        f_right, speed_right = euler_flux_and_rate(right, area)
+        speed = max(speed_left, speed_right)
+        flux = [(f + g - speed * (r - l)) / 2 for f, g, l, r in zip(f_left, f_right, left, right)]
+        return flux, speed
+
+    left = tuple(map(Q, (1, 0, 0, 2)))
+    right = tuple(map(Q, (4, 0, 0, 2)))
+    inner, inner_rate = rusanov(left, right, (1, 0))
+    outer_left, left_rate = rusanov(left, left, (-1, 0))
+    outer_right, right_rate = rusanov(right, right, (1, 0))
     dt = Q(3, 8)
-    next_left = [u - dt * (f + b) for u, f, b in zip(state, inner, outer_left)]
-    next_right = [u - dt * (-f + b) for u, f, b in zip(state, inner, outer_right)]
+    next_left = [u - dt * (f + b) for u, f, b in zip(left, inner, outer_left)]
+    next_right = [u - dt * (-f + b) for u, f, b in zip(right, inner, outer_right)]
     bar = [dt * (inner_rate + rate) for rate in (left_rate, right_rate)]
     return next_left, next_right, [c / 2 for c in bar], bar
 
@@ -107,7 +115,7 @@ def main():
         "b": ([Q(5, 4), 1], [8, 10], [True, True], [[-2, 0], [0, 0]]),
         "c": (0, Q(-1, 4)),
         "d": Q(33, 16),
-        "e": ([1, 0, 0, 2], [1, 0, 0, 2], [Q(3, 4)] * 2, [Q(3, 2)] * 2),
+        "e": ([Q(17, 8), 0, 0, 2], [Q(23, 8), 0, 0, 2], [Q(3, 4), Q(9, 16)], [Q(3, 2), Q(9, 8)]),
         "f": (True, (Q(-1, 2), 6, False), (Q(1, 2), 6, True)),
         "g": (Q(1, 2), Q(1, 4)),
     }
