@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-BLK-HO-proposal.md",
-  "status": "scope frozen pending implementation",
+  "status": "accepted",
   "baseline": "ceff2a932eea11eedc6077ef891e4969882df914",
   "results": [
     {
@@ -213,5 +213,7 @@
       "comparison_baseline": "0c47d758fb03d17bb4b779929f1e4900f42d5869",
       "interpretation": "Spatial residual and full-run orders, guard outcomes, and limiter activation are measured."
     }
-  }
+  },
+  "accepted_revision": "4d9c8e472cfaaa26fa49686ea567de78ae7e786f",
+  "acceptance_record": "reviews/CONTRACTS/BLK-HO-Acceptance.md"
 }
