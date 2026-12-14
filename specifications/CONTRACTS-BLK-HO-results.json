@@ -1,0 +1,132 @@
+{
+  "scope": "specifications/CONTRACTS-BLK-HO-proposal.md",
+  "status": "proposal pending independent freeze",
+  "baseline": "ceff2a932eea11eedc6077ef891e4969882df914",
+  "results": [
+    {
+      "id": "BLK-HO-RECON",
+      "claim": "The reconstruction contract assigns admissible samples and nonnegative weights reproducing the current cell mean, binds all evaluated oriented occurrences and quadrature points to those samples, and supplies a local partition with paired auxiliary transfers and central cancellation.",
+      "principles": [
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-LOCAL",
+      "claim": "Admissible subcell updates that reproduce the reconstructed residual yield a convex combination in the concluded cell. The flux-contract instance supplies subcell membership under the occurrence-counted CFL at each positive-weight sample, including auxiliary rates.",
+      "principles": [
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-FE",
+      "claim": "The model, flux, mesh, boundary and reconstruction contracts give invariant-domain preservation for the actual reconstructed Forward Euler update under the local weighted CFL.",
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-RECOVER",
+      "claim": "The periodic half-cell reconstructed update theorem follows from the local convex-average rule with its original statement and type.",
+      "principles": [
+        1,
+        7,
+        8,
+        9,
+        11,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-PATH",
+      "claim": "The pure Shu–Osher interpreter with FE, SSPRK2 or SSPRK3 preserves the set under the reconstruction, boundary and CFL premises on the actual input of every forward stage.",
+      "principles": [
+        7,
+        8,
+        9,
+        10,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-MUSCL",
+      "claim": "The actual linear periodic 1D and Cartesian 2D MUSCL traces give the weighted mean identity. The specified scalar slope limiters and Barth–Jespersen satisfy the interval-trace bounds under the stated mesh and neighboring-data hypotheses.",
+      "principles": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-WENO",
+      "claim": "The evaluated Burgers WENO boundary traces and Gauss–Lobatto interior samples have the stated quadrature mean. A single cellwise Zhang–Shu factor preserves that mean and puts all samples in the interval.",
+      "principles": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-EULER",
+      "claim": "On the two supported periodic mesh families the exact-real Euler result is conditional on strict admissibility of every actual conserved trace and interior sample, the conservative mean identity and the sample CFL at every actual stage.",
+      "principles": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HO-DRIVER",
+      "claim": "Opt-in case settings select scalar WENO scaling or the Euler high-order stage checks and report Float certificates as unavailable. Existing case outputs are preserved. Smooth Burgers and Euler convergence, away-from-extremum order and limiter activation are measured evidence.",
+      "principles": [
+        2,
+        9,
+        11,
+        12,
+        14,
+        15,
+        16,
+        18
+      ],
+      "declarations": []
+    }
+  ]
+}
