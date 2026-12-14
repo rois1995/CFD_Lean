@@ -596,6 +596,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
@@ -4385,6 +4392,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Interfaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
       "kind": "import",
@@ -4562,6 +4576,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

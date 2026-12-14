@@ -15,7 +15,9 @@
         9,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences"
+      ]
     },
     {
       "id": "BLK-HO-LOCAL",

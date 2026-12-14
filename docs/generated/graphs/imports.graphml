@@ -518,6 +518,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
       <data key="node_layer">Exec</data>
@@ -3609,6 +3615,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" target="CFDLean.Exec.FV.Contracts.Blocks.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3735,6 +3746,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
