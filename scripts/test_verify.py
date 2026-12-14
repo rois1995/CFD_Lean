@@ -1281,6 +1281,10 @@ class BlockComparatorTests(unittest.TestCase):
         self.assertEqual({name: row["theorems"] for name, row in report.items()},
                          {"BlocksBLK": 53, "BlocksHLLX": 22, "BlocksHO": 61})
 
+    def test_import_modifiers_count_toward_trusted_closure(self):
+        imports = b"module\npublic meta import all To.Pin\nmeta import Other.Input\nimport\n More.Local\n"
+        self.assertEqual(verify.imported_modules(imports), ["To.Pin", "Other.Input", "More.Local"])
+
     def test_tampered_statement_hash(self):
         rows, indices, inputs = self.fixture()
         for name in verify.BLOCK_CHALLENGES:

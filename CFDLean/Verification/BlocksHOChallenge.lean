@@ -548,6 +548,8 @@ abbrev CartesianWenoPointComponentMean : Prop :=
                   k =
         coordinates.unpack u[cell] k
 
+-- The scalar and Euler Cartesian WENO statements use the fixed quadrature weight
+-- nonnegativity proof as a constructor argument. That argument is proof-irrelevant.
 abbrev ScalarWenoCartesianContract : Prop :=
   ∀ {n : ℕ} (h : 2 ≤ n) (epsilon : ℝ) (u : Mesh2D.Values ℝ (n * n)) {lo hi : ℝ},
     (∀ (c : Fin (n * n)), u[c] ∈ Set.Icc lo hi) →

@@ -613,7 +613,10 @@ abbrev SignedUpwindFluxContract : Prop :=
         FluxContract model K (upwind normal) (fun a _ _ => |normal a|)
           1
 
-/-! The headline statements below spell out the contract conditions in terms of the same solver data. -/
+/-! The headline statements spell out the model, flux, geometry, CFL and stage conditions.
+Their operators still use the pinned solver definitions, including `firstOrderStep`,
+`firstOrderPair`, `firstOrderRun`, `runTableau.evaluate` (the stage-prefix evaluator),
+`blend`, `burgersHLL` and `burgersHLLRate`. -/
 
 abbrev StateIdentities {A S : Type} [AddCommGroup S] [Module ℝ S] (model : Model ℝ A S) : Prop :=
   model.zero = 0 ∧ model.add = (· + ·) ∧ model.sub = (· - ·) ∧ model.scale = (· • ·)

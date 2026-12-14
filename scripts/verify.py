@@ -1141,14 +1141,15 @@ def check_mc_n_sources(paths, read, base, moves=None):
 
 def imported_modules(data):
     """Every module named by an `import` line of a Lean source, wherever the line is."""
-    return re.findall(r"^[ \t]*(?:public[ \t]+)?import[ \t]+(\S+)", data.decode(), re.MULTILINE)
+    return re.findall(
+        r"^[ \t]*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)", data.decode(), re.MULTILINE)
 
 
 BLOCK_CHALLENGE_INPUTS = "specifications/CONTRACTS-BLK-comparator-inputs.json"
 BLOCK_CHALLENGE_INPUTS_SHA256 = "749347a33922d4f2ab86e908d416bb460bed4191938d4ae57fe2fa296e124e98"
 BLOCK_CHALLENGES = {
     "BlocksBLK": {
-        "statements_sha256": "920e47e69f5b881146741a5db55ba54d2575d9c8a251388792402ccb7f8efba8",
+        "statements_sha256": "90efa7b06ec98e5806eed5273f78be28efc9d9ba7cc86ea5ef8d272e1f9ba647",
         "challenge_sha256": "435e06294dded35ae53f7fbef5023542e0d97baeb2415c5190fcd6f6aaad6ad8",
         "count": 50, "bridges": 53,
     },
@@ -1158,7 +1159,7 @@ BLOCK_CHALLENGES = {
         "count": 22, "bridges": 22,
     },
     "BlocksHO": {
-        "statements_sha256": "b388d9e08e59da1d630bf2e9e0cdc69387ceb3f5588c094dffc30a3738a5487e",
+        "statements_sha256": "3583daff4e543c1150a6a546e7f2be4f7c7e41071e19ceebca2d7c045059cd46",
         "challenge_sha256": "c1fdac3357d83535125c83a012755d435d435e879fc920c4623330f2165f4c25",
         "count": 61, "bridges": 61,
     },
