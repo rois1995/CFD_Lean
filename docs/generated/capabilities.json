@@ -69,6 +69,117 @@
       "evidence": []
     },
     {
+      "id": "fv_blocks",
+      "label": "Composable finite-volume blocks",
+      "parent": "finite_volume",
+      "kind": "group",
+      "docs": [],
+      "evidence": []
+    },
+    {
+      "id": "blk_first_order",
+      "label": "First-order invariant-domain block contracts",
+      "parent": "fv_blocks",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "BLK-LOCAL",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-results.json"
+          ]
+        },
+        {
+          "id": "BLK-FE",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-results.json"
+          ]
+        },
+        {
+          "id": "BLK-TIME",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-results.json"
+          ]
+        },
+        {
+          "id": "BLK-INST",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-results.json"
+          ]
+        },
+        {
+          "id": "BLK-PATH",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-results.json"
+          ]
+        },
+        {
+          "id": "BLK-EXT",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "reviews/CONTRACTS/BLK-Acceptance.md",
+        "docs/guides/block-extensions.md"
+      ]
+    },
+    {
+      "id": "blk_hllx",
+      "label": "Shared Burgers HLL transfer and guarded steps",
+      "parent": "fv_blocks",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "BLK-HLLX",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-HLLX-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "reviews/CONTRACTS/BLK-HLLX-Acceptance.md",
+        "docs/guides/upgrade-v0.3.md"
+      ]
+    },
+    {
+      "id": "blk_ho",
+      "label": "Reconstructed invariant-domain steps and stage prefixes",
+      "parent": "fv_blocks",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "BLK-HO",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-BLK-HO-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "reviews/CONTRACTS/BLK-HO-Acceptance.md",
+        "docs/guides/upgrade-v0.3.md"
+      ]
+    },
+    {
       "id": "fv1d",
       "label": "Periodic finite volume in 1D",
       "parent": "finite_volume",
@@ -1322,6 +1433,26 @@
     {
       "source": "cfd_lean",
       "target": "finite_volume",
+      "kind": "contains"
+    },
+    {
+      "source": "finite_volume",
+      "target": "fv_blocks",
+      "kind": "contains"
+    },
+    {
+      "source": "fv_blocks",
+      "target": "blk_first_order",
+      "kind": "contains"
+    },
+    {
+      "source": "fv_blocks",
+      "target": "blk_hllx",
+      "kind": "contains"
+    },
+    {
+      "source": "fv_blocks",
+      "target": "blk_ho",
       "kind": "contains"
     },
     {

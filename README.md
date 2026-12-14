@@ -1,7 +1,7 @@
 # CFD_Lean
 
-CFD_Lean is a Lean 4 library of exact-real contracts and proofs for computational fluid dynamics. It
-formalizes numerical methods and connects the periodic 1D Burgers schemes to an executable array kernel.
+CFD_Lean is a Lean 4 library of exact-real contracts and proofs for computational fluid dynamics.
+It relates finite-volume schemes on periodic and indexed meshes to a shared executable kernel.
 
 ## Repository capabilities
 
@@ -23,11 +23,11 @@ lake exe fv1d --case cases/burgers-sine-vanleer-smoke.json
 lake exe fv1d --case cases/euler-density-wave.json --cells 4 --dump
 ```
 
-Use `--steps` or `--final-time` to choose when to stop. Add `--dump` for the final cell values.
-`--muscl` selects unlimited reconstruction, which can overshoot. Use `--limiter minmod` for the
-former E0b behavior. See the [driver and kernel guide](CFDLean/Exec/README.md) for limiter choices, explicit cell widths and the first-order Euler density-wave comparison.
-
-[Driver amendment 2](specifications/FV1D-driver-amendment-2.md) maps the previous invocations to the current flags.
+Set the time policy, reconstruction and limiter in the [case file](docs/guides/case-files.md).
+Use `--dump` for final cell values or `--output DIR` to save a run.
+The [v0.3 upgrade guide](docs/guides/upgrade-v0.3.md) covers HLL flux selection,
+reconstructed invariant-domain guards and saved-run compatibility.
+[Driver amendment 3](specifications/FV1D-driver-amendment-3.md) maps older invocations to case files.
 
 `fv1d` runs the kernel with `Float`. The refinement theorems apply to the kernel instantiated
 with `ℝ`. The driver, compiler and floating-point error are outside that proof boundary.
@@ -35,6 +35,7 @@ with `ℝ`. The driver, compiler and floating-point error are outside that proof
 ## Find your way around
 
 - [Architecture](ARCHITECTURE.md) and [concept-to-code map](docs/CONCEPTS.md) show where definitions and proofs live.
+- [Extend the finite-volume blocks](docs/guides/block-extensions.md) or [a manifest schema](docs/guides/manifest-schema.md).
 - [Theorem catalog](catalog/README.md) indexes promised results. [Specifications](specifications/) and
   [review records](reviews/) give their frozen scope and independent acceptance status.
 - [Contributor guide](CONTRIBUTING.md) and [agent guide](AGENTS.md) explain the PR, milestone and verification workflow.
@@ -48,8 +49,8 @@ Run periodic 2D advection with `lake exe fv2d --case cases/advection2d-sine-cosi
 [Periodic 2D case guide](docs/guides/case-files.md#periodic-2d-schema-version-2)
 
 Run the fixed-mesh Euler fixture with `lake exe fv2d --case cases/fixed-euler-triangles.json --dump`.
-The [indexed 2D case guide](docs/guides/case-files.md#indexed-2d-schema-version-2) lists all four scalar and Euler
-fixtures. The [exact-real fixed-mesh stack](references/MD-euler-fv2d.md) has independent acceptance.
+The [indexed 2D case guide](docs/guides/case-files.md#indexed-2d-schema-version-2) lists the bundled advection, Burgers and Euler
+cases. The [exact-real fixed-mesh stack](references/MD-euler-fv2d.md) has independent acceptance.
 
 ## License
 

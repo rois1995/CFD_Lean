@@ -35,10 +35,12 @@ jobs:
           test "$(git rev-parse "$ref^{commit}")" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-list --first-parent --merges origin/main | grep -Fx "$GITHUB_SHA"
-      - name: Check generated documentation
+      - name: Check generated documentation and graph data
         run: |
           python3 scripts/generate_capabilities.py --check
           python3 scripts/generate_import_graph.py --check
+      - name: Test release links and graph exports
+        run: PYTHONPATH=scripts python3 -m unittest test_capabilities test_graph_docs test_import_graph test_docs_site
       - name: Build the tagged documentation
         env:
           CFDLEAN_DOCS_RELEASE: ${{ github.event.release.tag_name }}
