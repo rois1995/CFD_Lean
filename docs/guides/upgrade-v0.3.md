@@ -100,6 +100,18 @@ run writes `run.json`. [Saved run format](run-output.md)
   For the Burgers E0 shared implementation, use [`BurgersE0SharedVerify`](../../CFDLean/Verification/BurgersE0SharedVerify.lean)
   and its [active comparator configuration](../../Challenges/BurgersE0Shared.comparator.json).
 
+## Request run-specific machine evidence
+
+For an eligible `fv1d` case, pass `--guarantees REQUEST.json` with
+`--output DIR`. The [request decoder](../../CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean)
+defines request schema version 1 and the accepted method options. The
+manifest records the request, executable hash and each method's result.
+Eligibility depends on the selected blocks and, for methods requiring it,
+the qualification record for that executable. See the
+[run evidence guide](run-output.md#a-priori-evidence-for-first-order-burgers).
+The periodic and indexed `fv2d` entry points use case files and their
+native diagnostics.
+
 ## Extend the shared method
 
 Add capabilities at the [block interfaces](block-extensions.md) and
