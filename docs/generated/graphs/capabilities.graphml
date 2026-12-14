@@ -44,6 +44,37 @@
       <data key="node_label">Finite volume</data>
       <data key="node_parent">cfd_lean</data>
     </node>
+    <node id="fv_blocks">
+      <data key="node_docs">[]</data>
+      <data key="node_evidence">[]</data>
+      <data key="node_kind">group</data>
+      <data key="node_label">Composable finite-volume blocks</data>
+      <data key="node_parent">finite_volume</data>
+    </node>
+    <node id="blk_first_order">
+      <data key="node_docs">["reviews/CONTRACTS/BLK-Acceptance.md", "docs/guides/block-extensions.md"]</data>
+      <data key="node_evidence">[{"id": "BLK-LOCAL", "paths": ["specifications/CONTRACTS-BLK-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "BLK-FE", "paths": ["specifications/CONTRACTS-BLK-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "BLK-TIME", "paths": ["specifications/CONTRACTS-BLK-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "BLK-INST", "paths": ["specifications/CONTRACTS-BLK-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "BLK-PATH", "paths": ["specifications/CONTRACTS-BLK-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "BLK-EXT", "paths": ["specifications/CONTRACTS-BLK-results.json"], "status": "accepted", "type": "result_ids"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">First-order invariant-domain block contracts</data>
+      <data key="node_parent">fv_blocks</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="blk_hllx">
+      <data key="node_docs">["reviews/CONTRACTS/BLK-HLLX-Acceptance.md", "docs/guides/upgrade-v0.3.md"]</data>
+      <data key="node_evidence">[{"id": "BLK-HLLX", "paths": ["specifications/CONTRACTS-BLK-HLLX-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Shared Burgers HLL transfer and guarded steps</data>
+      <data key="node_parent">fv_blocks</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="blk_ho">
+      <data key="node_docs">["reviews/CONTRACTS/BLK-HO-Acceptance.md", "docs/guides/upgrade-v0.3.md"]</data>
+      <data key="node_evidence">[{"id": "BLK-HO", "paths": ["specifications/CONTRACTS-BLK-HO-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">Reconstructed invariant-domain steps and stage prefixes</data>
+      <data key="node_parent">fv_blocks</data>
+      <data key="node_status">accepted</data>
+    </node>
     <node id="fv1d">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -454,6 +485,18 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="finite_volume">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="finite_volume" target="fv_blocks">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="fv_blocks" target="blk_first_order">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="fv_blocks" target="blk_hllx">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="fv_blocks" target="blk_ho">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="finite_volume" target="fv1d">

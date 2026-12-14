@@ -13,24 +13,26 @@ flowchart TD
     n_0["CFD_Lean"]
     n_1["Physics"]
     n_2["Finite volume"]
-    n_3["Periodic finite volume in 1D"]
-    n_4["Reconstruction"]
-    n_5["Time integration"]
-    n_6["Execution"]
-    n_7["Verification"]
-    n_8["Machine arithmetic"]
-    n_9["Multidimensional"]
-    n_10["Future refinement and backends"]
+    n_3["Composable finite-volume blocks"]
+    n_4["Periodic finite volume in 1D"]
+    n_5["Reconstruction"]
+    n_6["Time integration"]
+    n_7["Execution"]
+    n_8["Verification"]
+    n_9["Machine arithmetic"]
+    n_10["Multidimensional"]
+    n_11["Future refinement and backends"]
     n_0 --> n_1
     n_0 --> n_2
     n_2 --> n_3
     n_2 --> n_4
-    n_0 --> n_5
+    n_2 --> n_5
     n_0 --> n_6
     n_0 --> n_7
     n_0 --> n_8
     n_0 --> n_9
     n_0 --> n_10
+    n_0 --> n_11
 ```
 
 ## Capability evidence
@@ -39,6 +41,9 @@ flowchart TD
 | --- | --- | --- |
 | Scalar Burgers flux and Rusanov consistency | ✅ Accepted | [B0-F](../specifications/Burgers-B0-results.json), [Burgers-B0.md](../references/Burgers-B0.md) |
 | Ideal-gas Euler state, admissibility and physical flux | ✅ Accepted | [M1](../specifications/M1.md), [M1.md](../references/M1.md) |
+| First-order invariant-domain block contracts | ✅ Accepted | [BLK-LOCAL](../specifications/CONTRACTS-BLK-results.json), [BLK-FE](../specifications/CONTRACTS-BLK-results.json), [BLK-TIME](../specifications/CONTRACTS-BLK-results.json), [BLK-INST](../specifications/CONTRACTS-BLK-results.json), [BLK-PATH](../specifications/CONTRACTS-BLK-results.json), [BLK-EXT](../specifications/CONTRACTS-BLK-results.json), [BLK-Acceptance.md](../reviews/CONTRACTS/BLK-Acceptance.md), [block-extensions.md](guides/block-extensions.md) |
+| Shared Burgers HLL transfer and guarded steps | ✅ Accepted | [BLK-HLLX](../specifications/CONTRACTS-BLK-HLLX-results.json), [BLK-HLLX-Acceptance.md](../reviews/CONTRACTS/BLK-HLLX-Acceptance.md), [upgrade-v0.3.md](guides/upgrade-v0.3.md) |
+| Reconstructed invariant-domain steps and stage prefixes | ✅ Accepted | [BLK-HO](../specifications/CONTRACTS-BLK-HO-results.json), [BLK-HO-Acceptance.md](../reviews/CONTRACTS/BLK-HO-Acceptance.md), [upgrade-v0.3.md](guides/upgrade-v0.3.md) |
 | Uniform Burgers and Euler Rusanov step | ✅ Accepted | [FV1D](../specifications/FV1D-results.json), [Acceptance.md](../reviews/FV1D/Acceptance.md) |
 | Nonuniform geometry and exact-real updates | ✅ Accepted | [FVN](../specifications/FV1D-nonuniform-results.json), [Acceptance.md](../reviews/FVN/Acceptance.md), [FV1D-nonuniform.md](../references/FV1D-nonuniform.md), [Closure_Evidence.md](../reviews/FVN/Closure_Evidence.md) |
 | First-order Euler positivity under CFL hypotheses | ✅ Accepted | [FVP](../specifications/FV1D-positivity-results.json), [Acceptance.md](../reviews/FVP/Acceptance.md) |

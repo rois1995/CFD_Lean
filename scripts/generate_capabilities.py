@@ -39,7 +39,9 @@ def markdown(data):
         if status is None:
             continue
         evidence = [f'[{item["id"]}](../{item["paths"][0]})' for item in node["evidence"]]
-        evidence.extend(f"[{path.rsplit('/', 1)[-1]}](../{path})" for path in node["docs"])
+        for path in node["docs"]:
+            link = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
+            evidence.append(f"[{path.rsplit('/', 1)[-1]}]({link})")
         label = node["label"].replace("|", "\\|")
         lines.append(f'| {label} | {STATUSES[status]} | {", ".join(evidence) or "—"} |')
     lines.extend(["", "## Next architectural steps", ""])

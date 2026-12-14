@@ -57,6 +57,65 @@
       "kind": "group"
     },
     {
+      "id": "fv_blocks",
+      "label": "Composable finite-volume blocks",
+      "parent": "finite_volume",
+      "kind": "group"
+    },
+    {
+      "id": "blk_first_order",
+      "label": "First-order invariant-domain block contracts",
+      "parent": "fv_blocks",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "result_ids": [
+          "BLK-LOCAL",
+          "BLK-FE",
+          "BLK-TIME",
+          "BLK-INST",
+          "BLK-PATH",
+          "BLK-EXT"
+        ]
+      },
+      "docs": [
+        "reviews/CONTRACTS/BLK-Acceptance.md",
+        "docs/guides/block-extensions.md"
+      ]
+    },
+    {
+      "id": "blk_hllx",
+      "label": "Shared Burgers HLL transfer and guarded steps",
+      "parent": "fv_blocks",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "BLK-HLLX"
+        ]
+      },
+      "docs": [
+        "reviews/CONTRACTS/BLK-HLLX-Acceptance.md",
+        "docs/guides/upgrade-v0.3.md"
+      ]
+    },
+    {
+      "id": "blk_ho",
+      "label": "Reconstructed invariant-domain steps and stage prefixes",
+      "parent": "fv_blocks",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "BLK-HO"
+        ]
+      },
+      "docs": [
+        "reviews/CONTRACTS/BLK-HO-Acceptance.md",
+        "docs/guides/upgrade-v0.3.md"
+      ]
+    },
+    {
       "id": "fv1d",
       "label": "Periodic finite volume in 1D",
       "parent": "finite_volume",
@@ -627,7 +686,9 @@
       "kind": "execution",
       "status": "accepted",
       "evidence": {
-        "milestones": ["MD-BURGERS-2D"]
+        "milestones": [
+          "MD-BURGERS-2D"
+        ]
       },
       "docs": [
         "references/MD-burgers-2d.md",

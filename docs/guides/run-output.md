@@ -13,6 +13,8 @@ always written. Diagnostics are written at every step.
 
 ## Format version 1
 
+For changes to these fields or to optional certificate payloads, follow the [manifest schema guide](manifest-schema.md).
+
 - `run.json` marks a completed run. It records the executable, model, flux, reconstruction, limiter, time integrator,
   timestep policy, parameters, mesh, component names, snapshot cadence and time range. The arguments record the command options used to configure the run. `fv1d` records the case file in the `case` object
   ([case files](#case-files)). Set
