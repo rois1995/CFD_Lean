@@ -126,7 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
-| BLK-HLLX | pending | 20 |
+| BLK-HLLX | accepted | 20 |
 | BLK-HO | accepted | 60 |
 
 ## Foundations (12)
@@ -246,7 +246,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract` | BLK-INST | FVM | accepted | The periodic line with positive cell widths satisfies the mesh contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract` | BLK-INST | FVM | accepted | Positive volumes and fixed mesh closure instantiate the indexed mesh contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract` | BLK-INST | FVM | accepted | The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures` | BLK-HLLX-PATH | FVM | pending | The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures` | BLK-HLLX-PATH | FVM | accepted | The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem. |
 
 ## Discrete operators (142)
 
@@ -694,11 +694,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds` | BLK-EXT | FVM | accepted | Davis signal speeds bound the Burgers characteristic speed on the interval between the traces. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract` | BLK-EXT | FVM | accepted | Burgers HLL with an additive area projection meets the two-sided flux contract on any closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric` | BLK-EXT | FVM | accepted | For the asymmetric unit-area Burgers pair, HLL gives one half and Rusanov gives one quarter. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal` | BLK-HLLX-KERNEL | FVM | pending | Coincident signal speeds give zero transfer in the polymorphic kernel. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs` | BLK-HLLX-REFINE | FVM | pending | The accepted real Davis rate is the absolute area projection times the larger absolute trace. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent` | BLK-HLLX-REFINE | FVM | pending | The real HLL transfer on equal traces agrees with the oriented physical Burgers flux. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed` | BLK-HLLX-REFINE | FVM | pending | Reversing the area and exchanging the two traces negates the real HLL transfer. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | pending | Coincident real Davis signals give zero HLL transfer and zero rate. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal` | BLK-HLLX-KERNEL | FVM | accepted | Coincident signal speeds give zero transfer in the polymorphic kernel. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs` | BLK-HLLX-REFINE | FVM | accepted | The accepted real Davis rate is the absolute area projection times the larger absolute trace. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent` | BLK-HLLX-REFINE | FVM | accepted | The real HLL transfer on equal traces agrees with the oriented physical Burgers flux. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed` | BLK-HLLX-REFINE | FVM | accepted | Reversing the area and exchanging the two traces negates the real HLL transfer. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | accepted | Coincident real Davis signals give zero HLL transfer and zero rate. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem` | BLK-HO-LOCAL | FVM | accepted | A nonnegative unit-weight average of admissible subcell states lies in the same convex set. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel` | BLK-HO-LOCAL | FVM | accepted | The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample. |
 
@@ -831,11 +831,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem` | BLK-EXT | FVM | accepted | Burgers HLL preserves its interval on a periodic line with positive cell widths and actual-stage CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem` | BLK-EXT | FVM | accepted | Diagonal Burgers HLL preserves its interval on a positive closed indexed mesh with admissible exterior traces and actual-stage CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem` | BLK-EXT | FVM | accepted | Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL periodic line run preserves the interval under the stage guards. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem` | BLK-HLLX-DRIVER | FVM | pending | The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract` | BLK-HLLX-DRIVER | FVM | pending | The autonomous FE and SSP tableaus use convex blends with their zero time offsets. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem` | BLK-HLLX-PATH | FVM | accepted | The shared real Burgers HLL periodic line run preserves the interval under the stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem` | BLK-HLLX-PATH | FVM | accepted | The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | accepted | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem` | BLK-HLLX-DRIVER | FVM | accepted | The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract` | BLK-HLLX-DRIVER | FVM | accepted | The autonomous FE and SSP tableaus use convex blends with their zero time offsets. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average` | BLK-HO-LOCAL | FVM | accepted | Averaging weighted subvolume updates advances the mean with the summed residual. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem` | BLK-HO-LOCAL | FVM | accepted | The flux witnesses yield an admissible subcell update under the occurrence-counted local CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | accepted | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
@@ -1215,15 +1215,15 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem` | BLK-RECOVER | FVM | accepted | The indexed Euler step preserves strict admissibility with fixed admissible exterior data and the split CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem` | BLK-RECOVER | FVM | accepted | The indexed Euler step preserves strict admissibility with copied owner means and the split CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem` | BLK-RECOVER | FVM | accepted | The compatibility step preserves strict admissibility with fixed exterior data and the split CFL. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq` | BLK-HLLX-KERNEL | FVM | pending | The shared Davis signals specialize to the accepted real signal pair. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines` | BLK-HLLX-REFINE | FVM | pending | The shared line transfer and rate specialize to their accepted real definitions. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines` | BLK-HLLX-REFINE | FVM | pending | The shared diagonal transfer and rate specialize to their accepted real definitions. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum` | BLK-HLLX-PATH | FVM | pending | Unit normalization divides the occurrence-counted face sum by the cell measure. |
-| `CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq` | BLK-HLLX-DRIVER | FVM | pending | The shared stored first-order indexed update agrees with the real contract step. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The canonical stored periodic Burgers HLL update agrees with the real contract step. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored update on the generated periodic grid is the contracted real FE step with owner exterior. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq` | BLK-HLLX-DRIVER | FVM | pending | The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate. |
-| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored periodic Burgers blend agrees cellwise with the exact-real interpreter. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq` | BLK-HLLX-KERNEL | FVM | accepted | The shared Davis signals specialize to the accepted real signal pair. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines` | BLK-HLLX-REFINE | FVM | accepted | The shared line transfer and rate specialize to their accepted real definitions. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines` | BLK-HLLX-REFINE | FVM | accepted | The shared diagonal transfer and rate specialize to their accepted real definitions. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum` | BLK-HLLX-PATH | FVM | accepted | Unit normalization divides the occurrence-counted face sum by the cell measure. |
+| `CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq` | BLK-HLLX-DRIVER | FVM | accepted | The shared stored first-order indexed update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq` | BLK-HLLX-DRIVER | FVM | accepted | The canonical stored periodic Burgers HLL update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq` | BLK-HLLX-DRIVER | FVM | accepted | The stored update on the generated periodic grid is the contracted real FE step with owner exterior. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq` | BLK-HLLX-DRIVER | FVM | accepted | The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq` | BLK-HLLX-DRIVER | FVM | accepted | The stored periodic Burgers blend agrees cellwise with the exact-real interpreter. |
 | `CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences` | BLK-HO-RECON | FVM | accepted | The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum` | BLK-HO-LOCAL | FVM | accepted | The sum of subcell residuals counts the exterior quadrature transfers and cancels all auxiliary transfers. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero` | BLK-HO-LOCAL | FVM | accepted | The residual of an unused sample vanishes independently of the flux. |
