@@ -13425,6 +13425,175 @@
       ],
       "summary": "Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL.",
       "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal",
+      "id": "BLK-HLLX-KERNEL",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Coincident signal speeds give zero transfer in the polymorphic kernel.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-KERNEL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq",
+      "id": "BLK-HLLX-KERNEL",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Davis signals specialize to the accepted real signal pair.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-KERNEL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared line transfer and rate specialize to their accepted real definitions.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared diagonal transfer and rate specialize to their accepted real definitions.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The accepted real Davis rate is the absolute area projection times the larger absolute trace.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real HLL transfer on equal traces agrees with the oriented physical Burgers flux.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing the area and exchanging the two traces negates the real HLL transfer.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident",
+      "id": "BLK-HLLX-REFINE",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Coincident real Davis signals give zero HLL transfer and zero rate.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-REFINE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Unit normalization divides the occurrence-counted face sum by the cell measure.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers HLL periodic line run preserves the interval under the stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem",
+      "id": "BLK-HLLX-PATH",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers HLL generated-grid run preserves the interval under the stage guards.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-PATH"
     }
   ]
 }

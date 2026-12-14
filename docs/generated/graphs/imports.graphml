@@ -500,6 +500,18 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Paths.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D</data>
       <data key="node_layer">Exec</data>
@@ -733,6 +745,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Instances.Burgers</data>
       <data key="node_path">CFDLean/Exec/FV/Instances/Burgers.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Instances.BurgersHLL">
+      <data key="node_label">CFDLean.Exec.FV.Instances.BurgersHLL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.BurgersHLL</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/BurgersHLL.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="node_label">CFDLean.Exec.FV.Instances.BurgersPeriodic</data>
@@ -2564,6 +2582,12 @@
       <data key="node_module">benchmarks.ReviewCases.BlockFirstOrder</data>
       <data key="node_path">benchmarks/ReviewCases/BlockFirstOrder.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.BlockHLLX">
+      <data key="node_label">benchmarks.ReviewCases.BlockHLLX</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockHLLX</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockHLLX.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.BlockTime">
       <data key="node_label">benchmarks.ReviewCases.BlockTime</data>
       <data key="node_layer">Benchmarks</data>
@@ -3548,6 +3572,26 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement" target="CFDLean.Exec.FV.Instances.BurgersHLL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3664,6 +3708,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3979,6 +4028,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Instances.Burgers" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersHLL" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersHLL" target="CFDLean.Exec.MusclKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -8454,6 +8513,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.BlockFirstOrder" target="CFDLean.Exec.FixedMeshFixtures">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHLLX" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHLLX" target="CFDLean.Exec.FV.Instances.BurgersHLL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1030 promised theorems, grouped by layer.
+1043 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -68,19 +68,19 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 96 | 0 | 64 | 4 | 28 |
+| Geometry | 97 | 0 | 65 | 4 | 28 |
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
-| Schemes | 155 | 7 | 130 | 7 | 11 |
-| Time | 125 | 0 | 98 | 0 | 27 |
-| Execution | 370 | 0 | 348 | 0 | 22 |
-| **Total** | 1030 | 17 | 784 | 30 | 199 |
+| Schemes | 160 | 7 | 135 | 7 | 11 |
+| Time | 128 | 0 | 101 | 0 | 27 |
+| Execution | 374 | 0 | 352 | 0 | 22 |
+| **Total** | 1043 | 17 | 797 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 814 |
+| FVM | 827 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -126,6 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
+| BLK-HLLX | pending | 13 |
 
 ## Foundations (12)
 
@@ -144,7 +145,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (96)
+## Geometry (97)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -244,6 +245,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.periodic1D_meshContract` | BLK-INST | FVM | accepted | The periodic line with positive cell widths satisfies the mesh contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexed_meshContract` | BLK-INST | FVM | accepted | Positive volumes and fixed mesh closure instantiate the indexed mesh contract. |
 | `CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract` | BLK-INST | FVM | accepted | The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures` | BLK-HLLX-PATH | FVM | pending | The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem. |
 
 ## Discrete operators (142)
 
@@ -532,7 +534,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract` | BLK-INST | FVM | accepted | The diagonal Burgers model meets the model contract on a closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract` | BLK-INST | FVM | accepted | The two-dimensional Euler model meets the model contract on the strictly admissible set. |
 
-## Schemes (155)
+## Schemes (160)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -691,8 +693,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds` | BLK-EXT | FVM | accepted | Davis signal speeds bound the Burgers characteristic speed on the interval between the traces. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract` | BLK-EXT | FVM | accepted | Burgers HLL with an additive area projection meets the two-sided flux contract on any closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric` | BLK-EXT | FVM | accepted | For the asymmetric unit-area Burgers pair, HLL gives one half and Rusanov gives one quarter. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.fromSignals_equal` | BLK-HLLX-KERNEL | FVM | pending | Coincident signal speeds give zero transfer in the polymorphic kernel. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.rate_abs` | BLK-HLLX-REFINE | FVM | pending | The accepted real Davis rate is the absolute area projection times the larger absolute trace. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.consistent` | BLK-HLLX-REFINE | FVM | pending | The real HLL transfer on equal traces agrees with the oriented physical Burgers flux. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.reversed` | BLK-HLLX-REFINE | FVM | pending | Reversing the area and exchanging the two traces negates the real HLL transfer. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | pending | Coincident real Davis signals give zero HLL transfer and zero rate. |
 
-## Time (125)
+## Time (128)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -821,8 +828,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem` | BLK-EXT | FVM | accepted | Burgers HLL preserves its interval on a periodic line with positive cell widths and actual-stage CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem` | BLK-EXT | FVM | accepted | Diagonal Burgers HLL preserves its interval on a positive closed indexed mesh with admissible exterior traces and actual-stage CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem` | BLK-EXT | FVM | accepted | Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicLine_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL periodic line run preserves the interval under the stage guards. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL indexed run preserves the interval under the stage guards and boundary contract. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
 
-## Execution (370)
+## Execution (374)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1196,3 +1206,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_fixed_mem` | BLK-RECOVER | FVM | accepted | The indexed Euler step preserves strict admissibility with fixed admissible exterior data and the split CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_owner_mem` | BLK-RECOVER | FVM | accepted | The indexed Euler step preserves strict admissibility with copied owner means and the split CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexedEuler_step_mem` | BLK-RECOVER | FVM | accepted | The compatibility step preserves strict admissibility with fixed exterior data and the split CFL. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.signals_eq` | BLK-HLLX-KERNEL | FVM | pending | The shared Davis signals specialize to the accepted real signal pair. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.line_refines` | BLK-HLLX-REFINE | FVM | pending | The shared line transfer and rate specialize to their accepted real definitions. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_refines` | BLK-HLLX-REFINE | FVM | pending | The shared diagonal transfer and rate specialize to their accepted real definitions. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum` | BLK-HLLX-PATH | FVM | pending | Unit normalization divides the occurrence-counted face sum by the cell measure. |
