@@ -375,7 +375,8 @@ private def wenoFloatLiterals : Vector Float 81 :=
 
 private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile.Planar.Resolved n)
     (model : Model Float (Area Float) S) (coordinates : Components Float S)
-    (flux : NumericalTransfer (Area Float) S) (epsilon : Float) : FV1DDriver.Physics S :=
+    (flux : NumericalTransfer (Area Float) S) (epsilon : Float) :
+    (physics : FV1DDriver.Physics S) × FV1DDriver.LegacyPreparation physics :=
   let records := r.grid.mesh
   let topology := Periodic2D.generatedTopology n Nat.toFloat 0
   let mesh := Indexed2D.mesh records topology
@@ -387,22 +388,31 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
   let field (state : Array S) : Values S (n * n) := Vector.ofFn fun i => state[i.val]!
   let samples := @CartesianWeno.faceSamples Float S n inferInstance wenoOfNat records coordinates
     model.testAdmissible epsilon quadrature
-  ⟨model.testAdmissible, "inadmissible periodic WENO state",
-    fun state =>
-      let face := samples (field state)
-      let pairs : mesh.Face → Vector S 3 × Vector S 3 := fun f =>
-        match f with
-        | .inl i => face[i]
-        | .inr tag => tag.elim0
-      cellRateMaximum (m := mesh) indices 2 Float.isFinite (CartesianWeno.faceRate model Float.isFinite) pairs,
-    fun dt state =>
+  let radius (face : Values (Vector S 3 × Vector S 3) (2 * (n * n))) :=
+    let pairs : mesh.Face → Vector S 3 × Vector S 3 := fun f =>
+      match f with
+      | .inl i => face[i]
+      | .inr tag => tag.elim0
+    cellRateMaximum (m := mesh) indices 2 Float.isFinite (CartesianWeno.faceRate model Float.isFinite) pairs
+  let forward (u : Values S (n * n)) (face : Values (Vector S 3 × Vector S 3) (2 * (n * n))) (dt : Float) :=
+    let inside := Vector.ofFn fun i =>
+      CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
+    (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray
+  let physics : FV1DDriver.Physics S :=
+    ⟨model.testAdmissible, "inadmissible periodic WENO state",
+      fun state => radius (samples (field state)),
+      fun dt state =>
+        let u := field state
+        forward u (samples u) dt,
+      fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
+      "invalid Rusanov face speed", none⟩
+  ⟨physics, {
+    evaluate := fun state =>
       let u := field state
       let face := samples u
-      let inside := Vector.ofFn fun i =>
-        CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
-      (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray,
-    fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
-      "invalid Rusanov face speed", none⟩
+      (radius face, forward u face)
+    radius_eq := fun _ => rfl
+    forward_eq := fun _ _ => rfl }⟩
 
 private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     (r : CaseFile.Planar.Resolved n) (scheme : CaseFile.Reconstruction)
@@ -491,7 +501,8 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
 open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (execution : PeriodicExecution S)
-    (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+    (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
+    (legacyPrepare : Option (LegacyPreparation execution.physics) := none) : IO UInt32 := do
   let fail (code : UInt32) (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv2d: {msg}"
     return code
@@ -541,11 +552,11 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     out.sample 0 0 0 (rows initial) (some options.cfl) none false zero
     out.diagnostics.flush
     pure out
-  let (steps, time, state, summary) ← match ← evolve execution.physics options plan execution.scale initial (fun saved => do
+  let (steps, time, state, summary) ← match ← evolveWithLegacyPreparation execution.physics options plan execution.scale initial (fun saved => do
       if let some out := writer then
         out.sample saved.number saved.time saved.dt (rows saved.output) (some options.cfl) (some saved.cfl)
           saved.final zero
-        out.diagnostics.flush) with
+        out.diagnostics.flush) legacyPrepare with
     | .ok result => pure result
     | .error msg => return ← fail 2 msg
   if let some out := writer then
@@ -633,16 +644,16 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     | .burgers =>
       let model : Model Float (Area Float) Float := { Periodic2D.burgersModel with
         admissible := fun u => u.isFinite = true, testAdmissible := Float.isFinite }
-      let physics := periodicWenoPhysics r model (scalarComponents Float)
+      let ⟨physics, prepare⟩ := periodicWenoPhysics r model (scalarComponents Float)
         Periodic2D.burgersTransfer epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
-        "burgers", "rusanov", params, []⟩ caseJson dump output args
+        "burgers", "rusanov", params, []⟩ caseJson dump output args (some prepare)
     | .euler gamma =>
       let model := eulerCellModel gamma
-      let physics := periodicWenoPhysics r model ⟨4, Vector.ofFn, Vector.get⟩ (rusanov model (1 / 2)) epsilon
+      let ⟨physics, prepare⟩ := periodicWenoPhysics r model ⟨4, Vector.ofFn, Vector.get⟩ (rusanov model (1 / 2)) epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
         CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params, []⟩
-        caseJson dump output args
+        caseJson dump output args (some prepare)
     | .advection _ =>
       IO.eprintln "fv2d: $.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
       return 1
