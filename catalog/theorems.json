@@ -13692,7 +13692,7 @@
       "id": "BLK-HO-RECON",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13705,7 +13705,7 @@
       "id": "BLK-HO-LOCAL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13718,7 +13718,7 @@
       "id": "BLK-HO-LOCAL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13731,7 +13731,7 @@
       "id": "BLK-HO-LOCAL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13744,7 +13744,7 @@
       "id": "BLK-HO-LOCAL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13757,7 +13757,7 @@
       "id": "BLK-HO-LOCAL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13770,7 +13770,7 @@
       "id": "BLK-HO-LOCAL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13783,7 +13783,7 @@
       "id": "BLK-HO-FE",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13796,7 +13796,7 @@
       "id": "BLK-HO-PATH",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13809,7 +13809,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13822,7 +13822,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13835,7 +13835,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13848,7 +13848,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13861,7 +13861,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13874,7 +13874,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13887,7 +13887,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13900,7 +13900,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13913,7 +13913,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13926,7 +13926,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13939,7 +13939,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13952,7 +13952,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13965,7 +13965,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13978,7 +13978,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13991,7 +13991,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14004,7 +14004,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14017,7 +14017,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14030,7 +14030,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14043,7 +14043,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14056,7 +14056,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14069,7 +14069,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14082,7 +14082,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14095,7 +14095,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14108,7 +14108,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14121,7 +14121,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14134,7 +14134,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14147,7 +14147,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14160,7 +14160,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14173,7 +14173,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14186,7 +14186,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14199,7 +14199,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14212,7 +14212,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14225,7 +14225,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14238,7 +14238,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14251,7 +14251,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14264,7 +14264,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14277,7 +14277,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14290,7 +14290,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14303,7 +14303,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14316,7 +14316,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14329,7 +14329,7 @@
       "id": "BLK-HO-MUSCL",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14342,7 +14342,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14355,7 +14355,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14368,7 +14368,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14381,7 +14381,7 @@
       "id": "BLK-HO-EULER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14394,7 +14394,7 @@
       "id": "BLK-HO-WENO",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.CartesianWeno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14407,7 +14407,7 @@
       "id": "BLK-HO-DRIVER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14420,7 +14420,7 @@
       "id": "BLK-HO-DRIVER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14433,7 +14433,7 @@
       "id": "BLK-HO-DRIVER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14446,7 +14446,7 @@
       "id": "BLK-HO-DRIVER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14459,7 +14459,7 @@
       "id": "BLK-HO-DRIVER",
       "milestone": "BLK-HO",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
