@@ -848,6 +848,13 @@
       "path": "CFDLean/Exec/FV/Instances/Burgers.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "label": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "module": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Instances/BurgersHLL.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
       "label": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
       "module": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
@@ -2983,6 +2990,13 @@
       "path": "benchmarks/ReviewCases/BlockFirstOrder.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.BlockHLLX",
+      "label": "benchmarks.ReviewCases.BlockHLLX",
+      "module": "benchmarks.ReviewCases.BlockHLLX",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/BlockHLLX.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.BlockTime",
       "label": "benchmarks.ReviewCases.BlockTime",
       "module": "benchmarks.ReviewCases.BlockTime",
@@ -4504,6 +4518,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Burgers",
       "target": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
       "kind": "import",
@@ -4912,6 +4933,20 @@
     {
       "source": "CFDLean.Exec.FV.Instances.Burgers",
       "target": "CFDLean.Exec.FV.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "target": "CFDLean.Exec.FV.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "target": "CFDLean.Exec.MusclKernel",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -11177,6 +11212,20 @@
     {
       "source": "benchmarks.ReviewCases.BlockFirstOrder",
       "target": "CFDLean.Exec.FixedMeshFixtures",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHLLX",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHLLX",
+      "target": "CFDLean.Exec.FV.Instances.BurgersHLL",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
