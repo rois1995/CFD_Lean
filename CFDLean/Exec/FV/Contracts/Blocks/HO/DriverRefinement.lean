@@ -104,6 +104,44 @@ theorem cartesian_reconstructedStep_eq_driver (model : Model ℝ (Mesh2D.Area �
   rw [read]
   rfl
 
+/-- The Cartesian midpoint path passes its single unscaled transfer directly to the shared update. -/
+theorem cartesian_midpoint_reconstructedStep_eq_driver
+    (model : Model ℝ (Mesh2D.Area ℝ) S) (traces : (cartesianHoMesh h).Incidence → S)
+    (flux : NumericalTransfer (Mesh2D.Area ℝ) S) (time dt : ℝ) (u : Mesh2D.Values S (n*n)) :
+    let inside := _root_.Vector.ofFn fun f : Fin (2 * (n*n)) =>
+      transfers flux (quadratureExterior h) time traces (.inl f)
+    (Fixed2D.advanceFromTransfers (records h) (topology (n := n)) model 1 dt u inside
+      (_root_.Vector.ofFn Fin.elim0)).get =
+      reconstructedStep (m := cartesianHoMesh h) model
+        (Indexed2D.cellIndex (records h) (topology (n := n))) (cartesianRule h cartesianMidpointWeight)
+        (fun _ _ => traces) (cartesianChainExterior h) flux time dt u.get := by
+  dsimp only
+  unfold Fixed2D.advanceFromTransfers reconstructedStep
+  let inside := _root_.Vector.ofFn fun f : Fin (2 * (n*n)) =>
+    transfers flux (quadratureExterior h) time traces (.inl f)
+  have read : Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → S) =
+      reconstructedTransfer (cartesianRule h cartesianMidpointWeight) (fun _ _ => traces)
+        (cartesianChainExterior h) flux time := by
+    funext f
+    cases f with
+    | inr tag => exact Fin.elim0 tag
+    | inl f =>
+      have readInside : inside.get f = transfers flux (quadratureExterior h) time traces (.inl f) := by
+        change inside[f.val] = _
+        rw [Vector.getElem_ofFn]
+      change inside.get f = _
+      rw [readInside]
+      exact (reconstructedTransfer_point traces (quadratureExterior h) flux time (.inl f)).symm
+  have get (f : Fin (n*n) → S) (c : Fin (n*n)) : (_root_.Vector.ofFn f).get c = f c := by
+    change (_root_.Vector.ofFn f)[c.val] = f c
+    rw [Vector.getElem_ofFn]
+  have noExterior : (_root_.Vector.ofFn (Fin.elim0 : Fin 0 → S)).get = Fin.elim0 := by
+    funext tag
+    exact (Nat.not_lt_zero _ tag.isLt).elim
+  funext cell
+  rw [get, noExterior, read]
+  rfl
+
 end ExecutedStep
 
 section ConservedTrace

@@ -194,7 +194,8 @@
         "CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized",
         "CFDLean.Exec.FV.Contracts.Blocks.point_reconstructedStep_eq_driver",
         "CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver",
-        "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift"
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver"
       ]
     }
   ],

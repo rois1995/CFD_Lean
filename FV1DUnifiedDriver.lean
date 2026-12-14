@@ -305,9 +305,9 @@ private def uniformHoPhysics {S : Type} [Inhabited S] (r : ReconstructionOption 
   let mesh := Periodic1D.mesh width 1
   let idx := Periodic1D.cellIndex width 1
   let state (u : Array S) (i : Fin n) := u[i.val]?.getD model.zero
-  let pairs (u : Array S) : Array (Array (S × S)) :=
-    let raw := liftCells (m := mesh) { model with testAdmissible := fun _ => true } coordinates
-      (periodicReconstruction width r .uniformBurgers) (fun i => #[i]) (state u)
+  let pairs (reconstruction : ReconstructionOption Float) (u : Array S) : Array (Array (S × S)) :=
+    let raw := liftCells (m := mesh) { model with testAdmissible := fun _ => true, variableMap := none } coordinates
+      (periodicReconstruction width reconstruction .uniformBurgers) (fun i => #[i]) (state u)
     Array.ofFn fun i : Fin n =>
       #[facePair (m := mesh) (fun (_ : Unit) _ tag _ => nomatch tag) ()
         (raw.get idx (Periodic1D.incidenceIndex width 1)) i]
@@ -328,7 +328,11 @@ private def uniformHoPhysics {S : Type} [Inhabited S] (r : ReconstructionOption 
       let integrate (a : Float) (pair : Nat → S × S) :=
         let states := pair 0
         flux a states.1 states.2
-      HighOrderNative.prepare layout coordinates policy rate integrate u (pairs u)
+      let unlimited := match r with
+        | .muscl .none => none
+        | .muscl _ => some (pairs (.muscl .none) u)
+        | _ => none
+      HighOrderNative.prepare layout coordinates policy rate integrate u (pairs r u) unlimited
         (fun i _ _ => u[i]!) advance)
 
 open FV in
@@ -703,6 +707,7 @@ structure StageCfl where
   maximum : Float := 0
   abovePlanned : Nat := 0
   scaledCells : Nat := 0
+  limitedCells : Nat := 0
 
 private def requirePrepared {S : Type} (physics : Physics S)
     (prepare : Array S → Except String (FV.HighOrderNative.Prepared S))
@@ -717,7 +722,7 @@ private def observePrepared {S : Type} (prepared : FV.HighOrderNative.Prepared S
     throw s!"step {step} stage {stage} cell {prepared.cell} {prepared.sample}: sample CFL failure (nu_eff={sci used}, NUMAX={sci options.cflMax})"
   let excess := if used > options.cfl * (1 + 1e-12) then 1 else 0
   modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess,
-    summary.scaledCells + prepared.scaledCells⟩
+    summary.scaledCells + prepared.scaledCells, summary.limitedCells + prepared.limitedCells⟩
 
 private def observeStage {S : Type} (physics : Physics S) (options : NumericalOptions)
     (h dt : Float) (step stage : Nat) (v : Array S) : StateT StageCfl (Except String) Unit := do
@@ -730,7 +735,7 @@ private def observeStage {S : Type} (physics : Physics S) (options : NumericalOp
   if !used.isFinite || dt * speed > options.cflMax * h * (1 + 1e-12) then
     throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl}, NUMAX={sci options.cflMax})"
   let excess := if used > options.cfl * (1 + 1e-12) && used <= options.cflMax then 1 else 0
-  modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess, summary.scaledCells⟩
+  modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess, summary.scaledCells, summary.limitedCells⟩
 
 private def advance {S : Type} (physics : Physics S) (options : NumericalOptions) (h dt : Float)
     (step : Nat) (u : Array S) : Except String (Array S × StageCfl) := do
@@ -930,7 +935,7 @@ def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan :
     | .error msg => return .error msg
     | .ok (saved, stageCfl) =>
       summary := ⟨max summary.maximum stageCfl.maximum, summary.abovePlanned + stageCfl.abovePlanned,
-        summary.scaledCells + stageCfl.scaledCells⟩
+        summary.scaledCells + stageCfl.scaledCells, summary.limitedCells + stageCfl.limitedCells⟩
       if saved.final then return .ok (saved.number, saved.time, saved.output, summary)
       steps := saved.number
       t := saved.time

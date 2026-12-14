@@ -15,7 +15,8 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from fv_parity_study import SCENARIOS, check_run, exact_burgers, make_case
+from fv_parity_study import GAUSS8, SCENARIOS, check_run, exact_burgers, make_case
+from test_case_file import py_eval
 from run_data import Run, finite
 
 
@@ -65,6 +66,47 @@ def exact_residual(scenario, x, y, width):
     return -2 * (primitive(center + width) - 2*primitive(center) + primitive(center - width)) / width**2
 
 
+
+def check_exact_reference(scenario, case):
+    """Check analysis constants against the configured expressions at t=0."""
+    variable = "u" if scenario.model == "burgers" else "density"
+    initial = case["initial_condition"][variable]
+    exact = case.get("exact_solution", {}).get(variable)
+    axis_rule = tuple((signed, weight/2) for node, weight in GAUSS8 for signed in (-node, node))
+    width = 1 / case["mesh"]["cells"]
+    epsilon = 2**-16
+
+    def field(x, y, t=0.0):
+        return py_eval(exact if exact is not None else initial, x=x, y=y, t=t)
+
+    def flux(x, y):
+        return py_eval(initial, x=x, y=y, t=0.0)**2 / 2
+
+    def average(x, y, t):
+        if scenario.dimension == 1:
+            return math.fsum(w * field(x + width*a/2, y, t) for a, w in axis_rule)
+        return math.fsum(w*v * field(x + width*a/2, y + width*b/2, t)
+                         for a, w in axis_rule for b, v in axis_rule)
+
+    for x, y in ((0.21, 0.37), (0.32, 0.09), (0.74, 0.53)):
+        if scenario.dimension == 1:
+            y = 0.0
+        dx = (field(x + epsilon, y) - field(x - epsilon, y)) / (2*epsilon)
+        dy = ((field(x, y + epsilon) - field(x, y - epsilon)) / (2*epsilon)
+              if scenario.dimension == 2 else 0.0)
+        if not math.isclose(math.hypot(dx, dy), exact_gradient(scenario, x, y, 0), rel_tol=1e-7, abs_tol=1e-8):
+            raise ValueError(f"{scenario}: gradient differs from the case expression")
+        if scenario.model == "euler":
+            residual = (average(x, y, epsilon) - average(x, y, -epsilon)) / (2*epsilon)
+        elif scenario.dimension == 1:
+            residual = (flux(x - width/2, y) - flux(x + width/2, y)) / width
+        else:
+            residual = math.fsum(w * (flux(x - width/2, y + width*a/2) - flux(x + width/2, y + width*a/2)
+                                       + flux(x + width*a/2, y - width/2) - flux(x + width*a/2, y + width/2))
+                                 for a, w in axis_rule) / width
+        if not math.isclose(residual, exact_residual(scenario, x, y, width), rel_tol=1e-7, abs_tol=1e-8):
+            raise ValueError(f"{scenario}: cell-averaged residual differs from the case expression")
+
 def l1(run, scenario, numerical, expected, t):
     all_cells, away = [], []
     for i, cell in run.mesh.items():
@@ -87,6 +129,7 @@ def run_study(root, executables, revision, scenario_name, method, cells, opt_in,
     target = RESIDUAL_DT if spatial else scenario.smooth_time
     case = make_case(scenario, method, cells, target, 0.9 if spatial else cfl, False)
     if spatial:
+        check_exact_reference(scenario, case)
         case["time"].update(integrator="fe", policy="fixed")
     if opt_in:
         mode = "scale" if scenario.model == "burgers" and method == "weno" else "check"
@@ -132,6 +175,11 @@ def run_study(root, executables, revision, scenario_name, method, cells, opt_in,
         reference = run.values(snapshot, variable)
     meta = run.manifest
     summary = meta["run_summary"]
+    if not spatial:
+        achieved = summary["max_stage_cfl"]
+        limit = case["time"]["cfl_max"]
+        if not 0.75*cfl <= achieved <= min(limit + 2e-15, 1.25*cfl):
+            raise ValueError(f"{label}: achieved CFL {achieved} is inconsistent with cfl={cfl}, cfl_max={limit}")
     if opt_in:
         assert meta["invariant_domain"] == mode and "BLK-HO-FE" in meta["exact_real_refinement"]
         assert meta["guarantees"]["status"] == "unavailable"
@@ -142,6 +190,7 @@ def run_study(root, executables, revision, scenario_name, method, cells, opt_in,
             "measured_time": 0.0 if spatial else target, "runtime_seconds": time.monotonic() - start,
             "stage_guard": "passed", "max_stage_cfl": summary["max_stage_cfl"],
             "scaled_cell_stages": summary.get("scaled_cell_stages"),
+            "muscl_limited_cell_stages": summary.get("muscl_limited_cell_stages"),
             **l1(run, scenario, estimate, reference, 0.0 if spatial else target)}
 
 

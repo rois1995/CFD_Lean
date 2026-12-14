@@ -398,7 +398,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     let eulerEvidence ← eulerInterval.mapM (·.finish steps)
     let runSummary := Json.mkObj ([("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)] ++
-      setup.invariantDomain.toList.map (fun _ => ("scaled_cell_stages", toJson summary.scaledCells)))
+      setup.invariantDomain.toList.flatMap (fun _ => [("scaled_cell_stages", toJson summary.scaledCells),
+        ("muscl_limited_cell_stages", toJson summary.limitedCells)]))
     let guaranteed ← guarantees.mapM fun collector => do
       let legacy := FV.Contracts.Certification.legacyReferences legacyEligible writer.options.e1sBudget.isSome
         e1 e1s evidence eulerEvidence
@@ -538,7 +539,8 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       let status := RunOutput.e1Status "unavailable" CaseFile.InvariantDomain.certificateReason
       { finish := fun _ => pure (status, status) }
       else certificates
-    let legacyEligible := match model with | .burgers => burgersEligible r options mesh | _ => false
+    let legacyEligible := c.invariantDomain.isNone &&
+      (match model with | .burgers => burgersEligible r options mesh | _ => false)
     let setup := match c.scheme with
       | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
       | _ => setup

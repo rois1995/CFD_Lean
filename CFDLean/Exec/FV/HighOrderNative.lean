@@ -54,6 +54,7 @@ structure Prepared (S : Type) where
   cell : Nat
   sample : String
   scaledCells : Nat
+  limitedCells : Nat
   forward : Float → Array S
 
 private def checkedSamples {S : Type} [Inhabited S] (accept : S → Bool) (cell : Nat) (lines : Array (Samples S))
@@ -74,11 +75,12 @@ private def checkedRate (rate : Float) (cell line : Nat) (sample : String) : Exc
 def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
     (coordinates : Components Float S) (policy : Policy S)
     (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
-    (u : Array S) (raw : Array (Array (S × S)))
+    (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
     (lineMean : Nat → Nat → Line → S)
     (advance : Float → Array S → Array S) : Except String (Prepared S) := do
   let mut selected := #[]
   let mut scaledCells := 0
+  let mut limitedCells := 0
   for cell in [:u.size] do
     let mean := u[cell]!
     unless policy.valid mean do throw s!"cell {cell} mean: inadmissible state"
@@ -91,6 +93,17 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
           HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
             (coordinates.unpack left k) (coordinates.unpack right k))) else none
       ({ left, middle, right } : Samples S)
+    if let some unrestricted := unlimited then
+      let differs (limited unlim : S) :=
+        (List.finRange coordinates.count).any fun k =>
+          coordinates.unpack limited k != coordinates.unpack unlim k
+      let affected := (layout.lines cell).any fun line =>
+        let l := (raw[line.incoming]!)[line.node]!
+        let r := (raw[line.outgoing]!)[line.node]!
+        let ul := (unrestricted[line.incoming]!)[line.node]!
+        let ur := (unrestricted[line.outgoing]!)[line.node]!
+        differs l.2 ul.2 || differs r.1 ur.1
+      if affected then limitedCells := limitedCells + 1
     let (active, candidates) ← match policy.scale with
       | none => pure (false, localLines)
       | some scale => do
@@ -138,7 +151,7 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
         let rate ← checkedRate rate cell j sample
         if best.1 < rate then best := (rate, cell, s!"line {j} {sample}")
 
-  return ⟨best.1, best.2.1, best.2.2, scaledCells, fun dt =>
+  return ⟨best.1, best.2.1, best.2.2, scaledCells, limitedCells, fun dt =>
     let transfers := layout.faces.map fun face => integrate face.area (pair face)
     advance dt transfers⟩
 

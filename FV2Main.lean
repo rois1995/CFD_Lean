@@ -419,23 +419,27 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
       volume := fun cell => records.volume.toArray[cell]!
       multipliers
       lobatto := epsilon.isSome }
-  let raw (u : Values S (n * n)) : Array (Array (S × S)) :=
-    match epsilon with
-    | some e =>
+  let rawLinear (u : Values S (n * n)) (reconstruction : ScalarReconstruction mesh) :
+      Array (Array (S × S)) :=
+    let traces := liftCells (m := mesh) { model with testAdmissible := fun _ => true, variableMap := none }
+      coordinates reconstruction (Reconstruction2D.stencilCells r.seam) u.get
+    let lookup := traces.get indices (Indexed2D.incidenceIndex records topology)
+    Array.ofFn fun f : Fin (2 * (n * n)) =>
+      #[facePair (m := mesh) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () lookup (.inl f)]
+  let raw (u : Values S (n * n)) : Array (Array (S × S)) × Option (Array (Array (S × S))) :=
+    let centered := Reconstruction2D.reconstruct records topology r.seam .musclNone 1
+    match scheme with
+    | .weno e =>
       let points := CartesianWeno.faceSamples records coordinates (fun _ => true) e quadrature u
-      points.toArray.map fun (l, r) => Array.ofFn fun j : Fin 3 => (l[j], r[j])
-    | none =>
-      let reconstruction := match scheme with
-        | .muscl "barth-jespersen" => Reconstruction2D.reconstruct records topology r.seam .musclBJ 1
-        | .muscl name => match limiterOfName? name with
-          | some .none | none => Reconstruction2D.reconstruct records topology r.seam .musclNone 1
-          | some limiter => Reconstruction2D.directional records topology limiter
-        | _ => firstOrder
-      let traces := liftCells (m := mesh) { model with testAdmissible := fun _ => true }
-        coordinates reconstruction (Reconstruction2D.stencilCells r.seam) u.get
-      let lookup := traces.get indices (Indexed2D.incidenceIndex records topology)
-      Array.ofFn fun f : Fin (2 * (n * n)) =>
-        #[facePair (m := mesh) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () lookup (.inl f)]
+      (points.toArray.map fun (l, r) => Array.ofFn fun j : Fin 3 => (l[j], r[j]), none)
+    | .muscl "barth-jespersen" =>
+      (rawLinear u (Reconstruction2D.reconstruct records topology r.seam .musclBJ 1), some (rawLinear u centered))
+    | .muscl name => match limiterOfName? name with
+      | some .none | none => (rawLinear u centered, none)
+      | some limiter =>
+        (rawLinear u (Reconstruction2D.directional records topology limiter),
+          some (rawLinear u (Reconstruction2D.directional records topology .none)))
+    | .firstOrder => (rawLinear u firstOrder, none)
   FV1DDriver.nativeHighOrderPhysics policy
     (fun a l b r => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) l r)
     (fun state =>
@@ -460,7 +464,8 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
         else
           let states := pair 0
           flux area states.1 states.2
-      HighOrderNative.prepare layout coordinates policy rate integrate state (raw u) lineMean advance)
+      let (pairs, unlimited) := raw u
+      HighOrderNative.prepare layout coordinates policy rate integrate state pairs unlimited lineMean advance)
 
 open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
@@ -525,7 +530,8 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
   if let some out := writer then
     let info := Json.mkObj ([("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)] ++
-      c.invariantDomain.toList.map (fun _ => ("scaled_cell_stages", toJson summary.scaledCells)))
+      c.invariantDomain.toList.flatMap (fun _ => [("scaled_cell_stages", toJson summary.scaledCells),
+        ("muscl_limited_cell_stages", toJson summary.limitedCells)]))
     let out := { out with metadata := out.metadata ++ [("run_summary", info)] }
     if let some mode := c.invariantDomain then
       let reason := CaseFile.InvariantDomain.certificateReason
@@ -733,10 +739,11 @@ def main (args : List String) : IO UInt32 := do
     return 1
   let budgetRequested := args.any (fun arg =>
     ["--e1-", "--e1s-", "--e1i-", "--e1e-"].any (fun start => arg.startsWith start))
-  if caseRun && budgetRequested && !(← hasInvariantDomainSelection args) then
+  let enableInterval ← if caseRun && budgetRequested then hasInvariantDomainSelection args else pure false
+  if caseRun && budgetRequested && !enableInterval then
     IO.eprintln "fv2d: 2D cases do not support certification budgets"
     return 1
-  let (args, output) ← match RunOutput.parse args (enableInterval := true) with
+  let (args, output) ← match RunOutput.parse args (enableInterval := enableInterval) with
     | .ok result => pure result
     | .error e =>
       IO.eprintln s!"fv2d: {e}"

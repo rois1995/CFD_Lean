@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1109 promised theorems, grouped by layer.
+1110 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 432 | 0 | 410 | 0 | 22 |
-| **Total** | 1109 | 17 | 863 | 30 | 199 |
+| Execution | 433 | 0 | 411 | 0 | 22 |
+| **Total** | 1110 | 17 | 864 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 893 |
+| FVM | 894 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -127,7 +127,7 @@ that this file equals the generated text. Do not edit by hand.
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
 | BLK-HLLX | pending | 20 |
-| BLK-HO | pending | 59 |
+| BLK-HO | pending | 60 |
 
 ## Foundations (12)
 
@@ -841,7 +841,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | pending | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | pending | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (432)
+## Execution (433)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1277,3 +1277,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.point_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | pending | The one-point method uses the actual selected pair, shared scatter and inverse volume in the real driver update. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | pending | The actual shared Cartesian quadrature and ordered scatter give the real reconstructed driver update. |
 | `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift` | BLK-HO-DRIVER | FVM | pending | The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | pending | The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator. |

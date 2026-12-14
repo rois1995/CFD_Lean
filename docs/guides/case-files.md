@@ -112,7 +112,9 @@ reconstruction or CFL check fails.
 Burgers WENO scales the raw face and interior samples about the cell mean
 with one factor per cell. The Euler guard requires admissible raw samples
 before flux evaluation. The run manifest records the selected mode,
-the maximum stage CFL and the number of cell-stage scaling activations.
+the maximum stage CFL and the number of cell-stage scaling or slope-limiter
+activations. The MUSCL count compares each cell's selected traces with the
+unlimited form of the same reconstruction.
 The conditional exact-real guarantees are listed in
 `exact_real_refinement`. Float certification is reported as unavailable
 with reason `unsupported-invariant-domain-reconstruction`.

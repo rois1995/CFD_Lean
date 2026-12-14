@@ -13,6 +13,8 @@ on:
       - 'FV2Main.lean'
       - 'RunOutput.lean'
       - 'scripts/replay_blk_ho*.py'
+      - 'scripts/test_case_file.py'
+      - 'tools/fv_parity_study.py'
       - 'benchmarks/ReviewCases/BlockHO*.lean'
       - 'benchmarks/ReviewCases/blk_ho_oracle.py'
   workflow_dispatch:

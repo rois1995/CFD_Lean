@@ -14453,6 +14453,19 @@
       ],
       "summary": "The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver",
+      "id": "BLK-HO-DRIVER",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
     }
   ]
 }
