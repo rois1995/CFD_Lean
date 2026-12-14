@@ -354,6 +354,25 @@ private structure PeriodicExecution (S : Type) where
   parameters : List (String × Json)
   claims : List String
 
+@[instance_reducible] private def wenoOfNat (k : Nat) : OfNat Float k :=
+  inferInstance
+
+-- The current Cartesian WENO formulas use numerals up to 80. The table stores
+-- the usual Float conversion and the fallback covers any larger numeral.
+private def wenoFloatLiterals : Vector Float 81 :=
+  Vector.ofFn fun k => Float.ofNat k.val
+
+@[instance_reducible] private def cachedWenoOfNat (k : Nat) : OfNat Float k :=
+  if h : k < 81 then ⟨wenoFloatLiterals[k]⟩ else inferInstance
+
+@[csimp] private theorem wenoOfNat_compiled : wenoOfNat = cachedWenoOfNat := by
+  funext k
+  by_cases h : k < 81
+  · simp only [cachedWenoOfNat, h, ↓reduceDIte, wenoFloatLiterals, Vector.getElem_ofFn]
+    rfl
+  · simp only [cachedWenoOfNat, h, ↓reduceDIte]
+    rfl
+
 private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile.Planar.Resolved n)
     (model : Model Float (Area Float) S) (coordinates : Components Float S)
     (flux : NumericalTransfer (Area Float) S) (epsilon : Float) : FV1DDriver.Physics S :=
@@ -366,7 +385,8 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
     let (node, weight) := gauss[i.val]!
     (node / 2, weight / 2)
   let field (state : Array S) : Values S (n * n) := Vector.ofFn fun i => state[i.val]!
-  let samples := CartesianWeno.faceSamples (n := n) records coordinates model.testAdmissible epsilon quadrature
+  let samples := @CartesianWeno.faceSamples Float S n inferInstance wenoOfNat records coordinates
+    model.testAdmissible epsilon quadrature
   ⟨model.testAdmissible, "inadmissible periodic WENO state",
     fun state =>
       let face := samples (field state)
@@ -430,7 +450,8 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     let centered := Reconstruction2D.reconstruct records topology r.seam .musclNone 1
     match scheme with
     | .weno e =>
-      let points := CartesianWeno.faceSamples records coordinates (fun _ => true) e quadrature u
+      let points := @CartesianWeno.faceSamples Float S n inferInstance wenoOfNat records coordinates
+        (fun _ => true) e quadrature u
       (points.toArray.map fun (l, r) => Array.ofFn fun j : Fin 3 => (l[j], r[j]), none)
     | .muscl "barth-jespersen" =>
       (rawLinear u (Reconstruction2D.reconstruct records topology r.seam .musclBJ 1), some (rawLinear u centered))
@@ -445,8 +466,8 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     (fun state =>
       let u := field state
       let lines := epsilon.map fun e => Array.ofFn fun cell : Fin (n * n) =>
-        (CartesianWeno.lineMeans coordinates e quadrature u true cell,
-          CartesianWeno.lineMeans coordinates e quadrature u false cell)
+        (@CartesianWeno.lineMeans Float S n inferInstance wenoOfNat coordinates e quadrature u true cell,
+          @CartesianWeno.lineMeans Float S n inferInstance wenoOfNat coordinates e quadrature u false cell)
       let lineMean (cell direction : Nat) (line : HighOrderNative.Line) :=
         if let some means := lines then
           let (x, y) := means[cell]!
