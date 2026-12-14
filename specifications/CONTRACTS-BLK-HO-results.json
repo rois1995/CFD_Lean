@@ -5,7 +5,7 @@
   "results": [
     {
       "id": "BLK-HO-RECON",
-      "claim": "The reconstruction contract assigns admissible samples and nonnegative weights reproducing the current cell mean, binds all evaluated oriented occurrences and quadrature points to those samples, and supplies a local partition with paired auxiliary transfers and central cancellation.",
+      "claim": "The reconstruction contract binds the actual admissible samples and nonnegative weights reproducing the current cell mean to the oriented occurrences and quadrature points. The partition supplies geometry-only subcell cancellation and pairs auxiliary transfers.",
       "principles": [
         3,
         4,
@@ -115,7 +115,7 @@
     },
     {
       "id": "BLK-HO-DRIVER",
-      "claim": "Opt-in case settings select scalar WENO scaling or the Euler high-order stage checks and report Float certificates as unavailable. Existing case outputs are preserved. Smooth Burgers and Euler convergence, away-from-extremum order and limiter activation are measured evidence.",
+      "claim": "Opt-in case settings select scalar WENO scaling, bounded Burgers MUSCL checking, or strict Euler MUSCL/WENO checking with a sample-weighted stage CFL. These paths report Float certificates unavailable and preserve legacy case outputs. Smooth convergence, order away from extrema and limiter activation are measured evidence.",
       "principles": [
         2,
         9,

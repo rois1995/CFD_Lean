@@ -27,10 +27,11 @@ refinement. Its branch test is a strict signal-speed comparison, supplied by
 `LT` and `DecidableLT`. The current `Scalar` already supplies `max`, and
 `Scalar.min` derives `min` with `max` and negation. The generic change adds
 no arithmetic class field. The manifest separates real theorem provenance from
-the Float certificate status, applying principles 1, 2, 11, 12, 14 and 18.
+the Float certificate status, applying principles 1, 2, 11, 12, 14, 15 and 18.
 [Principles](../roadmap/PRINCIPLES.md) ·
 [Machine arithmetic](../roadmap/SEQUENCING.md#13-e1--machine-arithmetic) ·
-[Run provenance](../roadmap/SEQUENCING.md#14-run-provenance-output-and-deterministic-reference-mode)
+[Run provenance](../roadmap/SEQUENCING.md#14-run-provenance-output-and-deterministic-reference-mode) ·
+[Convergence](../roadmap/SEQUENCING.md#23-accuracy-convergence-and-error-estimates)
 
 ## Claims and hypotheses
 
@@ -43,16 +44,18 @@ Compute `v = p(a)`, `sL = min 0 (min (v*L) (v*R))`,
 `f_a(u) = v * Scalar.burgersFlux u`. With `sL < sR`, use
 `(sR*f_a(L) - sL*f_a(R) + sL*sR*(R-L))/(sR-sL)`. The other branch
 returns zero without division. Export the rate `max (-sL) sR` from the same
-two signal speeds. The driver validates finite traces and finite, ordered
-speeds before scheduling or stepping on the HLL path. Generic definitions
-contain only the scalar operations, projection and branch.
+two signal speeds. On the native path, check the projections, traces and
+signal speeds before reduction. Reject a nonfinite signal gap or transfer on
+the nonzero branch. Generic definitions contain only the scalar operations,
+projection and branch.
 
 ### BLK-HLLX-REFINE
 
 On real arithmetic, prove equality of the executable and accepted transfers
 at every area and trace pair for the line projection `a ↦ a` and the diagonal
-projection `(ax, ay) ↦ ax + ay`. Prove the corresponding rate equalities to
-`burgersHLLRate`. The equality proof covers coincident speeds explicitly,
+projection `(ax, ay) ↦ ax + ay`. Prove the corresponding rate equalities to `burgersHLLRate`, and prove
+`burgersHLLRate a L R = |p(a)| * max |L| |R|` over the reals. This is
+the diagonal or line Rusanov face radius for the same projection. The equality proof covers coincident speeds explicitly,
 using `sL ≤ 0 ≤ sR` to relate the strict branch to the accepted equality
 branch. Show real equal-state consistency, antisymmetry under negating the
 area and exchanging traces, and zero transfer and rate in the degenerate
@@ -72,37 +75,70 @@ the CFL is evaluated at the same face pair as the transfer. With area already
 included in the projection, require
 `dt * (Σ_{k ∈ contrib c} burgersHLLRate(a_k,L_k,R_k)) ≤ volume(c)`.
 The bridge covers the step and tableau used by each supported driver path.
+For generated 2D, instantiate `Periodic.generate h (fun n => (n : ℝ)) shear`
+with `h : 2 ≤ N` and `q = 1/N`. Its volumes are `q²` and its oriented
+areas are `(q,-shear*q)` and `(0,q)`, exactly those of `realMesh h shear`.
+The scheduler and the generated-grid theorem take the same physical
+`dt`. Unit scheduler scale applies to the already normalized rate.
+[Generated mesh](../CFDLean/Exec/PeriodicMesh2D.lean) ·
+[Real mesh view](../CFDLean/Exec/PeriodicMUSCLRefinement.lean)
 [Accepted path theorems](../CFDLean/Exec/FV/Contracts/Blocks/Extension/Paths.lean)
 
 ### BLK-HLLX-DRIVER
 
 Accept optional `scheme.flux` with values `"rusanov"` and `"hll"` for
 Burgers. Omitting it selects Rusanov on Burgers. The existing model-specific
-default still applies to other equations, and explicit HLL for either Euler
-or advection gives a path-specific error at `$.scheme.flux`. Reject unsupported
-HLL/reconstruction combinations at decode time. This batch proposes
+default still applies to other equations. On Euler and advection, reject
+either explicit flux value at `$.scheme.flux` because this field is scoped to
+Burgers. The indexed allowed keys in `$.scheme` become
+`["reconstruction","flux"]`. Reject unsupported HLL/reconstruction
+combinations at decode time. This batch proposes
 `first-order` with the already supported FE/SSPRK2/SSPRK3 schedules on
 periodic paths, and FE on indexed 2D.
 
 The indexed decoder currently supports advection and Euler. Add diagonal
 Burgers using the existing scalar field layout, prescribed scalar exterior
 values and the shared indexed assembly. Provide fixed and CFL-controlled FE
-through the existing scheduling interface. A new indexed Burgers case uses
-the existing diagonal Rusanov transfer by default, or HLL when requested.
+through the shared scheduler and its stage guard, including the explicit
+fixed timestep path. A new indexed Burgers case uses the existing diagonal
+Rusanov transfer by default, or HLL when requested. Its guarded default
+Rusanov route uses the diagonal Burgers flux and indexed mesh contracts
+with `firstOrderRun_mem`, and records `BLK-HLLX-DRIVER`, `BLK-INST` and
+`BLK-PATH` as conditional exact-real provenance. HLL runs use the
+canonical arithmetic profile.
 
 For HLL, form the occurrence-counted sum of the selected HLL rate at each cell
-and reduce `sum / volume` over cells for planning. Re-evaluate the same
-geometry-normalized bound on every actual FE input, including intermediate
-SSP stages, and enforce the configured stage limit. Record the attaining cell
-and handle all-zero rates through the existing zero-rate scheduling branch.
-On finite real inputs the HLL rate can coincide with the Rusanov radius.
-The binding and the tests identify its origin through the actual HLL signals
-and the cell sum. The output names `hll` and the relevant BLK-HLLX/BLK-EXT
-real refinement IDs and reports the Float certificate as `unavailable`.
-The newly introduced indexed Burgers Rusanov path also reports unavailable.
-Select this outcome before entering the legacy collector. Its current path
-index has no flux field, so passing an HLL run to it can select a Rusanov
-witness. `CertificateSelection.Witness` stays at its current scope.
+and reduce `sum / volume` over cells for planning. On the new path, call the
+existing checked cell-rate reduction with normalization factor one, and pass
+unit scheduler scale for this already normalized rate. The legacy reduction
+can divide by twice the volume, and the scheduler can divide by a separate
+mesh scale. Both factors are accounted for at this interface. Re-evaluate the
+same bound on every actual FE input, including intermediate SSP stages and
+each fixed-step input. For the opt-in HLL path require
+`0 < cfl ≤ cfl_max ≤ 1` under CFL control. For explicit fixed indexed
+timesteps, check against the unit limit on each step. Record the attaining
+cell and handle all-zero rates through the existing zero-rate scheduling
+branch. Report invalid rates with the HLL-specific step, stage and cell
+diagnostic. The current scheduler's Float CFL tolerance of `1e-12` is part
+of the native diagnostic. The real theorem uses the inequality exactly.
+On a uniform periodic line the new occurrence sum can yield twice the
+legacy maximum-face CFL for the same timestep. Document the normalization
+in the case-file guide. Exercise the actual HLL signal function and distinguish
+the reduction through the cell sum and volumes, since the real face rates
+of HLL and Rusanov are identical.
+
+The HLL output names `hll` and lists `BLK-HLLX-REFINE`,
+`BLK-HLLX-PATH` and `BLK-EXT` as conditional exact-real refinement IDs.
+Reserve legacy Rusanov IDs, including the current `refinementIds` results
+and `MD-BURGERS-2D-*`, for their existing routes. Set the Float certificate
+status to `"unavailable"` with reason `"requires-rusanov-flux"` for HLL.
+The newly introduced indexed Burgers Rusanov route uses status
+`"unavailable"` with reason `"unsupported-indexed-burgers"`. Dispatch all
+certificate reporting for these paths before entering the legacy collector
+or the direct interval, stage and trajectory certificate emitters. The
+existing witness index carries no flux field. Test both the default
+manifest and each supported certificate-request entry point.
+`CertificateSelection.Witness` stays at its current scope.
 
 ## Executable crosswalk and pins
 
@@ -131,22 +167,28 @@ declarations carry their own result IDs and pins.
   separately from the real theorem binding.
 - Replay BLK (g) through the native transfers. On unit area with `L=1, R=2`,
   HLL gives `1/2` and Rusanov `1/4`. Replay BLK (d) through a native
-  test harness with the rational input, forced signals `(1,2)`, unit widths
+  binary64 test harness with the exact dyadic input, forced signals `(1,2)`, unit widths
   and `dt=1/8`. It must compute `(15/8,33/16,17/16)`. The harness exercises
   the formula outside the production signal hypotheses. The case schema uses
   Davis signals. [Existing controls](../references/CONTRACTS-BLK.md)
 - Exercise equal states, reversed orientation, coincident speeds, invalid
   selections, variable cell measures, prescribed boundary data and an actual
   later-stage CFL failure. Check that the selected rate reaches both planning
-  and stage evaluation and that the manifest names the selected flux.
+  and stage evaluation and that the manifest names the selected flux. On a
+  periodic two-cell line of widths `(1/2,1)` with traces `(1,2)`, the
+  incident sum is `4` in each cell. The maximum normalized rate is `8`,
+  so the initial planned timestep at unit CFL is `1/8`. This distinguishes
+  the new normalization from the legacy factor of two and an extra width
+  division.
 - Add a runnable HLL case to `cases/` for each of the three mesh families.
   With first order and Forward Euler, measure convergence in periodic 1D and
-  generated periodic Cartesian 2D up to a common pre-shock time with fixed
-  target CFL and at least three spatial levels. Use the exact characteristic
+  generated periodic Cartesian 2D at shear zero, to `T=0.1` with target
+  CFL `0.4` and per-direction levels `64,128,256`. Use the exact characteristic
   cell averages for `0.5 + sin(2*pi*x)`. The diagonal 2D case starts
   independent of `y`, so the 1D characteristic reference applies in each row.
-  Report volume-weighted error and observed order, expected near one. This is
-  numerical evidence. [Characteristic reference](../tools/convergence.py)
+  Report the volume-weighted L1 errors and observed orders on successive
+  levels. Expect an order near one. The slopes are measured evidence and
+  the required replay must complete and publish the measurements. [Characteristic reference](../tools/convergence.py)
 - Build the baseline and candidate with the same toolchain. Enumerate the
   existing case files and compare their baseline and candidate acceptance,
   diagnostics, stdout, snapshots, histories and output serialization byte for
