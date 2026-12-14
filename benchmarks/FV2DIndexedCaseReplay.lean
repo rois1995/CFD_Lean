@@ -30,6 +30,8 @@ private def replay : IO Unit := do
             u.toArray.map Float.toBits == fixture.means.map Float.toBits &&
             exterior.toArray.map Float.toBits == fixture.exterior.map Float.toBits do
           throw (IO.userError s!"scalar input words differ: {file}")
+      | .burgers .. =>
+        throw (IO.userError s!"unexpected Burgers model in historical fixture: {file}")
       | .euler gamma u =>
         let initial := Vector.ofFn fun i : Fin fixture.volumes.size =>
           if name == "triangles" && i.val == 1 then Euler.state 4 4 (-4) 14 else Euler.state 2 2 (-2) 7

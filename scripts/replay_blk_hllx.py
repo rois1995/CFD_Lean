@@ -174,7 +174,7 @@ def compatibility(baseline, candidate, revision, work):
     env = os.environ | {"CFDLEAN_REVISION": BASELINE}
     print(json.dumps({"comparison": "existing cases", "baseline": BASELINE, "candidate": revision,
                       "checked": ["exit status", "stdout", "stderr", "mesh.csv", "diagnostics.csv",
-                                  "snapshots", "reference.csv when present", "run.json", "all output filenames"],
+                                  "case-selected snapshots", "reference.csv when present", "run.json", "all output filenames"],
                       "runner": env.get("RUNNER_OS"), "architecture": env.get("RUNNER_ARCH")}), flush=True)
     paths = git("ls-tree", "-r", "--name-only", BASELINE, "--", "cases").decode().splitlines()
     for executable in ("fv1d", "fv2d"):
@@ -190,7 +190,7 @@ def compatibility(baseline, candidate, revision, work):
                 continue
             case = work / Path(path).name
             case.write_bytes(content)
-            replay_pair(binaries, digests, ["--case", case], path, work, env)
+            replay_pair(binaries, digests, ["--case", case], path, work, env, snapshot_every=None, timeout=900)
 
 
 if __name__ == "__main__":

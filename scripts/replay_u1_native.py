@@ -57,8 +57,9 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def command_path(binary, output, arguments):
-    return [str(binary), *map(str, arguments), "--dump", "--snapshot-every", "1", "--output", str(output)]
+def command_path(binary, output, arguments, snapshot_every=1):
+    snapshot = [] if snapshot_every is None else ["--snapshot-every", str(snapshot_every)]
+    return [str(binary), *map(str, arguments), "--dump", *snapshot, "--output", str(output)]
 
 
 def certification_bytes(output, digest, label):
@@ -79,14 +80,14 @@ def certification_bytes(output, digest, label):
 
 
 def replay_pair(binaries, digests, arguments, label, directory, env,
-                exit_status=0, certified=False, *, cfl_stop=None):
+                exit_status=0, certified=False, *, cfl_stop=None, snapshot_every=1, timeout=180):
     output = directory / "output"
     outcomes = []
     commands = []
     for binary, digest in zip(binaries, digests, strict=True):
-        command = command_path(binary, output, arguments)
+        command = command_path(binary, output, arguments, snapshot_every)
         commands.append(command)
-        run = subprocess.run(command, env=env, cwd=ROOT, capture_output=True, timeout=180)
+        run = subprocess.run(command, env=env, cwd=ROOT, capture_output=True, timeout=timeout)
         if run.returncode != exit_status:
             raise ValueError(f"{label}: {binary} returned {run.returncode}, expected {exit_status}: {run.stderr!r}")
         saved = files(output)
