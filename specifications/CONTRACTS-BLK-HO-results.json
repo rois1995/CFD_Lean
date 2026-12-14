@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-BLK-HO-proposal.md",
-  "status": "proposal pending independent freeze",
+  "status": "scope frozen pending implementation",
   "baseline": "ceff2a932eea11eedc6077ef891e4969882df914",
   "results": [
     {
@@ -128,5 +128,7 @@
       ],
       "declarations": []
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "97817a4b54ff96b8caf1a681389efa3ffb7cd05c",
+  "freeze_record": "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md"
 }
