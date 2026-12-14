@@ -98,6 +98,20 @@ structure LegacyPreparation {S : Type} (physics : Physics S) where
   forward_eq : ∀ u dt, (evaluate u).2 dt = physics.fe dt u
 
 open FV in
+private def wenoJS5SelectedSide {α : Type} {n : Nat} [Scalar α]
+    {width : Fin n → α} {unitArea : α} [∀ k, OfNat α k] (epsilon : α) :
+    ScalarReconstruction (Periodic1D.mesh width unitArea) :=
+  fun values cell incidence =>
+    let edge (back ahead : Fin n → Fin n) :=
+      CFDLean.GradedWeno.edge epsilon (CFDLean.GradedWeno.gather back ahead width cell)
+        (CFDLean.GradedWeno.gather back ahead values cell)
+    if incidence.2 then edge prevIdx nextIdx else edge nextIdx prevIdx
+
+@[csimp] private theorem wenoJS5_compiled : @FV.Periodic1D.wenoJS5 = @wenoJS5SelectedSide := by
+  funext α n scalar width unitArea numerals epsilon values cell incidence
+  cases right : incidence.2 <;> simp [FV.Periodic1D.wenoJS5, wenoJS5SelectedSide, wenoCell, right]
+
+open FV in
 private def periodicReconstruction {n : Nat} (width : Fin n → Float)
     (r : ReconstructionOption Float) (profile : Internal.ArithmeticProfile) :
     ScalarReconstruction (Periodic1D.mesh width 1) :=
@@ -259,6 +273,24 @@ private def stageWidths (r : ReconstructionOption Float) (mesh : MeshOption Floa
 private theorem stageWidths_eq (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat) :
     stageWidths r mesh n = fun i => widthAt (mesh.toWidths n) i.val := by
   cases r <;> rfl
+
+-- Lean can enter a partially applied width function for every stencil read.
+-- A uniform mesh needs only its scalar width at runtime.
+private def stageWidthsNative (_ : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat) :
+    Fin n → Float :=
+  match mesh with
+  | .uniform dx => fun _ => dx
+  | .explicit widths => fun i => widthAt widths i.val
+
+@[csimp] private theorem stageWidths_compiled : @stageWidths = @stageWidthsNative := by
+  funext r mesh n i
+  rw [stageWidths_eq]
+  cases mesh with
+  | uniform dx =>
+    change widthAt (Array.replicate n dx) i.val = dx
+    rw [widthAt_of_lt _ (by simp)]
+    simp
+  | explicit widths => rfl
 
 open FV in
 private def burgersProfile (r : ReconstructionOption Float) (mesh : MeshOption Float) :
