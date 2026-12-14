@@ -80,7 +80,7 @@
       "id": "blk_first_order",
       "label": "First-order invariant-domain block contracts",
       "parent": "fv_blocks",
-      "kind": "certificate",
+      "kind": "numerical_method",
       "status": "accepted",
       "evidence": [
         {
@@ -162,7 +162,7 @@
       "id": "blk_ho",
       "label": "Reconstructed invariant-domain steps and stage prefixes",
       "parent": "fv_blocks",
-      "kind": "certificate",
+      "kind": "numerical_method",
       "status": "accepted",
       "evidence": [
         {

@@ -42,7 +42,10 @@ for each sample. Reuse the
 [reconstructed update and CFL](../../CFDLean/Exec/FV/Contracts/Blocks/HO/Step.lean)
 with the chosen flux and the [reconstructed tableau](../../CFDLean/Exec/FV/Contracts/Blocks/HO/Tableau.lean).
 Feed the CFL and transfer from the same prepared stage whenever they use
-the same reconstructed states.
+the same reconstructed states. Refresh geometry-dependent setup when
+connectivity, coordinates, areas or volumes change. Tables of converted
+numeric literals depend on the arithmetic backend.
+[Lean performance guide](../LEAN_PERFORMANCE.md)
 
 ## Verify the assembled path
 

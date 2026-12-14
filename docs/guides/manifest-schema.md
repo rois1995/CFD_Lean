@@ -7,7 +7,7 @@ payloads. Pick the version that owns the change before editing a driver.
 | --- | --- | --- |
 | `run.json.format_version` | [`RunOutput.Writer.finish`](../../RunOutput.lean) in 1D and the [2D manifest writer](../../FV2Main.lean) | Existing readers of format 1 still need the same required members and CSV meanings. Add optional metadata when existing readers can continue to interpret the run. For incompatible changes, define a new format version and an explicit reader migration. |
 | `case.schema_version` | The resolved case metadata from [`fv1d`](../../FVMain.lean) or [`fv2d`](../../FV2Main.lean) | This is the input schema version. The case object retains the JSON file's bytes digest, parsed content and effective overrides. Evolve input selection through the [case-file schema](case-files.md). |
-| Nested `schema_version` for machine evidence | The eligible checker wrapper, such as the [1D manifest code](../../FVMain.lean) or the [FP manifest implementation](../../fp/CFDLeanFP/BurgersFE/Manifest.lean) | The payload's checker and provenance define its schema. Update the verifier alongside changes to the required fields, encoding or trust semantics. |
+| Nested `schema_version` for machine evidence | [`RunOutput.Writer.finish`](../../RunOutput.lean) wraps E1 and E1S using status and evidence from [`fv1d`](../../FVMain.lean). Other certificates use their own serializers, such as the [FP manifest implementation](../../fp/CFDLeanFP/BurgersFE/Manifest.lean). | The payload's checker and provenance define its schema. Update the verifier alongside changes to the required fields, encoding or trust semantics. |
 
 ## Add a field at its owner
 
