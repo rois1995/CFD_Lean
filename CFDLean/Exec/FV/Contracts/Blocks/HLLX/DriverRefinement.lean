@@ -43,6 +43,28 @@ theorem periodic_grid_step_eq {N : ℕ} (h : 2 ≤ N) (shear time dt : ℝ)
   rw [← indexed_firstOrderStep_eq records topology Instances.burgersDiagonal (scalarComponents ℝ)
     (transfer diagonal) time dt u empty, exterior]
 
+/-- The autonomous driver uses zero offsets and the same convex SSP blends. -/
+theorem driver_tableaux_contract :
+    TimeContract (feTableau (α := ℝ)) ∧ TimeContract (ssprk2Tableau (0 : ℝ)) ∧
+      TimeContract (ssprk3Tableau (0 : ℝ)) := by
+  refine ⟨fe_timeContract, ⟨?_⟩, ⟨?_⟩⟩
+  · intro label
+    have convex := ssprk2_timeContract.convexBlends label
+    fin_cases label <;> exact convex
+  · intro label
+    have convex := ssprk3_timeContract.convexBlends label
+    fin_cases label <;> exact convex
+
+/-- Array storage in the 2D driver reads the same pointwise blend as the real interpreter. -/
+theorem periodic_grid_blend_eq {N : ℕ} (h : 2 ≤ N) (shear a b : ℝ)
+    (u v : Fin (N * N) → ℝ) (cell : Fin (N * N)) :
+    let records := (Mesh2D.Periodic.generate h (fun n => (n : ℝ)) shear).mesh
+    let mesh := Indexed2D.mesh records (Periodic2D.generatedTopology N (fun n => (n : ℝ)) shear)
+    let model := Instances.burgersDiagonal (α := ℝ)
+    (Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y))
+      (Array.ofFn u) (Array.ofFn v))[cell.val]? = some (blend (m := mesh) model a u b v cell) := by
+  simp [cell.isLt, blend]
+
 open Mesh2D (Values)
 
 variable {n ni nb : ℕ} (records : Mesh2D.Mesh ℝ n ni nb)

@@ -13659,6 +13659,32 @@
       ],
       "summary": "The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard.",
       "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.driver_tableaux_contract",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous FE and SSP tableaus use convex blends with their zero time offsets.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_blend_eq",
+      "id": "BLK-HLLX-DRIVER",
+      "milestone": "BLK-HLLX",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored periodic Burgers blend agrees cellwise with the exact-real interpreter.",
+      "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
     }
   ]
 }
