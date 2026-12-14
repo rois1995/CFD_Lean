@@ -8,13 +8,18 @@ on:
       - 'CaseFile/**'
       - 'CaseFile.lean'
       - 'cases/**'
-      - 'CFDLean/Exec/FV/Instances/BurgersHLL.lean'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Exec/PeriodicMesh2D.lean'
       - 'FV1DUnifiedDriver.lean'
       - 'FVMain.lean'
       - 'FV2Burgers.lean'
       - 'FV2Main.lean'
+      - 'RunOutput.lean'
       - 'benchmarks/ReviewCases/BlockHLLXDriver.lean'
       - 'scripts/replay_blk_hllx.py'
+      - 'scripts/replay_u1_native.py'
+      - 'tools/convergence.py'
+      - 'tools/run_data.py'
   workflow_dispatch:
 
 permissions:

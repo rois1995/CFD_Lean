@@ -20,6 +20,29 @@ theorem periodic_line_step_eq {n : ℕ} (width : Fin n → ℝ) (time dt : ℝ) 
   rw [← exterior]
   rfl
 
+open Instances.BurgersHLL in
+/-- Empty indexed exterior data and the periodic owner exterior give the same generated-grid FE step. -/
+theorem periodic_grid_step_eq {N : ℕ} (h : 2 ≤ N) (shear time dt : ℝ)
+    (u : Mesh2D.Values ℝ (N * N)) :
+    let records := (Mesh2D.Periodic.generate h (fun n => (n : ℝ)) shear).mesh
+    let topology := Periodic2D.generatedTopology N (fun n => (n : ℝ)) shear
+    let model := Instances.burgersDiagonal (α := ℝ)
+    let flux := transfer (diagonal (α := ℝ))
+    (Fixed2D.firstOrderStep records topology model (scalarComponents ℝ) flux 1 dt u
+      (Vector.ofFn Fin.elim0)).1.get =
+    firstOrderStep model (scalarComponents ℝ) (fun i => #[i]) (Indexed2D.cellIndex records topology)
+      (Indexed2D.incidenceIndex records topology) flux ownerExterior time dt u.get := by
+  let records := (Mesh2D.Periodic.generate h (fun n => (n : ℝ)) shear).mesh
+  let topology := Periodic2D.generatedTopology N (fun n => (n : ℝ)) shear
+  let empty : Mesh2D.Values ℝ 0 := Vector.ofFn Fin.elim0
+  have exterior : fixedExterior (m := Indexed2D.mesh records topology) (T := ℝ) empty.get =
+      ownerExterior := by
+    funext time face tag
+    exact Fin.elim0 tag
+  dsimp only
+  rw [← indexed_firstOrderStep_eq records topology Instances.burgersDiagonal (scalarComponents ℝ)
+    (transfer diagonal) time dt u empty, exterior]
+
 open Mesh2D (Values)
 
 variable {n ni nb : ℕ} (records : Mesh2D.Mesh ℝ n ni nb)

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1047 promised theorems, grouped by layer.
+1048 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 160 | 7 | 135 | 7 | 11 |
 | Time | 129 | 0 | 102 | 0 | 27 |
-| Execution | 377 | 0 | 355 | 0 | 22 |
-| **Total** | 1047 | 17 | 801 | 30 | 199 |
+| Execution | 378 | 0 | 356 | 0 | 22 |
+| **Total** | 1048 | 17 | 802 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 831 |
+| FVM | 832 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -126,7 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
 | BLK | accepted | 45 |
-| BLK-HLLX | pending | 17 |
+| BLK-HLLX | pending | 18 |
 
 ## Foundations (12)
 
@@ -833,7 +833,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodicGrid_mem` | BLK-HLLX-PATH | FVM | pending | The shared real Burgers HLL generated-grid run preserves the interval under the stage guards. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.indexed_rusanov_mem` | BLK-HLLX-DRIVER | FVM | pending | The stored indexed Rusanov FE step preserves the Burgers interval under the selected rate guard. |
 
-## Execution (377)
+## Execution (378)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1213,4 +1213,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.cellRates_eq_sum` | BLK-HLLX-PATH | FVM | pending | Unit normalization divides the occurrence-counted face sum by the cell measure. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexed_firstOrderStep_eq` | BLK-HLLX-DRIVER | FVM | pending | The shared stored first-order indexed update agrees with the real contract step. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_line_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The canonical stored periodic Burgers HLL update agrees with the real contract step. |
+| `CFDLean.Exec.FV.Contracts.Blocks.HLLX.periodic_grid_step_eq` | BLK-HLLX-DRIVER | FVM | pending | The stored update on the generated periodic grid is the contracted real FE step with owner exterior. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.diagonal_checkedRate_eq` | BLK-HLLX-DRIVER | FVM | pending | The selected indexed Burgers Rusanov rate over the reals equals the diagonal contract rate. |

@@ -138,6 +138,15 @@ def native_controls(binaries, work):
         result["status"] == "unavailable" for result in results.values())
     print(json.dumps({"control": "certificate-requests", "checked": list(results)}), flush=True)
 
+    for name, case in (("periodic", periodic), ("indexed", indexed)):
+        for request_args in (("--e1-budget", "1/1"), ("--e1s-budget", "1/1"),
+                             ("--e1i-budget", "1/1", "--e1i-width", "1/1"),
+                             ("--e1e-budget", "1/1", "--e1e-width", "1/1")):
+            run_case(two, case, work, name + "-certificate-request", request_args, status=1,
+                     diagnostic="fv2d: 2D cases do not support certification budgets")
+    print(json.dumps({"control": "fv2d-certificate-budget-rejection", "paths": ["periodic", "indexed"]}), flush=True)
+
+
 
 def convergence(binaries, work):
     for dimension, name in ((1, "fv1d"), (2, "fv2d")):

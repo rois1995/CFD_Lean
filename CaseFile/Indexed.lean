@@ -128,16 +128,19 @@ private def readInput (o : Obj) (n nb : Nat) : D (Input n nb) := do
   let name ← choice (model.at "name") ["advection", "euler", "burgers"] (← model.req "name")
   let initial ← obj "$.initial_condition" (← o.req "initial_condition") ["values"]
   let boundary ← o.req "boundary_condition"
-  if name == "advection" || name == "burgers" then
+  let prescribed : D Obj := do
     let b ← obj "$.boundary_condition" boundary ["kind", "values"]
     let _ ← choice (b.at "kind") ["prescribed"] (← b.req "kind")
-    if name == "advection" then
-      let model ← obj "$.model" j ["name", "velocity"]
-      let velocity ← point (model.at "velocity") (← model.req "velocity")
-      return .scalar velocity (← values initial n number) (← values b nb number)
-    else
-      let _ ← obj "$.model" j ["name"]
-      return .burgers (← values initial n number) (← values b nb number)
+    return b
+  if name == "advection" then
+    let model ← obj "$.model" j ["name", "velocity"]
+    let velocity ← point (model.at "velocity") (← model.req "velocity")
+    let b ← prescribed
+    return .scalar velocity (← values initial n number) (← values b nb number)
+  else if name == "burgers" then
+    let _ ← obj "$.model" j ["name"]
+    let b ← prescribed
+    return .burgers (← values initial n number) (← values b nb number)
   else
     let model ← obj "$.model" j ["name", "gamma"]
     let gamma ← number (model.at "gamma") (← model.req "gamma")
