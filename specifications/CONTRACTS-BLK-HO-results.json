@@ -190,9 +190,28 @@
         16,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedCFL_iff_normalized",
+        "CFDLean.Exec.FV.Contracts.Blocks.point_reconstructedStep_eq_driver",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver",
+        "CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift",
+        "CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver"
+      ]
     }
   ],
   "reviewed_proposal_revision": "97817a4b54ff96b8caf1a681389efa3ffb7cd05c",
-  "freeze_record": "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md"
+  "freeze_record": "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md",
+  "implementation_evidence": {
+    "euler_cartesian": {
+      "native_model": "eulerCellModel wraps the shared area-generic Fixed2D.eulerModel in a four-component conserved vector.",
+      "transfer": "Rusanov with central factor one half.",
+      "split_rate": "model.speed / 2."
+    },
+    "native_replay": {
+      "workflow_run": 49285899177,
+      "checkout": "bb753576586f626ca5a9aa77aadff921e4c6213f",
+      "comparison_baseline": "0c47d758fb03d17bb4b779929f1e4900f42d5869",
+      "interpretation": "Spatial residual and full-run orders, guard outcomes, and limiter activation are measured."
+    }
+  }
 }

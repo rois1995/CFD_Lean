@@ -314,6 +314,7 @@ private structure RunSetup where
   fluxDisplay : String := "Rusanov"
   limiterLabel : Option String := none
   certificateUnavailable : Option String := none
+  invariantDomain : Option CaseFile.InvariantDomain := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -322,7 +323,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     (setup : RunSetup) (dump : Bool) (options : NumericalOptions) (output : Option RunOutput.Options)
     (args : List String) (path : FV.Contracts.Certification.Path) (legacyEligible : Bool)
     (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
-  let h := if setup.flux == "hll" then 1 else minArray w
+  let h := if setup.flux == "hll" || setup.invariantDomain.isSome then 1 else minArray w
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
     | .error msg =>
@@ -341,7 +342,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .muscl l => ("muscl", some (limiterName l), none)
     | .wenoJS5 e => ("weno-js5", none, some e)
   let limiterLabel := setup.limiterLabel.or limiter
-  let claims := if setup.flux == "hll" then burgersHLLClaims
+  let claims := if let some selection := setup.invariantDomain then selection.claims
+    else if setup.flux == "hll" then burgersHLLClaims
     else if setup.limiterLabel.isSome then [] else refinementIds model r options.integrator mesh
   let rows := Array.map row
   let modelName := match model with
@@ -366,7 +368,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       ("cfl_max", RunOutput.number options.cflMax), ("final_time", target), ("steps_planned", toJson plan.count),
       ("reconstruction", toJson spatial), ("limiter", toJson limiterLabel),
       ("weno_epsilon", epsilon.elim Json.null RunOutput.number)])
-    ([("exact_real_refinement", toJson claims)] ++ setup.extra)
+    ([("exact_real_refinement", toJson claims)] ++ setup.extra ++
+      setup.invariantDomain.toList.map (fun mode => ("invariant_domain", toJson mode.mode)))
   if let some writer := writer then
     writer.sample 0 0 0 (rows initial) (some options.cfl) none
     writer.diagnostics.flush
@@ -393,8 +396,10 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     let (e1, e1s) ← certificates.finish steps
     let evidence ← interval.mapM (·.finish steps)
     let eulerEvidence ← eulerInterval.mapM (·.finish steps)
-    let runSummary := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
-      ("stage_cfl_above_planned", toJson summary.abovePlanned)]
+    let runSummary := Json.mkObj ([("max_stage_cfl", RunOutput.number summary.maximum),
+      ("stage_cfl_above_planned", toJson summary.abovePlanned)] ++
+      setup.invariantDomain.toList.flatMap (fun _ => [("scaled_cell_stages", toJson summary.scaledCells),
+        ("muscl_limited_cell_stages", toJson summary.limitedCells)]))
     let guaranteed ← guarantees.mapM fun collector => do
       let legacy := FV.Contracts.Certification.legacyReferences legacyEligible writer.options.e1sBudget.isSome
         e1 e1s evidence eulerEvidence
@@ -525,7 +530,17 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     ++ extra)
   let run {S : Type} (model : FV1DDriver.Model) (physics : Physics S) (initial : Array S)
       (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup) :=
-    let legacyEligible := match model with | .burgers => burgersEligible r options mesh | _ => false
+    let setup := if let some selection := c.invariantDomain then
+      { setup with
+        invariantDomain := some selection
+        certificateUnavailable := some CaseFile.InvariantDomain.certificateReason }
+      else setup
+    let certificates := if c.invariantDomain.isSome then
+      let status := RunOutput.e1Status "unavailable" CaseFile.InvariantDomain.certificateReason
+      { finish := fun _ => pure (status, status) }
+      else certificates
+    let legacyEligible := c.invariantDomain.isNone &&
+      (match model with | .burgers => burgersEligible r options mesh | _ => false)
     let setup := match c.scheme with
       | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
       | _ => setup
@@ -543,12 +558,16 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
           flux := "hll", fluxDisplay := "HLL", certificateUnavailable := some burgersHLLCertificateReason }
       pure (run .burgers (burgersHLLPhysics mesh n) initial ["u"] (fun q => [q]) certificates setup)
     else
-      let physics := burgersPhysics r mesh n
-      let eligible := burgersEligible r options mesh
+      let physics := match c.invariantDomain with
+        | some (.burgersCheck lo hi) => burgersInvariantPhysics r dx n lo hi false
+        | some (.burgersScale lo hi) => burgersInvariantPhysics r dx n lo hi true
+        | _ => burgersPhysics r mesh n
+      let eligible := c.invariantDomain.isNone && burgersEligible r options mesh
       let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
         (physics.radius initial).toOption.map Prod.fst |>.getD 0
         else 0
-      let certificates ← burgersCertificates eligible output dx radius initial
+      let certificates ← if c.invariantDomain.isSome then pure {}
+        else burgersCertificates eligible output dx radius initial
       let setup : RunSetup :=
         { meshKind, modelParameters := [("initial_condition", initialCondition [])],
           extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true }
@@ -563,7 +582,9 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       { meshKind, gamma := some γ, extra := [("case", caseJson)], errors := c.exact.isSome,
         modelParameters := [("gamma", RunOutput.number γ),
           ("initial_condition", initialCondition [("gamma", RunOutput.number γ)])] }
-    pure (run .euler (eulerPhysics r mesh n γ valid) initial eulerColumns
+    let physics := if c.invariantDomain.isSome then eulerInvariantPhysics r dx n γ valid
+      else eulerPhysics r mesh n γ valid
+    pure (run .euler physics initial eulerColumns
       (fun q => [q 0, q 1, q 2]) {} setup)
   | .advection velocity => do
     let setup : RunSetup :=
@@ -592,7 +613,7 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
     | .error e => return ← invalid e
   if let .muscl "barth-jespersen" := c.scheme then
     let budget := output.any (fun o => o.e1Budget.isSome || o.e1sBudget.isSome || o.interval.isSome || o.eulerInterval.isSome)
-    if request.isSome || budget then
+    if c.invariantDomain.isNone && (request.isSome || budget) then
       return ← invalid "$.scheme.limiter: certificate requests for this uniform slope use mc"
   if let (.widths values, some k) := (c.grading, cells) then
     if k != values.size then

@@ -5,6 +5,7 @@ import CFDLean.Exec.FV.EulerCompatibility
 import CFDLean.Exec.FV.Instances.Advection
 import CFDLean.Exec.FV.Instances.BurgersHLL
 import CFDLean.Exec.FV.CellRates
+import CFDLean.Exec.FV.HighOrderNative
 
 /-! Unified native driver options, CFL and stage checks. -/
 
@@ -87,6 +88,7 @@ structure Physics (S : Type) where
   fe : Float → Array S → Array S
   blend : Float → Array S → Float → Array S → Array S
   invalidRate : String := "invalid Rusanov face speed"
+  guarded : Option (Array S → Except String (FV.HighOrderNative.Prepared S)) := none
 
 open FV in
 private def periodicReconstruction {n : Nat} (width : Fin n → Float)
@@ -278,6 +280,77 @@ def eulerPhysics (r : ReconstructionOption Float) (mesh : MeshOption Float) (n :
   let coordinates := conservedComponents Float 3
   periodicPhysics width model coordinates r
     (Internal.rusanovProfile .fv1d fluxModel coordinates Scalar.half) .fv1d valid "inadmissible Euler state"
+
+open FV in
+def nativeHighOrderPhysics {S : Type} (policy : HighOrderNative.Policy S)
+    (blend : Float → Array S → Float → Array S → Array S)
+    (prepare : Array S → Except String (HighOrderNative.Prepared S)) : Physics S where
+  valid := policy.valid
+  invalid := "inadmissible reconstructed state"
+  radius u := match prepare u with
+    | .ok stage => .ok (stage.rate, stage.cell)
+    | .error _ => .error 0
+  fe dt u := match prepare u with
+    | .ok stage => stage.forward dt
+    | .error _ => u
+  blend := blend
+  guarded := some prepare
+
+open FV in
+private def uniformHoPhysics {S : Type} [Inhabited S] (r : ReconstructionOption Float)
+    (dx : Float) (n : Nat) (model : FV.Model Float Float S) (coordinates : Components Float S)
+    (flux : NumericalTransfer Float S) (rate : Float → S → S → Float)
+    (policy : HighOrderNative.Policy S) : Physics S :=
+  let width : Fin n → Float := fun _ => dx
+  let mesh := Periodic1D.mesh width 1
+  let idx := Periodic1D.cellIndex width 1
+  let state (u : Array S) (i : Fin n) := u[i.val]?.getD model.zero
+  let pairs (reconstruction : ReconstructionOption Float) (u : Array S) : Array (Array (S × S)) :=
+    let raw := liftCells (m := mesh) { model with testAdmissible := fun _ => true, variableMap := none } coordinates
+      (periodicReconstruction width reconstruction .uniformBurgers) (fun i => #[i]) (state u)
+    Array.ofFn fun i : Fin n =>
+      #[facePair (m := mesh) (fun (_ : Unit) _ tag _ => nomatch tag) ()
+        (raw.get idx (Periodic1D.incidenceIndex width 1)) i]
+  let layout : HighOrderNative.Layout Float :=
+    { volume := fun _ => dx
+      faces := Array.ofFn fun i : Fin n => ⟨i.val, (nextIdx i).val, 0, 1⟩
+      lines := fun i => #[⟨(i + n - 1) % n, i, 0⟩]
+      multipliers := #[1]
+      lobatto := match r with | .wenoJS5 _ => true | _ => false }
+  nativeHighOrderPhysics policy
+    (fun a l b r => storeCells coordinates (Array.zipWith (fun x y =>
+      model.add (model.scale a x) (model.scale b y)) l r))
+    (fun u =>
+      let advance dt (ts : Array S) :=
+        let residual := scatter (m := mesh) model idx (fun f => ts[f.val]?.getD model.zero)
+        let op := fvOperator (m := mesh) model 1 (fun _ _ => residual)
+        storeCells coordinates (Array.ofFn (advanceFV (m := mesh) model op 0 dt (state u)))
+      let integrate (a : Float) (pair : Nat → S × S) :=
+        let states := pair 0
+        flux a states.1 states.2
+      let unlimited := match r with
+        | .muscl .none => none
+        | .muscl _ => some (pairs (.muscl .none) u)
+        | _ => none
+      HighOrderNative.prepare layout coordinates policy rate integrate u (pairs r u) unlimited
+        (fun i _ _ => u[i]!) advance)
+
+open FV in
+def burgersInvariantPhysics (r : ReconstructionOption Float) (dx : Float) (n : Nat)
+    (lo hi : Float) (scale : Bool) : Physics Float :=
+  let model := FV1D.Compatibility.legacyBurgers (α := Float)
+  let coordinates := scalarComponents Float
+  uniformHoPhysics r dx n model coordinates
+    (Internal.rusanovProfile .uniformBurgers model coordinates Scalar.half) model.speed
+    (HighOrderNative.interval lo hi scale)
+
+open FV in
+def eulerInvariantPhysics (r : ReconstructionOption Float) (dx : Float) (n : Nat)
+    (gamma : Float) (valid : EulerState Float → Bool) : Physics (EulerState Float) :=
+  let model := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt valid
+  let coordinates := conservedComponents Float 3
+  uniformHoPhysics r dx n model coordinates (Internal.rusanovProfile .fv1d model coordinates Scalar.half)
+    (fun a l r => model.speed a l r / 2) { finite := fun u => (List.finRange 3).all fun k => (u k).isFinite, valid }
 
 open FV in
 def advectionPhysics (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat)
@@ -583,6 +656,9 @@ private def checkState {S : Type} (physics : Physics S) (step : Nat) (stage : St
 private def checkedRadius {S : Type} (physics : Physics S) (step : Nat) (stage : String)
     (u : Array S) : Except String (Float × Nat) := do
   checkState physics step stage u
+  if let some prepare := physics.guarded then
+    let prepared ← (prepare u).mapError fun reason => s!"step {step} stage {stage} {reason}"
+    return (prepared.rate, prepared.cell)
   (physics.radius u).mapError fun cell =>
     s!"step {step} stage {stage} cell {cell}: {physics.invalidRate}"
 
@@ -630,16 +706,36 @@ def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physi
 structure StageCfl where
   maximum : Float := 0
   abovePlanned : Nat := 0
+  scaledCells : Nat := 0
+  limitedCells : Nat := 0
+
+private def requirePrepared {S : Type} (physics : Physics S)
+    (prepare : Array S → Except String (FV.HighOrderNative.Prepared S))
+    (step stage : Nat) (u : Array S) : Except String (FV.HighOrderNative.Prepared S) := do
+  checkState physics step (toString stage) u
+  (prepare u).mapError fun reason => s!"step {step} stage {stage} {reason}"
+
+private def observePrepared {S : Type} (prepared : FV.HighOrderNative.Prepared S)
+    (options : NumericalOptions) (dt : Float) (step stage : Nat) : StateT StageCfl (Except String) Unit := do
+  let used := dt * prepared.rate
+  if !used.isFinite || (prepared.rate > 0 && dt > options.cflMax / prepared.rate) then
+    throw s!"step {step} stage {stage} cell {prepared.cell} {prepared.sample}: sample CFL failure (nu_eff={sci used}, NUMAX={sci options.cflMax})"
+  let excess := if used > options.cfl * (1 + 1e-12) then 1 else 0
+  modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess,
+    summary.scaledCells + prepared.scaledCells, summary.limitedCells + prepared.limitedCells⟩
 
 private def observeStage {S : Type} (physics : Physics S) (options : NumericalOptions)
     (h dt : Float) (step stage : Nat) (v : Array S) : StateT StageCfl (Except String) Unit := do
+  if let some prepare := physics.guarded then
+    let prepared ← requirePrepared physics prepare step stage v
+    return ← observePrepared prepared options dt step stage
   let (speed, cell) ← checkedRadius physics step (toString stage) v
   let used := dt * speed / h
   -- Allow roundoff from the separately rounded product and quotient at the CFL boundary.
   if !used.isFinite || dt * speed > options.cflMax * h * (1 + 1e-12) then
     throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl}, NUMAX={sci options.cflMax})"
   let excess := if used > options.cfl * (1 + 1e-12) && used <= options.cflMax then 1 else 0
-  modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess⟩
+  modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess, summary.scaledCells, summary.limitedCells⟩
 
 private def advance {S : Type} (physics : Physics S) (options : NumericalOptions) (h dt : Float)
     (step : Nat) (u : Array S) : Except String (Array S × StageCfl) := do
@@ -656,19 +752,16 @@ structure SavedStep (S : Type) where
   input : Array S
   output : Array S
 
-private def prepareSavedStep {S : Type} (physics : Physics S) (options : NumericalOptions)
-    (plan : Plan) (h t : Float) (i : Nat) (u : Array S) :
-    Except String {out : SavedStep S × StageCfl // out.1.number = i ∧ out.1.input = u ∧
-      advance physics options h out.1.dt i u = .ok (out.1.output, out.2)} := do
+private def scheduledStep (options : NumericalOptions) (plan : Plan)
+    (h t : Float) (i : Nat) (initialRate : Unit → Except String Float) : Except String (Float × Float × Bool) := do
   if i > maxSteps then throw stepCapMessage
   let target := options.schedule.target
   let remaining := target.getD 0 - t
   let dt ← match plan.dt with
     | some dt => pure dt
     | none =>
-      match checkedRadius physics i "1" u with
-      | .error msg => throw msg
-      | .ok (speed, _) => pure (if speed == 0 then remaining else min (options.cfl * h / speed) remaining)
+      let speed ← initialRate ()
+      pure (if speed == 0 then remaining else min (options.cfl * h / speed) remaining)
   let time := match plan.count, target with
     | some k, some finish => if i == k then finish else i.toFloat * dt
     | some _, none => i.toFloat * dt
@@ -677,6 +770,14 @@ private def prepareSavedStep {S : Type} (physics : Physics S) (options : Numeric
   if !dt.isFinite || dt <= 0 || !time.isFinite || time <= t || t + dt <= t then
     throw s!"step {i} stage 1: timestep cannot advance time"
   let final := plan.count.elim (target.any (time >= ·)) (i == ·)
+  return (dt, time, final)
+
+private def prepareSavedStep {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (plan : Plan) (h t : Float) (i : Nat) (u : Array S) :
+    Except String {out : SavedStep S × StageCfl // out.1.number = i ∧ out.1.input = u ∧
+      advance physics options h out.1.dt i u = .ok (out.1.output, out.2)} := do
+  let (dt, time, final) ← scheduledStep options plan h t i
+    (fun _ => (checkedRadius physics i "1" u).map Prod.fst)
   match accepted : advance physics options h dt i u with
   | .error msg => throw msg
   | .ok (next, stageCfl) =>
@@ -784,6 +885,39 @@ theorem evolveStep_fe_callback {S : Type} (physics : Physics S) (options : Numer
           pure (.ok (saved, summary))) := by
   simpa only [method] using evolveStep_pure_callback physics options plan h t i u save
 
+/-- Use the checked stage object for the forward update and reuse the first adaptive stage for planning. -/
+private def evolvePreparedStep {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
+    (prepare : Array S → Except String (FV.HighOrderNative.Prepared S)) (h t : Float)
+    (step : Nat) (u : Array S) (save : SavedStep S → IO Unit) : IO (Except String (SavedStep S × StageCfl)) := do
+  let evaluated := (do
+    if step > maxSteps then throw stepCapMessage
+    let cached ← if plan.dt.isNone then some <$> requirePrepared physics prepare step 1 u else pure none
+    let (dt, time, final) ← scheduledStep options plan h t step
+      (fun _ => pure (cached.elim 0 (·.rate)))
+    let tableau := match options.integrator with
+      | .forwardEuler => FV.feTableau (α := Float)
+      | .ssprk2 => FV.ssprk2Tableau (0 : Float)
+      | .ssprk3 => FV.ssprk3Tableau (0 : Float)
+    let (next, summary) ← (FV.runTableau (M := StateT StageCfl (Except String)) tableau (T := Unit)
+      (fun _ _ _ => ()) (fun label _ _ state => do
+        let stage := match options.integrator with
+          | .ssprk3 => if label.val == 3 then 3 else label.val + 1
+          | _ => label.val + 1
+        let prepared ← match if stage == 1 then cached else none with
+          | some prepared => pure prepared
+          | none => requirePrepared physics prepare step stage state
+        observePrepared prepared options dt step stage
+        pure (prepared.forward dt))
+      (fun _ a l b r => pure (physics.blend a l b r)) () () u).run {}
+    checkState physics step "final" next
+    return (⟨step, time, dt, summary.maximum, final, u, next⟩, summary)
+    : Except String (SavedStep S × StageCfl))
+  match evaluated with
+  | .error msg => return .error msg
+  | .ok out =>
+    save out.1
+    return .ok out
+
 def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (h : Float) (initial : Array S) (save : SavedStep S → IO Unit) :
     IO (Except String (Nat × Float × Array S × StageCfl)) := do
@@ -792,12 +926,16 @@ def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan :
   let mut u := initial
   let mut steps := 0
   let mut summary : StageCfl := {}
+  let advanceStep := match physics.guarded with
+    | some prepare => evolvePreparedStep physics options plan prepare h
+    | none => evolveStep physics options plan h
   repeat
     let i := steps + 1
-    match ← evolveStep physics options plan h t i u save with
+    match ← advanceStep t i u save with
     | .error msg => return .error msg
     | .ok (saved, stageCfl) =>
-      summary := ⟨max summary.maximum stageCfl.maximum, summary.abovePlanned + stageCfl.abovePlanned⟩
+      summary := ⟨max summary.maximum stageCfl.maximum, summary.abovePlanned + stageCfl.abovePlanned,
+        summary.scaledCells + stageCfl.scaledCells, summary.limitedCells + stageCfl.limitedCells⟩
       if saved.final then return .ok (saved.number, saved.time, saved.output, summary)
       steps := saved.number
       t := saved.time

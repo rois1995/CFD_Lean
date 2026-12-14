@@ -29,6 +29,7 @@ structure Case where
   exact : Option Condition
   scheme : Reconstruction
   flux : Option BurgersFlux := none
+  invariantDomain : Option InvariantDomain := none
   time : Time
   snapshotEvery : Option Nat
 
@@ -92,6 +93,8 @@ def decode2 (o : Obj) : D Case := do
   let scheme ← CaseFile.decodeScheme schemeJson
   let isBurgers := match model with | .burgers => true | _ => false
   let flux ← decodeBurgersFlux (schemeJson.getObjVal? "flux").toOption isBurgers scheme
+  let modelName := match model with | .burgers => "burgers" | .euler _ => "euler" | .advection _ => "advection"
+  let invariantDomain ← decodeInvariantDomain schemeJson modelName scheme (shear == 0)
   if let .euler _ := model then
     if shear != 0 then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
   if let .muscl limiter := scheme then
@@ -105,12 +108,13 @@ def decode2 (o : Obj) : D Case := do
     if shear != 0 then throw "$.mesh.shear: WENO requires a Cartesian mesh"
   let time ← decodeTime (← o.req "time")
   if flux == some .hll then checkContractCfl time
+  if invariantDomain.isSome then checkInvariantDomainCfl time
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some j => do
       let out ← obj "$.output" j ["snapshot_every"]
       (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
-  return { model, constants, cells, shear, initial, exact, scheme, flux, time, snapshotEvery }
+  return { model, constants, cells, shear, initial, exact, scheme, flux, invariantDomain, time, snapshotEvery }
 
 def decode (text : String) : D Case := do
   let (o, version) ← caseHeader text

@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "a969684e10f051dfc4c814936fad5e97b4d614d18db404d947d0ce03bea3d83b"
+RAW_TYPES_SHA256 = "699f2184ceccc649841d1c2c233950b68de00170149435cd3c6e10b8c44fed12"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -385,8 +385,21 @@ BLK_HLLX_DRIVER_SOURCES = {
 }
 
 
+BLK_HO_DRIVER_BASE = "0c47d758fb03d17bb4b779929f1e4900f42d5869"
+BLK_HO_DRIVER_SOURCES = {
+    "CaseFile/Schema.lean": "6741416b2ebf19f95f7af7467e7aff356202f3d3d97c706b6112d743685571a7",
+    "CaseFile/Planar.lean": "759913581b5d3b71d5a38e9b8f743a2b601c3cde8bed5f8bc34fbd69809b1058",
+    "FV1DUnifiedDriver.lean": "cb655fc906c3e14732df91db69b911580f1f91c6c0c0f9c5e96df1514b2102b2",
+    "FVMain.lean": "38c58cb5f3ae3409d9fde547fcfc7c7b0a93eef8730c91c936bd61eb9a120391",
+    "FV2Main.lean": "89059673309fc55de4cbcc3b58407b3cb7f4e2ee7d57de1321f0b12c05fe00e5",
+    "FV2Burgers.lean": "5b3b7593ad9195b9fb17a36860cfff7c1b2763a35b9834af7de1f49d8820dc2e",
+}
+
+
 def blk_hllx_pre_driver(path, active):
-    """Use the archived driver bytes only for the exact audited HLLX successor."""
+    """Follow exact, audited HO and HLLX driver successors when checking older pins."""
+    if hashlib.sha256(active).hexdigest() == BLK_HO_DRIVER_SOURCES.get(path):
+        active = git_blob(BLK_HO_DRIVER_BASE, path)
     if hashlib.sha256(active).hexdigest() == BLK_HLLX_DRIVER_SOURCES.get(path):
         return git_blob(BLK_HLLX_DRIVER_BASE, path)
     return active
@@ -5976,6 +5989,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
         "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md", "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md",
         ".github/workflows/blk-hllx-replay.yml", "scripts/replay_blk_hllx.py",
+        ".github/workflows/blk-ho-replay.yml", "scripts/replay_blk_ho.py", "scripts/replay_blk_ho_controls.py",
         "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/hll-burgers-line.json",
         "cases/hll-burgers-periodic-grid.json", "cases/hll-burgers-indexed-triangles.json",
         "benchmarks/ReviewCases/BlockHLLX.lean", "benchmarks/ReviewCases/BlockFirstOrder.lean",

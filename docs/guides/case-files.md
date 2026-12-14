@@ -90,6 +90,35 @@ path. See the [periodic line](../../cases/hll-burgers-line.json),
 [periodic grid](../../cases/hll-burgers-periodic-grid.json) and
 [indexed triangles](../../cases/hll-burgers-indexed-triangles.json) examples.
 
+### Reconstructed invariant domains
+
+Set `scheme.invariant_domain` to opt in on a uniform periodic line or a
+zero-shear Cartesian mesh. The update uses Rusanov and supports FE, SSPRK2
+and SSPRK3. The configuration depends on the model and reconstruction.
+
+| Model and reconstruction | `invariant_domain` |
+| --- | --- |
+| Burgers MUSCL | `{"mode":"check","bounds":[-0.5,1.5]}` with minmod, MC, superbee, van Leer, van Albada or Barth–Jespersen |
+| Burgers WENO-JS5 | `{"mode":"scale","bounds":[-0.5,1.5]}` with finite ordered bounds that include the initial means |
+| Euler MUSCL or WENO-JS5 | `{"mode":"check"}` for strict positive density and pressure on all conserved samples |
+
+The CFL settings must satisfy `0 < cfl ≤ cfl_max ≤ 1`. The driver sums
+the external and auxiliary rates incident on each reconstruction sample,
+then divides by its weighted subcell volume. It plans with the largest of
+those normalized rates and checks it at every actual Forward Euler input.
+The diagnostic identifies the step, stage, cell and sample when a
+reconstruction or CFL check fails.
+
+Burgers WENO scales the raw face and interior samples about the cell mean
+with one factor per cell. The Euler guard requires admissible raw samples
+before flux evaluation. The run manifest records the selected mode,
+the maximum stage CFL and the number of cell-stage scaling or slope-limiter
+activations. The MUSCL count compares each cell's selected traces with the
+unlimited form of the same reconstruction.
+The conditional exact-real guarantees are listed in
+`exact_real_refinement`. Float certification is reported as unavailable
+with reason `unsupported-invariant-domain-reconstruction`.
+
 ## Convergence study of your own case
 
 ```sh
@@ -215,6 +244,7 @@ value of a duplicated key.
 | `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
 | `scheme.reconstruction` | yes | `first-order`, `muscl` or `weno-js5` |
 | `scheme.flux` | no, Burgers only | `rusanov` (default) or `hll` with `first-order`. |
+| `scheme.invariant_domain` | no | [Reconstructed invariant-domain mode](#reconstructed-invariant-domains). |
 | `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada`. Uniform Burgers and Euler also accept `barth-jespersen`. |
 | `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
 | `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
@@ -351,6 +381,7 @@ lake build fv2d caseCheck
 | `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling`. Scalar models use an expression `u`. Euler uses primitive expressions `density`, `velocity` as `[vx, vy]`, and `pressure`. |
 | `scheme.reconstruction` | `first-order` or `muscl` for all three models. Cartesian Burgers and Euler also accept `weno-js5`. |
 | `scheme.flux` | Optional on Burgers. `rusanov` (default) or `hll` with `first-order`. |
+| `scheme.invariant_domain` | Optional [reconstructed invariant-domain mode](#reconstructed-invariant-domains). |
 | `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. Cartesian Burgers and Euler also accept `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`. |
 | `scheme.weno_epsilon` | Positive regularization for `weno-js5`, default `1e-6`. |
 | `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
