@@ -100,18 +100,40 @@ granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f1
 [Human sign-off record](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md).
 [Statement-by-statement handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
 
-## Executable status
+## Finite-volume execution and assurance
 
-`lake exe fv1d --case cases/burgers-sine.json` runs the Burgers sine in binary64. Case files select the model,
-mesh, initial condition, reconstruction and time scheme. They can also supply an exact solution for the saved
-reference and L1 errors. The driver supports first-order, MUSCL and WENO-JS5 reconstruction for Burgers and Euler,
-with FE, SSPRK2 and SSPRK3. [Case-file guide](../docs/guides/case-files.md) ·
-[Driver amendment 3](../specifications/FV1D-driver-amendment-3.md)
+The [v0.3.0 upgrade guide](../docs/guides/upgrade-v0.3.md) describes the
+case-file interfaces. The following routes are implemented in the compiled
+binary64 drivers. Conditions such as valid cell data, admitted traces and the
+per-stage CFL still apply to individual runs.
 
-Formal refinement currently connects the executable kernel instantiated over `Real` to the mathematical schemes.
-E1 has [independent acceptance](../reviews/E1/Acceptance.md) for an a posteriori per-cell budget on one
-uniform first-order Burgers Forward Euler step, under the stated native execution assumption. The driver’s
-SSPRK3 trajectory remains outside that result.
+| Driver and route | Implemented selections |
+| --- | --- |
+| [`fv1d`](../FVMain.lean) · periodic line | Burgers and Euler with first order, MUSCL and WENO-JS5 on implicit uniform, explicit equal-width and graded meshes. FE, SSPRK2 and SSPRK3. The 1D Barth–Jespersen spelling requires implicit uniform geometry and selects the MC branch. |
+| [`fv2d`](../FV2Main.lean) · periodic Cartesian | Burgers and Euler with first order, MUSCL and WENO-JS5 with transverse reconstruction and face quadrature. FE, SSPRK2 and SSPRK3. |
+| `fv2d` · periodic sheared | Burgers first order or MUSCL with the unlimited or Barth–Jespersen reconstruction. FE, SSPRK2 and SSPRK3. Directional limiters, WENO and Euler require the Cartesian route. |
+| `fv2d` · indexed | First-order FE Burgers with prescribed exterior values or Euler with copy-owner exterior states. Explicit step and CFL-controlled fixed or adaptive runs. |
+
+Rusanov is the default for both models. An explicit flux field is accepted
+only for Burgers. HLL is first-order on the periodic line, periodic 2D and
+indexed Burgers routes. The optional reconstructed-domain modes use the
+implicit-uniform periodic line or the Cartesian grid. They check bounded
+Burgers MUSCL, scale Burgers WENO, or check Euler MUSCL/WENO.
+[Case-file guide](../docs/guides/case-files.md) ·
+[Flux guide](../docs/guides/numerical-flux.md)
+
+| Evidence | Status and scope |
+| --- | --- |
+| Shared FV closure and balance | The [C3 closure audit](../reviews/CONTRACTS/C3-Closure-Audit.md) records the active production bindings and archived kernels. [C1 and C1g](../reviews/CONTRACTS/C1g-Acceptance.md) cover exact-real periodic conservation or exterior-transfer balance for the respective operators. [C4](../reviews/CONTRACTS/C4-Acceptance.md) has independent acceptance for the scalar periodic Forward Euler transport and source contract. |
+| Invariant domain | [BLK](../reviews/CONTRACTS/BLK-Acceptance.md) has independent acceptance for the exact-real first-order block contract. [BLK-HLLX](../reviews/CONTRACTS/BLK-HLLX-Acceptance.md) and [BLK-HO](../reviews/CONTRACTS/BLK-HO-Acceptance.md) have owner acceptance following independent contract freezes. Their exact-real theorems use the stated mesh, trace, partition, boundary and stage CFL assumptions. |
+| Entropy | [B4](../reviews/Burgers-B4/Acceptance.md) has acceptance for semidiscrete scalar entropy. Fully discrete entropy for the executed FV paths remains open. |
+| Native a posteriori certification | Eligible `fv1d` paths have scoped E1 evidence, including first-order Burgers interval and shadow replay, Burgers MUSCL interval and first-order Euler interval. Issuance depends on the requested method, provenance, its runtime guards and the error budget. HLL and the reconstructed-domain guard paths report machine evidence unavailable. [Run evidence](../docs/guides/run-output.md) |
+| Native a priori SSPRK3 | [FP3-RUN](../reviews/CONTRACTS/FP3-RUN-Acceptance.md) has independent acceptance for the tested development executable and the implicit-uniform first-order Burgers Rusanov path. Both shadow producers have a five-prefix replay. Production use requires an authenticated record for the exact installed binary. The public v0.3.0 package does not supply that record. |
+
+An implemented selector and its observed output establish executable
+support. Exact-real acceptance covers the conditions of its Lean statements.
+A machine certificate is issued only when the corresponding checker
+accepts the saved run with the required provenance and qualification.
 
 ## Verification infrastructure
 
@@ -146,8 +168,10 @@ vertex 13 has `Σ_k n_13,k = (0, 0, 7/30) ≠ 0` (G8). Paper gaps for the paper 
 
 ## Current architectural limitation / next stress test
 
-The Burgers line is a periodic, cell-centered FV specialization. The non-uniform fixed 1D mesh with geometry-aware
-MUSCL reconstruction (FVN) and its executable array kernels (FVNA) are implemented. FVNA has independent implementation acceptance.
+The cell-centered Burgers line and the indexed and periodic 2D drivers now
+reuse the shared FV layers. The next verification steps extend
+trajectory-level binary64 certification and fully discrete entropy on
+selected routes. See the [ordered next steps](NEXT.md#finite-volume-verification).
 
 See:
 
