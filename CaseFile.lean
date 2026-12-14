@@ -79,9 +79,10 @@ def Resolved.toJson (r : Resolved) : Json :=
     | .widths _ => Json.mkObj [("kind", Lean.toJson "widths")]
     | .map f => Json.mkObj [("kind", Lean.toJson "map"), ("expression", Lean.toJson f.source)]
   let scheme := match c.scheme with
-    | .firstOrder => Json.mkObj [("reconstruction", Lean.toJson "first-order")]
-    | .muscl l => Json.mkObj [("reconstruction", Lean.toJson "muscl"), ("limiter", Lean.toJson l)]
-    | .weno e => Json.mkObj [("reconstruction", Lean.toJson "weno-js5"), ("weno_epsilon_word", w e)]
+    | .firstOrder => [("reconstruction", Lean.toJson "first-order")]
+    | .muscl l => [("reconstruction", Lean.toJson "muscl"), ("limiter", Lean.toJson l)]
+    | .weno e => [("reconstruction", Lean.toJson "weno-js5"), ("weno_epsilon_word", w e)]
+  let scheme := Json.mkObj (scheme ++ (c.flux.toList.map fun flux => ("flux", Lean.toJson flux.name)))
   let stop := match c.time.stop with
     | .finalTime t => ("final_time_word", w t)
     | .steps n => ("steps", Lean.toJson n)

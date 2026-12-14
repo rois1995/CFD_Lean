@@ -500,6 +500,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.FirstOrder</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HLLX/DriverRefinement.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths</data>
       <data key="node_layer">Exec</data>
@@ -2588,6 +2594,12 @@
       <data key="node_module">benchmarks.ReviewCases.BlockHLLX</data>
       <data key="node_path">benchmarks/ReviewCases/BlockHLLX.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.BlockHLLXDriver">
+      <data key="node_label">benchmarks.ReviewCases.BlockHLLXDriver</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockHLLXDriver</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockHLLXDriver.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.BlockTime">
       <data key="node_label">benchmarks.ReviewCases.BlockTime</data>
       <data key="node_layer">Benchmarks</data>
@@ -3572,6 +3584,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths" target="CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3638,6 +3655,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" target="CFDLean.Exec.FV.Fixed2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3712,7 +3734,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths">
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -7992,12 +8014,22 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.EulerCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.Instances.BurgersHLL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
@@ -8526,6 +8558,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.BlockHLLXDriver" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.BlockTime" target="CFDLean.Exec.FV.Tableau">
       <data key="edge_kind">import</data>

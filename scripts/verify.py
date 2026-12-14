@@ -371,6 +371,27 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+
+BLK_HLLX_DRIVER_BASE = "774ef3b1cc2ccba6171370c7396e0ce65a9ae5d0"
+BLK_HLLX_DRIVER_SOURCES = {
+    "CaseFile.lean": "696bbb9765e111d79f20c7ab2d1d42f40dacecca0040978206d98c224a7be939",
+    "CaseFile/Schema.lean": "b5f225b420020e217d0a6085cf3381c72e194813d96810526aa0afc24a6cd97f",
+    "CaseFile/Planar.lean": "c760289ad66c7090c728f1694d4aaff1e2a65ae65f9ad310ad244ba941c5f53d",
+    "CaseFile/Indexed.lean": "71588b018c4061ce3f7b7157f1d1145ae00a440128b9d30a9cbd4f9a70a6cfee",
+    "FV1DUnifiedDriver.lean": "39538ff2b934cb8818ceb7d6c7066c6b703a63e8a8838d67e8a18b547b3c7f70",
+    "FVMain.lean": "b6fe3f735337b3bb7ac3eda3fa9ad2c4a7ce26018cf6a646b4cafb4f5ec1f987",
+    "FV2Burgers.lean": "87b1da21cf806e17021f7fcf5aadd4975c3aa89cbff1c9ff32d362304f4b7c0b",
+    "FV2Main.lean": "ad9d1628dd559e7d050e96d5c520b7e67e6e3ec5ba732f1d4e4282b6b629120a",
+}
+
+
+def blk_hllx_pre_driver(path, active):
+    """Use the archived driver bytes only for the exact audited HLLX successor."""
+    if hashlib.sha256(active).hexdigest() == BLK_HLLX_DRIVER_SOURCES.get(path):
+        return git_blob(BLK_HLLX_DRIVER_BASE, path)
+    return active
+
+
 C3_REMAINING_1D_BASE = "acf39d93c7f9ce71667c9afa37b9ad835a410c6b"
 C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
 C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
@@ -1723,6 +1744,7 @@ WENO_PARITY_SOURCES = {
 
 
 def weno_pre_parity(path, active):
+    active = blk_hllx_pre_driver(path, active)
     if path == "CFDLean.lean":
         # Compare the historical umbrella without the single BLK import.
         active = active.replace(b"\nimport CFDLean.Exec.FV.Contracts.Blocks\n", b"\n", 1)
@@ -3080,6 +3102,7 @@ def fp3_run_pre_activation(path, active):
 
 
 def fp3_run_pre_candidate(path, active):
+    active = blk_hllx_pre_driver(path, active)
     # The FP2 certificate is checked against its exact archived definitions for candidate source changes.
     digest = hashlib.sha256(fp3_run_pre_activation(path, active)).hexdigest()
     if digest == FP3_RUN_FP2_SHARED_SOURCES.get(path):
@@ -4975,7 +4998,7 @@ def check_fp3_run_candidate():
         raise ValueError("FP3-RUN candidate source scope changed")
     for path, digest in candidate.items():
         active = read_source(path)
-        historical_source = fp3_run_pre_activation(path, active)
+        historical_source = fp3_run_pre_activation(path, blk_hllx_pre_driver(path, active))
         if path == FP3_RUN_NATIVE_SELECTOR and historical_source == active:
             raise ValueError("FP3-RUN activation must change only the fixed SSPRK3 revision selector")
         if hashlib.sha256(historical_source).hexdigest() != digest:
@@ -5938,6 +5961,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
         "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md",
+        ".github/workflows/blk-hllx-replay.yml", "scripts/replay_blk_hllx.py",
+        "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/burgers-hll-sine.json",
+        "cases/burgers2d-hll-sine.json", "cases/fixed-burgers-hll-triangles.json",
         "benchmarks/ReviewCases/BlockHLLX.lean", "benchmarks/ReviewCases/BlockFirstOrder.lean",
         "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
         "benchmarks/ReviewCases/BlockEuler.lean",

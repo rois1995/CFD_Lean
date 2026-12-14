@@ -119,7 +119,8 @@ private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Flo
         let (inside, outside) := withTraces u (fun traces =>
           Fixed2D.faceArrays records topology flux traces (exterior u))
         (Fixed2D.advanceFromTransfers records topology model 1 dt u inside outside).toArray,
-      fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
+      fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
+      "invalid Rusanov face speed"⟩
 
 open FV1DDriver CaseFile.Planar in
 private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)
@@ -187,16 +188,93 @@ private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time
     for q in finalState do line "cell" (coords q)
   return 0
 
+open FV1DDriver in
+private def indexedBurgersRun (c : CaseFile.Indexed.Case)
+    (u : Values Float c.records.cells.size) (exterior : Values Float c.records.boundaries.size)
+    (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+  let records := c.mesh
+  let topology := indexedTopology c.records
+  let flux := c.flux.getD .rusanov
+  let physics := FV2Driver.indexedBurgersPhysics records topology flux exterior
+  let transfer := FV2Driver.selectedBurgersTransfer flux
+  let initial := u.toArray
+  let (options, explicitPlan) : NumericalOptions × Option Plan := match c.time with
+    | .benchmark dt n => (⟨1, 1, .forwardEuler, .fixedSteps n⟩, some ⟨some n, some dt⟩)
+    | .cfl control =>
+      let schedule := match control.stop with
+        | .steps n => Schedule.fixedSteps n
+        | .finalTime t => if control.policy == "adaptive" then .adaptive t else .fixedTime t
+      (⟨control.cfl, control.cflMax, .forwardEuler, schedule⟩, none)
+  let fail (msg : String) : IO UInt32 := do
+    IO.eprintln s!"fv2d: {msg.replace "--final-time" "time.final_time"}"
+    return 2
+  let plan ← match explicitPlan with
+    | some plan => pure plan
+    | none => match planRun options 1 physics initial with
+      | .ok plan => pure plan
+      | .error msg => return ← fail msg
+  let claims := if flux == .hll then burgersHLLClaims else ["BLK-HLLX-DRIVER", "BLK-INST", "BLK-PATH"]
+  let reason := if flux == .hll then burgersHLLCertificateReason else "unsupported-indexed-burgers"
+  let status := RunOutput.e1Status "unavailable" reason
+  let rows (state : Array Float) := state.map fun q => [q]
+  let amount (state : Array Float) :=
+    Fin.foldl c.records.cells.size (fun acc i => acc + records.volume[i] * state[i.val]!) 0
+  let enterBoundary (state : Array Float) :=
+    Fin.foldl c.records.boundaries.size (fun accumulated face =>
+      let (owner, area) := records.boundary[face]
+      accumulated + transfer area state[owner.val]! exterior[face]) 0
+  let writer ← output.mapM fun opts => do
+    let cells := c.records.cells.map fun cell =>
+      { x := cell.center.1, y := cell.center.2, measure := cell.volume, vertices := cell.vertices.toList }
+    let out ← RunOutput.start opts cells ["u"] (rows initial) [
+      ("executable", toJson "fv2d"), ("model", toJson "burgers"), ("arguments", toJson args),
+      ("flux", toJson flux.name), ("reconstruction", toJson "first-order"), ("limiter", .null),
+      ("time_integrator", toJson "forward-euler"), ("cfl_limit", RunOutput.number options.cfl),
+      ("timestep_policy", toJson (if explicitPlan.isSome then "fixed-benchmark-step" else options.schedule.name)),
+      ("exact_real_refinement", toJson claims),
+      ("parameters", Json.mkObj [("cfl", RunOutput.number options.cfl),
+        ("cfl_max", RunOutput.number options.cflMax),
+        ("final_time", options.schedule.target.elim Json.null RunOutput.number),
+        ("steps_planned", toJson plan.count)]),
+      ("mesh", Json.mkObj [("dimension", toJson (2 : Nat)), ("cells", toJson c.records.cells.size),
+        ("kind", toJson c.name), ("boundary", toJson "prescribed")])]
+    out.sample 0 0 0 (rows initial) (some options.cfl) none
+    return out
+  let lastBoundary ← IO.mkRef (0 : Float)
+  let lastInput ← IO.mkRef (none : Option (Float × Array Float))
+  let result ← evolve physics options plan 1 initial fun saved => do
+    let boundary := enterBoundary saved.input
+    lastBoundary.set boundary
+    if dump && saved.final then lastInput.set (some (saved.dt, saved.input))
+    if let some out := writer then
+      out.sample saved.number saved.time saved.dt (rows saved.output) (some options.cfl)
+        (some saved.cfl) saved.final [boundary]
+      out.diagnostics.flush
+  let (steps, time, finalState, summary) ← match result with
+    | .ok result => pure result
+    | .error msg => return ← fail msg
+  if let some out := writer then
+    let info := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
+      ("stage_cfl_above_planned", toJson summary.abovePlanned)]
+    { out with metadata := out.metadata ++ [("run_summary", info)] }.finish steps time none status status
+  line "before" [amount initial]
+  line "boundary" [← lastBoundary.get]
+  line "after" [amount finalState]
+  IO.println s!"steps {steps} time {sci time}"
+  if dump then
+    if let some (dt, input) ← lastInput.get then
+      let (_, inside, _) := FV2Driver.selectedBurgersStep records topology flux exterior dt input
+      for q in inside.toArray do line "face" [q]
+    for q in finalState do line "cell" [q]
+  return 0
+
 private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
     (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
-  if let .cfl options := c.time then
-    match c.input with
-    | .euler gamma u => return ← indexedEulerRun c options gamma u dump output args
-    | .scalar .. => throw (IO.userError "$.time: CFL-controlled indexed runs require Euler")
-  let .benchmark dt steps := c.time
-    | throw (IO.userError "$.time: expected a benchmark step")
   match c.input with
+  | .burgers u ext => return ← indexedBurgersRun c u ext dump output args
   | .scalar velocity u ext =>
+    let .benchmark dt steps := c.time
+      | throw (IO.userError "$.time: CFL-controlled indexed runs require Euler")
     let operations := Periodic2D.advectionModel velocity
     let flux := CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)
     report2d c dt steps operations (fun topology =>
@@ -204,6 +282,9 @@ private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
       (fun a => [a]) u (fun _ => ext) Float.isFinite dump output "scalar" args
       [("velocity", toJson [RunOutput.number velocity.1, RunOutput.number velocity.2])] ["u"]
   | .euler gamma u =>
+    if let .cfl options := c.time then return ← indexedEulerRun c options gamma u dump output args
+    let .benchmark dt steps := c.time
+      | throw (IO.userError "$.time: expected a benchmark step")
     let valid := CaseFile.Indexed.admissible gamma
     let operations := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
     let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
@@ -300,7 +381,8 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
       let inside := Vector.ofFn fun i =>
         CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
       (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray,
-    fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
+    fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v,
+      "invalid Rusanov face speed"⟩
 
 open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
@@ -365,7 +447,12 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
   if let some out := writer then
     let info := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)]
-    { out with metadata := out.metadata ++ [("run_summary", info)] }.finish steps time (exact.map rows)
+    let out := { out with metadata := out.metadata ++ [("run_summary", info)] }
+    if execution.flux == "hll" then
+      let status := RunOutput.e1Status "unavailable" burgersHLLCertificateReason
+      out.finish steps time (exact.map rows) status status
+    else
+      out.finish steps time (exact.map rows)
   if summary.abovePlanned > 0 then
     IO.eprintln s!"fv2d: warning: stage CFL exceeded the planned {sci options.cfl} at {summary.abovePlanned} FE inputs"
   let indices := List.range execution.components.length
@@ -397,6 +484,10 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
       (claims : List String) : IO UInt32 :=
     runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
       model, flux, params, claims⟩ caseJson dump output args
+  if c.flux == some .hll then
+    return ← runPeriodicModel c r ⟨FV2Driver.periodicHLLPhysics r c.shear, 1,
+      CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"], "burgers", "hll", [],
+      FV1DDriver.burgersHLLClaims⟩ caseJson dump output args
   if let .weno epsilon := c.scheme then
     let params := [("weno_epsilon", RunOutput.number epsilon)]
     match c.model with

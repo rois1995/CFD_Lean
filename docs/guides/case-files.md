@@ -66,6 +66,30 @@ planning CFL above 1 requires an explicit threshold at least as large as that CF
 | [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3, fixed policy; an artificial hot spot keeps the stage checks passing | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
 | [`euler-shock-tube-adaptive.json`](../../cases/euler-shock-tube-adaptive.json) | Plain shock tube, γ = 1.4, MUSCL van Leer, FE with the adaptive policy | `fv1d --case cases/euler-shock-tube-adaptive.json` |
 
+### Burgers flux selection
+
+Burgers cases accept optional `scheme.flux`. Use `"hll"` with
+`"reconstruction": "first-order"` or use `"rusanov"` to select the
+default Burgers flux explicitly. Advection and Euler cases reject
+`scheme.flux` at decode time. HLL supports FE, SSPRK2 and SSPRK3 on
+periodic 1D and periodic 2D meshes. Indexed Burgers supports FE, with
+prescribed boundary values and either HLL or Rusanov.
+
+The HLL scheduler sums the selected area-weighted Davis speeds over
+all face occurrences of each cell and divides once by its measure. The
+largest normalized cell rate plans the timestep and the guard checks it
+again at every FE input. On a uniform periodic line the resulting CFL
+can be twice the legacy maximum-face CFL at the same timestep. HLL and
+indexed Burgers require `0 < cfl ≤ cfl_max ≤ 1` for CFL-controlled
+runs. Indexed Burgers also checks the unit CFL limit on each explicitly
+fixed `dt` step.
+
+These runs report Float certification as unavailable. Their
+`exact_real_refinement` field identifies the conditional exact-real
+path. See the [periodic line](../../cases/burgers-hll-sine.json),
+[periodic grid](../../cases/burgers2d-hll-sine.json) and
+[indexed triangles](../../cases/fixed-burgers-hll-triangles.json) examples.
+
 ## Convergence study of your own case
 
 ```sh
@@ -190,6 +214,7 @@ value of a duplicated key.
 | `initial_condition` | yes | `sampling` and the model fields |
 | `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
 | `scheme.reconstruction` | yes | `first-order`, `muscl` or `weno-js5` |
+| `scheme.flux` | no, Burgers only | `rusanov` (default) or `hll` with `first-order`. |
 | `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada`. Uniform Burgers and Euler also accept `barth-jespersen`. |
 | `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
 | `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
@@ -325,6 +350,7 @@ lake build fv2d caseCheck
 | `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. Euler requires `s = 0`. |
 | `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling`. Scalar models use an expression `u`. Euler uses primitive expressions `density`, `velocity` as `[vx, vy]`, and `pressure`. |
 | `scheme.reconstruction` | `first-order` or `muscl` for all three models. Cartesian Burgers and Euler also accept `weno-js5`. |
+| `scheme.flux` | Optional on Burgers. `rusanov` (default) or `hll` with `first-order`. |
 | `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. Cartesian Burgers and Euler also accept `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`. |
 | `scheme.weno_epsilon` | Positive regularization for `weno-js5`, default `1e-6`. |
 | `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
@@ -388,11 +414,12 @@ lake exe fv2d --case cases/fixed-euler-triangles.json --dump --output runs/trian
 lake exe caseCheck cases/fixed-euler-triangles.json
 ```
 
-The four one-step fixtures are
+The one-step fixtures include
 [scalar triangles](../../cases/fixed-scalar-triangles.json),
 [scalar patch](../../cases/fixed-scalar-patch.json),
-[Euler triangles](../../cases/fixed-euler-triangles.json) and
-[Euler patch](../../cases/fixed-euler-patch.json).
+[Euler triangles](../../cases/fixed-euler-triangles.json),
+[Euler patch](../../cases/fixed-euler-patch.json) and
+[Burgers HLL triangles](../../cases/fixed-burgers-hll-triangles.json).
 The retired `--model` and `--mesh triangles|patch` options point to these cases.
 
 | Key | Indexed mesh setting |
@@ -402,10 +429,11 @@ The retired `--model` and `--mesh triangles|patch` options point to these cases.
 | `mesh.faces` | Ordered `{"owner":0,"neighbour":1,"area":[-1,2]}` records. The vector points outward from the owner. |
 | `mesh.boundaries` | Ordered records with `owner`, outward `area` and optional string `name`. |
 | `mesh.name` | Optional name written to the run manifest's `mesh.kind`, defaulting to `"indexed-2d"`. The bundled cases save their legacy fixture names. |
-| `model` | `{"name":"advection","velocity":[1,2]}` or `{"name":"euler","gamma":2}`. Gamma must exceed 1. |
-| `initial_condition.values` | One number per cell for advection, or one Euler primitive object such as `{"density":2,"velocity":[1,-1],"pressure":5}`. |
-| `boundary_condition` | Advection requires `{"kind":"prescribed","values":[…]}` with one number per boundary face. Euler requires `{"kind":"copy-owner"}` and uses the input state of each face's owner on every step. |
+| `model` | `{"name":"advection","velocity":[1,2]}`, `{"name":"burgers"}`, or `{"name":"euler","gamma":2}`. Gamma must exceed 1. |
+| `initial_condition.values` | One number per cell for advection and Burgers, or one Euler primitive object such as `{"density":2,"velocity":[1,-1],"pressure":5}`. |
+| `boundary_condition` | Advection and Burgers require `{"kind":"prescribed","values":[…]}` with one number per boundary face. Euler requires `{"kind":"copy-owner"}` and uses the input state of each face's owner on every step. |
 | `scheme.reconstruction` | `"first-order"`. |
+| `scheme.flux` | Optional on Burgers. `"rusanov"` (default) or `"hll"`. |
 | `time` | `{"integrator":"fe","policy":"fixed","dt":0.125,"steps":1}`. The timestep must be finite and positive, and the step count can be 0 through `10^9`. |
 | `output.snapshot_every` | Optional positive step count for structured output. `--snapshot-every` overrides it. |
 
@@ -413,10 +441,10 @@ The reader checks volumes, finite coordinates and area vectors, valid indices an
 neighbours. Cell closure and agreement between polygon vertices, volumes and areas are the case author's
 responsibility. The explicit `dt` benchmark mode uses its supplied timestep directly. `--cells` applies only to periodic cases.
 
-Indexed Euler can also use `"time":{"integrator":"fe","policy":"adaptive","cfl":0.15,"final_time":0.2}`.
-This route chooses the timestep from the largest volume-normalized sum of incident Rusanov wave speeds,
-checked at every Forward Euler input. It clips the final step to the requested time and checks density and
-pressure on the updated state. It accepts the same fixed and adaptive schedule fields as the periodic time
+Indexed Euler and Burgers can also use `"time":{"integrator":"fe","policy":"adaptive","cfl":0.15,"final_time":0.2}`.
+The driver checks the selected flux rate at every Forward Euler input and clips the final step to the
+requested time. The Burgers reduction divides by the cell volume. The Euler reduction divides by twice
+the cell volume and the Euler driver also checks density and pressure on the updated state. It accepts the same fixed and adaptive schedule fields as the periodic time
 reader. For this CFL-controlled route, `--dump` prints the final cell states in cell order. Structured output
 records the timestep and the signed boundary rate at each step, so the change in each weighted conserved
 quantity can be compared with the time-integrated boundary transfer. The CLI reports the completed step count

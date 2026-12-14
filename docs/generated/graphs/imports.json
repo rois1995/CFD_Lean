@@ -575,6 +575,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/DriverRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
@@ -3011,6 +3018,13 @@
       "path": "benchmarks/ReviewCases/BlockHLLX.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.BlockHLLXDriver",
+      "label": "benchmarks.ReviewCases.BlockHLLXDriver",
+      "module": "benchmarks.ReviewCases.BlockHLLXDriver",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/BlockHLLXDriver.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.BlockTime",
       "label": "benchmarks.ReviewCases.BlockTime",
       "module": "benchmarks.ReviewCases.BlockTime",
@@ -4336,6 +4350,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
       "kind": "import",
@@ -4429,6 +4450,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
       "target": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4533,7 +4561,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
-      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10525,6 +10553,13 @@
     },
     {
       "source": "FV1DUnifiedDriver",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV1DUnifiedDriver",
       "target": "CFDLean.Exec.FV.EulerCompatibility",
       "kind": "import",
       "source_layer": "Entry points",
@@ -10533,6 +10568,13 @@
     {
       "source": "FV1DUnifiedDriver",
       "target": "CFDLean.Exec.FV.Instances.Advection",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV1DUnifiedDriver",
+      "target": "CFDLean.Exec.FV.Instances.BurgersHLL",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
@@ -11271,6 +11313,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHLLXDriver",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
     },
     {
       "source": "benchmarks.ReviewCases.BlockTime",
