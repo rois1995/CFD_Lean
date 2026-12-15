@@ -12,7 +12,7 @@ no solver algorithm, real boundary condition or PDE-error result.
 The laboratory package is `pde-research-pkg3-06adbd39e476.tar.gz`, SHA-256
 `ec7abcd64c2322ce854db17e6bb69c8d2fe0977afe234f07555fd23469c4f19f`.
 Use `REPORT_INTEGRATION.md` §§1–4 and the named declarations in
-`PDEResearch/ShockData.lean`. The unbounded Euler 1D reference is the
+`PDEResearch/ShockData.lean` and `PDEResearch/EulerShockWeak.lean`. The unbounded Euler 1D reference is the
 piecewise constant shock at \(x=t\), with \(\gamma=7/5\), initial shock
 location 0 and conservative order \((\rho,m,E)\). The exact left and
 right states are \((1,3,44/7)\) and \((8/3,14/3,509/42)\). The laboratory
@@ -120,7 +120,7 @@ the F6 discrete arithmetic budget a second time would change that
 quantity. Consult the current laboratory report and status again at
 the start of each filone.
 
-## Principles and preservation
+## Principles compliance
 
 Apply [7](../roadmap/PRINCIPLES.md#7-certificates-should-remain-composable),
 [14](../roadmap/PRINCIPLES.md#14-a-formally-meaningful-run-needs-provenance),
