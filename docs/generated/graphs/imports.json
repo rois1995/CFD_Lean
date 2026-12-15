@@ -1093,6 +1093,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/DirectionalNeighbors.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
       "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
@@ -1163,11 +1170,25 @@
       "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerLineRecord.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerLineRelated.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
       "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerSSPEntropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/MaterializedTraces.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
@@ -4904,6 +4925,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.CartesianBurgers",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianBurgers",
       "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Exec",
@@ -6198,6 +6226,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
       "kind": "import",
@@ -6214,6 +6249,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
       "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6277,6 +6319,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "target": "CFDLean.Exec.FV.Reconstruction2D",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6359,6 +6408,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEnclosure",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
       "kind": "import",
@@ -6408,6 +6464,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell",
       "kind": "import",
@@ -6420,6 +6490,13 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Time"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
@@ -12619,6 +12696,13 @@
     {
       "source": "FV2Main",
       "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import FV2Burgers
 import RunOutput
 import CFDLean.Exec.PeriodicMUSCL

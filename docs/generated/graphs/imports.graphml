@@ -944,6 +944,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.Checks</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/DirectionalNeighbors.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy</data>
       <data key="node_layer">Exec</data>
@@ -1004,11 +1010,23 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerLineRecord.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerLineRelated.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerSSPEntropy.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/MaterializedTraces.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture</data>
@@ -4069,6 +4087,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.CartesianBurgers" target="CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.CartesianBurgers" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -4994,6 +5017,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates" target="CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord" target="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -5005,6 +5033,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" target="CFDLean.Exec.FV.CartesianBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" target="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5050,6 +5083,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.Checks" target="CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors" target="CFDLean.Exec.FV.Reconstruction2D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5109,6 +5147,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEnclosure" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -5144,6 +5187,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineFaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -5153,6 +5206,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Time</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" target="CFDLean.Exec.FV.Contracts.Multidimensional.Stages">
       <data key="edge_kind">import</data>
@@ -9580,6 +9638,11 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="FV2Main" target="CFDLean.Exec.FV.CartesianBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
