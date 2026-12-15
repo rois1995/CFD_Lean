@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-HO-BINARY64-proposal.md",
-  "status": "proposed",
+  "status": "frozen",
   "baseline": "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2",
   "results": [
     {
@@ -76,5 +76,7 @@
         "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound"
       ]
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "08cff0603fcb42ee0ede62f4126808ab142ef675",
+  "freeze_record": "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md"
 }
