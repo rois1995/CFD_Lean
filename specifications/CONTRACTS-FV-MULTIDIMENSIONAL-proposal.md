@@ -82,8 +82,8 @@ may specialize a shared theorem.
 | Euler 2D WENO | `FV2Main.periodicWenoPhysics` with `eulerCellModel`, four conserved components, Rusanov, `faceSamples` and `integrate` | `eulerCartesianForward` WENO profile, `eulerCartesian_weno_eq_native` and prepared-versus-direct identity |
 
 Use the existing state pack and unpack where available and prove their
-component order. `FV2Main.eulerCellModel`, `eulerPhysics` and
-`periodicWenoPhysics` are private today. If a delegate must be exported,
+component order. `FV2Main.eulerCellModel`, `eulerPhysics`,
+`periodicWenoPhysics` and `FV2Driver.periodicScalarPhysics` are private today. If a delegate must be exported,
 keep its old wrapper, test exact old and new FE states and preserve the
 prepared rate and transfer reuse. Prove SSP result equality through
 `FV1DDriver.observedStep`, `evolveWithLegacyPreparation` and the shared
@@ -116,7 +116,9 @@ first-order witness is an additional method-scoped record. It keeps the E1E
 certificate, selector, precision and output unchanged. The FP3 and HO64
 schemas and proof scopes stay fixed.
 
-## MD64-B, Cartesian Burgers and the scalar entropy criterion
+## Claims and hypotheses
+
+### MD64-B, Cartesian Burgers and the scalar entropy criterion
 
 Certify nine profiles in this workstream. In Cartesian Burgers certify first
 order, directional MUSCL with van Leer and Cartesian WENO with SSPRK3. Use
@@ -161,7 +163,7 @@ A certificate of the original binary64 scheme has a discrete error bound.
 The machine scheme obtains an entropy claim only through a separately
 specified and audited machine theorem.
 
-## MD64-E1 and MD64-E2, Euler binary64 trajectories
+### MD64-E1 and MD64-E2, Euler binary64 trajectories
 
 Certify Rusanov with first order, directional/componentwise van Leer MUSCL
 and the route's WENO with SSPRK3 in the periodic uniform `fv1d` path and in
@@ -226,9 +228,12 @@ floating `1+1e-12` tolerance. Reuse `E1.Interval` primitives, `EulerInterval` ma
 and square-root enclosure, and `SharedIntervalLimiter`. If the existing
 function needs to be generalized, prove equality of the old entry point
 before adopting it. A branch straddled by the interval must be covered by
-proved branch enclosures or cause a stable refusal. In particular Euler
-WENO’s admissibility fallback compares the actual used point state or a
-checked hull. The qualification for plain routes provides direct positive interval
+proved branch enclosures or cause a stable refusal. The MD64 Euler WENO
+side-fallback decision refuses with `ambiguous-admissibility` when the
+sign of a required raw density or pressure cannot be established. This
+check precedes the qualification margin checks. On a certified branch,
+compare the actual used point state to the real shadow, including a cell
+mean if both ordinary evaluations take the fallback. The qualification for plain routes provides direct positive interval
 enclosures of the saved states and the trace and rate hypotheses listed
 here. The hypothesis table records which BLK-HO premises these audits
 witness. A proof via the BLK-HO reconstructed update requires the subcell
@@ -264,7 +269,7 @@ binary digest. Keep FP3 and HO64 records and native selectors independent
 and require the installed binary provenance to match the exact scientific
 revision and replay artifacts. Workstream 5 will qualify actual distribution.
 
-## MD64-E-ENT, exact physical Euler entropy in 1D and 2D
+### MD64-E-ENT, exact physical Euler entropy in 1D and 2D
 
 For `γ > 1`, admissible `ρ,p > 0`, use the convex sign and normalization
 `η(U) = −ρ(log p − γ log ρ)` and directional entropy flux
@@ -313,7 +318,9 @@ A higher-order physical entropy result may be attached only where a proved
 allowance bounds this reconstruction defect. No such result is required for
 closing the nine specified native trajectory certifications.
 
-## MD64-RUN, acceptance checks and evidence
+## Acceptance checks
+
+### MD64-RUN, native evidence
 
 1. Run each of the nine actual `fv1d`/`fv2d` routes with a nonconstant
    periodic fixture through the fixed target `T=1/256`. Use 8 cells in 1D
@@ -334,10 +341,12 @@ closing the nine specified native trajectory certifications.
    | Fixture | Explicit route | Expected result |
    | --- | --- | --- |
    | Uniform Burgers `u=3/4` and Euler `ρ=p=1`, velocity zero | First-order periodic 1D Euler and first-order Cartesian 2D Burgers and Euler | Exact update equals input, zero change of periodic sums and exact entropy equality. The native trajectory certificate succeeds within its bounds. |
-   | Smooth nonconstant contact from check 1 | Plain first-order Euler 1D and 2D | All exact contact face bounds are proved, SSP stages conserve mass, momenta and energy, and mathematical entropy decreases. Native trajectory certificate succeeds. |
+   | Exact nonconstant contact from the captured density words, with exact velocity, pressure one and decoded γ | Exact-real first-order Euler 1D and 2D | Construct the conserved state from those exact primitive data. Prove the contact face conditions through all applicable FE inputs, conservation and strict total physical entropy decay for the fixture. The assertion is about this exact contact initialization. |
+   | The same smooth primitive contact sampled and converted by the ordinary binary64 driver | Plain native first-order Euler 1D and 2D | Certificate succeeds for the exact embedding of all the captured conserved words. Pressure and velocity of the embedded values may vary because of rounding. This trajectory is not assumed to be the exact contact of the preceding row. |
    | Left half `ρ=p=1`, right half `ρ=p=1/2`, zero velocity | Plain first-order Euler 1D and 2D, cut at `x=1/2` | Native completion, certificate accepted and conserved-component discrepancies with respect to the independent Rusanov oracle within the reported discrete bounds. |
    | Uniform `ρ=p=2^-20`, zero velocity, and respective variants `ρ=2^-25` or `p=2^-25` with other margin unchanged | Plain first-order Euler 1D and 2D | Positive case succeeds. The two variants fail qualification with `density-margin` and `pressure-margin`, respectively. Compare ordinary native admission with qualification admission. |
-   | An Euler WENO candidate with interval `ρ∈[2^-25,2^-23]` and pressure bounded away from zero | Cartesian Euler WENO qualification guard control | The fixture requests direct admission of this point. It refuses with `ambiguous-admissibility`. |
+   | Euler WENO candidate with interval `ρ∈[2^-25,2^-23]` and pressure bounded away from zero | Cartesian Euler WENO qualification margin control | The ordinary branch is admissible throughout this interval. Direct qualification refuses `density-margin` since the interval does not establish `ρ≥2^-24`. |
+   | Supply three raw Euler WENO side points with zero velocity and energy `1/(γ−1)`. The density is one at the outer points and zero at the middle native point. The middle shadow density interval is `[−2^-25,2^-25]`. The owning cell mean is strictly admissible. Use `γ=2`. | Cartesian Euler WENO side-selection control through the existing predicate and face fallback | The ordinary native predicate rejects the middle raw point and the side takes the cell mean at all nodes. The interval decision refuses `ambiguous-admissibility` on the mixed-sign density before dividing by density or evaluating a margin. If the private selection needs an entry point for this control, extract and prove equality of the existing selection, preserving the production wrapper. |
    | `ε=0`, nonfinite binary64 input, and valid trace with all error and width budgets `2^-100` | WENO regularization guard, first-order Cartesian Burgers decode, and the nonconstant Euler 1D WENO trace | Reject `invalid-regularization`, `nonfinite-word` and `budget-exceeded`, respectively. |
    | Positive 1D Euler candidate replayed with Cartesian geometry, mismatched model/method or re-bound binary digest | MD64 record verifier | Refuse the altered field with `scope-mismatch` or `unqualified-executable`. |
    | Alter a captured output word at prefix 2, produced FE slot 4; omit the last row of a completed trace | Plain Euler 1D SSPRK3 verifier with typed slot records and final trace checker | Refuse `stage-word-mismatch` at prefix 2/slot 4 and `incomplete-run` for the truncated run. If native capture publishes only step outputs, exercise the first mutation against the verifier's explicit regenerated stage record. |
@@ -345,8 +354,24 @@ closing the nine specified native trajectory certifications.
    | C5 eight-cell positive vector `[1,5/4,3/2,7/4,3/2,5/4,1,3/4]` repeated along the other axis, `dt=q/(16·max|u|)` and `ε=2^-20` | Shared checked Cartesian van Leer MUSCL and WENO FE | Both keep the high-order candidate. Volume-weighted mass is conserved and entropy is bounded. Both accepted successors differ from first order. |
    | C5 symmetric negative bump `u_i = 1−4[x_i(1−x_i)]³`, `x_i=(2i+1)/16`, repeated rows on `8×8`, `dt=q/(16·max|u|)` | Shared checked Cartesian WENO FE | Unguarded entropy increases and the selected transfer falls back to first order. The area-weighted first-order bound still holds, with mass conserved and entropy decreased. This row uses the previously accepted 1D WENO fallback inputs with a constant transverse profile. |
    | Positive `dx=1/2`, `dy=1/3` on `2×3`, `u(x,y)=(1+x+2y)/8`, `dt=1/64` | Exact Cartesian first-order Burgers incidence fixture | Two distinct faces link neighboring cells along the two-cell axis. The sum contains all 12 oriented faces and both axis scalings. Verify the exact identity, periodic cancellation and first-order CFL. |
-   | Euler contact `ρ_L=1`, `ρ_R=2`, `p=1`, `v·n=1`, with synthetic `a=1/2` | Exact Euler face inequality, in both dimensions | The bar density is `1/2` and is strictly admissible. The face inequality fails, independently of any timestep gate. |
+   | Euler contact `ρ_L=1`, `ρ_R=2`, `p=1`, `v·n=1`, `γ=7/5`, with synthetic `a=1/2` | Exact Euler face inequality, in both dimensions | The bar density is `1/2` and is strictly admissible. The face inequality fails, independently of any timestep gate. |
    | Uniform `ρ=1`, `p=1/2`, zero velocity, `γ=2`, `dt=1/2` and `dx=1/2` in 1D or `q=1/2` in 2D | Exact first-order Euler with genuine unit speed | The face inequality is an equality and the separate cell CFL fails. |
+
+   Prove the exact constant-transverse reduction for the Cartesian MUSCL
+   and WENO controls. At an x-normal face of a row-repeated state, the
+   transverse stencil is constant, its CWENO polynomial vanishes for
+   positive epsilon, and the weighted sum of the three exact Gaussian
+   transfers equals the normal one-dimensional transfer times the face
+   length. At y-normal faces the state and reconstructed transfer are
+   invariant under row translation, so the two y-face contributions cancel
+   in each cell. The transverse quadrature might vary along x inside a
+   y-normal face. The cancellation uses equal translated transfers without
+   requiring their point values to be constant. Consequently the 2D
+   candidate and first-order successors in these fixtures reduce to the
+   corresponding 1D rational actions, with energy differences scaled by
+   the transverse measure. Use that proved reduction before evaluating the
+   rational guards and mass/energy changes. Do not substitute rational
+   approximations for Gaussian nodes in an exact control.
 
    The contact family is decided by the Lean contact theorem and checked
    independently with rigorous bounds on `log`. Use range reduction
