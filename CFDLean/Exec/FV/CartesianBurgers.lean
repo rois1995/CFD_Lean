@@ -23,14 +23,12 @@ def faceTransfers (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     Values α (2 * (n * n)) :=
   match method with
   | .firstOrder =>
-    (Fixed2D.faceArrays grid topology Periodic2D.burgersTransfer
-      (Periodic2D.stageTraces grid topology seam Periodic2D.burgersModel firstOrder u)
-      (Vector.ofFn Fin.elim0)).1
+    Periodic2D.withStageTraces grid topology seam Periodic2D.burgersModel firstOrder u fun traces =>
+      (Fixed2D.faceArrays grid topology Periodic2D.burgersTransfer traces (Vector.ofFn Fin.elim0)).1
   | .vanLeer =>
-    (Fixed2D.faceArrays grid topology Periodic2D.burgersTransfer
-      (Periodic2D.stageTraces grid topology seam Periodic2D.burgersModel
-        (Reconstruction2D.directional grid topology .vanLeer) u)
-      (Vector.ofFn Fin.elim0)).1
+    Periodic2D.withStageTraces grid topology seam Periodic2D.burgersModel
+      (Reconstruction2D.directional grid topology .vanLeer) u fun traces =>
+      (Fixed2D.faceArrays grid topology Periodic2D.burgersTransfer traces (Vector.ofFn Fin.elim0)).1
   | .weno =>
     CartesianWeno.integratedTransfers grid Periodic2D.burgersModel Periodic2D.burgersTransfer rule
       (CartesianWeno.faceSamples grid (scalarComponents α) valid epsilon rule u)

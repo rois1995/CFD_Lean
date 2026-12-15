@@ -2,7 +2,7 @@
 
 import argparse
 from fractions import Fraction
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import struct
@@ -18,6 +18,10 @@ def write_json(path, value):
 
 def value(word):
     return Fraction(struct.unpack(">d", int(word).to_bytes(8, "big"))[0])
+
+
+def word(number):
+    return str(int.from_bytes(struct.pack(">d", number), "big"))
 
 
 def fixture(method, uniform):
@@ -49,17 +53,39 @@ def run_case(solver, replay, output, method, uniform=False):
     write_json(case, fixture(method, uniform))
     result, native_time = invoke([solver, "--case", case, "--md64-trace", trace])
     assert result.returncode == 0, result.stderr
-    result, replay_time = invoke([replay, solver, case, trace])
+    negatives = altered_traces(directory, trace) if method == "weno-js5" else []
+    result, replay_time = invoke([replay, solver, case, trace, *(path for path, _ in negatives)])
     assert result.returncode == 0, result.stdout + result.stderr
     certificate, native = json.loads(result.stdout), json.loads(trace.read_text())
     assert certificate["status"] == "certified"
+    for (path, reason), outcome in zip(negatives, certificate["negative_controls"], strict=True):
+        assert outcome == {"trace": str(path), "status": "refused", "reason": reason}
     assert certificate["trace_sha256"] == sha256(trace.read_bytes()).hexdigest()
+    with solver.open("rb") as binary:
+        assert native["executable_sha256"] == file_digest(binary, "sha256").hexdigest()
     assert native["count"] == len(certificate["prefixes"]) >= 2
     assert native["final_time_word"] == native["target_word"]
     assert native["steps"][-1]["final"] and native["steps"][-1]["output"] == native["final"]
+    held = native["initial"]
+    for row in native["steps"]:
+        assert row["input"] == row["slots"][0] == held
+        assert row["output"] == row["slots"][5]
+        assert [(v["visit"], v["input_slot"], v["output_slot"]) for v in row["fe_visits"]] == [
+            (1, 0, 1), (2, 1, 2), (3, 3, 4)]
+        held = row["output"]
+    if method == "weno-js5":
+        assert native["weno_numeral_words"] == [word(i) for i in range(81)]
+        expected = [(-0.77459666924148338, 0.55555555555555556),
+                    (0, 0.88888888888888889), (0.77459666924148338, 0.55555555555555556)]
+        assert native["quadrature_words"] == [[word(x / 2), word(w / 2)] for x, w in expected]
     initial = [value(cell[0]) for cell in native["initial"]]
     final = [value(cell[0]) for cell in native["final"]]
-    assert (initial == final) == uniform
+    if uniform:
+        assert len(set(initial)) == 1
+        limit = Fraction(certificate["prefixes"][-1]["slots"][5]["maximum_component_error"])
+        assert max(abs(a - b) for a, b in zip(initial, final)) <= limit
+    else:
+        assert initial != final
     if method != "first-order":
         row = native["steps"][0]
         q = Fraction(1, 8)
@@ -67,18 +93,21 @@ def run_case(solver, replay, output, method, uniform=False):
         high = [value(cell[0]) for cell in row["slots"][1]]
         certified_error = Fraction(certificate["prefixes"][0]["slots"][1]["maximum_component_error"])
         assert max(abs(a - b) for a, b in zip(fo, high)) > certified_error
+    mass_delta = Fraction(1, 64) * (sum(final) - sum(initial))
+    assert abs(mass_delta) <= Fraction(certificate["prefixes"][-1]["slots"][5]["weighted_l1_upper_bound"])
     write_json(proof, certificate)
     reports = [slot for prefix in certificate["prefixes"] for slot in prefix["slots"]]
     return {"case": name, "steps": native["count"], "precision": certificate["precision"],
             "native_seconds": native_time, "replay_seconds": replay_time,
             "maximum_width": str(max(Fraction(slot["maximum_width"]) for slot in reports)),
-            "exact_dt_sum": certificate["exact_dt_sum"]}
+            "exact_dt_sum": certificate["exact_dt_sum"], "native_signed_mass_delta": str(mass_delta),
+            "native_replay_milliseconds": certificate["native_replay_milliseconds"],
+            "dyadic_checker_milliseconds": certificate["dyadic_checker_milliseconds"],
+            "refused": certificate["negative_controls"]}
 
 
-def refused_cases(solver, replay, output):
-    directory = output / "weno-js5"
-    case, original = directory / "case.json", directory / "native.json"
-    failures = []
+def altered_traces(directory, original):
+    traces = []
     for name in ("altered-stage", "truncated", "rebound"):
         candidate = json.loads(original.read_text())
         if name == "altered-stage":
@@ -93,11 +122,8 @@ def refused_cases(solver, replay, output):
             expected = "unqualified-executable"
         altered = directory / f"{name}.json"
         write_json(altered, candidate)
-        check, _ = invoke([replay, solver, case, altered])
-        result = json.loads(check.stdout)
-        assert check.returncode == 1 and result["status"] == "refused" and expected in result["reason"]
-        failures.append({"control": name, "expected": expected})
-    return failures
+        traces.append((altered, expected))
+    return traces
 
 
 def main():
@@ -110,7 +136,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     successes = [run_case(solver, replay, output, method) for method in ("first-order", "muscl", "weno-js5")]
     successes.append(run_case(solver, replay, output, "first-order", uniform=True))
-    write_json(output / "report.json", {"accepted": successes, "refused": refused_cases(solver, replay, output)})
+    write_json(output / "report.json", {"accepted": successes})
 
 
 if __name__ == "__main__":

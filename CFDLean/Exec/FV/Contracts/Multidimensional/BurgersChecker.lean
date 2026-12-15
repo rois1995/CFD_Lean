@@ -59,19 +59,20 @@ private theorem limiterChecks_sound {u : Values (Eval p) (n * n)} {out : Array U
   simpa only [directionalAudit, same] using got
 
 /-- Check each exact local Courant upper bound without the native comparison tolerance. -/
-def cflChecks {d : Nat} (dt : Eval p) (rate : Fin d → Eval p) : Except Refusal (Array ℚ) :=
+def cflChecks {d : Nat} (dt : Eval p) (rate : Values (Eval p) d) : Except Refusal (Array ℚ) :=
   auditEvery fun i => do
-    let box ← (dt * rate i).result.mapError .interval
+    let box ← (dt * rate[i]).result.mapError .interval
     if box.hi > 1 / 2 then throw .cfl
     return box.hi
 
-theorem cflChecks_sound {d : Nat} {dt : Eval p} {step : ℝ} {rate : Fin d → Eval p} {exactRate : Fin d → ℝ}
-    (time : dt.Fits step) (encloses : ∀ i, (rate i).Fits (exactRate i)) {out : Array ℚ}
+theorem cflChecks_sound {d : Nat} {dt : Eval p} {step : ℝ} {rate : Values (Eval p) d} {exactRate : Fin d → ℝ}
+    (time : dt.Fits step) (encloses : ∀ i : Fin d, Eval.Fits rate[i] (exactRate i)) {out : Array ℚ}
     (checked : cflChecks dt rate = .ok out) (i : Fin d) :
     step * exactRate i ≤ 1 / 2 := by
   obtain ⟨upper, valid⟩ := auditEvery_sound checked i
+  simp only [Fin.getElem_fin] at valid
   have fit := Eval.fitsMul time (encloses i)
-  cases interval : (dt * rate i).result with
+  cases interval : (dt * rate[i.val]).result with
   | error msg => simp [interval, Except.mapError, bind, Except.bind] at valid
   | ok box =>
     have bound : box.hi ≤ 1 / 2 := by
@@ -79,25 +80,25 @@ theorem cflChecks_sound {d : Nat} {dt : Eval p} {step : ℝ} {rate : Fin d → E
       have gt : box.hi > 1 / 2 := lt_of_not_ge cap
       simp only [interval, Except.mapError, bind, Except.bind, gt, ite_true] at valid
       cases valid
-    have h : box.Contains (step * exactRate i) := by simpa [Eval.Fits, interval, Encloses] using fit
+    have h : box.Contains (step * exactRate i) := by simpa [Eval.Fits, Fin.getElem_fin, interval, Encloses] using fit
     refine h.2.trans ?_
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
       (Rat.cast_le.mpr bound : (box.hi : ℝ) ≤ ((1 / 2 : ℚ) : ℝ))
 
 def intervalBurgersRates (p : Nat) (h : 2 ≤ n) (method : CartesianBurgers.Reconstruction) (epsilon : Eval p)
-    (u : Values (Eval p) (n * n)) : Fin (n * n) → Eval p :=
+    (u : Values (Eval p) (n * n)) : Values (Eval p) (n * n) :=
   let grid := intervalGrid p h
   let t := intervalTopology p n
   let faces := burgersCoefficients grid t (intervalSeam p h) method epsilon (intervalRule p) u
-  let rates := cellRates (Indexed2D.cellIndex grid t) (constant p 2) (Indexed2D.faceValues faces Fin.elim0)
-  fun i => rates[i.val]'(by simp)
+  let rates := cellRates (Indexed2D.cellIndex grid t) (constant p 2) (Indexed2D.faceValues faces.get Fin.elim0)
+  rates.cast (by simp)
 
 noncomputable def realBurgersRates (h : 2 ≤ n) (method : CartesianBurgers.Reconstruction) (epsilon : ℝ)
     (u : Values ℝ (n * n)) : Fin (n * n) → ℝ :=
   let grid := Mesh2D.PeriodicMUSCL.realMesh h 0
   let t := Periodic2D.generatedTopology n (fun k => (k : ℝ)) 0
   let faces := burgersCoefficients grid t (Mesh2D.PeriodicMUSCL.realSeam h 0) method epsilon Blocks.gaussLegendre3 u
-  let rates := cellRates (Indexed2D.cellIndex grid t) 2 (Indexed2D.faceValues faces Fin.elim0)
+  let rates := cellRates (Indexed2D.cellIndex grid t) 2 (Indexed2D.faceValues faces.get Fin.elim0)
   fun i => rates[i.val]'(by simp)
 
 noncomputable def realBurgersForward (h : 2 ≤ n) (method : CartesianBurgers.Reconstruction)
@@ -146,8 +147,12 @@ theorem intervalBurgersForward_sound (h : 2 ≤ n) (method : CartesianBurgers.Re
       have coefficients := burgersCoefficients_fits (intervalTopology p n) rt (intervalSeam p h) rs
         (generated_related p h) method he (intervalRule_related p) states (fun choice c f => bound c f choice)
       apply cflChecks_sound hd _ rateOk
-      exact cellRates_related (intervalTopology p n) rt (generated_related p h) coefficients
-        (evalNat_fits 0) (evalNat_fits 2) Eval.fitsAdd Eval.fitsMul Eval.fitsDiv
+      intro i
+      have two : (constant p 2).Fits (2 : ℝ) := by
+        simpa only [Rat.cast_ofNat] using constant_fits p 2
+      simpa only [intervalBurgersRates, realBurgersRates, Fin.getElem_fin, Vector.getElem_cast] using
+        (cellRates_related (intervalTopology p n) rt (generated_related p h) coefficients
+          (evalNat_fits 0) two Eval.fitsAdd Eval.fitsMul Eval.fitsDiv i)
 
 def vectorBlend {α : Type} [Scalar α] (a : α) (x : Values α n) (b : α) (y : Values α n) : Values α n :=
   Vector.ofFn fun i => a * x[i] + b * y[i]

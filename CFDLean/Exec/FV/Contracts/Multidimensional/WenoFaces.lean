@@ -28,7 +28,7 @@ variable {left : Mesh2D.Mesh (Eval p) (n * n) (2 * (n * n)) 0}
 variable {right : Mesh2D.Mesh ℝ (n * n) (2 * (n * n)) 0}
 variable {lc : Components (Eval p) X} {rc : Components ℝ Y} {e : Eval p} {epsilon : ℝ}
 
-private theorem ofFn_get {V : Type} {d : Nat} (f : Fin d → V) (k : Fin d) :
+theorem ofFn_get {V : Type} {d : Nat} (f : Fin d → V) (k : Fin d) :
     (Vector.ofFn f).get k = f k := by
   change (Vector.ofFn f)[k.val] = f k
   rw [Vector.getElem_ofFn]

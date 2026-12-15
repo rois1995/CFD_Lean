@@ -17,6 +17,7 @@ inductive Refusal where
   | ambiguousAdmissibility
   | densityMargin
   | pressureMargin
+  | branchMismatch
   | componentBudget
   | unfinishedTrace
   | nativeProvenance

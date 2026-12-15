@@ -32,12 +32,14 @@ private def decodeStep (size : Nat) (row : Json) : Except String ObservedStep :=
   let dt ← rawWord (← field row "dt_word")
   let slots ← (← (← field row "slots").getArr?).mapM scalarRow
   unless slots.all (fun slot => slot.size == size) do throw "shape"
-  return ⟨dt, ← fitSize 6 slots⟩
+  let visits ← (← (← field row "fe_visits").getArr?).mapM (fun visit => field visit "spatial_branches")
+  return ⟨dt, ← fitSize 6 slots, ← fitSize 3 visits⟩
 
 private def refusalCode : Refusal → String
   | .interval .nonfinite => "nonfinite-word"
   | .interval .widthBudget | .interval .errorBudget | .componentBudget => "budget-exceeded"
   | .cfl => "cfl"
+  | .branchMismatch => "branch-mismatch"
   | .unsupportedRoute => "scope-mismatch"
   | .geometry => "geometry"
   | .ambiguousAdmissibility => "ambiguous-admissibility"
@@ -144,7 +146,7 @@ private def sameTrace (candidate reference : Json) : Except String Unit := do
 private def readJson (path : System.FilePath) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile path))
 
-private def run (solver casePath tracePath : System.FilePath) : IO Json := do
+private def run (solver casePath tracePath : System.FilePath) (negative : List System.FilePath) : IO Json := do
   let source ← IO.FS.readFile casePath
   let sourceCase ← IO.ofExcept (do
     let (header, schema) ← CaseFile.Planar.caseHeader source
@@ -153,21 +155,34 @@ private def run (solver casePath tracePath : System.FilePath) : IO Json := do
   let _ ← IO.ofExcept (pathMethod sourceCase)
   let trace ← readJson tracePath
   IO.FS.withTempFile fun _ replayPath => do
+    let replayStart ← IO.monoMsNow
     let process ← IO.Process.output {
       cmd := solver.toString
       args := #["--case", casePath.toString, "--md64-trace", replayPath.toString] }
     unless process.exitCode == 0 do throw (IO.userError s!"native-replay: {process.stderr.trimAscii}")
+    let nativeMs := (← IO.monoMsNow) - replayStart
     let reference ← readJson replayPath
     IO.ofExcept (sameTrace trace reference)
+    let checkStart ← IO.monoMsNow
     let result ← IO.ofExcept (checkBurgers sourceCase trace)
-    return result.setObjVal! "trace_sha256" (toJson (CaseFile.Sha256.hash (← IO.FS.readBinFile tracePath)))
+    let checkerMs := (← IO.monoMsNow) - checkStart
+    let refusals ← negative.mapM fun path => do
+      let altered ← readJson path
+      let reason ← match sameTrace altered reference with
+        | .error reason => pure reason
+        | .ok _ => throw (IO.userError s!"negative trace {path} was accepted")
+      return Json.mkObj [("trace", toJson path.toString), ("status", toJson "refused"), ("reason", toJson reason)]
+    let digest := CaseFile.Sha256.hash (← IO.FS.readBinFile tracePath)
+    return (((result.setObjVal! "trace_sha256" (toJson digest)).setObjVal!
+      "native_replay_milliseconds" (toJson nativeMs)).setObjVal! "dyadic_checker_milliseconds"
+        (toJson checkerMs)).setObjVal! "negative_controls" (toJson refusals)
 
 def main (args : List String) : IO UInt32 := do
-  let [solver, source, trace] := args |
-    IO.eprintln "usage: md64BurgersReplay FV2D CASE NATIVE-TRACE"
+  let solver :: source :: trace :: negatives := args |
+    IO.eprintln "usage: md64BurgersReplay FV2D CASE NATIVE-TRACE [NEGATIVE-TRACE ...]"
     return 2
   try
-    IO.println (← run solver source trace).compress
+    IO.println (← run solver source trace (negatives.map System.FilePath.mk)).compress
     return 0
   catch err =>
     IO.println (Json.mkObj [("status", toJson "refused"), ("reason", toJson (toString err))]).compress

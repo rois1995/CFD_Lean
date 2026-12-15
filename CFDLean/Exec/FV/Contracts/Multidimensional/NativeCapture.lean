@@ -26,7 +26,7 @@ private def words {S : Type} (coords : S → List Float) (state : Array S) : Arr
   state.map fun cell => (coords cell).map CaseFile.word
 
 private def recordRow {S : Type} (physics : Physics S) (scale : Float) (coords : S → List Float)
-    (saved : SavedStep S) : Except String Json := do
+    (branch : Array S → Except String Json) (saved : SavedStep S) : Except String Json := do
   let values := stages (physics.fe saved.dt) physics.blend saved.input
   let output := words coords saved.output
   unless words coords values[5] == output do throw "word-binding"
@@ -34,7 +34,8 @@ private def recordRow {S : Type} (physics : Physics S) (scale : Float) (coords :
   let outputs : _root_.Vector Nat 3 := #v[1, 2, 4]
   let visits ← (List.finRange 3).mapM fun i => do
     let (speed, cell) ← (physics.radius values[inputs[i]]).mapError fun _ => "invalid-rate"
-    return Json.mkObj [
+    let branches ← branch values[inputs[i]]
+    return Json.mkObj [("spatial_branches", branches),
       ("visit", toJson (i.val + 1)), ("input_slot", toJson inputs[i].val), ("output_slot", toJson outputs[i]),
       ("rate_word", toJson (CaseFile.word speed)), ("rate_cell", toJson cell),
       ("native_cfl_word", toJson (CaseFile.word (saved.dt * speed / scale)))]
@@ -50,9 +51,10 @@ structure Recorder (S : Type) where
 
 /-- This records the actual accepted inputs and outputs, and refuses a pure-tableau mismatch. -/
 def start {S : Type} (path : System.FilePath) (physics : Physics S) (scale : Float)
-    (coords : S → List Float) (initial : Array S) (metadata : List (String × Json)) : IO (Recorder S) := do
+    (coords : S → List Float) (initial : Array S) (metadata : List (String × Json))
+    (branch : Array S → Except String Json := fun _ => .ok .null) : IO (Recorder S) := do
   let captured ← IO.mkRef (#[] : Array (Except String Json))
-  let observe (saved : SavedStep S) := captured.modify (·.push (recordRow physics scale coords saved))
+  let observe (saved : SavedStep S) := captured.modify (·.push (recordRow physics scale coords branch saved))
   let finish (count : Nat) (time : Float) (state : Array S) := do
     let rows ← captured.get
     unless rows.size = count do throw (IO.userError "md64: unfinished-trace")

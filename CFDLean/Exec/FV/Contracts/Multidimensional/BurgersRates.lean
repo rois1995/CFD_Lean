@@ -16,18 +16,18 @@ def burgersCoefficients [Scalar α] [ScalarSign α] [∀ k, OfNat α k]
     (topology : Indexed2D.Topology α (n * n) (2 * (n * n)) 0)
     (seam : Mesh2D.Periodic.SeamData α n) (method : CartesianBurgers.Reconstruction)
     (epsilon : α) (rule : CartesianWeno.Quadrature α) (u : Values α (n * n)) :
-    Fin (2 * (n * n)) → α :=
+    Values α (2 * (n * n)) :=
   let model : Model α (Area α) α := Periodic2D.burgersModel
   let ofTraces (reconstruct : ScalarReconstruction (Indexed2D.mesh grid topology)) :=
-    let traces := Periodic2D.stageTraces grid topology seam model reconstruct u
-    fun f => Mesh2D.PeriodicBurgers.dissipation grid.interior[f].area
-      (traces (.inl (f, false))) (traces (.inl (f, true)))
+    Periodic2D.withStageTraces grid topology seam model reconstruct u fun traces =>
+      Vector.ofFn fun f => Mesh2D.PeriodicBurgers.dissipation grid.interior[f].area
+        (traces (.inl (f, false))) (traces (.inl (f, true)))
   match method with
   | .firstOrder => ofTraces firstOrder
   | .vanLeer => ofTraces (Reconstruction2D.directional grid topology .vanLeer)
   | .weno =>
     let samples := CartesianWeno.faceSamples grid (scalarComponents α) (fun _ => true) epsilon rule u
-    fun f => CartesianWeno.foldFaceRate (M := Id) (model.speed grid.interior[f].area)
+    Vector.ofFn fun f => CartesianWeno.foldFaceRate (M := Id) (model.speed grid.interior[f].area)
       samples[f].1 samples[f].2
 
 theorem burgersSpeed_fits {a : Area (Eval p)} {b : Area ℝ} {l r : Eval p} {x y : ℝ}
@@ -48,8 +48,8 @@ theorem burgersCoefficients_fits
     (quadrature : RuleRelated rule exactRule) {u : Values (Eval p) (n * n)} {v : Values ℝ (n * n)}
     (states : RelatedValues Eval.Fits u v)
     (audit : method = .vanLeer → ∀ c f, directionalAudit u.get c f = .ok ()) (f : Fin (2 * (n * n))) :
-    (burgersCoefficients left lt ls method e rule u f).Fits
-      (burgersCoefficients right rt rs method epsilon exactRule v f) := by
+    ((burgersCoefficients left lt ls method e rule u).get f).Fits
+      ((burgersCoefficients right rt rs method epsilon exactRule v).get f) := by
   have traced (lr : ScalarReconstruction (Indexed2D.mesh left lt)) (rr : ScalarReconstruction (Indexed2D.mesh right rt))
       (h : ∀ c s, (lr u.get c (.inl (f, s))).Fits (rr v.get c (.inl (f, s)))) :
       let l := Periodic2D.stageTraces left lt ls Periodic2D.burgersModel lr u
@@ -62,12 +62,15 @@ theorem burgersCoefficients_fits
     · simp only [stageTraces_scalar, Indexed2D.incidentCell, ← geometry.neighbor f]
       exact h _ true
   cases method
-  · exact traced _ _ (fun c _ => states c)
-  · exact traced _ _ (fun c s => directional_vanLeer_fits lt rt states c f s (audit rfl c f))
+  · simpa only [burgersCoefficients, Periodic2D.withStageTraces_eq, ofFn_get] using
+      traced firstOrder firstOrder (fun c _ => states c)
+  · simpa only [burgersCoefficients, Periodic2D.withStageTraces_eq, ofFn_get] using
+      traced (Reconstruction2D.directional left lt .vanLeer) (Reconstruction2D.directional right rt .vanLeer)
+        (fun c s => directional_vanLeer_fits lt rt states c f s (audit rfl c f))
   · have samples := faceSamples_related scalarComponents_related geometry he quadrature states
       (fun _ => true) (fun _ => true) (fun _ _ =>
         (Array.all_eq_true'.2 (fun _ _ => rfl)).trans (Array.all_eq_true'.2 (fun _ _ => rfl)).symm)
-    simp only [burgersCoefficients, CartesianWeno.foldFaceRate_pure]
+    simp only [burgersCoefficients, ofFn_get, CartesianWeno.foldFaceRate_pure]
     apply finFoldl_related _ _ _ _ (evalNat_fits 0)
     intro i a b fit
     exact Eval.fitsMax fit (burgersSpeed_fits (geometry.area f) ((samples f).1 i) ((samples f).2 i))
