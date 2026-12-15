@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "pending", "MD64": "pending"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1594,6 +1594,13 @@ def c5_entropy_catalog_index(rows):
     for current, original in zip(record["results"], frozen["results"], strict=True):
         if any(current[key] != original[key] for key in ("id", "claim", "principles")):
             raise ValueError(f"C5 entropy claim differs from the freeze: {original['id']}")
+    accepted_revision = "27853e05f88e10d7923347bf1bc2a7f7ad9e5ec9"
+    acceptance = "reviews/CONTRACTS/C5-Entropy-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted_revision
+            or record.get("acceptance_record") != acceptance
+            or accepted_revision.encode() not in read_source(acceptance)
+            or record["results"] != json.loads(git_blob(accepted_revision, "specifications/CONTRACTS-C5-ENTROPY-results.json"))["results"]):
+        raise ValueError("C5 implementation acceptance differs from the reviewed bindings")
     mapped = catalog_index("C5", record)
     ns = "CFDLean.Exec.FV.Contracts.Entropy."
     bridge = "CFDLean.Verification.C5Verify."
@@ -1690,6 +1697,13 @@ def md64_catalog_index(rows):
     for current, original in zip(record["results"], frozen["results"], strict=True):
         if any(current[key] != original[key] for key in ("id", "claim", "principles")):
             raise ValueError(f"MD64 claim differs from the freeze: {original['id']}")
+    accepted_revision = "fb5e1e8ea757961088ba41cd2c398cd7631ff05a"
+    acceptance = "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted_revision
+            or record.get("acceptance_record") != acceptance
+            or accepted_revision.encode() not in read_source(acceptance)
+            or record["results"] != json.loads(git_blob(accepted_revision, "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"))["results"]):
+        raise ValueError("MD64 implementation acceptance differs from the reviewed bindings")
     mapped = catalog_index("MD64", record)
     if set(mapped) != set(MD64_COMPARATOR_BINDINGS.values()):
         raise ValueError("Missing or unexpected MD64 result bindings")
@@ -6518,6 +6532,14 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
         "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
         "benchmarks/ReviewCases/high_order_binary64_oracle.py",
+    ))
+    files.extend(ROOT / path for path in (
+        "reviews/CONTRACTS/C5-Entropy-Acceptance.md",
+        "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
+        "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
+        ".github/workflows/qualified-release.yml",
+        ".github/workflows/release.yml",
+        "benchmarks/ReviewCases/qualified_release_install.py",
     ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",

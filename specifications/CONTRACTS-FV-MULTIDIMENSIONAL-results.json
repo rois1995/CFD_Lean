@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-proposal.md",
-  "status": "pending",
+  "status": "accepted",
   "baseline": "cdb77305a63c9221f4708a3e59f3194253ca7d6a",
   "results": [
     {
@@ -137,5 +137,7 @@
   ],
   "reviewed_proposal_revision": "64524786682efd8a28818b32fc800f47ac5dbb38",
   "freeze_record": "reviews/CONTRACTS/FV-Multidimensional-Contract-Freeze.md",
-  "comparator": "Challenges/MD64.comparator.json"
+  "comparator": "Challenges/MD64.comparator.json",
+  "accepted_revision": "fb5e1e8ea757961088ba41cd2c398cd7631ff05a",
+  "acceptance_record": "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md"
 }

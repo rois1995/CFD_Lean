@@ -2,7 +2,7 @@ name: MD64 native replay
 
 on:
   pull_request:
-    branches: [develop, main, 'proposal/**', 'feat/**']
+    branches: [develop, 'proposal/**', 'feat/**']
     paths:
       - '.github/workflows/fv-multidimensional.yml'
       - 'CFDLean/Entropy/Scalar/**'
@@ -23,6 +23,7 @@ on:
       - 'FV2Burgers.lean'
       - 'FV2Main.lean'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

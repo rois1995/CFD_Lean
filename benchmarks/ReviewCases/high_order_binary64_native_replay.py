@@ -43,7 +43,7 @@ def piecewise(values):
     return expression
 
 
-def replay(executable, revision, toolchain, pins, work):
+def replay(executable, revision, toolchain, pins, work, qualification_output=None):
     executable_hash = digest(executable)
     common = {"schema_version": 1, "executable_sha256": executable_hash, "target": "linux-x86_64-sse2-le",
               "lean_toolchain": "leanprover/lean4:v4.36.0", "compiler_sha256": digest(toolchain / "bin/clang"),
@@ -209,6 +209,15 @@ def replay(executable, revision, toolchain, pins, work):
         bad = case(WENO)
         bad["scheme"]["weno_epsilon"] = 0
         invoke("zero WENO regularization refused by case reader", bad, failure=(1, "epsilon"))
+    if qualification_output is not None:
+        qualification_output.mkdir(parents=True, exist_ok=True)
+        for method in pins:
+            name = executable_hash + ".json"
+            source = fixture / method / name
+            require(digest(source) == hashes[method], f"{method}: final qualification differs from replay")
+            output = qualification_output / method
+            output.mkdir()
+            (output / name).write_bytes(source.read_bytes())
     return {"commit": revision, "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
             "runner": os.getenv("ImageVersion", "local"), "executable_sha256": executable_hash,
             "scientific_revisions": pins, "qualification_sha256": hashes, "controls": observed,
@@ -221,13 +230,15 @@ def main():
     parser.add_argument("toolchain", type=Path)
     parser.add_argument("--muscl-pin", required=True)
     parser.add_argument("--weno-pin")
+    parser.add_argument("--qualification-output", type=Path)
     options = parser.parse_args()
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     pins = {MUSCL: options.muscl_pin}
     if options.weno_pin:
         pins[WENO] = options.weno_pin
     with tempfile.TemporaryDirectory(prefix="cfdlean-ho64-fixtures-") as work:
-        result = replay(options.executable.resolve(), revision, options.toolchain, pins, Path(work))
+        result = replay(options.executable.resolve(), revision, options.toolchain, pins, Path(work),
+                        options.qualification_output)
         print(json.dumps(result, indent=2, sort_keys=True))
 
 

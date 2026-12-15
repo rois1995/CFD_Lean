@@ -1,0 +1,125 @@
+# Qualified releases and private installation
+
+A qualified bundle ties the exact Linux x86-64 native executables to
+their build logs, Lean and compiler pins, accepted scientific results,
+and machine replays. The distribution authority verifies and signs the
+exact manifest. The ordinary source release and the private bundle have
+separate release records.
+
+| Path | Runtime authority and evidence |
+| --- | --- |
+| First-order Burgers Rusanov SSPRK3 | The exact FP3 executable SHA-256 selects the administrator-installed record at `/usr/share/cfdlean/fp3-qualified/<sha256>.json`. Its scientific revision and checker are pinned by the accepted native selector. |
+| Periodic uniform HO64 Burgers MUSCL and WENO | Each method has an independent file at `/usr/share/cfdlean/ho-binary64-qualified/<method>/<sha256>.json`. The two method IDs are `burgers-muscl-vanleer-ssprk3` and `burgers-weno-js5-ssprk3`. |
+| Fixed periodic MD64 Burgers and Euler | The captured ordinary solver trace and the route-specific replay executable provide the checked certificate. |
+| Conditional exact entropy | The C5 and MD64 results retain their theorem premises. Native rounded diagnostics and empirical convergence are separate records. |
+
+An otherwise eligible FP3 or HO64 request with a missing or mismatched
+qualification reports `native-qualification-unavailable`. FP2 follows
+its pre-existing qualification path. This bundle provides the three
+FP3 and HO64 records listed above. [Saved-run methods](run-output.md) ·
+[MD64 scope and replays](md64.md).
+
+## Assemble and review a bundle
+
+Use a fresh checkout with the pinned Lean and Mathlib toolchain, Linux
+x86-64, Python 3.12, Git, GNU binutils, `bubblewrap` and `gdb`.
+The capture requires the build commands and the native environment
+observations. Use an empty local build directory and the pinned
+dependency cache. For a tagged bundle, check out the verified annotated
+tag from the first-parent history of `origin/main`.
+
+```bash
+git fetch origin main --tags
+git worktree add --detach /tmp/cfdlean-v0.4.0 v0.4.0
+cd /tmp/cfdlean-v0.4.0
+python3 scripts/capture_qualified_release.py "$PRIVATE_STAGE/payload" \
+  --version v0.4.0 --tag v0.4.0
+python3 scripts/qualified_release.py "$PRIVATE_STAGE/payload" "$PRIVATE_STAGE/bundle" \
+  --valid-from "$AUTHORIZED_VALID_FROM_UTC" --expires "$AUTHORIZED_EXPIRES_UTC"
+```
+
+Set `PRIVATE_STAGE` to an administrator-controlled private staging
+directory. Supply the agreed UTC dates in `YYYY-MM-DDTHH:MM:SSZ` form.
+Using the same captured bytes and dates produces the same
+`payload.tar.gz` and `manifest.json`. Build logs from separate
+recompilations and native timings are measurements for their own build
+environment. The reviewer checks the final tagged package, its replays
+and digests before the authority signs it.
+
+The authority signs the unchanged manifest in the namespace
+`cfdlean-qualified-release-v1`. Its pre-provisioned allowed-signers
+file and authorized principal come from the trusted installation
+environment. Keep the bundle, signed record material and package
+digests on the approved private channel. Public workflows can publish
+unsigned drafts and test receipts labeled `not for distribution`.
+The FP3 workflow run and the release gate both label the historical
+`fp3-native-replay` upload as test evidence. Its reviewed native job
+and artifact identifier retain their exact binding.
+[OpenSSH signature verification](https://man.openbsd.org/ssh-keygen#-Y).
+
+## Install, update and roll back
+
+On Linux, point the installer at the delivered directory containing
+`manifest.json`, `manifest.sig` and `payload.tar.gz`. The operator
+supplies the trust anchor and principal and may supply the authority's
+revocation file with `--revocations`. Protect the trust anchor and
+installation root with administrative ownership.
+
+```bash
+sudo python3 scripts/install_qualified_release.py install "$DELIVERED_BUNDLE" \
+  --allowed-signers /etc/cfdlean/allowed_signers --principal "$AUTHORIZED_PRINCIPAL"
+```
+
+The installer verifies the signature, time interval, exact archive
+members and their digests, and the method and executable pairing. It
+writes the three verified records before switching one generation link.
+The selected executables are in
+`/usr/local/lib/cfdlean/qualified/current/bin`. An interrupted update
+keeps either the previous complete selection or the new complete
+selection. Different bytes for an existing executable and method
+record cause refusal before replacing any installed record. Repeat
+`install` for an upgrade with its approved package. The command
+prints the selected manifest SHA-256.
+
+```bash
+sudo python3 scripts/install_qualified_release.py rollback "$PREVIOUS_MANIFEST_SHA256" \
+  --allowed-signers /etc/cfdlean/allowed_signers --principal "$AUTHORIZED_PRINCIPAL"
+sudo python3 scripts/install_qualified_release.py withdraw "$EXECUTABLE_SHA256"
+```
+
+Rollback verifies the stored manifest and its signature, checks the
+current validity and trust configuration, and requires the original
+records to still be installed. A withdrawal removes the three
+qualification records for the selected executable digest. New eligible
+solver requests then report `native-qualification-unavailable`.
+The solver's runtime checks use those administrator-installed records.
+Signature, expiry and revocation enforcement occurs at install,
+upgrade or rollback. The administrator withdraws an installed
+permission when it expires or should be revoked. Repeat withdrawal
+safely if a previous operation was interrupted.
+
+## Reproduce success and refusal
+
+The complete installed-native smoke uses an isolated staging root and
+an ephemeral test signer. It runs actual FP3, HO64 MUSCL and HO64 WENO
+cases, swaps the method records in a test namespace, then tests
+withdrawal. Run it from the source checkout that produced the draft
+bundle.
+
+```bash
+python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$DRAFT_BUNDLE"
+```
+
+For authority acceptance, use the actual delivered package with the
+approved trust anchor before exercising its installed `fv1d`. Record
+the installer-reported manifest digest, the saved run's executable
+digest and its qualification record digest. Inspect the accepted
+`guarantees.results` row and confirm refusal in an isolated namespace
+with the selected runtime record absent. The [saved-run guide](run-output.md)
+describes the request files. The [MD64 guide](md64.md) gives independent
+Euler and Burgers replays with the packaged replay executables.
+
+The private distribution stage currently awaits the authorized signing
+configuration and approved private delivery channel. The public source
+revision and unsigned fixture results are tracked in the release and
+review records. [Qualified release contract](../../specifications/CONTRACTS-FV-QUALIFIED-RELEASE-proposal.md).

@@ -3,7 +3,7 @@
 This file contains work that is actionable or close enough to guide near-term implementation. Long-horizon ideas
 belong in `FUTURE.md`; persistent architectural rules belong in `PRINCIPLES.md`.
 
-Status reflects the v0.3.0 release and its develop baseline.
+Status covers the independently accepted composability, HO64, C5 and MD64 work and the separately gated qualified delivery.
 
 ## Solver output and analysis
 
@@ -19,29 +19,18 @@ blocks and which bindings have acceptance. Keep the graded, sheared and
 indexed routes and their separate evidence while extending the periodic
 reference geometries.
 
-1. Cross-check the executable options, claim scopes and run manifest against
-   the production drivers and theorem evidence. The
-   [composability contract](../specifications/CONTRACTS-COMPOSABILITY-proposal.md)
-   specifies the inventory, negative controls and preserved native replays.
-   [Independent freeze](../reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md)
-2. Extend binary64 trajectory certification to periodic uniform Burgers
-   Rusanov MUSCL van Leer and WENO-JS5 with SSPRK3. Retain the existing
-   first-order FP3 and componentwise interval evidence.
-3. Establish fully discrete scalar entropy under explicit CFL conditions.
-   Extend the Forward Euler result to the SSP tableaus and test sufficient
-   conditions for accepting higher-order steps.
-4. Extend certification to periodic Cartesian Burgers in 2D and periodic
-   Euler in 1D and 2D. Keep model-specific invariant-domain and physical
-   entropy assumptions explicit. Compare at common final times on successive
-   grids and isolate temporal error.
-5. Tie reviewed executables to authenticated qualification records and verify
-   package installation and rollback on the authorized private distribution
-   path. Treat the production record and the sandbox replay fixture as
-   separate trust inputs.
+The first four workstreams have independent cumulative acceptance.
+The [composability acceptance](../reviews/CONTRACTS/COMPOSABILITY-Acceptance.md),
+[HO64 acceptance](../reviews/CONTRACTS/HO-BINARY64-Acceptance.md),
+[C5 acceptance](../reviews/CONTRACTS/C5-Entropy-Acceptance.md) and
+[MD64 acceptance](../reviews/CONTRACTS/FV-Multidimensional-Acceptance.md)
+record their scopes and exact revisions.
 
-Each workstream requires an independent freeze, cumulative implementation
-acceptance and green Integration CI on the exact candidate before integration.
-The release has its own independent review and complete release gate.
+The operational release step is a signed private delivery of the
+reviewed tagged package and a clean installed replay. The existing
+condition for advancement is the authorized signing configuration and
+approved private channel. Preserve the FP3 and HO64 authority lifecycles
+and exact digest pairings. [Qualified release runbook](../docs/guides/qualified-release.md).
 
 ## Next multidimensional milestone
 

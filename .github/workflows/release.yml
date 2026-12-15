@@ -19,7 +19,7 @@ jobs:
       release: true
   # FP-1: the root comparator step only loops over Challenges/*.comparator.json, so the FP jobs run here too.
   fp:
-    name: FP verification
+    name: FP verification (test evidence, not for distribution)
     uses: ./.github/workflows/fp-verification.yml
     with:
       release: true
@@ -29,13 +29,22 @@ jobs:
   materialization:
     name: Indexed finite-volume native parity and cost
     uses: ./.github/workflows/fv-state-materialization.yml
+  c5:
+    name: Exact scalar entropy and native diagnostics
+    uses: ./.github/workflows/c5-entropy.yml
+  md64:
+    name: Multidimensional native qualification
+    uses: ./.github/workflows/fv-multidimensional.yml
+  qualified:
+    name: Qualified package and isolated installation
+    uses: ./.github/workflows/qualified-release.yml
   gate:
     name: Release checks / Lean verification
-    needs: [release, fp, certificates, materialization]
+    needs: [release, fp, certificates, materialization, c5, md64, qualified]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Require all release jobs to pass
         env:
-          ALL_PASSED: ${{ needs.release.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' }}
+          ALL_PASSED: ${{ needs.release.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' && needs.c5.result == 'success' && needs.md64.result == 'success' && needs.qualified.result == 'success' }}
         run: test "$ALL_PASSED" = true

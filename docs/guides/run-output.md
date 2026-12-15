@@ -209,7 +209,7 @@ replays the native path in an isolated namespace. The release workflow packages
 the tested binary and its matching record for review alongside the source,
 compiler, linker, disassembly and replay evidence. The distribution authority
 installs the authenticated record only alongside the matching binary after that
-review. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
+review. The [qualified release runbook](qualified-release.md) covers the signed bundle, all three runtime records and administrative withdrawal. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
 the trust assumptions for the shared mesh width, callback and stored trace.
 The [FP3 development acceptance](../../reviews/CONTRACTS/FP3-RUN-Acceptance.md)
 links the exact tested executable, comparator reports and artifact digests.

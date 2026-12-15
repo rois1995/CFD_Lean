@@ -1,6 +1,6 @@
 # CFD_Lean roadmap index
 
-Status reflects the v0.3.0 release and its develop baseline.
+Status includes the accepted verification workstreams and the qualified native release runbook.
 
 This file is intentionally short. It answers four questions:
 
@@ -22,7 +22,8 @@ scope covers a single update. M6 multi-step composition remains open.
 The [ordered verification work](roadmap/NEXT.md#finite-volume-verification)
 covers executable composability, higher-order binary64 certificates,
 fully discrete entropy, periodic Euler and multidimensional certification,
-and private distribution. Each mathematical scope keeps its own review
+and authenticated private distribution. The operational stage awaits the
+authorized authority and private channel. Each mathematical scope keeps its own review
 and CI gate. The [research roadmap](roadmap/FUTURE.md) tracks longer-term
 geometry, physics and solver work.
 

@@ -1,4 +1,5 @@
 name: FP verification
+run-name: FP verification (test evidence, not for distribution)
 
 # FP-1 (specifications/FP1-binary64-standard-model-proposal.md, frozen in reviews/FP1/Contract_Freeze.md).
 # Two jobs, never part of Integration CI and never a required check for PRs outside the FP paths:
