@@ -39,19 +39,23 @@ collecting a trace. No retry with a different precision or recalculation using
 observed states as reference centers is part of the certificate.
 
 Reuse the existing limits of 64 cells, 128 requested steps and endpoint
-magnitude `2^1024`. Limit the numerator magnitude and positive denominator
-of each high-order budget to fewer than 4097 bits, independently of method.
-This covers the exact boundary-control budgets of both paths. At capacity,
+magnitude `2^1024`. For a qualified high-order request, have the collector test `abs(numerator) <
+2^4096` and `denominator < 2^4096` on each reduced rational before capturing
+cells or steps, independently of method. A failing check gives the dedicated
+record `resource-limit` at prefix 0, slot 0. The ordinary rational parser and
+the shared `budgetAt` retain their existing rules. The numerical size bound
+covers the exact boundary-control budgets of both paths. At capacity,
 the interval replay evaluates at most 384 FE instructions, 256 blends and
 49,152 WENO edge evaluations. An upper estimate of 200 rounded primitives
 per edge, plus the per-cell transfers, updates, blends and summary, gives
 fewer than 12 million rounded arithmetic operations. Arithmetic is on finite
 rationals. The 1024-bit fractional grid and endpoint magnitude cap restrict
-stored endpoint integers to at most 2049 bits. The expression evaluator and
-the fixed JSON schema bound overhead per stage. The estimates exclude case
-parsing and the initial executable digest. The output contains at most
+rounded stage endpoint integers to at most 2049 bits. Exact initial singletons
+use the 1074-bit grid and require at most 2099 bits. The expression evaluator
+and the fixed JSON schema bound overhead per stage. The estimates exclude case
+and request parsing and the initial executable digest. The output contains at most
 40,960 stage-cell enclosure pairs. A worst-case rational endpoint takes up
-to about 930 decimal characters, so the pairs use about 76 MiB before words,
+to about 930 decimal characters, so the pairs use about 76 MB before words,
 keys and provenance. The native replay must measure whole-run peak resident
 memory and the actual manifest bytes alongside elapsed time and the reported
 per-grid bounds.
@@ -71,15 +75,17 @@ final time, at least four saved steps on every positive case, the earlier
 quantitative bounds, independent outward comparison at 160 bits, exact
 fractions for the small oracle, fully ordered exact word replay and all frozen
 failure controls. If the independent comparison at 160 bits is inconclusive,
-repeat only the independent oracle at 320 bits. A soundness failure is still
-a failing control.
+repeat only the independent oracle at 320 bits and archive both outcomes. A
+soundness failure or an inconclusive result at 320 bits fails the control.
 Record wall time, interval width and weighted error bounds per grid using the
 actual new WENO working precision. The bound could still be too wide. In that
 case leave the workstream open and review the result against the unchanged
 thresholds. Exercise a qualified WENO request at 96 bits and a qualified MUSCL
 request at 1024 bits. Each must refuse `invalid-parameters` at prefix zero.
-Also request a zero width budget on the qualified smooth WENO case. Require a
-`width-budget` refusal at prefix 1, output slot 1.
+Also request a zero width budget on the qualified eight-cell smooth WENO case
+with its original weighted budget. Require a `width-budget` refusal at prefix 1,
+output slot 1. On a qualified request, use the integer `2^4096` as a budget and
+require `resource-limit` at prefix 0, slot 0.
 
 ## Statement and source bindings
 
@@ -92,12 +98,13 @@ bindings. `muscl_record_sound` and `weno_record_sound` both use the updated
 checked trace type, and their transitive statement definitions change. Record
 the exact new types and bindings in the result map and kernel audit. Re-pin
 both native variants to the earlier commit that first supplies their final
-checked theorem and comparator statement. Rebuild both qualifications and
-rerun both native replays. The MUSCL arithmetic, thresholds and precision,
+checked theorem and comparator statement. Replace the previous MUSCL revision
+`4adcbea3c3c983ba213df464a4c4204321cc5e91` in the active result map. Rebuild both
+qualifications and rerun both native replays. The MUSCL arithmetic, thresholds and precision,
 and the previously accepted precision-80 path, retain their original scope.
 
-The native binary digest continues to use the running Linux process image.
-The implementation invokes the system SHA-256 utility by its administrator-
-controlled absolute path, instead of resolving that command through the user
-environment. Apply the original checklist against copied kernels and the
-independent final acceptance to the complete workstream.
+Hash the bytes of `/proc/self/exe` in the running process, using the existing
+`CaseFile.Sha256.hash` primitive and the same pattern as the existing FP3
+loader. The qualification trust assumptions retain the original scope. Apply
+the original checklist against copied kernels and the independent final
+acceptance to the complete workstream.
