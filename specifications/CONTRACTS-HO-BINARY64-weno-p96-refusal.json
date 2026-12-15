@@ -1,0 +1,64 @@
+{
+  "case": {
+    "schema_version": 1,
+    "model": {
+      "name": "burgers"
+    },
+    "scheme": {
+      "reconstruction": "weno-js5",
+      "weno_epsilon": 3.0517578125e-05
+    },
+    "time": {
+      "integrator": "ssprk3",
+      "policy": "fixed",
+      "cfl": 0.03125,
+      "cfl_max": 0.5,
+      "final_time": 0.015625
+    },
+    "mesh": {
+      "cells": 8,
+      "grading": {
+        "kind": "uniform"
+      }
+    },
+    "initial_condition": {
+      "sampling": {
+        "kind": "center"
+      },
+      "u": "1 + sin(2*pi*(x+1/64))/8 + cos(4*pi*x)/64"
+    }
+  },
+  "request": {
+    "schema_version": 1,
+    "methods": {
+      "burgers-high-order-weighted-l1": {
+        "precision": 96,
+        "width_budget": "1/274877906944",
+        "weighted_l1_budget": "1/274877906944",
+        "max_steps": 128
+      }
+    }
+  },
+  "exit": 0,
+  "native_final_time": 0.015625,
+  "native_steps": 5,
+  "record": {
+    "width_word": "4593671619917905920",
+    "trace": [],
+    "status": "rejected",
+    "scientific_revision": "22ac29d8d951410a99f6c157df6dd94ea513353f",
+    "schema_version": 1,
+    "request_sha256": "890185ae2aa08192e0b23e5760190989ebce244c6416f64cd1235062c005cd28",
+    "regularization_word": "4539628424389459968",
+    "reason": "width-budget",
+    "qualification_sha256": "d53188eac655c1cc6341527233b6f3359ac34e1e2a92ea7442ba32ca6818d2bd",
+    "prefixes": [],
+    "method": "burgers-weno-js5-ssprk3",
+    "failing_slot": 4,
+    "failing_prefix": 3,
+    "executable_sha256": "81c9f4f9cb2721cb0508ad2a827421944017b8c441129605585f89d785a19c3d",
+    "disposition": "refused",
+    "checker_theorem": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound",
+    "case_sha256": "5b4ec0a050612c18d83b04c8eebec545ce136d89c4152b16a475b7fce248b8ae"
+  }
+}

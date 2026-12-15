@@ -89,6 +89,13 @@
   },
   "weno_precision_amendment": {
     "scope": "specifications/CONTRACTS-HO-BINARY64-weno-precision-amendment.md",
-    "status": "proposed"
+    "status": "proposed",
+    "prior_review": {
+      "head": "d98a90ff461ff9fe3858b68a4c6c0103bc52f838",
+      "session": "07b9ca23-493a-453b-832e-649de598e510",
+      "verdict": "CHANGES_REQUIRED",
+      "digest": "6bbf6c609a1204eac414268fd94fd5c004def5ed58ccd86209da938cf13888a4"
+    },
+    "baseline_refusal": "specifications/CONTRACTS-HO-BINARY64-weno-p96-refusal.json"
   }
 }
