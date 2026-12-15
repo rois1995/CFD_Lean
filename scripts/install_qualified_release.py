@@ -152,6 +152,7 @@ def unpack(archive, payload, files):
 
 
 def verify_payload(payload, manifest):
+    require(stat.S_ISDIR(payload.lstat().st_mode), "payload must be a real directory")
     files = inventory(payload)
     require(files == manifest["files"], "payload membership or byte digest differs")
     for name, info in files.items():
