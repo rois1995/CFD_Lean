@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces
 import CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial
 import CFDLean.Exec.FV.Contracts.Multidimensional.Checks
 

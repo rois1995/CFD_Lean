@@ -155,6 +155,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" [label="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial", path="CFDLean/Exec/FV/Contracts/Multidimensional/BurgersSpatial.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation" [label="CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation", path="CFDLean/Exec/FV/Contracts/Multidimensional/CartesianRelation.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" [label="CFDLean.Exec.FV.Contracts.Multidimensional.Checks", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.Checks", path="CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors" [label="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors", path="CFDLean/Exec/FV/Contracts/Multidimensional/DirectionalNeighbors.lean"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" [label="CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces", path="CFDLean/Exec/FV/Contracts/Multidimensional/MaterializedTraces.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [label="CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture", path="CFDLean/Exec/FV/Contracts/Multidimensional/NativeCapture.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Stages" [label="CFDLean.Exec.FV.Contracts.Multidimensional.Stages", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.Stages", path="CFDLean/Exec/FV/Contracts/Multidimensional/Stages.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces" [label="CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces", path="CFDLean/Exec/FV/Contracts/Multidimensional/WenoFaces.lean"];
@@ -683,6 +685,7 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Discrete.Periodic.WenoStencil" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Discrete"];
@@ -868,9 +871,11 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates" -> "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates" -> "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates" -> "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord" -> "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" -> "CFDLean.Exec.FV.CartesianBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" -> "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" -> "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation" -> "CFDLean.Exec.E1.DyadicRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -880,6 +885,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" -> "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors" -> "CFDLean.Exec.FV.Reconstruction2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" -> "CFDLean.Exec.FV.Contracts.Multidimensional.Stages" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" -> "CaseFile.Float64" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
@@ -1759,6 +1766,7 @@ digraph {
   "FV2Burgers" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Burgers" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "CFDLean.Exec.FV.CartesianBurgers" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];

@@ -1093,6 +1093,20 @@
       "path": "CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/DirectionalNeighbors.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/MaterializedTraces.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
       "label": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
@@ -4792,6 +4806,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.CartesianBurgers",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianBurgers",
       "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Exec",
@@ -6086,6 +6107,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
       "kind": "import",
@@ -6102,6 +6130,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
       "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6165,6 +6200,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
+      "target": "CFDLean.Exec.FV.Reconstruction2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -12318,6 +12367,13 @@
     {
       "source": "FV2Main",
       "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
