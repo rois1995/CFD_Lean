@@ -1,6 +1,5 @@
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy
-import FV2Main
 
-/-! Connect the Cartesian Euler trajectory and ordinary native profiles to reproducible CI. -/
+/-! Audit Cartesian Euler trajectory bounds and physical entropy. The native entry point is built as the separate fv2d target. -/
