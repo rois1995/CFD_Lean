@@ -1,4 +1,4 @@
-name: MD64 Cartesian Burgers
+name: MD64 native replay
 
 on:
   pull_request:
@@ -7,13 +7,15 @@ on:
       - '.github/workflows/fv-multidimensional.yml'
       - 'CFDLean/Entropy/Scalar/**'
       - 'CFDLean/Exec/FV/**'
-      - 'CFDLean/Verification/FVMultidimensionalBurgers.lean'
-      - 'benchmarks/MD64BurgersReplay.lean'
+      - 'CFDLean/Verification/FVMultidimensional*.lean'
+      - 'CFDLean/Exec/E1/EulerInterval*.lean'
+      - 'benchmarks/MD64*Replay.lean'
       - 'benchmarks/ReviewCases/multidimensional_*.py'
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.toml'
       - 'FV1DUnifiedDriver.lean'
+      - 'FVMain.lean'
       - 'FV2Burgers.lean'
       - 'FV2Main.lean'
   workflow_dispatch:
@@ -22,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: md64-cartesian-${{ github.ref }}
+  group: md64-native-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -57,4 +59,36 @@ jobs:
         with:
           name: md64-cartesian-burgers
           path: ${{ runner.temp }}/md64-cartesian/
+          if-no-files-found: error
+
+  euler-line:
+    name: Euler line margins and native prefixes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and verify the actual native paths
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.FVMultidimensionalEulerLine fv1d md64EulerLineReplay
+          report="$RUNNER_TEMP/md64-euler-line"
+          mkdir -p "$report"
+          python3 benchmarks/ReviewCases/multidimensional_euler_line_replay.py .lake/build/bin/fv1d .lake/build/bin/md64EulerLineReplay "$report/native"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv1d .lake/build/bin/md64EulerLineReplay lean-toolchain lake-manifest.json
+            (cd "$report" && find . -type f ! -name provenance.txt -print0 | sort -z | xargs -0 sha256sum)
+          } > "$report/provenance.txt"
+      - name: Upload the exact cases and qualified machine replay
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-euler-line
+          path: ${{ runner.temp }}/md64-euler-line/
           if-no-files-found: error

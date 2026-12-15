@@ -152,3 +152,8 @@ root = "E1ShadowBurgersReplay"
 name = "md64BurgersReplay"
 srcDir = "benchmarks"
 root = "MD64BurgersReplay"
+
+[[lean_exe]]
+name = "md64EulerLineReplay"
+srcDir = "benchmarks"
+root = "MD64EulerLineReplay"

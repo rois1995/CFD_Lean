@@ -485,6 +485,13 @@ theorem conservedEulerTransfer_fits {gamma : Eval p} {g : ℝ} {x y : EulerState
       (FV.rusanov (FV1D.Compatibility.eulerProfileModel g Real.sqrt exactValid) Scalar.half 1 u v) :=
   sharedFlux_fits hg hx hy
 
+/-- The legacy line assembly calls the same Rusanov transfer with unit area. -/
+theorem legacyEulerTransfer_fits {gamma : Eval p} {g : ℝ} {x y : EulerState (Eval p)}
+    {u v : EulerState ℝ} (hg : gamma.Fits g) (hx : EulerFits x u) (hy : EulerFits y v) :
+    EulerFits (FV.rusanov ((intervalEulerModel gamma).toShared x (fun _ => true)) Scalar.half () x y)
+      (FV.rusanov ((realEulerModel g).toShared u (fun _ => true)) Scalar.half () u v) :=
+  sharedFlux_fits hg hx hy
+
 theorem conservedEulerBlend_fits {a b : Eval p} {s t : ℝ} {xs ys : Array (EulerState (Eval p))}
     {us vs : Array (EulerState ℝ)} (ha : a.Fits s) (hb : b.Fits t)
     (hx : ArrayRel EulerFits xs us) (hy : ArrayRel EulerFits ys vs) :

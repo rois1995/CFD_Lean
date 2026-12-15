@@ -3,7 +3,7 @@
 
 An arrow points from the importing layer to the layer it depends on. Layer edges summarize direct imports between distinct layers.
 
-The module graph contains 545 modules and 1407 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
+The module graph contains 561 modules and 1438 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
 
 [Architecture guide](../ARCHITECTURE.md) · [GRAPHML](generated/graphs/imports.graphml) · [DOT](generated/graphs/imports.dot) · [JSON](generated/graphs/imports.json) · [Layer data](generated/imports.json) · [Mermaid source](generated/imports.mmd)
 
@@ -71,6 +71,7 @@ flowchart TD
     n_13 --> n_12
     n_13 --> n_9
     n_9 --> n_4
+    n_9 --> n_11
     n_9 --> n_7
     n_9 --> n_12
     n_9 --> n_8
@@ -83,7 +84,7 @@ flowchart TD
 | --- | --- | ---: |
 | Benchmarks | Discrete | 6 |
 | Benchmarks | Entry points | 13 |
-| Benchmarks | Exec | 105 |
+| Benchmarks | Exec | 107 |
 | Benchmarks | Schemes | 2 |
 | Benchmarks | Verification | 2 |
 | Discrete | Geometry | 1 |
@@ -94,13 +95,13 @@ flowchart TD
 | Entropy | Geometry | 1 |
 | Entropy | Schemes | 3 |
 | Entropy | Time | 1 |
-| Entry points | Exec | 20 |
-| Exec | Discrete | 8 |
+| Entry points | Exec | 22 |
+| Exec | Discrete | 9 |
 | Exec | Entropy | 4 |
-| Exec | Entry points | 7 |
+| Exec | Entry points | 9 |
 | Exec | Physics | 1 |
 | Exec | Schemes | 16 |
-| Exec | Time | 1 |
+| Exec | Time | 2 |
 | Foundations | Physics | 1 |
 | Geometry | Discrete | 2 |
 | Geometry | Foundations | 1 |
@@ -129,7 +130,8 @@ flowchart TD
 | Tooling | Library | 2 |
 | Tooling | Verification | 1 |
 | Verification | Entropy | 2 |
-| Verification | Exec | 87 |
+| Verification | Entry points | 1 |
+| Verification | Exec | 89 |
 | Verification | Library | 2 |
 | Verification | Papers | 86 |
 | Verification | Schemes | 6 |

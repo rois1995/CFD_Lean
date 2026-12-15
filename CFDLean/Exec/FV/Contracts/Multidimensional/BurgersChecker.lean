@@ -27,17 +27,6 @@ private theorem generated_related (p : Nat) (h : 2 ≤ n) :
   generatedGeometry_related h (fun k => constant p k) (fun k => by
     simpa only [Rat.cast_natCast] using constant_fits p (k : ℚ)) (evalNat_fits 0)
 
-def auditEvery {d : Nat} {ε X : Type} (check : Fin d → Except ε X) : Except ε (Array X) :=
-  (Array.ofFn check).mapM id
-
-theorem auditEvery_sound {d : Nat} {ε X : Type} {check : Fin d → Except ε X} {out : Array X}
-    (success : auditEvery check = .ok out) (i : Fin d) : ∃ x, check i = .ok x := by
-  have mapped := mapM_sound success
-  have atInput : i.val < (Array.ofFn check).size := by simp
-  have atOutput := mapped.size_eq ▸ atInput
-  exact ⟨out[i.val]'atOutput, by
-    simpa only [id_eq, Array.getElem_ofFn] using mapped.cell i.val atInput atOutput⟩
-
 private def limiterChecks (u : Values (Eval p) (n * n)) : Except Failure (Array Unit) :=
   auditEvery fun f =>
     let (d, c) := (faceIndex n).symm f
@@ -57,33 +46,6 @@ private theorem limiterChecks_sound {u : Values (Eval p) (n * n)} {out : Array U
   have cell : cellIndex n k = c := (cellIndex n).apply_symm_apply c
   rw [cell] at got
   simpa only [directionalAudit, same] using got
-
-/-- Check each exact local Courant upper bound without the native comparison tolerance. -/
-def cflChecks {d : Nat} (dt : Eval p) (rate : Values (Eval p) d) : Except Refusal (Array ℚ) :=
-  auditEvery fun i => do
-    let box ← (dt * rate[i]).result.mapError .interval
-    if box.hi > 1 / 2 then throw .cfl
-    return box.hi
-
-theorem cflChecks_sound {d : Nat} {dt : Eval p} {step : ℝ} {rate : Values (Eval p) d} {exactRate : Fin d → ℝ}
-    (time : dt.Fits step) (encloses : ∀ i : Fin d, Eval.Fits rate[i] (exactRate i)) {out : Array ℚ}
-    (checked : cflChecks dt rate = .ok out) (i : Fin d) :
-    step * exactRate i ≤ 1 / 2 := by
-  obtain ⟨upper, valid⟩ := auditEvery_sound checked i
-  simp only [Fin.getElem_fin] at valid
-  have fit := Eval.fitsMul time (encloses i)
-  cases interval : (dt * rate[i.val]).result with
-  | error msg => simp [interval, Except.mapError, bind, Except.bind] at valid
-  | ok box =>
-    have bound : box.hi ≤ 1 / 2 := by
-      by_contra cap
-      have gt : box.hi > 1 / 2 := lt_of_not_ge cap
-      simp only [interval, Except.mapError, bind, Except.bind, gt, ite_true] at valid
-      cases valid
-    have h : box.Contains (step * exactRate i) := by simpa [Eval.Fits, Fin.getElem_fin, interval, Encloses] using fit
-    refine h.2.trans ?_
-    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
-      (Rat.cast_le.mpr bound : (box.hi : ℝ) ≤ ((1 / 2 : ℚ) : ℝ))
 
 def intervalBurgersRates (p : Nat) (h : 2 ≤ n) (method : CartesianBurgers.Reconstruction) (epsilon : Eval p)
     (u : Values (Eval p) (n * n)) : Values (Eval p) (n * n) :=

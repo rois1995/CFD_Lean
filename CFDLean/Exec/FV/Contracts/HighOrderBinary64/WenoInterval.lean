@@ -154,6 +154,16 @@ private theorem wenoCell_fits {n m : Nat} (size : n = m)
   exact ⟨wenoEdge_fits he (gather_fits hw nextIdx prevIdx i) (gather_fits hu nextIdx prevIdx i),
     wenoEdge_fits he (gather_fits hw prevIdx nextIdx i) (gather_fits hu prevIdx nextIdx i)⟩
 
+/-- Both endpoints of the shared periodic WENO cell in their native order. -/
+theorem periodicWenoCell_fits {n m : Nat} (size : n = m)
+    {epsilon : Eval p} {regularization : ℝ} {w u : Fin n → Eval p} {a v : Fin m → ℝ}
+    (he : epsilon.Fits regularization) (hw : ∀ i, (w i).Fits (a (Fin.cast size i)))
+    (hu : ∀ i, (u i).Fits (v (Fin.cast size i))) (i : Fin n) :
+    ((wenoCell epsilon w u i).1).Fits (wenoCell regularization a v (Fin.cast size i)).1 ∧
+    ((wenoCell epsilon w u i).2).Fits (wenoCell regularization a v (Fin.cast size i)).2 := by
+  obtain ⟨l, r⟩ := wenoCell_fits size he hw hu i
+  exact ⟨l, r⟩
+
 private theorem uniformWidth_fits {width : Eval p} {dx : ℝ} (related : width.Fits dx) (cells i : Nat) :
     (widthAt ((FV1D.MeshOption.uniform width).toWidths cells) i).Fits
       (widthAt ((FV1D.MeshOption.uniform dx).toWidths cells) i) := by
