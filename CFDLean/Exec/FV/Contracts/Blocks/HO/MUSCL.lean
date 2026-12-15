@@ -106,7 +106,7 @@ theorem directional_muscl_midpoints {n : ℕ} (g : Grid ℝ n)
   obtain ⟨d, row, col⟩ := face
   obtain ⟨i, j⟩ := cell
   fin_cases d <;> cases side <;>
-    simp [Reconstruction2D.directional, directionalNeighbors, show (Scalar.two : ℝ) = 2 from rfl]
+    simp [Reconstruction2D.directional, Reconstruction2D.directionalNeighbors, directionalNeighbors, show (Scalar.two : ℝ) = 2 from rfl]
 
 /-- At each direction the two actual traces average to the mean. -/
 theorem directional_muscl_mean {n : ℕ} (g : Grid ℝ n)
