@@ -266,7 +266,7 @@ def inventory(payload):
 
 
 def write_archive(output, payload, files):
-    with output.open("wb") as stream, gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0) as zipper:
+    with output.open("wb") as stream, gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0, compresslevel=3) as zipper:
         with tarfile.open(fileobj=zipper, mode="w|", format=tarfile.PAX_FORMAT) as archive:
             for name, info in sorted(files.items()):
                 entry = tarfile.TarInfo(name)
