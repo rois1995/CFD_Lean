@@ -27,14 +27,14 @@ theorem muscl_repeatRow_x (h : 2 ≤ n) (u : Fin n → ℝ) (row col : Fin n)
     (face : Cell n) (side : Bool) :
     Reconstruction2D.directional (grid h) (topology n) .vanLeer (repeatRow u).get
       (cellIndex n (row, col)) (.inl (faceIndex n (0, face), side)) = rowMusclEndpoint u col side := by
-  simp [Reconstruction2D.directional, Reconstruction2D.directionalNeighbors, row_value, rowMusclEndpoint]
+  simp [Reconstruction2D.directional, row_value, rowMusclEndpoint]
 
 /-- Every y-directed stencil is constant and returns its owner value. -/
 theorem muscl_repeatRow_y (h : 2 ≤ n) (u : Fin n → ℝ) (row col : Fin n)
     (face : Cell n) (side : Bool) :
     Reconstruction2D.directional (grid h) (topology n) .vanLeer (repeatRow u).get
       (cellIndex n (row, col)) (.inl (faceIndex n (1, face), side)) = u col := by
-  simp [Reconstruction2D.directional, Reconstruction2D.directionalNeighbors, row_value, limiterSlope, ScalarSign.isPos]
+  simp [Reconstruction2D.directional, row_value, limiterSlope, ScalarSign.isPos]
 
 private def rowReconstruction (h : 2 ≤ n) (muscl : Bool) :
     ScalarReconstruction (Indexed2D.mesh (grid h) (topology n)) :=

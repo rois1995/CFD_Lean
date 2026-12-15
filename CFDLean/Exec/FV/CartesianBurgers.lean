@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces
 import CFDLean.Exec.FV.CartesianWeno
 import CFDLean.Exec.FV.Periodic2DCompatibility
 
