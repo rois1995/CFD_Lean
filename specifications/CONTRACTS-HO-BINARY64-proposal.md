@@ -25,10 +25,10 @@ establishes the executable configurations and their existing scopes.
 | [7. Composable certificates](../roadmap/PRINCIPLES.md#7-certificates-should-remain-composable) | Compose local reconstruction, transfer, scatter and blend enclosure witnesses in the existing tableau. |
 | [9. Geometry-aware reconstruction](../roadmap/PRINCIPLES.md#9-reconstruction-and-gradients-are-geometry-aware-components) | Evaluate the existing van Leer and WENO traces on their real native periodic stencil and width data. |
 | [10. Time evolution](../roadmap/PRINCIPLES.md#10-time-evolution-is-more-general-than-one-fixed-explicit-step) | Replay the saved timestep words in the selected SSPRK3 tableau. Keep all other tableaus and scheduling as existing program behavior. |
-| [11. Exact-real and Float claims](../roadmap/PRINCIPLES.md#11-exact-real-floating-point-and-optimized-results-are-different-claims) | Distinguish the conditional real reference, native arithmetic discrepancy and observed discretization study. |
+| [11. Exact-real and Float claims](../roadmap/PRINCIPLES.md#11-exact-real-floating-point-and-optimized-results-are-different-claims) | Distinguish the conditional real reference and native arithmetic discrepancy. The quantitative runs measure certificate bounds and cost. |
 | [12. Reference mode](../roadmap/PRINCIPLES.md#12-maintain-a-strong-reference-mode-even-if-faster-modes-are-added) | Retain accepted machine paths and compare against an independent rational or outward dyadic evaluator. |
 | [14. Provenance](../roadmap/PRINCIPLES.md#14-a-formally-meaningful-run-needs-provenance) | Bind the request, case, executable, qualification, stage outputs, method, parameters and emitted bound in the result. |
-| [15. Error sources](../roadmap/PRINCIPLES.md#15-distinguish-implementation-discretization-and-modelling-error) | Certify arithmetic against a discrete reference on decoded inputs. Report spatial and temporal convergence separately. |
+| [15. Error sources](../roadmap/PRINCIPLES.md#15-distinguish-implementation-discretization-and-modelling-error) | Certify arithmetic against a discrete reference on decoded inputs. The certificate concerns arithmetic error at each tested resolution. |
 | [16. Stress tests](../roadmap/PRINCIPLES.md#16-stress-test-abstractions-with-concrete-milestones) | Exercise both reconstructions with smooth and extrema-bearing initial data, varied meshes and negative controls. |
 | [17. Capability instances](../roadmap/PRINCIPLES.md#17-new-equation-systems-enter-through-capabilities-not-solver-clones) | Use the existing Burgers and Rusanov instances and add a certificate adapter for each reconstruction. |
 | [18. Backend precision](../roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend) | Check captured binary64 words, outward intervals and native environment without changing the execution backend. |
@@ -57,8 +57,12 @@ The mathematical reference starts at the binary64 initial words decoded
 as exact rationals in the reals. Each FE instruction uses the real shared
 block and the corresponding positive saved binary64 timestep decoded as
 a real. Each blend uses the exact rational tableau coefficients. Compare
-against the observed native states in the same order, including all
-three Euler updates and both blend outputs per positive step.
+against observed or reconstructed native states in the same order
+for each positive step. Number output slots 1 through 5, with slot 0
+the input. Slots 1, 2 and 4 are the three Euler outputs, and slots 3
+and 5 are blends. The existing driver visits FE input slots 0, 1
+and 3 with legacy ordinals 1, 2 and 3. Those ordinals are separate
+from the five output slots.
 
 The error is `dx * Σᵢ |observed[i] - reference[i]|`. The checker also
 reports the enclosure width maximum. Use the existing accepted
@@ -73,8 +77,15 @@ reconstructed-domain modes are outside this certificate scope.
 
 ### HO64-MUSCL — Outward interval inclusion and propagation
 
-Use the accepted outward dyadic arithmetic and E1I-M reconstruction
-audits, rather than a contraction recurrence. The existing first-order
+The existing `burgers-muscl-dyadic` method carries interval enclosures
+through all five SSPRK3 instructions and provides componentwise prefix
+bounds at precision 80. Preserve its method, precision and outputs.
+Reuse the precision-polymorphic `directAuditedMusclStep_fits`,
+`auditedMusclFE_related` and `audit` for van Leer. Use their existing
+interval FE action and prove that the labelled observation exposes the
+same intermediate enclosures. The new method adds weighted L1 bounds,
+stage records, fixed precision 96 and native qualification to this
+shared arithmetic. The existing first-order
 restart or FP3 contraction arguments supply no hypothesis about MUSCL or
 WENO. Carry real state enclosures across every ordered tableau
 instruction without resetting them to the native stage values. Stage
@@ -82,33 +93,46 @@ records compare against the corresponding observed native words. They
 are not samples of independently chosen reference points.
 
 Reuse the existing slope guard and relation. Audit the signed
-van Leer branch at the actual stage inputs. Opposite signs and exact
-zero are admissible only on their stated branches. A sign interval that
-does not determine the real branch and a mismatch with the native
-branch must fail closed, unless a common enclosure is proved for both
-applicable branches. A denominator interval containing zero, a
-nonfinite machine word, a malformed frame, or an arithmetic resource
-failure must be rejected with a stage and prefix. A minimum normal or a
-subnormal is an exact dyadic input word. The runtime environment and the
-word decoder must preserve its interpretation. Max/absolute-value
-transfer branches are covered by outward monotone interval operations.
+van Leer guard `(uᵢ-uᵢ₋₁) * (uᵢ₊₁-uᵢ) > 0` on the actual
+stage inputs using the existing operand order. The interval audit proves
+which real branch is applicable. Reject a guard the audit cannot decide
+and a real/native branch mismatch. This includes a real positive product
+that the native multiplication rounds to zero. Opposite signs use the
+nonpositive branch. The exact zero-slope positive control is restricted
+to FE input slot 0 at prefix one, where the fixture inputs are exact
+points. An interval whose guard straddles zero at a later slot must be
+refused. A denominator interval containing zero, a nonfinite machine
+word, a malformed frame, or an arithmetic resource failure fails the
+checker with slot and prefix. Decoding a minimum normal or subnormal
+word preserves its exact dyadic value under the qualified arithmetic
+environment. Transfer max and absolute-value branches are covered by
+outward interval operations.
 
 Reuse the `uniformBurgers` profile and stage order for the selected MUSCL
 route. Prove real enclosure and weighted discrepancy for the
 intermediate FE/blend observations and final output of every accepted
 step, including a prefix projection. The signed branch evidence,
 positive width, stage step and blend witnesses must establish the
-actual reference path. Check native finiteness, stage CFL and the
-accepted real stage rate envelope within the chosen cap. The interval
-soundness argument does not assume numerical contraction or infer an
-invariant interval from a stage CFL value.
+actual reference path. On each reconstructed native FE input use the
+existing native face-radius selector. Decode that finite nonnegative
+radius word and check the exact rational inequality
+`decodedDt * decodedRadius / decodedWidth <= 1/2`. This is a separate
+issuance guard and uses no tolerance. The driver still uses its
+established floating stage guard and tolerance. No real CFL or
+contraction premise is used by interval inclusion.
 
 ### HO64-RUN — Compiled case-file checker and issuance
 
 Use the normal compiled `fv1d --case FILE --output DIRECTORY --guarantees FILE`
 route. Add the optional `burgers-high-order-weighted-l1` guarantee
 method. The version-1 request supplies precision, width budget, weighted
-L1 budget and maximum steps. Eligibility binds one of
+L1 budget and maximum steps. Only precision 96 is accepted. Require a requested maximum of 1
+through 128 steps, between 6 and 64 cells, finite positive saved
+timesteps, one input row per cell and
+exactly five reconstructed output slots per recorded step. Stop
+collecting once the request or resource cap is exceeded and fail
+closed. Keep the optional method key outside the pinned `Family`
+type, as with `a-priori`. Eligibility binds one of
 `burgers-muscl-vanleer-ssprk3` or `burgers-weno-js5-ssprk3` to the decoded
 case. The versioned result carries the selected method, ready or refused
 disposition, request and case digests, executable and qualification
@@ -116,26 +140,43 @@ digests, width and regularization words, and observed steps with ordered
 stage records. A successful record carries every prefix bound, a failed
 record carries the first failing prefix and instruction when applicable.
 Preserve existing request semantics, manifest fields, certificate paths
-and flags. Capture the authoritative
-initial state, each saved timestep, input and successor from the existing
-callback. If intermediate machine frames are reconstructed, use the
-same shared native physics and ordered tableau, verify the word-for-word
-output and the full input chain, and bind the reconstructed stages to the
-executed result under the explicit faithful-native-execution assumption.
-The output identifies whether stage evidence is captured or reconstructed.
-The checker invocation occurs only for a matching request.
+and flags. Capture only the authoritative initial state, each saved timestep,
+input and successor from the existing callback. Keep the callback and
+`SavedStep` signatures. Reconstruct the five output slots with the
+same shared native physics through `runTableau.evaluate`. Label slots
+1 to 5 as reconstructed. Require bit-exact equality of slot 5 with the
+actual saved output and of each captured input with the previous saved
+output. Bind reconstructed slots to the actual evaluated operation
+sequence under the faithful-native-execution assumption. For an
+independent replay of emitted slot words, require exact word-for-word
+agreement at each reconstructed slot, including slot 4 (FE3). The
+checker invocation occurs only for a matching request.
 
 The native trust boundary includes the compiled kernel and verified
 checker, faithful representation and capture of finite binary64 words,
 runtime rounding and subnormal mode, toolchain and non-contracted
 arithmetic. A development fixture record authorizes only the isolated
-test executable. Match the named method, checker theorem, scientific
-revision, compiler and runtime metadata and the executable digest with
-a version-1 record from
+test executable. The administrator-owned record lives at
 `/usr/share/cfdlean/ho-binary64-qualified/<executable-sha256>.json`.
-Use the existing environment and digest primitives. The high-order
-loader uses the separate record schema. The pinned FP3 loader retains
-its scope and sources. Fail closed if qualification
+Its version-1 JSON fields are `schema_version`, `executable_sha256`,
+`method`, `checker_theorem`, `scientific_revision`, `target`,
+`lean_toolchain`, `compiler_sha256`, `runtime_sha256` and
+`compiler_flags`. Use `linux-x86_64-sse2-le`,
+`leanprover/lean4:v4.36.0` and
+`["-ffp-contract=off", "-fno-fast-math"]`. The two checker theorem
+values are
+`CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` and
+`CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound`.
+Pin each expected `scientific_revision` to the earlier commit in its
+implementation stack that first supplies that checked theorem and
+its exact binding, after the proof commit and before enabling issuance.
+The adapter embeds the two pins, so the record alone cannot select a
+different scientific revision. Check the executable digest against
+the running binary. The compiler and runtime digests are validated
+as lowercase SHA-256 metadata attested by the fixture builder or the
+distribution authority. They do not replace the executable digest.
+Reuse the existing environment predicate and SHA-256 primitives; the
+pinned FP3 loader retains its scope and sources. Fail closed if qualification
 is absent, mismatched or untrusted under the installed-record boundary.
 Authentication and distribution of production records belong to the
 distribution workstream. Preserve the original FP3 record and paths.
@@ -150,10 +191,10 @@ with the driver-selected `fv1d` profile. Relate the shared candidate
 polynomials, smoothness indicators, positive regularization,
 normalized weights and FE/blend outputs by outward operations.
 Require all actual divisions and the weight normalization to be covered
-by nonzero denominator intervals. Inspect the active `fv1d` fallback and
-finite checks. Cover every branch executed in this scope, or reject with
-the stage-specific reason. Opt-in Zhang–Shu scaling is a separate
-production route and remains outside this certificate.
+by nonzero denominator intervals. The unguarded Burgers WENO path
+in `fv1d` does not use Euler's admissibility fallback. Cover its finite
+checks and the selected flux branches. Opt-in Zhang–Shu scaling is
+a separate production route and remains outside this certificate.
 
 ## Executable crosswalk and pins
 
@@ -161,7 +202,7 @@ production route and remains outside this certificate.
 | --- | --- |
 | [Outward arithmetic](../CFDLean/Exec/E1/DyadicInterval.lean) and [relations](../CFDLean/Exec/E1/DyadicRelation.lean) | Proved containment after arithmetic primitives and rational decoding |
 | [Existing interval limiter](../CFDLean/Exec/E1/IntervalLimiter.lean) and [shared limiter adapter](../CFDLean/Exec/E1/SharedIntervalLimiter.lean) | Existing van Leer sign and stage inclusion results |
-| [Tableau](../CFDLean/Exec/FV/Tableau.lean) and [driver stage binding](../FV1DDriverStages.lean) | Five instruction labels and ordered native and real observations |
+| [Tableau](../CFDLean/Exec/FV/Tableau.lean) and [driver stage binding](../FV1DDriverStages.lean) | Five shared output slots, three driver FE input visits and aligned native replay |
 | [Native output callback](../FV1DUnifiedDriver.lean) and [manifest collector](../CFDLean/Exec/FV/Contracts/RunManifest.lean) | Actual execution, saved words, eligibility and native provenance |
 | [Formal manifest evidence](../CFDLean/Exec/FV/Contracts/ManifestEvidence.lean) | Existing prefix serialization and weighted-bound interface |
 | [FP3 run map](CONTRACTS-FP3-run-amendment-results.json) and [legacy C2m replay](../evidence/CONTRACTS/c2m-legacy-replay.json) | Existing first-order method scope, raw pins and historical output controls |
@@ -184,29 +225,66 @@ test oracles may implement separate arithmetic outside the trusted code.
   measurements. WENO uses `epsilon = 1/32768`.
 - Use the common final time `1/64`, fixed-final-time scheduling with
   planning CFL `1/32`, and stage CFL cap `1/2`. Use precision 96,
-  native maximum 128 steps and 64 cells, enclosure width and weighted
-  discrepancy budgets `1/67108864`. Each positive control must take
-  at least four steps, complete with every stage and prefix covered,
-  record a finite upper bound within budget and advance its initial
-  state. Record wall time and maximum stage and prefix bounds on the
-  three grids. Measurements are empirical and do not impose a
-  schedule-independent cost or convergence claim.
-- Use an independently implemented rational stencil/tableau oracle on a
-  small dyadic one-step fixture and an independent 160-bit outward
-  evaluator for all saved stage and prefix samples on the 8-cell
-  demonstrations. Enclose decoded coefficients for the real oracle and
-  decode saved native words directly. Compare actual distance and
-  interval error bounds. Report absolute times and fixture provenance.
-- Reject a zero or insufficient error budget, an altered trace word,
-  a wrong reconstruction, timestep or integrator, and a missing or
-  swapped qualification. Inject a mismatch into the fourth instruction
-  of the second step of a valid trace and require first failure there.
-  Include accepted signed-slope, exact-zero-slope and positive-weight
-  controls, an undecidable sign or zero-denominator refusal, and native
-  subnormal, overflow and stage-CFL controls. Exercise saturation and
-  invalid inputs through the compiled driver or the same compiled
-  checker invoked on captured words. Record which step, stage and
-  representation each control tests.
+  native maximum 128 steps and 64 cells, and both width and weighted
+  discrepancy budgets `1/274877906944`. Each positive control must
+  take at least four steps, complete with every stage and prefix
+  covered, record a finite upper bound within budget and advance its
+  initial state. Report the measured time and bound widths on each
+  resolution. The cap sets a useful positive threshold. A separate
+  exact boundary control repeats the request at the largest issued
+  weighted upper bound and at half that bound, with the original
+  width constraint. The former must issue and the latter must
+  reject for error budget. Require a positive largest bound on the
+  smooth fixture to make the boundary control discriminating.
+- The rational fixture has eight periodic cells of width `1/8`,
+  timestep `1/1024` and initial means
+  `[1, 9/8, 5/4, 11/8, 3/2, 19/16, 17/16, 7/8]`.
+  Use `epsilon = 1/32768` for WENO. Independently evaluate all
+  five real slots of one MUSCL tableau and at least the first real
+  FE slot for WENO with exact fractions. For the smooth and extrema
+  8-cell demonstrations use an independent 160-bit outward evaluator
+  through every stage of both reconstructions. The exact states must
+  lie in the reported enclosures on the rational check. For the
+  independent outward check, the maximum distance over each
+  independent cell enclosure, summed with the decoded width, must
+  fit the corresponding issued weighted upper bound.
+- The unchanged request on the wrong case or with a missing or swapped
+  qualification must be unavailable. On the smooth trace, change
+  one binary64 word by one representable value in the saved
+  successor of prefix one, separately from a replay corruption
+  at reconstructed FE3 output (slot 4) of prefix two. Require a
+  bit-exact `word-binding` failure at the changed comparison,
+  independent of the numerical budget.
+- Run the exact-zero FE input audit on eight means
+  `[1, 1, 1, 17/16, 9/8, 5/4, 19/16, 7/8]` at initial slot 0.
+  Nonzero slope signs of both kinds occur in the rational fixture.
+  The undecidable-sign control supplies the checker with predecessor
+  `0`, owner `1/2` and successor interval
+  `[1/2 - 2^-20, 1/2 + 2^-20]`, with the other five cells equal
+  to owner. This must refuse at the labelled FE audit. The
+  subnormal-decoding control uses the least positive word
+  `0x0000000000000001`. On the local van Leer guard fixture
+  `0, 2^-600, 2^-599`, the native product underflows to zero
+  despite a positive real product. The p96 verifier must refuse
+  that audited stage with `undecided-sign` (or the explicit branch
+  mismatch reason if the selected proof can establish the real
+  branch). The standalone interval WENO edge test uses all widths
+  `1/8`, all means `1` and deliberately zero epsilon, which
+  yields an undefined weight division. The compiled case reader
+  separately refuses that epsilon with exit 1 before output.
+- The native overflow case uses eight means `1e200`, one fixed
+  step at planning CFL `1/32` and cap `1/2`. Finite input words
+  produce a nonfinite update and the driver must stop with exit 2
+  and no completion manifest. For a known later-stage CFL stop,
+  use eight alternately `1` and `-1` means with van Leer MUSCL
+  and SSPRK3, fixed one step, planning CFL `9/8` and cap `6/5`.
+  The first FE output has magnitude `5/4`, so the second FE input
+  fails the existing native CFL stop with exit 2 and no completion
+  manifest. The certification method's exact stricter cap is needed
+  only for completed native runs. A replay whose step-two slot-four
+  word fails the exact comparison gives a checker refusal within its
+  completed-run record. Native solver stops and completed-run checker
+  refusals have different outputs.
 - Run the retained native certificate and FP3 replays, the existing
   comparators and the comparators for the new trusted claims. Keep old
   record formats and unsigned production releases unchanged with

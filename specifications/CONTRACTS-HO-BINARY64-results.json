@@ -16,7 +16,10 @@
         15,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau"
+      ]
     },
     {
       "id": "HO64-MUSCL",
@@ -31,7 +34,10 @@
         16,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover"
+      ]
     },
     {
       "id": "HO64-RUN",
@@ -45,7 +51,10 @@
         17,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound"
+      ]
     },
     {
       "id": "HO64-WENO",
@@ -61,7 +70,11 @@
         17,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound"
+      ]
     }
   ]
 }

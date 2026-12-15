@@ -6191,6 +6191,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/composability_claim_scopes.py",
         "benchmarks/ReviewCases/composability_fp3_replay.py",
         "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
+        "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
     ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
