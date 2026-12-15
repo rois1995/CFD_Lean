@@ -232,11 +232,32 @@
       "path": "CFDLean/Entropy/Scalar/Controls.lean"
     },
     {
+      "id": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "label": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "module": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "layer": "Entropy",
+      "path": "CFDLean/Entropy/Scalar/FluxCriterion.lean"
+    },
+    {
+      "id": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "label": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "layer": "Entropy",
+      "path": "CFDLean/Entropy/Scalar/FullyDiscrete.lean"
+    },
+    {
       "id": "CFDLean.Entropy.Scalar.Periodic",
       "label": "CFDLean.Entropy.Scalar.Periodic",
       "module": "CFDLean.Entropy.Scalar.Periodic",
       "layer": "Entropy",
       "path": "CFDLean/Entropy/Scalar/Periodic.lean"
+    },
+    {
+      "id": "CFDLean.Entropy.Scalar.SSP",
+      "label": "CFDLean.Entropy.Scalar.SSP",
+      "module": "CFDLean.Entropy.Scalar.SSP",
+      "layer": "Entropy",
+      "path": "CFDLean/Entropy/Scalar/SSP.lean"
     },
     {
       "id": "CFDLean.Exec.Arithmetic",
@@ -818,6 +839,34 @@
       "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/FirstOrder.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/HighOrder.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/SSP.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/SharedFaces.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Euler",
@@ -2619,6 +2668,20 @@
       "path": "CFDLean/Verification/BurgersE0cVerify.lean"
     },
     {
+      "id": "CFDLean.Verification.C5Challenge",
+      "label": "CFDLean.Verification.C5Challenge",
+      "module": "CFDLean.Verification.C5Challenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/C5Challenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.C5Verify",
+      "label": "CFDLean.Verification.C5Verify",
+      "module": "CFDLean.Verification.C5Verify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/C5Verify.lean"
+    },
+    {
       "id": "CFDLean.Verification.ContractsAPriori",
       "label": "CFDLean.Verification.ContractsAPriori",
       "module": "CFDLean.Verification.ContractsAPriori",
@@ -2981,6 +3044,13 @@
       "module": "Challenges.BurgersE0c",
       "layer": "Verification",
       "path": "Challenges/BurgersE0c.lean"
+    },
+    {
+      "id": "Challenges.C5",
+      "label": "Challenges.C5",
+      "module": "Challenges.C5",
+      "layer": "Verification",
+      "path": "Challenges/C5.lean"
     },
     {
       "id": "Challenges.FV1DNonuniform",
@@ -3352,6 +3422,20 @@
       "module": "benchmarks.ReviewCases.C4Fixture",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/C4Fixture.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.C5FirstOrderControls",
+      "label": "benchmarks.ReviewCases.C5FirstOrderControls",
+      "module": "benchmarks.ReviewCases.C5FirstOrderControls",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C5FirstOrderControls.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.C5HighOrderControls",
+      "label": "benchmarks.ReviewCases.C5HighOrderControls",
+      "module": "benchmarks.ReviewCases.C5HighOrderControls",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C5HighOrderControls.lean"
     },
     {
       "id": "benchmarks.ReviewCases.E1.Binary64",
@@ -3888,6 +3972,27 @@
       "target_layer": "Entropy"
     },
     {
+      "source": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "target": "CFDLean.Entropy.Scalar.SSP",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "target": "CFDLean.Entropy.Scalar.Burgers",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "target": "CFDLean.Schemes.Burgers.RusanovStability",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Schemes"
+    },
+    {
       "source": "CFDLean.Entropy.Scalar.Periodic",
       "target": "CFDLean.Discrete.Periodic.FiniteVolume",
       "kind": "import",
@@ -3900,6 +4005,20 @@
       "kind": "import",
       "source_layer": "Entropy",
       "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.SSP",
+      "target": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.SSP",
+      "target": "CFDLean.Time.SSP",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Time"
     },
     {
       "source": "CFDLean.Exec.E1.Budget",
@@ -5395,6 +5514,76 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
       "target": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "target": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "target": "CFDLean.Exec.WenoRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "target": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "target": "CFDLean.Exec.FV.TableauRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "target": "CFDLean.Entropy.Scalar.SSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces",
+      "target": "CFDLean.Exec.E1.Limiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -9257,6 +9446,41 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.C5Challenge",
+      "target": "CFDLean.Entropy.Scalar.Burgers",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Verification.C5Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.C5Challenge",
+      "target": "CFDLean.Exec.WenoRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.C5Verify",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.C5Verify",
+      "target": "CFDLean.Verification.C5Challenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean.Verification.ContractsAPriori",
       "target": "CFDLean.Exec.FV.Contracts.APriori",
       "kind": "import",
@@ -11322,6 +11546,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "Challenges.C5",
+      "target": "CFDLean.Verification.C5Challenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Challenges.FV1DNonuniform",
       "target": "CFDLean.Verification.FV1DNonuniformChallenge",
       "kind": "import",
@@ -11821,6 +12052,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.BurgersE0cVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.C5Verify",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
@@ -12556,6 +12794,27 @@
     {
       "source": "benchmarks.ReviewCases.C4Fixture",
       "target": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C5FirstOrderControls",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C5FirstOrderControls",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C5HighOrderControls",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
