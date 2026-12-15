@@ -1044,6 +1044,27 @@
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/NativeJournal.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/NativeOptions.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/NativeRun.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
       "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
@@ -6319,6 +6340,48 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "target": "CFDLean.Exec.E1.IntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "target": "CaseFile",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -13094,6 +13157,13 @@
     },
     {
       "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors",
       "kind": "import",
       "source_layer": "Entry points",
@@ -13179,6 +13249,13 @@
     {
       "source": "FVMain",
       "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

@@ -7,6 +7,7 @@ import FV1DUnifiedDriver
 import CFDLean.Exec.FV.CartesianBurgers
 import CFDLean.Exec.FV.CartesianEuler
 import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
+import CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches
 
 open CFDLean.Exec.Mesh2D Lean
@@ -609,7 +610,9 @@ private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
       HighOrderNative.prepare layout coordinates policy rate integrate state pairs unlimited lineMean advance)
 
 open FV1DDriver in
-private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
+private def runPeriodicModel {n : Nat} {S : Type}
+    (f6 : Option (Contracts.LongHorizon.CaseSettings × Contracts.LongHorizon.Command))
+    (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (execution : PeriodicExecution S)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
     (legacyPrepare : Option (LegacyPreparation execution.physics) := none)
@@ -640,7 +643,7 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     | .fixedSteps k, some dt => k.toFloat * dt
     | .fixedSteps _, none => 0
     | .fixedTime t, _ | .adaptive t, _ => t
-  let capture ← nativeTrace.mapM fun recording =>
+  let nativeMetadata (_ : Unit) :=
     let word := CaseFile.word
     let qrule := FV2Driver.periodicWenoQuadrature
     let wenoWords := match c.scheme with
@@ -652,7 +655,7 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     let gasWords := match c.model with
       | .euler gamma => [("gamma_word", toJson (word gamma))]
       | _ => []
-    NativeCapture.start recording execution.physics execution.scale execution.coords initial ([
+    [
       ("driver", toJson "fv2d"), ("model", toJson execution.model), ("flux", toJson execution.flux),
       ("reconstruction", toJson spatial), ("limiter", limiter),
       ("integrator", toJson (integratorName integrator)), ("timestep_policy", toJson schedule.name),
@@ -665,7 +668,17 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
       ("area_words", toJson (r.grid.mesh.interior.toArray.map fun face => [word face.area.1, word face.area.2])),
       ("face_owners", toJson (r.grid.mesh.interior.toArray.map fun face => face.owner.val)),
       ("face_neighbors", toJson (r.grid.mesh.interior.toArray.map fun face => face.neighbor.val))]
-      ++ wenoWords ++ gasWords) nativeBranch
+      ++ wenoWords ++ gasWords
+  if let some (settings, command) := f6 then
+    let digest ← match (caseJson.getObjVal? "sha256").bind Json.getStr? with
+      | .ok value => pure value
+      | .error _ => return ← Contracts.LongHorizon.rejectNative "case-identity"
+    return ← Contracts.LongHorizon.runCaptureCommand
+      ⟨execution.physics, options, execution.scale, initial, execution.coords, nativeBranch,
+        legacyPrepare, digest, Json.mkObj (nativeMetadata ())⟩ settings command
+  let capture ← nativeTrace.mapM fun recording =>
+    NativeCapture.start recording execution.physics execution.scale execution.coords initial
+      (nativeMetadata ()) nativeBranch
   let exact ← match CaseFile.Planar.reference c r (some plannedFinal) with
     | .ok (some values) =>
       let some state := execution.states values | return ← fail 1 "reference state does not match model"
@@ -740,7 +753,8 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
 
 private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
-    (nativeTrace : Option NativeCapture.Request) : IO UInt32 := do
+    (nativeTrace : Option NativeCapture.Request)
+    (f6 : Option (Contracts.LongHorizon.CaseSettings × Contracts.LongHorizon.Command)) : IO UInt32 := do
   let q := CaseFile.Planar.spacing n
   let mode := match c.scheme with
     | .muscl l => if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone
@@ -753,7 +767,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     let audit := match c.model, directional with
       | .burgers, some .vanLeer => burgersVanLeerBranches n
       | _, _ => fun _ => .ok .null
-    runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+    runPeriodicModel f6 c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
       model, flux, params, claims⟩ caseJson dump output args none nativeTrace audit
   if let some domain := c.invariantDomain then
     let params := match c.scheme with
@@ -765,7 +779,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
       let policy := HighOrderNative.interval lo hi (domain.mode == "scale")
       let physics := periodicInvariantPhysics r c.scheme model (scalarComponents Float)
         Periodic2D.burgersTransfer model.speed policy
-      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+      return ← runPeriodicModel f6 c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
         "burgers", "rusanov", params, domain.claims⟩ caseJson dump output args
     | .eulerCheck, .euler gamma =>
       let model := eulerCellModel gamma
@@ -773,14 +787,14 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
         { finite := fun u => u.toArray.all Float.isFinite, valid := CaseFile.Planar.eulerAdmissible gamma }
       let physics := periodicInvariantPhysics r c.scheme model ⟨4, Vector.ofFn, Vector.get⟩
         (rusanov model (1 / 2)) (fun a l r => model.speed a l r / 2) policy
-      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+      return ← runPeriodicModel f6 c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
         CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params,
         domain.claims⟩ caseJson dump output args
     | _, _ =>
       IO.eprintln "fv2d: $.scheme.invariant_domain: selected mode does not match the model"
       return 1
   if c.flux == some .hll then
-    return ← runPeriodicModel c r ⟨FV2Driver.periodicHLLPhysics r c.shear, 1,
+    return ← runPeriodicModel f6 c r ⟨FV2Driver.periodicHLLPhysics r c.shear, 1,
       CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"], "burgers", "hll", [],
       FV1DDriver.burgersHLLClaims⟩ caseJson dump output args
   if let .weno epsilon := c.scheme then
@@ -788,12 +802,12 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     match c.model with
     | .burgers =>
       let ⟨physics, prepare⟩ := FV2Driver.burgersWenoPhysics r epsilon
-      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+      return ← runPeriodicModel f6 c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
         "burgers", "rusanov", params, []⟩ caseJson dump output args (some prepare) nativeTrace
         (burgersWenoBranches r epsilon)
     | .euler gamma =>
       let ⟨physics, prepare⟩ := FV2Driver.eulerWenoPhysics r gamma epsilon
-      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+      return ← runPeriodicModel f6 c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
         CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params, []⟩
         caseJson dump output args (some prepare) nativeTrace (eulerCartesianBranchReport r .weno gamma epsilon)
     | .advection _ =>
@@ -825,7 +839,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     let physics := eulerPhysics r.grid.mesh topology gamma (fun _ => Vector.ofFn Fin.elim0)
       reconstruction (Reconstruction2D.stencilCells r.seam)
     -- Euler's face-rate reduction already divides by cell area.
-    runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+    runPeriodicModel f6 c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
       CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩
       caseJson dump output args none nativeTrace
       (eulerCartesianBranchReport r (if directional == some .vanLeer then .vanLeer else .firstOrder) gamma 0)
@@ -845,18 +859,28 @@ private def md64Eligible (c : CaseFile.Planar.Case) (n : Nat) : Bool :=
     c.invariantDomain.isNone && c.flux != some .hll
 
 private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot budgetRequested : Bool)
-    (nativeTrace : Option NativeCapture.Request) : IO UInt32 := do
+    (nativeTrace : Option NativeCapture.Request)
+    (f6Command : Option Contracts.LongHorizon.Command) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do IO.eprintln s!"fv2d: {msg}"; return 1
   let (path, cells, dump) ← match parseCaseArgs args none none false with
     | .ok parsed => pure parsed
     | .error msg => return ← bad msg
   let bytes ← try IO.FS.readBinFile path catch e => return ← bad s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← bad s!"{path} is not valid UTF-8"
-  let (header, version) ← match CaseFile.Planar.caseHeader text with
+  let (f6, caseText) ← match f6Command with
+    | none => pure (none, text)
+    | some command =>
+      if cells.isSome || output.isSome || dump || budgetRequested || nativeTrace.isSome then
+        return ← Contracts.LongHorizon.rejectNative "incompatible-options"
+      match (Json.parse text).bind Contracts.LongHorizon.decodeCaseSettings with
+      | .error msg => return ← Contracts.LongHorizon.rejectNative msg
+      | .ok (settings, legacy) => pure (some (settings, command), legacy.compress)
+  let (header, version) ← match CaseFile.Planar.caseHeader caseText with
     | .ok header => pure header
     | .error msg => return ← bad msg
   if version != 2 then return ← bad "$.schema_version: fv2d requires schema version 2"
   if CaseFile.Indexed.selected header then
+    if f6.isSome then return ← Contracts.LongHorizon.rejectNative "unsupported-route"
     if nativeTrace.isSome then return ← bad "md64: unsupported-route"
     if budgetRequested then return ← bad "2D cases do not support certification budgets"
     if cells.isSome then return ← bad "$.mesh.cells: --cells is only available for periodic-2d"
@@ -873,6 +897,15 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
     return ← bad "2D cases do not support certification budgets"
   let n := cells.getD c.cells
   if nativeTrace.isSome && !md64Eligible c n then return ← bad "md64: unsupported-route"
+  if f6.isSome then
+    let supportedModel := match c.model with | .burgers | .euler _ => true | _ => false
+    let supportedScheme := match c.scheme with
+      | .firstOrder => true
+      | .muscl name => name == "vanleer"
+      | .weno _ => 5 ≤ n
+    unless supportedModel && supportedScheme && 2 ≤ n && n ≤ 8 && c.shear == 0 &&
+        c.invariantDomain.isNone && c.flux != some .hll do
+      return ← Contracts.LongHorizon.rejectNative "unsupported-route"
   if h : 2 ≤ n then
     let r ← match CaseFile.Planar.resolve c h with
       | .ok r => pure r
@@ -891,7 +924,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
       ("content", (Json.parse text).toOption.getD Json.null),
       ("overrides", Json.mkObj [("cells", toJson cells), ("snapshot_every", toJson snapshotOverride)]),
       ("resolved", resolved)]
-    periodicRun c r caseJson dump output args nativeTrace
+    periodicRun c r caseJson dump output args nativeTrace f6
   else
     bad "$.mesh.cells: must be an integer >= 2"
 
@@ -913,6 +946,9 @@ private def hasInvariantDomainSelection (args : List String) : IO Bool := do
   catch _ => return false
 
 def main (args : List String) : IO UInt32 := do
+  let (args, f6) ← match Contracts.LongHorizon.parseCommand args with
+    | .ok parsed => pure parsed
+    | .error msg => return ← Contracts.LongHorizon.rejectNative msg
   let (args, nativeTrace) ← match NativeCapture.parseOption args with
     | .ok parsed => pure parsed
     | .error msg =>
@@ -945,7 +981,8 @@ def main (args : List String) : IO UInt32 := do
     | .error e =>
       IO.eprintln s!"fv2d: {e}"
       return if caseRun then 1 else 2
-  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested nativeTrace
+  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested nativeTrace f6
+  if f6.isSome then return ← Contracts.LongHorizon.rejectNative "case-required"
   if nativeTrace.isSome then
     IO.eprintln "fv2d: MD64 recording requires --case"
     return 1

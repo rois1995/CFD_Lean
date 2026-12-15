@@ -148,6 +148,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.IndexedBalance" [label="CFDLean.Exec.FV.Contracts.IndexedBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBalance", path="CFDLean/Exec/FV/Contracts/IndexedBalance.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeJournal.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeOptions.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeRun.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", path="CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" [label="CFDLean.Exec.FV.Contracts.ManifestClaims", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestClaims", path="CFDLean/Exec/FV/Contracts/ManifestClaims.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" [label="CFDLean.Exec.FV.Contracts.ManifestEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestEvidence", path="CFDLean/Exec/FV/Contracts/ManifestEvidence.lean"];
@@ -902,6 +905,12 @@ digraph {
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Rusanov" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" -> "FV1DUnifiedDriver" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" -> "CaseFile" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" -> "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1869,6 +1878,7 @@ digraph {
   "FV2Burgers" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "CFDLean.Exec.FV.CartesianBurgers" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.CartesianEuler" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Entry points", target_layer="Exec"];
@@ -1882,6 +1892,7 @@ digraph {
   "FVMain" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineFaces" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.RunManifest" [kind="import", source_layer="Entry points", target_layer="Exec"];

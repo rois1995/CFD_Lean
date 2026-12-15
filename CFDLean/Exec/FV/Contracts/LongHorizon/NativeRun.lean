@@ -1,0 +1,112 @@
+import CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal
+
+/-! Native F6 capture and checkpoint continuation use one scheduled driver action. -/
+
+namespace CFDLean.Exec.FV.Contracts.LongHorizon
+
+open Lean System FV1DDriver
+
+structure RunInputs (S : Type) where
+  physics : Physics S
+  options : NumericalOptions
+  scale : Float
+  initial : Array S
+  coords : S → List Float
+  branches : Array S → Except String Json
+  prepare : Option (LegacyPreparation physics)
+  sourceDigest : String
+  metadata : Json
+
+structure NativeRun (S : Type) where
+  inputs : RunInputs S
+  spec : JournalSpec
+  plan : Plan
+
+def makeNativeRun {S : Type} (inputs : RunInputs S) (settings : CaseSettings) : IO (NativeRun S) := do
+  let executable ← IO.FS.readBinFile "/proc/self/exe"
+  let spec := journalSpec settings inputs.sourceDigest (CaseFile.Sha256.hash executable)
+    inputs.metadata (frameWords inputs.coords inputs.initial)
+  let plan ← IO.ofExcept (planExplicitFixed inputs.options inputs.physics settings.dt inputs.initial)
+  return ⟨inputs, spec, plan⟩
+
+private def collect {S : Type} (run : NativeRun S) (cursor : FixedCursor S) (finish : Nat) :
+    IO (FixedCursor S × Array Json) := do
+  let inputs := run.inputs
+  let rows ← IO.mkRef (#[] : Array Json)
+  let next ← IO.ofExcept (← evolveCapturedFixed inputs.physics inputs.options run.plan inputs.scale cursor finish
+    (fun observation => do
+      let record ← IO.ofExcept (stepRow inputs.physics inputs.scale inputs.coords inputs.branches observation)
+      rows.modify (·.push record)) inputs.prepare)
+  return (next, ← rows.get)
+
+/-- Replay complete prefixes from genesis before authorizing a native resume.
+The consumer can also check arithmetic while segment data is still resident. -/
+def replayNative {S : Type} (run : NativeRun S) (directory : FilePath)
+    (observe : Boundary → Segment → IO Unit := fun _ _ => pure ()) :
+    IO (FixedCursor S × Boundary) := do
+  let count ← segmentCount directory
+  let spec := run.spec
+  let maxCount := (spec.settings.steps + spec.settings.segmentSteps - 1) / spec.settings.segmentSteps
+  unless count ≤ maxCount do throw (IO.userError "duplicate-segment")
+  let mut cursor : FixedCursor S := ⟨0, 0, run.inputs.initial, {}⟩
+  let mut boundary ← openJournal directory spec
+  for _ in [:count] do
+    let segment ← readSegment directory spec boundary
+    let (next, replayed) ← collect run cursor segment.boundary.number
+    unless replayed == segment.rows do throw (IO.userError "native-replay-mismatch")
+    observe boundary segment
+    cursor := next
+    boundary := segment.boundary
+  return (cursor, boundary)
+
+def captureNative {S : Type} (run : NativeRun S) (directory : FilePath)
+    (resume : Option FilePath) (stopAfter : Option Nat) : IO Json := do
+  let settings := run.spec.settings
+  let stop := stopAfter.getD settings.steps
+  unless stop > 0 && stop ≤ settings.steps && (stop == settings.steps || stop % settings.segmentSteps == 0) do
+    throw (IO.userError "invalid-segment-stop")
+  let (initial, incoming) ← match resume with
+    | none => do
+      let boundary ← startJournal directory run.spec
+      pure (⟨0, 0, run.inputs.initial, {}⟩, boundary)
+    | some root => do
+      unless (← IO.FS.realPath root) == (← IO.FS.realPath (directory / "checkpoint.json")) do
+        throw (IO.userError "checkpoint-identity")
+      replayNative run directory
+  unless incoming.number ≤ stop do throw (IO.userError "invalid-segment-stop")
+  let mut cursor := initial
+  let mut boundary := incoming
+  while boundary.number < stop do
+    let (next, rows) ← collect run cursor (segmentEnd run.spec boundary)
+    boundary ← appendSegment directory run.spec boundary rows
+    cursor := next
+  return Json.mkObj [
+    ("schema_version", toJson (1 : Nat)), ("status", toJson "unverified"),
+    ("capture_status", toJson (if boundary.number == settings.steps then "complete" else "partial")),
+    ("prefix", toJson boundary.number), ("exact_time", toJson (toString ((boundary.number : ℚ) * settings.exactDt))),
+    ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)]
+
+def rejectNative (reason : String) : IO UInt32 := do
+  let exhausted := ["trace-cap", "step-cap", "segment-step-cap", "precision-cap"].contains reason
+  let code : UInt32 := if exhausted then 4 else 2
+  IO.println (Json.mkObj [("schema_version", toJson (1 : Nat)),
+    ("status", toJson (if exhausted then "resource-exhausted" else "invalid")),
+    ("reason", toJson reason)]).compress
+  return code
+
+def runCaptureCommand {S : Type} (inputs : RunInputs S) (settings : CaseSettings) (command : Command) :
+    IO UInt32 := do
+  try
+    let run ← makeNativeRun inputs settings
+    let result ← match command with
+      | .capture directory resume stopAfter => captureNative run directory resume stopAfter
+      | .verify _ => throw (IO.userError "segmented-arithmetic-verifier-unavailable")
+    IO.println result.compress
+    return 0
+  catch err =>
+    let reason := match err with
+      | .userError reason => reason
+      | other => toString other
+    rejectNative reason
+
+end CFDLean.Exec.FV.Contracts.LongHorizon

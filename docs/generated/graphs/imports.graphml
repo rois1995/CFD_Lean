@@ -902,6 +902,24 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/InvariantDomain.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/LongHorizon/NativeJournal.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/LongHorizon/NativeOptions.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/LongHorizon/NativeRun.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.LongHorizon.Segments">
       <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.Segments</data>
       <data key="node_layer">Exec</data>
@@ -5102,6 +5120,36 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" target="CaseFile.Sha256">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" target="CFDLean.Exec.E1.IntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" target="CaseFile">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -9941,6 +9989,11 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FV2Main" target="CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -10002,6 +10055,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
