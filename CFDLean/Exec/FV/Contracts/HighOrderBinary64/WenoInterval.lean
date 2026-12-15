@@ -129,6 +129,14 @@ private theorem gather_fits {n : Nat} {w : Fin n → Eval p} {u : Fin n → ℝ}
     StencilFits (GradedWeno.gather prev next w i) (GradedWeno.gather prev next u i) :=
   ⟨h _, h _, h _, h _, h _⟩
 
+/-- Export the existing edge enclosure for two related periodic stencil views. -/
+theorem periodicWenoEdge_fits {n : Nat} {epsilon : Eval p} {regularization : ℝ}
+    {w u : Fin n → Eval p} {a b : Fin n → ℝ} (he : epsilon.Fits regularization)
+    (hw : ∀ i, (w i).Fits (a i)) (hu : ∀ i, (u i).Fits (b i)) (prev next : Fin n → Fin n) (i : Fin n) :
+    (GradedWeno.edge epsilon (GradedWeno.gather prev next w i) (GradedWeno.gather prev next u i)).Fits
+      (GradedWeno.edge regularization (GradedWeno.gather prev next a i) (GradedWeno.gather prev next b i)) :=
+  wenoEdge_fits he (gather_fits hw prev next i) (gather_fits hu prev next i)
+
 /-- Expose the normal edge relation for Cartesian WENO, on the uniform unit-width stencil. -/
 theorem uniformWenoEdge_fits {n : Nat} {epsilon : Eval p} {regularization : ℝ}
     {u : Fin n → Eval p} {v : Fin n → ℝ} (he : epsilon.Fits regularization)

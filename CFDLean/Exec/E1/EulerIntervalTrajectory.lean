@@ -81,6 +81,11 @@ private theorem unpack_fits {p : Nat} {xs : Array (Eval p)} {ys : Array ℝ}
   have hj' : i < ys.size / 3 := by simpa using hj
   exact h.cell (i * 3 + c.val) (by omega) (by omega)
 
+/-- Flatten the already related ordered conserved components using the established Euler layout. -/
+theorem packEuler_fits {p : Nat} {xs : Array (EulerState (Eval p))} {ys : Array (EulerState ℝ)}
+    (h : ArrayRel EulerFits xs ys) : EvalArray (packEuler xs) (packEuler ys) :=
+  pack_fits h
+
 def eulerPrecision : Nat := 80
 
 structure EulerParameters (α : Type) where

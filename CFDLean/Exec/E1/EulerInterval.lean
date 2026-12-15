@@ -471,4 +471,24 @@ theorem sharedAuditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x 
     change ArrayRel EulerFits _ (eulerBlend Scalar.third v Scalar.twoThirds _)
     exact finalBlend_fits h hu3
 
+/-- The existing pressure enclosure is independent of the trajectory selector. -/
+theorem conservedEulerPressure_fits {gamma : Eval p} {g : ℝ} {x : EulerState (Eval p)}
+    {v : EulerState ℝ} (hg : gamma.Fits g) (hx : EulerFits x v) :
+    (pressure 1 Scalar.two gamma x).Fits (pressure 1 Scalar.two g v) :=
+  pressure_fits hg hx
+
+/-- Admissibility decisions in the lift are separate from the shared two-state transfer. -/
+theorem conservedEulerTransfer_fits {gamma : Eval p} {g : ℝ} {x y : EulerState (Eval p)}
+    {u v : EulerState ℝ} (hg : gamma.Fits g) (hx : EulerFits x u) (hy : EulerFits y v)
+    (valid : EulerState (Eval p) → Bool) (exactValid : EulerState ℝ → Bool) :
+    EulerFits (FV.rusanov (FV1D.Compatibility.eulerProfileModel gamma evalSqrt valid) Scalar.half 1 x y)
+      (FV.rusanov (FV1D.Compatibility.eulerProfileModel g Real.sqrt exactValid) Scalar.half 1 u v) :=
+  sharedFlux_fits hg hx hy
+
+theorem conservedEulerBlend_fits {a b : Eval p} {s t : ℝ} {xs ys : Array (EulerState (Eval p))}
+    {us vs : Array (EulerState ℝ)} (ha : a.Fits s) (hb : b.Fits t)
+    (hx : ArrayRel EulerFits xs us) (hy : ArrayRel EulerFits ys vs) :
+    ArrayRel EulerFits (eulerBlend a xs b ys) (eulerBlend s us t vs) :=
+  eulerBlend_fits ha hb hx hy
+
 end CFDLean.Exec.E1.Interval
