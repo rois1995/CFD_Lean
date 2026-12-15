@@ -2,7 +2,7 @@ name: C5 entropy controls
 
 on:
   pull_request:
-    branches: [develop, main, 'feat/**']
+    branches: [develop, main, 'proposal/**', 'feat/**']
     paths:
       - '.github/workflows/c5-entropy.yml'
       - 'CFDLean/Entropy/Scalar/**'
