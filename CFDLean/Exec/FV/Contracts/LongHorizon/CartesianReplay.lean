@@ -60,7 +60,7 @@ def checkBurgersCartesian (h : 2 ≤ n) (method : CartesianBurgers.Reconstructio
   let slots ← (List.finRange 6).mapM fun i => do
     let bounds ← checkedFrame (squareCellVolume n) i.val obs.slots[i] stages[i].toArray
     return ({ bounds } : ArithmeticSlot)
-  return ⟨dt, stages[5], slots.toArray, cfl.foldl max 0⟩
+  return ⟨dt, stages[5], slots.toArray, cfl.foldl max 0, none, none⟩
 
 private def eulerMargins (gamma : Eval p) (index : Nat) (state : CartesianEuler.State (Eval p)) :
     Except ArithmeticRefusal (ℚ × ℚ) := do
@@ -98,6 +98,6 @@ def checkEulerCartesian (h : 2 ≤ n) (method : CartesianEuler.Method) (gamma ep
     let margins ← stage.toArray.mapM (eulerMargins g i.val)
     let bounds ← checkedFrame (squareCellVolume n) i.val obs.slots[i] (packEulerCartesian stage)
     return (⟨bounds, (margins.map Prod.fst).min?, (margins.map Prod.snd).min?⟩ : ArithmeticSlot)
-  return ⟨dt, stages[5], slots.toArray, cfl.foldl max 0⟩
+  return ⟨dt, stages[5], slots.toArray, cfl.foldl max 0, none, none⟩
 
 end CFDLean.Exec.FV.Contracts.LongHorizon

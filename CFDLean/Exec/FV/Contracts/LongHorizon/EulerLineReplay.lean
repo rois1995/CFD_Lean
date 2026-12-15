@@ -111,7 +111,7 @@ def EulerLineReplay.check {p : Nat} (config : EulerLineReplay)
     ArithmeticRefusal.inherited
   let cfl ← stageCfl config.method dx gamma epsilon intervalDt observed.branches slots
   let reports ← auditEvery fun i => intervalSlot config.width gamma i.val observed.slots[i] slots[i]
-  return ⟨dt, slots[5], reports, cfl⟩
+  return ⟨dt, slots[5], reports, cfl, none, none⟩
 
 theorem EulerLineReplay.check_sound {p : Nat} (config : EulerLineReplay)
     {previous : Array (EulerState (Eval p))} {reference : Array (EulerState ℝ)}
@@ -145,7 +145,7 @@ theorem EulerLineReplay.check_sound {p : Nat} (config : EulerLineReplay)
           let checks := auditEvery fun i : Fin 6 => intervalSlot config.width g i.val observed.slots[i] slots[i]
           have result : (do
             let reports ← checks
-            pure (⟨dt, slots[5], reports, cfl⟩ : ArithmeticStep (Array (EulerState (Eval p))))) = .ok out := by
+            pure (⟨dt, slots[5], reports, cfl, none, none⟩ : ArithmeticStep (Array (EulerState (Eval p))))) = .ok out := by
             simpa [EulerLineReplay.check, hdt, valid, dx, g, eps, time, hStages, hCfl, checks,
               Except.mapError, bind, Except.bind] using accepted
           cases hChecks : checks with

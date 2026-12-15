@@ -19,19 +19,19 @@ theorem promoteDyadic_preservesFits {precision : Nat} {box new : E1.Interval.Dya
     simpa only [rounded, Encloses] using fit
   · simp [promoteDyadic, order] at promoted
 
+def promoteValue {p : Nat} (precision : Nat) (old : Eval p) : Except Failure (Eval precision) := do
+  let box ← old.result
+  let promoted ← promoteDyadic precision box
+  return ⟨.ok promoted⟩
+
 def promoteFrame {p : Nat} (precision : Nat) (old : Array (Eval p)) :
     Except Failure (Array (Eval precision)) :=
-  old.mapM fun value => do
-    let box ← value.result
-    let promoted ← promoteDyadic precision box
-    return ⟨.ok promoted⟩
+  old.mapM (promoteValue precision)
 
-private theorem promoteValue_sound {p precision : Nat} {old : Eval p} {new : Eval precision}
+theorem promoteValue_sound {p precision : Nat} {old : Eval p} {new : Eval precision}
     {reference : ℝ} (held : old.Fits reference)
-    (accepted : (do
-      let box ← old.result
-      let promoted ← promoteDyadic precision box
-      pure (⟨.ok promoted⟩ : Eval precision)) = .ok new) : new.Fits reference := by
+    (accepted : promoteValue precision old = .ok new) : new.Fits reference := by
+  unfold promoteValue at accepted
   cases h : old.result with
   | error problem => simp [h, bind, Except.bind] at accepted
   | ok box =>

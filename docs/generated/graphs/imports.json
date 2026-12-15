@@ -1051,6 +1051,13 @@
       "path": "CFDLean/Exec/FV/Contracts/LongHorizon/ArithmeticStep.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/Basis.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
       "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
@@ -1070,6 +1077,13 @@
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/LongHorizon/CartesianReplay.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/Characteristic.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
@@ -1133,6 +1147,20 @@
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/ShadowReplay.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/ShadowStages.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.ManifestClaims",
@@ -3555,6 +3583,13 @@
       "module": "Driver",
       "layer": "Entry points",
       "path": "Driver.lean"
+    },
+    {
+      "id": "F6ReplayMain",
+      "label": "F6ReplayMain",
+      "module": "F6ReplayMain",
+      "layer": "Entry points",
+      "path": "F6ReplayMain.lean"
     },
     {
       "id": "FV1DDriverStages",
@@ -6422,6 +6457,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
       "target": "CFDLean.Exec.E1.IntervalTrajectory",
       "kind": "import",
@@ -6466,6 +6508,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6570,6 +6626,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
       "target": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
       "kind": "import",
       "source_layer": "Exec",
@@ -6590,6 +6653,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
       "target": "CFDLean.Exec.E1.IntervalScalar",
       "kind": "import",
@@ -6599,6 +6676,27 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "target": "CFDLean.Exec.E1.ShadowBurgers",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -13263,6 +13361,27 @@
     {
       "source": "Driver",
       "target": "CFDLean.Exec.LimiterKernel",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "F6ReplayMain",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "F6ReplayMain",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "F6ReplayMain",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

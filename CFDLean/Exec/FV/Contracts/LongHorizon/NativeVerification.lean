@@ -3,6 +3,9 @@ import CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay
 import CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock
+import CFDLean.Exec.FV.Contracts.LongHorizon.Precision
+import CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay
+import CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic
 
 /-! Replay arithmetic from the decoded genesis for each attempted precision. -/
 
@@ -20,11 +23,30 @@ structure ReplayProgress where
   minDensity : Option ℚ := none
   minPressure : Option ℚ := none
   firstRefusal : Option ArithmeticRefusal := none
+  maxBasisWidth : Option ℚ := none
+  maxRestoredBasisWidth : Option ℚ := none
+  milestones : Array Json := #[]
+  witnesses : Array Json := #[]
 
 private def minOption (left right : Option ℚ) : Option ℚ :=
   match left, right with
   | none, value | value, none => value
   | some a, some b => some (min a b)
+
+private def maxOption (left right : Option ℚ) : Option ℚ :=
+  match left, right with
+  | none, value | value, none => value
+  | some a, some b => some (max a b)
+
+private def milestone (progress : ReplayProgress) (precision elapsed : Nat) : Json :=
+  Json.mkObj [("prefix", toJson progress.completed), ("precision_bits", toJson precision),
+    ("elapsed_attempt_milliseconds", toJson elapsed), ("exact_time", toJson (toString progress.exactTime)),
+    ("max_width", toJson (toString progress.maxWidth)),
+    ("weighted_l1_upper", toJson (toString progress.maxWeightedL1)),
+    ("max_component_error_upper", toJson (toString progress.maxComponentError)),
+    ("stage_cfl_upper", toJson (toString progress.maxCfl)),
+    ("density_lower", toJson (progress.minDensity.map toString)),
+    ("pressure_lower", toJson (progress.minPressure.map toString))]
 
 private def includeSlot (progress : ReplayProgress) (slot : ArithmeticSlot) : ReplayProgress :=
   { progress with
@@ -39,15 +61,20 @@ structure ArithmeticAttempt where
   checkpoint : Boundary
   elapsedMs : Nat
   precision : Nat
+  restartedAt : Nat
 
 def NativeBranchAudit := (Boundary → Segment → IO Unit) → IO Boundary
 
-def runArithmeticAttempt {State : Type} (audit : NativeBranchAudit) (precision cells components : Nat)
-    (initial : State) (check : State → ObservedStep → Except ArithmeticRefusal (ArithmeticStep State)) :
-    IO ArithmeticAttempt := do
+private def runArithmeticAttempt {State : Type} (audit : NativeBranchAudit) (precision cells components : Nat)
+    (begin : State × ReplayProgress)
+    (pack : State → Except Failure Json)
+    (check : State → ObservedStep → Except ArithmeticRefusal (ArithmeticStep State)) :
+    IO (ArithmeticAttempt × (State × ReplayProgress)) := do
   let start ← IO.monoMsNow
-  let cursor ← IO.mkRef (initial, ({} : ReplayProgress))
+  let cursor ← IO.mkRef begin
+  let lastComplete ← IO.mkRef begin
   let checkpoint ← audit fun boundary segment => do
+    if segment.boundary.number ≤ begin.2.completed then return ()
     let (beginning, progress) ← cursor.get
     if progress.firstRefusal.isSome then return ()
     unless progress.completed == boundary.number do throw (IO.userError "segment-order")
@@ -64,10 +91,27 @@ def runArithmeticAttempt {State : Type} (audit : NativeBranchAudit) (precision c
         let next := { current with
           completed := current.completed + 1
           exactTime := current.exactTime + accepted.dt
-          maxCfl := max current.maxCfl accepted.cflUpper }
+          maxCfl := max current.maxCfl accepted.cflUpper
+          maxBasisWidth := maxOption current.maxBasisWidth accepted.basisWidth
+          maxRestoredBasisWidth := maxOption current.maxRestoredBasisWidth accepted.restoredBasisWidth }
         current := accepted.slots.foldl includeSlot next
+        if [100, 1000, 10000].contains current.completed then
+          let elapsed := (← IO.monoMsNow) - start
+          current := { current with milestones := current.milestones.push (milestone current precision elapsed) }
+    if current.firstRefusal.isNone then
+      let boxes ← IO.ofExcept ((pack shadow).mapError fun _ => "invalid-enclosure")
+      let witness := Json.mkObj [("prefix", toJson current.completed),
+        ("native_segment_sha256", toJson segment.boundary.digest),
+        ("exact_time", toJson (toString current.exactTime)),
+        ("precision_bits", toJson precision), ("boxes", boxes)]
+      current := { current with witnesses := current.witnesses.push witness }
+      lastComplete.set (shadow, current)
     cursor.set (shadow, current)
-  return ⟨(← cursor.get).2, checkpoint, (← IO.monoMsNow) - start, precision⟩
+    if segment.boundary.number ≥ 100 && current.completed != progress.completed then
+      IO.eprintln (milestone current precision ((← IO.monoMsNow) - start)).compress
+  unless begin.2.completed ≤ checkpoint.number do throw (IO.userError "segment-order")
+  return (⟨(← cursor.get).2, checkpoint, (← IO.monoMsNow) - start, precision, begin.2.completed⟩,
+    ← lastComplete.get)
 
 private def classifyRun (refusal : Option ArithmeticRefusal) : String × UInt32 :=
   match refusal.map (·.kind) with
@@ -83,7 +127,9 @@ private def refusalJson (completed : Nat) (refusal : ArithmeticRefusal) : Json :
 private def attemptJson (attempt : ArithmeticAttempt) : Json :=
   let check := attempt.progress
   Json.mkObj [("precision_bits", toJson attempt.precision), ("accepted_prefix", toJson check.completed),
-    ("milliseconds", toJson attempt.elapsedMs), ("exact_time", toJson (toString check.exactTime)),
+    ("milliseconds", toJson attempt.elapsedMs), ("restarted_at", toJson attempt.restartedAt),
+    ("entry_enclosure", toJson (if attempt.restartedAt == 0 then "decoded-genesis" else "outward-promotion")),
+    ("exact_time", toJson (toString check.exactTime)),
     ("first_refusal", toJson (check.firstRefusal.map (refusalJson check.completed)))]
 
 private def replayStatus (run : JournalSpec) (attempt : ArithmeticAttempt)
@@ -105,6 +151,7 @@ private def replayStatus (run : JournalSpec) (attempt : ArithmeticAttempt)
   let header := run.header
   let native ← IO.ofExcept (header.getObjVal? "native")
   let method ← IO.ofExcept (native.getObjVal? "reconstruction")
+  let method := if method == toJson "muscl" then toJson "muscl-vanleer" else method
   let report := Json.mkObj [
     ("schema_version", toJson (1 : Nat)), ("status", toJson status), ("reason", toJson reason),
     ("case_sha256", ← IO.ofExcept (header.getObjVal? "case_sha256")),
@@ -113,7 +160,13 @@ private def replayStatus (run : JournalSpec) (attempt : ArithmeticAttempt)
     ("recorded_prefix", toJson checkpoint.number), ("prefix", toJson checked.completed),
     ("exact_time", toJson (toString checked.exactTime)), ("actual_method", method),
     ("requested_method", method), ("fallback", .null), ("precision_bits", toJson attempt.precision),
-    ("attempts", toJson attempts), ("first_refusal", toJson (checked.firstRefusal.map (refusalJson checked.completed))),
+    ("attempts", toJson attempts), ("milestones", toJson checked.milestones),
+    ("enclosure_witnesses", if status == "certified" && run.settings.strategy == .direct
+      then toJson checked.witnesses else .null),
+    ("trace_data_bytes", toJson checkpoint.bytes),
+    ("characteristic_width", toJson (checked.maxBasisWidth.map toString)),
+    ("restored_characteristic_width", toJson (checked.maxRestoredBasisWidth.map toString)),
+    ("first_refusal", toJson (checked.firstRefusal.map (refusalJson checked.completed))),
     ("max_width", toJson (toString checked.maxWidth)),
     ("weighted_l1_upper", toJson (toString checked.maxWeightedL1)),
     ("max_component_error_upper", toJson (toString checked.maxComponentError)),
@@ -131,17 +184,58 @@ private def replayStatus (run : JournalSpec) (attempt : ArithmeticAttempt)
 private def configNumber (native : Json) (name : String) : Except String ℚ :=
   (native.getObjVal? name).bind NativeReplay.rawWord |>.bind NativeReplay.floatValue
 
-private def replayPrecisions (spec : JournalSpec) (reconstruction : CaseFile.Reconstruction)
-    (attemptAt : Nat → IO ArithmeticAttempt) : IO (Json × UInt32) := do
+private def replayPrecisions {State : Nat → Type} (spec : JournalSpec) (audit : NativeBranchAudit)
+    (reconstruction : CaseFile.Reconstruction) (cells components : Nat)
+    (initial : (p : Nat) → Except String (State p))
+    (promote : (oldPrecision newPrecision : Nat) → State oldPrecision → Except Failure (State newPrecision))
+    (pack : (p : Nat) → State p → Except Failure Json)
+    (check : (p : Nat) → State p → ObservedStep → Except ArithmeticRefusal (ArithmeticStep (State p))) :
+    IO (Json × UInt32) := do
   let precisions := (precisionLadder reconstruction).dropWhile (· != spec.settings.initialPrecision)
   let mut previous : Array ArithmeticAttempt := #[]
+  let mut carried : Option (Σ p, State p × ReplayProgress) := none
   for p in precisions do
-    let attempt ← attemptAt p
-    if attempt.progress.firstRefusal.any (·.kind == .inconclusive) &&
-        p != precisions.getLast! then
+    let genesis := IO.ofExcept (initial p)
+    let begin ← match carried with
+      | some ⟨oldPrecision, shadow, progress⟩ =>
+        match promote oldPrecision p shadow with
+        | .ok restored => pure (restored, progress)
+        | .error _ => pure (← genesis, {})
+      | none => pure (← genesis, {})
+    let (attempt, last) ← runArithmeticAttempt audit p cells components begin (pack p) (check p)
+    let (attempt, last) ←
+      if begin.2.completed > 0 && attempt.progress.firstRefusal.any (·.kind == .inconclusive) then do
+        previous := previous.push attempt
+        runArithmeticAttempt audit p cells components (← genesis, {}) (pack p) (check p)
+      else pure (attempt, last)
+    if attempt.progress.firstRefusal.any (·.kind == .inconclusive) && p != precisions.getLast! then
       previous := previous.push attempt
+      carried := if last.2.completed > 0 then some ⟨p, last⟩ else none
     else return ← replayStatus spec attempt previous
   throw (IO.userError "invalid-initial-precision")
+
+private def promoteEulerLine {p : Nat} (precision : Nat)
+    (state : Array (FV1D.EulerState (Eval p))) : Except Failure (Array (FV1D.EulerState (Eval precision))) :=
+  state.mapM fun row => do
+    let density ← promoteValue precision (row 0)
+    let momentum ← promoteValue precision (row 1)
+    let energy ← promoteValue precision (row 2)
+    return FV1D.triple density momentum energy
+
+private def promoteValues {p n : Nat} (precision : Nat) (state : _root_.Vector (Eval p) n) :
+    Except Failure (_root_.Vector (Eval precision) n) := do
+  let packed ← promoteFrame precision state.toArray
+  (NativeReplay.fitSize n packed).mapError fun _ => .shape
+
+private def promoteEulerCartesian {p n : Nat} (precision : Nat)
+    (state : _root_.Vector (CartesianEuler.State (Eval p)) n) :
+    Except Failure (_root_.Vector (CartesianEuler.State (Eval precision)) n) := do
+  let packed ← state.toArray.mapM (promoteValues precision)
+  (NativeReplay.fitSize n packed).mapError fun _ => .shape
+
+private def serializeEnclosure {p : Nat} (values : Array (Eval p)) : Except Failure Json := do
+  let interval ← collect values
+  return toJson (interval.map fun box => [toString box.lower, toString box.upper])
 
 private def lineWidth (native : Json) (cells : Nat) : IO ℚ := do
   let width : ℚ := 1 / cells
@@ -173,9 +267,10 @@ private def replayEulerLine (spec : JournalSpec) (audit : NativeBranchAudit) (na
     | .weno _ => .weno
   let config : EulerLineReplay := ⟨method, width, gamma, eps⟩
   let genesis ← IO.ofExcept (spec.header.getObjVal? "initial")
-  replayPrecisions spec reconstruction fun p => do
-    let initial ← IO.ofExcept (EulerLineReplay.initial (p := p) cells genesis)
-    runArithmeticAttempt audit p cells 3 initial (EulerLineReplay.check config)
+  replayPrecisions spec audit reconstruction cells 3
+    (fun p => EulerLineReplay.initial (p := p) cells genesis) (fun _ q => promoteEulerLine q)
+    (fun _ values => serializeEnclosure (packEuler values))
+    (fun p => EulerLineReplay.check (p := p) config)
 
 private def replayBurgersLine (spec : JournalSpec) (audit : NativeBranchAudit) (native : Json)
     (cells : Nat) (method : String) : IO (Json × UInt32) := do
@@ -183,9 +278,72 @@ private def replayBurgersLine (spec : JournalSpec) (audit : NativeBranchAudit) (
   let (reconstruction, eps) ← resolvedReconstruction native method
   let config : BurgersLineReplay := ⟨reconstruction, width, eps⟩
   let genesis ← IO.ofExcept (spec.header.getObjVal? "initial")
-  replayPrecisions spec reconstruction fun p => do
-    let initial ← IO.ofExcept (BurgersLineReplay.initial (p := p) cells genesis)
-    runArithmeticAttempt audit p cells 1 initial (BurgersLineReplay.check config)
+  replayPrecisions spec audit reconstruction cells 1
+    (fun p => BurgersLineReplay.initial (p := p) cells genesis) (fun _ q => promoteFrame q)
+    (fun _ => serializeEnclosure)
+    (fun p => BurgersLineReplay.check (p := p) config)
+
+private def replayBurgersShadow (spec : JournalSpec) (audit : NativeBranchAudit) (native : Json)
+    (cells : Nat) (method : String) : IO (Json × UInt32) := do
+  unless method == "first-order" do throw (IO.userError "unsupported-shadow-scope")
+  let _ ← lineWidth native cells
+  let widthWords ← IO.ofExcept ((native.getObjVal? "width_words").bind Json.getArr?)
+  let width ← IO.ofExcept (NativeReplay.rawWord widthWords[0]!)
+  let initial ← IO.ofExcept ((spec.header.getObjVal? "initial").bind (NativeReplay.nativeRow 1))
+  let p := spec.settings.initialPrecision
+  let start ← IO.monoMsNow
+  let rows ← IO.mkRef (#[] : Array ObservedStep)
+  let checkpoint ← audit fun _ segment => do
+    let localRows ← IO.ofExcept (segment.rows.mapM (NativeReplay.decodeStep 1 cells))
+    rows.modify (· ++ localRows)
+  let time ← IO.monoMsNow
+  let replay := checkBurgersShadow p width initial (← rows.get)
+  let (progress, metrics) := match replay with
+    | .error problem => ({ firstRefusal := some problem }, Json.null)
+    | .ok comparison =>
+      let progress := comparison.steps.foldl (fun (previous : ReplayProgress) step =>
+        step.slots.foldl includeSlot { previous with
+          completed := previous.completed + 1
+          exactTime := previous.exactTime + step.dt
+          maxCfl := max previous.maxCfl step.cflUpper }) {}
+      (progress, Json.mkObj [("terminal_radius", toJson (toString comparison.radius)),
+        ("maximum_local_defect", toJson (toString comparison.maxDefect))])
+  let final ← IO.monoMsNow
+  let (report, code) ← replayStatus spec ⟨progress, checkpoint, final - start, p, 0⟩ #[]
+  return ((report.setObjVal! "shadow" metrics).setObjVal! "native_audit_milliseconds" (toJson (time - start)), code)
+
+private def compareBurgersShadow (spec : JournalSpec) (audit : NativeBranchAudit) (native : Json)
+    (cells : Nat) (method : String) : IO (Json × UInt32) := do
+  let (direct, directCode) ← replayBurgersLine spec audit native cells method
+  let (shadow, shadowCode) ← replayBurgersShadow spec audit native cells method
+  let code := max directCode shadowCode
+  return (Json.mkObj [("schema_version", toJson (1 : Nat)), ("status", toJson "experimental"),
+    ("strategy", toJson "direct-shadow-experiment"), ("guarantee_without_witness", toJson false),
+    ("direct", direct), ("weighted_l1_shadow", shadow)], code)
+
+private def compareEulerCharacteristic (spec : JournalSpec) (audit : NativeBranchAudit) (native : Json)
+    (cells : Nat) (method : String) : IO (Json × UInt32) := do
+  unless method == "first-order" do throw (IO.userError "unsupported-characteristic-scope")
+  let width ← lineWidth native cells
+  let gamma ← IO.ofExcept (configNumber native "gamma_word")
+  let genesis ← IO.ofExcept (spec.header.getObjVal? "initial")
+  let p := spec.settings.initialPrecision
+  let initial ← IO.ofExcept (EulerLineReplay.initial (p := p) cells genesis)
+  let config : EulerLineReplay := ⟨.firstOrder, width, gamma, 0⟩
+  let (direct, directCode) ← replayEulerLine spec audit native cells method
+  let (characteristic, characteristicCode) ← match initial.mapM (eulerCharacteristicBasis gamma) with
+    | .error problem =>
+      let checkpoint ← audit fun _ _ => pure ()
+      replayStatus spec ⟨{ firstRefusal := some problem }, checkpoint, 0, p, 0⟩ #[]
+    | .ok bases => do
+      let (trial, _) ← runArithmeticAttempt audit p cells 3 (initial, {})
+        (fun values => serializeEnclosure (packEuler values)) (checkEulerCharacteristic config bases)
+      replayStatus spec trial #[]
+  let code := max directCode characteristicCode
+  return (Json.mkObj [("schema_version", toJson (1 : Nat)), ("status", toJson "experimental"),
+    ("strategy", toJson "characteristic-experiment"), ("guarantee_without_witness", toJson false),
+    ("scope", toJson "E1W-E coordinates with checked round trips of conservative interval stages"),
+    ("direct", direct), ("characteristic", characteristic)], code)
 
 private def squareGeometry (native : Json) (n : Nat) : IO Unit := do
   let dx ← IO.ofExcept (configNumber native "spacing_word")
@@ -225,17 +383,19 @@ private def replayCartesian (spec : JournalSpec) (audit : NativeBranchAudit) (na
         | .firstOrder => CartesianEuler.Method.firstOrder
         | .muscl _ => .vanLeer
         | .weno _ => .weno
-      replayPrecisions spec reconstruction fun p => do
-        let initial ← IO.ofExcept (cartesianEulerInitial (p := p) (n * n) genesis)
-        runArithmeticAttempt audit p (n * n) 4 initial (checkEulerCartesian h method gamma eps)
+      replayPrecisions spec audit reconstruction (n * n) 4
+        (fun p => cartesianEulerInitial (p := p) (n * n) genesis) (fun _ q => promoteEulerCartesian q)
+        (fun _ values => serializeEnclosure (packEulerCartesian values))
+        (fun p => checkEulerCartesian (p := p) h method gamma eps)
     | "burgers" =>
       let method := match reconstruction with
         | .firstOrder => CartesianBurgers.Reconstruction.firstOrder
         | .muscl _ => .vanLeer
         | .weno _ => .weno
-      replayPrecisions spec reconstruction fun p => do
-        let initial ← IO.ofExcept (cartesianBurgersInitial (p := p) (n * n) genesis)
-        runArithmeticAttempt audit p (n * n) 1 initial (checkBurgersCartesian h method eps)
+      replayPrecisions spec audit reconstruction (n * n) 1
+        (fun p => cartesianBurgersInitial (p := p) (n * n) genesis) (fun _ q => promoteValues q)
+        (fun _ values => serializeEnclosure values.toArray)
+        (fun p => checkBurgersCartesian (p := p) h method eps)
     | _ => throw (IO.userError "unsupported-arithmetic-route")
   else throw (IO.userError "geometry")
 
@@ -246,12 +406,15 @@ def verifyArithmetic (spec : JournalSpec) (audit : NativeBranchAudit) : IO (Json
   let model ← str "model"
   let method ← str "reconstruction"
   let cells ← IO.ofExcept ((native.getObjVal? "n").bind Json.getNat?)
-  unless spec.settings.strategy == .direct do
-    throw (IO.userError "unsupported-arithmetic-route")
-  match driver, model with
-  | "fv1d", "euler" => replayEulerLine spec audit native cells method
-  | "fv1d", "burgers" => replayBurgersLine spec audit native cells method
-  | "fv2d", _ => replayCartesian spec audit native cells model method
-  | _, _ => throw (IO.userError "unsupported-arithmetic-route")
+  match spec.settings.strategy, driver, model with
+  | .direct, "fv1d", "euler" => replayEulerLine spec audit native cells method
+  | .direct, "fv1d", "burgers" => replayBurgersLine spec audit native cells method
+  | .direct, "fv2d", _ => replayCartesian spec audit native cells model method
+  | .weightedL1Shadow, "fv1d", "burgers" => do
+    let (report, code) ← replayBurgersShadow spec audit native cells method
+    return (report.setObjVal! "strategy" (toJson "weighted-l1-shadow"), code)
+  | .directShadowExperiment, "fv1d", "burgers" => compareBurgersShadow spec audit native cells method
+  | .characteristicExperiment, "fv1d", "euler" => compareEulerCharacteristic spec audit native cells method
+  | _, _, _ => throw (IO.userError "unsupported-arithmetic-route")
 
 end CFDLean.Exec.FV.Contracts.LongHorizon

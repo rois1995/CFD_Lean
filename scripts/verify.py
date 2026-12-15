@@ -422,6 +422,7 @@ F6_NATIVE_SCOPE = "specifications/CONTRACTS-FV-LONG-HORIZON-native-pins-proposal
 F6_NATIVE_FREEZE = "378e929bc53a24a8eaf0f89b85ca9656d658e6e0"
 F6_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Native-Pins-Freeze.md"
 F6_NATIVE_SOURCE = "7d5969a942224f4d3123e7aae37a5cc7d5b3c1c4"
+F6_NATIVE_LAKE_APPENDIX = b'\n[[lean_exe]]\nname = "cfdlean-f6-replay"\nroot = "F6ReplayMain"\n'
 F6_NATIVE_PINS = {
     "FV1DUnifiedDriver.lean": ("405d23e5469c7979afa6fe7d2a31c1528145b1c0",
                              "5493147b8f2928a1b0950cf5fdd7044dfbe354af9f719a656c8bc1f6d4b119a1"),
@@ -434,6 +435,10 @@ F6_NATIVE_PINS = {
 
 def f6_pre_native(path, active):
     """Project only a byte-exact F6 transition to its pinned predecessor."""
+    if path == "lakefile.toml":
+        baseline = git_blob(F6_NATIVE_PREDECESSOR, path)
+        if active == baseline + F6_NATIVE_LAKE_APPENDIX:
+            return baseline
     pin = F6_NATIVE_PINS.get(path)
     if (pin and hashlib.sha256(active).hexdigest() == pin[1]
             and active == git_blob(F6_NATIVE_SOURCE, path)):
@@ -450,6 +455,9 @@ def check_f6_native_source_pins():
                                  (F6_NATIVE_SOURCE, "HEAD")):
         subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant],
                        check=True)
+    lakefile = read_source("lakefile.toml")
+    if lakefile != git_blob(F6_NATIVE_PREDECESSOR, "lakefile.toml") + F6_NATIVE_LAKE_APPENDIX:
+        raise ValueError("F6 Lake registration differs from the exact control appendix")
     for path, (blob, digest) in F6_NATIVE_PINS.items():
         revision_blob = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", f"{F6_NATIVE_SOURCE}:{path}"], text=True).strip()
@@ -515,7 +523,7 @@ def check_md64_native_source_pins():
                 or md64_pre_block_source(path, active) != git_blob(MD64_NATIVE_BASE, path)):
             raise ValueError(f"MD64 BLK input differs from its reviewed stage pin or ordered imports: {path}")
     path = "lakefile.toml"
-    if read_source(path) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
+    if f6_pre_native(path, read_source(path)) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
         raise ValueError("MD64 Lake targets differ from the frozen complete stage records")
     path = "FVMain.lean"
     baseline, active = git_blob(MD64_NATIVE_BASE, path), read_source(path)
@@ -6465,7 +6473,7 @@ open CFDLean.Exec.FV.Contracts.Certification
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
-                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
+                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "F6ReplayMain.lean",
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean", "FV2Burgers.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
                                      "benchmarks/FV2DIndexedCaseReplay.lean",
@@ -6589,6 +6597,9 @@ open CFDLean.Exec.FV.Contracts.Certification
         F6_NATIVE_FREEZE_RECORD,
         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
         "benchmarks/ReviewCases/f6_shock_trace.py",
+        "benchmarks/ReviewCases/f6_matrix.py",
+        ".github/workflows/f6-installed-matrix.yml",
+        "docs/guides/f6-segmented-replay.md",
         "docs/guides/f6-moving-shock.md",
         ".github/workflows/f6-historical-baselines.yml",
         "benchmarks/ReviewCases/f6_historical_baselines.py",

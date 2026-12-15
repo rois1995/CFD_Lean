@@ -45,14 +45,12 @@ The consumer can also check arithmetic while segment data is still resident. -/
 def replayNative {S : Type} (run : NativeRun S) (directory : FilePath)
     (observe : Boundary → Segment → IO Unit := fun _ _ => pure ()) :
     IO (FixedCursor S × Boundary) := do
-  let count ← segmentCount directory
   let spec := run.spec
-  let maxCount := (spec.settings.steps + spec.settings.segmentSteps - 1) / spec.settings.segmentSteps
-  unless count ≤ maxCount do throw (IO.userError "duplicate-segment")
   let mut cursor : FixedCursor S := ⟨0, 0, run.inputs.initial, {}⟩
   let mut boundary ← openJournal directory spec
-  for _ in [:count] do
-    let segment ← readSegment directory spec boundary
+  let (members, indexBytes) ← readManifest directory spec boundary
+  for digest in members do
+    let segment ← readSegment directory spec boundary digest indexBytes
     let (next, replayed) ← collect run cursor segment.boundary.number
     unless replayed == segment.rows do throw (IO.userError "native-replay-mismatch")
     observe boundary segment
@@ -60,33 +58,48 @@ def replayNative {S : Type} (run : NativeRun S) (directory : FilePath)
     boundary := segment.boundary
   return (cursor, boundary)
 
+private def withJournalLock {α : Type} (directory : FilePath) (exclusive : Bool)
+    (action : IO α) : IO α := do
+  let checkpoint := directory / "checkpoint.json"
+  unless ← checkpoint.pathExists do throw (IO.userError "missing-checkpoint")
+  IO.FS.withFile checkpoint .read fun handle => do
+    unless ← handle.tryLock exclusive do throw (IO.userError "journal-busy")
+    try
+      action
+    finally
+      handle.unlock
+
 def captureNative {S : Type} (run : NativeRun S) (directory : FilePath)
     (resume : Option FilePath) (stopAfter : Option Nat) : IO Json := do
   let settings := run.spec.settings
   let stop := stopAfter.getD settings.steps
   unless stop > 0 && stop ≤ settings.steps && (stop == settings.steps || stop % settings.segmentSteps == 0) do
     throw (IO.userError "invalid-segment-stop")
-  let (initial, incoming) ← match resume with
-    | none => do
-      let boundary ← startJournal directory run.spec
-      pure (⟨0, 0, run.inputs.initial, {}⟩, boundary)
-    | some root => do
-      unless (← IO.FS.realPath root) == (← IO.FS.realPath (directory / "checkpoint.json")) do
-        throw (IO.userError "checkpoint-identity")
-      replayNative run directory
-  unless incoming.number ≤ stop do throw (IO.userError "invalid-segment-stop")
-  let mut cursor := initial
-  let mut boundary := incoming
-  while boundary.number < stop do
-    let (next, rows) ← collect run cursor (segmentEnd run.spec boundary)
-    boundary ← appendSegment directory run.spec boundary rows
-    cursor := next
-  let elapsed : ℚ := (boundary.number : ℚ) * settings.exactDt
-  return addShockSummary settings.shockBenchmark elapsed (Json.mkObj [
-    ("schema_version", toJson (1 : Nat)), ("status", toJson "unverified"),
-    ("capture_status", toJson (if boundary.number == settings.steps then "complete" else "partial")),
-    ("prefix", toJson boundary.number), ("exact_time", toJson (toString elapsed)),
-    ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)])
+  match resume with
+  | none => do
+    let _ ← startJournal directory run.spec
+  | some root =>
+    unless (← IO.FS.realPath root) == (← IO.FS.realPath (directory / "checkpoint.json")) do
+      throw (IO.userError "checkpoint-identity")
+  withJournalLock directory true do
+    if ← (directory / "enclosure-witness.json").pathExists then
+      let (report, code) ← verifyArithmetic run.spec fun audit => Prod.snd <$> replayNative run directory audit
+      unless code == 0 do throw (IO.userError "checkpoint-evidence-mismatch")
+      let _ ← bindWitnesses directory report
+    let (initial, incoming) ← replayNative run directory
+    unless incoming.number ≤ stop do throw (IO.userError "invalid-segment-stop")
+    let mut cursor := initial
+    let mut boundary := incoming
+    while boundary.number < stop do
+      let (next, rows) ← collect run cursor (segmentEnd run.spec boundary)
+      boundary ← appendSegment directory run.spec boundary rows
+      cursor := next
+    let elapsed : ℚ := (boundary.number : ℚ) * settings.exactDt
+    return addShockSummary settings.shockBenchmark elapsed (Json.mkObj [
+      ("schema_version", toJson (1 : Nat)), ("status", toJson "unverified"),
+      ("capture_status", toJson (if boundary.number == settings.steps then "complete" else "partial")),
+      ("prefix", toJson boundary.number), ("exact_time", toJson (toString elapsed)),
+      ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)])
 
 def rejectNative (reason : String) : IO UInt32 := do
   let exhausted := ["trace-cap", "step-cap", "segment-step-cap", "precision-cap"].contains reason
@@ -103,8 +116,9 @@ def runCaptureCommand {S : Type} (inputs : RunInputs S) (settings : CaseSettings
     let (result, code) ← match command with
       | .capture directory resume stopAfter =>
         pure (← captureNative run directory resume stopAfter, 0)
-      | .verify directory =>
-        verifyArithmetic run.spec fun audit => Prod.snd <$> replayNative run directory audit
+      | .verify directory => withJournalLock directory true do
+        let (report, code) ← verifyArithmetic run.spec fun audit => Prod.snd <$> replayNative run directory audit
+        return (← bindWitnesses directory report, code)
     IO.println result.compress
     return code
   catch err =>

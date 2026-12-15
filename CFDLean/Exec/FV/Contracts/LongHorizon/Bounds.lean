@@ -28,17 +28,19 @@ def classifyUpper (bounds : Bounds) (limit : ℚ) : Decision :=
 def classifyLower (bounds : Bounds) (limit : ℚ) : Decision :=
   classifyUpper ⟨-bounds.upper, -bounds.lower⟩ (-limit)
 
+theorem classifyUpper_accepted {bounds : Bounds} {limit : ℚ}
+    (accepted : classifyUpper bounds limit = .accepted) : bounds.upper ≤ limit := by
+  by_contra outside
+  simp only [classifyUpper, outside, ite_false] at accepted
+  split at accepted <;> contradiction
+
 theorem classifyInterval_sound {bounds : Bounds} {value : ℝ} {limit : ℚ}
     (inside : bounds.Contains value) :
     (classifyUpper bounds limit = .accepted → value ≤ (limit : ℝ)) ∧
     (classifyUpper bounds limit = .rejected → (limit : ℝ) < value) := by
   constructor
   · intro accepted
-    have cap : bounds.upper ≤ limit := by
-      by_contra outside
-      simp only [classifyUpper, outside, ite_false] at accepted
-      split at accepted <;> contradiction
-    exact inside.2.trans (Rat.cast_le.mpr cap)
+    exact inside.2.trans (Rat.cast_le.mpr (classifyUpper_accepted accepted))
   · intro rejected
     have cap : limit < bounds.lower := by
       by_contra outside

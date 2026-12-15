@@ -37,14 +37,22 @@ structure FrameBounds where
 def FrameBounds.legacySummary (bounds : FrameBounds) : SlotBounds :=
   ⟨bounds.width, bounds.weightedL1.upper, bounds.componentError.upper⟩
 
+private def frameWidth (box : Array E1.Interval.Dyadic) : ℚ :=
+  (0 :: box.toList.map (fun cell => cell.hi - cell.lo)).max (List.cons_ne_nil _ _)
+
+private theorem frameWidth_sound (box : Array E1.Interval.Dyadic) (i : Nat) (inside : i < box.size) :
+    box[i].hi - box[i].lo ≤ frameWidth box := by
+  apply List.le_max_of_mem
+  apply List.mem_cons_of_mem
+  exact List.mem_map.mpr ⟨box[i], List.getElem_mem (by simpa using inside), rfl⟩
+
 def computeFrameBounds {p : Nat} (volume : ℚ) (native : Array Float)
     (shadow : Array (Eval p)) : Except Failure FrameBounds := do
   let values ← native.mapM decode
   let box ← collect shadow
   unless values.size == box.size do throw .shape
   let entries := values.toList.zip box.toList
-  let width := box.foldl (fun widest cell => max widest (cell.hi - cell.lo)) 0
-  return ⟨width, weightedDiscrepancy volume entries, maximumDiscrepancy entries⟩
+  return ⟨frameWidth box, weightedDiscrepancy volume entries, maximumDiscrepancy entries⟩
 
 private theorem enclosedEntries {values : Array ℚ} {box : Array E1.Interval.Dyadic}
     {real : Array ℝ} (shape : values.size = box.size) (held : Enclosed box real) :
@@ -65,6 +73,7 @@ theorem computeFrameBounds_sound {p : Nat} {volume : ℚ} {native : Array Float}
     ∃ (values : Array ℚ) (box : Array E1.Interval.Dyadic),
       ArrayRel (fun nativeValue value => E1.value nativeValue = some value) native values ∧
       values.size = real.size ∧ Enclosed box real ∧
+      (∀ i (inside : i < box.size), box[i].hi - box[i].lo ≤ out.width) ∧
       let errors := (values.toList.zip box.toList).zipWith
         (fun term value => |(term.1 : ℝ) - value|) real.toList
       out.weightedL1.Contains ((volume : ℝ) * errors.sum) ∧
@@ -84,7 +93,7 @@ theorem computeFrameBounds_sound {p : Nat} {volume : ℚ} {native : Array Float}
         let observed : ArrayRel (fun x q => E1.value x = some q) native values :=
           ⟨decoded.size_eq, fun i hn hv => decode_sound (decoded.cell i hn hv)⟩
         exact ⟨values, box, observed, shape.trans enclosure.size_eq, enclosure,
-          weightedDiscrepancy_sound nonnegative entries, maximumDiscrepancy_sound entries⟩
+          frameWidth_sound box, weightedDiscrepancy_sound nonnegative entries, maximumDiscrepancy_sound entries⟩
       · simp [computeFrameBounds, hNative, hShadow, shape, bind, Except.bind, throw] at accepted
 
 def frameDecision (bounds : FrameBounds) : Decision :=

@@ -149,9 +149,11 @@ digraph {
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [label="CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep", path="CFDLean/Exec/FV/Contracts/LongHorizon/ArithmeticStep.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Basis", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Basis", path="CFDLean/Exec/FV/Contracts/LongHorizon/Basis.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Bounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Bounds", path="CFDLean/Exec/FV/Contracts/LongHorizon/Bounds.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" [label="CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay", path="CFDLean/Exec/FV/Contracts/LongHorizon/BurgersLineReplay.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay" [label="CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay", path="CFDLean/Exec/FV/Contracts/LongHorizon/CartesianReplay.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic", path="CFDLean/Exec/FV/Contracts/LongHorizon/Characteristic.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay" [label="CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay", path="CFDLean/Exec/FV/Contracts/LongHorizon/EulerLineReplay.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds" [label="CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds", path="CFDLean/Exec/FV/Contracts/LongHorizon/FrameBounds.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeJournal.lean"];
@@ -161,6 +163,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeVerification.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Precision" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Precision", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Precision", path="CFDLean/Exec/FV/Contracts/LongHorizon/Precision.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", path="CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay" [label="CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay", path="CFDLean/Exec/FV/Contracts/LongHorizon/ShadowReplay.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages" [label="CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages", path="CFDLean/Exec/FV/Contracts/LongHorizon/ShadowStages.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" [label="CFDLean.Exec.FV.Contracts.ManifestClaims", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestClaims", path="CFDLean/Exec/FV/Contracts/ManifestClaims.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" [label="CFDLean.Exec.FV.Contracts.ManifestEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestEvidence", path="CFDLean/Exec/FV/Contracts/ManifestEvidence.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker" [label="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker", path="CFDLean/Exec/FV/Contracts/Multidimensional/BurgersChecker.lean"];
@@ -507,6 +511,7 @@ digraph {
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
   "Challenges.MD64" [label="Challenges.MD64", layer="Verification", module="Challenges.MD64", path="Challenges/MD64.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
+  "F6ReplayMain" [label="F6ReplayMain", layer="Entry points", module="F6ReplayMain", path="F6ReplayMain.lean"];
   "FV1DDriverStages" [label="FV1DDriverStages", layer="Entry points", module="FV1DDriverStages", path="FV1DDriverStages.lean"];
   "FV1DUnifiedDriver" [label="FV1DUnifiedDriver", layer="Entry points", module="FV1DUnifiedDriver", path="FV1DUnifiedDriver.lean"];
   "FV2Burgers" [label="FV2Burgers", layer="Entry points", module="FV2Burgers", path="FV2Burgers.lean"];
@@ -916,6 +921,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" -> "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" -> "CFDLean.Exec.E1.DyadicRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -923,6 +929,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic" -> "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -937,11 +945,17 @@ digraph {
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Characteristic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Precision" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Precision" -> "CFDLean.Exec.E1.IntervalScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" -> "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages" -> "CFDLean.Exec.E1.ShadowBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker" -> "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1894,6 +1908,9 @@ digraph {
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.MD64" -> "CFDLean.Verification.MD64Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "F6ReplayMain" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "F6ReplayMain" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "F6ReplayMain" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DDriverStages" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Entry points", target_layer="Exec"];

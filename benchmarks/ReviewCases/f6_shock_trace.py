@@ -150,13 +150,18 @@ def mutate_window(source, target):
     checkpoint["native"]["pde_benchmark"]["window_face_indices"][0] = 31
     (target / "checkpoint.json").write_text(json.dumps(checkpoint))
     previous = canonical_sha256(checkpoint)
+    manifest = read_json(source / "manifest.json")
+    manifest["payload"]["checkpoint_sha256"] = previous
     for index in range(2):
         name = f"segment-{index}.json"
         segment = read_json(source / name)
         segment["payload"]["predecessor_sha256"] = previous
         previous = canonical_sha256(segment["payload"])
         segment["sha256"] = previous
+        manifest["payload"]["segments"][index]["sha256"] = previous
         (target / name).write_text(json.dumps(segment))
+    manifest["sha256"] = canonical_sha256(manifest["payload"])
+    (target / "manifest.json").write_text(json.dumps(manifest))
 
 
 def main():

@@ -15,6 +15,7 @@ structure Boundary where
   words : Json
   digest : String
   bytes : Nat
+  members : Array String
 
 structure JournalSpec where
   settings : CaseSettings
@@ -88,7 +89,7 @@ private def publish (directory : FilePath) (name : String) (text : String) : IO 
 
 private def boundaryZero (spec : JournalSpec) (bytes : Nat) : IO Boundary := do
   let initial ← IO.ofExcept (spec.header.getObjVal? "initial")
-  return ⟨0, initial, jsonDigest spec.header, bytes⟩
+  return ⟨0, initial, jsonDigest spec.header, bytes, #[]⟩
 
 /-- Only complete segment files are published. The checkpoint root is
 immutable, so an interrupted temporary write leaves the previous prefix
@@ -109,6 +110,9 @@ def openJournal (directory : FilePath) (spec : JournalSpec) : IO Boundary := do
   for (field, problem) in [("case_sha256", "case-identity"), ("executable_sha256", "executable-identity"),
       ("native", "geometry-identity"), ("initial", "native-replay-mismatch")] do
     unless (actual.getObjVal? field).toOption == (spec.header.getObjVal? field).toOption do throw (IO.userError problem)
+  let precision ← IO.ofExcept ((actual.getObjVal? "initial_precision_bits").bind Json.getNat?)
+  if precision > 8192 then throw (IO.userError "precision-cap")
+  if precision < spec.settings.initialPrecision then throw (IO.userError "precision-downgrade")
   unless actual == spec.header do throw (IO.userError "checkpoint-evidence-mismatch")
   boundaryZero spec bytes
 
@@ -118,9 +122,44 @@ def segmentEnd (spec : JournalSpec) (incoming : Boundary) : Nat :=
 private def segmentName (spec : JournalSpec) (incoming : Boundary) : String :=
   s!"segment-{incoming.number / spec.settings.segmentSteps}.json"
 
-def segmentCount (directory : FilePath) : IO Nat := do
-  let files ← directory.readDir
-  return (files.filter fun entry => entry.fileName.startsWith "segment-" && entry.fileName.endsWith ".json").size
+private def manifestPayload (spec : JournalSpec) (members : Array String) : Json :=
+  Json.mkObj [("schema_version", toJson (1 : Nat)),
+    ("checkpoint_sha256", toJson (jsonDigest spec.header)),
+    ("segments", toJson (members.mapIdx fun index digest =>
+      Json.mkObj [("index", toJson index), ("sha256", toJson digest)]))]
+
+private def manifestName : FilePath := "manifest.json"
+
+def readManifest (directory : FilePath) (spec : JournalSpec) (root : Boundary) :
+    IO (Array String × Nat) := do
+  let path := directory / manifestName
+  -- With the root published, a crash before the first index publication
+  -- leaves a valid zero-step checkpoint and at most one unpublished segment.
+  unless ← path.pathExists do
+    if ← (directory / "segment-1.json").pathExists then throw (IO.userError "missing-manifest")
+    return (#[], 0)
+  let (record, bytes) ← readChecked path (min (1024*1024) (traceByteCap - root.bytes)) "missing-manifest"
+  let payload ← IO.ofExcept (record.getObjVal? "payload")
+  unless (← IO.ofExcept (record.getObjVal? "sha256")) == toJson (jsonDigest payload) do
+    throw (IO.userError "manifest-digest")
+  let entries ← IO.ofExcept ((payload.getObjVal? "segments").bind Json.getArr?)
+  let cap := (spec.settings.steps + spec.settings.segmentSteps - 1) / spec.settings.segmentSteps
+  unless entries.size ≤ cap do throw (IO.userError "duplicate-segment")
+  let mut members := #[]
+  let mut seen : Std.HashSet String := {}
+  for index in [:entries.size] do
+    let row := entries[index]!
+    let digest ← IO.ofExcept ((row.getObjVal? "sha256").bind Json.getStr?)
+    if seen.contains digest then throw (IO.userError "duplicate-segment")
+    unless (← IO.ofExcept (row.getObjVal? "index")) == toJson index do
+      throw (IO.userError "segment-order")
+    seen := seen.insert digest
+    members := members.push digest
+  unless payload == manifestPayload spec members do throw (IO.userError "checkpoint-evidence-mismatch")
+  return (members, bytes)
+
+private def clockWord (spec : JournalSpec) (steps : Nat) : Json :=
+  toJson (CaseFile.word (steps.toFloat * spec.settings.dt))
 
 private def checkRows (spec : JournalSpec) (incoming : Boundary) (rows : Array Json) : Except String Json := do
   unless rows.size != 0 do throw "empty-segment"
@@ -147,7 +186,10 @@ private def segmentPayload (spec : JournalSpec) (incoming : Boundary) (rows : Ar
   let finish := incoming.number + rows.size
   Json.mkObj [
     ("predecessor_sha256", toJson incoming.digest), ("start", toJson incoming.number),
-    ("end", toJson finish), ("exact_start", toJson (toString ((incoming.number : ℚ) * spec.settings.exactDt))),
+    ("end", toJson finish),
+    ("input_clock_word", clockWord spec incoming.number), ("output_clock_word", clockWord spec finish),
+    ("initial_precision_bits", toJson spec.settings.initialPrecision),
+    ("exact_start", toJson (toString ((incoming.number : ℚ) * spec.settings.exactDt))),
     ("exact_end", toJson (toString ((finish : ℚ) * spec.settings.exactDt))), ("steps", .arr rows)]
 
 def appendSegment (directory : FilePath) (spec : JournalSpec) (incoming : Boundary)
@@ -157,25 +199,61 @@ def appendSegment (directory : FilePath) (spec : JournalSpec) (incoming : Bounda
   let digest := jsonDigest payload
   let text := (Json.mkObj [("sha256", toJson digest), ("payload", payload)]).compress ++ "\n"
   let bytes := incoming.bytes + text.utf8ByteSize
-  unless bytes ≤ traceByteCap do throw (IO.userError "trace-cap")
+  let members := incoming.members.push digest
+  let index := manifestPayload spec members
+  let indexText := (Json.mkObj [("sha256", toJson (jsonDigest index)), ("payload", index)]).compress ++ "\n"
+  unless bytes + indexText.utf8ByteSize ≤ traceByteCap do throw (IO.userError "trace-cap")
   publish directory (segmentName spec incoming) text
-  return ⟨incoming.number + rows.size, words, digest, bytes⟩
+  publish directory manifestName.toString indexText
+  return ⟨incoming.number + rows.size, words, digest, bytes, members⟩
 
-def readSegment (directory : FilePath) (spec : JournalSpec) (incoming : Boundary) : IO Segment := do
-  let (encoded, size) ← readChecked (directory / segmentName spec incoming)
-    (traceByteCap - incoming.bytes) "missing-segment"
+def readSegment (directory : FilePath) (spec : JournalSpec) (incoming : Boundary)
+    (indexedDigest : String) (indexBytes : Nat) : IO Segment := do
+  let remaining := traceByteCap - incoming.bytes - indexBytes
+  let (encoded, size) ← readChecked (directory / segmentName spec incoming) remaining "missing-segment"
   let payload ← IO.ofExcept (encoded.getObjVal? "payload")
   let digest := jsonDigest payload
-  unless (← IO.ofExcept (encoded.getObjVal? "sha256")) == toJson digest do
+  unless (← IO.ofExcept (encoded.getObjVal? "sha256")) == toJson digest && indexedDigest == digest do
     throw (IO.userError "segment-digest")
   if digest == incoming.digest then throw (IO.userError "duplicate-segment")
   unless (← IO.ofExcept (payload.getObjVal? "start")) == toJson incoming.number do
     throw (IO.userError "segment-order")
   unless (← IO.ofExcept (payload.getObjVal? "predecessor_sha256")) == toJson incoming.digest do
     throw (IO.userError "checkpoint-evidence-mismatch")
+  let precision ← IO.ofExcept ((payload.getObjVal? "initial_precision_bits").bind Json.getNat?)
+  if precision > 8192 then throw (IO.userError "precision-cap")
+  if precision < spec.settings.initialPrecision then throw (IO.userError "precision-downgrade")
+  if precision != spec.settings.initialPrecision then throw (IO.userError "checkpoint-evidence-mismatch")
   let rows ← IO.ofExcept ((payload.getObjVal? "steps").bind Json.getArr?)
   let words ← IO.ofExcept (checkRows spec incoming rows)
   unless payload == segmentPayload spec incoming rows do throw (IO.userError "clock-continuity")
-  return ⟨rows, ⟨incoming.number + rows.size, words, digest, incoming.bytes + size⟩⟩
+  return ⟨rows, ⟨incoming.number + rows.size, words, digest, incoming.bytes + size, incoming.members.push digest⟩⟩
+
+/-- Store proof evidence beside the native journal. Existing evidence is
+untrusted and must match a fresh complete replay before it can be reused. -/
+def bindWitnesses (directory : FilePath) (report : Json) : IO Json := do
+  let witnesses := (report.getObjVal? "enclosure_witnesses").toOption.getD .null
+  let .obj entries := report | throw (IO.userError "invalid-report")
+  let summary := Json.mkObj (entries.toList.filter (·.1 != "enclosure_witnesses"))
+  if witnesses.isNull then return summary
+  let raw key := IO.ofExcept (report.getObjVal? key)
+  let dataBytes ← IO.ofExcept ((report.getObjVal? "trace_data_bytes").bind Json.getNat?)
+  let indexBytes := (← (directory / manifestName).metadata).byteSize.toNat
+  let payload := Json.mkObj [("schema_version", toJson (1 : Nat)),
+    ("case_sha256", ← raw "case_sha256"), ("executable_sha256", ← raw "executable_sha256"),
+    ("last_segment_sha256", ← raw "last_segment_sha256"), ("prefix", ← raw "prefix"),
+    ("enclosures", witnesses)]
+  let digest := jsonDigest payload
+  let file := "enclosure-witness.json"
+  let expected := Json.mkObj [("sha256", toJson digest), ("payload", payload)]
+  let remaining := traceByteCap - dataBytes - indexBytes
+  if ← (directory / file).pathExists then
+    let (observed, _) ← readChecked (directory / file) remaining "missing-enclosure-witness"
+    unless observed == expected do throw (IO.userError "checkpoint-evidence-mismatch")
+  else
+    let text := expected.compress ++ "\n"
+    unless text.utf8ByteSize ≤ remaining do throw (IO.userError "trace-cap")
+    publish directory file text
+  return summary.setObjVal! "enclosure_witness_sha256" (toJson digest)
 
 end CFDLean.Exec.FV.Contracts.LongHorizon
