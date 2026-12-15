@@ -380,9 +380,9 @@ MD64_FV1D_DRIVER_PIN = ("a6b974df577f156cfad022782702cc210933b7eb21bb5f6a8421d79
                      "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
 MD64_FV1D_ENTRY_PIN = ("5dc8195ea0bb1a22f0c970a5c8e723a7852c1ac3aa414dbac8405da904054507",
                     "c02f2b6b9a8238ac101d996643052a00de15ffda")
-MD64_FV2D_ENTRY_PIN = ("434d11426829eb66cdd496ae8474a26ef6de68bff77ffd0f246a0d06a60cefc5",
-                     "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
-MD64_LAKE_STAGE = 2
+MD64_FV2D_ENTRY_PIN = ("cb251343c5e61e84a5d72f054aa8cc63da05f78b364674c5d6dd8fa7f6d3613a",
+                     "7b6815c9b356e8afc1287abdf91dacf43ad1ad02")
+MD64_LAKE_STAGE = 3
 MD64_LAKE_TARGETS = ("Burgers", "EulerLine", "EulerCartesian")
 MD64_RETAINED_SOURCES = (
     "CFDLean/Exec/FV/Reconstruction2D.lean",
