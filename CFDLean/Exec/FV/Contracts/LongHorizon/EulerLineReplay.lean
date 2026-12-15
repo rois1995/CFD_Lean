@@ -97,6 +97,36 @@ private def stageCfl {p : Nat} (method : EulerLineMethod) (dx gamma epsilon dt :
       greatest := max greatest (← requireUpper cfl (1/2) "cfl" index.val)
   return greatest
 
+/-- The MD64 step reports a one-sided refusal. Revisit only that failed
+stage so an overlapping interval is distinguished from a proved failure. -/
+private def diagnoseEulerLine {p : Nat} (method : EulerLineMethod) (dx gamma epsilon dt : Eval p)
+    (previous : Array (EulerState (Eval p))) (failure : Refusal) : ArithmeticRefusal :=
+  let check (label : Fin 5) (state : Array (EulerState (Eval p))) :
+      Except ArithmeticRefusal (Array (EulerState (Eval p))) := do
+    match intervalEulerLineForward method dx gamma epsilon dt state with
+    | .ok next => return next
+    | .error reason =>
+      match reason with
+      | .densityMargin | .pressureMargin =>
+        let _ ← state.mapM (intervalMargins gamma label.val)
+        let raw := eulerLineRawPairs method dx epsilon state
+        let used := eulerLineSelect (intervalEulerValid gamma) state raw
+        for traces in used.toArray do
+          let _ ← intervalMargins gamma label.val traces.1
+          let _ ← intervalMargins gamma label.val traces.2
+      | .cfl =>
+        let used := eulerLineSelect (intervalEulerValid gamma) state (eulerLineRawPairs method dx epsilon state)
+        for i in List.finRange state.size do
+          let _ ← requireUpper (← fromEval (dt * eulerLineRate dx gamma evalSqrt used i)) (1/2) "cfl" label.val
+      | _ => pure ()
+      throw { ArithmeticRefusal.inherited reason with slot := some label.val }
+  match failure with
+  | .densityMargin | .pressureMargin | .cfl =>
+    match auditedStages check (fun _ a l b r => .ok (materializeEulerArray (eulerBlend a l b r))) previous with
+    | .error diagnostic => diagnostic
+    | .ok _ => ArithmeticRefusal.inherited failure
+  | _ => ArithmeticRefusal.inherited failure
+
 def EulerLineReplay.check {p : Nat} (config : EulerLineReplay)
     (previous : Array (EulerState (Eval p))) (observed : ObservedStep) :
     Except ArithmeticRefusal (ArithmeticStep (Array (EulerState (Eval p)))) := do
@@ -108,7 +138,7 @@ def EulerLineReplay.check {p : Nat} (config : EulerLineReplay)
   let epsilon := constant p config.epsilon
   let intervalDt := constant p dt
   let slots ← (intervalEulerLineStages config.method dx gamma epsilon intervalDt previous).mapError
-    ArithmeticRefusal.inherited
+    (diagnoseEulerLine config.method dx gamma epsilon intervalDt previous)
   let cfl ← stageCfl config.method dx gamma epsilon intervalDt observed.branches slots
   let reports ← auditEvery fun i => intervalSlot config.width gamma i.val observed.slots[i] slots[i]
   return ⟨dt, slots[5], reports, cfl, none, none⟩

@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "candidate"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "8c14798ceca0af10b45dfef04f9181aed141021a8a18ac9da9cdf6993393b13b"
+RAW_TYPES_SHA256 = "0fea15f667794e5583acaba956588ee8883d3a02a3862f3f2833fbed6ec27d73"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1773,6 +1773,47 @@ def md64_catalog_index(rows):
         if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
             raise ValueError(f"MD64 statement is not bound to its audited theorem: {alias}")
     return mapped
+
+
+F6_BINDINGS = "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"
+F6_RESULTS = "specifications/CONTRACTS-FV-LONG-HORIZON-results.json"
+F6_PROPOSAL_FREEZE = "13956b21fd2a6da64d12246429ec66595777642c"
+F6_SHOCK_FREEZE = "ae481da7db0fd49dac8a8ca678e648e367ed2df0"
+
+
+def f6_catalog_index(rows):
+    for revision, scope, freeze in (
+        (F6_PROPOSAL_FREEZE, "specifications/CONTRACTS-FV-LONG-HORIZON-proposal.md",
+         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md"),
+        (F6_SHOCK_FREEZE, "specifications/CONTRACTS-FV-LONG-HORIZON-euler-shock-proposal.md",
+         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md"),
+    ):
+        if read_source(scope) != git_blob(revision, scope) or revision.encode() not in read_source(freeze):
+            raise ValueError(f"F6 frozen scope differs from its independent review: {scope}")
+    if read_source(F6_RESULTS) != git_blob(F6_SHOCK_FREEZE, F6_RESULTS):
+        raise ValueError("F6 scientific result map differs from its freeze")
+    claims = {record["id"] for record in json.loads(read_source(F6_RESULTS))["results"]}
+    data = json.loads(read_source(F6_BINDINGS))
+    if (data["schema_version"], data["status"], data["comparator"]) != (1, "candidate", "Challenges/F6.comparator.json"):
+        raise ValueError("Invalid F6 bindings record")
+    index = {}
+    for entry in data["results"]:
+        name, result = entry["theorem"], entry["id"]
+        if name in index or result not in claims or not trusted_theorem(rows[name]):
+            raise ValueError(f"Invalid F6 theorem binding: {name}")
+        index[name] = ("F6", result)
+    comparator = json.loads(read_source(data["comparator"]))
+    solution = "CFDLean.Verification.F6Verify"
+    if (comparator["challenge_module"] != "Challenges.F6" or comparator["solution_module"] != solution
+            or comparator["definition_names"] or set(comparator["permitted_axioms"]) != ALLOWED
+            or len(comparator["theorem_names"]) != 6):
+        raise ValueError("Invalid F6 comparator configuration")
+    for alias in comparator["theorem_names"]:
+        original = "CFDLean.Exec.FV.Contracts.LongHorizon." + alias.rsplit(".", 1)[1]
+        if (alias.rsplit(".", 1)[0] != solution or original not in index
+                or not trusted_theorem(rows[alias]) or original not in rows[alias]["direct"]):
+            raise ValueError(f"F6 comparator statement differs from its implementation: {alias}")
+    return index
 
 
 def catalog_index(milestone, contract):
@@ -6367,6 +6408,7 @@ def main(record_raw_types=False):
     fv_indices["HO64"] = high_order_binary64_catalog_index(rows)
     fv_indices["C5"] = c5_entropy_catalog_index(rows)
     fv_indices["MD64"] = md64_catalog_index(rows)
+    fv_indices["F6"] = f6_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6595,6 +6637,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/qualified_release_install.py",
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
         F6_NATIVE_FREEZE_RECORD,
+        "Challenges/F6.comparator.json",
         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
         "benchmarks/ReviewCases/f6_shock_trace.py",
         "benchmarks/ReviewCases/f6_matrix.py",

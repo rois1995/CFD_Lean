@@ -7,6 +7,8 @@ on:
       - '.github/workflows/f6-installed-matrix.yml'
       - 'benchmarks/ReviewCases/f6_*.py'
       - 'CFDLean/Exec/FV/Contracts/LongHorizon/**'
+      - 'CFDLean/Verification/F6*.lean'
+      - 'Challenges/F6*'
       - 'specifications/CONTRACTS-FV-LONG-HORIZON-*.json'
       - 'specifications/fixtures/f06/**'
       - 'FV1DUnifiedDriver.lean'
@@ -138,7 +140,7 @@ jobs:
   coverage:
     name: Check F6 matrix coverage and cross-row comparisons
     runs-on: ubuntu-latest
-    needs: [installed, campaign]
+    needs: [installed, campaign, comparator]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -148,3 +150,33 @@ jobs:
           pattern: f6-receipt-*
           path: ${{ runner.temp }}/receipts
       - run: python3 benchmarks/ReviewCases/f6_matrix.py --audit-receipts "$RUNNER_TEMP/receipts"
+
+  comparator:
+    name: Paranoid comparator for the F6 segment bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compare exact theorem statements with the external kernels
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          mkdir -p "$RUNNER_TEMP/f6-comparator"
+          ~/.elan/bin/lake build CFDLean.Verification.F6Verify Challenges.F6
+          ~/.elan/bin/lake comparator --paranoid --config Challenges/F6.comparator.json 2>&1 | tee "$RUNNER_TEMP/f6-comparator/comparator.log"
+          git rev-parse HEAD 'HEAD^{tree}' > "$RUNNER_TEMP/f6-comparator/revision.txt"
+          sha256sum Challenges/F6.comparator.json lean-toolchain lake-manifest.json >> "$RUNNER_TEMP/f6-comparator/revision.txt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f6-comparator-evidence
+          path: ${{ runner.temp }}/f6-comparator
+          if-no-files-found: warn

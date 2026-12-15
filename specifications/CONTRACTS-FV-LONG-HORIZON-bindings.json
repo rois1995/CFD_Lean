@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "status": "candidate",
+  "results": [
+    {
+      "id": "F6-B1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.check_sound"
+    },
+    {
+      "id": "F6-B1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound"
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay.check_sound"
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerLineSegments_sound"
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.eulerLineSegmentMargins_sound"
+    },
+    {
+      "id": "F6-RESUME",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.flattenSegments_sound"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.classifyInterval_sound"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.promoteDyadic_preservesFits"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.changeBoxBasis_sound"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.shadowSlots_l1_le"
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersCartesianSegments_sound"
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound"
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound"
+    },
+    {
+      "id": "F6-RESUME",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound"
+    }
+  ],
+  "comparator": "Challenges/F6.comparator.json"
+}

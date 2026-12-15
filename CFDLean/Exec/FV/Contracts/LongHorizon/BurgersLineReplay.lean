@@ -115,4 +115,67 @@ def BurgersLineReplay.check {p : Nat} (config : BurgersLineReplay)
     return ({ bounds } : ArithmeticSlot)
   return ⟨dt, states[5], slots, cfl, none, none⟩
 
+theorem BurgersLineReplay.check_sound {p : Nat} (config : BurgersLineReplay)
+    {previous : Array (Eval p)} {reference : Array ℝ} (held : EvalArray previous reference)
+    {observed : ObservedStep} {out : ArithmeticStep (Array (Eval p))}
+    (accepted : config.check previous observed = .ok out) :
+    let exact := exactBurgersLineSlots config.reconstruction config.width config.epsilon out.dt reference
+    E1.value observed.timestep = some out.dt ∧ 0 < out.dt ∧ EvalArray out.enclosure exact[5] ∧
+    ∀ i : Fin 6, ∃ slot, out.slots[i.val]? = some slot ∧
+      FrameSound config.width observed.slots[i] exact[i] slot.bounds := by
+  cases hd : decode observed.timestep with
+  | error problem => simp [BurgersLineReplay.check, hd, Except.mapError, bind, Except.bind] at accepted
+  | ok dt =>
+    by_cases parameters : 0 < config.width ∧ 0 < dt
+    · by_cases shape : observed.slots[0].size = previous.size
+      · let dx := constant p config.width
+        let e := constant p config.epsilon
+        let t := constant p dt
+        cases hStates : HighOrderBinary64.intervalStages
+            (intervalForward config.reconstruction dx e t observed.slots) (fun _ _ => .ok ()) previous with
+        | error problem =>
+          simp [BurgersLineReplay.check, hd, parameters, shape, dx, e, t, hStates, Except.mapError,
+            bind, Except.bind] at accepted
+        | ok states =>
+          cases hc : stageCfl config.reconstruction dx e t states with
+          | error problem =>
+            simp [BurgersLineReplay.check, hd, parameters, shape, dx, e, t, hStates, hc, Except.mapError,
+              bind, Except.bind] at accepted
+          | ok cfl =>
+            let audits := auditEvery fun i : Fin 6 => do
+              let bounds ← checkedFrame config.width i.val observed.slots[i] states[i]
+              return ({ bounds } : ArithmeticSlot)
+            have outcome : (do
+                let slots ← audits
+                return (⟨dt, states[5], slots, cfl, none, none⟩ : ArithmeticStep (Array (Eval p)))) = .ok out := by
+              simpa [BurgersLineReplay.check, hd, parameters, shape, dx, e, t, hStates, hc, audits,
+                Except.mapError, bind, Except.bind] using accepted
+            cases checked : audits with
+            | error problem => simp [checked, bind, Except.bind] at outcome
+            | ok slots =>
+              simp only [checked, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at outcome
+              subst out
+              have fit := intervalSlots_sound config.reconstruction config.width config.epsilon dt held shape hStates
+              refine ⟨decode_sound hd, parameters.2, fit 5, ?_⟩
+              intro i
+              have allFrames := mapM_sound checked
+              have inside : i.val < (Array.ofFn fun j : Fin 6 => do
+                  let bounds ← checkedFrame config.width j.val observed.slots[j] states[j]
+                  return ({ bounds } : ArithmeticSlot)).size := by simp
+              have index : i.val < slots.size := allFrames.size_eq ▸ inside
+              have stored := allFrames.cell i.val inside index
+              simp only [id_eq, Array.getElem_ofFn] at stored
+              change (do
+                let bounds ← checkedFrame config.width i.val observed.slots[i] states[i]
+                pure ({ bounds } : ArithmeticSlot)) = .ok slots[i.val] at stored
+              refine ⟨slots[i.val], by simp [index], ?_⟩
+              cases frame : checkedFrame config.width i.val observed.slots[i] states[i] with
+              | error problem => simp [frame, bind, Except.bind] at stored
+              | ok bounds =>
+                simp [frame, bind, Except.bind, pure, Except.pure] at stored
+                rw [← stored]
+                exact checkedFrame_sound parameters.1.le (fit i) frame
+      · simp [BurgersLineReplay.check, hd, parameters, shape, Except.mapError, bind, Except.bind, throw] at accepted
+    · simp [BurgersLineReplay.check, hd, parameters, Except.mapError, bind, Except.bind, throw] at accepted
+
 end CFDLean.Exec.FV.Contracts.LongHorizon

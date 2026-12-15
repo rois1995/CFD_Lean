@@ -1100,6 +1100,13 @@
       "path": "CFDLean/Exec/FV/Contracts/LongHorizon/FrameBounds.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/NativeBindings.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
       "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
@@ -3270,6 +3277,20 @@
       "path": "CFDLean/Verification/ContractsShadow.lean"
     },
     {
+      "id": "CFDLean.Verification.F6Statements",
+      "label": "CFDLean.Verification.F6Statements",
+      "module": "CFDLean.Verification.F6Statements",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/F6Statements.lean"
+    },
+    {
+      "id": "CFDLean.Verification.F6Verify",
+      "label": "CFDLean.Verification.F6Verify",
+      "module": "CFDLean.Verification.F6Verify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/F6Verify.lean"
+    },
+    {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "label": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "module": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3534,6 +3555,13 @@
       "module": "Challenges.C5",
       "layer": "Verification",
       "path": "Challenges/C5.lean"
+    },
+    {
+      "id": "Challenges.F6",
+      "label": "Challenges.F6",
+      "module": "Challenges.F6",
+      "layer": "Verification",
+      "path": "Challenges/F6.lean"
     },
     {
       "id": "Challenges.FV1DNonuniform",
@@ -6553,6 +6581,41 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
@@ -11182,6 +11245,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.F6Statements",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.F6Verify",
+      "target": "CFDLean.Verification.F6Statements",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
@@ -13142,6 +13219,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "Challenges.F6",
+      "target": "CFDLean.Verification.F6Statements",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Challenges.FV1DNonuniform",
       "target": "CFDLean.Verification.FV1DNonuniformChallenge",
       "kind": "import",
@@ -13647,6 +13731,34 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
       "kind": "import",
       "source_layer": "Verification",
@@ -13886,6 +13998,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsShadow",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.F6Verify",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

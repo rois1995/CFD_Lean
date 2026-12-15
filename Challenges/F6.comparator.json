@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenges.F6",
+  "solution_module": "CFDLean.Verification.F6Verify",
+  "theorem_names": [
+    "CFDLean.Verification.F6Verify.certifyBurgersLineSegments_sound",
+    "CFDLean.Verification.F6Verify.certifyEulerLineSegments_sound",
+    "CFDLean.Verification.F6Verify.certifyBurgersCartesianSegments_sound",
+    "CFDLean.Verification.F6Verify.certifyEulerCartesianSegments_sound",
+    "CFDLean.Verification.F6Verify.eulerLineSegmentMargins_sound",
+    "CFDLean.Verification.F6Verify.eulerCartesianSegmentMargins_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
