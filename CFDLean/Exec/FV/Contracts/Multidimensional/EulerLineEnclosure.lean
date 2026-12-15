@@ -1,4 +1,5 @@
 import CFDLean.Exec.E1.IntervalLimiter
+import CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRelated
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineFaces
 
 /-! Ordered component and trace relations for the Euler line enclosure. -/
