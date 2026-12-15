@@ -76,6 +76,9 @@ def check(binary, revision, toolchain, scientific_revision):
             "hll": refuse(binary, revision, request, record, hll, root / "hll",
                           dict.fromkeys(("a-priori", B, S), "requires-rusanov-flux")),
         }
+        # Leave the record inside the temporary work directory. Its digest,
+        # the observed results and the executable identity are sufficient evidence.
+        original.pop("fixture_qualification")
         original["composability_refusals"] = refusals
         return original
 

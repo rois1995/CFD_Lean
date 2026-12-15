@@ -116,10 +116,14 @@ def expected_driver(matrix, row, embedded):
                 "limiter": limiter, "exact_real_refinement": ids}
     if row["domain"] != "absent":
         expected["invariant_domain"] = row["domain"]
+    blocked = ("unsupported-invariant-domain-reconstruction" if row["domain"] != "absent"
+               else "requires-rusanov-flux" if row["transfer"] == "hll" else None)
     if row["dimension"] == 1:
         line = {"real_ids": [], "statements": [], "methods": [], "results": {}}
         expected["guarantees"] = line
-        if row["domain"] == "absent" and row["transfer"] == "rusanov":
+        if blocked:
+            line["unavailable"] = blocked
+        else:
             line["real_ids"] = line_ids(row)
             line["statements"] = [embedded[name] for name in line_statement_keys(row, line["real_ids"])]
             methods = MACHINE_FAMILIES.intersection(scoped_guarantees(matrix, row)["machine"])
@@ -128,6 +132,16 @@ def expected_driver(matrix, row, embedded):
             if row["model"] == "burgers" and selected == "barth-jespersen":
                 methods = {"burgers-muscl-dyadic"}
             line["methods"] = sorted(methods)
+    else:
+        if row["domain"] != "absent":
+            expected["guarantees"] = {"status": "unavailable", "reason": blocked}
+        if blocked is None and row["geometry"] == "triangles" and row["model"] == "burgers":
+            blocked = "unsupported-indexed-burgers"
+        expected["certification"] = {
+            "status": "unavailable" if blocked else "out-of-scope",
+            "reason": blocked or "model-or-dimension",
+            "requested_budget": None,
+        }
     return expected
 
 
@@ -144,6 +158,13 @@ def normalize(manifest):
             "methods": sorted(item["family"] for item in g["qualified_methods"] if item["available"]),
             "results": g["results"],
         }
+        if g.get("status") == "unavailable":
+            result["guarantees"]["unavailable"] = g["reason"]
+    else:
+        if "guarantees" in manifest:
+            result["guarantees"] = manifest["guarantees"]
+        result["certification"] = {key: manifest["certification"][key]
+                                   for key in ("status", "reason", "requested_budget")}
     return result
 
 
@@ -196,12 +217,12 @@ def balance(manifest, directory):
     return errors
 
 
-def run_case(matrix, row, binary, revision, directory, request=None):
+def run_case(matrix, row, binary, revision, directory, request=None, flags=()):
     directory.mkdir()
     case = case_file(matrix, row)
     path = directory / "case.json"
     path.write_text(json.dumps(case, sort_keys=True) + "\n")
-    args = [str(binary), "--case", str(path), "--output", str(directory / "run")]
+    args = [str(binary), "--case", str(path), "--output", str(directory / "run"), *flags]
     if request:
         request_path = directory / "request.json"
         request_path.write_text(json.dumps({"schema_version": 1, "methods": request}) + "\n")
@@ -294,6 +315,21 @@ def native_report(binaries, matrix, decoder, revision):
         require(result.returncode == 1 and "certificate requests for this uniform slope use mc" in result.stderr and not (output / "run.json").exists(),
                 f"Barth–Jespersen request refusal drifted: {result.stderr}")
         refusals["barth-jespersen-1d-machine"] = {"reason": result.stderr.strip()}
+
+        flags = ("--e1i-budget", "1/262144", "--e1i-width", "1/262144")
+        cartesian = describe(matrix, {"geometry": "cartesian", "model": "burgers"})
+        result, output, _ = run_case(matrix, cartesian, binaries[2], revision, root / "2d-interval", flags=flags)
+        require(result.returncode == 1 and "2D cases do not support certification budgets" in result.stderr
+                and not (output / "run.json").exists(), f"2D interval request refusal drifted: {result.stderr}")
+        refusals["periodic-2d-machine"] = {"reason": result.stderr.strip()}
+        guarded = describe(matrix, {"geometry": "cartesian", "model": "burgers",
+                                    "reconstruction": "muscl", "domain": "check", "limiter": "vanleer"})
+        result, output, _ = run_case(matrix, guarded, binaries[2], revision, root / "2d-guarded-interval", flags=flags)
+        require(result.returncode == 0, f"2D guarded interval control failed: {result.stderr}")
+        interval = read(output / "run.json")["interval_trajectory_certification"]
+        require(interval == {"status": "unavailable", "reason": "unsupported-invariant-domain-reconstruction"},
+                f"2D guarded interval disposition drifted: {interval}")
+        refusals["guarded-periodic-2d-machine"] = interval
     sample = describe(matrix, {"geometry": "line-uniform", "model": "burgers"})
     flux_peer = sample | {"flux": "rusanov"}
     mc = bj | {"limiter": "mc"}
