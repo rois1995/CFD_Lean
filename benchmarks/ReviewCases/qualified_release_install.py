@@ -1,6 +1,8 @@
 """Private-install policy fixtures and optional exact native runtime smoke."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 import hashlib
@@ -165,6 +167,48 @@ class PolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(package.QualificationError, "draft package refused"):
                 installer.install(self.first, Path("/"), self.signer)
             lock.assert_not_called()
+
+    def test_concurrent_first_install(self):
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            selected = list(pool.map(lambda _: self.install(), range(6)))
+        self.assertEqual(len(set(selected)), 1)
+        self.assertEqual(installer.active_digest(self.store), selected[0])
+        self.assertEqual(package.sha256(self.store / "current/bin/fv1d"), self.first_bin)
+
+    def test_install_rechecks_expiry_during_lock_wait_and_staging(self):
+        original_lock = installer.installation_lock
+        original_verify = installer.verify_payload
+        instant = datetime.now(timezone.utc)
+        now = instant
+
+        class Clock:
+            @staticmethod
+            def now(_zone):
+                return now
+
+        @contextmanager
+        def delayed_lock(root):
+            nonlocal now
+            with original_lock(root) as store:
+                now += timedelta(days=2)
+                yield store
+
+        def delayed_staging(payload, manifest):
+            nonlocal now
+            original_verify(payload, manifest)
+            now += timedelta(days=2)
+
+        for name, substitute in (("installation_lock", delayed_lock),
+                                 ("verify_payload", delayed_staging)):
+            with self.subTest(stage=name):
+                now = instant
+                with patch.object(installer, "datetime", Clock), patch.object(installer, name, substitute):
+                    with self.assertRaisesRegex(package.QualificationError, "validity interval"):
+                        self.install()
+                self.assertIsNone(installer.active_digest(self.store))
+                for method in (package.FP3, package.MUSCL, package.WENO):
+                    record = self.root / package.record_paths(method, self.first_bin)[1]
+                    self.assertFalse(record.exists())
 
     def test_expired_and_modified_manifest(self):
         path = self.first / "manifest.json"

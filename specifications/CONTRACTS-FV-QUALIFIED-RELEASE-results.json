@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FV-QUALIFIED-RELEASE-proposal.md",
-  "status": "frozen",
+  "status": "implementation accepted",
   "baseline": "a10dc3edd57fed1deb9138c158a8bb9e4f41c98d",
   "results": [
     {
@@ -109,5 +109,10 @@
     }
   ],
   "reviewed_proposal_revision": "a5d06c626361e5f29f26decbafed500dcc093590",
-  "freeze_record": "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md"
+  "freeze_record": "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
+  "accepted_revision": "1ecd149d37c3cca255e83253e1dc933b05acc7ea",
+  "integration_revision": "61a1cc96dbb97e1f3f3851fe9e7818624b2d514a",
+  "acceptance_record": "reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md",
+  "acceptance_record_sha256": "1413486e6f3bf98acce0be688498ee9829f216640abbd46e3867e3d1a1bfd559",
+  "delivery_status": "open"
 }
