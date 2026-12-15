@@ -1447,6 +1447,18 @@ def high_order_binary64_catalog_index(rows):
     for name in mapped.keys() | expected:
         if not trusted_theorem(rows[name]):
             raise ValueError(f"High-order binary64 theorem outside the audited root: {name}")
+    if (set(record["raw_type_sha256"]) != mapped.keys() or any(
+            hashlib.sha256(rows[name]["raw_type"].encode()).hexdigest() != digest
+            for name, digest in record["raw_type_sha256"].items())):
+        raise ValueError("High-order binary64 theorem differs from its result type pin")
+    if set(record["native_qualification"]) != {"muscl", "weno"}:
+        raise ValueError("High-order binary64 qualification pins are incomplete")
+    for variant, revision in record["native_qualification"].items():
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+        if (f"theorem {variant}_record_sound".encode() not in git_blob(revision,
+                "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean") or revision.encode() not in read_source(
+                "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean")):
+            raise ValueError(f"High-order binary64 qualification pin lacks its proof or selector: {variant}")
     return mapped
 
 
@@ -3387,7 +3399,7 @@ def ci_pre_profiles(path, active):
         if marker in active:
             start = active.index(marker)
             finish = active.index(tail, start)
-            if hashlib.sha256(active[start:finish]).hexdigest() == "5cc37498f743ffa84c5da4104cc2615e110fba1fcb09e2d9f8933824c9711eea":
+            if hashlib.sha256(active[start:finish]).hexdigest() == "9755a756865ca4e7245155952126fcdde62d051298c653d0be69531c4879d822":
                 active = active[:start] + active[finish:]
         # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)

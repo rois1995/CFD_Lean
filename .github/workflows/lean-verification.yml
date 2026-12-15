@@ -237,11 +237,15 @@ jobs:
           set -euo pipefail
           report="$RUNNER_TEMP/ho-binary64"
           mkdir -p "$report"
-          pin=$(jq -er '.native_qualification.muscl | select(test("^[0-9a-f]{40}$"))' \
+          muscl_pin=$(jq -er '.native_qualification.muscl | select(test("^[0-9a-f]{40}$"))' \
             specifications/CONTRACTS-HO-BINARY64-results.json)
-          git merge-base --is-ancestor "$pin" HEAD
+          weno_pin=$(jq -er '.native_qualification.weno | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-HO-BINARY64-results.json)
+          git merge-base --is-ancestor "$muscl_pin" HEAD
+          git merge-base --is-ancestor "$weno_pin" HEAD
           python3 benchmarks/ReviewCases/high_order_binary64_native_replay.py \
-            .lake/build/bin/fv1d "$("$HOME/.elan/bin/lean" --print-prefix)" --muscl-pin "$pin" > "$report/replay.json"
+            .lake/build/bin/fv1d "$("$HOME/.elan/bin/lean" --print-prefix)" --muscl-pin "$muscl_pin" \
+            --weno-pin "$weno_pin" > "$report/replay.json"
           {
             git rev-parse HEAD 'HEAD^{tree}'
             "$HOME/.elan/bin/lean" --version

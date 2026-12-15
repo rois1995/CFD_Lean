@@ -9,7 +9,7 @@ open Certification (GuaranteeRequest HighOrderRequest Path highOrderRequestKey)
 open FV1DDriver (SavedStep)
 
 def Method.scientificRevision : Method → Option String
-  | .musclVanLeer | .wenoJS5 => none
+  | .musclVanLeer | .wenoJS5 => some "3a158d7aef02de509cb762477904779f3478dac2"
 
 private def hex (size : Nat) (s : String) : Bool :=
   s.utf8ByteSize == size && s.toList.all (fun c => ('0' ≤ c && c ≤ '9') || ('a' ≤ c && c ≤ 'f'))
@@ -78,7 +78,7 @@ private def issue (ctx : RecordContext) (cfg : Parameters) (request : HighOrderR
     (initial : Array Float) (steps : List (SavedStep Float)) : Except TraceFailure Json :=
   match cfg.method with
   | .musclVanLeer => issueMuscl ctx cfg request.maxSteps initial steps
-  | .wenoJS5 => .error ⟨0, ⟨0, .interval .invalidParameters⟩⟩
+  | .wenoJS5 => issueWeno ctx cfg request.maxSteps initial steps
 
 def collectNative (p : Path) (guarantees : GuaranteeRequest) (request : HighOrderRequest)
     (caseSha256 : Option String) (cells : Nat) (planned : Option Nat)
