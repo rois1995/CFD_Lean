@@ -180,3 +180,42 @@ final LF, and require the following SHA-256 values before invocation.
 | `euler-density-wave.json` | `fv1d` | `13d6f552c3ebe356e9eca57a51a2f62b99a0c205a52d38c06e9410979cc2b9c4` |
 | `burgers2d-sine.json` | `fv2d` | `d74ecf5c5c770235bf2b5ff69efc40b84b35b567d7eede72038aa1dfe42648cc` |
 | `euler2d-density-wave.json` | `fv2d` | `674c6d3b674e029ae664908bf3d75861e03b5e74f80701babc74b7593d359e7d` |
+
+## BLK trusted input compatibility
+
+The historical BLK comparator manifest pins whole source files in addition
+to its statements, trusted import closure and bindings. The MD64 extractive
+changes below need a source transition in this specific historical check.
+The archived BLK manifest and all of its source digests remain fixed.
+
+| Module | Permitted stage snapshot | Active source commit | SHA-256 |
+| --- | --- | --- | --- |
+| `CFDLean.Exec.FV.CartesianWeno` | A or B | `ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e` | `de6476bc552cff2bf0d85b986b52689bd418e3b0d57390e3cb57de818765ed9a` |
+| `CFDLean.Exec.FV.CartesianWeno` | C or D | `2edcf246fcc4b85fc16a8bd3d3588754b155696a` | `d6fa843c9a81aeef2f1d34ce46ed9d16d038722172d6ba96954705c410b9cdbc` |
+| `CFDLean.Exec.FV.Indexed2D` | C or D | `2edcf246fcc4b85fc16a8bd3d3588754b155696a` | `1d5d568bd8446c335b286b7fffcb60624956c14ab7c18dee10817e222c9ce017` |
+| `CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D` | C or D | `2edcf246fcc4b85fc16a8bd3d3588754b155696a` | `ce3dc712c99dcf37b8b2a44f117bd3e80f4f7d84b7db0cb5e3d4ea722f2c2505` |
+
+- `CartesianWeno` exposes the existing raw normal and transverse
+  components, the side-wide selection, face transfer and the ordered rate
+  fold. Keep the existing public operations and prove the same selection,
+  rate and advance for the exact prepared path. Legacy WENO bytes and the
+  guarded native replay cover the executable path.
+- `Indexed2D` adds a theorem stating that equal incident owners determine
+  the same ordered cell incidence row. Its definitions remain byte-identical.
+- `Blocks.Instances.Euler2D` adds an internal-energy alias and proof-only
+  facts for its concavity, positive domain and equality to pressure divided
+  by the positive thermodynamic factor. Its prior definitions and proofs
+  remain byte-identical.
+
+At each component head, only the rows for its stage may be selected. For a
+selected row require that its source commit is an ancestor of the candidate
+and that the effective live file equals its listed blob and SHA-256.
+For the historical manifest check project only that exact file to
+`git_blob(cdb77305a63c9221f4708a3e59f3194253ca7d6a, path)`. Check the
+active imports against those of that baseline blob before projection.
+The old manifest must still accept the baseline blob and exact closure.
+An unlisted digest or a one-byte mutation is refused. New MD64
+comparators and the three historical BLK comparators compile the active
+sources, verify the original statements under the same axioms, and run in
+the exact final candidate CI. A previous stage digest no longer qualifies
+after replacing that stage's active row.
