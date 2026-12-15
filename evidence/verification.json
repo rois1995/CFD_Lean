@@ -240,6 +240,7 @@
     "CFDLean.Entropy.Scalar.Burgers",
     "CFDLean.Entropy.Scalar.Certificates",
     "CFDLean.Entropy.Scalar.Controls",
+    "CFDLean.Entropy.Scalar.FullyDiscrete",
     "CFDLean.Entropy.Scalar.Periodic",
     "CFDLean.Exec.Arithmetic",
     "CFDLean.Exec.E1.Binary64",
@@ -324,6 +325,7 @@
     "CFDLean.Exec.FV.Contracts.C4Residual",
     "CFDLean.Exec.FV.Contracts.CertificateSelection",
     "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+    "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
     "CFDLean.Exec.FV.Contracts.Euler",
     "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
     "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
@@ -581,6 +583,8 @@
     "CFDLean.Verification.BurgersE0bVerify",
     "CFDLean.Verification.BurgersE0cChallenge",
     "CFDLean.Verification.BurgersE0cVerify",
+    "CFDLean.Verification.C5Challenge",
+    "CFDLean.Verification.C5Verify",
     "CFDLean.Verification.ContractsAPriori",
     "CFDLean.Verification.ContractsAPrioriCapture",
     "CFDLean.Verification.ContractsAPrioriRun",
@@ -618,9 +622,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 13443,
+    "roots": 13484,
     "unsafe_reached": [],
-    "visited": 77330
+    "visited": 77371
   },
   "source_modules": {
     "CFDLean": {
@@ -758,6 +762,10 @@
     "CFDLean.Entropy.Scalar.Controls": {
       "path": "CFDLean/Entropy/Scalar/Controls.lean",
       "sha256": "be83841a1d75e73487a53375844ac45f668a3c530c75b2037b18f63b236acc51"
+    },
+    "CFDLean.Entropy.Scalar.FullyDiscrete": {
+      "path": "CFDLean/Entropy/Scalar/FullyDiscrete.lean",
+      "sha256": "82bf3a9cfb53b6a81a4db7fceecd9e1742f65e5e016a30b8ca8e29449b4bc22b"
     },
     "CFDLean.Entropy.Scalar.Periodic": {
       "path": "CFDLean/Entropy/Scalar/Periodic.lean",
@@ -1094,6 +1102,10 @@
     "CFDLean.Exec.FV.Contracts.DyadicEvidence": {
       "path": "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean",
       "sha256": "73fef9c2b55dbc97ccce75cca03313e0ad149bef7f9170920a07c37f98243127"
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder": {
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/FirstOrder.lean",
+      "sha256": "00f837760dd8184e3a1c71e032684fd1190dce7e83ce57fc8b145473cd182339"
     },
     "CFDLean.Exec.FV.Contracts.Euler": {
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean",
@@ -2122,6 +2134,14 @@
     "CFDLean.Verification.BurgersE0cVerify": {
       "path": "CFDLean/Verification/BurgersE0cVerify.lean",
       "sha256": "3f5bac1599460a0ac45425279ea0e4b7c332ed87f74975a5eec0c5222f173471"
+    },
+    "CFDLean.Verification.C5Challenge": {
+      "path": "CFDLean/Verification/C5Challenge.lean",
+      "sha256": "c264ec59d812aedc22f5dfd1787a15c8be960ed4f6880d9e6d9a740dd4888319"
+    },
+    "CFDLean.Verification.C5Verify": {
+      "path": "CFDLean/Verification/C5Verify.lean",
+      "sha256": "3264d383718a108028975055a2684b84459ac1b1c142ace8c048b2c30cb33e43"
     },
     "CFDLean.Verification.ContractsAPriori": {
       "path": "CFDLean/Verification/ContractsAPriori.lean",
@@ -99376,6 +99396,185 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : CFDLean.Exec.FV.Contracts.Certification.Path \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192\n    ((dx : Float) \u2192\n        motive\n          { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n            time := CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n      ((dx : Float) \u2192\n          motive\n            { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n              time := CFDLean.Exec.FV1D.TimeIntegrator.ssprk3, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n        ((l : CFDLean.Exec.Limiter) \u2192\n            (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (dx : Float) \u2192\n                motive\n                  { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.muscl l,\n                    time := t, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n          ((g dx : Float) \u2192\n              motive\n                { model := CaseFile.Model.euler g, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                  time := CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler,\n                  mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n            ((g dx : Float) \u2192\n                motive\n                  { model := CaseFile.Model.euler g,\n                    reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                    time := CFDLean.Exec.FV1D.TimeIntegrator.ssprk3,\n                    mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n              ((x : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 (u : Array \u211d) \u2192 Fin u.size \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_size",
+        "CFDLean.Exec.instScalarReal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell._proof_1",
+      "raw_type": "\u2200 (dx dt : Real) (u : Array Real) (i : Fin u.size),\n  LT.lt i.val (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u).size",
+      "root": true,
+      "type": "\u2200 (dx dt : \u211d) (u : Array \u211d) (i : Fin u.size),\n  \u2191i < (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u).size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell._proof_1",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell.eq_1",
+      "raw_type": "\u2200 (dx dt : Real) (u : Array Real) (i : Fin u.size),\n  Eq (CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i)\n    (getElem (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u) i.val \u22ef)",
+      "root": true,
+      "type": "\u2200 (dx dt : \u211d) (u : Array \u211d) (i : Fin u.size),\n  CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i =\n    (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u)[\u2191i]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Periodic.Grid.next_prev",
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell.eq_1",
+        "CFDLean.Exec.FV.Internal.periodicStep",
+        "CFDLean.Scalar.NumericalFlux.mk",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Exec.FV1D.Compatibility.legacyBurgers",
+        "CFDLean.Exec.Scalar.rusanov",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_apply._proof_2",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Exec.rusanov_eq",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._proof_1",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Exec.arrayGrid",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._proof_2",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_apply._proof_3",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell._proof_1",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_apply",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq._proof_1",
+        "CFDLean.Scalar.FiniteVolume.interfaceFlux",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq",
+      "raw_type": "\u2200 (dx dt : Real) (u : Array Real) (i : Fin u.size),\n  Eq (CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i)\n    (CFDLean.Scalar.FiniteVolume.burgersEntropyStep (CFDLean.Exec.arrayGrid u.size) dx dt (fun j => getElem u j \u22ef) i)",
+      "root": true,
+      "type": "\u2200 (dx dt : \u211d) (u : Array \u211d) (i : Fin u.size),\n  CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i =\n    CFDLean.Scalar.FiniteVolume.burgersEntropyStep (CFDLean.Exec.arrayGrid u.size) dx dt (fun j => u[j]) i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq._proof_1",
+      "raw_type": "\u2200 (u : Array Real) (j : Fin u.size), Not (LT.lt j.val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (j : Fin u.size), \u00ac\u2191j < u.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_cell_entropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Scalar.FiniteVolume.quadraticEntropy",
+        "CFDLean.Exec.arrayGrid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_cell",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq._proof_1",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_cell_entropy",
+      "raw_type": "\u2200 (dx dt : Real) (u : Array Real) (i : Fin u.size),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      CFDLean.Scalar.FiniteVolume.burgersEntropyCfl (CFDLean.Exec.arrayGrid u.size) dx dt (fun j => getElem u j \u22ef) i \u2192\n        LE.le\n          (HAdd.hAdd\n            (HSub.hSub\n              (CFDLean.Scalar.FiniteVolume.quadraticEntropy\n                (CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i))\n              (CFDLean.Scalar.FiniteVolume.quadraticEntropy (getElem u i \u22ef)))\n            (HMul.hMul (HDiv.hDiv dt dx)\n              (HSub.hSub\n                (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux (CFDLean.Exec.arrayGrid u.size) (fun j => getElem u j \u22ef)\n                  i)\n                (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux (CFDLean.Exec.arrayGrid u.size) (fun j => getElem u j \u22ef)\n                  ((CFDLean.Exec.arrayGrid u.size).prev i)))))\n          (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 (dx dt : \u211d) (u : Array \u211d) (i : Fin u.size),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      CFDLean.Scalar.FiniteVolume.burgersEntropyCfl (CFDLean.Exec.arrayGrid u.size) dx dt (fun j => u[j]) i \u2192\n        CFDLean.Scalar.FiniteVolume.quadraticEntropy (CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i) -\n              CFDLean.Scalar.FiniteVolume.quadraticEntropy u[i] +\n            dt / dx *\n              (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux (CFDLean.Exec.arrayGrid u.size) (fun j => u[j]) i -\n                CFDLean.Scalar.FiniteVolume.burgersEntropyFlux (CFDLean.Exec.arrayGrid u.size) (fun j => u[j])\n                  ((CFDLean.Exec.arrayGrid u.size).prev i)) \u2264\n          0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_total_entropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Scalar.FiniteVolume.quadraticEntropy",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_mass",
+        "CFDLean.Exec.arrayGrid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq._proof_1",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_total",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_total_entropy",
+      "raw_type": "\u2200 (dx dt : Real) (u : Array Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      (\u2200 (i : Fin u.size),\n          CFDLean.Scalar.FiniteVolume.burgersEntropyCfl (CFDLean.Exec.arrayGrid u.size) dx dt (fun j => getElem u j \u22ef)\n            i) \u2192\n        And\n          (LE.le\n            (HMul.hMul dx\n              (Finset.univ.sum fun i =>\n                CFDLean.Scalar.FiniteVolume.quadraticEntropy\n                  (CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i)))\n            (HMul.hMul dx (Finset.univ.sum fun i => CFDLean.Scalar.FiniteVolume.quadraticEntropy (getElem u i \u22ef))))\n          (Eq (HMul.hMul dx (Finset.univ.sum fun i => CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i))\n            (HMul.hMul dx (Finset.univ.sum fun i => getElem u i \u22ef)))",
+      "root": true,
+      "type": "\u2200 (dx dt : \u211d) (u : Array \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      (\u2200 (i : Fin u.size),\n          CFDLean.Scalar.FiniteVolume.burgersEntropyCfl (CFDLean.Exec.arrayGrid u.size) dx dt (fun j => u[j]) i) \u2192\n        dx *\n              \u2211 i,\n                CFDLean.Scalar.FiniteVolume.quadraticEntropy\n                  (CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i) \u2264\n            dx * \u2211 i, CFDLean.Scalar.FiniteVolume.quadraticEntropy u[i] \u2227\n          dx * \u2211 i, CFDLean.Exec.FV.Contracts.Entropy.firstOrderCell dx dt u i = dx * \u2211 i, u[i]",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Budgets": {
@@ -297762,6 +297961,236 @@
       "type": "\u2200 {I : Type u_1} (m M : \u211d), Convex \u211d (CFDLean.Scalar.FiniteVolume.boundedStates m M)",
       "unsafe": false
     },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl._proof_1",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Periodic.Grid.next"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl",
+      "raw_type": null,
+      "root": true,
+      "type": "{I : Type u_1} \u2192 CFDLean.Periodic.Grid I \u2192 \u211d \u2192 \u211d \u2192 (I \u2192 \u211d) \u2192 I \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 2) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(2 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Burgers.entropyVariable",
+        "CFDLean.Scalar.FiniteVolume.entropyFlux"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+      "raw_type": null,
+      "root": true,
+      "type": "{I : Type u_1} \u2192 CFDLean.Periodic.Grid I \u2192 (I \u2192 \u211d) \u2192 I \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+        "CFDLean.Burgers.entropyVariable",
+        "CFDLean.Scalar.FiniteVolume.entropyFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux.eq_1",
+      "raw_type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (u : I \u2192 Real) (i : I),\n  Eq (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u i)\n    (CFDLean.Scalar.FiniteVolume.entropyFlux g CFDLean.Burgers.entropyVariable CFDLean.Burgers.entropyPotential\n      CFDLean.Burgers.Rusanov.numericalFlux u i)",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (u : I \u2192 \u211d) (i : I),\n  CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u i =\n    CFDLean.Scalar.FiniteVolume.entropyFlux g CFDLean.Burgers.entropyVariable CFDLean.Burgers.entropyPotential\n      CFDLean.Burgers.Rusanov.numericalFlux u i",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Scalar.ConservationLaw.flux",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux.eq_1",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Burgers.Rusanov.consistent",
+        "CFDLean.Burgers.entropyFluxFunction",
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Burgers.law",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Burgers.entropyPotential_eq",
+        "CFDLean.Burgers.entropyVariable",
+        "CFDLean.Scalar.FiniteVolume.entropyFlux",
+        "CFDLean.Scalar.FiniteVolume.entropyFlux_constant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux_constant",
+      "raw_type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (c : Real) (i : I),\n  Eq (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g (fun x => c) i) (CFDLean.Burgers.entropyFluxFunction c)",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (c : \u211d) (i : I),\n  CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g (fun x => c) i = CFDLean.Burgers.entropyFluxFunction c",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Time.ForwardEuler.step",
+        "CFDLean.Periodic.Grid"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{I : Type u_1} \u2192 CFDLean.Periodic.Grid I \u2192 \u211d \u2192 \u211d \u2192 (I \u2192 \u211d) \u2192 I \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Time.ForwardEuler.step",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyStep.eq_1",
+      "raw_type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (dx dt : Real) (u : I \u2192 Real),\n  Eq (CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u)\n    (CFDLean.Time.ForwardEuler.step dt (CFDLean.Scalar.FiniteVolume.rhs g dx CFDLean.Burgers.Rusanov.numericalFlux) u)",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (dx dt : \u211d) (u : I \u2192 \u211d),\n  CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u =\n    CFDLean.Time.ForwardEuler.step dt (CFDLean.Scalar.FiniteVolume.rhs g dx CFDLean.Burgers.Rusanov.numericalFlux) u",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_cell": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Grid.next_prev",
+        "CFDLean.Periodic.Grid.prev",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation_lower",
+        "CFDLean.Scalar.NumericalFlux.mk",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Scalar.FiniteVolume.quadraticEntropy",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.flux_defect_identity",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.fluxJump_sq",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+        "CFDLean.Periodic.Grid.next",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation",
+        "CFDLean.Scalar.FiniteVolume.interfaceFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_cell",
+      "raw_type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (dx dt : Real) (u : I \u2192 Real) (i : I),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      CFDLean.Scalar.FiniteVolume.burgersEntropyCfl g dx dt u i \u2192\n        LE.le\n          (HAdd.hAdd\n            (HSub.hSub\n              (CFDLean.Scalar.FiniteVolume.quadraticEntropy\n                (CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u i))\n              (CFDLean.Scalar.FiniteVolume.quadraticEntropy (u i)))\n            (HMul.hMul (HDiv.hDiv dt dx)\n              (HSub.hSub (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u i)\n                (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u (g.prev i)))))\n          (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (dx dt : \u211d) (u : I \u2192 \u211d) (i : I),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      CFDLean.Scalar.FiniteVolume.burgersEntropyCfl g dx dt u i \u2192\n        CFDLean.Scalar.FiniteVolume.quadraticEntropy (CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u i) -\n              CFDLean.Scalar.FiniteVolume.quadraticEntropy (u i) +\n            dt / dx *\n              (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u i -\n                CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u (g.prev i)) \u2264\n          0",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_mass": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.ForwardEuler.step_sum",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Scalar.FiniteVolume.rhs_sum_zero",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Time.ForwardEuler.step",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_mass",
+      "raw_type": "\u2200 {I : Type u_1} [inst : Fintype I] (g : CFDLean.Periodic.Grid I) (dx dt : Real) (u : I \u2192 Real),\n  Ne dx (OfNat.ofNat 0) \u2192\n    Eq (HMul.hMul dx (Finset.univ.sum fun i => CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u i))\n      (HMul.hMul dx (Finset.univ.sum fun i => u i))",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} [inst : Fintype I] (g : CFDLean.Periodic.Grid I) (dx dt : \u211d) (u : I \u2192 \u211d),\n  dx \u2260 0 \u2192 dx * \u2211 i, CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u i = dx * \u2211 i, u i",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_total": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Scalar.FiniteVolume.quadraticEntropy",
+        "CFDLean.Periodic.Grid.sum_prev",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyCfl",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.burgersEntropyStep_total",
+      "raw_type": "\u2200 {I : Type u_1} [inst : Fintype I] (g : CFDLean.Periodic.Grid I) (dx dt : Real) (u : I \u2192 Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      (\u2200 (i : I), CFDLean.Scalar.FiniteVolume.burgersEntropyCfl g dx dt u i) \u2192\n        LE.le\n          (HMul.hMul dx\n            (Finset.univ.sum fun i =>\n              CFDLean.Scalar.FiniteVolume.quadraticEntropy\n                (CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u i)))\n          (HMul.hMul dx (Finset.univ.sum fun i => CFDLean.Scalar.FiniteVolume.quadraticEntropy (u i)))",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} [inst : Fintype I] (g : CFDLean.Periodic.Grid I) (dx dt : \u211d) (u : I \u2192 \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      (\u2200 (i : I), CFDLean.Scalar.FiniteVolume.burgersEntropyCfl g dx dt u i) \u2192\n        dx *\n            \u2211 i,\n              CFDLean.Scalar.FiniteVolume.quadraticEntropy\n                (CFDLean.Scalar.FiniteVolume.burgersEntropyStep g dx dt u i) \u2264\n          dx * \u2211 i, CFDLean.Scalar.FiniteVolume.quadraticEntropy (u i)",
+      "unsafe": false
+    },
     "CFDLean.Scalar.FiniteVolume.cell_entropy_equality": {
       "axioms": [
         "propext",
@@ -299811,6 +300240,28 @@
       "root": true,
       "type": "\u2200 (\u03b8 : \u211d), \u00acCFDLean.Scalar.FiniteVolume.SlopeBounded \u03b8 CFDLean.Scalar.FiniteVolume.centralSlope",
       "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.quadraticEntropy": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.quadraticEntropy",
+      "raw_type": null,
+      "root": true,
+      "type": "{K : Type u_2} \u2192 [Mul K] \u2192 [Div K] \u2192 [OfNat K 2] \u2192 K \u2192 K",
+      "unsafe": false
+    },
+    "CFDLean.Scalar.FiniteVolume.quadraticEntropy._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "CFDLean.Scalar.FiniteVolume.quadraticEntropy._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Scalar.FiniteVolume.rhs": {
       "axioms": [
@@ -319618,6 +320069,312 @@
       "type": "\u2200 (L : CFDLean.Exec.Limiter), CFDLean.Verification.BurgersE0cChallenge.thetaOf L = L.theta",
       "unsafe": false
     },
+    "CFDLean.Verification.C5Challenge.FirstOrderCellEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.C5Challenge.eta",
+        "CFDLean.Verification.C5Challenge.nextCell",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Verification.C5Challenge.faceEntropy._proof_2",
+        "CFDLean.Verification.C5Challenge.faceEntropy",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.FirstOrderCellEntropy",
+      "raw_type": null,
+      "root": true,
+      "type": "Prop",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.FirstOrderTotalEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.C5Challenge.eta",
+        "CFDLean.Verification.C5Challenge.nextCell",
+        "CFDLean.Verification.C5Challenge.faceEntropy._proof_2",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.FirstOrderTotalEntropy",
+      "raw_type": null,
+      "root": true,
+      "type": "Prop",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.eta": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.C5Challenge.eta._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.eta",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.eta._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.eta._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.faceEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Exec.arrayGrid",
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Burgers.entropyVariable",
+        "CFDLean.Verification.C5Challenge.faceEntropy._proof_2",
+        "CFDLean.Scalar.FiniteVolume.entropyFlux"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.faceEntropy",
+      "raw_type": null,
+      "root": true,
+      "type": "(u : Array \u211d) \u2192 Fin u.size \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.faceEntropy._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.faceEntropy._proof_1",
+      "raw_type": "\u2200 (u : Array Real) (j : Fin u.size), Not (LT.lt j.val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (j : Fin u.size), \u00ac\u2191j < u.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.faceEntropy._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.C5Challenge.faceEntropy._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.faceEntropy._proof_2",
+      "raw_type": "\u2200 (u : Array Real) (j : Fin u.size), LT.lt j.val u.size",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (j : Fin u.size), \u2191j < u.size",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.firstOrderCfl": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_3",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_5",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Verification.C5Challenge.faceEntropy._proof_2",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_4"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.firstOrderCfl",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 (u : Array \u211d) \u2192 Fin u.size \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.prevIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_1",
+      "raw_type": "\u2200 (u : Array Real) (i : Fin u.size), Not (LT.lt (CFDLean.Exec.prevIdx i).val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (i : Fin u.size), \u00ac\u2191(CFDLean.Exec.prevIdx i) < u.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_2",
+      "raw_type": "\u2200 (u : Array Real) (i : Fin u.size), Not (LT.lt (CFDLean.Exec.nextIdx i).val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (i : Fin u.size), \u00ac\u2191(CFDLean.Exec.nextIdx i) < u.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_3": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_3",
+      "raw_type": "\u2200 (u : Array Real) (i : Fin u.size), LT.lt (CFDLean.Exec.prevIdx i).val u.size",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (i : Fin u.size), \u2191(CFDLean.Exec.prevIdx i) < u.size",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_4": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_4",
+      "raw_type": "\u2200 (u : Array Real) (i : Fin u.size), LT.lt (CFDLean.Exec.nextIdx i).val u.size",
+      "root": true,
+      "type": "\u2200 (u : Array \u211d) (i : Fin u.size), \u2191(CFDLean.Exec.nextIdx i) < u.size",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_5": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.firstOrderCfl._proof_5",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 2) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(2 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.nextCell": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Verification.C5Challenge.nextCell._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.nextCell",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 (u : Array \u211d) \u2192 Fin u.size \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Challenge.nextCell._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_size",
+        "CFDLean.Exec.instScalarReal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Challenge",
+      "name": "CFDLean.Verification.C5Challenge.nextCell._proof_1",
+      "raw_type": "\u2200 (dx dt : Real) (u : Array Real) (i : Fin u.size),\n  LT.lt i.val (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u).size",
+      "root": true,
+      "type": "\u2200 (dx dt : \u211d) (u : Array \u211d) (i : Fin u.size),\n  \u2191i < (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u).size",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Verify.first_order_cell_entropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_cell_entropy",
+        "CFDLean.Verification.C5Challenge.FirstOrderCellEntropy"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Verify",
+      "name": "CFDLean.Verification.C5Verify.first_order_cell_entropy",
+      "raw_type": "CFDLean.Verification.C5Challenge.FirstOrderCellEntropy",
+      "root": true,
+      "type": "CFDLean.Verification.C5Challenge.FirstOrderCellEntropy",
+      "unsafe": false
+    },
+    "CFDLean.Verification.C5Verify.first_order_total_entropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_total_entropy",
+        "CFDLean.Verification.C5Challenge.FirstOrderTotalEntropy"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.C5Verify",
+      "name": "CFDLean.Verification.C5Verify.first_order_total_entropy",
+      "raw_type": "CFDLean.Verification.C5Challenge.FirstOrderTotalEntropy",
+      "root": true,
+      "type": "CFDLean.Verification.C5Challenge.FirstOrderTotalEntropy",
+      "unsafe": false
+    },
     "CFDLean.Verification.ContractsAPriori.four_cells": {
       "axioms": [
         "propext",
@@ -338586,6 +339343,144 @@
       "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (k : CFDLean.PeriodicMesh2D.Cell N),\n      LE.le k.1.val (HSub.hSub N (OfNat.ofNat 2)) \u2192 Eq k.1.val (HSub.hSub N (OfNat.ofNat 1)) \u2192 False",
       "root": true,
       "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (k : CFDLean.PeriodicMesh2D.Cell N), \u2191k.1 \u2264 N - 2 \u2192 \u2191k.1 = N - 1 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Burgers.Rusanov.eval"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Burgers.Rusanov.eval",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation.eq_1",
+      "raw_type": "\u2200 (a b : Real),\n  Eq (CFDLean.Scalar.FiniteVolume.faceDissipation\u271d a b)\n    (HSub.hSub (HSub.hSub (CFDLean.Burgers.entropyPotential b) (CFDLean.Burgers.entropyPotential a))\n      (HMul.hMul (HSub.hSub b a) (CFDLean.Burgers.Rusanov.eval a b)))",
+      "root": true,
+      "type": "\u2200 (a b : \u211d),\n  CFDLean.Scalar.FiniteVolume.faceDissipation\u271d a b =\n    CFDLean.Burgers.entropyPotential b - CFDLean.Burgers.entropyPotential a - (b - a) * CFDLean.Burgers.Rusanov.eval a b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation_lower": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.EntropyConservativeFlux.numericalFlux",
+        "CFDLean.Burgers.EntropyConservativeFlux.eval",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Burgers.EntropyConservativeFlux.entropyConservative",
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Burgers.Rusanov.eval",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation.eq_1",
+        "CFDLean.Burgers.Rusanov.eval_eq_entropyConservative_sub",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation",
+        "CFDLean.Burgers.entropyVariable"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation_lower",
+      "raw_type": "\u2200 (a b : Real),\n  LE.le\n    (HDiv.hDiv (HMul.hMul (CFDLean.Burgers.Rusanov.waveSpeed a b) (HPow.hPow (HSub.hSub b a) (OfNat.ofNat 2)))\n      (OfNat.ofNat 3))\n    (CFDLean.Scalar.FiniteVolume.faceDissipation\u271d a b)",
+      "root": true,
+      "type": "\u2200 (a b : \u211d), CFDLean.Burgers.Rusanov.waveSpeed a b * (b - a) ^ 2 / 3 \u2264 CFDLean.Scalar.FiniteVolume.faceDissipation\u271d a b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceFlux_bounds": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.physicalFlux._proof_1",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Burgers.Rusanov.abs_mean_le_waveSpeed",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Burgers.Rusanov.eval._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceFlux_bounds",
+      "raw_type": "\u2200 (a b : Real),\n  And\n    (LE.le (abs (HSub.hSub (CFDLean.Burgers.Rusanov.eval a b) (CFDLean.Burgers.physicalFlux a)))\n      (HMul.hMul (CFDLean.Burgers.Rusanov.waveSpeed a b) (abs (HSub.hSub b a))))\n    (LE.le (abs (HSub.hSub (CFDLean.Burgers.Rusanov.eval a b) (CFDLean.Burgers.physicalFlux b)))\n      (HMul.hMul (CFDLean.Burgers.Rusanov.waveSpeed a b) (abs (HSub.hSub b a))))",
+      "root": true,
+      "type": "\u2200 (a b : \u211d),\n  |CFDLean.Burgers.Rusanov.eval a b - CFDLean.Burgers.physicalFlux a| \u2264\n      CFDLean.Burgers.Rusanov.waveSpeed a b * |b - a| \u2227\n    |CFDLean.Burgers.Rusanov.eval a b - CFDLean.Burgers.physicalFlux b| \u2264\n      CFDLean.Burgers.Rusanov.waveSpeed a b * |b - a|",
+      "unsafe": false
+    },
+    "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.fluxJump_sq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Burgers.Rusanov.eval",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceFlux_bounds",
+        "CFDLean.Burgers.physicalFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.fluxJump_sq",
+      "raw_type": "\u2200 (a b c : Real),\n  LE.le (HPow.hPow (HSub.hSub (CFDLean.Burgers.Rusanov.eval b c) (CFDLean.Burgers.Rusanov.eval a b)) (OfNat.ofNat 2))\n    (HMul.hMul (HAdd.hAdd (CFDLean.Burgers.Rusanov.waveSpeed a b) (CFDLean.Burgers.Rusanov.waveSpeed b c))\n      (HAdd.hAdd (HMul.hMul (CFDLean.Burgers.Rusanov.waveSpeed a b) (HPow.hPow (HSub.hSub b a) (OfNat.ofNat 2)))\n        (HMul.hMul (CFDLean.Burgers.Rusanov.waveSpeed b c) (HPow.hPow (HSub.hSub c b) (OfNat.ofNat 2)))))",
+      "root": true,
+      "type": "\u2200 (a b c : \u211d),\n  (CFDLean.Burgers.Rusanov.eval b c - CFDLean.Burgers.Rusanov.eval a b) ^ 2 \u2264\n    (CFDLean.Burgers.Rusanov.waveSpeed a b + CFDLean.Burgers.Rusanov.waveSpeed b c) *\n      (CFDLean.Burgers.Rusanov.waveSpeed a b * (b - a) ^ 2 + CFDLean.Burgers.Rusanov.waveSpeed b c * (c - b) ^ 2)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.flux_defect_identity": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Grid.next_prev",
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Scalar.NumericalFlux.mk",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Burgers.entropyPotential",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Scalar.FiniteVolume.burgersEntropyFlux",
+        "CFDLean.Periodic.Grid.next",
+        "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.faceDissipation",
+        "CFDLean.Scalar.FiniteVolume.cell_entropy_identity",
+        "CFDLean.Scalar.FiniteVolume.interfaceFlux",
+        "CFDLean.Burgers.entropyVariable",
+        "CFDLean.Scalar.FiniteVolume.entropyFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "name": "_private.CFDLean.Entropy.Scalar.FullyDiscrete.0.CFDLean.Scalar.FiniteVolume.flux_defect_identity",
+      "raw_type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (u : I \u2192 Real) (i : I),\n  Eq\n    (HAdd.hAdd\n      (HMul.hMul (u i)\n        (Neg.neg\n          (HSub.hSub (CFDLean.Burgers.Rusanov.eval (u i) (u (DFunLike.coe g.next i)))\n            (CFDLean.Burgers.Rusanov.eval (u (g.prev i)) (u i)))))\n      (HSub.hSub (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u i)\n        (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u (g.prev i))))\n    (HDiv.hDiv\n      (Neg.neg\n        (HAdd.hAdd (CFDLean.Scalar.FiniteVolume.faceDissipation\u271d (u (g.prev i)) (u i))\n          (CFDLean.Scalar.FiniteVolume.faceDissipation\u271d (u i) (u (DFunLike.coe g.next i)))))\n      (OfNat.ofNat 2))",
+      "root": true,
+      "type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (u : I \u2192 \u211d) (i : I),\n  u i * -(CFDLean.Burgers.Rusanov.eval (u i) (u (g.next i)) - CFDLean.Burgers.Rusanov.eval (u (g.prev i)) (u i)) +\n      (CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u i -\n        CFDLean.Scalar.FiniteVolume.burgersEntropyFlux g u (g.prev i)) =\n    -(CFDLean.Scalar.FiniteVolume.faceDissipation\u271d (u (g.prev i)) (u i) +\n          CFDLean.Scalar.FiniteVolume.faceDissipation\u271d (u i) (u (g.next i))) /\n      2",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.Binary64.0.CFDLean.Exec.E1.unpackedValue": {
