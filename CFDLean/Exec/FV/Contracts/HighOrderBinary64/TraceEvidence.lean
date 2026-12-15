@@ -77,6 +77,11 @@ def checkMuscl (cfg : Parameters) (maxSteps : Nat) (initial : Array Float)
   if h : cfg.method = .musclVanLeer then checkRun cfg (musclBackend cfg h) maxSteps initial steps
   else .error ⟨0, ⟨0, .interval .invalidParameters⟩⟩
 
+def checkWeno (cfg : Parameters) (maxSteps : Nat) (initial : Array Float)
+    (steps : List (SavedStep Float)) : Except TraceFailure (RunEvidence cfg initial steps) :=
+  if h : cfg.method = .wenoJS5 then checkRun cfg (wenoBackend cfg h) maxSteps initial steps
+  else .error ⟨0, ⟨0, .interval .invalidParameters⟩⟩
+
 abbrev StageSound (cfg : Parameters) {k : Nat} {words : Array Float} {enclosure : IntervalState precision}
     {saved : SavedStep Float} (head : CheckedStep cfg k words enclosure saved) (real : Array ℝ) : Prop :=
   ∀ slot : Fin 5, SoundBound cfg.width cfg.budgets
@@ -154,6 +159,15 @@ theorem muscl_check_sound (cfg : Parameters) (maxSteps : Nat) (initial : Array F
   have method : cfg.method = .musclVanLeer := by
     by_contra reject
     simp [checkMuscl, reject] at accepted
+  exact ⟨method, record.trace.sound cfg record.initialWords.encloses⟩
+
+theorem weno_check_sound (cfg : Parameters) (maxSteps : Nat) (initial : Array Float)
+    (steps : List (SavedStep Float)) {record : RunEvidence cfg initial steps}
+    (accepted : checkWeno cfg maxSteps initial steps = .ok record) :
+    cfg.method = .wenoJS5 ∧ record.trace.Sound cfg record.initialWords.real := by
+  have method : cfg.method = .wenoJS5 := by
+    by_contra reject
+    simp [checkWeno, reject] at accepted
   exact ⟨method, record.trace.sound cfg record.initialWords.encloses⟩
 
 end CFDLean.Exec.FV.Contracts.HighOrderBinary64

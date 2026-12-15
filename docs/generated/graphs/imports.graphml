@@ -782,6 +782,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/TraceEvidence.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/WenoInterval.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.IndexedBalance">
       <data key="node_label">CFDLean.Exec.FV.Contracts.IndexedBalance</data>
       <data key="node_layer">Exec</data>
@@ -4465,7 +4471,17 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>

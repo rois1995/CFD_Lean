@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks
+import CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval
 
 namespace CFDLean.Exec.FV.Contracts.HighOrderBinary64
 
@@ -34,6 +35,17 @@ def musclBackend (cfg : Parameters) (method : cfg.method = .musclVanLeer) : Stag
     | .ok frame =>
       return ⟨frame, fun contained slot => by
         simpa only [method] using muscl_stages_related (epsilon := (cfg.epsilon : ℝ))
+          (exactInterval_fits cfg.width) (exactInterval_fits step) contained h slot⟩
+
+def wenoBackend (cfg : Parameters) (method : cfg.method = .wenoJS5) : StageBackend cfg :=
+  fun step initial native after => do
+    let action := wenoIntervalFE (exactInterval cfg.epsilon) (exactInterval cfg.width) (exactInterval step)
+      initial.size (cflAudit cfg step native)
+    match h : intervalStages action after initial with
+    | .error e => .error e
+    | .ok frame =>
+      return ⟨frame, fun contained slot => by
+        simpa only [method] using weno_stages_related (exactInterval_fits cfg.epsilon)
           (exactInterval_fits cfg.width) (exactInterval_fits step) contained h slot⟩
 
 private def slotAudit (cfg : Parameters) (native : Frame) : StageAudit precision :=

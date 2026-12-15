@@ -69,11 +69,11 @@
         17,
         18
       ],
-      "declarations": [],
-      "planned_declarations": [
+      "declarations": [
         "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover",
         "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound"
-      ]
+      ],
+      "statement_challenge": "Challenges/HighOrderBinary64.lean"
     }
   ],
   "reviewed_proposal_revision": "08cff0603fcb42ee0ede62f4126808ab142ef675",

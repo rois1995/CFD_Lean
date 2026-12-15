@@ -904,6 +904,13 @@
       "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/TraceEvidence.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/WenoInterval.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "label": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
@@ -5526,8 +5533,22 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
       "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

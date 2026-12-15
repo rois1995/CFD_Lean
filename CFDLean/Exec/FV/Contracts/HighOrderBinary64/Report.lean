@@ -122,4 +122,19 @@ theorem muscl_record_sound (ctx : RecordContext) (cfg : Parameters) (maxSteps : 
     simp only [issueMuscl, h, Except.map, Except.ok.injEq] at issued
     exact ⟨record, issued.symm, muscl_check_sound cfg maxSteps initial steps h⟩
 
+def issueWeno (ctx : RecordContext) (cfg : Parameters) (maxSteps : Nat) (initial : Array Float)
+    (steps : List (FV1DDriver.SavedStep Float)) : Except TraceFailure Json :=
+  (checkWeno cfg maxSteps initial steps).map (ready ctx)
+
+theorem weno_record_sound (ctx : RecordContext) (cfg : Parameters) (maxSteps : Nat) (initial : Array Float)
+    (steps : List (FV1DDriver.SavedStep Float)) {row : Json}
+    (issued : issueWeno ctx cfg maxSteps initial steps = .ok row) :
+    ∃ record : RunEvidence cfg initial steps, row = ready ctx record ∧
+      cfg.method = .wenoJS5 ∧ record.trace.Sound cfg record.initialWords.real := by
+  cases h : checkWeno cfg maxSteps initial steps with
+  | error why => simp [issueWeno, h, Except.map] at issued
+  | ok record =>
+    simp only [issueWeno, h, Except.map, Except.ok.injEq] at issued
+    exact ⟨record, issued.symm, weno_check_sound cfg maxSteps initial steps h⟩
+
 end CFDLean.Exec.FV.Contracts.HighOrderBinary64
