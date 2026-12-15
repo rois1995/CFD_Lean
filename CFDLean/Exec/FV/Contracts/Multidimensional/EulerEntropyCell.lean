@@ -45,6 +45,12 @@ theorem rusanovBar_entropyFlux (entropy normalFlux : State → ℝ) {rate : ℝ}
   field_simp [positive.ne']
   ring
 
+theorem rusanovTransfer_reverse (physical : State → State) (rate : ℝ) (left right : State) :
+    rusanovTransfer (fun u => -physical u) rate right left = -rusanovTransfer physical rate left right := by
+  funext k
+  simp only [rusanovTransfer, Pi.smul_apply, Pi.sub_apply, Pi.add_apply, Pi.neg_apply, smul_eq_mul]
+  ring
+
 theorem rusanovBar_reverse (physical : State → State) (rate : ℝ) (left right : State) :
     rusanovBar (fun u => -physical u) rate right left = rusanovBar physical rate left right := by
   funext k

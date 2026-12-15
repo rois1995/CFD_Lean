@@ -109,6 +109,16 @@ def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : 
   let points := sideCandidates coordinates epsilon quadrature u f
   if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
 
+/-- Apply the ordinary side-wide fallback to the already computed raw quadrature points. -/
+def selectSide (valid : S → Bool) (points : _root_.Vector S 3) (mean : S) : _root_.Vector S 3 :=
+  if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
+
+theorem sideSamples_eq_selectSide (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S)
+    (f : Fin (2 * (n * n))) (mean : S) :
+    sideSamples coordinates valid epsilon quadrature u f mean =
+      selectSide valid (sideCandidates coordinates epsilon quadrature u f) mean := rfl
+
 /-- Sample both sides at common quadrature points. An inadmissible side falls back to its
 cell mean at every point of that face. -/
 def faceSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)

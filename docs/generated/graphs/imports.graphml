@@ -962,6 +962,54 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianBranches.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianChecker.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianControls.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianEntropy.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianMeshEntropy.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianMuscl.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianRecord.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianSelection.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianSpatial.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy</data>
       <data key="node_layer">Exec</data>
@@ -2684,6 +2732,12 @@
       <data key="node_module">CFDLean.Verification.FVMultidimensionalBurgers</data>
       <data key="node_path">CFDLean/Verification/FVMultidimensionalBurgers.lean</data>
     </node>
+    <node id="CFDLean.Verification.FVMultidimensionalEulerCartesian">
+      <data key="node_label">CFDLean.Verification.FVMultidimensionalEulerCartesian</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.FVMultidimensionalEulerCartesian</data>
+      <data key="node_path">CFDLean/Verification/FVMultidimensionalEulerCartesian.lean</data>
+    </node>
     <node id="CFDLean.Verification.FVMultidimensionalEulerLine">
       <data key="node_label">CFDLean.Verification.FVMultidimensionalEulerLine</data>
       <data key="node_layer">Verification</data>
@@ -3091,6 +3145,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.MD64BurgersReplay</data>
       <data key="node_path">benchmarks/MD64BurgersReplay.lean</data>
+    </node>
+    <node id="benchmarks.MD64EulerCartesianReplay">
+      <data key="node_label">benchmarks.MD64EulerCartesianReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.MD64EulerCartesianReplay</data>
+      <data key="node_path">benchmarks/MD64EulerCartesianReplay.lean</data>
     </node>
     <node id="benchmarks.MD64EulerLineReplay">
       <data key="node_label">benchmarks.MD64EulerLineReplay</data>
@@ -5093,6 +5153,86 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches" target="CFDLean.Exec.FV.CartesianEuler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker" target="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls" target="CaseFile.Planar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy" target="CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl" target="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord" target="CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -8167,6 +8307,26 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Verification.FVMultidimensionalEulerCartesian" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FVMultidimensionalEulerCartesian" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FVMultidimensionalEulerCartesian" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FVMultidimensionalEulerCartesian" target="FV2Main">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
     <edge source="CFDLean.Verification.FVMultidimensionalEulerLine" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -10138,6 +10298,26 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.MD64BurgersReplay" target="CaseFile.Planar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.MD64EulerCartesianReplay" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.MD64EulerCartesianReplay" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.MD64EulerCartesianReplay" target="CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.MD64EulerCartesianReplay" target="CaseFile.Planar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>

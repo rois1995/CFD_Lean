@@ -1114,6 +1114,62 @@
       "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianBranches.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianChecker.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianControls.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianEntropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianMeshEntropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianMuscl.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianRecord.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianSelection.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianSpatial.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
       "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
@@ -3123,6 +3179,13 @@
       "path": "CFDLean/Verification/FVMultidimensionalBurgers.lean"
     },
     {
+      "id": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "label": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "module": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FVMultidimensionalEulerCartesian.lean"
+    },
+    {
       "id": "CFDLean.Verification.FVMultidimensionalEulerLine",
       "label": "CFDLean.Verification.FVMultidimensionalEulerLine",
       "module": "CFDLean.Verification.FVMultidimensionalEulerLine",
@@ -3597,6 +3660,13 @@
       "module": "benchmarks.MD64BurgersReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/MD64BurgersReplay.lean"
+    },
+    {
+      "id": "benchmarks.MD64EulerCartesianReplay",
+      "label": "benchmarks.MD64EulerCartesianReplay",
+      "module": "benchmarks.MD64EulerCartesianReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/MD64EulerCartesianReplay.lean"
     },
     {
       "id": "benchmarks.MD64EulerLineReplay",
@@ -6333,6 +6403,118 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
       "target": "CFDLean.Exec.FV.CartesianEuler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSelection",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianSpatial",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMuscl",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10636,6 +10818,34 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FVMultidimensionalEulerCartesian",
+      "target": "FV2Main",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Entry points"
+    },
+    {
       "source": "CFDLean.Verification.FVMultidimensionalEulerLine",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
       "kind": "import",
@@ -13395,6 +13605,34 @@
     },
     {
       "source": "benchmarks.MD64BurgersReplay",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.MD64EulerCartesianReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.MD64EulerCartesianReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.MD64EulerCartesianReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.MD64EulerCartesianReplay",
       "target": "CaseFile.Planar",
       "kind": "import",
       "source_layer": "Benchmarks",

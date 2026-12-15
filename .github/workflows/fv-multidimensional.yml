@@ -92,3 +92,35 @@ jobs:
           name: md64-euler-line
           path: ${{ runner.temp }}/md64-euler-line/
           if-no-files-found: error
+
+  euler-cartesian:
+    name: Cartesian Euler margins and native prefixes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and verify the actual native paths
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.FVMultidimensionalEulerCartesian fv2d md64EulerCartesianReplay
+          report="$RUNNER_TEMP/md64-euler-cartesian"
+          mkdir -p "$report"
+          python3 benchmarks/ReviewCases/multidimensional_euler_cartesian_replay.py .lake/build/bin/fv2d .lake/build/bin/md64EulerCartesianReplay "$report/native"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv2d .lake/build/bin/md64EulerCartesianReplay lean-toolchain lake-manifest.json
+            (cd "$report" && find . -type f ! -name provenance.txt -print0 | sort -z | xargs -0 sha256sum)
+          } > "$report/provenance.txt"
+      - name: Upload the exact cases and qualified machine replay
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-euler-cartesian
+          path: ${{ runner.temp }}/md64-euler-cartesian/
+          if-no-files-found: error

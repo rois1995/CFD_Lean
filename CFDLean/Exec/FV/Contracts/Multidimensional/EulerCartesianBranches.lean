@@ -35,6 +35,12 @@ def eulerCartesianSlopeProduct (u : Values (State α) (n * n)) (c : Fin (n * n))
   let (before, after) := Reconstruction2D.directionalNeighbors c f
   ((u.get c).get k - (u.get before).get k) * ((u.get after).get k - (u.get c).get k)
 
+def eulerCartesianWenoBranchLog (valid : State α → Bool) (raw : Values (EulerFacePoints α) (2 * (n * n))) :
+    Json :=
+  let choose (states : Array (State α)) := states.findIdx? fun x => !valid x
+  Json.mkObj [("face_side_first_rejected", toJson (raw.toArray.map fun (l, r) =>
+    [choose l.toArray, choose r.toArray]))]
+
 /-- Each entry records the first rejected point in the native short-circuit scan. -/
 def eulerCartesianBranches (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     (topology : Indexed2D.Topology α (n * n) (2 * (n * n)) 0)
@@ -52,7 +58,6 @@ def eulerCartesianBranches (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
       ("limiter_signs", toJson signs)]
   | .weno =>
     let raw := eulerCartesianWenoCandidates grid epsilon rule u
-    Json.mkObj [("face_side_first_rejected", toJson (raw.toArray.map fun (l, r) =>
-      [choose l.toArray, choose r.toArray]))]
+    eulerCartesianWenoBranchLog m.testAdmissible raw
 
 end CFDLean.Exec.FV.Contracts.Multidimensional

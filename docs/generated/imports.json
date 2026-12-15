@@ -82,13 +82,13 @@
       "source": "Benchmarks",
       "target": "Entry points",
       "kind": "import",
-      "count": 13
+      "count": 14
     },
     {
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 107
+      "count": 110
     },
     {
       "source": "Benchmarks",
@@ -172,7 +172,7 @@
       "source": "Exec",
       "target": "Entry points",
       "kind": "import",
-      "count": 9
+      "count": 10
     },
     {
       "source": "Exec",
@@ -364,13 +364,13 @@
       "source": "Verification",
       "target": "Entry points",
       "kind": "import",
-      "count": 1
+      "count": 2
     },
     {
       "source": "Verification",
       "target": "Exec",
       "kind": "import",
-      "count": 89
+      "count": 92
     },
     {
       "source": "Verification",
