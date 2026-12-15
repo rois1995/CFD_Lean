@@ -299,7 +299,7 @@ private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
   return 0
 
 private def usage : String :=
-  "usage: fv2d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] [--md64-trace FILE]"
+  "usage: fv2d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] [--md64-trace FILE | --md64-timesteps FILE]"
 
 private def retiredOptions : List (String × String) :=
   [("--n", "mesh.cells"), ("--shear", "mesh.shear"), ("--recon", "scheme.reconstruction"),
@@ -612,7 +612,7 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     (execution : PeriodicExecution S)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
     (legacyPrepare : Option (LegacyPreparation execution.physics) := none)
-    (nativeTrace : Option System.FilePath := none)
+    (nativeTrace : Option NativeCapture.Request := none)
     (nativeBranch : Array S → Except String Json := fun _ => .ok .null) : IO UInt32 := do
   let fail (code : UInt32) (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv2d: {msg}"
@@ -639,7 +639,7 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     | .fixedSteps k, some dt => k.toFloat * dt
     | .fixedSteps _, none => 0
     | .fixedTime t, _ | .adaptive t, _ => t
-  let capture ← nativeTrace.mapM fun path =>
+  let capture ← nativeTrace.mapM fun recording =>
     let word := CaseFile.word
     let qrule := FV2Driver.periodicWenoQuadrature
     let wenoWords := match c.scheme with
@@ -651,7 +651,7 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     let gasWords := match c.model with
       | .euler gamma => [("gamma_word", toJson (word gamma))]
       | _ => []
-    NativeCapture.start path execution.physics execution.scale execution.coords initial ([
+    NativeCapture.start recording execution.physics execution.scale execution.coords initial ([
       ("driver", toJson "fv2d"), ("model", toJson execution.model), ("flux", toJson execution.flux),
       ("reconstruction", toJson spatial), ("limiter", limiter),
       ("integrator", toJson (integratorName integrator)), ("timestep_policy", toJson schedule.name),
@@ -739,7 +739,7 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
 
 private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
-    (nativeTrace : Option System.FilePath) : IO UInt32 := do
+    (nativeTrace : Option NativeCapture.Request) : IO UInt32 := do
   let q := CaseFile.Planar.spacing n
   let mode := match c.scheme with
     | .muscl l => if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone
@@ -844,7 +844,7 @@ private def md64Eligible (c : CaseFile.Planar.Case) (n : Nat) : Bool :=
     c.invariantDomain.isNone && c.flux != some .hll
 
 private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot budgetRequested : Bool)
-    (nativeTrace : Option System.FilePath) : IO UInt32 := do
+    (nativeTrace : Option NativeCapture.Request) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do IO.eprintln s!"fv2d: {msg}"; return 1
   let (path, cells, dump) ← match parseCaseArgs args none none false with
     | .ok parsed => pure parsed
@@ -946,7 +946,7 @@ def main (args : List String) : IO UInt32 := do
       return if caseRun then 1 else 2
   if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested nativeTrace
   if nativeTrace.isSome then
-    IO.eprintln "fv2d: --md64-trace requires --case"
+    IO.eprintln "fv2d: MD64 recording requires --case"
     return 1
   if args == ["--help"] then
     IO.println usage

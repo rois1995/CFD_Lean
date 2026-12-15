@@ -17,7 +17,7 @@ open CFDLean.Exec.FV1D (burgersStep)
 private def usageFV : String :=
   "usage: fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] \
           [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN] [--e1i-budget NUM/DEN --e1i-width NUM/DEN]\n" ++
-  "          [--e1e-budget NUM/DEN --e1e-width NUM/DEN] [--md64-trace FILE]"
+  "          [--e1e-budget NUM/DEN --e1e-width NUM/DEN] [--md64-trace FILE | --md64-timesteps FILE]"
 
 private def integral (w u : Array Float) : Float := (Array.zipWith (· * ·) w u).sum
 
@@ -325,7 +325,7 @@ private structure RunSetup where
   limiterLabel : Option String := none
   certificateUnavailable : Option String := none
   invariantDomain : Option CaseFile.InvariantDomain := none
-  nativeTrace : Option System.FilePath := none
+  nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -374,9 +374,9 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       return (revision, ← sha256 #["--zero", "--", executable.toString])
     FV.Contracts.Certification.collectGuarantees path request w.size plan.count options.cfl options.cflMax initial row provenance
   let caseSha256 := caseSourceDigest setup.extra
-  let capture ← setup.nativeTrace.mapM fun nativePath =>
+  let capture ← setup.nativeTrace.mapM fun recording =>
     let word := CaseFile.word
-    FV.Contracts.Multidimensional.NativeCapture.start nativePath physics h row initial [
+    FV.Contracts.Multidimensional.NativeCapture.start recording physics h row initial [
       ("driver", toJson "fv1d"), ("model", toJson modelName), ("flux", toJson setup.flux),
       ("reconstruction", toJson spatial), ("limiter", toJson limiterLabel),
       ("integrator", toJson (integratorName options.integrator)), ("timestep_policy", toJson options.schedule.name),
@@ -515,7 +515,7 @@ private def wordsSha256 (words : Array String) : String :=
 private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : CaseFile.Resolved)
     (cellsOverride snapshotOverride : Option Nat) (dump : Bool) (output : Option RunOutput.Options)
     (args : List String) (request : Option FV.Contracts.Certification.GuaranteeRequest)
-    (nativeTrace : Option System.FilePath) : IO UInt32 := do
+    (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request) : IO UInt32 := do
   let c := res.case
   let n := res.mesh.widths.size
   let r : FV1D.ReconstructionOption Float := match c.scheme with
@@ -654,7 +654,7 @@ private def md64LineEligible (c : CaseFile.Case) : Bool :=
 
 /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
 private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options)
-    (request : Option FV.Contracts.Certification.GuaranteeRequest) (nativeTrace : Option System.FilePath) :
+    (request : Option FV.Contracts.Certification.GuaranteeRequest) (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request) :
     IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"

@@ -9,18 +9,29 @@ namespace CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
 
 open Lean FV1DDriver
 
-def parseOption (args : List String) : Except String (List String × Option System.FilePath) :=
+inductive Detail where
+  | trajectory
+  | timesteps
+
+structure Request where
+  path : System.FilePath
+  detail : Detail
+
+def parseOption (args : List String) : Except String (List String × Option Request) :=
   match args with
   | [] => .ok ([], none)
-  | ["--md64-trace"] => .error "--md64-trace requires a file"
-  | "--md64-trace" :: path :: rest => do
-    let (others, previous) ← parseOption rest
-    if path.isEmpty || path.startsWith "--" then throw "--md64-trace requires a file"
-    if previous.isSome then throw "specify --md64-trace only once"
-    return (others, some path)
-  | arg :: rest => do
-    let (others, path) ← parseOption rest
-    return (arg :: others, path)
+  | flag :: rest => do
+    let detail := if flag == "--md64-trace" then some Detail.trajectory
+      else if flag == "--md64-timesteps" then some Detail.timesteps else none
+    if let some detail := detail then
+      let path :: remaining := rest | throw s!"{flag} requires a file"
+      if path.isEmpty || path.startsWith "--" then throw s!"{flag} requires a file"
+      let (others, previous) ← parseOption remaining
+      if previous.isSome then throw "specify one MD64 recording option"
+      return (others, some ⟨path, detail⟩)
+    else
+      let (others, request) ← parseOption rest
+      return (flag :: others, request)
 
 private def words {S : Type} (coords : S → List Float) (state : Array S) : Array (List String) :=
   state.map fun cell => (coords cell).map CaseFile.word
@@ -45,16 +56,24 @@ private def recordRow {S : Type} (physics : Physics S) (scale : Float) (coords :
     ("final", toJson saved.final), ("input", toJson (words coords saved.input)), ("output", toJson output),
     ("slots", toJson (values.toArray.map (words coords))), ("fe_visits", toJson visits)]
 
+private def timestepRow {S : Type} (saved : SavedStep S) : Json :=
+  Json.mkObj [("number", toJson saved.number), ("time_word", toJson (CaseFile.word saved.time)),
+    ("dt_word", toJson (CaseFile.word saved.dt)), ("native_max_cfl_word", toJson (CaseFile.word saved.cfl)),
+    ("final", toJson saved.final)]
+
 structure Recorder (S : Type) where
   observe : SavedStep S → IO Unit
   finish : Nat → Float → Array S → IO Unit
 
-/-- This records the actual accepted inputs and outputs, and refuses a pure-tableau mismatch. -/
-def start {S : Type} (path : System.FilePath) (physics : Physics S) (scale : Float)
+/-- Record accepted native steps. Full traces check the pure tableau while measurement traces retain timestep words. -/
+def start {S : Type} (request : Request) (physics : Physics S) (scale : Float)
     (coords : S → List Float) (initial : Array S) (metadata : List (String × Json))
     (branch : Array S → Except String Json := fun _ => .ok .null) : IO (Recorder S) := do
   let captured ← IO.mkRef (#[] : Array (Except String Json))
-  let observe (saved : SavedStep S) := captured.modify (·.push (recordRow physics scale coords branch saved))
+  let observe (saved : SavedStep S) := captured.modify fun rows =>
+    rows.push (match request.detail with
+      | .trajectory => recordRow physics scale coords branch saved
+      | .timesteps => .ok (timestepRow saved))
   let finish (count : Nat) (time : Float) (state : Array S) := do
     let rows ← captured.get
     unless rows.size = count do throw (IO.userError "md64: unfinished-trace")
@@ -62,15 +81,18 @@ def start {S : Type} (path : System.FilePath) (physics : Physics S) (scale : Flo
       | .error msg => throw (IO.userError s!"md64: {msg}")
       | .ok rows => pure rows
     let executable ← IO.FS.readBinFile "/proc/self/exe"
+    let kind := match request.detail with
+      | .trajectory => "md64-native-saved-step"
+      | .timesteps => "md64-native-timestep-words"
     let record := Json.mkObj (metadata ++ [
-      ("schema_version", toJson (1 : Nat)), ("trace_kind", toJson "md64-native-saved-step"),
+      ("schema_version", toJson (1 : Nat)), ("trace_kind", toJson kind),
       ("word_format", toJson "unsigned-binary64-decimal"), ("component_layout", toJson "cell-major"),
       ("executable_sha256", toJson (CaseFile.Sha256.hash executable)),
       ("native_run_scale_word", toJson (CaseFile.word scale)),
       ("initial", toJson (words coords initial)), ("steps", toJson rows),
       ("count", toJson count), ("final_time_word", toJson (CaseFile.word time)),
       ("final", toJson (words coords state))])
-    IO.FS.writeFile path (record.compress ++ "\n")
+    IO.FS.writeFile request.path (record.compress ++ "\n")
   return ⟨observe, finish⟩
 
 end CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
