@@ -144,7 +144,6 @@ private def replayStatus (run : JournalSpec) (attempt : ArithmeticAttempt)
   let complete := checkpoint.number == requested
   let (status, exitCode) := classifyRun checked.firstRefusal
   let status := if !complete && exitCode == 0 then "partial" else status
-  let exitCode := if !complete && exitCode == 0 then 2 else exitCode
   let reason := if !complete && checked.firstRefusal.isNone then some "incomplete-run"
     else checked.firstRefusal.map (·.reason)
   let attempts := (preceding.push attempt).map attemptJson

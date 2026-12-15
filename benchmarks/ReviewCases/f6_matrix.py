@@ -386,7 +386,10 @@ def run_row(row, rows, installation, evidence, memory):
             outputs.append(value)
             metrics.append(record)
             if kind == "campaign" and i == 0 and code == 4:
-                break
+                # A trace-size stop can leave a testable committed prefix.
+                # A wall-time stop has already consumed the entire row budget.
+                if not (install / command[4] / "manifest.json").is_file() or time.monotonic() >= deadline:
+                    break
         expected = row.get("expected", {})
         final = outputs[-1]
         audit = None
@@ -421,13 +424,20 @@ def run_row(row, rows, installation, evidence, memory):
                     and final["guarantee_without_witness"] is False, "wrong experimental dispatch")
         elif kind == "campaign":
             directory = install / commands[0][4]
-            if outputs[0]["status"] == "unverified":
-                audit = audit_native(directory, commands[0], install, expected)
+            if (directory / "manifest.json").is_file():
+                audit = audit_native(directory, commands[0], install, expected,
+                                     complete=outputs[0]["capture_status"] == "complete"
+                                     if "capture_status" in outputs[0] else False)
             if final["status"] == "certified":
                 audit_report(final, expected)
             else:
-                require(final["status"] in {"resource-exhausted", "inconclusive", "refused"} and final.get("reason"),
-                        "unclassified campaign stop")
+                require(final["status"] in {"resource-exhausted", "inconclusive", "refused", "partial"}
+                        and final.get("reason"), "unclassified campaign stop")
+                if final["status"] == "partial":
+                    require(outputs[0]["status"] == "resource-exhausted" and audit is not None
+                            and final["recorded_prefix"] == audit["recorded_steps"]
+                            and final["prefix"] == audit["recorded_steps"],
+                            "partial arithmetic report is not bound to the committed resource-limited prefix")
             required = dict(zip(expected["observe_prefixes"], map(Fraction, expected["certified_times_at_observations"]),
                                 strict=True))
             for point in final.get("milestones", []):

@@ -52,7 +52,10 @@ come from the arithmetic checks.
   E1W-E derivative/Lipschitz bound.
 
 Capture reports are `unverified`. A full successful verification reports
-`certified`. Exit codes 1, 2, 3 and 4 respectively identify proved numerical
+`certified`. A replay of every committed segment in a shorter journal
+reports `partial` with its exact covered prefix and exits successfully.
+This also gives the covered prefix after capture hits the trace-size cap.
+Exit codes 1, 2, 3 and 4 respectively identify proved numerical
 refusal, invalid input or trace, inconclusive enclosure and resource
 exhaustion. The `cfdlean-f6-replay --control NAME` executable runs the
 numerical decision fixtures named by the matrix, including uncertainty
