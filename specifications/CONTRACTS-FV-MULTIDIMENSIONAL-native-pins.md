@@ -10,7 +10,12 @@ The actual `fv1d` and `fv2d` paths must supply the observed states,
 branches, timesteps and provenance required by the frozen workstream.
 Some pre-existing source ledgers bind the driver file as a whole and the
 Lake target file as a compilation input. The following successor scope
-allows MD64 to observe those paths and run its on-demand checkers.
+allows MD64 to observe those paths and run its on-demand checkers. The case-only interface gains optional
+output overrides `--md64-trace FILE` for full stage records and
+`--md64-timesteps FILE` for accepted time words and endpoint states.
+Supplying both or repeating a flag exits with status 1 before opening a
+trace. An out-of-scope opt-in request exits with status 1 and
+`md64: unsupported-route`.
 
 | Source | Permitted successor |
 | --- | --- |
@@ -21,16 +26,28 @@ allows MD64 to observe those paths and run its on-demand checkers.
 
 ## Exact historical projections
 
-The driver ledgers in `scripts/verify.py` are named `MD64_FV1D_DRIVER_PINS`,
-`MD64_FV1D_ENTRY_PINS` and `MD64_FV2D_ENTRY_PINS`, respectively. Each pair is
-the SHA-256 digest and originating source commit of an exact successor
-blob. Add a pair only in the component PR that created the blob and verify
-it against that Git commit before projecting. Apply the projection before
-the older historical adapters and only to the specifically named path.
-Archived driver and build blobs remain immutable. A successful old pin
-check or component CI cannot accept these successor digests. Only the
-independent cumulative **ACCEPT** on B/H/T accepts the complete set of
-digests and their source changes.
+The source-to-ledger mapping in `scripts/verify.py` is:
+
+| Source path | Verifier constant | Stages permitted to update the pin |
+| --- | --- | --- |
+| `FV1DUnifiedDriver.lean` | `MD64_FV1D_DRIVER_PIN` | A or B |
+| `FVMain.lean` | `MD64_FV1D_ENTRY_PIN` | B or D |
+| `FV2Main.lean` | `MD64_FV2D_ENTRY_PIN` | A, C or D |
+
+Each constant has at most one digest/commit pair. Replace the pair only in
+the component PR that created the successor blob. Validate that the commit
+is an ancestor of the candidate and the SHA-256 matches exactly the blob
+at that commit and path. Its active successor projects to exactly
+`git_blob(cdb77305a63c9221f4708a3e59f3194253ca7d6a, path)`. Apply this
+projection before the older adapters at every site that historically reads
+these paths. A later revert to a formerly pinned intermediate successor
+must fail the current pair check. Each edited driver must have exactly one
+pinned successor in the final tree. Directly inspect the active changes
+against `cdb77305` and keep the historical E1E/FP2/HO64 selectors,
+`checkSharedEuler`, `checkDirectMuscl` and its import, and the
+`euler_interval_trajectory_certification` key. The frozen scopes for these
+paths retain their qualification and replay gates. Only the independent
+cumulative **ACCEPT** on B/H/T accepts the final successor pins.
 
 The Lake projection requires this exact record format in UTF-8 bytes,
 shown as escaped literal line endings:
@@ -47,6 +64,13 @@ one, two or three **whole** records in table order. A truncated record, an
 extra byte or a change to any baseline byte is refused. Active files are
 used in the candidate builds, tests, and source inventory.
 
+The existing extraction permission in the MD64 freeze applies to
+`CartesianWeno.lean`: expose raw side points and selection, exact ordered
+transfer/rate folds and their equality witnesses. Retain the native
+`faceSamples` selection, `integrate`, `faceRate` arithmetic order and
+the accepted revision's archived bytes. Replay old WENO cases and check
+the actual prepared and direct traces and result equality on the candidate.
+
 These older sources must match the specified source baseline byte for byte:
 `CFDLean/Exec/FV/Reconstruction2D.lean`,
 `CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean` and
@@ -59,13 +83,21 @@ additional historical successor requires its own independent review.
 - Preserve native selection, evaluation order, and existing output with no
   capture flag. Observational capture from an accepted step is checked
   against an exact replay of its slot values and final native words.
-- Build the historical `fv1d` and `fv2d` from v0.3.0
-  (`4d17caac6b913ad27d4f5ec26f5c707cde8551db`). Replay every case file under
-  that revision's `cases/` accepted by either executable. Compare exit
-  status, stdout, stderr and output file bytes with a fixed revision
-  variable and otherwise identical calls. Use the existing 16-cell
-  regression setting for the sheared Burgers shock. Also compare the
-  fixed 8-cell WENO Burgers and Euler waves in each dimension.
+- Build `fv1d` and `fv2d` at v0.3.0
+  (`4d17caac6b913ad27d4f5ec26f5c707cde8551db`) and at the immediate MD64
+  source baseline `cdb77305a63c9221f4708a3e59f3194253ca7d6a`. Compare
+  both to the candidate with the same toolchain. Assign the 42 fixed
+  `cases/*.json` files in the table below to their drivers. Invoke each
+  with `CFDLEAN_REVISION=4d17caac6b913ad27d4f5ec26f5c707cde8551db`,
+  `--case <file> --dump --snapshot-every 1 --output <scratch>/output` and
+  `--cells 16` only for `burgers2d-shock-sheared-bj.json`. Remove the
+  output directory between invocations. Compare exit status, stdout,
+  stderr and all output files exactly. In certificate controls the only
+  comparison normalization is each verified `executable_sha256` manifest
+  value, matched first with the actual emitting executable's digest.
+  Verify pinned ordinary WENO fixtures with the same invocation, adding
+  `--cells 8` and using the identical bytes for both builds and candidate.
+
 - Test the new selector on a sheared Cartesian mesh, an indexed mesh and
   a graded line mesh. Each ordinary native case must run in the output
   comparison. Each opt-in request must refuse without writing a trace.
@@ -85,3 +117,66 @@ additional historical successor requires its own independent review.
 - The independent cumulative decision must inspect the exact successor
   digests and evidence on the final candidate tree. This amendment cannot
   stand in for the cumulative implementation decision.
+
+## Fixed replay routing
+
+| Release case filename | Driver |
+| --- | --- |
+| `advection-sine.json` | `fv1d` |
+| `advection2d-sine-cosine-bj.json` | `fv2d` |
+| `advection2d-sine-cosine-fe.json` | `fv2d` |
+| `advection2d-sine-cosine-muscl.json` | `fv2d` |
+| `advection2d-sine-cosine-sheared-bj.json` | `fv2d` |
+| `advection2d-sine-cosine-sheared-fe.json` | `fv2d` |
+| `advection2d-sine-cosine-sheared-muscl.json` | `fv2d` |
+| `advection2d-sine-cosine-sheared.json` | `fv2d` |
+| `advection2d-sine-cosine.json` | `fv2d` |
+| `burgers-sine-characteristics.json` | `fv1d` |
+| `burgers-sine-e1.json` | `fv1d` |
+| `burgers-sine-e1s.json` | `fv1d` |
+| `burgers-sine-first-order-short.json` | `fv1d` |
+| `burgers-sine-minmod-smoke.json` | `fv1d` |
+| `burgers-sine-minmod.json` | `fv1d` |
+| `burgers-sine-unlimited-fixed.json` | `fv1d` |
+| `burgers-sine-unlimited-time.json` | `fv1d` |
+| `burgers-sine-unlimited.json` | `fv1d` |
+| `burgers-sine-vanleer-smoke.json` | `fv1d` |
+| `burgers-sine-zero.json` | `fv1d` |
+| `burgers-sine.json` | `fv1d` |
+| `burgers-square-wave.json` | `fv1d` |
+| `burgers2d-shock-sheared-bj.json` | `fv2d` |
+| `burgers2d-sine-bj.json` | `fv2d` |
+| `burgers2d-sine-muscl.json` | `fv2d` |
+| `burgers2d-sine-sheared-bj.json` | `fv2d` |
+| `burgers2d-sine-sheared-muscl.json` | `fv2d` |
+| `burgers2d-sine-sheared.json` | `fv2d` |
+| `burgers2d-sine.json` | `fv2d` |
+| `euler-density-wave-vanleer.json` | `fv1d` |
+| `euler-density-wave.json` | `fv1d` |
+| `euler-periodic-shock-tube.json` | `fv1d` |
+| `euler-shock-tube-adaptive.json` | `fv1d` |
+| `euler2d-density-wave.json` | `fv2d` |
+| `fixed-euler-grid16.json` | `fv2d` |
+| `fixed-euler-patch.json` | `fv2d` |
+| `fixed-euler-triangles.json` | `fv2d` |
+| `fixed-scalar-patch.json` | `fv2d` |
+| `fixed-scalar-triangles.json` | `fv2d` |
+| `hll-burgers-indexed-triangles.json` | `fv2d` |
+| `hll-burgers-line.json` | `fv1d` |
+| `hll-burgers-periodic-grid.json` | `fv2d` |
+
+## Fixed WENO replay cases
+
+Use the named release case, replace `scheme` with
+`{"reconstruction": "weno-js5", "weno_epsilon": 9.5367431640625e-07}`
+and `time` with
+`{"integrator": "ssprk3", "policy": "fixed", "cfl": 0.015625, "cfl_max": 0.5, "final_time": 0.00390625}`.
+Serialize with Python's default `json.dumps` in original key order, one
+final LF, and require the following SHA-256 values before invocation.
+
+| Release input | Driver | WENO case SHA-256 |
+| --- | --- | --- |
+| `burgers-sine.json` | `fv1d` | `8895529eeff13d5694f6f2de9badab807e9dbebdbfe94f57125ab20bc25fbec0` |
+| `euler-density-wave.json` | `fv1d` | `13d6f552c3ebe356e9eca57a51a2f62b99a0c205a52d38c06e9410979cc2b9c4` |
+| `burgers2d-sine.json` | `fv2d` | `d74ecf5c5c770235bf2b5ff69efc40b84b35b567d7eede72038aa1dfe42648cc` |
+| `euler2d-density-wave.json` | `fv2d` | `674c6d3b674e029ae664908bf3d75861e03b5e74f80701babc74b7593d359e7d` |
