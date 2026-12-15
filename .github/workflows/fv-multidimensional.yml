@@ -163,24 +163,24 @@ jobs:
           for route in cartesian-burgers euler-line euler-cartesian; do
             source="$incoming/md64-$route"
             cmp <(git rev-parse HEAD 'HEAD^{tree}') <(head -2 "$source/provenance.txt")
-            (cd "$source" && sed -n '/  \\.\//p' provenance.txt | tee "$report/$route.inputs" | sha256sum -c -)
+            (cd "$source" && awk 'index($2, "./") == 1' provenance.txt | tee "$report/$route.inputs" | sha256sum -c -)
             cp "$source/provenance.txt" "$report/$route.source"
             for scheme in first-order muscl weno-js5; do
               directory="$source/native/$scheme"
-              python3 benchmarks/ReviewCases/multidimensional_shadow_oracle.py \\
+              python3 benchmarks/ReviewCases/multidimensional_shadow_oracle.py \
                 "$directory/native.json" "$directory/checked.json" > "$report/$route-$scheme.json"
             done
             if [ "$route" != cartesian-burgers ]; then
               directory="$source/native/jump"
-              python3 benchmarks/ReviewCases/multidimensional_shadow_oracle.py \\
+              python3 benchmarks/ReviewCases/multidimensional_shadow_oracle.py \
                 "$directory/native.json" "$directory/checked.json" > "$report/$route-jump.json"
             fi
           done
-          python3 benchmarks/ReviewCases/multidimensional_euler_entropy_oracle.py \\
-            "$incoming/md64-euler-line/native/first-order/native.json" \\
+          python3 benchmarks/ReviewCases/multidimensional_euler_entropy_oracle.py \
+            "$incoming/md64-euler-line/native/first-order/native.json" \
             "$incoming/md64-euler-cartesian/native/first-order/native.json" > "$report/euler-entropy.json"
           ~/.elan/bin/lake build --wfail CFDLean.Verification.MD64Verify
-          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/MD64Refusals.lean \\
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/MD64Refusals.lean \
             "$incoming/md64-euler-line/native/weno-js5/native.json" > "$report/typed-refusals.json"
           (cd "$report" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -212,7 +212,7 @@ jobs:
           ~/.elan/bin/lake build --wfail fv1d fv2d
           report="$RUNNER_TEMP/md64-convergence"
           mkdir -p "$report"
-          python3 benchmarks/ReviewCases/multidimensional_convergence.py .lake/build/bin/fv1d .lake/build/bin/fv2d \\
+          python3 benchmarks/ReviewCases/multidimensional_convergence.py .lake/build/bin/fv1d .lake/build/bin/fv2d \
             "$report" --family "$FAMILY"
           {
             git rev-parse HEAD 'HEAD^{tree}'
