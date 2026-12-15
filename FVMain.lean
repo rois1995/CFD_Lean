@@ -1,5 +1,6 @@
 import RunOutput
 import CFDLean.Exec.FV.Contracts.RunManifest
+import CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native
 import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.E1.SharedIntervalLimiter
@@ -284,15 +285,22 @@ private def eulerIntervalEvidence (request : RunOutput.IntervalLimits) (gamma : 
           "Faithful binary64 word recovery and accurate build provenance."])])
   }
 
+private def caseSourceDigest (extra : List (String × Json)) : Option String := do
+  let content ← (extra.find? (fun field => field.1 == "case")).map Prod.snd
+  (content.getObjValAs? String "sha256").toOption
+
 open FV.Contracts.Certification in
 private def unavailableGuarantees (reason : String) (claims : List String)
-    (request : Option GuaranteeRequest) : Json :=
+    (request : Option GuaranteeRequest) (caseSha256 : Option String) : Json :=
   let verdict := Json.mkObj (RunOutput.e1Status "unavailable" reason)
   let methods := request.elim [] fun r =>
-    [(Family.burgersDyadic.key, r.burgers.isSome), (Family.musclDyadic.key, r.muscl.isSome),
+    let legacy := [(Family.burgersDyadic.key, r.burgers.isSome), (Family.musclDyadic.key, r.muscl.isSome),
       (Family.eulerDyadic.key, r.euler.isSome), (Family.burgersShadow.key, r.shadow.isSome),
       ("a-priori", r.aPriori.isSome)].filterMap fun (method, selected) =>
         if selected then some (method, verdict) else none
+    let extension := r.highOrder.toList.map fun _ => (highOrderRequestKey,
+      FV.Contracts.HighOrderBinary64.unavailable ⟨r.digest, caseSha256, none, none, none, none, none, none⟩ reason)
+    legacy ++ extension
   let real := Json.mkObj [("arithmetic", "exact-real"), ("disposition", "conditional"),
     ("legacy_refinement_ids", toJson ([] : List String)), ("refinement_ids", toJson claims),
     ("statements", toJson ([] : List Json))]
@@ -361,6 +369,11 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       let executable ← IO.appPath
       return (revision, ← sha256 #["--zero", "--", executable.toString])
     FV.Contracts.Certification.collectGuarantees path request w.size plan.count options.cfl options.cflMax initial row provenance
+  let caseSha256 := caseSourceDigest setup.extra
+  let highOrder ← (certificateOutput.bind fun _ => request).bind (fun request =>
+    request.highOrder.map (fun entry => (request, entry))) |>.mapM fun (request, entry) =>
+      FV.Contracts.HighOrderBinary64.collectNative path request entry caseSha256 w.size plan.count
+        (fun _ => (rows initial).flatMap (·.toArray))
   let target := options.schedule.target.elim Json.null RunOutput.number
   let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiterLabel
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
@@ -376,6 +389,10 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let result ← evolve physics options plan h initial fun saved => do
     certificates.observe saved
     if let some collector := guarantees then collector.observe saved
+    if let some collector := highOrder then
+      if saved.number ≤ collector.capacity then
+        let pack := fun values => (rows values).flatMap (·.toArray)
+        collector.observe ⟨saved.number, saved.time, saved.dt, saved.cfl, saved.final, pack saved.input, pack saved.output⟩
     if let some evidence := interval then evidence.observe saved.dt (rows saved.output)
     if let some evidence := eulerInterval then evidence.observe saved.dt (rows saved.output)
     if let some writer := writer then
@@ -403,10 +420,12 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     let guaranteed ← guarantees.mapM fun collector => do
       let legacy := FV.Contracts.Certification.legacyReferences legacyEligible writer.options.e1sBudget.isSome
         e1 e1s evidence eulerEvidence
-      return ("guarantees", ← collector.finish steps legacy)
+      let result ← collector.finish steps legacy
+      let extension ← highOrder.mapM (·.finish steps)
+      return ("guarantees", extension.elim result (FV.Contracts.HighOrderBinary64.appendResult result))
     let unavailable := setup.certificateUnavailable.toList.flatMap fun reason =>
       let verdict := Json.mkObj (RunOutput.e1Status "unavailable" reason)
-      [("guarantees", unavailableGuarantees reason claims request)] ++
+      [("guarantees", unavailableGuarantees reason claims request caseSha256)] ++
         (writer.options.interval.toList.map fun _ => ("interval_trajectory_certification", verdict)) ++
         (writer.options.eulerInterval.toList.map fun _ => ("euler_interval_trajectory_certification", verdict))
     { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++

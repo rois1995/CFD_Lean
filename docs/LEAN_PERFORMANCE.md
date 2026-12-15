@@ -190,6 +190,14 @@ Forward Euler, profile repeated timesteps and test whether avoiding
 recomputation across steps offsets the cost of storing the components.
 
 
+Interval checkers can reuse the same materialized stage. The
+[WENO-JS5 interval backend](../CFDLean/Exec/FV/Contracts/HighOrderBinary64/WenoInterval.lean)
+uses the indexed periodic advance to compute each reconstructed trace and
+face transfer once per Euler instruction. The compiler equality preserves
+the entire interval step, including its rounding order. Apply this route
+when the same stage consumers read the same traces or transfers repeatedly,
+and verify the emitted bounds and refusal locations alongside the timings.
+
 ## Keep fixed mesh data outside hot lookups
 
 A function that returns `Fin n → Float` can compile to a partially applied

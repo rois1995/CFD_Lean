@@ -226,6 +226,40 @@ jobs:
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
+      - name: Build and test the high-order binary64 reference and MUSCL checker
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          ~/.elan/bin/lake build --wfail +CFDLean.Verification.HighOrderBinary64 +Challenges.HighOrderBinary64
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/HighOrderBinary64Controls.lean
+      - name: Replay high-order binary64 native certificates
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/ho-binary64"
+          mkdir -p "$report"
+          muscl_pin=$(jq -er '.native_qualification.muscl | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-HO-BINARY64-results.json)
+          weno_pin=$(jq -er '.native_qualification.weno | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-HO-BINARY64-results.json)
+          git merge-base --is-ancestor "$muscl_pin" HEAD
+          git merge-base --is-ancestor "$weno_pin" HEAD
+          python3 benchmarks/ReviewCases/high_order_binary64_native_replay.py \
+            .lake/build/bin/fv1d "$("$HOME/.elan/bin/lean" --print-prefix)" --muscl-pin "$muscl_pin" \
+            --weno-pin "$weno_pin" > "$report/replay.json"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            "$HOME/.elan/bin/lean" --version
+            sha256sum .lake/build/bin/fv1d lean-toolchain lake-manifest.json
+            (cd "$report" && sha256sum replay.json)
+          } > "$report/provenance.txt"
+          jq -c '{executable_sha256, controls, measurements}' "$report/replay.json"
+      - name: Upload high-order binary64 native replays
+        if: steps.docs.outputs.only != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ho-binary64-native-replays
+          path: ${{ runner.temp }}/ho-binary64/
+          if-no-files-found: error
       - name: Check implementation against trusted Burgers statements
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0SharedVerify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify

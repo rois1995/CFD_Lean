@@ -1,0 +1,123 @@
+{
+  "scope": "specifications/CONTRACTS-HO-BINARY64-proposal.md",
+  "status": "candidate",
+  "baseline": "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2",
+  "results": [
+    {
+      "id": "HO64-REF",
+      "claim": "Bind the decoded input, saved steps and both exact-real SSPRK3 trajectories with weighted L1 comparison.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        10,
+        11,
+        15,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau"
+      ]
+    },
+    {
+      "id": "HO64-MUSCL",
+      "claim": "Enclose and bound observed van Leer MUSCL states at every accepted SSPRK3 stage and prefix.",
+      "principles": [
+        1,
+        7,
+        9,
+        10,
+        11,
+        12,
+        16,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover"
+      ]
+    },
+    {
+      "id": "HO64-RUN",
+      "claim": "Bind the compiled fv1d observations to a scoped, qualified and replayable method record with explicit failure.",
+      "principles": [
+        1,
+        2,
+        7,
+        14,
+        16,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound"
+      ],
+      "statement_challenge": "Challenges/HighOrderBinary64.lean"
+    },
+    {
+      "id": "HO64-WENO",
+      "claim": "Extend the same rigorous stage and prefix certificate to WENO-JS5 with owned native and rational controls.",
+      "principles": [
+        1,
+        2,
+        7,
+        9,
+        11,
+        12,
+        16,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound"
+      ],
+      "statement_challenge": "Challenges/HighOrderBinary64.lean"
+    }
+  ],
+  "reviewed_proposal_revision": "08cff0603fcb42ee0ede62f4126808ab142ef675",
+  "freeze_record": "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
+  "comparator": "Challenges/HighOrderBinary64.comparator.json",
+  "controls": [
+    "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
+    "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
+    "benchmarks/ReviewCases/high_order_binary64_oracle.py"
+  ],
+  "native_qualification": {
+    "muscl": "3a158d7aef02de509cb762477904779f3478dac2",
+    "weno": "3a158d7aef02de509cb762477904779f3478dac2"
+  },
+  "weno_precision_amendment": {
+    "scope": "specifications/CONTRACTS-HO-BINARY64-weno-precision-amendment.md",
+    "status": "frozen",
+    "baseline_refusal": "specifications/CONTRACTS-HO-BINARY64-weno-p96-refusal.json",
+    "prior_reviews": [
+      {
+        "head": "d98a90ff461ff9fe3858b68a4c6c0103bc52f838",
+        "session": "07b9ca23-493a-453b-832e-649de598e510",
+        "verdict": "CHANGES_REQUIRED",
+        "digest": "6bbf6c609a1204eac414268fd94fd5c004def5ed58ccd86209da938cf13888a4"
+      },
+      {
+        "head": "b9cd9aaaa892f8df44ae12a1453b3e74a3e2ae1e",
+        "session": "bff1cc1d-c539-4562-8638-ab807de2496d",
+        "verdict": "CHANGES_REQUIRED",
+        "digest": "d613c1a1d1b6d6e38b03b53c798a11fd47dc74e8121bc1f9118e89001e3a5b9d"
+      }
+    ],
+    "reviewed_revision": "21a5cf8316b69778a9041895390e378a37e0f6a1",
+    "tree": "241f6df49dc338feea42ebd242ad864ab21d03a5",
+    "digest": "fef34c21cd9d6571899081907ea367b1b8a3bd033613511a96de978684d7db42",
+    "session": "e653c2a8-6348-41a5-9f87-f22424743c64",
+    "freeze_record": "reviews/CONTRACTS/HO-BINARY64-WENO-Precision-Freeze.md"
+  },
+  "raw_type_sha256": {
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover": "ed58b9528437184f631b61661452e76182a28a05ce46f9d099568f14b5bc6efb",
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound": "811cd853640d729663977adc7401f65b259a2d8b42397d6f15c6eba813e79322",
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover": "fe7022d4c61f3428741d870dff010c648f030745e631c5a3810691f21e29be0d",
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau": "1ea999aeaf70789f3689e99e6542ac0d1969b0a7c55f789739162c0d4f9e0adf",
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound": "65ca2ae32552641ae481f2df574ea4c9712615eef29300ea5f53b0bf7a62d7d9",
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover": "6e04674661736e6f9c252f23ee9065a9c54772970fc23d8293a391199720c465"
+  }
+}

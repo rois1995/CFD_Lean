@@ -734,6 +734,60 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.GuaranteeRequest</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/IntervalStages.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/NativeChecks.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/StageBounds.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/StepEvidence.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/TraceEvidence.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/WenoInterval.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.IndexedBalance">
       <data key="node_label">CFDLean.Exec.FV.Contracts.IndexedBalance</data>
       <data key="node_layer">Exec</data>
@@ -2360,6 +2414,12 @@
       <data key="node_module">CFDLean.Verification.FV1DUnifiedVerify</data>
       <data key="node_path">CFDLean/Verification/FV1DUnifiedVerify.lean</data>
     </node>
+    <node id="CFDLean.Verification.HighOrderBinary64">
+      <data key="node_label">CFDLean.Verification.HighOrderBinary64</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.HighOrderBinary64</data>
+      <data key="node_path">CFDLean/Verification/HighOrderBinary64.lean</data>
+    </node>
     <node id="CFDLean.Verification.JST1Verify">
       <data key="node_label">CFDLean.Verification.JST1Verify</data>
       <data key="node_layer">Verification</data>
@@ -2521,6 +2581,12 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">Challenges.FV1DUnified</data>
       <data key="node_path">Challenges/FV1DUnified.lean</data>
+    </node>
+    <node id="Challenges.HighOrderBinary64">
+      <data key="node_label">Challenges.HighOrderBinary64</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.HighOrderBinary64</data>
+      <data key="node_path">Challenges/HighOrderBinary64.lean</data>
     </node>
     <node id="Challenges.JST1">
       <data key="node_label">Challenges.JST1</data>
@@ -2923,6 +2989,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.GradedWeno</data>
       <data key="node_path">benchmarks/ReviewCases/GradedWeno.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.HighOrderBinary64Controls">
+      <data key="node_label">benchmarks.ReviewCases.HighOrderBinary64Controls</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.HighOrderBinary64Controls</data>
+      <data key="node_path">benchmarks/ReviewCases/HighOrderBinary64Controls.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.Indexed2D">
       <data key="node_label">benchmarks.ReviewCases.Indexed2D</data>
@@ -4353,6 +4425,66 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.IndexedBalance" target="CFDLean.Exec.FV.Indexed2DRefinement">
       <data key="edge_kind">import</data>
@@ -7254,6 +7386,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="CFDLean.Verification.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.JST1Verify" target="CFDLean.Papers.JST1.Proofs.Addendum2">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -8484,6 +8621,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="Challenges.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="Challenges.JST1" target="CFDLean.Papers.JST1.Spec.Addendum2">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -8729,6 +8871,11 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.RunManifest">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -8753,6 +8900,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BlocksBLKVerify">
       <data key="edge_kind">import</data>
@@ -8930,6 +9082,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.FV1DUnifiedVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.HighOrderBinary64">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
@@ -9428,6 +9585,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.HighOrderBinary64Controls" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.Indexed2D" target="CFDLean.Exec.FV.Indexed2D">
       <data key="edge_kind">import</data>

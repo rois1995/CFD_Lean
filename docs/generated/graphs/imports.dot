@@ -120,6 +120,15 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [label="CFDLean.Exec.FV.Contracts.GuaranteeRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.GuaranteeRequest", path="CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/IntervalStages.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/NativeChecks.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/StageBounds.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/StepEvidence.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/TraceEvidence.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/WenoInterval.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" [label="CFDLean.Exec.FV.Contracts.IndexedBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBalance", path="CFDLean/Exec/FV/Contracts/IndexedBalance.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
@@ -391,6 +400,7 @@ digraph {
   "CFDLean.Verification.FV1DNonuniformVerify" [label="CFDLean.Verification.FV1DNonuniformVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformVerify", path="CFDLean/Verification/FV1DNonuniformVerify.lean"];
   "CFDLean.Verification.FV1DUnifiedChallenge" [label="CFDLean.Verification.FV1DUnifiedChallenge", layer="Verification", module="CFDLean.Verification.FV1DUnifiedChallenge", path="CFDLean/Verification/FV1DUnifiedChallenge.lean"];
   "CFDLean.Verification.FV1DUnifiedVerify" [label="CFDLean.Verification.FV1DUnifiedVerify", layer="Verification", module="CFDLean.Verification.FV1DUnifiedVerify", path="CFDLean/Verification/FV1DUnifiedVerify.lean"];
+  "CFDLean.Verification.HighOrderBinary64" [label="CFDLean.Verification.HighOrderBinary64", layer="Verification", module="CFDLean.Verification.HighOrderBinary64", path="CFDLean/Verification/HighOrderBinary64.lean"];
   "CFDLean.Verification.JST1Verify" [label="CFDLean.Verification.JST1Verify", layer="Verification", module="CFDLean.Verification.JST1Verify", path="CFDLean/Verification/JST1Verify.lean"];
   "CFDLean" [label="CFDLean", layer="Library", module="CFDLean", path="CFDLean.lean"];
   "CaseCheckMain" [label="CaseCheckMain", layer="Entry points", module="CaseCheckMain", path="CaseCheckMain.lean"];
@@ -418,6 +428,7 @@ digraph {
   "Challenges.FV1DNonuniform" [label="Challenges.FV1DNonuniform", layer="Verification", module="Challenges.FV1DNonuniform", path="Challenges/FV1DNonuniform.lean"];
   "Challenges.FV1DNonuniformArray" [label="Challenges.FV1DNonuniformArray", layer="Verification", module="Challenges.FV1DNonuniformArray", path="Challenges/FV1DNonuniformArray.lean"];
   "Challenges.FV1DUnified" [label="Challenges.FV1DUnified", layer="Verification", module="Challenges.FV1DUnified", path="Challenges/FV1DUnified.lean"];
+  "Challenges.HighOrderBinary64" [label="Challenges.HighOrderBinary64", layer="Verification", module="Challenges.HighOrderBinary64", path="Challenges/HighOrderBinary64.lean"];
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
   "FV1DDriverStages" [label="FV1DDriverStages", layer="Entry points", module="FV1DDriverStages", path="FV1DDriverStages.lean"];
@@ -485,6 +496,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" [label="benchmarks.ReviewCases.FixedMeshAssembly", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshAssembly", path="benchmarks/ReviewCases/FixedMeshAssembly.lean"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" [label="benchmarks.ReviewCases.FixedMeshReconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshReconstruction", path="benchmarks/ReviewCases/FixedMeshReconstruction.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
+  "benchmarks.ReviewCases.HighOrderBinary64Controls" [label="benchmarks.ReviewCases.HighOrderBinary64Controls", layer="Benchmarks", module="benchmarks.ReviewCases.HighOrderBinary64Controls", path="benchmarks/ReviewCases/HighOrderBinary64Controls.lean"];
   "benchmarks.ReviewCases.Indexed2D" [label="benchmarks.ReviewCases.Indexed2D", layer="Benchmarks", module="benchmarks.ReviewCases.Indexed2D", path="benchmarks/ReviewCases/Indexed2D.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.PeriodicBurgers" [label="benchmarks.ReviewCases.PeriodicBurgers", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicBurgers", path="benchmarks/ReviewCases/PeriodicBurgers.lean"];
@@ -768,6 +780,18 @@ digraph {
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.APrioriRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1348,6 +1372,7 @@ digraph {
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2Wall" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Closure" [kind="import", source_layer="Verification", target_layer="Papers"];
@@ -1594,6 +1619,7 @@ digraph {
   "Challenges.FV1DNonuniform" -> "CFDLean.Verification.FV1DNonuniformChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DNonuniformArray" -> "CFDLean.Verification.FV1DNonuniformArrayChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DUnified" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "Challenges.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Verification", target_layer="Exec"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item1" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item10" [kind="import", source_layer="Verification", target_layer="Papers"];
@@ -1643,11 +1669,13 @@ digraph {
   "FVMain" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.RunManifest" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Verification.BlocksBLKVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BlocksHLLXVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BlocksHOVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1684,6 +1712,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformArrayVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DUnifiedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.HighOrderBinary64" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.JST1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
@@ -1783,6 +1812,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
+  "benchmarks.ReviewCases.HighOrderBinary64Controls" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

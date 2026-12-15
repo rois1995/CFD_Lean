@@ -14466,6 +14466,84 @@
       ],
       "summary": "The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator.",
       "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau",
+      "id": "HO64-REF",
+      "milestone": "HO64",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The final slot of the shared tableau is the existing SSPRK3 Burgers step.",
+      "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-REF)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover",
+      "id": "HO64-MUSCL",
+      "milestone": "HO64",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A collected outward van Leer MUSCL slot encloses the corresponding real SSPRK3 state.",
+      "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-MUSCL)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover",
+      "id": "HO64-MUSCL",
+      "milestone": "HO64",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The final enclosure of a checked trace follows the real reference on its saved timestep words.",
+      "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-MUSCL)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound",
+      "id": "HO64-RUN",
+      "milestone": "HO64",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A serialized MUSCL certificate comes from a checked trajectory covering all saved stages.",
+      "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-RUN)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover",
+      "id": "HO64-WENO",
+      "milestone": "HO64",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A collected outward WENO-JS5 stage encloses the corresponding real SSPRK3 state.",
+      "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-WENO)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound",
+      "id": "HO64-WENO",
+      "milestone": "HO64",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A serialized WENO-JS5 certificate comes from a checked trajectory covering all saved stages.",
+      "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-WENO)"
     }
   ]
 }
