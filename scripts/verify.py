@@ -6533,6 +6533,14 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
         "benchmarks/ReviewCases/high_order_binary64_oracle.py",
     ))
+    files.extend(ROOT / path for path in (
+        "reviews/CONTRACTS/C5-Entropy-Acceptance.md",
+        "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
+        "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
+        ".github/workflows/qualified-release.yml",
+        ".github/workflows/release.yml",
+        "benchmarks/ReviewCases/qualified_release_install.py",
+    ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
