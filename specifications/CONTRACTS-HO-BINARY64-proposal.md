@@ -125,8 +125,10 @@ contraction premise is used by interval inclusion.
 
 Use the normal compiled `fv1d --case FILE --output DIRECTORY --guarantees FILE`
 route. Add the optional `burgers-high-order-weighted-l1` guarantee
-method. The version-1 request supplies precision, width budget, weighted
-L1 budget and maximum steps. Only precision 96 is accepted. Require a requested maximum of 1
+method. The version-1 method object requires the exact keys
+`precision`, `width_budget`, `weighted_l1_budget` and `max_steps`.
+Budgets are nonnegative rational strings accepted by the existing
+budget grammar. Only precision 96 is accepted. Require a requested maximum of 1
 through 128 steps, between 6 and 64 cells, finite positive saved
 timesteps, one input row per cell and
 exactly five reconstructed output slots per recorded step. Stop
@@ -157,16 +159,21 @@ checker, faithful representation and capture of finite binary64 words,
 runtime rounding and subnormal mode, toolchain and non-contracted
 arithmetic. A development fixture record authorizes only the isolated
 test executable. The administrator-owned record lives at
-`/usr/share/cfdlean/ho-binary64-qualified/<executable-sha256>.json`.
-Its version-1 JSON fields are `schema_version`, `executable_sha256`,
+`/usr/share/cfdlean/ho-binary64-qualified/<variant>/<executable-sha256>.json`.
+Use the variant and exact `method` field
+`burgers-muscl-vanleer-ssprk3` for van Leer or
+`burgers-weno-js5-ssprk3` for WENO-JS5. The same executable can have a
+separate record for each variant. Its version-1 JSON fields are `schema_version`, `executable_sha256`,
 `method`, `checker_theorem`, `scientific_revision`, `target`,
 `lean_toolchain`, `compiler_sha256`, `runtime_sha256` and
 `compiler_flags`. Use `linux-x86_64-sse2-le`,
 `leanprover/lean4:v4.36.0` and
 `["-ffp-contract=off", "-fno-fast-math"]`. The two checker theorem
 values are
-`CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` and
-`CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound`.
+`CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` for
+`burgers-muscl-vanleer-ssprk3` and
+`CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound` for
+`burgers-weno-js5-ssprk3`.
 Pin each expected `scientific_revision` to the earlier commit in its
 implementation stack that first supplies that checked theorem and
 its exact binding, after the proof commit and before enabling issuance.
@@ -236,8 +243,8 @@ test oracles may implement separate arithmetic outside the trusted code.
   width constraint. The former must issue and the latter must
   reject for error budget. Require a positive largest bound on the
   smooth fixture to make the boundary control discriminating.
-- The rational fixture has eight periodic cells of width `1/8`,
-  timestep `1/1024` and initial means
+- The checker-level rational fixture supplies eight periodic cells of
+  width `1/8`, timestep `1/1024` and initial means
   `[1, 9/8, 5/4, 11/8, 3/2, 19/16, 17/16, 7/8]`.
   Use `epsilon = 1/32768` for WENO. Independently evaluate all
   five real slots of one MUSCL tableau and at least the first real
@@ -245,9 +252,13 @@ test oracles may implement separate arithmetic outside the trusted code.
   8-cell demonstrations use an independent 160-bit outward evaluator
   through every stage of both reconstructions. The exact states must
   lie in the reported enclosures on the rational check. For the
-  independent outward check, the maximum distance over each
-  independent cell enclosure, summed with the decoded width, must
-  fit the corresponding issued weighted upper bound.
+  independent outward check, let `Eᵢ` be the independent interval for
+  cell `i`, `oᵢ` its observed word decoded exactly, and `B` the issued
+  bound at that stage or prefix. The replay passes when
+  `dx * Σᵢ max_{x∈Eᵢ} |oᵢ - x| <= B`. A soundness failure requires
+  `dx * Σᵢ min_{x∈Eᵢ} |oᵢ - x| > B`. Between those conditions the
+  replay is inconclusive and cannot satisfy the positive qualification
+  check.
 - The unchanged request on the wrong case or with a missing or swapped
   qualification must be unavailable. On the smooth trace, change
   one binary64 word by one representable value in the saved
@@ -263,25 +274,35 @@ test oracles may implement separate arithmetic outside the trusted code.
   `[1/2 - 2^-20, 1/2 + 2^-20]`, with the other five cells equal
   to owner. This must refuse at the labelled FE audit. The
   subnormal-decoding control uses the least positive word
-  `0x0000000000000001`. On the local van Leer guard fixture
-  `0, 2^-600, 2^-599`, the native product underflows to zero
-  despite a positive real product. The p96 verifier must refuse
-  that audited stage with `undecided-sign` (or the explicit branch
-  mismatch reason if the selected proof can establish the real
-  branch). The standalone interval WENO edge test uses all widths
+  `0x0000000000000001`. The checker-level eight-cell van Leer fixture
+  starts from `[0, 2^-600, 2^-599, 0, 0, 0, 0, 0]` and checks cell 1
+  at prefix 1, FE input slot 0 (output slot 1). The native product
+  underflows to zero despite a positive real product. The p96
+  enclosure includes zero, and this fixture must refuse with
+  `undecided-sign`. A separate checker-level guard test supplies
+  a proven positive product of `1/16` and an injected nonpositive
+  native guard classification, which must refuse with `branch-mismatch`.
+  The checker-level WENO edge test uses all widths
   `1/8`, all means `1` and deliberately zero epsilon, which
   yields an undefined weight division. The compiled case reader
   separately refuses that epsilon with exit 1 before output.
-- The native overflow case uses eight means `1e200`, one fixed
-  step at planning CFL `1/32` and cap `1/2`. Finite input words
+- The native overflow case uses van Leer MUSCL Rusanov SSPRK3
+  with eight means `1e200`, one fixed step at planning CFL `1/32`
+  and cap `1/2`. Finite input words
   produce a nonfinite update and the driver must stop with exit 2
   and no completion manifest. For a known later-stage CFL stop,
   use eight alternately `1` and `-1` means with van Leer MUSCL
   and SSPRK3, fixed one step, planning CFL `9/8` and cap `6/5`.
   The first FE output has magnitude `5/4`, so the second FE input
   fails the existing native CFL stop with exit 2 and no completion
-  manifest. The certification method's exact stricter cap is needed
-  only for completed native runs. A replay whose step-two slot-four
+  manifest. Independently test the stricter certificate cap with
+  the same van Leer route, eight means sampled from
+  `1 + sin(2*pi*(x+1/64))/128`, one fixed step at planning CFL
+  `3/4` and driver cap `1`. The driver completes with exit 0.
+  The checker must report `stage-cfl-cap` at prefix 1, FE input slot
+  0 (output slot 1), using the exact rational test on the decoded
+  radius, width and step. Perform the cap comparison before the
+  interval action at that FE slot. A replay whose step-two slot-four
   word fails the exact comparison gives a checker refusal within its
   completed-run record. Native solver stops and completed-run checker
   refusals have different outputs.
