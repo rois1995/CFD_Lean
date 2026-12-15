@@ -3329,6 +3329,14 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
+        # Project the separately pinned composability replay for historical comparisons.
+        marker = b"      - name: Replay finite-volume compatibility and qualification controls\n"
+        tail = b"      - name: Build Burgers modules\n"
+        if marker in active:
+            start = active.index(marker)
+            finish = active.index(tail, start)
+            if hashlib.sha256(active[start:finish]).hexdigest() == "003dc1ce335b12abb8cfc71e377594de4ae920c03f8c86a65eba58326d387005":
+                active = active[:start] + active[finish:]
         # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
         active = active.replace(b"\n          python3 benchmarks/ReviewCases/blk_invariant_oracle.py\n", b"\n", 1)
@@ -6177,6 +6185,13 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
+    files.extend(ROOT / path for path in (
+        "benchmarks/ReviewCases/finite_volume_composability.py",
+        "benchmarks/ReviewCases/composability_native_drivers.py",
+        "benchmarks/ReviewCases/composability_claim_scopes.py",
+        "benchmarks/ReviewCases/composability_fp3_replay.py",
+        "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
+    ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",

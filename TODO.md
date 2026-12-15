@@ -1,6 +1,6 @@
 # CFD_Lean roadmap index
 
-Status date: 2026-11-26.
+Status reflects the v0.3.0 release and its develop baseline.
 
 This file is intentionally short. It answers four questions:
 
@@ -12,22 +12,19 @@ This file is intentionally short. It answers four questions:
 
 ## Immediate orientation
 
-The project already contains:
+The [current finite-volume inventory](roadmap/CURRENT.md#finite-volume-execution-and-assurance)
+lists the implemented `fv1d` and `fv2d` routes, accepted exact-real
+results and scoped machine methods. It records the distinction between
+the FP3 development qualification and authenticated production installation.
+The independently accepted Euler/Roe/median-dual line reaches M5, whose
+scope covers a single update. M6 multi-step composition remains open.
 
-- an independently accepted Euler/Roe/median-dual line through M4, with M5 implemented;
-- a Burgers line through B4;
-- executable first-order and MUSCL array kernels with exact-real refinement proofs;
-- a native `fv1d` executable for Burgers and Euler using `Float`;
-- theorem cataloguing, trusted statement bridges, kernel audit and comparator-based checking;
-- integrated JST paper formalization.
-
-The main near-term concerns are no longer simply "add another scheme". They are:
-
-1. close the scientific/review backlog on the implemented Burgers milestones;
-2. align Burgers and Euler on one uniform periodic 1D solver, and use non-uniform cells as the next geometry test;
-3. choose a credible machine-arithmetic verification strategy for E1;
-4. begin run provenance/output infrastructure suitable for future formally grounded reference simulations;
-5. continue M6 and selected mathematical extensions without breaking the long-term architecture.
+The [ordered verification work](roadmap/NEXT.md#finite-volume-verification)
+covers executable composability, higher-order binary64 certificates,
+fully discrete entropy, periodic Euler and multidimensional certification,
+and private distribution. Each mathematical scope keeps its own review
+and CI gate. The [research roadmap](roadmap/FUTURE.md) tracks longer-term
+geometry, physics and solver work.
 
 ## Roadmap documents
 
