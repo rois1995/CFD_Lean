@@ -86,5 +86,9 @@
   ],
   "native_qualification": {
     "muscl": "4adcbea3c3c983ba213df464a4c4204321cc5e91"
+  },
+  "weno_precision_amendment": {
+    "scope": "specifications/CONTRACTS-HO-BINARY64-weno-precision-amendment.md",
+    "status": "proposed"
   }
 }
