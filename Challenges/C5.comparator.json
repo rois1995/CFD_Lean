@@ -3,7 +3,10 @@
   "solution_module": "CFDLean.Verification.C5Verify",
   "theorem_names": [
     "CFDLean.Verification.C5Verify.first_order_cell_entropy",
-    "CFDLean.Verification.C5Verify.first_order_total_entropy"
+    "CFDLean.Verification.C5Verify.first_order_total_entropy",
+    "CFDLean.Verification.C5Verify.ssprk2_cell_balance",
+    "CFDLean.Verification.C5Verify.ssprk3_cell_balance",
+    "CFDLean.Verification.C5Verify.ssprk_total_balance"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

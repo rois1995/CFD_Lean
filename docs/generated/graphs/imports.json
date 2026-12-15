@@ -246,6 +246,13 @@
       "path": "CFDLean/Entropy/Scalar/Periodic.lean"
     },
     {
+      "id": "CFDLean.Entropy.Scalar.SSP",
+      "label": "CFDLean.Entropy.Scalar.SSP",
+      "module": "CFDLean.Entropy.Scalar.SSP",
+      "layer": "Entropy",
+      "path": "CFDLean/Entropy/Scalar/SSP.lean"
+    },
+    {
       "id": "CFDLean.Exec.Arithmetic",
       "label": "CFDLean.Exec.Arithmetic",
       "module": "CFDLean.Exec.Arithmetic",
@@ -832,6 +839,13 @@
       "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Entropy/FirstOrder.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/SSP.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Euler",
@@ -3958,6 +3972,20 @@
       "target_layer": "Entropy"
     },
     {
+      "source": "CFDLean.Entropy.Scalar.SSP",
+      "target": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.SSP",
+      "target": "CFDLean.Time.SSP",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Time"
+    },
+    {
       "source": "CFDLean.Exec.E1.Budget",
       "target": "CFDLean.Exec.E1.Binary64",
       "kind": "import",
@@ -5465,6 +5493,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
       "target": "CFDLean.Exec.WenoRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "target": "CFDLean.Entropy.Scalar.SSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -9342,7 +9384,7 @@
     },
     {
       "source": "CFDLean.Verification.C5Verify",
-      "target": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -12674,14 +12716,14 @@
     },
     {
       "source": "benchmarks.ReviewCases.C5FirstOrderControls",
-      "target": "CFDLean.Entropy.Scalar.FullyDiscrete",
+      "target": "CFDLean.Exec.E1.ExactStep",
       "kind": "import",
       "source_layer": "Benchmarks",
-      "target_layer": "Entropy"
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.C5FirstOrderControls",
-      "target": "CFDLean.Exec.E1.ExactStep",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

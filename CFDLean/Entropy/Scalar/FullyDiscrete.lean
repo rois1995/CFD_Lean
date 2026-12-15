@@ -150,17 +150,24 @@ theorem burgersEntropyStep_cell (g : Grid I) (dx dt : ℝ) (u : I → ℝ) (i : 
       rw [hIdentity]
       linarith only [hTime, hWeighted]
 
-/-- Summing the local entropy balance cancels each periodic entropy transfer. -/
+/-- Summing a local entropy balance cancels each periodic entropy transfer. -/
+theorem entropy_total_of_cell [Fintype I] (g' : Grid I) (dx' ratio : ℝ) (u v face : I → ℝ)
+    (hdx : 0 ≤ dx')
+    (cell : ∀ i, quadraticEntropy (v i) - quadraticEntropy (u i) + ratio * (face i - face (g'.prev i)) ≤ 0) :
+    dx' * (∑ i, quadraticEntropy (v i)) ≤ dx' * (∑ i, quadraticEntropy (u i)) := by
+  have bound := Finset.sum_le_sum (s := Finset.univ) fun i _ => cell i
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    Finset.sum_sub_distrib, g'.sum_prev, sub_self, mul_zero, add_zero,
+    Finset.sum_const_zero, sub_nonpos] at bound
+  exact mul_le_mul_of_nonneg_left bound hdx
+
 theorem burgersEntropyStep_total [Fintype I] (g : Grid I) (dx dt : ℝ) (u : I → ℝ)
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (hcfl : ∀ i, burgersEntropyCfl g dx dt u i) :
     dx * (∑ i, quadraticEntropy (burgersEntropyStep g dx dt u i)) ≤
-      dx * (∑ i, quadraticEntropy (u i)) := by
-  have bound := Finset.sum_le_sum (s := Finset.univ) fun i _ =>
-    burgersEntropyStep_cell g dx dt u i hdx hdt (hcfl i)
-  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    Finset.sum_sub_distrib, g.sum_prev, sub_self, mul_zero, add_zero,
-    Finset.sum_const_zero, sub_nonpos] at bound
-  exact mul_le_mul_of_nonneg_left bound hdx.le
+      dx * (∑ i, quadraticEntropy (u i)) :=
+  entropy_total_of_cell g dx (dt / dx) u (burgersEntropyStep g dx dt u)
+    (burgersEntropyFlux g u) hdx.le
+    (fun i => burgersEntropyStep_cell g dx dt u i hdx hdt (hcfl i))
 
 theorem burgersEntropyStep_mass [Fintype I] (g : Grid I) (dx dt : ℝ) (u : I → ℝ)
     (hdx : dx ≠ 0) :

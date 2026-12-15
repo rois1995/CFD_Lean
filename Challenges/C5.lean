@@ -11,4 +11,10 @@ theorem first_order_cell_entropy : FirstOrderCellEntropy := sorry
 
 theorem first_order_total_entropy : FirstOrderTotalEntropy := sorry
 
+theorem ssprk2_cell_balance : SSPCellEntropy .ssprk2 := sorry
+
+theorem ssprk3_cell_balance : SSPCellEntropy .ssprk3 := sorry
+
+theorem ssprk_total_balance : SSPTotalEntropy := sorry
+
 end CFDLean.Verification.C5Verify

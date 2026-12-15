@@ -31,4 +31,48 @@ def FirstOrderTotalEntropy : Prop :=
     dx * (∑ i, eta (nextCell dx dt u i)) ≤ dx * (∑ i : Fin u.size, eta u[i]) ∧
     dx * (∑ i, nextCell dx dt u i) = dx * (∑ i : Fin u.size, u[i])
 
+open CFDLean.Exec.FV1D (TimeIntegrator)
+
+noncomputable abbrev trustedFE {n : Nat} (dx dt : ℝ) (u : Fin n → ℝ) : Fin n → ℝ :=
+  Time.ForwardEuler.step dt (rhs (arrayGrid n) dx Rusanov.numericalFlux) u
+
+noncomputable abbrev trustedMiddle {n : Nat} (dx dt : ℝ) (u : Fin n → ℝ) : Fin n → ℝ :=
+  (3/4 : ℝ) • u + (1/4 : ℝ) • trustedFE dx dt (trustedFE dx dt u)
+
+noncomputable abbrev gridCfl {n : Nat} (dx dt : ℝ) (u : Fin n → ℝ) (i : Fin n) : Prop :=
+  dt / dx * (Rusanov.waveSpeed (u (prevIdx i)) (u i) +
+    Rusanov.waveSpeed (u i) (u (nextIdx i))) ≤ 1 / 3
+
+noncomputable def stageCfl {n : Nat} (method : TimeIntegrator) (dx dt : ℝ) (u : Fin n → ℝ)
+    (i : Fin n) : Prop :=
+  match method with
+  | .forwardEuler => gridCfl dx dt u i
+  | .ssprk2 => gridCfl dx dt u i ∧ gridCfl dx dt (trustedFE dx dt u) i
+  | .ssprk3 => gridCfl dx dt u i ∧ gridCfl dx dt (trustedFE dx dt u) i ∧
+    gridCfl dx dt (trustedMiddle dx dt u) i
+
+noncomputable def effectiveFlux {n : Nat} (method : TimeIntegrator) (dx dt : ℝ) (u : Fin n → ℝ)
+    (i : Fin n) : ℝ :=
+  let q := fun v => entropyFlux (arrayGrid n) entropyVariable entropyPotential Rusanov.numericalFlux v i
+  match method with
+  | .forwardEuler => q u
+  | .ssprk2 => (q u + q (trustedFE dx dt u)) / 2
+  | .ssprk3 => (q u + q (trustedFE dx dt u)) / 6 + 2/3 * q (trustedMiddle dx dt u)
+
+noncomputable abbrev scheduleNext (method : TimeIntegrator) (dx dt : ℝ) (u : Array ℝ) (i : Fin u.size) : ℝ :=
+  (uniformBurgersSchedule method dx dt u)[i.val]'(by simp)
+
+def SSPCellEntropy (method : TimeIntegrator) : Prop :=
+  ∀ (dx dt : ℝ) (u : Array ℝ) (i : Fin u.size), 0 < dx → 0 ≤ dt →
+    stageCfl method dx dt (fun j => u[j]) i →
+    eta (scheduleNext method dx dt u i) - eta u[i] +
+      dt / dx * (effectiveFlux method dx dt (fun j => u[j]) i -
+        effectiveFlux method dx dt (fun j => u[j]) (prevIdx i)) ≤ 0
+
+def SSPTotalEntropy : Prop :=
+  ∀ (method : TimeIntegrator) (dx dt : ℝ) (u : Array ℝ), 0 < dx → 0 ≤ dt →
+    (∀ i, stageCfl method dx dt (fun j => u[j]) i) →
+    dx * (∑ i, eta (scheduleNext method dx dt u i)) ≤ dx * (∑ i : Fin u.size, eta u[i]) ∧
+    dx * (∑ i, scheduleNext method dx dt u i) = dx * (∑ i : Fin u.size, u[i])
+
 end CFDLean.Verification.C5Challenge

@@ -80,12 +80,6 @@
     },
     {
       "source": "Benchmarks",
-      "target": "Entropy",
-      "kind": "import",
-      "count": 1
-    },
-    {
-      "source": "Benchmarks",
       "target": "Entry points",
       "kind": "import",
       "count": 11
@@ -94,7 +88,7 @@
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 102
+      "count": 103
     },
     {
       "source": "Benchmarks",
@@ -151,6 +145,12 @@
       "count": 3
     },
     {
+      "source": "Entropy",
+      "target": "Time",
+      "kind": "import",
+      "count": 1
+    },
+    {
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
@@ -166,7 +166,7 @@
       "source": "Exec",
       "target": "Entropy",
       "kind": "import",
-      "count": 1
+      "count": 2
     },
     {
       "source": "Exec",
