@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.CartesianEuler
+import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import Lean.Data.Json
 
 /-! Inspect the raw Cartesian Euler choices consumed by the ordinary face pipeline. -/

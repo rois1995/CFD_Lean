@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.FV.CartesianBurgers
 import CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces

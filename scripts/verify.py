@@ -372,6 +372,80 @@ def read_source(path):
 
 
 
+MD64_NATIVE_BASE = "cdb77305a63c9221f4708a3e59f3194253ca7d6a"
+MD64_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-native-pins.md"
+MD64_NATIVE_AMENDMENT_FREEZE = "5e982aba77f22a4a9f7e0aadaaf4c946368b2cd7"
+MD64_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-Multidimensional-Native-Pins-Freeze.md"
+MD64_FV1D_DRIVER_PIN = ("a6b974df577f156cfad022782702cc210933b7eb21bb5f6a8421d7907a2b79a6",
+                     "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
+MD64_FV1D_ENTRY_PIN = ("5dc8195ea0bb1a22f0c970a5c8e723a7852c1ac3aa414dbac8405da904054507",
+                    "c02f2b6b9a8238ac101d996643052a00de15ffda")
+MD64_FV2D_ENTRY_PIN = ("cb251343c5e61e84a5d72f054aa8cc63da05f78b364674c5d6dd8fa7f6d3613a",
+                     "7b6815c9b356e8afc1287abdf91dacf43ad1ad02")
+MD64_LAKE_STAGE = 3
+MD64_LAKE_TARGETS = ("Burgers", "EulerLine", "EulerCartesian")
+MD64_RETAINED_SOURCES = (
+    "CFDLean/Exec/FV/Reconstruction2D.lean",
+    "CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean",
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
+    "lake-manifest.json",
+)
+
+
+def md64_driver_pins():
+    return {"FV1DUnifiedDriver.lean": MD64_FV1D_DRIVER_PIN,
+            "FVMain.lean": MD64_FV1D_ENTRY_PIN, "FV2Main.lean": MD64_FV2D_ENTRY_PIN}
+
+
+def md64_lake_appendix(count):
+    return b"".join(
+        f'\n[[lean_exe]]\nname = "md64{model}Replay"\nsrcDir = "benchmarks"\nroot = "MD64{model}Replay"\n'.encode()
+        for model in MD64_LAKE_TARGETS[:count])
+
+
+def md64_pre_native(path, active):
+    """Where a live successor matches its exact pin, project to the MD64 predecessor."""
+    if path == "lakefile.toml":
+        baseline = git_blob(MD64_NATIVE_BASE, path)
+        if active == baseline + md64_lake_appendix(MD64_LAKE_STAGE):
+            return baseline
+    pin = md64_driver_pins().get(path)
+    if pin and hashlib.sha256(active).hexdigest() == pin[0]:
+        return git_blob(MD64_NATIVE_BASE, path)
+    return active
+
+
+def check_md64_native_source_pins():
+    if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
+            or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
+        raise ValueError("MD64 native source amendment differs from its independent freeze")
+    for path in MD64_RETAINED_SOURCES:
+        if read_source(path) != git_blob(MD64_NATIVE_BASE, path):
+            raise ValueError(f"MD64 changed a retained historical source: {path}")
+    for path, pin in md64_driver_pins().items():
+        baseline = git_blob(MD64_NATIVE_BASE, path)
+        active = read_source(path)
+        if pin is None:
+            if active != baseline:
+                raise ValueError(f"Unpinned MD64 active driver: {path}")
+            continue
+        digest, revision = pin
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+        if active != git_blob(revision, path) or hashlib.sha256(active).hexdigest() != digest:
+            raise ValueError(f"MD64 active driver differs from its stage source pin: {path}")
+    path = "lakefile.toml"
+    if read_source(path) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
+        raise ValueError("MD64 Lake targets differ from the frozen complete stage records")
+    path = "FVMain.lean"
+    baseline, active = git_blob(MD64_NATIVE_BASE, path), read_source(path)
+    anchors = (b"CFDLean.Exec.E1.SharedIntervalLimiter", b"else checkDirectMuscl", b"else checkSharedEuler",
+               b"euler_interval_trajectory_certification", b"Certification.collectGuarantees",
+               b"HighOrderBinary64.collectNative")
+    for line in baseline.splitlines():
+        if any(anchor in line for anchor in anchors) and line not in active.splitlines():
+            raise ValueError(f"MD64 changed a retained fv1d certificate anchor: {line!r}")
+
+
 BLK_HLLX_DRIVER_BASE = "774ef3b1cc2ccba6171370c7396e0ce65a9ae5d0"
 BLK_HLLX_DRIVER_SOURCES = {
     "CaseFile.lean": "696bbb9765e111d79f20c7ab2d1d42f40dacecca0040978206d98c224a7be939",
@@ -424,6 +498,7 @@ HO64_DRIVER_SOURCES = {
 
 def blk_hllx_pre_driver(path, active):
     """Follow exact, audited driver successors when checking older pins."""
+    active = md64_pre_native(path, active)
     for base, sources in (
         (HO64_DRIVER_BASE, HO64_DRIVER_SOURCES),
         (FV1D_WIDTH_DRIVER_BASE, FV1D_WIDTH_DRIVER_SOURCES),
@@ -3548,7 +3623,7 @@ def ci_pre_profiles(path, active):
 
 
 def c3_pre_archive(path, active):
-    active = ci_pre_profiles(path, active)
+    active = ci_pre_profiles(path, md64_pre_native(path, active))
     if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() in {
             "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46",
             "fcaff73304032fb7b1f3eaf1252c388616b536e79d37b7c77029e59599322ba0"}:
@@ -5498,6 +5573,7 @@ def check_fp3_run_acceptance(ledger, acceptance):
 
 
 def main(record_raw_types=False):
+    check_md64_native_source_pins()
     check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
     check_c3_periodic_residual_sources()
