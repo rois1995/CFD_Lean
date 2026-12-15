@@ -28,6 +28,16 @@ flux is tied to the first-order cell states. Exact-real properties,
 rational controls and observed binary64 defects have distinct bindings.
 No convergence to the PDE is claimed.
 
+| Design change submitted for freeze | Proposed disposition |
+| --- | --- |
+| Fully discrete scalar inequality in the existing entropy layer | Extend B4 with the exact quadratic time remainder and periodic sum. |
+| Periodic Burgers bindings in `Contracts.Entropy` | Reuse the shared periodic array geometry, Rusanov model and spatial profiles. |
+| Shared transfer access if required by the high-order criterion | Require profile equalities and an independent amendment for affected frozen pins. |
+| Checked FE callback through the existing tableaus | Offer exact execution as an explicitly selected callback. Keep the existing fv1d dispatch and output. |
+| Independent Fraction oracle | Use it only as test evidence. |
+
+The proposal requests no no-copy exception. It adds no model or mesh instance.
+
 ## Claims and hypotheses
 
 ### C5-FE — First-order cell and total entropy
@@ -105,6 +115,12 @@ with the ordinary FE state. The independent Fraction checker calculates
 the conservative flux and the change directly, outside the implementation.
 
 Offer an explicitly selected checked variant as a shared FE callback.
+It takes a single positive scalar width and periodic cell states.
+An adapter taking a mesh selector must refuse any explicitly supplied
+width array and every other nonuniform selector before the callback.
+Test the production guard that checks `P ≥ 0` first. The corresponding
+refusal is `negative-production-margin`; if it passes and the second
+test fails, return `quadratic-remainder` as the high-order refusal.
 If the high-order criterion passes, apply that candidate. If it fails,
 use the existing first-order candidate at that whole FE instruction
 only if C5-FE holds on the actual input. If both checks fail, refuse
@@ -126,8 +142,12 @@ inequality, using B4's `cell_entropy_identity`, `entropyFlux_constant`,
 Rusanov defect and `Periodic.Grid.sum_prev`. Bind `ℝ` proofs to the
 shared periodic `FV1D.Compatibility` profiles. C5-SSP links the
 `uniformBurgersSchedule` and the existing `axpby` to the shared
-tableau equalities. C5-HO uses the rational arithmetic and cast
-relationships already available in `CFDLean.Exec.E1`. If an adapter
+tableau equalities. C5-HO uses the rational arithmetic in
+`CFDLean.Exec.E1`. The available cast results cover first order and
+the limiter. Express the high-order transfer criterion and advance
+equality over the supported ordered field profiles so the same proof
+applies directly to the rational controls. If a cast to the real WENO
+profile is used, it is a new checked lemma. If an adapter
 obtains the method's exact shared face flux, prove it yields
 `uniformBurgersMUSCL` and `burgersWenoProfile` on this uniform grid.
 Use the existing arithmetic profile and orientation for each path.
@@ -140,6 +160,9 @@ with old behavior and pin provenance documented.
 This workstream excludes nonuniform geometry, 2D and 3D, systems, other
 flux choices, local high-order entropy, and machine-certified entropy.
 Viscous, source, boundary and time-of-existence claims are outside scope.
+Keep `no-route-level-accepted-entropy` in the native composability
+matrix. After independent acceptance, `CURRENT.md` and the guides can
+cite the exact-real C5 scope and link its distinct machine observations.
 
 ## Acceptance checks
 
@@ -162,7 +185,8 @@ Viscous, source, boundary and time-of-existence claims are outside scope.
    `n ∈ {8,16,32,64}`, `x_i=(2i+1)/(2n)`, and seed states
    `1+s·128 [x_i(1−x_i)]^4(x_i−1/2)` for `s ∈ {−1,1}`,
    `1+s·4[x_i(1−x_i)]^3` for the same signs, and each left cyclic
-   shift by one cell. Use `λ=c/max_i|u_i|` for
+   shift by one cell. These are eight states per grid and 96 cases
+   per method over the four grids and three step scales. Use `λ=c/max_i|u_i|` for
    `c ∈ {1/16,1/8,1/6}`; these samples satisfy the first-order
    CFL. For WENO use `ε=2^-20`. Calculate global energy changes
    exactly for the classic uniform finite-volume reconstruction and
@@ -173,7 +197,7 @@ Viscous, source, boundary and time-of-existence claims are outside scope.
 4. **High-order success and fallback.** Test the nonconstant positive
    vector `[1,5/4,3/2,7/4,3/2,5/4,1,3/4]` and its cyclic shifts
    with `dx=1/8` and `λ=(1/2^j)/max_i|u_i|` for
-   `j ∈ {3,4,5,6}`. Require a positive `dt), a retained
+   `j ∈ {3,4,5,6}`. Require a positive `dt`, a retained
    high-order FE action for each reconstruction and a final state
    distinct from first-order. Also require a nonconstant accepted
    SSP run (SSPRK2 or SSPRK3) with retained high-order action and
@@ -183,15 +207,25 @@ Viscous, source, boundary and time-of-existence claims are outside scope.
    Confirm that the certified fallback refuses when its own CFL
    fails. Test a boundary case `λ S=2P` with a nonzero divergence
    in the generic flux checker. These tests are over exact rationals.
-5. **Machine observation.** Replay a small nonconstant first-order
-   and each high-order reconstruction through the compiled fv1d
-   with their original selectors. Record the observed saved words
-   and the sign and magnitude of `E(nativeEnd)−E(nativeStart)`
-   computed from exact word decoding. Give the corresponding
-   exact-real or exact-Fraction comparison on the same initial
-   words and saved timesteps for the first FE action and identify
-   separately the defect attributable to arithmetic where measured.
-   This diagnostic carries no theorem about the binary64 trajectory.
+5. **Machine observation.** Run the compiled fv1d on the periodic
+   uniform grid with eight cells of width `1/8`. Use center sampling
+   of a piecewise constant expression with cell values
+   `[1,5/4,3/2,7/4,3/2,5/4,1,3/4]` and breakpoints `i/8`.
+   Use the Rusanov selector separately with first order, MUSCL and
+   limiter van Leer, and WENO-JS5 with `ε=2^-20`. Require Forward
+   Euler, fixed-to-final-time, target `1/256`, planning CFL `1/8`
+   and stage cap `1/2`. Require exactly one saved timestep
+   `dt=1/256`, eight saved cells and the specified initial words.
+   Read both snapshot word sequences and the saved timestep from
+   their round-trip CSV fields. Require agreement with the initial
+   word and width hashes in the completion manifest. With all
+   binary64 words decoded to exact fractions, compute
+   `Δ_native=E(nativeEnd)−E(nativeStart)`. Calculate the selected
+   exact FE successor from the same words, width, regularization
+   and saved `dt` with the independent oracle. The arithmetic
+   defect is `E(nativeEnd)−E(exactEnd)`. Report both signed quantities
+   and the exact energy change. This diagnostic carries no theorem
+   about the binary64 trajectory.
 6. **Independent checks and CI.** Compare results with independently
    implemented rational Python fixtures, exercise admissible plus
    rejected equality and balance cases, add exact Lean statement
