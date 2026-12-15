@@ -226,6 +226,9 @@ jobs:
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
+      - name: Build the high-order binary64 reference
+        if: steps.docs.outputs.only != 'true'
+        run: ~/.elan/bin/lake build --wfail +CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference
       - name: Check implementation against trusted Burgers statements
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0SharedVerify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify

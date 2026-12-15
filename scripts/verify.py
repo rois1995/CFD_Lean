@@ -3337,6 +3337,14 @@ def ci_pre_profiles(path, active):
             finish = active.index(tail, start)
             if hashlib.sha256(active[start:finish]).hexdigest() == "003dc1ce335b12abb8cfc71e377594de4ae920c03f8c86a65eba58326d387005":
                 active = active[:start] + active[finish:]
+        # Project the separately pinned high-order arithmetic checks.
+        marker = b"      - name: Build the high-order binary64 reference\n"
+        tail = b"      - name: Check implementation against trusted Burgers statements\n"
+        if marker in active:
+            start = active.index(marker)
+            finish = active.index(tail, start)
+            if hashlib.sha256(active[start:finish]).hexdigest() == "46fac7c9af1274da76a83af0764b159e884dc8eadb940a02786c576af72ca157":
+                active = active[:start] + active[finish:]
         # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
         active = active.replace(b"\n          python3 benchmarks/ReviewCases/blk_invariant_oracle.py\n", b"\n", 1)
