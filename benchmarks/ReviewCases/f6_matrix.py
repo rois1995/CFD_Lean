@@ -224,6 +224,16 @@ def audit_native(directory, command, install, expected, complete=True):
             require(len(slots) == 6 and len(stage["fe_visits"]) == 3, "missing stage or forward visit")
             require(prior == slots[0] == stage["input"] and slots[-1] == stage["output"], "native word mismatch")
             require(rational_word(stage["dt_word"]) == fixed_dt, "changed timestep")
+            if native["driver"] == "fv1d" and native["model"] == "burgers":
+                for visit in stage["fe_visits"]:
+                    words_in = slots[visit["input_slot"]]
+                    if native["reconstruction"] == "muscl":
+                        u = [float(rational_word(cell[0])) for cell in words_in]
+                        signs = [(u[i] - u[i-1]) * (u[(i+1) % len(u)] - u[i]) > 0
+                                 for i in range(len(u))]
+                        require(visit["spatial_branches"] == signs, "native van Leer decision differs")
+                    elif native["reconstruction"] == "weno-js5":
+                        require(visit["spatial_branches"] == "all-weno-points-used", "missing native WENO branch")
             times = [Fraction(visit["exact_input_time"]) for visit in stage["fe_visits"]]
             require(times == [clock, clock + fixed_dt, clock + fixed_dt / 2], "wrong visit clocks")
             clock += fixed_dt

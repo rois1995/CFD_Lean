@@ -30,13 +30,33 @@ def makeNativeRun {S : Type} (inputs : RunInputs S) (settings : CaseSettings) : 
   let plan ← IO.ofExcept (planExplicitFixed inputs.options inputs.physics settings.dt inputs.initial)
   return ⟨inputs, spec, plan⟩
 
+/-- The uniform scalar reconstruction applies van Leer to the unscaled
+backward and forward differences. Record the sign of that exact product. -/
+private def burgersLineLimiterSign (u : Array Float) (i : Fin u.size) : Bool :=
+  let backward := u[i] - u[CFDLean.Exec.prevIdx i]
+  let forward := u[CFDLean.Exec.nextIdx i] - u[i]
+  CFDLean.Exec.ScalarSign.isPos (backward * forward)
+
+private def recordedBranches {S : Type} (inputs : RunInputs S) (state : Array S) : Except String Json := do
+  let native (key : String) := (inputs.metadata.getObjVal? key).toOption
+  if native "driver" == some (toJson "fv1d") && native "model" == some (toJson "burgers") then
+    match native "reconstruction" with
+    | some (.str "muscl") =>
+      let words ← state.mapM fun value => do
+        let [word] := inputs.coords value | throw "shape"
+        return word
+      return toJson (Array.ofFn (burgersLineLimiterSign words))
+    | some (.str "weno-js5") => return toJson "all-weno-points-used"
+    | _ => inputs.branches state
+  else inputs.branches state
+
 private def collect {S : Type} (run : NativeRun S) (cursor : FixedCursor S) (finish : Nat) :
     IO (FixedCursor S × Array Json) := do
   let inputs := run.inputs
   let rows ← IO.mkRef (#[] : Array Json)
   let next ← IO.ofExcept (← evolveCapturedFixed inputs.physics inputs.options run.plan inputs.scale cursor finish
     (fun observation => do
-      let record ← IO.ofExcept (stepRow inputs.physics inputs.scale inputs.coords inputs.branches observation)
+      let record ← IO.ofExcept (stepRow inputs.physics inputs.scale inputs.coords (recordedBranches inputs) observation)
       rows.modify (·.push record)) inputs.prepare)
   return (next, ← rows.get)
 
