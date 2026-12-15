@@ -417,8 +417,51 @@ def md64_lake_appendix(count):
         for model in MD64_LAKE_TARGETS[:count])
 
 
+F6_NATIVE_PREDECESSOR = "5bcdcfdd5796062bbc7439851eb4c9972401ee3e"
+F6_NATIVE_SCOPE = "specifications/CONTRACTS-FV-LONG-HORIZON-native-pins-proposal.md"
+F6_NATIVE_FREEZE = "378e929bc53a24a8eaf0f89b85ca9656d658e6e0"
+F6_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Native-Pins-Freeze.md"
+F6_NATIVE_SOURCE = "90e43d28f02b4a0e5727b82d305a788fc097b612"
+F6_NATIVE_PINS = {
+    "FV1DUnifiedDriver.lean": ("405d23e5469c7979afa6fe7d2a31c1528145b1c0",
+                             "5493147b8f2928a1b0950cf5fdd7044dfbe354af9f719a656c8bc1f6d4b119a1"),
+    "FVMain.lean": ("5dad3b659827b07c073e9881a46dc24c39a5804b",
+                    "98002a8290a0e93ae0fec1cf38b3a9fa2f2be112cf1b54c62d5e2ddd058e5fbf"),
+    "FV2Main.lean": ("db2329067ad6b7159cf854acff577da352a38155",
+                     "3a1c5078f7edd649c7ca1741342d809138a809b2c8929d46c22ba762d41cb050"),
+}
+
+
+def f6_pre_native(path, active):
+    """Project only a byte-exact F6 transition to its pinned predecessor."""
+    pin = F6_NATIVE_PINS.get(path)
+    if (pin and hashlib.sha256(active).hexdigest() == pin[1]
+            and active == git_blob(F6_NATIVE_SOURCE, path)):
+        return git_blob(F6_NATIVE_PREDECESSOR, path)
+    return active
+
+
+def check_f6_native_source_pins():
+    if (read_source(F6_NATIVE_SCOPE) != git_blob(F6_NATIVE_FREEZE, F6_NATIVE_SCOPE)
+            or F6_NATIVE_FREEZE.encode() not in read_source(F6_NATIVE_FREEZE_RECORD)):
+        raise ValueError("F6 native source amendment differs from its independent freeze")
+    for ancestor, descendant in ((F6_NATIVE_PREDECESSOR, F6_NATIVE_FREEZE),
+                                 (F6_NATIVE_FREEZE, F6_NATIVE_SOURCE),
+                                 (F6_NATIVE_SOURCE, "HEAD")):
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant],
+                       check=True)
+    for path, (blob, digest) in F6_NATIVE_PINS.items():
+        revision_blob = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{F6_NATIVE_SOURCE}:{path}"], text=True).strip()
+        active = read_source(path)
+        if (revision_blob != blob or hashlib.sha256(active).hexdigest() != digest
+                or f6_pre_native(path, active) != git_blob(F6_NATIVE_PREDECESSOR, path)):
+            raise ValueError(f"F6 native driver differs from its exact source pin: {path}")
+
+
 def md64_pre_native(path, active):
     """Where a live successor matches its exact pin, project to the MD64 predecessor."""
+    active = f6_pre_native(path, active)
     if path == "lakefile.toml":
         baseline = git_blob(MD64_NATIVE_BASE, path)
         if active == baseline + md64_lake_appendix(MD64_LAKE_STAGE):
@@ -444,6 +487,7 @@ def md64_pre_block_source(path, active):
 
 
 def check_md64_native_source_pins():
+    check_f6_native_source_pins()
     if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
             or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
         raise ValueError("MD64 native source amendment differs from its independent freeze")
@@ -452,7 +496,7 @@ def check_md64_native_source_pins():
             raise ValueError(f"MD64 changed a retained historical source: {path}")
     for path, pin in md64_driver_pins().items():
         baseline = git_blob(MD64_NATIVE_BASE, path)
-        active = read_source(path)
+        active = f6_pre_native(path, read_source(path))
         if pin is None:
             if active != baseline:
                 raise ValueError(f"Unpinned MD64 active driver: {path}")
@@ -6542,6 +6586,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
+        F6_NATIVE_FREEZE_RECORD,
         ".github/workflows/f6-historical-baselines.yml",
         "benchmarks/ReviewCases/f6_historical_baselines.py",
     ))
