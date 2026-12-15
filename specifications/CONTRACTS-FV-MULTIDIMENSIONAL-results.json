@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-proposal.md",
-  "status": "proposed",
+  "status": "pending",
   "baseline": "cdb77305a63c9221f4708a3e59f3194253ca7d6a",
   "results": [
     {
@@ -104,5 +104,7 @@
       ],
       "declarations": []
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "64524786682efd8a28818b32fc800f47ac5dbb38",
+  "freeze_record": "reviews/CONTRACTS/FV-Multidimensional-Contract-Freeze.md"
 }
