@@ -734,6 +734,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.GuaranteeRequest</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.IndexedBalance">
       <data key="node_label">CFDLean.Exec.FV.Contracts.IndexedBalance</data>
       <data key="node_layer">Exec</data>
@@ -4353,6 +4359,16 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.IndexedBalance" target="CFDLean.Exec.FV.Indexed2DRefinement">
       <data key="edge_kind">import</data>

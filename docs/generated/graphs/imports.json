@@ -848,6 +848,13 @@
       "path": "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "label": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
@@ -5384,6 +5391,20 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "target": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.IndexedBalance",

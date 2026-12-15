@@ -120,6 +120,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [label="CFDLean.Exec.FV.Contracts.GuaranteeRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.GuaranteeRequest", path="CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" [label="CFDLean.Exec.FV.Contracts.IndexedBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBalance", path="CFDLean/Exec/FV/Contracts/IndexedBalance.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
@@ -768,6 +769,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.APrioriRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" [kind="import", source_layer="Exec", target_layer="Exec"];
