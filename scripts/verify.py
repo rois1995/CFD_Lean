@@ -378,10 +378,10 @@ MD64_NATIVE_AMENDMENT_FREEZE = "5e982aba77f22a4a9f7e0aadaaf4c946368b2cd7"
 MD64_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-Multidimensional-Native-Pins-Freeze.md"
 MD64_FV1D_DRIVER_PIN = ("a6b974df577f156cfad022782702cc210933b7eb21bb5f6a8421d7907a2b79a6",
                      "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
-MD64_FV1D_ENTRY_PIN = ("5dc8195ea0bb1a22f0c970a5c8e723a7852c1ac3aa414dbac8405da904054507",
-                    "c02f2b6b9a8238ac101d996643052a00de15ffda")
-MD64_FV2D_ENTRY_PIN = ("cb251343c5e61e84a5d72f054aa8cc63da05f78b364674c5d6dd8fa7f6d3613a",
-                     "7b6815c9b356e8afc1287abdf91dacf43ad1ad02")
+MD64_FV1D_ENTRY_PIN = ("cb602fcb1f19bb0db2ed767384097ae14b79ec3344603a12352764e86b66ac0b",
+                     "f709a5cf724d7440462aab9c8a0e7fd90bf76401")
+MD64_FV2D_ENTRY_PIN = ("890a223502d55c066e978541ce97bad24c0e591bd0d6fdd4eaef3b7338dbfeaf",
+                     "f709a5cf724d7440462aab9c8a0e7fd90bf76401")
 MD64_LAKE_STAGE = 3
 MD64_LAKE_TARGETS = ("Burgers", "EulerLine", "EulerCartesian")
 MD64_RETAINED_SOURCES = (

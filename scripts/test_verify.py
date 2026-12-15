@@ -682,6 +682,27 @@ class CatalogTests(unittest.TestCase):
                                     verify.load_catalog_renderer())
 
 
+class MD64SourcePinsTests(unittest.TestCase):
+    def test_driver_bytes_are_projected_only_when_the_exact_current_pin_matches(self):
+        for path, pin in verify.md64_driver_pins().items():
+            with self.subTest(path=path):
+                self.assertIsNotNone(pin)
+                current = verify.read_source(path)
+                baseline = verify.git_blob(verify.MD64_NATIVE_BASE, path)
+                self.assertEqual(verify.md64_pre_native(path, current), baseline)
+                mutated = current + b" "
+                self.assertEqual(verify.md64_pre_native(path, mutated), mutated)
+
+    def test_lake_projection_refuses_partial_or_extra_target_bytes(self):
+        path = "lakefile.toml"
+        current = verify.read_source(path)
+        baseline = verify.git_blob(verify.MD64_NATIVE_BASE, path)
+        self.assertEqual(verify.md64_pre_native(path, current), baseline)
+        for mutated in (current[:-1], current + b" ", baseline + verify.md64_lake_appendix(2)):
+            with self.subTest(length=len(mutated)):
+                self.assertEqual(verify.md64_pre_native(path, mutated), mutated)
+
+
 class JST1Tests(unittest.TestCase):
     def setUp(self):
         self.records, self.rows, lines = [], {}, []
