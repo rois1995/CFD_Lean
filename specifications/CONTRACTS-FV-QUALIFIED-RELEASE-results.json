@@ -5,7 +5,7 @@
   "results": [
     {
       "id": "QUAL-PACK",
-      "claim": "Reproduce an exact-source native release bundle with deterministic assembly, build evidence and a complete scoped replay ledger.",
+      "claim": "Reproduce deterministic assembly of exact-source native executables and their scoped reviewed evidence, keeping tagged production material in private staging.",
       "principles": [
         1,
         7,
@@ -19,13 +19,14 @@
         "checks": [
           "repeated archive bytes",
           "exact source and native evidence",
-          "draft and annotated-tag identity"
+          "draft and annotated-tag identity",
+          "private tagged package and clearly marked public test fixtures"
         ]
       }
     },
     {
       "id": "QUAL-PAIR",
-      "claim": "Bind actual native replay records to the compatible executables and preserve the original FP3 record path and trust boundary.",
+      "claim": "Package the exact replayed FP3 and two HO64 runtime records at the fixed per-executable paths and isolate the MD64 replay-only evidence.",
       "principles": [
         1,
         7,
@@ -37,15 +38,15 @@
       "planned_deliverables": {
         "stage": "5A/5B",
         "checks": [
-          "actual FP3 record bytes and scientific pin",
-          "HO64 and MD64 native replay identities",
-          "FP3 missing and mismatched record refusal"
+          "exact runtime record bytes for FP3 and both HO64 methods",
+          "pinned theorem, scientific revision and executable digest binding",
+          "FP3 and HO64 actual native accepted, missing and swapped controls"
         ]
       }
     },
     {
       "id": "QUAL-AUTH",
-      "claim": "Verify authority signature and package validity, install a complete paired generation and validate rollback while refusing mismatches.",
+      "claim": "Authenticate exact archive members and install all matching records and executables transactionally under the external authority, with validated rollback and administrative withdrawal.",
       "principles": [
         1,
         11,
@@ -56,15 +57,17 @@
       "planned_deliverables": {
         "stage": "5B",
         "checks": [
-          "isolated clean install, upgrade and rollback",
+          "isolated clean install, upgrade, rollback and withdrawal",
           "bad authority, namespace, digest, member and expiry",
-          "previous generation retained after refusal"
+          "interrupted update before and after each publication",
+          "existing differing record refusal before any write",
+          "permitted generation complete after any switch"
         ]
       }
     },
     {
       "id": "QUAL-DOC",
-      "claim": "Document the accepted scoped machine and exact-real capabilities, reproducible installation and the visible qualification status.",
+      "claim": "Document the scoped methods and runtime qualification status, including fixed paths and administrator withdrawal after installation-time validity checks.",
       "principles": [
         1,
         7,
@@ -77,14 +80,15 @@
         "stage": "5C",
         "checks": [
           "strict documentation and generated graphs",
-          "documented successful and refused run",
+          "documented successful and refused installed FP3 and HO64 runs",
+          "record lifetime, expiry, revocation and withdrawal",
           "exact independent review archive"
         ]
       }
     },
     {
       "id": "QUAL-RELEASE",
-      "claim": "Promote the independently accepted and verified source, build and review the exact tagged package, and gate delivery and clean installation on the authorized private authority and channel.",
+      "claim": "Promote independently accepted source through the complete release gate, build and review the exact tagged package in private staging, and gate delivery on the authorized authority and channel.",
       "principles": [
         1,
         11,
@@ -95,9 +99,11 @@
       "planned_deliverables": {
         "stage": "promotion and distribution",
         "checks": [
-          "exact release PR independent verdict and full CI",
+          "exact release PR independent verdict and full CI including C5 and MD64",
           "verified annotated tag and main-to-develop synchronization",
-          "actual package independent review, signed distribution and clean installed replay or explicit authority blocker"
+          "actual package independent review",
+          "public source and test evidence only",
+          "signed distribution and clean installed replay or explicit authority blocker"
         ]
       }
     }
