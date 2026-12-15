@@ -206,6 +206,12 @@
       <data key="node_module">CFDLean.Entropy.Scalar.Controls</data>
       <data key="node_path">CFDLean/Entropy/Scalar/Controls.lean</data>
     </node>
+    <node id="CFDLean.Entropy.Scalar.FluxCriterion">
+      <data key="node_label">CFDLean.Entropy.Scalar.FluxCriterion</data>
+      <data key="node_layer">Entropy</data>
+      <data key="node_module">CFDLean.Entropy.Scalar.FluxCriterion</data>
+      <data key="node_path">CFDLean/Entropy/Scalar/FluxCriterion.lean</data>
+    </node>
     <node id="CFDLean.Entropy.Scalar.FullyDiscrete">
       <data key="node_label">CFDLean.Entropy.Scalar.FullyDiscrete</data>
       <data key="node_layer">Entropy</data>
@@ -728,11 +734,23 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Entropy.FirstOrder</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Entropy/FirstOrder.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Entropy.HighOrder">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Entropy.HighOrder</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Entropy.HighOrder</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Entropy/HighOrder.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Entropy.SSP">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Entropy.SSP</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.Entropy.SSP</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Entropy/SSP.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Entropy.SharedFaces</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Entropy.SharedFaces</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Entropy/SharedFaces.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.Euler">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Euler</data>
@@ -2930,6 +2948,12 @@
       <data key="node_module">benchmarks.ReviewCases.C5FirstOrderControls</data>
       <data key="node_path">benchmarks/ReviewCases/C5FirstOrderControls.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.C5HighOrderControls">
+      <data key="node_label">benchmarks.ReviewCases.C5HighOrderControls</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C5HighOrderControls</data>
+      <data key="node_path">benchmarks/ReviewCases/C5HighOrderControls.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
       <data key="node_layer">Benchmarks</data>
@@ -3340,6 +3364,11 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Entropy.Scalar.Controls" target="CFDLean.Entropy.Scalar.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entropy</data>
+      <data key="edge_target_layer">Entropy</data>
+    </edge>
+    <edge source="CFDLean.Entropy.Scalar.FluxCriterion" target="CFDLean.Entropy.Scalar.SSP">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entropy</data>
       <data key="edge_target_layer">Entropy</data>
@@ -4454,12 +4483,42 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Entropy.HighOrder" target="CFDLean.Entropy.Scalar.FluxCriterion">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entropy</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Entropy.HighOrder" target="CFDLean.Exec.FV.Contracts.Entropy.SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Entropy.HighOrder" target="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Entropy.HighOrder" target="CFDLean.Exec.FV.TableauRelation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Entropy.SSP" target="CFDLean.Entropy.Scalar.SSP">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Entropy</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Entropy.SSP" target="CFDLean.Exec.FV.Contracts.Entropy.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" target="CFDLean.Exec.E1.Limiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -7224,12 +7283,17 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Entropy</data>
     </edge>
+    <edge source="CFDLean.Verification.C5Challenge" target="CFDLean.Exec.FV.Contracts.Entropy.HighOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.C5Challenge" target="CFDLean.Exec.WenoRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.C5Verify" target="CFDLean.Exec.FV.Contracts.Entropy.SSP">
+    <edge source="CFDLean.Verification.C5Verify" target="CFDLean.Exec.FV.Contracts.Entropy.HighOrder">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -9615,6 +9679,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C5FirstOrderControls" target="CFDLean.Exec.FV.Contracts.Entropy.SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C5HighOrderControls" target="CFDLean.Exec.FV.Contracts.Entropy.HighOrder">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

@@ -56,14 +56,14 @@ private def checkSchedule (method : FV1D.TimeIntegrator) (slots : List Nat) (u :
       checkedFirstOrderStage dx dt label (if label == slot then state.map (100 * ·) else state)) u
     match bad with
     | .ok _ => throw (IO.userError "a bad SSP stage returned a successor")
-    | .error why => require (why == ⟨slot, .firstOrderCfl⟩) "wrong SSP refusal slot"
+    | .error why => require (why == ⟨slot, .firstOrderCfl, none⟩) "wrong SSP refusal slot"
   match checkedFirstOrder method dx (-1/24) u with
   | .ok _ => throw (IO.userError "a negative step returned a successor")
-  | .error why => require (why == ⟨0, .negativeTimestep⟩) "wrong negative step refusal"
+  | .error why => require (why == ⟨0, .negativeTimestep, none⟩) "wrong negative step refusal"
   for badWidth in ([0, -1/4] : List ℚ) do
     match checkedFirstOrder method badWidth (1/24) u with
     | .ok _ => throw (IO.userError "an invalid width returned a successor")
-    | .error why => require (why == ⟨0, .invalidWidth⟩) "wrong invalid width refusal"
+    | .error why => require (why == ⟨0, .invalidWidth, none⟩) "wrong invalid width refusal"
 
 def main : IO Unit := do
   check "one cell" #[-1/2] (1/3) #[0]

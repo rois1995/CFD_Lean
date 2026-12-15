@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-HO-BINARY64-proposal.md",
-  "status": "candidate",
+  "status": "accepted",
   "baseline": "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2",
   "results": [
     {
@@ -119,5 +119,7 @@
     "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau": "1ea999aeaf70789f3689e99e6542ac0d1969b0a7c55f789739162c0d4f9e0adf",
     "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound": "65ca2ae32552641ae481f2df574ea4c9712615eef29300ea5f53b0bf7a62d7d9",
     "CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover": "6e04674661736e6f9c252f23ee9065a9c54772970fc23d8293a391199720c465"
-  }
+  },
+  "accepted_revision": "9f08413bcd3faacb3af084928dce880b52fe0246",
+  "acceptance_record": "reviews/CONTRACTS/HO-BINARY64-Acceptance.md"
 }

@@ -17,4 +17,10 @@ theorem ssprk3_cell_balance : SSPCellEntropy .ssprk3 := sorry
 
 theorem ssprk_total_balance : SSPTotalEntropy := sorry
 
+theorem entropy_flux_criterion : CandidateFluxEntropy := sorry
+
+theorem checked_stage_balance : AcceptedStageEntropy := sorry
+
+theorem checked_schedule_balance : AcceptedScheduleEntropy := sorry
+
 end CFDLean.Verification.C5Verify

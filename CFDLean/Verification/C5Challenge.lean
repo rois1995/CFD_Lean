@@ -1,5 +1,6 @@
 import CFDLean.Entropy.Scalar.Burgers
 import CFDLean.Exec.WenoRefinement
+import CFDLean.Exec.FV.Contracts.Entropy.HighOrder
 
 /-! Trusted C5 statements use the pre-existing Rusanov balance and execution profile. -/
 
@@ -74,5 +75,24 @@ def SSPTotalEntropy : Prop :=
     (∀ i, stageCfl method dx dt (fun j => u[j]) i) →
     dx * (∑ i, eta (scheduleNext method dx dt u i)) ≤ dx * (∑ i : Fin u.size, eta u[i]) ∧
     dx * (∑ i, scheduleNext method dx dt u i) = dx * (∑ i : Fin u.size, u[i])
+
+
+open CFDLean.Exec.FV.Contracts.Entropy
+
+def CandidateFluxEntropy : Prop :=
+  ∀ (n : Nat) (dx ratio : ℝ) (u face : Fin n → ℝ), 0 < dx → 0 ≤ ratio →
+    ratio * (∑ i, (face i - face (prevIdx i))^2) ≤ 2 * ∑ i, (u i - u (nextIdx i)) * face i →
+    dx * (∑ i, eta (u i - ratio * (face i - face (prevIdx i)))) ≤ dx * (∑ i, eta (u i))
+
+def AcceptedStageEntropy : Prop :=
+  ∀ (method : Method) (epsilon dx dt : ℝ) (slot : Nat) (u : Array ℝ)
+    (out : Array ℝ × StageDecision), checkedHighOrderStage method epsilon dx dt slot u = .ok out →
+    out.1.size = u.size ∧ dx * (out.1.map eta).sum ≤ dx * (u.map eta).sum ∧ dx * out.1.sum = dx * u.sum
+
+def AcceptedScheduleEntropy : Prop :=
+  ∀ (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℝ) (u : Array ℝ)
+    (out : CheckedSchedule ℝ StageDecision), checkedHighOrder schedule method epsilon dx dt u = .ok out →
+    out.result.size = u.size ∧ dx * (out.result.map eta).sum ≤ dx * (u.map eta).sum ∧
+      dx * out.result.sum = dx * u.sum
 
 end CFDLean.Verification.C5Challenge

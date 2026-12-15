@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1116 promised theorems, grouped by layer.
+1124 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -58,6 +58,10 @@ The binary replay and driver controls are recorded separately under KU2-D.
 **High-order binary64.** HO64 lists the shared SSPRK3 reference and the weighted certificate bindings for uniform
 periodic Burgers. The result map records scientific acceptance and the driver checks native qualification at execution.
 
+**Fully discrete entropy.** C5 binds the exact first-order Rusanov balance, the shared SSPRK2 and SSPRK3
+extensions, and the checked global high-order criterion and fallback. The machine replay measures an arithmetic
+defect separately.
+
 **Shared results.** A theorem can support a second result ID. Both IDs appear on its catalog row
 and the declaration has one raw-type pin.
 
@@ -73,17 +77,17 @@ that this file equals the generated text. Do not edit by hand.
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 97 | 0 | 65 | 4 | 28 |
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
-| Entropy framework | 32 | 0 | 26 | 0 | 6 |
+| Entropy framework | 40 | 0 | 34 | 0 | 6 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
 | Execution | 439 | 0 | 417 | 0 | 22 |
-| **Total** | 1116 | 17 | 870 | 30 | 199 |
+| **Total** | 1124 | 17 | 878 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 900 |
+| FVM | 908 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -131,7 +135,8 @@ that this file equals the generated text. Do not edit by hand.
 | BLK | accepted | 45 |
 | BLK-HLLX | accepted | 20 |
 | BLK-HO | accepted | 60 |
-| HO64 | candidate | 6 |
+| HO64 | accepted | 6 |
+| C5 | pending | 8 |
 
 ## Foundations (12)
 
@@ -399,7 +404,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero` | LR-A1-Z | FVM | accepted | Zero gradients give the ordered pair of incident cell means. |
 | `CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_zero` | LR-A1-Z | FVM | accepted | A zero owner gradient gives the boundary owner's cell mean. |
 
-## Entropy framework (32)
+## Entropy framework (40)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -435,6 +440,14 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Rusanov.cell_entropy_inequality` | B4-S | FVM | accepted | Cell entropy inequality of the Burgers Rusanov operator for the square entropy, dx > 0. |
 | `CFDLean.Burgers.Rusanov.energy_production_nonpos` | B4-S | FVM | accepted | The Burgers Rusanov operator does not produce energy: Σ u_i L_i(u) ≤ 0 for dx > 0. |
 | `CFDLean.JST1.Proofs.p4_15_5` | P4-15.5 | FVM | candidate | Linear wall-normal profile on a geometric mesh: L_k − L_s = (r−1)(ũ_k − ũ_s), and the fourth-difference wall flux produces ε4(r−1)λ[w]·[ũ] ≥ 0. |
+| `CFDLean.Exec.FV.Contracts.Entropy.firstOrder_cell_entropy` | C5-FE | FVM | pending | The exact first-order periodic Burgers step obeys the local B4 entropy balance under the cell CFL. |
+| `CFDLean.Exec.FV.Contracts.Entropy.firstOrder_total_entropy` | C5-FE | FVM | pending | The first-order periodic Burgers step dissipates total quadratic entropy under the CFL and preserves mass. |
+| `CFDLean.Exec.FV.Contracts.Entropy.ssprk2_cell_entropy` | C5-SSP | FVM | pending | The shared SSPRK2 output obeys its local balance with both first-order FE inputs checked. |
+| `CFDLean.Exec.FV.Contracts.Entropy.ssprk3_cell_entropy` | C5-SSP | FVM | pending | The shared SSPRK3 output obeys its local balance with all three first-order FE inputs checked. |
+| `CFDLean.Exec.FV.Contracts.Entropy.ssprk_total_entropy` | C5-SSP | FVM | pending | Under the CFL on each FE input the first-order schedule dissipates total entropy and preserves mass. |
+| `CFDLean.Scalar.FiniteVolume.candidate_entropy` | C5-HO | FVM | pending | The exact conservative periodic candidate dissipates entropy under the flux criterion. |
+| `CFDLean.Exec.FV.Contracts.Entropy.checked_step_sound` | C5-HO | FVM | pending | A successful exact-real high-order Euler callback dissipates total entropy and preserves mass with its selected flux. |
+| `CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound` | C5-HO | FVM | pending | A successful exact-real high-order tableau callback dissipates total entropy and preserves mass at the step output. |
 
 ## Physics models (98)
 
@@ -1282,9 +1295,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The actual shared Cartesian quadrature and ordered scatter give the real reconstructed driver update. |
 | `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift` | BLK-HO-DRIVER | FVM | accepted | The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator. |
-| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau` | HO64-REF | FVM | candidate | The final slot of the shared tableau is the existing SSPRK3 Burgers step. |
-| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover` | HO64-MUSCL | FVM | candidate | A collected outward van Leer MUSCL slot encloses the corresponding real SSPRK3 state. |
-| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover` | HO64-MUSCL | FVM | candidate | The final enclosure of a checked trace follows the real reference on its saved timestep words. |
-| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` | HO64-RUN | FVM | candidate | A serialized MUSCL certificate comes from a checked trajectory covering all saved stages. |
-| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover` | HO64-WENO | FVM | candidate | A collected outward WENO-JS5 stage encloses the corresponding real SSPRK3 state. |
-| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound` | HO64-WENO | FVM | candidate | A serialized WENO-JS5 certificate comes from a checked trajectory covering all saved stages. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau` | HO64-REF | FVM | accepted | The final slot of the shared tableau is the existing SSPRK3 Burgers step. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover` | HO64-MUSCL | FVM | accepted | A collected outward van Leer MUSCL slot encloses the corresponding real SSPRK3 state. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover` | HO64-MUSCL | FVM | accepted | The final enclosure of a checked trace follows the real reference on its saved timestep words. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` | HO64-RUN | FVM | accepted | A serialized MUSCL certificate comes from a checked trajectory covering all saved stages. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover` | HO64-WENO | FVM | accepted | A collected outward WENO-JS5 stage encloses the corresponding real SSPRK3 state. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound` | HO64-WENO | FVM | accepted | A serialized WENO-JS5 certificate comes from a checked trajectory covering all saved stages. |

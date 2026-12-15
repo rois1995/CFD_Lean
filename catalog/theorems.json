@@ -14472,7 +14472,7 @@
       "id": "HO64-REF",
       "milestone": "HO64",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14485,7 +14485,7 @@
       "id": "HO64-MUSCL",
       "milestone": "HO64",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14498,7 +14498,7 @@
       "id": "HO64-MUSCL",
       "milestone": "HO64",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14511,7 +14511,7 @@
       "id": "HO64-RUN",
       "milestone": "HO64",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14524,7 +14524,7 @@
       "id": "HO64-WENO",
       "milestone": "HO64",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14537,13 +14537,117 @@
       "id": "HO64-WENO",
       "milestone": "HO64",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
       "summary": "A serialized WENO-JS5 certificate comes from a checked trajectory covering all saved stages.",
       "source": "specifications/CONTRACTS-HO-BINARY64-results.json (HO64-WENO)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_cell_entropy",
+      "id": "C5-FE",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact first-order periodic Burgers step obeys the local B4 entropy balance under the cell CFL.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-FE)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_total_entropy",
+      "id": "C5-FE",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order periodic Burgers step dissipates total quadratic entropy under the CFL and preserves mass.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-FE)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.ssprk2_cell_entropy",
+      "id": "C5-SSP",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared SSPRK2 output obeys its local balance with both first-order FE inputs checked.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-SSP)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.ssprk3_cell_entropy",
+      "id": "C5-SSP",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared SSPRK3 output obeys its local balance with all three first-order FE inputs checked.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-SSP)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.ssprk_total_entropy",
+      "id": "C5-SSP",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Under the CFL on each FE input the first-order schedule dissipates total entropy and preserves mass.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-SSP)"
+    },
+    {
+      "name": "CFDLean.Scalar.FiniteVolume.candidate_entropy",
+      "id": "C5-HO",
+      "milestone": "C5",
+      "module": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact conservative periodic candidate dissipates entropy under the flux criterion.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.checked_step_sound",
+      "id": "C5-HO",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful exact-real high-order Euler callback dissipates total entropy and preserves mass with its selected flux.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound",
+      "id": "C5-HO",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful exact-real high-order tableau callback dissipates total entropy and preserves mass at the step output.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
     }
   ]
 }

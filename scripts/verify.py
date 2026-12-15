@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "candidate"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "edab97248c214b769043eb2159401af350a5fd9a5549b2c3bc7611070968c72a"
+RAW_TYPES_SHA256 = "4ab9837174898175b5e83dcad59ebddcdecda9eca6cdb3c6ce42785589850d95"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1432,6 +1432,13 @@ def high_order_binary64_catalog_index(rows):
     for current, original in zip(record["results"], frozen["results"], strict=True):
         if any(current[key] != original[key] for key in ("id", "claim", "principles")):
             raise ValueError(f"Changed high-order binary64 claim: {original['id']}")
+    accepted_revision = "9f08413bcd3faacb3af084928dce880b52fe0246"
+    acceptance = "reviews/CONTRACTS/HO-BINARY64-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted_revision
+            or record.get("acceptance_record") != acceptance
+            or accepted_revision.encode() not in read_source(acceptance)
+            or record["results"] != json.loads(git_blob(accepted_revision, path))["results"]):
+        raise ValueError("High-order binary64 implementation acceptance differs from the reviewed bindings")
     mapped = catalog_index("HO64", record)
     names = ["reference_uses_shared_tableau", "muscl_stage_cover", "CheckedTrace.final_cover",
              "muscl_record_sound", "weno_stage_cover", "weno_record_sound"]
@@ -1459,6 +1466,46 @@ def high_order_binary64_catalog_index(rows):
                 "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean") or revision.encode() not in read_source(
                 "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean")):
             raise ValueError(f"High-order binary64 qualification pin lacks its proof or selector: {variant}")
+    return mapped
+
+
+def c5_entropy_catalog_index(rows):
+    path = "specifications/CONTRACTS-C5-ENTROPY-results.json"
+    record = json.loads(read_source(path))
+    revision = "0f62a6d73642e61d2a77eb40d7cf29b6c3ae53c2"
+    frozen = json.loads(git_blob(revision, path))
+    if (record["reviewed_proposal_revision"] != revision or record["scope"] != frozen["scope"]
+            or record["baseline"] != frozen["baseline"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or revision.encode() not in read_source(record["freeze_record"])):
+        raise ValueError("C5 entropy contract differs from its independent freeze")
+    for current, original in zip(record["results"], frozen["results"], strict=True):
+        if any(current[key] != original[key] for key in ("id", "claim", "principles")):
+            raise ValueError(f"C5 entropy claim differs from the freeze: {original['id']}")
+    mapped = catalog_index("C5", record)
+    ns = "CFDLean.Exec.FV.Contracts.Entropy."
+    bridge = "CFDLean.Verification.C5Verify."
+    pairs = {
+        "first_order_cell_entropy": ns + "firstOrder_cell_entropy",
+        "first_order_total_entropy": ns + "firstOrder_total_entropy",
+        "ssprk2_cell_balance": ns + "ssprk2_cell_entropy",
+        "ssprk3_cell_balance": ns + "ssprk3_cell_entropy",
+        "ssprk_total_balance": ns + "ssprk_total_entropy",
+        "entropy_flux_criterion": "CFDLean.Scalar.FiniteVolume.candidate_entropy",
+        "checked_stage_balance": ns + "checked_step_sound",
+        "checked_schedule_balance": ns + "checked_schedule_sound",
+    }
+    if set(mapped) != set(pairs.values()):
+        raise ValueError("Missing or unexpected C5 entropy result bindings")
+    config = json.loads(read_source(record["comparator"]))
+    if (config["challenge_module"] != "Challenges.C5" or config["solution_module"] != bridge[:-1]
+            or set(config["theorem_names"]) != {bridge + name for name in pairs}
+            or config["definition_names"] or set(config["permitted_axioms"]) != ALLOWED):
+        raise ValueError("C5 entropy comparator differs from the audited claim bindings")
+    for name, binding in pairs.items():
+        row = rows[bridge + name]
+        if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
+            raise ValueError(f"C5 entropy statement is not bound to its audited theorem: {name}")
     return mapped
 
 
@@ -6051,6 +6098,7 @@ def main(record_raw_types=False):
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["HO64"] = high_order_binary64_catalog_index(rows)
+    fv_indices["C5"] = c5_entropy_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6259,6 +6307,12 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
         "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
         "reviews/CONTRACTS/HO-BINARY64-WENO-Precision-Freeze.md",
+        "reviews/CONTRACTS/HO-BINARY64-Acceptance.md",
+        "reviews/CONTRACTS/C5-Entropy-Contract-Freeze.md",
+        ".github/workflows/c5-entropy.yml",
+        "benchmarks/ReviewCases/C5FirstOrderControls.lean",
+        "benchmarks/ReviewCases/C5HighOrderControls.lean",
+        "benchmarks/ReviewCases/c5_entropy_replay.py",
         "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
         "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
         "benchmarks/ReviewCases/high_order_binary64_oracle.py",

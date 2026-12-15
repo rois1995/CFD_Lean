@@ -32,6 +32,7 @@ digraph {
   "CFDLean.Entropy.Scalar.Burgers" [label="CFDLean.Entropy.Scalar.Burgers", layer="Entropy", module="CFDLean.Entropy.Scalar.Burgers", path="CFDLean/Entropy/Scalar/Burgers.lean"];
   "CFDLean.Entropy.Scalar.Certificates" [label="CFDLean.Entropy.Scalar.Certificates", layer="Entropy", module="CFDLean.Entropy.Scalar.Certificates", path="CFDLean/Entropy/Scalar/Certificates.lean"];
   "CFDLean.Entropy.Scalar.Controls" [label="CFDLean.Entropy.Scalar.Controls", layer="Entropy", module="CFDLean.Entropy.Scalar.Controls", path="CFDLean/Entropy/Scalar/Controls.lean"];
+  "CFDLean.Entropy.Scalar.FluxCriterion" [label="CFDLean.Entropy.Scalar.FluxCriterion", layer="Entropy", module="CFDLean.Entropy.Scalar.FluxCriterion", path="CFDLean/Entropy/Scalar/FluxCriterion.lean"];
   "CFDLean.Entropy.Scalar.FullyDiscrete" [label="CFDLean.Entropy.Scalar.FullyDiscrete", layer="Entropy", module="CFDLean.Entropy.Scalar.FullyDiscrete", path="CFDLean/Entropy/Scalar/FullyDiscrete.lean"];
   "CFDLean.Entropy.Scalar.Periodic" [label="CFDLean.Entropy.Scalar.Periodic", layer="Entropy", module="CFDLean.Entropy.Scalar.Periodic", path="CFDLean/Entropy/Scalar/Periodic.lean"];
   "CFDLean.Entropy.Scalar.SSP" [label="CFDLean.Entropy.Scalar.SSP", layer="Entropy", module="CFDLean.Entropy.Scalar.SSP", path="CFDLean/Entropy/Scalar/SSP.lean"];
@@ -119,7 +120,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.CertificateSelection" [label="CFDLean.Exec.FV.Contracts.CertificateSelection", layer="Exec", module="CFDLean.Exec.FV.Contracts.CertificateSelection", path="CFDLean/Exec/FV/Contracts/CertificateSelection.lean"];
   "CFDLean.Exec.FV.Contracts.DyadicEvidence" [label="CFDLean.Exec.FV.Contracts.DyadicEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.DyadicEvidence", path="CFDLean/Exec/FV/Contracts/DyadicEvidence.lean"];
   "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder" [label="CFDLean.Exec.FV.Contracts.Entropy.FirstOrder", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.FirstOrder", path="CFDLean/Exec/FV/Contracts/Entropy/FirstOrder.lean"];
+  "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" [label="CFDLean.Exec.FV.Contracts.Entropy.HighOrder", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.HighOrder", path="CFDLean/Exec/FV/Contracts/Entropy/HighOrder.lean"];
   "CFDLean.Exec.FV.Contracts.Entropy.SSP" [label="CFDLean.Exec.FV.Contracts.Entropy.SSP", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.SSP", path="CFDLean/Exec/FV/Contracts/Entropy/SSP.lean"];
+  "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" [label="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces", path="CFDLean/Exec/FV/Contracts/Entropy/SharedFaces.lean"];
   "CFDLean.Exec.FV.Contracts.Euler" [label="CFDLean.Exec.FV.Contracts.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Euler", path="CFDLean/Exec/FV/Contracts/Euler.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
@@ -486,6 +489,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" [label="benchmarks.ReviewCases.C3FVDependencyClosure", layer="Benchmarks", module="benchmarks.ReviewCases.C3FVDependencyClosure", path="benchmarks/ReviewCases/C3FVDependencyClosure.lean"];
   "benchmarks.ReviewCases.C4Fixture" [label="benchmarks.ReviewCases.C4Fixture", layer="Benchmarks", module="benchmarks.ReviewCases.C4Fixture", path="benchmarks/ReviewCases/C4Fixture.lean"];
   "benchmarks.ReviewCases.C5FirstOrderControls" [label="benchmarks.ReviewCases.C5FirstOrderControls", layer="Benchmarks", module="benchmarks.ReviewCases.C5FirstOrderControls", path="benchmarks/ReviewCases/C5FirstOrderControls.lean"];
+  "benchmarks.ReviewCases.C5HighOrderControls" [label="benchmarks.ReviewCases.C5HighOrderControls", layer="Benchmarks", module="benchmarks.ReviewCases.C5HighOrderControls", path="benchmarks/ReviewCases/C5HighOrderControls.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
   "benchmarks.ReviewCases.E1.Budget" [label="benchmarks.ReviewCases.E1.Budget", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Budget", path="benchmarks/ReviewCases/E1/Budget.lean"];
   "benchmarks.ReviewCases.E1.Controls" [label="benchmarks.ReviewCases.E1.Controls", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Controls", path="benchmarks/ReviewCases/E1/Controls.lean"];
@@ -562,6 +566,7 @@ digraph {
   "CFDLean.Entropy.Scalar.Burgers" -> "CFDLean.Schemes.Burgers.Rusanov" [kind="import", source_layer="Entropy", target_layer="Schemes"];
   "CFDLean.Entropy.Scalar.Certificates" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Entropy", target_layer="Schemes"];
   "CFDLean.Entropy.Scalar.Controls" -> "CFDLean.Entropy.Scalar.Burgers" [kind="import", source_layer="Entropy", target_layer="Entropy"];
+  "CFDLean.Entropy.Scalar.FluxCriterion" -> "CFDLean.Entropy.Scalar.SSP" [kind="import", source_layer="Entropy", target_layer="Entropy"];
   "CFDLean.Entropy.Scalar.FullyDiscrete" -> "CFDLean.Entropy.Scalar.Burgers" [kind="import", source_layer="Entropy", target_layer="Entropy"];
   "CFDLean.Entropy.Scalar.FullyDiscrete" -> "CFDLean.Schemes.Burgers.RusanovStability" [kind="import", source_layer="Entropy", target_layer="Schemes"];
   "CFDLean.Entropy.Scalar.Periodic" -> "CFDLean.Discrete.Periodic.FiniteVolume" [kind="import", source_layer="Entropy", target_layer="Discrete"];
@@ -784,8 +789,14 @@ digraph {
   "CFDLean.Exec.FV.Contracts.DyadicEvidence" -> "CFDLean.Exec.FV.Contracts.CertificateSelection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder" -> "CFDLean.Entropy.Scalar.FullyDiscrete" [kind="import", source_layer="Exec", target_layer="Entropy"];
   "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder" -> "CFDLean.Exec.WenoRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" -> "CFDLean.Entropy.Scalar.FluxCriterion" [kind="import", source_layer="Exec", target_layer="Entropy"];
+  "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" -> "CFDLean.Exec.FV.Contracts.Entropy.SSP" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" -> "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" -> "CFDLean.Exec.FV.TableauRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Entropy.SSP" -> "CFDLean.Entropy.Scalar.SSP" [kind="import", source_layer="Exec", target_layer="Entropy"];
   "CFDLean.Exec.FV.Contracts.Entropy.SSP" -> "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.Contracts.PeriodicBindings" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Schemes.Euler.FV1DPositivity" [kind="import", source_layer="Exec", target_layer="Schemes"];
@@ -1338,8 +1349,9 @@ digraph {
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Exec.LimiterRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.C5Challenge" -> "CFDLean.Entropy.Scalar.Burgers" [kind="import", source_layer="Verification", target_layer="Entropy"];
+  "CFDLean.Verification.C5Challenge" -> "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.C5Challenge" -> "CFDLean.Exec.WenoRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.C5Verify" -> "CFDLean.Exec.FV.Contracts.Entropy.SSP" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.C5Verify" -> "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.C5Verify" -> "CFDLean.Verification.C5Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1817,6 +1829,7 @@ digraph {
   "benchmarks.ReviewCases.C4Fixture" -> "CFDLean.Exec.FV.Contracts.C4CFL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C5FirstOrderControls" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C5FirstOrderControls" -> "CFDLean.Exec.FV.Contracts.Entropy.SSP" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C5HighOrderControls" -> "CFDLean.Exec.FV.Contracts.Entropy.HighOrder" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Budget" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.ExactStep" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

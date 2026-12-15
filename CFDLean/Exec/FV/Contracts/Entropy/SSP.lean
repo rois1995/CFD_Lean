@@ -99,16 +99,23 @@ theorem ssprk_total_entropy (method : TimeIntegrator) (dx dt : ℝ) (u : Array �
   · exact burgersSSPRK2_mass _ _ _ _ hdx.ne'
   · exact burgersSSPRK3_mass _ _ _ _ hdx.ne'
 
+inductive FluxRefusal where
+  | negativeProductionMargin
+  | quadraticRemainder
+  deriving Repr, DecidableEq
+
 inductive RefusalReason where
   | invalidWidth
   | negativeTimestep
   | emptyState
   | firstOrderCfl
+  | invalidRegularization
   deriving Repr, DecidableEq
 
 structure Refusal where
   slot : Nat
   reason : RefusalReason
+  highOrder : Option FluxRefusal
   deriving Repr, DecidableEq
 
 structure CheckedState (α β : Type) where
@@ -127,10 +134,29 @@ def tableau {α : Type} [Scalar α] (method : TimeIntegrator) : FV.ShuOsherTable
   | .ssprk2 => FV.ssprk2Tableau 0
   | .ssprk3 => FV.ssprk3Tableau 0
 
-def checkInputs {α : Type} [Scalar α] [LinearOrder α] (dx dt : α) (u : Array α) : Except Refusal Unit := do
-  if dx ≤ 0 then throw ⟨0, .invalidWidth⟩
-  if dt < 0 then throw ⟨0, .negativeTimestep⟩
-  if u.isEmpty then throw ⟨0, .emptyState⟩
+def checkInputs {α : Type} [Scalar α] [LinearOrder α] (dx dt : α) (u : Array α) : Except Refusal Unit :=
+  if dx ≤ 0 then .error ⟨0, .invalidWidth, none⟩
+  else if dt < 0 then .error ⟨0, .negativeTimestep, none⟩
+  else if u.isEmpty then .error ⟨0, .emptyState, none⟩
+  else .ok ()
+
+def checkedEulerAction {α β : Type} {count : Nat}
+    (forward : Nat → Array α → Except Refusal (Array α × β))
+    (label : Fin count) (state : CheckedState α β) : Except Refusal (CheckedState α β) := do
+  let (next, decision) ← forward (label.val + 1) state.values
+  return ⟨next, some decision⟩
+
+def checkedBlendAction {α β : Type} [Scalar α]
+    (a : α) (left : CheckedState α β) (b : α) (right : CheckedState α β) : CheckedState α β :=
+  ⟨axpby a left.values b right.values, none⟩
+
+def evaluateChecked {α β : Type} [Scalar α] (tab : FV.ShuOsherTableau α)
+    (forward : Nat → Array α → Except Refusal (Array α × β)) (u : Array α) :
+    Except Refusal (_root_.Vector (CheckedState α β) (tab.count + 1)) :=
+  FV.runTableau.evaluate (M := Except Refusal) tab (T := Unit) (fun _ _ _ => ())
+    (fun label _ _ state => checkedEulerAction forward label state)
+    (fun _ a l b r => pure (checkedBlendAction a l b r))
+    () () ⟨u, none⟩ tab.count (Nat.le_refl _)
 
 /-- The state and an optional decision of every completed instruction are kept in shared tableau slots. -/
 def runCheckedTableau {α β : Type} [Scalar α] [LinearOrder α] (method : TimeIntegrator) (dx dt : α)
@@ -138,12 +164,7 @@ def runCheckedTableau {α β : Type} [Scalar α] [LinearOrder α] (method : Time
     Except Refusal (CheckedSchedule α β) := do
   checkInputs dx dt u
   let tab := tableau (α := α) method
-  let frames ← FV.runTableau.evaluate (M := Except Refusal) tab (T := Unit) (fun _ _ _ => ())
-    (fun label _ _ state => do
-      let (next, decision) ← forward (label.val + 1) state.values
-      return ⟨next, some decision⟩)
-    (fun _ a l b r => pure ⟨axpby a l.values b r.values, none⟩)
-    () () ⟨u, none⟩ tab.count (Nat.le_refl _)
+  let frames ← evaluateChecked tab forward u
   return ⟨frames[tab.output].values, frames.toArray⟩
 
 def firstOrderAdmitted {α : Type} [Scalar α] [LinearOrder α] (dx dt : α) (u : Array α) : Bool :=
@@ -155,7 +176,7 @@ def checkedFirstOrderStage {α : Type} [Scalar α] [LinearOrder α] (dx dt : α)
     Except Refusal (Array α × Unit) := do
   checkInputs dx dt u
   if firstOrderAdmitted dx dt u then .ok (uniformBurgersFirstOrder dx dt u, ())
-  else .error ⟨slot, .firstOrderCfl⟩
+  else .error ⟨slot, .firstOrderCfl, none⟩
 
 theorem firstOrderAdmitted_sound (dx dt : ℝ) (u : Array ℝ)
     (accepted : firstOrderAdmitted dx dt u = true) :
