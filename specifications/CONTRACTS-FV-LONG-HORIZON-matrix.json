@@ -16,7 +16,7 @@
     "historical_row_wall_seconds_cap": 1200,
     "negative_or_checker_row_wall_seconds_cap": 300,
     "shared_build_and_install_wall_seconds_cap": 7200,
-    "all_job_time_seconds_cap": 73800
+    "all_job_time_seconds_cap": 75900
   },
   "comparison_pairs": [
     {
@@ -82,12 +82,6 @@
           "runs/b1-smooth-muscl-1000-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 1000,
         "requested_method": "muscl-vanleer",
@@ -104,9 +98,24 @@
         "minimum_absolute_transfer_difference": "1/1073741824",
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 5120
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "e1-contact-first-order-100",
@@ -147,12 +156,6 @@
           "runs/e1-contact-first-order-100-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 100,
         "requested_method": "first-order",
@@ -168,9 +171,24 @@
         "min_genesis_and_terminal_component_variation_exclusive": "1/4096",
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 320
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "b2-sine-first-order-100",
@@ -211,12 +229,6 @@
           "runs/b2-sine-first-order-100-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 100,
         "requested_method": "first-order",
@@ -230,9 +242,24 @@
         "time_and_state_mismatches": 0,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "e2-contact-first-order-100",
@@ -273,12 +300,6 @@
           "runs/e2-contact-first-order-100-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 100,
         "requested_method": "first-order",
@@ -293,9 +314,24 @@
         "density_and_pressure_floor": "1/16777216",
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "b1-smooth-muscl-1000-split32",
@@ -336,12 +372,6 @@
           "runs/b1-smooth-muscl-1000-split32-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 1000,
         "requested_method": "muscl-vanleer",
@@ -355,9 +385,24 @@
         "time_and_state_mismatches": 0,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 5120
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "b1-smooth-muscl-1000-split128",
@@ -398,12 +443,6 @@
           "runs/b1-smooth-muscl-1000-split128-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 1000,
         "requested_method": "muscl-vanleer",
@@ -417,9 +456,24 @@
         "time_and_state_mismatches": 0,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 5120
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "e1-contact-first-order-200-half-dt",
@@ -460,12 +514,6 @@
           "runs/e1-contact-first-order-200-half-dt-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 200,
         "requested_method": "first-order",
@@ -480,9 +528,24 @@
         "density_and_pressure_floor": "1/16777216",
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 320
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "e1-contact-first-order-200-double-time",
@@ -523,12 +586,6 @@
           "runs/e1-contact-first-order-200-double-time-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 200,
         "requested_method": "first-order",
@@ -543,9 +600,24 @@
         "density_and_pressure_floor": "1/16777216",
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 320
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "b1-smooth-first-order-shadow-1000",
@@ -586,12 +658,6 @@
           "runs/b1-smooth-first-order-shadow-1000-uninterrupted"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        0,
-        0,
-        0
-      ],
       "expected": {
         "requested_steps": 1000,
         "requested_method": "first-order",
@@ -605,9 +671,24 @@
         "time_and_state_mismatches": 0,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "verify_status": "certified"
+        "verify_status": "certified",
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "b1-smooth-first-order-10000",
@@ -630,12 +711,6 @@
           "runs/b1-smooth-first-order-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "first-order",
@@ -660,9 +735,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b1-smooth-muscl-10000",
@@ -685,12 +773,6 @@
           "runs/b1-smooth-muscl-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "muscl-vanleer",
@@ -715,9 +797,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b1-smooth-weno-10000",
@@ -740,12 +835,6 @@
           "runs/b1-smooth-weno-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "weno-js5",
@@ -770,9 +859,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 1024
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b1-forming-shock-first-order-10000",
@@ -795,12 +897,6 @@
           "runs/b1-forming-shock-first-order-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "first-order",
@@ -825,9 +921,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b1-forming-shock-muscl-10000",
@@ -850,12 +959,6 @@
           "runs/b1-forming-shock-muscl-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "muscl-vanleer",
@@ -880,9 +983,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b1-forming-shock-weno-10000",
@@ -905,12 +1021,6 @@
           "runs/b1-forming-shock-weno-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "weno-js5",
@@ -935,9 +1045,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 1024
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e1-contact-first-order-10000",
@@ -960,12 +1083,6 @@
           "runs/e1-contact-first-order-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "first-order",
@@ -991,9 +1108,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e1-contact-muscl-10000",
@@ -1016,12 +1146,6 @@
           "runs/e1-contact-muscl-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "muscl-vanleer",
@@ -1047,9 +1171,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e1-contact-weno-10000",
@@ -1072,12 +1209,6 @@
           "runs/e1-contact-weno-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "weno-js5",
@@ -1103,9 +1234,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 1024
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e1-shock-tube-first-order-10000",
@@ -1128,12 +1272,6 @@
           "runs/e1-shock-tube-first-order-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "first-order",
@@ -1159,9 +1297,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e1-shock-tube-muscl-10000",
@@ -1184,12 +1335,6 @@
           "runs/e1-shock-tube-muscl-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "muscl-vanleer",
@@ -1215,9 +1360,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e1-shock-tube-weno-10000",
@@ -1240,12 +1398,6 @@
           "runs/e1-shock-tube-weno-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "weno-js5",
@@ -1271,9 +1423,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 1024
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b2-sine-first-order-10000",
@@ -1296,12 +1461,6 @@
           "runs/b2-sine-first-order-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "first-order",
@@ -1326,9 +1485,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b2-sine-muscl-10000",
@@ -1351,12 +1523,6 @@
           "runs/b2-sine-muscl-10000"
         ]
       ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
-      ],
       "expected": {
         "requested_steps": 10000,
         "requested_method": "muscl-vanleer",
@@ -1381,9 +1547,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "b2-sine-weno-10000",
@@ -1405,12 +1584,6 @@
           "--f6-verify",
           "runs/b2-sine-weno-10000"
         ]
-      ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
       ],
       "expected": {
         "requested_steps": 10000,
@@ -1436,9 +1609,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 1024
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e2-contact-first-order-10000",
@@ -1460,12 +1646,6 @@
           "--f6-verify",
           "runs/e2-contact-first-order-10000"
         ]
-      ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
       ],
       "expected": {
         "requested_steps": 10000,
@@ -1492,9 +1672,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e2-contact-muscl-10000",
@@ -1516,12 +1709,6 @@
           "--f6-verify",
           "runs/e2-contact-muscl-10000"
         ]
-      ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
       ],
       "expected": {
         "requested_steps": 10000,
@@ -1548,9 +1735,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 160
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "e2-contact-weno-10000",
@@ -1572,12 +1772,6 @@
           "--f6-verify",
           "runs/e2-contact-weno-10000"
         ]
-      ],
-      "accepted_exit_codes": [
-        0,
-        1,
-        3,
-        4
       ],
       "expected": {
         "requested_steps": 10000,
@@ -1604,9 +1798,22 @@
         "require_metrics_for_first_refusal": true,
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
-        "per_row_wall_seconds_cap_including_retries": 1800
+        "per_row_wall_seconds_cap_including_retries": 1800,
+        "initial_precision_bits": 1024
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "reject-swap-two-segments",
@@ -1614,7 +1821,7 @@
       "kind": "negative",
       "fixture_from": "e1-contact-first-order-100",
       "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
-      "mutation": "Exchange the first two segment payloads",
+      "mutation": "Exchange the first two segment payloads. Repair the enclosing manifest hash and every changed reference hash while preserving the original segment indices.",
       "commands": [
         [
           "bin/fv1d",
@@ -1624,10 +1831,14 @@
           "runs/negative-swap-two-segments"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "segment-order",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-remove-segment",
@@ -1645,10 +1856,14 @@
           "runs/negative-remove-segment"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "missing-segment",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-duplicate-segment",
@@ -1666,10 +1881,14 @@
           "runs/negative-duplicate-segment"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "duplicate-segment",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-empty-segment",
@@ -1677,7 +1896,7 @@
       "kind": "negative",
       "fixture_from": "e1-contact-first-order-100",
       "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
-      "mutation": "Set an interior segment to zero steps",
+      "mutation": "Set an interior segment to zero steps. Recompute the segment, checkpoint and descendant reference hashes to bypass the hash gate.",
       "commands": [
         [
           "bin/fv1d",
@@ -1687,10 +1906,14 @@
           "runs/negative-empty-segment"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "empty-segment",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-truncate-stage",
@@ -1698,7 +1921,7 @@
       "kind": "negative",
       "fixture_from": "e1-contact-first-order-100",
       "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
-      "mutation": "Remove slot three from the first observed SSPRK3 frame",
+      "mutation": "Remove slot three from the first observed SSPRK3 frame. Recompute the containing segment, checkpoint and descendant reference hashes.",
       "commands": [
         [
           "bin/fv1d",
@@ -1708,10 +1931,14 @@
           "runs/negative-truncate-stage"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "stage-count",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-wrong-stage-word",
@@ -1729,10 +1956,14 @@
           "runs/negative-wrong-stage-word"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "native-replay-mismatch",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-foreign-case",
@@ -1750,10 +1981,14 @@
           "runs/negative-foreign-case"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "case-identity",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-foreign-executable",
@@ -1771,10 +2006,14 @@
           "runs/negative-foreign-executable"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "executable-identity",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-foreign-geometry",
@@ -1792,10 +2031,14 @@
           "runs/negative-foreign-geometry"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "geometry-identity",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-wrong-clock",
@@ -1815,10 +2058,14 @@
           "runs/negative-wrong-clock/checkpoint.json"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "clock-continuity",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-forged-enclosure",
@@ -1838,10 +2085,14 @@
           "runs/negative-forged-enclosure/checkpoint.json"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "checkpoint-evidence-mismatch",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-forged-endpoint",
@@ -1861,10 +2112,14 @@
           "runs/negative-forged-endpoint/checkpoint.json"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "native-replay-mismatch",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-precision-downgrade",
@@ -1884,10 +2139,14 @@
           "runs/negative-precision-downgrade/checkpoint.json"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "precision-downgrade",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "reject-precision-over-cap",
@@ -1907,10 +2166,14 @@
           "runs/negative-precision-over-cap/checkpoint.json"
         ]
       ],
-      "expected_exit_code": 4,
       "expected_reason": "precision-cap",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          4
+        ]
+      ]
     },
     {
       "id": "reject-trace-over-cap",
@@ -1928,10 +2191,14 @@
           "runs/negative-trace-over-cap"
         ]
       ],
-      "expected_exit_code": 4,
       "expected_reason": "trace-cap",
       "no_new_accepted_prefix": true,
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          4
+        ]
+      ]
     },
     {
       "id": "control-overlap-budget",
@@ -1944,7 +2211,6 @@
           "overlap-budget"
         ]
       ],
-      "expected_exit_code": 3,
       "expected_reason": "interval-inconclusive",
       "construction": {
         "value": "0",
@@ -1954,7 +2220,12 @@
         ],
         "upper_budget": "1/67108864"
       },
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          3
+        ]
+      ]
     },
     {
       "id": "control-proved-error",
@@ -1967,7 +2238,6 @@
           "proved-error"
         ]
       ],
-      "expected_exit_code": 1,
       "expected_reason": "error-budget-violated",
       "construction": {
         "value": "0",
@@ -1977,7 +2247,12 @@
         ],
         "upper_budget": "1/67108864"
       },
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          1
+        ]
+      ]
     },
     {
       "id": "control-cfl-overlap",
@@ -1990,7 +2265,6 @@
           "cfl-overlap"
         ]
       ],
-      "expected_exit_code": 3,
       "expected_reason": "interval-inconclusive",
       "construction": {
         "box": [
@@ -1999,7 +2273,12 @@
         ],
         "upper_budget": "1/2"
       },
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          3
+        ]
+      ]
     },
     {
       "id": "control-floor-overlap",
@@ -2012,7 +2291,6 @@
           "floor-overlap"
         ]
       ],
-      "expected_exit_code": 3,
       "expected_reason": "interval-inconclusive",
       "construction": {
         "box": [
@@ -2021,7 +2299,12 @@
         ],
         "lower_budget": "1/16777216"
       },
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          3
+        ]
+      ]
     },
     {
       "id": "control-basis-singular",
@@ -2034,7 +2317,6 @@
           "basis-singular"
         ]
       ],
-      "expected_exit_code": 2,
       "expected_reason": "invalid-basis",
       "construction": {
         "matrix": [
@@ -2048,7 +2330,12 @@
           ]
         ]
       },
-      "wall_seconds_cap": 300
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     },
     {
       "id": "historical-e1w-e",
@@ -2069,12 +2356,16 @@
           "192"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "accepted_steps": 530,
         "first_refusal": "error-budget"
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "historical-e1s",
@@ -2085,12 +2376,16 @@
           ".lake/build/bin/e1SSPRK3Replay"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "stage_words": 30,
         "positive_prefixes": 2
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "historical-e1w-b",
@@ -2114,14 +2409,24 @@
           "baseline/e1w-b.prefixes"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "gate_prefixes": 4000
       },
       "stdout_to_file": {
         "1": "baseline/e1w-b.prefixes"
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "historical-ho64",
@@ -2139,12 +2444,16 @@
           "3a158d7aef02de509cb762477904779f3478dac2"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "methods": 2,
         "budget": "historical"
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "historical-md64-burgers",
@@ -2159,12 +2468,16 @@
           "baseline/md64-burgers"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "methods": 3,
         "positive_steps_per_method": 4
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "historical-md64-euler-line",
@@ -2179,12 +2492,16 @@
           "baseline/md64-euler-line"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "methods": 3,
         "positive_steps_per_method": 4
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "historical-md64-euler-cartesian",
@@ -2199,12 +2516,16 @@
           "baseline/md64-euler-cartesian"
         ]
       ],
-      "expected_exit_code": 0,
       "expected": {
         "methods": 3,
         "positive_steps_per_method": 7
       },
-      "wall_seconds_cap": 1200
+      "wall_seconds_cap": 1200,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ]
+      ]
     },
     {
       "id": "b1-smooth-direct-shadow-experiment",
@@ -2227,7 +2548,16 @@
           "runs/b1-smooth-direct-shadow-experiment"
         ]
       ],
-      "accepted_exit_codes": [
+      "expected": {
+        "capture_verification_status": "unverified",
+        "experimental_strategy": "direct-shadow-experiment",
+        "measured_horizon_required": true,
+        "guarantee_without_witness": false,
+        "stage_slots_per_completed_step": 6,
+        "initial_precision_bits": 160
+      },
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
         [
           0
         ],
@@ -2236,15 +2566,7 @@
           3,
           4
         ]
-      ],
-      "expected": {
-        "capture_verification_status": "unverified",
-        "experimental_strategy": "direct-shadow-experiment",
-        "measured_horizon_required": true,
-        "guarantee_without_witness": false,
-        "stage_slots_per_completed_step": 6
-      },
-      "wall_seconds_cap": 1800
+      ]
     },
     {
       "id": "e1-contact-characteristic-experiment",
@@ -2267,7 +2589,16 @@
           "runs/e1-contact-characteristic-experiment"
         ]
       ],
-      "accepted_exit_codes": [
+      "expected": {
+        "capture_verification_status": "unverified",
+        "experimental_strategy": "characteristic-experiment",
+        "measured_horizon_required": true,
+        "guarantee_without_witness": false,
+        "stage_slots_per_completed_step": 6,
+        "initial_precision_bits": 160
+      },
+      "wall_seconds_cap": 1800,
+      "expected_exit_codes_by_command": [
         [
           0
         ],
@@ -2276,15 +2607,207 @@
           3,
           4
         ]
+      ]
+    },
+    {
+      "id": "reject-wrong-hash",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Change one finite stage word and preserve all stored hashes.",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-wrong-hash"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ],
+      "expected_reason": "segment-digest",
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
+    },
+    {
+      "id": "reject-interrupted-write",
+      "claim": "F6-RESUME",
+      "kind": "interruption",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "failure_injection": "After capture stops at the committed 32-step checkpoint, stage a truncated next segment in an uncommitted temporary file. Preserve the digest of the published checkpoint before resuming.",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/interrupted-write",
+          "--f6-stop-after",
+          "32"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/interrupted-write",
+          "--f6-resume",
+          "runs/interrupted-write/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/interrupted-write"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
       ],
       "expected": {
-        "capture_verification_status": "unverified",
-        "experimental_strategy": "characteristic-experiment",
-        "measured_horizon_required": true,
-        "guarantee_without_witness": false,
-        "stage_slots_per_completed_step": 6
+        "staged_bytes_accepted": 0,
+        "resume_from_verified_steps": 32,
+        "certified_steps": 100,
+        "pre_resume_published_checkpoint_digest_matches": true
       },
-      "wall_seconds_cap": 1800
+      "wall_seconds_cap": 300
+    },
+    {
+      "id": "reject-nonexact-dt",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "case": "share/cfdlean/f6/invalid-nonexact-dt.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/invalid-nonexact-dt.json",
+          "--f6-capture",
+          "runs/negative-nonexact-dt"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ],
+      "expected_reason": "fixed-dt-not-exact",
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
+    },
+    {
+      "id": "reject-adaptive-time",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "case": "share/cfdlean/f6/invalid-adaptive-time.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/invalid-adaptive-time.json",
+          "--f6-capture",
+          "runs/negative-adaptive-time"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ],
+      "expected_reason": "adaptive-time-unsupported",
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
+    },
+    {
+      "id": "reject-unsupported-start-precision",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "case": "share/cfdlean/f6/invalid-unsupported-start-precision.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/invalid-unsupported-start-precision.json",
+          "--f6-capture",
+          "runs/negative-unsupported-start-precision"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ],
+      "expected_reason": "invalid-initial-precision",
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
+    },
+    {
+      "id": "control-branch-mismatch",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "branch-mismatch"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          1
+        ]
+      ],
+      "expected_reason": "native-branch-mismatch",
+      "construction": {
+        "guard": "x > 0",
+        "recorded_native_choice": false,
+        "box": [
+          "1",
+          "2"
+        ]
+      },
+      "wall_seconds_cap": 300
+    },
+    {
+      "id": "control-branch-undecided",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "branch-undecided"
+        ]
+      ],
+      "expected_exit_codes_by_command": [
+        [
+          3
+        ]
+      ],
+      "expected_reason": "interval-inconclusive",
+      "construction": {
+        "guard": "x > 0",
+        "recorded_native_choice": false,
+        "box": [
+          "-1",
+          "1"
+        ]
+      },
+      "wall_seconds_cap": 300
     }
   ]
 }

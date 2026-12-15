@@ -151,7 +151,9 @@ inconclusive and eligible for a precision retry. Width above the
 allowed enclosure width alone is inconclusive. Apply two-sided
 classification also to CFL upper limits, density/pressure lower
 limits and sign branches. Exact equality with the required inclusive
-limit passes. Legacy HO64 and MD64 refusal policies keep their existing
+limit passes. A branch proved different from the observed native choice
+returns exit 1 with `native-branch-mismatch`. An undecided branch returns
+exit 3 with `interval-inconclusive`. Legacy HO64 and MD64 refusal policies keep their existing
 semantics. The new checker retries overlap cases even when the previous
 implementation would have returned a one-sided budget refusal.
 
@@ -228,25 +230,33 @@ precision attempts, at 30 minutes wall time, 4 GiB RSS, one Lean worker and
 256 MiB staged trace. For the two minimum cases use the 5120-bit rung as
 the predeclared starting precision for B1 MUSCL and 320 bits for E1 first
 order; higher available rungs are tried only if the classifier says
-inconclusive. Lower rungs are measured in the separate sizing experiment.
+inconclusive. Each case stores its starting rung in the versioned
+`segmented_certificate.initial_precision_bits` field. Reject values that
+are not on the method's ladder with `invalid-initial-precision`.
+The matrix evaluates the selected start precision against the frozen case. Lower rungs are measured in the separate sizing experiment.
 Run 18 long campaign rows, each reporting its 100, 1,000 and 10,000 step
 observations or the first cut-off. Split comparison and time-halving or
 horizon-doubling controls are installed rows outside the campaign.
 The long campaign has a ceiling of nine job-hours before smaller controls,
 in up to six concurrent jobs. The nine installed positive and two
 experimental rows each have the same 30-minute cap. Bound each of the
-seven historical rows at 20 minutes and each of the twenty negative
-or typed controls at five minutes. The shared build and install preparation
-has a two-hour limit. These caps sum to 20.5 job-hours, excluding queue
+seven historical rows at 20 minutes and each of the 27 negative,
+interruption or typed controls at five minutes. The shared build and install preparation
+has a two-hour limit. These caps sum to 75,900 job-seconds, excluding queue
 and artifact transfer time. Produce one shared build artifact for the
 case jobs. No cap is relaxed based on the observed campaign results. For proposal
 sizing, the [native Lean precision pilot](fixtures/f06/precision-pilot.lean)
 uses the exact B1 initializer, shared float stages, current dyadic MUSCL
 audit and every slot bound at 5120 bits. Its initial 32 steps took 18.51 s
-and peak RSS was 81,548 KiB. This pilot excludes capture serialization,
-persistent checkpoint handling, native replay verification and the new
-two-sided classifier. Record the full 1,000-step pilot separately before
-the amended FREEZE. An independently proved integer-dyadic implementation
+and peak RSS was 81,548 KiB. The same compiled pilot completed 1,000
+steps in 499.28 s with 81,192 KiB peak RSS and a largest weighted bound
+of 3.361e-14. This pilot excludes capture serialization, persistent
+checkpoint handling, native replay verification and the new two-sided
+classifier. The compiled existing Euler line stage checker separately
+completed the frozen E1 minimum observations at 320 bits in 84.68 s.
+The existing Euler Cartesian checker completed 100 observations at 160
+bits at time 25/32. Both Euler pilots use a legacy case projection whose
+recorded dt words and exact terminal time agree with the F6 fixture. An independently proved integer-dyadic implementation
 may replace expensive rational operations in F6 after equality of endpoints,
 rounding and refusal classifications is checked. Report limit hits, elapsed solver/checker time per cell per stage,
 maximum RSS, interval widths, precision attempts and first refusal. Use
@@ -268,7 +278,7 @@ checks that the real dispatch did not devolve wholesale to first order.
 
 | Existing layer | Proposed extension | Minimum missing proof or evidence |
 | --- | --- | --- |
-| `HighOrderBinary64.CheckedTrace.sound`, `CheckedTrace.final_cover` and `checkRun` | `certifyBurgersLineSegments_sound`, using precision-polymorphic `intervalStages`, `muscl_stages_related` and `weno_stages_related` | New precision-polymorphic wrapper around the current stage evaluator and guard/report logic. Prove agreement with old wrapper at 96 (MUSCL) and 1024 (WENO) bits under common gates, preserving old guards and bindings. For first order, relate all six slots of the shared forward and blend operators to the public first-order interval check. |
+| `HighOrderBinary64.CheckedTrace.sound`, `CheckedTrace.final_cover` and `checkRun` | `certifyBurgersLineSegments_sound`, using precision-polymorphic `intervalStages`, `muscl_stages_related` and `weno_stages_related` | New precision-polymorphic wrapper around the current stage evaluator and guard/report logic. Prove agreement with old wrapper at 96 (MUSCL) and 1024 (WENO) bits under common gates, preserving old guards and bindings in `burgersLineLegacyStageBounds_agree`. For first order, relate all six slots of the shared forward and blend operators to the public first-order interval check. |
 | MD64 `certifyTrajectory_sound` and per-route `certify*Step_sound` | `flattenSegments_sound`, `certifyBurgersCartesianSegments_sound`, `certifyEulerLineSegments_sound`, `certifyEulerCartesianSegments_sound` | Flattening, inherited final-state relation and sound word order. Add `eulerLineSegmentMargins_sound` and `eulerCartesianSegmentMargins_sound` using the saved-slot conclusion of the current one-step results. |
 | Both native drivers and existing stage hooks | Versioned `segmented_certificate` case section, recorded native tableau evaluation and fixed-step continuation through the existing driver loop | Prove `FV1DDriver.evolveFixedFrom_append` over the ordered results of the shared fixed-step schedule: starting from a completed boundary's exact native state, index and clock, the next callbacks and final words agree with the corresponding uninterrupted suffix. Keep simulation and comparison separate. |
 | E1W-B checked shadow and E1W-E Python experiment | `burgersLineShadowSegments_sound`, `classifyInterval_sound`, `promoteDyadic_preservesFits` and `changeBoxBasis_sound` | Scalar shadow radius transfer with guarded stage claims, checked retry and outward re-expression. Euler shadow/characteristic comparisons remain separately marked until proved with applicable domain and inverse conditions. |
@@ -309,11 +319,20 @@ The matrix lists real frozen files under
 root. The development harness generates only the declared negative mutations
 and does not provide the native replay. Exit 0 marks a completed command
 (capture remains unverified), 1 a proved numerical refusal, 2 invalid input
-or binding, 3 inconclusive and 4 resource exhaustion. A complete minimum
+or binding, 3 inconclusive and 4 resource exhaustion.
+The matrix holds one list of accepted exit codes per command. A campaign
+capture may report completion or resource exhaustion. The separate verify
+command supplies the mathematical status. A complete minimum
 requires status `certified` from verification and every numerical gate in
 its row. Experimental results expose their status and verified horizon.
 CI checks the declared input and expected code and reason for every
-negative row, including mutated inputs whose hashes are recomputed. Historical
+negative row, including mutated inputs whose hashes are recomputed.
+A retained original digest on altered bytes must produce `segment-digest`.
+Refuse `1/10` in the exact fixed-dt field with `fixed-dt-not-exact`
+and reject adaptive time with `adaptive-time-unsupported`. The
+interruption control simulates an incomplete staging write and requires
+the already committed checkpoint digest and resume path to remain valid.
+Historical
 rows run their actual programs as development controls.
 
 Pass exact candidate CI, including bounded campaign jobs and installable

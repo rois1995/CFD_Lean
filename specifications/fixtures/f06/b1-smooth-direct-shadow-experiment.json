@@ -30,6 +30,7 @@
     "schema_version": 1,
     "fixed_dt": "1/256",
     "segment_steps": 64,
-    "strategy": "direct-shadow-experiment"
+    "strategy": "direct-shadow-experiment",
+    "initial_precision_bits": 160
   }
 }

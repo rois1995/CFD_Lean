@@ -70,7 +70,8 @@
       "configuration": "case.segmented_certificate (schema v1)",
       "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
       "planned_declarations": [
-        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound"
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree"
       ]
     },
     {
@@ -120,7 +121,7 @@
       "evidence": [
         "b1-smooth-muscl-1000",
         "e1-contact-first-order-100",
-        "b2-smooth-first-order-100",
+        "b2-sine-first-order-100",
         "e2-contact-first-order-100"
       ],
       "negative": "alter clock, case, geometry, binary or predecessor",
@@ -196,7 +197,7 @@
         "b1-forming-shock",
         "e1-contact",
         "e1-shock-tube",
-        "b2-smooth",
+        "b2-sine",
         "e2-contact"
       ],
       "negative": "force resource limit separately from interval inconclusive",

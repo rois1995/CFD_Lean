@@ -33,6 +33,7 @@
     "schema_version": 1,
     "fixed_dt": "1/512",
     "segment_steps": 32,
-    "strategy": "characteristic-experiment"
+    "strategy": "characteristic-experiment",
+    "initial_precision_bits": 160
   }
 }

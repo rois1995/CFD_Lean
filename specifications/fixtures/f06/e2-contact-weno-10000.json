@@ -36,6 +36,7 @@
     "schema_version": 1,
     "fixed_dt": "1/128",
     "segment_steps": 64,
-    "strategy": "direct"
+    "strategy": "direct",
+    "initial_precision_bits": 1024
   }
 }
