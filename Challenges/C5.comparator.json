@@ -9,7 +9,9 @@
     "CFDLean.Verification.C5Verify.ssprk_total_balance",
     "CFDLean.Verification.C5Verify.entropy_flux_criterion",
     "CFDLean.Verification.C5Verify.checked_stage_balance",
-    "CFDLean.Verification.C5Verify.checked_schedule_balance"
+    "CFDLean.Verification.C5Verify.checked_schedule_balance",
+    "CFDLean.Verification.C5Verify.checked_rat_stage_balance",
+    "CFDLean.Verification.C5Verify.checked_rat_schedule_balance"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

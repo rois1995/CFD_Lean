@@ -10,7 +10,7 @@ open CFDLean.Exec.FV1D (TimeIntegrator)
 open FV1D.Compatibility
 open scoped BigOperators
 
-private theorem representsFirstOrder {n : Nat} (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
+theorem representsFirstOrder {n : Nat} (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
     (h : Represents a u) :
     Represents (uniformBurgersFirstOrder dx dt a) (burgersEntropyStep (arrayGrid n) dx dt u) := by
   obtain ⟨hs, entries⟩ := h

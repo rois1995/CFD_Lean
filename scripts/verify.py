@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "4ab9837174898175b5e83dcad59ebddcdecda9eca6cdb3c6ce42785589850d95"
+RAW_TYPES_SHA256 = "f3fc598b48fe35af0ceb0e80a6fa11ffb5cd8d8356d8d57e62990bc198397613"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1494,6 +1494,8 @@ def c5_entropy_catalog_index(rows):
         "entropy_flux_criterion": "CFDLean.Scalar.FiniteVolume.candidate_entropy",
         "checked_stage_balance": ns + "checked_step_sound",
         "checked_schedule_balance": ns + "checked_schedule_sound",
+        "checked_rat_stage_balance": ns + "checked_rat_step_sound",
+        "checked_rat_schedule_balance": ns + "checked_rat_schedule_sound",
     }
     if set(mapped) != set(pairs.values()):
         raise ValueError("Missing or unexpected C5 entropy result bindings")

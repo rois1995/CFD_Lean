@@ -14648,6 +14648,32 @@
       ],
       "summary": "A successful exact-real high-order tableau callback dissipates total entropy and preserves mass at the step output.",
       "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.checked_rat_step_sound",
+      "id": "C5-HO",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful exact-rational high-order Euler callback dissipates total entropy and preserves mass under the real embedding.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.checked_rat_schedule_sound",
+      "id": "C5-HO",
+      "milestone": "C5",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful exact-rational high-order tableau callback dissipates total entropy and preserves mass at the step output under the real embedding.",
+      "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
     }
   ]
 }

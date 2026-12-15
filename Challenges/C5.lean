@@ -23,4 +23,8 @@ theorem checked_stage_balance : AcceptedStageEntropy := sorry
 
 theorem checked_schedule_balance : AcceptedScheduleEntropy := sorry
 
+theorem checked_rat_stage_balance : AcceptedRationalStageEntropy := sorry
+
+theorem checked_rat_schedule_balance : AcceptedRationalScheduleEntropy := sorry
+
 end CFDLean.Verification.C5Verify

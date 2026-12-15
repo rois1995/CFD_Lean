@@ -8,7 +8,7 @@ namespace CFDLean.Verification.C5Challenge
 
 open CFDLean.Burgers CFDLean.Exec CFDLean.Exec.FV1D.Compatibility
 open CFDLean.Scalar.FiniteVolume
-open scoped BigOperators
+open scoped BigOperators CFDLean.Exec.E1 CFDLean.Exec.E1.E1M
 
 noncomputable abbrev nextCell (dx dt : ℝ) (u : Array ℝ) (i : Fin u.size) : ℝ :=
   (uniformBurgersFirstOrder dx dt u)[i.val]'(by simp)
@@ -94,5 +94,20 @@ def AcceptedScheduleEntropy : Prop :=
     (out : CheckedSchedule ℝ StageDecision), checkedHighOrder schedule method epsilon dx dt u = .ok out →
     out.result.size = u.size ∧ dx * (out.result.map eta).sum ≤ dx * (u.map eta).sum ∧
       dx * out.result.sum = dx * u.sum
+
+def asReal (u : Array ℚ) : Array ℝ := u.map fun q : ℚ => (q : ℝ)
+
+def AcceptedRationalStageEntropy : Prop :=
+  ∀ (method : Method) (epsilon dx dt : ℚ) (slot : Nat) (u : Array ℚ)
+    (out : Array ℚ × StageDecision), checkedHighOrderStage method epsilon dx dt slot u = .ok out →
+    out.1.size = u.size ∧ (dx : ℝ) * ((asReal out.1).map eta).sum ≤ (dx : ℝ) * ((asReal u).map eta).sum ∧
+      (dx : ℝ) * (asReal out.1).sum = (dx : ℝ) * (asReal u).sum
+
+def AcceptedRationalScheduleEntropy : Prop :=
+  ∀ (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℚ) (u : Array ℚ)
+    (out : CheckedSchedule ℚ StageDecision), checkedHighOrder schedule method epsilon dx dt u = .ok out →
+    out.result.size = u.size ∧
+      (dx : ℝ) * ((asReal out.result).map eta).sum ≤ (dx : ℝ) * ((asReal u).map eta).sum ∧
+      (dx : ℝ) * (asReal out.result).sum = (dx : ℝ) * (asReal u).sum
 
 end CFDLean.Verification.C5Challenge

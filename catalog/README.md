@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1124 promised theorems, grouped by layer.
+1126 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -77,17 +77,17 @@ that this file equals the generated text. Do not edit by hand.
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 97 | 0 | 65 | 4 | 28 |
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
-| Entropy framework | 40 | 0 | 34 | 0 | 6 |
+| Entropy framework | 42 | 0 | 36 | 0 | 6 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
 | Execution | 439 | 0 | 417 | 0 | 22 |
-| **Total** | 1124 | 17 | 878 | 30 | 199 |
+| **Total** | 1126 | 17 | 880 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 908 |
+| FVM | 910 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -136,7 +136,7 @@ that this file equals the generated text. Do not edit by hand.
 | BLK-HLLX | accepted | 20 |
 | BLK-HO | accepted | 60 |
 | HO64 | accepted | 6 |
-| C5 | pending | 8 |
+| C5 | pending | 10 |
 
 ## Foundations (12)
 
@@ -404,7 +404,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero` | LR-A1-Z | FVM | accepted | Zero gradients give the ordered pair of incident cell means. |
 | `CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_zero` | LR-A1-Z | FVM | accepted | A zero owner gradient gives the boundary owner's cell mean. |
 
-## Entropy framework (40)
+## Entropy framework (42)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -448,6 +448,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Scalar.FiniteVolume.candidate_entropy` | C5-HO | FVM | pending | The exact conservative periodic candidate dissipates entropy under the flux criterion. |
 | `CFDLean.Exec.FV.Contracts.Entropy.checked_step_sound` | C5-HO | FVM | pending | A successful exact-real high-order Euler callback dissipates total entropy and preserves mass with its selected flux. |
 | `CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound` | C5-HO | FVM | pending | A successful exact-real high-order tableau callback dissipates total entropy and preserves mass at the step output. |
+| `CFDLean.Exec.FV.Contracts.Entropy.checked_rat_step_sound` | C5-HO | FVM | pending | A successful exact-rational high-order Euler callback dissipates total entropy and preserves mass under the real embedding. |
+| `CFDLean.Exec.FV.Contracts.Entropy.checked_rat_schedule_sound` | C5-HO | FVM | pending | A successful exact-rational high-order tableau callback dissipates total entropy and preserves mass at the step output under the real embedding. |
 
 ## Physics models (98)
 

@@ -231,41 +231,55 @@ private theorem blend_coefficients (method : TimeIntegrator) (label : Fin (table
   all_goals rcases op with ⟨rfl, _, rfl, _⟩
   all_goals norm_num [Scalar.half, Scalar.threeQuarters, Scalar.quarter, Scalar.third, Scalar.twoThirds]
 
-private theorem checkedFrames_sound (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℝ)
-    (u : Array ℝ) (hdx : 0 < dx)
-    {frames : _root_.Vector (CheckedState ℝ StageDecision) ((tableau (α := ℝ) schedule).count + 1)}
-    (accepted : evaluateChecked (tableau schedule) (checkedHighOrderStage method epsilon dx dt) u = .ok frames)
-    (i : Fin ((tableau (α := ℝ) schedule).count + 1)) : SoundUpdate dx u frames[i].values := by
-  let tab := tableau (α := ℝ) schedule
+theorem checkedFrames_preserves {α β : Type} [Scalar α] (tab : FV.ShuOsherTableau α)
+    (forward : Nat → Array α → Except Refusal (Array α × β)) (u : Array α)
+    (valid : Array α → Prop) (initial : valid u)
+    (fe : ∀ slot state out, valid state → forward slot state = .ok out → valid out.1)
+    (blend : ∀ (label : Fin tab.count) (a b : α) (l r : Fin (label.val + 1)),
+      tab.instruction label = .blend a l b r →
+      ∀ left right, valid left → valid right → valid (axpby a left b right))
+    {frames : _root_.Vector (CheckedState α β) (tab.count + 1)}
+    (accepted : evaluateChecked tab forward u = .ok frames) (i : Fin (tab.count + 1)) :
+    valid frames[i].values := by
   exact FV.evaluateTableau_except_related (T := Unit) (U := Unit)
     tab tab (fun _ _ _ => ()) (fun _ _ _ => ())
-    (fun label _ _ state => checkedEulerAction (checkedHighOrderStage method epsilon dx dt) label state)
+    (fun label _ _ state => checkedEulerAction forward label state)
     (fun _ _ _ (_ : Unit) => ())
     (fun _ a l b r => pure (checkedBlendAction a l b r))
     (fun _ _ _ _ _ => ())
-    () () () () ⟨u, none⟩ () (fun state _ => SoundUpdate dx u state.values)
-    ⟨rfl, le_refl _, rfl⟩
+    () () () () ⟨u, none⟩ () (fun state _ => valid state.values) initial
     (by
-      intro k hl hr xs ys previous
+      intro k hl _ xs _ previous
       cases op : tab.instruction ⟨k, hl⟩ with
       | fe offset input =>
         refine ⟨rfl, fun z ok => ?_⟩
-        cases step : checkedHighOrderStage method epsilon dx dt (k+1) xs[input.val].values with
+        cases step : forward (k+1) xs[input.val].values with
         | error why => simp [checkedEulerAction, step, bind, Except.bind] at ok
         | ok out =>
           simp [checkedEulerAction, step, bind, Except.bind, pure, Except.pure] at ok
           subst z
-          have before := previous input
-          have after := checked_step_sound method epsilon dx dt (k+1) xs[input.val].values step
-          exact ⟨after.1.trans before.1, after.2.1.trans before.2.1, after.2.2.trans before.2.2⟩
+          exact fe _ _ _ (previous input) step
       | blend a l b r =>
         refine ⟨rfl, rfl, fun z ok => ?_⟩
         change Except.ok (checkedBlendAction a xs[l] b xs[r]) = Except.ok z at ok
         cases ok
-        have coeff := blend_coefficients schedule ⟨k, hl⟩ op
-        exact blend_sound dx u xs[l].values xs[r].values a b hdx.le
-          coeff.1 coeff.2.1 coeff.2.2 (previous l) (previous r))
+        exact blend ⟨k, hl⟩ a b l r op _ _ (previous l) (previous r))
     tab.count (Nat.le_refl _) (Nat.le_refl _) frames accepted i
+
+private theorem checkedFrames_sound (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℝ)
+    (u : Array ℝ) (hdx : 0 < dx)
+    {frames : _root_.Vector (CheckedState ℝ StageDecision) ((tableau (α := ℝ) schedule).count + 1)}
+    (accepted : evaluateChecked (tableau schedule) (checkedHighOrderStage method epsilon dx dt) u = .ok frames)
+    (i : Fin ((tableau (α := ℝ) schedule).count + 1)) : SoundUpdate dx u frames[i].values :=
+  checkedFrames_preserves (tableau schedule) (checkedHighOrderStage method epsilon dx dt) u
+    (SoundUpdate dx u) ⟨rfl, le_refl _, rfl⟩
+    (fun slot state _ before ok =>
+      let after := checked_step_sound method epsilon dx dt slot state ok
+      ⟨after.1.trans before.1, after.2.1.trans before.2.1, after.2.2.trans before.2.2⟩)
+    (fun label _ _ _ _ op left right beforeL beforeR =>
+      let weights := blend_coefficients schedule label op
+      blend_sound dx u left right _ _ hdx.le weights.1 weights.2.1 weights.2.2 beforeL beforeR)
+    accepted i
 
 theorem checked_schedule_sound (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℝ) (u : Array ℝ)
     {out : CheckedSchedule ℝ StageDecision} (accepted : checkedHighOrder schedule method epsilon dx dt u = .ok out) :
@@ -282,5 +296,196 @@ theorem checked_schedule_sound (schedule : TimeIntegrator) (method : Method) (ep
       simp [checkedHighOrder, runCheckedTableau, hInputs, heval, bind, Except.bind, pure, Except.pure] at accepted
       subst out
       exact checkedFrames_sound schedule method epsilon dx dt u facts.1 heval (tableau schedule).output
+
+
+def rationalState (u : Array ℚ) : Array ℝ := u.map (fun q : ℚ => (q : ℝ))
+
+private theorem rationalState_represents (u : Array ℚ) :
+    Represents (rationalState u) (fun i : Fin u.size => (u[i.val] : ℝ)) :=
+  ⟨by simp [rationalState], fun i => by simp [rationalState]⟩
+
+private theorem stateEntropy_cast (dx : ℚ) (u : Array ℚ) :
+    (stateEntropy (α := ℚ) dx u : ℝ) = stateEntropy (dx : ℝ) (rationalState u) := by
+  have cast : (Rat.cast ∘ (quadraticEntropy : ℚ → ℚ)) =
+      (quadraticEntropy ∘ (fun q : ℚ => (q : ℝ))) := by
+    funext q
+    simp only [Function.comp_apply, quadraticEntropy, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat]
+  simp only [stateEntropy, rationalState, ← Array.sum_toList, Array.toList_map, List.map_map,
+    Rat.cast_mul, Rat.cast_list_sum, cast]
+
+private theorem stateMass_cast (dx : ℚ) (u : Array ℚ) :
+    (stateMass (α := ℚ) dx u : ℝ) = stateMass (dx : ℝ) (rationalState u) := by
+  simp only [stateMass, rationalState, ← Array.sum_toList, Array.toList_map, Rat.cast_mul, Rat.cast_list_sum]
+
+private theorem realCfl_of_rat (dx dt : ℚ) (u : Array ℚ) (admitted : firstOrderAdmitted dx dt u = true)
+    (i : Fin u.size) :
+    burgersEntropyCfl (arrayGrid u.size) (dx : ℝ) (dt : ℝ) (fun j => (u[j.val] : ℝ)) i := by
+  have check := List.all_eq_true.mp admitted i (List.mem_finRange i)
+  have h : dt / dx * (max |u[(prevIdx i).val]| |u[i.val]| +
+      max |u[i.val]| |u[(nextIdx i).val]|) ≤ (1/3 : ℚ) := of_decide_eq_true check
+  change (dt : ℝ) / (dx : ℝ) * (max |(u[(prevIdx i).val] : ℝ)| |(u[i.val] : ℝ)| +
+      max |(u[i.val] : ℝ)| |(u[(nextIdx i).val] : ℝ)|) ≤ (1/3 : ℝ)
+  simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_add, Rat.cast_max, Rat.cast_abs, Rat.cast_one, Rat.cast_ofNat] using
+    (Rat.cast_le (K := ℝ)).mpr h
+
+private theorem firstOrder_sound_onRat (dx dt : ℚ) (u : Array ℚ) (slot : Nat) {out : Array ℚ × Unit}
+    (success : checkedFirstOrderStage dx dt slot u = .ok out) :
+    SoundUpdate (dx : ℝ) (rationalState u) (rationalState out.1) := by
+  cases hInputs : checkInputs dx dt u with
+  | error why => simp [checkedFirstOrderStage, hInputs, bind, Except.bind] at success
+  | ok checked =>
+    cases checked
+    have facts := inputs_sound dx dt u hInputs
+    have hdx : (0 : ℝ) < (dx : ℝ) := by exact_mod_cast facts.1
+    have hdt : (0 : ℝ) ≤ (dt : ℝ) := by exact_mod_cast facts.2
+    by_cases hCfl : firstOrderAdmitted dx dt u = true
+    · simp [checkedFirstOrderStage, hInputs, hCfl, bind, Except.bind] at success
+      subst out
+      let g := arrayGrid u.size
+      let values : Fin u.size → ℝ := fun i => ↑u[i.val]
+      let update := burgersEntropyStep g (dx : ℝ) (dt : ℝ) values
+      have inputRepr : rationalState u = Array.ofFn values :=
+        (represents_iff_eq_ofFn _ _).1 (rationalState_represents u)
+      have realStep : rationalState (uniformBurgersFirstOrder dx dt u) =
+          uniformBurgersFirstOrder (dx : ℝ) (dt : ℝ) (rationalState u) :=
+        E1.cast_shared_step dx dt u
+      have outputRepr : rationalState (uniformBurgersFirstOrder dx dt u) = Array.ofFn update :=
+        realStep.trans ((represents_iff_eq_ofFn _ _).1 (representsFirstOrder _ _ (rationalState_represents u)))
+      have total := burgersEntropyStep_total g (dx : ℝ) (dt : ℝ) values
+        hdx hdt (realCfl_of_rat dx dt u hCfl)
+      have mass := burgersEntropyStep_mass g (dx : ℝ) (dt : ℝ) values hdx.ne'
+      refine ⟨by rw [outputRepr, inputRepr]; simp, ?_, ?_⟩
+      · rw [outputRepr, entropy_ofFn, inputRepr, entropy_ofFn]
+        exact total
+      · rw [outputRepr, mass_ofFn, inputRepr, mass_ofFn]
+        exact mass
+    · simp [checkedFirstOrderStage, hInputs, hCfl, bind, Except.bind] at success
+
+private theorem candidateGuard_rat_sound {n : Nat} (ratio : ℚ) (u face : Fin n → ℚ)
+    (passed : candidateGuard ratio u face = .ok ()) :
+    ratio * divergenceSquares (arrayGrid n) face ≤ 2 * dissipationMargin (arrayGrid n) u face := by
+  have shape : candidateGuard ratio u face =
+    (if dissipationMargin (arrayGrid n) u face < 0 then Except.error FluxRefusal.negativeProductionMargin
+     else if ratio * divergenceSquares (arrayGrid n) face > 2 * dissipationMargin (arrayGrid n) u face
+       then Except.error FluxRefusal.quadraticRemainder else Except.ok ()) := by
+    simp only [candidateGuard, List.sum_ofFn, dissipationMargin, divergenceSquares]
+    rfl
+  rw [shape] at passed
+  split at passed
+  · contradiction
+  · split at passed
+    · contradiction
+    · rename_i h
+      exact le_of_not_gt h
+
+private theorem highOrder_sound_onRat (method : Method) (epsilon dx dt : ℚ) (u : Array ℚ)
+    (faces : _root_.Vector ℚ u.size) (hdx : 0 < dx) (hdt : 0 ≤ dt)
+    (accepted : candidateGuard (dt / dx) (fun i => u[i.val]) faces.get = .ok ()) :
+    SoundUpdate (dx : ℝ) (rationalState u) (rationalState (candidateAdvance method epsilon dx dt u faces)) := by
+  let g := arrayGrid u.size
+  let values : Fin u.size → ℚ := fun i => u[i.val]
+  let ratio := dt / dx
+  let update := conservativeUpdate g ratio values faces.get
+  have candidate : candidateAdvance method epsilon dx dt u faces = Array.ofFn update := by
+    apply Array.ext
+    · rw [candidateAdvance_size, Array.size_ofFn]
+    · intro k hk hk'
+      let i : Fin u.size := ⟨k, by simpa only [Array.size_ofFn] using hk'⟩
+      rw [Array.getElem_ofFn]
+      exact candidateAdvance_rat method epsilon dx dt u faces i
+  have enough := candidateGuard_rat_sound ratio values faces.get accepted
+  have bound := candidate_entropy g dx ratio values faces.get hdx (div_nonneg hdt hdx.le) enough
+  have mass := conservativeUpdate_mass g dx ratio values faces.get
+  refine ⟨by rw [candidate]; simp [rationalState], ?_, ?_⟩
+  · rw [← stateEntropy_cast, ← stateEntropy_cast, candidate, entropy_ofFn, stateEntropy_values]
+    exact (Rat.cast_le (K := ℝ)).mpr bound
+  · rw [← stateMass_cast, ← stateMass_cast, candidate, mass_ofFn, stateMass_values]
+    exact congrArg (fun q : ℚ => (q : ℝ)) mass
+
+theorem checked_rat_step_sound (method : Method) (epsilon dx dt : ℚ) (slot : Nat) (u : Array ℚ)
+    {out : Array ℚ × StageDecision} (success : checkedHighOrderStage method epsilon dx dt slot u = .ok out) :
+    SoundUpdate (dx : ℝ) (rationalState u) (rationalState out.1) := by
+  cases hInputs : checkInputs dx dt u with
+  | error why => simp [checkedHighOrderStage, hInputs, bind, Except.bind] at success
+  | ok checked =>
+    cases checked
+    have facts := inputs_sound dx dt u hInputs
+    by_cases bad : method = .wenoJS5 ∧ epsilon ≤ 0
+    · simp [checkedHighOrderStage, hInputs, bad, bind, Except.bind] at success
+    · let faces := candidateFaces method epsilon dx u
+      cases hGuard : candidateGuard (dt / dx) (fun i => u[i.val]) (candidateFaces method epsilon dx u).get with
+      | ok result =>
+        cases result
+        simp [checkedHighOrderStage, hInputs, bad, selectCandidate, hGuard,
+          bind, Except.bind, pure, Except.pure] at success
+        subst out
+        exact highOrder_sound_onRat method epsilon dx dt u faces facts.1 facts.2 hGuard
+      | error why =>
+        cases hFallback : checkedFirstOrderStage dx dt slot u with
+        | error reason =>
+          simp [checkedHighOrderStage, hInputs, bad, selectCandidate, hGuard, hFallback,
+            bind, Except.bind] at success
+        | ok fallback =>
+          obtain ⟨v, _⟩ := fallback
+          simp [checkedHighOrderStage, hInputs, bad, selectCandidate, hGuard, hFallback,
+            bind, Except.bind, pure, Except.pure] at success
+          subst out
+          exact firstOrder_sound_onRat dx dt u slot hFallback
+
+
+private theorem rationalState_axpby (a b : ℚ) (left right : Array ℚ) :
+    rationalState (axpby a left b right) =
+      axpby (a : ℝ) (rationalState left) (b : ℝ) (rationalState right) := by
+  apply Array.ext
+  · simp [rationalState, axpby]
+  · intro i hi hj
+    simp only [rationalState, axpby, Array.getElem_map, Array.getElem_zipWith, Rat.cast_add, Rat.cast_mul]
+
+private theorem rational_blend_coefficients (method : TimeIntegrator) (label : Fin (tableau (α := ℚ) method).count)
+    {a b : ℚ} {left right : Fin (label.val + 1)}
+    (op : (tableau method).instruction label = .blend a left b right) : 0 ≤ a ∧ 0 ≤ b ∧ a + b = 1 := by
+  cases method
+  all_goals
+    fin_cases label <;>
+      simp [tableau, FV.feTableau, FV.ssprk2Tableau, FV.ssprk3Tableau] at op
+  all_goals rcases op with ⟨rfl, _, rfl, _⟩
+  all_goals norm_num [Scalar.half, Scalar.threeQuarters, Scalar.quarter, Scalar.third, Scalar.twoThirds]
+
+private theorem checkedRatFrames_sound (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℚ)
+    (u : Array ℚ) (hdx : 0 < dx)
+    {frames : _root_.Vector (CheckedState ℚ StageDecision) ((tableau (α := ℚ) schedule).count + 1)}
+    (accepted : evaluateChecked (tableau schedule) (checkedHighOrderStage method epsilon dx dt) u = .ok frames)
+    (i : Fin ((tableau (α := ℚ) schedule).count + 1)) :
+    SoundUpdate (dx : ℝ) (rationalState u) (rationalState frames[i].values) := by
+  apply checkedFrames_preserves (tableau schedule) (checkedHighOrderStage method epsilon dx dt) u
+    (fun state => SoundUpdate (dx : ℝ) (rationalState u) (rationalState state))
+    ⟨rfl, le_refl _, rfl⟩ _ _ accepted i
+  · intro slot state _ before ok
+    have after := checked_rat_step_sound method epsilon dx dt slot state ok
+    exact ⟨after.1.trans before.1, after.2.1.trans before.2.1, after.2.2.trans before.2.2⟩
+  · intro label a b l r op left right beforeL beforeR
+    have coeff := rational_blend_coefficients schedule label op
+    have hr : (0 : ℝ) ≤ (dx : ℝ) := by exact_mod_cast hdx.le
+    have ha : (0 : ℝ) ≤ (a : ℝ) := by exact_mod_cast coeff.1
+    have hb : (0 : ℝ) ≤ (b : ℝ) := by exact_mod_cast coeff.2.1
+    have sum : (a : ℝ) + (b : ℝ) = 1 := by exact_mod_cast coeff.2.2
+    rw [rationalState_axpby]
+    exact blend_sound (dx : ℝ) (rationalState u) _ _ _ _ hr ha hb sum beforeL beforeR
+
+theorem checked_rat_schedule_sound (schedule : TimeIntegrator) (method : Method) (epsilon dx dt : ℚ) (u : Array ℚ)
+    {out : CheckedSchedule ℚ StageDecision} (accepted : checkedHighOrder schedule method epsilon dx dt u = .ok out) :
+    SoundUpdate (dx : ℝ) (rationalState u) (rationalState out.result) := by
+  cases hInputs : checkInputs dx dt u with
+  | error why => simp [checkedHighOrder, runCheckedTableau, hInputs, bind, Except.bind] at accepted
+  | ok checked =>
+    cases checked
+    have facts := inputs_sound dx dt u hInputs
+    cases heval : evaluateChecked (tableau schedule) (checkedHighOrderStage method epsilon dx dt) u with
+    | error why =>
+      simp [checkedHighOrder, runCheckedTableau, hInputs, heval, bind, Except.bind] at accepted
+    | ok stages =>
+      simp [checkedHighOrder, runCheckedTableau, hInputs, heval, bind, Except.bind, pure, Except.pure] at accepted
+      subst out
+      exact checkedRatFrames_sound schedule method epsilon dx dt u facts.1 heval (tableau schedule).output
 
 end CFDLean.Exec.FV.Contracts.Entropy

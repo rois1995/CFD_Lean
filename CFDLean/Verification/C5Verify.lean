@@ -33,4 +33,16 @@ theorem checked_stage_balance : AcceptedStageEntropy :=
 theorem checked_schedule_balance : AcceptedScheduleEntropy :=
   fun schedule method epsilon dx dt u _ passes => checked_schedule_sound schedule method epsilon dx dt u passes
 
+private theorem quadraticEntropy_eq_eta : (quadraticEntropy : ℝ → ℝ) = eta := rfl
+
+theorem checked_rat_stage_balance : AcceptedRationalStageEntropy := by
+  intro method epsilon dx dt slot u out passes
+  simpa only [SoundUpdate, stateEntropy, stateMass, rationalState, Array.size_map, asReal, quadraticEntropy_eq_eta] using
+    checked_rat_step_sound method epsilon dx dt slot u passes
+
+theorem checked_rat_schedule_balance : AcceptedRationalScheduleEntropy := by
+  intro schedule method epsilon dx dt u out passes
+  simpa only [SoundUpdate, stateEntropy, stateMass, rationalState, Array.size_map, asReal, quadraticEntropy_eq_eta] using
+    checked_rat_schedule_sound schedule method epsilon dx dt u passes
+
 end CFDLean.Verification.C5Verify

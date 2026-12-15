@@ -59,7 +59,9 @@
       "declarations": [
         "CFDLean.Scalar.FiniteVolume.candidate_entropy",
         "CFDLean.Exec.FV.Contracts.Entropy.checked_step_sound",
-        "CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound"
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_rat_step_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_rat_schedule_sound"
       ]
     }
   ],
