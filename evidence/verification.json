@@ -328,6 +328,7 @@
     "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
     "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
     "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
     "CFDLean.Exec.FV.Contracts.IndexedBalance",
     "CFDLean.Exec.FV.Contracts.IndexedBoundary",
     "CFDLean.Exec.FV.Contracts.InvariantDomain",
@@ -608,9 +609,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 12807,
+    "roots": 12841,
     "unsafe_reached": [],
-    "visited": 76668
+    "visited": 76702
   },
   "source_modules": {
     "CFDLean": {
@@ -1100,6 +1101,10 @@
     "CFDLean.Exec.FV.Contracts.GuaranteeRequest": {
       "path": "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean",
       "sha256": "64676987cc7412d32eb1b3ec1437b31878e2e26decabe8f8254fb59937a1e5be"
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference": {
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean",
+      "sha256": "b3d64de7f6d47fb11146e47e9c16b88db9123e50c2ced692196d6daa8413be61"
     },
     "CFDLean.Exec.FV.Contracts.IndexedBalance": {
       "path": "CFDLean/Exec/FV/Contracts/IndexedBalance.lean",
@@ -99013,6 +99018,1074 @@
       "type": "(motive : CFDLean.Exec.FV.Contracts.Certification.Path \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192\n    ((dx : Float) \u2192\n        motive\n          { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n            time := CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n      ((dx : Float) \u2192\n          motive\n            { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n              time := CFDLean.Exec.FV1D.TimeIntegrator.ssprk3, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n        ((l : CFDLean.Exec.Limiter) \u2192\n            (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (dx : Float) \u2192\n                motive\n                  { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.muscl l,\n                    time := t, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n          ((g dx : Float) \u2192\n              motive\n                { model := CaseFile.Model.euler g, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                  time := CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler,\n                  mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n            ((g dx : Float) \u2192\n                motive\n                  { model := CaseFile.Model.euler g,\n                    reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                    time := CFDLean.Exec.FV1D.TimeIntegrator.ssprk3,\n                    mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n              ((x : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+      "raw_type": null,
+      "root": true,
+      "type": "Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.rec",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_inst": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "SizeOf CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.rec",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192\n    motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer \u2192\n      motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5 \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElimType",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192\n  (ctorIdx : \u2115) \u2192\n    (t : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192\n      ctorIdx = t.ctorIdx \u2192 CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElimType ctorIdx \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElimType": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElimType",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192 \u2115 \u2192 Sort (max 1 u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx._impl": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx._impl",
+      "raw_type": null,
+      "root": false,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u2115",
+      "unsafe": true
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx._impl._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx._impl._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV1D.MeshOption.toWidths",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL",
+        "CFDLean.Exec.ScalarSign",
+        "CFDLean.Exec.FV1D.Compatibility.burgersWenoProfile",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.Limiter.vanLeer",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.limiterSlope",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192 CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u2115 \u2192 Array \u03b1 \u2192 Array \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192\n    t.ctorIdx = 0 \u2192 motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.elim._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer.sizeOf_spec",
+      "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "sizeOf CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer = 1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.noConfusionType",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort v\u271d} \u2192\n  {x y : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method} \u2192\n    x = y \u2192 CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.noConfusionType P x y",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.noConfusionType": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort v\u271d \u2192\n  CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort v\u271d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat_ctorIdx": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat_ctorIdx",
+      "raw_type": "\u2200 (x : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method),\n  Eq (CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat x.ctorIdx) x",
+      "root": true,
+      "type": "\u2200 (x : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method),\n  CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat x.ctorIdx = x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.rec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192\n  motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer \u2192\n    motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5 \u2192\n      (t : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.recOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.rec",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192\n    motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer \u2192\n      motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5 \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV1D.ReconstructionOption",
+        "CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.Limiter.vanLeer",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u03b1 \u2192 CFDLean.Exec.FV1D.ReconstructionOption \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u_1) \u2192\n  (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5) \u2192 motive method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorElim",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) \u2192\n    t.ctorIdx = 1 \u2192 motive CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5 \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.elim._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5.sizeOf_spec",
+      "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "sizeOf CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5 = 1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._proof_2",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._proof_1",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod",
+      "raw_type": null,
+      "root": true,
+      "type": "DecidableEq CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._proof_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ofNat_ctorIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._proof_1",
+      "raw_type": "\u2200 (x y : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method), Eq x.ctorIdx y.ctorIdx \u2192 Eq x y",
+      "root": true,
+      "type": "\u2200 (x y : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method), x.ctorIdx = y.ctorIdx \u2192 x = y",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._proof_2": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.ctorIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instDecidableEqMethod._proof_2",
+      "raw_type": "\u2200 (x y : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method), Not (Eq x.ctorIdx y.ctorIdx) \u2192 Eq x y \u2192 False",
+      "root": true,
+      "type": "\u2200 (x y : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method), \u00acx.ctorIdx = y.ctorIdx \u2192 x = y \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._proof_1",
+        "CFDLean.Exec.FV.runTableau.evaluate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 Float \u2192 Float \u2192 Float \u2192 Array Float \u2192 Vector (Array Float) 6",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.native_output_reference": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarSignFloat",
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau._proof_1",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.FV1D.MeshOption.uniform"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.native_output_reference",
+      "raw_type": "\u2200 (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) (epsilon width dt : Float) (state : Array Float),\n  Eq\n    (getElem (CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages method epsilon width dt state) (OfNat.ofNat 5) \u22ef)\n    (getElem (CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages method epsilon width dt state) (OfNat.ofNat 5) \u22ef)",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) (epsilon width dt : Float) (state : Array Float),\n  (CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages method epsilon width dt state)[5] =\n    (CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages method epsilon width dt state)[5]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix._proof_1",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.instScalarSignReal"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u211a \u2192 \u211a \u2192 Array \u211d \u2192 List \u211a \u2192 Array \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix._proof_1",
+      "raw_type": "LT.lt (OfNat.ofNat 5) (OfNat.ofNat 6)",
+      "root": true,
+      "type": "5 < 6",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix_snoc": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau._proof_1",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix",
+        "CFDLean.Exec.FV1D.MeshOption.uniform"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix_snoc",
+      "raw_type": "\u2200 (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) (epsilon width dt : Rat) (initial : Array Real)\n  (timesteps : List Rat),\n  Eq\n    (CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix method epsilon width initial\n      (HAppend.hAppend timesteps (List.cons dt List.nil)))\n    (CFDLean.Exec.FV1D.burgersStep (method.reconstruction epsilon.cast) CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n      (CFDLean.Exec.FV1D.MeshOption.uniform width.cast) dt.cast\n      (CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix method epsilon width initial timesteps))",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) (epsilon width dt : \u211a) (initial : Array \u211d)\n  (timesteps : List \u211a),\n  CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix method epsilon width initial (timesteps ++ [dt]) =\n    CFDLean.Exec.FV1D.burgersStep (method.reconstruction \u2191epsilon) CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n      (CFDLean.Exec.FV1D.MeshOption.uniform \u2191width) (\u2191dt)\n      (CFDLean.Exec.FV.Contracts.HighOrderBinary64.realPrefix method epsilon width initial timesteps)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV1D.Compatibility.burgersProfileStep",
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages",
+        "CFDLean.Exec.ScalarSign",
+        "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule",
+        "CFDLean.Exec.axpby",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.reconstruction",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau._proof_1",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.casesOn",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.wenoJS5",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.musclVanLeer",
+        "CFDLean.Exec.FV1D.Compatibility.burgersStep_eqGeneric"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : Nat) \u2192 OfNat \u03b1 n]\n  (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) (epsilon width dt : \u03b1) (state : Array \u03b1),\n  Eq (getElem (CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages method epsilon width dt state) (OfNat.ofNat 5) \u22ef)\n    (CFDLean.Exec.FV1D.burgersStep (method.reconstruction epsilon) CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n      (CFDLean.Exec.FV1D.MeshOption.uniform width) dt state)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : \u2115) \u2192 OfNat \u03b1 n]\n  (method : CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method) (epsilon width dt : \u03b1) (state : Array \u03b1),\n  (CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages method epsilon width dt state)[5] =\n    CFDLean.Exec.FV1D.burgersStep (method.reconstruction epsilon) CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n      (CFDLean.Exec.FV1D.MeshOption.uniform width) dt state",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau._proof_1",
+      "raw_type": "Not (LT.lt (OfNat.ofNat 5) (OfNat.ofNat 6)) \u2192 False",
+      "root": true,
+      "type": "\u00ac5 < 6 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.ScalarSign",
+        "CFDLean.Exec.axpby",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method.forward",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._proof_1",
+        "CFDLean.Exec.FV.runTableau.evaluate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192\n        CFDLean.Exec.FV.Contracts.HighOrderBinary64.Method \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 Array \u03b1 \u2192 Vector (Array \u03b1) 6",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._proof_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._proof_1",
+      "raw_type": "LE.le (OfNat.ofNat 5) (OfNat.ofNat 5)",
+      "root": true,
+      "type": "5 \u2264 5",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stages._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Contracts.RealStateOps": {
       "axioms": [
         "propext",
@@ -138453,6 +139526,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.TimeCompatibility",
       "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.FV1D.Compatibility.runAutonomous.spec_0.spec_0._at_.CFDLean.Exec.FV.Contracts.HighOrderBinary64.nativeStages.spec_0._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
