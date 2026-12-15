@@ -56,9 +56,11 @@ jobs:
           fi
           first="$RUNNER_TEMP/bundle-first"
           second="$RUNNER_TEMP/bundle-second"
+          valid_from=$(date -u -d '1 day ago' +%FT%TZ)
+          expires=$(date -u -d '1 day' +%FT%TZ)
           for output in "$first" "$second"; do
             python3 scripts/qualified_release.py "$payload" "$output" \
-              --valid-from 2026-01-01T00:00:00Z --expires 2030-01-01T00:00:00Z
+              --valid-from "$valid_from" --expires "$expires"
           done
           cmp "$first/manifest.json" "$second/manifest.json"
           cmp "$first/payload.tar.gz" "$second/payload.tar.gz"
@@ -67,6 +69,11 @@ jobs:
              .publication == "not for distribution" and (.methods | length) == 12' "$first/manifest.json"
           mkdir -p "$RUNNER_TEMP/qualified-public-receipt"
           cp "$first/manifest.json" "$RUNNER_TEMP/qualified-public-receipt/manifest-not-for-distribution.json"
+      - name: Test authenticated staged installation and exact solver refusals
+        run: |
+          set -euo pipefail
+          python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$RUNNER_TEMP/bundle-first" \
+            | tee "$RUNNER_TEMP/qualified-public-receipt/install-test-not-for-distribution.json"
       - name: Upload the unsigned draft receipt marked not for distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

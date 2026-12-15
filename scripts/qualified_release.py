@@ -152,8 +152,7 @@ def required_context_files(stage):
     return paths
 
 
-def source_metadata(payload):
-    source = read_json(payload / "metadata/source.json")
+def validate_source(source):
     require(isinstance(source, dict) and set(source) == {"commit", "tree", "version", "stage", "tag", "tag_object"},
             "unexpected source metadata fields")
     require(is_hex(source["commit"], 40) and is_hex(source["tree"], 40), "invalid source identity")
@@ -165,6 +164,10 @@ def source_metadata(payload):
         require(source["stage"] == "draft" and source["tag"] is None and source["tag_object"] is None,
                 "invalid draft identity")
     return source
+
+
+def source_metadata(payload):
+    return validate_source(read_json(payload / "metadata/source.json"))
 
 
 def runtime_binding(payload, name, files, replay, expected_record_hash, expected_record=None):
