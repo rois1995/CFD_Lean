@@ -138,4 +138,31 @@ theorem firstOrder_total_entropy (h : 2 ≤ n) (dt : ℝ) (u : Values ℝ (n * n
   exact burgers_total_entropy _ _ _ _ _ (positiveLength h) (generated_volume_positive h 0)
     nonneg (metric_closed h) cfl
 
+/-- A uniform first-order state is a fixed point of the exact Cartesian advance. -/
+theorem firstOrder_constant (h : 2 ≤ n) (dt value : ℝ) :
+    let u := Vector.replicate (n * n) value
+    advance h dt u (firstOrderTransfers h u) = u := by
+  dsimp only
+  apply Vector.ext
+  intro i hi
+  let c : Fin (n * n) := ⟨i, hi⟩
+  let u := Vector.replicate (n * n) value
+  change (advance h dt u (firstOrderTransfers h u))[c] = u[c]
+  rw [advance_eq_candidate, firstOrderTransfers_eq]
+  have read (k : Fin (n * n)) : u.get k = value := by
+    change u[k] = value
+    simp [u]
+  have transfer : burgersTransfer (geometry h).interfaces (length h) u.get =
+      fun f => length h f * Burgers.physicalFlux value := by
+    funext f
+    simp only [burgersTransfer, read, Burgers.Rusanov.eval, sub_self, mul_zero, sub_zero]
+    ring
+  have residual :
+      divergence (geometry h).interfaces (fun f => length h f * Burgers.physicalFlux value) c =
+        divergence (geometry h).interfaces (length h) c * Burgers.physicalFlux value := by
+    simp only [divergence, FixedMesh.residual, Finset.univ_eq_empty, Finset.sum_empty, add_zero,
+      FixedMesh.interior, Finset.sum_mul, sub_mul, ite_mul, zero_mul]
+  simp only [candidate, FixedMesh.step, smul_eq_mul, transfer, residual, metric_closed h c, zero_mul, mul_zero, sub_zero]
+  rfl
+
 end CFDLean.Exec.FV.Contracts.Entropy.Cartesian
