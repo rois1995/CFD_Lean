@@ -1,0 +1,31 @@
+{
+  "scope": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-proposal.md",
+  "status": "proposed",
+  "baseline": "cdb77305a63c9221f4708a3e59f3194253ca7d6a",
+  "results": [
+    {
+      "id": "MD64-B",
+      "claim": "The first-order, directional van Leer MUSCL and Cartesian WENO Rusanov SSPRK3 routes of periodic Cartesian Burgers have exact discrete trajectory bounds for all certified binary64 prefixes. The exact geometric quadratic-entropy criterion and first-order fallback apply to shared periodic face transfers.",
+      "principles": [1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 16, 17, 18],
+      "declarations": []
+    },
+    {
+      "id": "MD64-E1",
+      "claim": "Periodic uniform Euler 1D with Rusanov and SSPRK3 has exact discrete trajectory bounds for first order, van Leer MUSCL and WENO, with positive audited thermodynamic and geometric margins and scoped BLK-HO hypotheses.",
+      "principles": [1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 15, 17, 18],
+      "declarations": []
+    },
+    {
+      "id": "MD64-E2",
+      "claim": "The corresponding periodic Cartesian Euler 2D profiles have exact discrete trajectory bounds, and the first-order periodic 1D and 2D Rusanov paths satisfy the exact convex physical entropy balance under the face and CFL conditions.",
+      "principles": [1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 15, 17, 18],
+      "declarations": []
+    },
+    {
+      "id": "MD64-RUN",
+      "claim": "Actual compiled native executions of all nine fixed periodic profiles complete the prescribed nonconstant trajectories with checked prefix bounds, discriminating refusals and independent evidence. The three-grid empirical study isolates time error before interpreting spatial rates.",
+      "principles": [1, 2, 7, 8, 9, 10, 11, 12, 14, 17, 18],
+      "declarations": []
+    }
+  ]
+}
