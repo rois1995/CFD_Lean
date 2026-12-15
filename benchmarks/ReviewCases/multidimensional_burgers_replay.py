@@ -154,7 +154,13 @@ def main():
     result, _ = invoke([replay, solver, invalid, weno / "native.json"])
     reason = json.loads(result.stdout)
     assert result.returncode == 1 and reason == {"status": "refused", "reason": "invalid-regularization"}, reason
-    write_json(output / "report.json", {"accepted": successes, "zero_epsilon": reason})
+    different_binary, _ = invoke([replay, replay, weno / "case.json", weno / "native.json"])
+    mismatch = json.loads(different_binary.stdout)
+    assert different_binary.returncode == 1 and mismatch == {
+        "status": "refused", "reason": "unqualified-executable"
+    }, mismatch
+    write_json(output / "report.json", {"accepted": successes, "zero_epsilon": reason,
+                                      "different_binary": mismatch})
 
 
 if __name__ == "__main__":

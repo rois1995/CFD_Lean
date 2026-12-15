@@ -87,6 +87,12 @@ def readJson (path : System.FilePath) : IO Json := do
 def withReplay (solver casePath tracePath : System.FilePath)
     (geometry : List String) (negative : List System.FilePath) (check : Json → Except String Json) : IO Json := do
   let trace ← readJson tracePath
+  let executable ← CaseFile.Sha256.hash <$> IO.FS.readBinFile solver
+  unless (← IO.ofExcept (field trace "executable_sha256")) == toJson executable do
+    throw (IO.userError "unqualified-executable")
+  let caseDigest ← CaseFile.Sha256.hash <$> IO.FS.readBinFile casePath
+  unless (← IO.ofExcept (field trace "case_sha256")) == toJson caseDigest do
+    throw (IO.userError "scope-mismatch")
   IO.FS.withTempFile fun _ replayPath => do
     let replayStart ← IO.monoMsNow
     let process ← IO.Process.output {
