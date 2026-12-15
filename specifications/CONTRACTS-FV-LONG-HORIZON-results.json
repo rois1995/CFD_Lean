@@ -232,6 +232,44 @@
         "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound",
         "CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound"
       ]
+    },
+    {
+      "id": "F6-E1-SHOCK-TRACE",
+      "claim": "Bind actual Euler moving-shock stage words and exact comparison metadata for later PDE diagnostics.",
+      "stage": "6A",
+      "route": [
+        "fv1d"
+      ],
+      "evidence": [
+        "e1-moving-shock-trace",
+        "reject-shock-window-metadata",
+        "reject-shock-benchmark-plan"
+      ],
+      "negative": "a changed measurement window or incompatible fixed plan is rejected",
+      "expected": {
+        "native_steps": 8,
+        "exact_physical_time": "1/4",
+        "pde_error_status": "not_computed",
+        "boundary_validity": "pending"
+      },
+      "level": "native capture provenance and exact-discrete F6 replay",
+      "principles": [
+        7,
+        14,
+        17,
+        18
+      ],
+      "declarations": [],
+      "reference_declarations": [
+        "PDEResearch.ShockData.UL_eq",
+        "PDEResearch.ShockData.UR_eq",
+        "PDEResearch.ShockData.rankineHugoniot",
+        "PDEResearch.ShockData.lax1",
+        "PDEResearch.ShockData.shock_isWeakSolution",
+        "PDEResearch.ShockData.shock_isEntropyAdmissible"
+      ],
+      "configuration": "case.segmented_certificate.pde_benchmark = euler1d-moving-shock-v1",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json"
     }
   ]
 }
