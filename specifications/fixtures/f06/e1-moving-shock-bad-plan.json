@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "model": {
+    "name": "euler",
+    "gamma": 1.4
+  },
+  "mesh": {
+    "cells": 64,
+    "grading": {
+      "kind": "uniform"
+    }
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "center"
+    },
+    "density": "if x < 1/2 then 1 else 8/3",
+    "velocity": "if x < 1/2 then 3 else 7/4",
+    "pressure": "if x < 1/2 then 5/7 else 45/14"
+  },
+  "scheme": {
+    "reconstruction": "first-order"
+  },
+  "time": {
+    "integrator": "ssprk3",
+    "cfl": 0.25,
+    "cfl_max": 0.5,
+    "policy": "fixed",
+    "steps": 9
+  },
+  "segmented_certificate": {
+    "schema_version": 1,
+    "fixed_dt": "1/1024",
+    "segment_steps": 4,
+    "strategy": "direct",
+    "initial_precision_bits": 320,
+    "pde_benchmark": "euler1d-moving-shock-v1"
+  }
+}

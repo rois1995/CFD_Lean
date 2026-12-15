@@ -16,7 +16,7 @@
     "historical_row_wall_seconds_cap": 1200,
     "negative_or_checker_row_wall_seconds_cap": 300,
     "shared_build_and_install_wall_seconds_cap": 7200,
-    "all_job_time_seconds_cap": 75900
+    "all_job_time_seconds_cap": 76800
   },
   "comparison_pairs": [
     {
@@ -2808,6 +2808,140 @@
         ]
       },
       "wall_seconds_cap": 300
+    },
+    {
+      "id": "e1-moving-shock-trace",
+      "claim": "F6-E1-SHOCK-TRACE",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/e1-moving-shock-trace.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-moving-shock-trace.json",
+          "--f6-capture",
+          "runs/e1-moving-shock-trace",
+          "--f6-stop-after",
+          "4"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-moving-shock-trace.json",
+          "--f6-capture",
+          "runs/e1-moving-shock-trace",
+          "--f6-resume",
+          "runs/e1-moving-shock-trace/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-moving-shock-trace.json",
+          "--f6-verify",
+          "runs/e1-moving-shock-trace"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-moving-shock-trace.json",
+          "--f6-capture",
+          "runs/e1-moving-shock-trace-uninterrupted"
+        ]
+      ],
+      "expected": {
+        "requested_steps": 8,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 4,
+        "exact_time": "1/128",
+        "physical_exact_time": "1/4",
+        "expected_native_face_count": 65,
+        "window_face_indices": [
+          30,
+          34
+        ],
+        "provisional_dependency_cells": [
+          6,
+          57
+        ],
+        "time_and_state_mismatches": 0,
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "density_and_pressure_floor": "1/16777216",
+        "min_genesis_and_terminal_component_variation_exclusive": "1/4096",
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified",
+        "initial_precision_bits": 320,
+        "terminal_differs_from_genesis": true,
+        "pde_error_status": "not_computed",
+        "boundary_validity": "pending"
+      },
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "id": "reject-shock-window-metadata",
+      "claim": "F6-E1-SHOCK-TRACE",
+      "kind": "negative",
+      "fixture_from": "e1-moving-shock-trace",
+      "case": "share/cfdlean/f6/e1-moving-shock-trace.json",
+      "mutation": "Change the first comparison face index from 30 to 31 in the checkpoint and repair the segment digest chain.",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-moving-shock-trace.json",
+          "--f6-verify",
+          "runs/negative-shock-window"
+        ]
+      ],
+      "expected_reason": "pde-benchmark-metadata",
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "id": "reject-shock-benchmark-plan",
+      "claim": "F6-E1-SHOCK-TRACE",
+      "kind": "negative",
+      "case": "share/cfdlean/f6/e1-moving-shock-bad-plan.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-moving-shock-bad-plan.json",
+          "--f6-capture",
+          "runs/negative-shock-plan"
+        ]
+      ],
+      "expected_reason": "pde-benchmark-scope",
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300,
+      "expected_exit_codes_by_command": [
+        [
+          2
+        ]
+      ]
     }
   ]
 }
