@@ -14,7 +14,8 @@ allows MD64 to observe those paths and run its on-demand checkers.
 
 | Source | Permitted successor |
 | --- | --- |
-| `FV1DUnifiedDriver.lean` | Optional recording of plain Rusanov SSPRK3 steps and their slot and branch words, and a lightweight timestep-only recorder for the convergence control. Continue to run the existing selector, legacies, transfer and time policy. |
+| `FV1DUnifiedDriver.lean` | Expose the common native stage observer and its equality witness, preserving the existing selector, transfer and time policy. |
+| `FVMain.lean` | Register the two mutually exclusive recording flags, restrict them to the frozen line qualification scope, and connect optional trajectory or timestep recording to the accepted steps of ordinary plain Euler 1D. With no flag the callback and candidate guarantee selection retain their previous behavior. |
 | `FV2Main.lean` | The same optional recording on periodic Cartesian Burgers and plain periodic Cartesian Euler, including the native prepared WENO operation. The recorder consumes the actual accepted native steps. Exact FE and SSPRK3 equality witnesses connect any exposure of the existing arithmetic to the observation. |
 | `lakefile.toml` | Append named benchmark executables for the three MD64 replay checkers without editing any preceding byte or changing any default target. |
 
