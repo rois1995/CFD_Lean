@@ -211,6 +211,21 @@ def wenoIntervalFE {p : Nat} (epsilon width dt : Eval p) (cells : Nat) (before :
     before label state
     return burgersWenoProfile epsilon dt ((FV1D.MeshOption.uniform width).toWidths cells) state
 
+private def wenoIntervalFEIndexed {p : Nat} (epsilon width dt : Eval p) (cells : Nat)
+    (before : StageAudit p) : IntervalAction p :=
+  let widths := (FV1D.MeshOption.uniform width).toWidths cells
+  fun label state => do
+    before label state
+    let cellWidth (i : Fin state.size) := widthAt widths i.val
+    return Periodic1D.advanceIndexedArray .fv1d cellWidth 1 legacyBurgers (scalarComponents (Eval p))
+      (Periodic1D.wenoJS5 epsilon) (fun i => #[i]) Scalar.half 0 dt (fun i => state[i])
+
+/-- Compile the interval FE action through the same materialized traces and faces as the native driver. -/
+@[csimp] theorem wenoIntervalFE_compiled : @wenoIntervalFE = @wenoIntervalFEIndexed := by
+  funext p epsilon width dt cells before label state
+  simp only [wenoIntervalFE, wenoIntervalFEIndexed, Periodic1D.advanceIndexedArray_eq, burgersWenoProfile]
+  rfl
+
 theorem weno_stages_related {p : Nat} {epsilon dx dt : Eval p} {regularization width step : ℝ}
     {initial : IntervalState p} {real : Array ℝ} {out : _root_.Vector (IntervalState p) 6}
     {before after : StageAudit p} (hEpsilon : epsilon.Fits regularization)
