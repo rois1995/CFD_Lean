@@ -13,7 +13,7 @@ variable {α S : Type} {n : Nat} [Scalar α] [∀ k, OfNat α k]
 /-- Nodes use the unit-width face coordinate. Weights integrate the face average. -/
 abbrev Quadrature (α : Type) := _root_.Vector (α × α) 3
 
-private def square (a : α) : α := a * a
+def square (a : α) : α := a * a
 
 /-- Nonconstant coefficients in the zero-mean basis ξ, ξ²−1/12, ξ³, ξ⁴−1/80. -/
 abbrev Polynomial (α : Type) := _root_.Vector α 4
@@ -26,7 +26,7 @@ def evaluate (mean : α) (p : Polynomial α) (x : α) : α :=
 
 /-- Integral of the squared derivatives of orders one through four on the unit cell.
 Each line uses the orthogonal Legendre basis on the cell. -/
-private def smoothness (p : Polynomial α) : α :=
+def smoothness (p : Polynomial α) : α :=
   let b := p[0]
   let c := p[1]
   let d := p[2]
@@ -149,6 +149,22 @@ theorem lineMeans_component (coordinates : Components α S) (epsilon : α)
 def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
     (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
   Fin.foldl 3 (fun total j => model.add total (model.scale quadrature[j].2 (flux area left[j] right[j]))) model.zero
+
+/-- The oriented face transfers shared by the Cartesian update and its audits. -/
+def integratedTransfers (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+    (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
+    (quadrature : Quadrature α) (samples : Values (_root_.Vector S 3 × _root_.Vector S 3) (2 * (n * n))) :
+    Values S (2 * (n * n)) :=
+  _root_.Vector.ofFn fun i => integrate model flux quadrature grid.interior[i].area samples[i].1 samples[i].2
+
+/-- Use the same prepared quadrature values for the shared advance. -/
+def advanceFromSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+    (topology : Indexed2D.Topology α (n * n) (2 * (n * n)) 0)
+    (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S) (quadrature : Quadrature α)
+    (dt : α) (u : Values S (n * n)) (samples : Values (_root_.Vector S 3 × _root_.Vector S 3) (2 * (n * n))) :
+    Values S (n * n) :=
+  Fixed2D.advanceFromTransfers grid topology model 1 dt u
+    (integratedTransfers grid model flux quadrature samples) (_root_.Vector.ofFn Fin.elim0)
 
 /-- The stage CFL uses the largest valid wave speed among the face quadrature points. -/
 def faceRate [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)

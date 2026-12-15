@@ -395,9 +395,7 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
       | .inr tag => tag.elim0
     cellRateMaximum (m := mesh) indices 2 Float.isFinite (CartesianWeno.faceRate model Float.isFinite) pairs
   let forward (u : Values S (n * n)) (face : Values (Vector S 3 × Vector S 3) (2 * (n * n))) (dt : Float) :=
-    let inside := Vector.ofFn fun i =>
-      CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
-    (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray
+    (CartesianWeno.advanceFromSamples records topology model flux quadrature dt u face).toArray
   let physics : FV1DDriver.Physics S :=
     ⟨model.testAdmissible, "inadmissible periodic WENO state",
       fun state => radius (samples (field state)),
