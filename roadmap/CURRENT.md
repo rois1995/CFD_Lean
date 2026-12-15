@@ -1,6 +1,6 @@
 # Roadmap: current state
 
-Status date: 2026-11-30. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
+Status date: 2026-12-15. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
 
 This file is a compact snapshot of what exists today. Historical detail belongs in `references/`, formal contracts in
 `specifications/`, review records in `reviews/`, and theorem coverage in `catalog/`.
@@ -102,8 +102,8 @@ granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f1
 
 ## Finite-volume execution and assurance
 
-The [v0.3.0 upgrade guide](../docs/guides/upgrade-v0.3.md) describes the
-case-file interfaces. The following routes are implemented in the compiled
+The [v0.4 upgrade guide](../docs/guides/upgrade-v0.4.md) records the new evidence and the retained
+[v0.3 case-file interfaces](../docs/guides/upgrade-v0.3.md). The following routes are implemented in the compiled
 binary64 drivers. Conditions such as valid cell data, admitted traces and the
 per-stage CFL still apply to individual runs.
 
@@ -127,8 +127,10 @@ Burgers MUSCL, scale Burgers WENO, or check Euler MUSCL/WENO.
 | Shared FV closure and balance | The [C3 closure audit](../reviews/CONTRACTS/C3-Closure-Audit.md) records the active production bindings and archived kernels. [C1 and C1g](../reviews/CONTRACTS/C1g-Acceptance.md) cover exact-real periodic conservation or exterior-transfer balance for the respective operators. [C4](../reviews/CONTRACTS/C4-Acceptance.md) has independent acceptance for the scalar periodic Forward Euler transport and source contract. |
 | Invariant domain | [BLK](../reviews/CONTRACTS/BLK-Acceptance.md) has independent acceptance for the exact-real first-order block contract. [BLK-HLLX](../reviews/CONTRACTS/BLK-HLLX-Acceptance.md) and [BLK-HO](../reviews/CONTRACTS/BLK-HO-Acceptance.md) have owner acceptance following independent contract freezes. Their exact-real theorems use the stated mesh, trace, partition, boundary and stage CFL assumptions. |
 | Entropy | [B4](../reviews/Burgers-B4/Acceptance.md) covers semidiscrete scalar entropy. [C5](../reviews/CONTRACTS/C5-Entropy-Acceptance.md) covers exact first-order Forward Euler and SSP Rusanov on uniform periodic Burgers 1D, and the total quadratic entropy of its checked exact MUSCL and WENO callbacks. Native binary64 figures are diagnostics on a fixed case. |
-| Native a posteriori certification | Eligible `fv1d` paths have scoped E1 evidence, including first-order Burgers interval and shadow replay, Burgers MUSCL interval and first-order Euler interval. [HO64](../reviews/CONTRACTS/HO-BINARY64-Acceptance.md) has independent acceptance for the weighted binary64 discrepancy certificate on uniform periodic Rusanov Burgers with MUSCL van Leer or WENO-JS5 and SSPRK3. Its hosted deployments use temporary qualification records. Issuance depends on the requested method, provenance, its runtime guards and the error budget. HLL and the reconstructed-domain guard paths report machine evidence unavailable. [Run evidence](../docs/guides/run-output.md) |
+| Native a posteriori certification | Eligible `fv1d` paths have scoped E1 evidence, including first-order Burgers interval and shadow replay, Burgers MUSCL interval and first-order Euler interval. [HO64](../reviews/CONTRACTS/HO-BINARY64-Acceptance.md) has independent acceptance for the weighted binary64 discrepancy certificate on uniform periodic Rusanov Burgers with MUSCL van Leer or WENO-JS5 and SSPRK3. Its runtime selects one matching per-method qualification record. Issuance depends on the requested method, provenance, its runtime guards and the error budget. HLL and the reconstructed-domain guard paths report machine evidence unavailable. [Run evidence](../docs/guides/run-output.md) |
 | Native a priori SSPRK3 | [FP3-RUN](../reviews/CONTRACTS/FP3-RUN-Acceptance.md) has independent acceptance for the tested development executable and the implicit-uniform first-order Burgers Rusanov path. Both shadow producers have a five-prefix replay. Production use requires an authenticated record for the exact installed binary. The public v0.3.0 package does not supply that record. |
+| Periodic multidimensional binary64 | [MD64](../reviews/CONTRACTS/FV-Multidimensional-Acceptance.md) has independent acceptance for fixed square periodic Cartesian Burgers and Euler, and the uniform periodic Euler line. It covers the three Rusanov SSPRK3 reconstructions and the conditional exact first-order Euler entropy bound. [Replay interface](../docs/guides/md64.md) |
+| Qualified delivery | [Qualified release](../docs/guides/qualified-release.md) assembles the reviewed native evidence and matches FP3 and both HO64 installation records. The public source workflow publishes unsigned draft receipts. Production installation requires the authorized signer and approved private channel. |
 
 An implemented selector and its observed output establish executable
 support. Exact-real acceptance covers the conditions of its Lean statements.

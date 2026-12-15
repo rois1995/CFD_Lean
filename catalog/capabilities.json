@@ -855,7 +855,7 @@
       "label": "Binary64 prefix bounds for periodic 1D and Cartesian 2D",
       "parent": "machine_arithmetic",
       "kind": "certificate",
-      "status": "review",
+      "status": "accepted",
       "evidence": {
         "result_ids": [
           "MD64-B",
@@ -873,7 +873,7 @@
       "label": "First-order physical entropy on periodic Euler meshes",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "review",
+      "status": "accepted",
       "evidence": {
         "result_ids": [
           "MD64-E-ENT"

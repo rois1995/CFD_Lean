@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C5-ENTROPY-proposal.md",
-  "status": "pending",
+  "status": "accepted",
   "baseline": "b251de460eeadd2ef8a117d57d071fa8fde43a9d",
   "results": [
     {
@@ -67,5 +67,7 @@
   ],
   "reviewed_proposal_revision": "0f62a6d73642e61d2a77eb40d7cf29b6c3ae53c2",
   "freeze_record": "reviews/CONTRACTS/C5-Entropy-Contract-Freeze.md",
-  "comparator": "Challenges/C5.comparator.json"
+  "comparator": "Challenges/C5.comparator.json",
+  "accepted_revision": "27853e05f88e10d7923347bf1bc2a7f7ad9e5ec9",
+  "acceptance_record": "reviews/CONTRACTS/C5-Entropy-Acceptance.md"
 }

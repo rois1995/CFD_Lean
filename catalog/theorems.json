@@ -14550,7 +14550,7 @@
       "id": "C5-FE",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14563,7 +14563,7 @@
       "id": "C5-FE",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14576,7 +14576,7 @@
       "id": "C5-SSP",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14589,7 +14589,7 @@
       "id": "C5-SSP",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14602,7 +14602,7 @@
       "id": "C5-SSP",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14615,7 +14615,7 @@
       "id": "C5-HO",
       "milestone": "C5",
       "module": "CFDLean.Entropy.Scalar.FluxCriterion",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14628,7 +14628,7 @@
       "id": "C5-HO",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14641,7 +14641,7 @@
       "id": "C5-HO",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14654,7 +14654,7 @@
       "id": "C5-HO",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14667,7 +14667,7 @@
       "id": "C5-HO",
       "milestone": "C5",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14680,7 +14680,7 @@
       "id": "MD64-B",
       "milestone": "MD64",
       "module": "CFDLean.Entropy.Scalar.ClosedMesh",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -14693,7 +14693,7 @@
       "id": "MD64-B",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14706,7 +14706,7 @@
       "id": "MD64-B",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -14719,7 +14719,7 @@
       "id": "MD64-B",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -14732,7 +14732,7 @@
       "id": "MD64-B",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14745,7 +14745,7 @@
       "id": "MD64-E1",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14758,7 +14758,7 @@
       "id": "MD64-E1",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14771,7 +14771,7 @@
       "id": "MD64-E1",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14784,7 +14784,7 @@
       "id": "MD64-E2",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14797,7 +14797,7 @@
       "id": "MD64-E2",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14810,7 +14810,7 @@
       "id": "MD64-E2",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14823,7 +14823,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "method-free"
@@ -14836,7 +14836,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "method-free"
@@ -14849,7 +14849,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "method-free"
@@ -14862,7 +14862,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "method-free"
@@ -14875,7 +14875,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14888,7 +14888,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14901,7 +14901,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14914,7 +14914,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14927,7 +14927,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14940,7 +14940,7 @@
       "id": "MD64-E-ENT",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -14953,7 +14953,7 @@
       "id": "MD64-RUN",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14966,7 +14966,7 @@
       "id": "MD64-RUN",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14979,7 +14979,7 @@
       "id": "MD64-RUN",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -14992,7 +14992,7 @@
       "id": "MD64-RUN",
       "milestone": "MD64",
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

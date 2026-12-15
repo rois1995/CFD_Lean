@@ -1418,12 +1418,12 @@
       "label": "Binary64 prefix bounds for periodic 1D and Cartesian 2D",
       "parent": "machine_arithmetic",
       "kind": "certificate",
-      "status": "review",
+      "status": "accepted",
       "evidence": [
         {
           "id": "MD64-B",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
           ]
@@ -1431,7 +1431,7 @@
         {
           "id": "MD64-E1",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
           ]
@@ -1439,7 +1439,7 @@
         {
           "id": "MD64-E2",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
           ]
@@ -1447,7 +1447,7 @@
         {
           "id": "MD64-RUN",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
           ]
@@ -1462,12 +1462,12 @@
       "label": "First-order physical entropy on periodic Euler meshes",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "review",
+      "status": "accepted",
       "evidence": [
         {
           "id": "MD64-E-ENT",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
           ]

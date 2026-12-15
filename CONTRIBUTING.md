@@ -44,7 +44,11 @@ Both branches still require pull requests and resolved review conversations, and
 Tag a verified release with an annotated `vMAJOR.MINOR.PATCH` tag on its exact `main` merge commit. Record that commit,
 the passing release PR and the catalog, specification and evidence paths in the release notes. Build `fv1d` from
 the tagged revision for the release executable. Run a small case with the packaged binary and publish the
-binary's SHA-256 file alongside it. Scientific acceptance remains recorded in the milestone review records.
+binary's SHA-256 file alongside it for public packages. For the qualified finite-volume release, publish source and
+documentation through the ordinary reference tags. Keep the built tagged bundle, production qualification files,
+signatures and bundle digests in the approved private distribution channel. Mark hosted unsigned review fixtures
+as `not for distribution`. Scientific acceptance remains recorded in the milestone review records.
+[Qualified release runbook](docs/guides/qualified-release.md).
 
 Before opening the release PR, check the migration guide against the shipped case decoders, drivers and saved
 manifest schema. Run the documented examples, regenerate the capability and import graphs, and build the

@@ -250,6 +250,7 @@ jobs:
             fi
           fi
           report="$RUNNER_TEMP/fp3-native"
+          printf '%s\n' 'Unsigned CI review fixture, not for distribution.' > "$report/NOT-FOR-DISTRIBUTION.txt"
           tar -czf "$report/fv1d.tar.gz" -C .lake/build/bin fv1d
           python3 - "$report" <<'PY'
           import hashlib
