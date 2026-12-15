@@ -1,0 +1,10 @@
+{
+  "challenge_module": "Challenges.C5",
+  "solution_module": "CFDLean.Verification.C5Verify",
+  "theorem_names": [
+    "CFDLean.Verification.C5Verify.first_order_cell_entropy",
+    "CFDLean.Verification.C5Verify.first_order_total_entropy"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

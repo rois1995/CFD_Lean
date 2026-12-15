@@ -1,0 +1,45 @@
+name: C5 entropy controls
+
+on:
+  pull_request:
+    branches: [develop, main, 'feat/**']
+    paths:
+      - '.github/workflows/c5-entropy.yml'
+      - 'CFDLean/Entropy/Scalar/**'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Verification/C5*.lean'
+      - 'Challenges/C5*'
+      - 'benchmarks/ReviewCases/C5*'
+      - 'benchmarks/ReviewCases/c5_*'
+      - 'FVMain.lean'
+      - 'FV1DUnifiedDriver.lean'
+      - 'RunOutput.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c5-entropy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controls:
+    name: Exact rational entropy controls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build trusted statements and verify the first-order controls
+        run: |
+          set -o pipefail
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.C5Verify
+          ~/.elan/bin/lake build +Challenges.C5
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/C5FirstOrderControls.lean

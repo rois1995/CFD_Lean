@@ -8,6 +8,7 @@ import CFDLean.Verification.BurgersB2Verify
 import CFDLean.Verification.BurgersB3Verify
 import CFDLean.Verification.BurgersB3bVerify
 import CFDLean.Verification.BurgersB4Verify
+import CFDLean.Verification.C5Verify
 import CFDLean.Verification.BurgersE0SharedVerify
 import CFDLean.Verification.BurgersE0bVerify
 import CFDLean.Verification.BurgersE0cVerify
