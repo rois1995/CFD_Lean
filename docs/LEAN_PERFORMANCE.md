@@ -218,3 +218,21 @@ and Forward Euler projections of its prepared stage. Check complete paired
 runs for identical outputs and failed-stage diagnostics. Apply the same
 pattern to another scheme when profiling shows that the work saved outweighs
 the cost of retaining the traces.
+
+The Cartesian Burgers interval checker passes materialized traces to the
+face consumers and stores the face coefficients and cell rates in vectors.
+Its earlier function-valued rate lookup recomputed the entire cell-rate
+array for each inspected cell. The native checker profile showed GMP
+arithmetic and allocation inside the repeated trace lift even on an
+8 × 8 mesh. The stored stage data is recomputed for each FE input.
+The trace equality and interval rate relation justify the same ordered
+calculation and preserve the CFL cap.
+
+
+The Euler line and Cartesian checkers also use materialized packed component
+vectors while checking a stage. Returning an index function that repacks
+all state components on each projection repeats allocation and interval
+arithmetic. Retain the component vectors and the already checked raw WENO
+side samples through the stage's flux and rate consumers. Refresh them
+when the FE input changes. Euler pressure and speed enclosures remain
+state dependent even on a fixed mesh.

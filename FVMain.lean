@@ -5,6 +5,8 @@ import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.EulerIntervalTrajectory
+import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
+import CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineFaces
 import FV1DUnifiedDriver
 import CaseFile
 
@@ -15,7 +17,7 @@ open CFDLean.Exec.FV1D (burgersStep)
 private def usageFV : String :=
   "usage: fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] \
           [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN] [--e1i-budget NUM/DEN --e1i-width NUM/DEN]\n" ++
-  "          [--e1e-budget NUM/DEN --e1e-width NUM/DEN]"
+  "          [--e1e-budget NUM/DEN --e1e-width NUM/DEN] [--md64-trace FILE | --md64-timesteps FILE]"
 
 private def integral (w u : Array Float) : Float := (Array.zipWith (· * ·) w u).sum
 
@@ -323,6 +325,7 @@ private structure RunSetup where
   limiterLabel : Option String := none
   certificateUnavailable : Option String := none
   invariantDomain : Option CaseFile.InvariantDomain := none
+  nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -330,7 +333,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     (r : FV1D.ReconstructionOption Float) (mesh : FV1D.MeshOption Float) (w xs : Array Float)
     (setup : RunSetup) (dump : Bool) (options : NumericalOptions) (output : Option RunOutput.Options)
     (args : List String) (path : FV.Contracts.Certification.Path) (legacyEligible : Bool)
-    (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+    (request : Option FV.Contracts.Certification.GuaranteeRequest)
+    (nativeBranches : Array S → Except String Json := fun _ => .ok .null) : IO UInt32 := do
   let h := if setup.flux == "hll" || setup.invariantDomain.isSome then 1 else minArray w
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
@@ -370,6 +374,18 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       return (revision, ← sha256 #["--zero", "--", executable.toString])
     FV.Contracts.Certification.collectGuarantees path request w.size plan.count options.cfl options.cflMax initial row provenance
   let caseSha256 := caseSourceDigest setup.extra
+  let capture ← setup.nativeTrace.mapM fun recording =>
+    let word := CaseFile.word
+    FV.Contracts.Multidimensional.NativeCapture.start recording physics h row initial [
+      ("driver", toJson "fv1d"), ("model", toJson modelName), ("flux", toJson setup.flux),
+      ("reconstruction", toJson spatial), ("limiter", toJson limiterLabel),
+      ("integrator", toJson (integratorName options.integrator)), ("timestep_policy", toJson options.schedule.name),
+      ("guard", toJson "fv1d-observeLegacyCfl"), ("prepared", toJson false),
+      ("components", toJson columns), ("n", toJson w.size), ("geometry", toJson setup.meshKind),
+      ("width_words", toJson (w.map word)), ("gamma_word", toJson (setup.gamma.map word)),
+      ("weno_epsilon_word", toJson (epsilon.map word)), ("case_sha256", toJson caseSha256),
+      ("target_word", toJson (options.schedule.target.map word)), ("cfl_word", toJson (word options.cfl)),
+      ("cfl_max_word", toJson (word options.cflMax))] nativeBranches
   let highOrder ← (certificateOutput.bind fun _ => request).bind (fun request =>
     request.highOrder.map (fun entry => (request, entry))) |>.mapM fun (request, entry) =>
       FV.Contracts.HighOrderBinary64.collectNative path request entry caseSha256 w.size plan.count
@@ -387,6 +403,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     writer.sample 0 0 0 (rows initial) (some options.cfl) none
     writer.diagnostics.flush
   let result ← evolve physics options plan h initial fun saved => do
+    if let some trace := capture then trace.observe saved
     certificates.observe saved
     if let some collector := guarantees then collector.observe saved
     if let some collector := highOrder then
@@ -403,6 +420,10 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .ok values => pure values
     | .error msg =>
       IO.eprintln s!"fv1d: {msg}"
+      return 2
+  if let some trace := capture then
+    try trace.finish steps time final catch err =>
+      IO.eprintln s!"fv1d: {err}"
       return 2
   let exact ← match reference time with
     | .ok values => pure values
@@ -493,7 +514,8 @@ private def wordsSha256 (words : Array String) : String :=
 /-- Run a resolved case through the unified interface. The case was validated before this call. -/
 private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : CaseFile.Resolved)
     (cellsOverride snapshotOverride : Option Nat) (dump : Bool) (output : Option RunOutput.Options)
-    (args : List String) (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+    (args : List String) (request : Option FV.Contracts.Certification.GuaranteeRequest)
+    (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request) : IO UInt32 := do
   let c := res.case
   let n := res.mesh.widths.size
   let r : FV1D.ReconstructionOption Float := match c.scheme with
@@ -548,7 +570,8 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     ("constants", toJson (c.constants.map fun k => Json.mkObj [("name", toJson k.name), ("value", toJson k.source)]))]
     ++ extra)
   let run {S : Type} (model : FV1DDriver.Model) (physics : Physics S) (initial : Array S)
-      (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup) :=
+      (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup)
+      (nativeBranches : Array S → Except String Json := fun _ => .ok .null) :=
     let setup := if let some selection := c.invariantDomain then
       { setup with
         invariantDomain := some selection
@@ -564,7 +587,7 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
       | _ => setup
     driveUnified model physics initial columns row reference certificates r mesh w xs setup dump options output args
-      ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request
+      ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request nativeBranches
   let dispatch : IO UInt32 ← match c.model with
   | .burgers => do
     let initial := res.initial.map (·[0]!)
@@ -598,13 +621,20 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       IO.eprintln s!"fv1d: $.initial_condition: cell {i} is not admissible for the solver (gamma = {sci γ})"
       return 1
     let setup : RunSetup :=
-      { meshKind, gamma := some γ, extra := [("case", caseJson)], errors := c.exact.isSome,
+      { meshKind, gamma := some γ, nativeTrace, extra := [("case", caseJson)], errors := c.exact.isSome,
         modelParameters := [("gamma", RunOutput.number γ),
           ("initial_condition", initialCondition [("gamma", RunOutput.number γ)])] }
     let physics := if c.invariantDomain.isSome then eulerInvariantPhysics r dx n γ valid
       else eulerPhysics r mesh n γ valid
+    let nativeBranches (u : Array State) := do
+      let (method, epsilon) : FV.Contracts.Multidimensional.EulerLineMethod × Float ← match r with
+        | .firstOrder => pure (.firstOrder, 0)
+        | .muscl .vanLeer => pure (.vanLeer, 0)
+        | .wenoJS5 epsilon => pure (.weno, epsilon)
+        | _ => throw "scope-mismatch"
+      return FV.Contracts.Multidimensional.eulerLineBranches method dx epsilon valid u
     pure (run .euler physics initial eulerColumns
-      (fun q => [q 0, q 1, q 2]) {} setup)
+      (fun q => [q 0, q 1, q 2]) {} setup nativeBranches)
   | .advection velocity => do
     let setup : RunSetup :=
       { meshKind, flux := "upwind", fluxDisplay := "Upwind", extra := [("case", caseJson)], errors := c.exact.isSome,
@@ -613,9 +643,19 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       ["u"] (fun q => [q]) {} setup)
   dispatch
 
+private def md64LineEligible (c : CaseFile.Case) : Bool :=
+  let isEuler := match c.model with | .euler _ => true | _ => false
+  let uniform := match c.grading with | .uniform => true | _ => false
+  let supported := match c.scheme with
+    | .firstOrder | .weno _ => true
+    | .muscl limiter => limiter == "vanleer"
+  let target := match c.time.stop with | .finalTime t => 0 < t | .steps _ => false
+  isEuler && uniform && supported && target && c.time.integrator == "ssprk3" && c.invariantDomain.isNone
+
 /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
 private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options)
-    (request : Option FV.Contracts.Certification.GuaranteeRequest) : IO UInt32 := do
+    (request : Option FV.Contracts.Certification.GuaranteeRequest) (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request) :
+    IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
@@ -630,6 +670,7 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   let c ← match CaseFile.decode text with
     | .ok c => pure c
     | .error e => return ← invalid e
+  if nativeTrace.isSome && !md64LineEligible c then return ← invalid "md64: unsupported-route"
   if let .muscl "barth-jespersen" := c.scheme then
     let budget := output.any (fun o => o.e1Budget.isSome || o.e1sBudget.isSome || o.interval.isSome || o.eulerInterval.isSome)
     if c.invariantDomain.isNone && (request.isSome || budget) then
@@ -641,17 +682,23 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   let res ← match CaseFile.resolve c cells (some 0) with
     | .ok r => pure r
     | .error e => return ← invalid e
+  if nativeTrace.isSome then
+    if let .weno _ := c.scheme then
+      if res.mesh.widths.size < 5 then return ← invalid "md64: unsupported-route"
   let content := (Json.parse text).toOption.getD Json.null
   let snapshotOverride := if rawArgs.contains "--snapshot-every" then output.map (·.every) else none
   let output := output.map fun o => match snapshotOverride, c.snapshotEvery with
     | none, some k => { o with every := k }
     | _, _ => o
-  runCase path bytes content res cells snapshotOverride dump output args request
+  runCase path bytes content res cells snapshotOverride dump output args request nativeTrace
 
 def main (args : List String) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
+  let (args, nativeTrace) ← match FV.Contracts.Multidimensional.NativeCapture.parseOption args with
+    | .ok result => pure result
+    | .error msg => return ← bad msg
   let (args, requestFile) ← match FV.Contracts.Certification.splitGuarantees args with
     | .ok result => pure result
     | .error msg => return ← bad msg
@@ -667,4 +714,4 @@ def main (args : List String) : IO UInt32 := do
       match FV.Contracts.Certification.parseGuarantees bytes with
       | .error msg => return ← bad msg
       | .ok value => pure (some value)
-  caseMain rawArgs args output request
+  caseMain rawArgs args output request nativeTrace

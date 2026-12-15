@@ -1,0 +1,141 @@
+{
+  "scope": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-proposal.md",
+  "status": "pending",
+  "baseline": "cdb77305a63c9221f4708a3e59f3194253ca7d6a",
+  "results": [
+    {
+      "id": "MD64-B",
+      "claim": "The first-order, directional van Leer MUSCL and Cartesian WENO Rusanov SSPRK3 routes of periodic Cartesian Burgers have exact discrete trajectory bounds for all certified binary64 prefixes. The exact geometric quadratic-entropy criterion and first-order fallback apply to shared periodic face transfers.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound"
+      ]
+    },
+    {
+      "id": "MD64-E1",
+      "claim": "Plain periodic uniform Euler 1D with Rusanov and SSPRK3 has exact discrete trajectory bounds for first order, van Leer MUSCL and WENO-JS5, with positive audited thermodynamic and geometric margins.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound"
+      ]
+    },
+    {
+      "id": "MD64-E2",
+      "claim": "The plain periodic Cartesian Euler 2D first-order, directional van Leer MUSCL and normal WENO plus transverse CWENO Rusanov SSPRK3 profiles have exact discrete trajectory bounds and audited positive thermodynamic and geometric margins.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound"
+      ]
+    },
+    {
+      "id": "MD64-E-ENT",
+      "claim": "The exact first-order periodic 1D and 2D Euler Rusanov paths satisfy the local convex physical-entropy balance, global inequality and componentwise conservation under the face and CFL conditions, also through SSPRK3 when the conditions hold at all actual FE inputs.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        15,
+        17
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved"
+      ]
+    },
+    {
+      "id": "MD64-RUN",
+      "claim": "Actual compiled native executions of all nine fixed periodic profiles complete the prescribed nonconstant trajectories with checked prefix bounds, discriminating refusals and independent evidence. The three-grid empirical study isolates time error before interpreting spatial rates.",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound"
+      ]
+    }
+  ],
+  "reviewed_proposal_revision": "64524786682efd8a28818b32fc800f47ac5dbb38",
+  "freeze_record": "reviews/CONTRACTS/FV-Multidimensional-Contract-Freeze.md",
+  "comparator": "Challenges/MD64.comparator.json"
+}

@@ -108,6 +108,18 @@ abbrev mesh (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n ni nb) 
       | .inl f => .inl (.inl (f, true))
       | .inr f => .inr f }
 
+/-- Face endpoint equality determines the complete ordered incidence row independently of geometry. -/
+theorem incidences_eq_of_incidentCell {α β : Type} {n ni nb : Nat}
+    (l : Mesh2D.Mesh α n ni nb) (r : Mesh2D.Mesh β n ni nb)
+    (lt : Topology α n ni nb) (rt : Topology β n ni nb)
+    (same : ∀ i, incidentCell l i = incidentCell r i) (c : Fin n) :
+    (mesh l lt).incidences c = (mesh r rt).incidences c := by
+  have pushes : pushIncidence l = pushIncidence r := by
+    funext row i
+    exact congrArg (fun c : Fin n => row.set c.val ((row.get c).push i)) (same i)
+  change (incidenceRows l).get c = (incidenceRows r).get c
+  simp only [incidenceRows, pushes]
+
 def cellIndex (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n ni nb) :
     CellIndex (mesh records topology) where
   slot := fun i => ⟨i.val, by simp⟩

@@ -14674,6 +14674,331 @@
       ],
       "summary": "A successful exact-rational high-order tableau callback dissipates total entropy and preserves mass at the step output under the real embedding.",
       "source": "specifications/CONTRACTS-C5-ENTROPY-results.json (C5-HO)"
+    },
+    {
+      "name": "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change",
+      "id": "MD64-B",
+      "milestone": "MD64",
+      "module": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The difference in quadratic entropy equals the weighted face production and the squared candidate increment.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-B)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound",
+      "id": "MD64-B",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked Cartesian SSPRK3 steps preserve mass and the accepted total quadratic entropy bound.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-B)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance",
+      "id": "MD64-B",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Row-repeated first-order and directional MUSCL advances reduce to the corresponding line update.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-B)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance",
+      "id": "MD64-B",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant transverse data reduce Cartesian WENO to the shared line transfer with exact face quadrature.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-B)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound",
+      "id": "MD64-B",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Cartesian Burgers checker bounds every accepted prefix and all recorded stages.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-B)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound",
+      "id": "MD64-E1",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Euler line interval transfer and rate operations enclose the corresponding exact stage.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E1)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+      "id": "MD64-E1",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted Euler line step bounds all six slots and enforces the audited thermodynamic margins.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E1)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound",
+      "id": "MD64-E1",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Euler line prefix certification composes the exact stages at the recorded binary64 times.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E1)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound",
+      "id": "MD64-E2",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Cartesian Euler interval stage encloses the same real update and rate on the indexed mesh.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E2)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound",
+      "id": "MD64-E2",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted Cartesian Euler step bounds all six slots and verifies thermodynamic margins.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E2)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound",
+      "id": "MD64-E2",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Cartesian Euler checker preserves the enclosure at every accepted prefix.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E2)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Physical entropy is convex on the admissible conservative Euler 2D states.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Physical entropy is convex on the admissible conservative Euler line states.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "An exact Euler contact satisfies the Rusanov face-entropy inequality under the stated speed bound.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "status": "pending",
+      "layer": "Entropy framework",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Physical entropy is strictly convex along the positive-density constant-pressure contact family.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "First-order Euler line SSPRK3 obeys the local integrated physical-entropy inequality under its stage conditions.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "First-order Euler line SSPRK3 bounds total physical entropy under its stage conditions.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic Euler line SSPRK3 preserves every conserved component.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "First-order Cartesian Euler SSPRK3 obeys the local physical-entropy inequality under its stage conditions.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Cartesian stage inequalities yield the volume-weighted total physical-entropy bound.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved",
+      "id": "MD64-E-ENT",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic Cartesian Euler SSPRK3 preserves the volume-weighted sum of every conserved component.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-E-ENT)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound",
+      "id": "MD64-RUN",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The certified stage bounds imply the width, volume-weighted error and component budgets.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-RUN)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+      "id": "MD64-RUN",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stage rate check implies the exact local Courant cap.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-RUN)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound",
+      "id": "MD64-RUN",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted admissibility predicate determines the branch used for the corresponding exact state.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-RUN)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound",
+      "id": "MD64-RUN",
+      "milestone": "MD64",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Accepted thermodynamic margins prove the exact density and pressure floors.",
+      "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-RUN)"
     }
   ]
 }

@@ -82,13 +82,13 @@
       "source": "Benchmarks",
       "target": "Entry points",
       "kind": "import",
-      "count": 11
+      "count": 14
     },
     {
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 104
+      "count": 112
     },
     {
       "source": "Benchmarks",
@@ -124,7 +124,7 @@
       "source": "Entropy",
       "target": "Discrete",
       "kind": "import",
-      "count": 1
+      "count": 2
     },
     {
       "source": "Entropy",
@@ -154,25 +154,25 @@
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
-      "count": 19
+      "count": 25
     },
     {
       "source": "Exec",
       "target": "Discrete",
       "kind": "import",
-      "count": 7
+      "count": 9
     },
     {
       "source": "Exec",
       "target": "Entropy",
       "kind": "import",
-      "count": 3
+      "count": 4
     },
     {
       "source": "Exec",
       "target": "Entry points",
       "kind": "import",
-      "count": 3
+      "count": 10
     },
     {
       "source": "Exec",
@@ -190,7 +190,7 @@
       "source": "Exec",
       "target": "Time",
       "kind": "import",
-      "count": 1
+      "count": 2
     },
     {
       "source": "Foundations",
@@ -364,7 +364,7 @@
       "source": "Verification",
       "target": "Exec",
       "kind": "import",
-      "count": 85
+      "count": 100
     },
     {
       "source": "Verification",

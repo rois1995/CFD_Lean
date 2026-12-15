@@ -1,0 +1,325 @@
+name: MD64 native replay
+
+on:
+  pull_request:
+    branches: [develop, main, 'proposal/**', 'feat/**']
+    paths:
+      - '.github/workflows/fv-multidimensional.yml'
+      - 'CFDLean/Entropy/Scalar/**'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Verification/FVMultidimensional*.lean'
+      - 'CFDLean/Verification/MD64*.lean'
+      - 'Challenges/MD64*'
+      - 'benchmarks/ReviewCases/MD64Refusals.lean'
+      - 'scripts/replay_md64_legacy.py'
+      - 'CFDLean/Exec/E1/EulerInterval*.lean'
+      - 'benchmarks/MD64*Replay.lean'
+      - 'benchmarks/ReviewCases/multidimensional_*.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.toml'
+      - 'FV1DUnifiedDriver.lean'
+      - 'FVMain.lean'
+      - 'FV2Burgers.lean'
+      - 'FV2Main.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: md64-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  burgers:
+    name: Cartesian Burgers exact controls and native prefixes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and verify the actual native paths
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.FVMultidimensionalBurgers fv2d md64BurgersReplay
+          report="$RUNNER_TEMP/md64-cartesian"
+          mkdir -p "$report"
+          python3 benchmarks/ReviewCases/multidimensional_entropy_oracle.py > "$report/exact.json"
+          python3 benchmarks/ReviewCases/multidimensional_burgers_replay.py .lake/build/bin/fv2d .lake/build/bin/md64BurgersReplay "$report/native"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv2d .lake/build/bin/md64BurgersReplay lean-toolchain lake-manifest.json
+            (cd "$report" && find . -type f ! -name provenance.txt -print0 | sort -z | xargs -0 sha256sum)
+          } > "$report/provenance.txt"
+      - name: Upload the exact cases and qualified machine replay
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-cartesian-burgers
+          path: ${{ runner.temp }}/md64-cartesian/
+          if-no-files-found: error
+
+  euler-line:
+    name: Euler line margins and native prefixes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and verify the actual native paths
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.FVMultidimensionalEulerLine fv1d md64EulerLineReplay
+          report="$RUNNER_TEMP/md64-euler-line"
+          mkdir -p "$report"
+          python3 benchmarks/ReviewCases/multidimensional_euler_line_replay.py .lake/build/bin/fv1d .lake/build/bin/md64EulerLineReplay "$report/native"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv1d .lake/build/bin/md64EulerLineReplay lean-toolchain lake-manifest.json
+            (cd "$report" && find . -type f ! -name provenance.txt -print0 | sort -z | xargs -0 sha256sum)
+          } > "$report/provenance.txt"
+      - name: Upload the exact cases and qualified machine replay
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-euler-line
+          path: ${{ runner.temp }}/md64-euler-line/
+          if-no-files-found: error
+
+  euler-cartesian:
+    name: Cartesian Euler margins and native prefixes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and verify the actual native paths
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.FVMultidimensionalEulerCartesian fv2d md64EulerCartesianReplay
+          report="$RUNNER_TEMP/md64-euler-cartesian"
+          mkdir -p "$report"
+          python3 benchmarks/ReviewCases/multidimensional_euler_cartesian_replay.py .lake/build/bin/fv2d .lake/build/bin/md64EulerCartesianReplay "$report/native"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv2d .lake/build/bin/md64EulerCartesianReplay lean-toolchain lake-manifest.json
+            (cd "$report" && find . -type f ! -name provenance.txt -print0 | sort -z | xargs -0 sha256sum)
+          } > "$report/provenance.txt"
+      - name: Upload the exact cases and qualified machine replay
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-euler-cartesian
+          path: ${{ runner.temp }}/md64-euler-cartesian/
+          if-no-files-found: error
+
+  independent-oracles:
+    name: Independent discrete trajectories and physical entropy
+    needs: [burgers, euler-line, euler-cartesian]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: md64-cartesian-burgers
+          path: ${{ runner.temp }}/native-invoices/md64-cartesian-burgers/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: md64-euler-line
+          path: ${{ runner.temp }}/native-invoices/md64-euler-line/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: md64-euler-cartesian
+          path: ${{ runner.temp }}/native-invoices/md64-euler-cartesian/
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build the typed refusal fixture and its imports
+        run: ~/.elan/bin/lake build --wfail +ReviewCases.MD64Refusals
+      - name: Evaluate each fixed profile and the Euler jump cases
+        run: |
+          set -euo pipefail
+          incoming="$RUNNER_TEMP/native-invoices"
+          report="$RUNNER_TEMP/md64-independent"
+          mkdir -p "$report"
+          for route in cartesian-burgers euler-line euler-cartesian; do
+            source="$incoming/md64-$route"
+            cmp <(git rev-parse HEAD 'HEAD^{tree}') <(head -2 "$source/provenance.txt")
+            (cd "$source" && awk 'index($2, "./") == 1' provenance.txt | tee "$report/$route.inputs" | sha256sum -c -)
+            cp "$source/provenance.txt" "$report/$route.source"
+            for scheme in first-order muscl weno-js5; do
+              directory="$source/native/$scheme"
+              python3 benchmarks/ReviewCases/multidimensional_shadow_oracle.py \
+                "$directory/native.json" "$directory/checked.json" > "$report/$route-$scheme.json"
+            done
+            if [ "$route" != cartesian-burgers ]; then
+              directory="$source/native/jump"
+              python3 benchmarks/ReviewCases/multidimensional_shadow_oracle.py \
+                "$directory/native.json" "$directory/checked.json" > "$report/$route-jump.json"
+            fi
+          done
+          python3 benchmarks/ReviewCases/multidimensional_euler_entropy_oracle.py \
+            "$incoming/md64-euler-line/native/first-order/native.json" \
+            "$incoming/md64-euler-cartesian/native/first-order/native.json" > "$report/euler-entropy.json"
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/MD64Refusals.lean \
+            "$incoming/md64-euler-line/native/weno-js5/native.json" | tee "$report/typed-refusals.json"
+          (cd "$report" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-independent-controls
+          path: ${{ runner.temp }}/md64-independent/
+          if-no-files-found: error
+
+  convergence:
+    name: Spatial and temporal convergence (${{ matrix.family }})
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [burgers, euler-line, euler-cartesian]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Run saved-timestep refinements against cell averages
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: |
+          ~/.elan/bin/lake build --wfail fv1d fv2d
+          report="$RUNNER_TEMP/md64-convergence"
+          mkdir -p "$report"
+          python3 benchmarks/ReviewCases/multidimensional_convergence.py .lake/build/bin/fv1d .lake/build/bin/fv2d \
+            "$report" --family "$FAMILY"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv1d .lake/build/bin/fv2d lean-toolchain lake-manifest.json
+            (cd "$report" && find . -type f ! -name provenance.txt -print0 | sort -z | xargs -0 sha256sum)
+          } > "$report/provenance.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-convergence-${{ matrix.family }}
+          path: ${{ runner.temp }}/md64-convergence/
+          if-no-files-found: error
+
+  legacy:
+    name: Released manifests, CSV and legacy Euler p80
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build both revisions and compare the ordinary outputs
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail fv1d fv2d
+          report="$RUNNER_TEMP/md64-legacy"
+          mkdir -p "$report"
+          for reference in 4d17caac6b913ad27d4f5ec26f5c707cde8551db cdb77305a63c9221f4708a3e59f3194253ca7d6a; do
+            baseline="$RUNNER_TEMP/md64-baseline-${reference:0:8}"
+            git worktree add --detach "$baseline" "$reference"
+            cmp lean-toolchain "$baseline/lean-toolchain"
+            cmp lake-manifest.json "$baseline/lake-manifest.json"
+            mkdir -p "$baseline/.lake"
+            ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+            cp -a --reflink=auto .lake/build "$baseline/.lake/build"
+            (cd "$baseline" && ~/.elan/bin/lake build --wfail fv1d fv2d)
+            python3 scripts/replay_md64_legacy.py "$baseline/.lake/build/bin" \
+              .lake/build/bin "$(git rev-parse HEAD)" "$reference" | tee "$report/$reference.jsonl"
+            git worktree remove "$baseline"
+          done
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum lean-toolchain lake-manifest.json
+            (cd "$report" && sha256sum ./*.jsonl)
+          } > "$report/provenance.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-release-regressions
+          path: ${{ runner.temp }}/md64-legacy/
+          if-no-files-found: error
+
+  comparator:
+    name: Paranoid comparator (${{ matrix.config }})
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [MD64, C5, HighOrderBinary64, BlocksBLK, BlocksHO, BlocksHLLX, FV1DUnified, FV1DNonuniformArray]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Make space for external kernels and enable their sandbox
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compare statements with Lean and the external kernels
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          config="Challenges/$CONFIG.comparator.json"
+          challenge=$(jq -er '.challenge_module' "$config")
+          solution=$(jq -er '.solution_module' "$config")
+          report="$RUNNER_TEMP/md64-comparison"
+          mkdir -p "$report"
+          ~/.elan/bin/lake build "$solution" "$challenge"
+          ~/.elan/bin/lake comparator --paranoid --config "$config" 2>&1 | tee "$report/comparator.log"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum "$config" lean-toolchain lake-manifest.json
+            (cd "$report" && sha256sum comparator.log)
+          } > "$report/provenance.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: md64-comparator-${{ matrix.config }}
+          path: ${{ runner.temp }}/md64-comparison/
+          if-no-files-found: error

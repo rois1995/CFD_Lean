@@ -475,6 +475,22 @@
       <data key="node_parent">execution</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="md64_stage_bounds">
+      <data key="node_docs">["docs/guides/md64.md"]</data>
+      <data key="node_evidence">[{"id": "MD64-B", "paths": ["specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"], "status": "pending", "type": "result_ids"}, {"id": "MD64-E1", "paths": ["specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"], "status": "pending", "type": "result_ids"}, {"id": "MD64-E2", "paths": ["specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"], "status": "pending", "type": "result_ids"}, {"id": "MD64-RUN", "paths": ["specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">Binary64 prefix bounds for periodic 1D and Cartesian 2D</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">review</data>
+    </node>
+    <node id="md64_physical_entropy">
+      <data key="node_docs">["docs/guides/md64.md"]</data>
+      <data key="node_evidence">[{"id": "MD64-E-ENT", "paths": ["specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_kind">numerical_method</data>
+      <data key="node_label">First-order physical entropy on periodic Euler meshes</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">review</data>
+    </node>
     <edge source="cfd_lean" target="physics">
       <data key="edge_kind">contains</data>
     </edge>
@@ -650,6 +666,12 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="execution" target="unified_1d_euler_ssp_dispatch">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="md64_stage_bounds">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="md64_physical_entropy">
       <data key="edge_kind">contains</data>
     </edge>
   </graph>
