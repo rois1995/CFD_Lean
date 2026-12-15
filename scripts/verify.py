@@ -415,9 +415,17 @@ FV1D_WIDTH_DRIVER_SOURCES = {
 }
 
 
+HO64_DRIVER_BASE = "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2"
+HO64_DRIVER_SOURCES = {
+    "FVMain.lean": "bfcd0f2bbbdbc2bc9a935244d063f74e1e207e194cc722e03be56e3385cb3b73",
+    "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean": "e2d54673b2b5e47e2e7e885187db838b937f1306da17669759dc6b66120c7aad",
+}
+
+
 def blk_hllx_pre_driver(path, active):
     """Follow exact, audited driver successors when checking older pins."""
     for base, sources in (
+        (HO64_DRIVER_BASE, HO64_DRIVER_SOURCES),
         (FV1D_WIDTH_DRIVER_BASE, FV1D_WIDTH_DRIVER_SOURCES),
         (WENO_STAGE_DRIVER_BASE, WENO_STAGE_DRIVER_SOURCES),
         (WENO_LITERAL_DRIVER_BASE, WENO_LITERAL_DRIVER_SOURCES),
@@ -3343,7 +3351,7 @@ def ci_pre_profiles(path, active):
         if marker in active:
             start = active.index(marker)
             finish = active.index(tail, start)
-            if hashlib.sha256(active[start:finish]).hexdigest() == "467f305cd81724cff5c41e4e6693cf068889764ce1f7cba4e24d4784d9f0df87":
+            if hashlib.sha256(active[start:finish]).hexdigest() == "5cc37498f743ffa84c5da4104cc2615e110fba1fcb09e2d9f8933824c9711eea":
                 active = active[:start] + active[finish:]
         # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
@@ -6202,6 +6210,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
         "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
         "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
+        "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
+        "benchmarks/ReviewCases/high_order_binary64_oracle.py",
     ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",

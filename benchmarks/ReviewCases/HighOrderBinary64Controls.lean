@@ -50,6 +50,13 @@ def main : IO Unit := do
   | .ok _ => throw (IO.userError "half budget unexpectedly passed")
   let altered := {step with output := step.output.set! 2 (Float.ofBits (step.output[2]!.toBits + 1))}
   expectRun (checkMuscl half 1 input [altered]) 1 5 (.interval .wordBinding)
+  let second := { saved cfg dt step.output with number := 2 }
+  let frame := nativeStages cfg.method cfg.epsilonWord cfg.widthWord dt step.output
+  let fe3 := frame[4]
+  let changed := fe3.set! 2 (Float.ofBits (fe3[2]!.toBits + 1))
+  let broken := frame.set 4 changed
+  expectStage (checkStep cfg (musclBackend cfg method) 2 step.output checked.enclosed.frame[5] second (some broken))
+    4 (.interval .wordBinding)
   let zero : Array (Eval precision) := #[point 1, point 1, point 1, point (17/16), point (9/8),
     point (5/4), point (19/16), point (7/8)]
   let _ ← take "certain zero at FE input zero" (audit .vanLeer zero)

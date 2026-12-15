@@ -121,6 +121,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [label="CFDLean.Exec.FV.Contracts.GuaranteeRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.GuaranteeRequest", path="CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/IntervalStages.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/NativeChecks.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean"];
@@ -779,6 +780,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1663,6 +1666,7 @@ digraph {
   "FVMain" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.RunManifest" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];

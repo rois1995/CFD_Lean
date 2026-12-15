@@ -855,6 +855,13 @@
       "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/IntervalStages.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
       "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
@@ -5458,6 +5465,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
       "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "target": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -11646,6 +11667,13 @@
     {
       "source": "FVMain",
       "target": "CFDLean.Exec.E1.SharedSSPRK3",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

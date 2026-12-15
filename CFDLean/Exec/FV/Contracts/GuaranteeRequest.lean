@@ -48,6 +48,26 @@ private def budgetAt (o : CaseFile.Obj) (key : String) : Except String ℚ := do
   let some (denominator+1) := d.toNat? | throw problem
   return Rat.divInt numerator (denominator+1)
 
+def highOrderRequestKey : String := "burgers-high-order-weighted-l1"
+
+structure HighOrderRequest where
+  precision : Nat
+  widthBudget : ℚ
+  weightedBudget : ℚ
+  maxSteps : Nat
+
+private def highOrderRequest (j : Json) : Except String HighOrderRequest := do
+  let path := "$.methods." ++ highOrderRequestKey
+  let fields ← CaseFile.obj path j ["precision", "width_budget", "weighted_l1_budget", "max_steps"]
+  return ⟨← CaseFile.natAtLeast (fields.at "precision") 0 (← fields.req "precision"),
+    ← budgetAt fields "width_budget", ← budgetAt fields "weighted_l1_budget",
+    ← CaseFile.natAtLeast (fields.at "max_steps") 0 (← fields.req "max_steps")⟩
+
+def GuaranteeRequest.highOrder (request : GuaranteeRequest) : Option HighOrderRequest := do
+  let methods ← (request.source.getObjVal? "methods").toOption
+  let entry ← (methods.getObjVal? highOrderRequestKey).toOption
+  (highOrderRequest entry).toOption
+
 private def dyadicRequest (path : String) (j : Json) : Except String DyadicRequest := do
   let o ← CaseFile.obj path j ["precision", "width_budget", "error_budget"]
   return ⟨← CaseFile.natAtLeast (o.at "precision") 0 (← o.req "precision"),
@@ -105,7 +125,8 @@ def parseGuarantees (bytes : ByteArray) : Except String GuaranteeRequest := do
   let o ← CaseFile.obj "$" j ["schema_version", "methods"]
   let v ← CaseFile.natAtLeast "$.schema_version" 0 (← o.req "schema_version")
   if v != 1 then throw "$.schema_version: unsupported guarantees schema"
-  let methods ← CaseFile.obj "$.methods" (← o.req "methods") ("a-priori" :: families.map Family.key)
+  let methods ← CaseFile.obj "$.methods" (← o.req "methods") ("a-priori" :: highOrderRequestKey :: families.map Family.key)
+  let _ ← (methods.get? highOrderRequestKey).mapM highOrderRequest
   let dyadic := fun (f : Family) => (methods.get? f.key).mapM (dyadicRequest (methods.at f.key))
   return ⟨CaseFile.Sha256.hash bytes, source, ← dyadic .burgersDyadic, ← dyadic .musclDyadic,
     ← dyadic .eulerDyadic, ← (methods.get? Family.burgersShadow.key).mapM (shadowRequest "$.methods.burgers-shadow"),

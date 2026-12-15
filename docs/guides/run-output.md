@@ -217,6 +217,45 @@ links the exact tested executable, comparator reports and artifact digests.
 See the [SSPRK3 run contract](../../specifications/CONTRACTS-FP3-run-amendment-proposal.md)
 for the supported request, guard order and argument for the error bound.
 
+## Weighted binary64 evidence for high-order Burgers
+
+The optional `burgers-high-order-weighted-l1` method checks the arithmetic
+error for periodic Burgers with implicit uniform widths, Rusanov flux, van
+Leer MUSCL and SSPRK3. It follows the real shared discretization from the
+exact decoded initial words with the saved timestep words. Each step records
+five reconstructed native output slots, the final slot bound and the weighted
+L1 discrepancy limit. The record covers arithmetic error against these
+same discrete inputs and timesteps.
+
+Use a schema-version 1 guarantees file with the following method entry.
+
+```json
+{
+  "schema_version": 1,
+  "methods": {
+    "burgers-high-order-weighted-l1": {
+      "precision": 96,
+      "width_budget": "1/274877906944",
+      "weighted_l1_budget": "1/274877906944",
+      "max_steps": 128
+    }
+  }
+}
+```
+
+Run `fv1d --case CASE.json --output OUT --guarantees REQUEST.json`. The
+checker supports 6 to 64 cells and a requested limit of 1 to 128 steps.
+The device-independent CFL guard uses exact decoded values and requires
+`dt × radius / width ≤ 1/2` at each Euler input. A completed simulation
+can therefore report a certificate refusal with the first failing prefix
+and slot. A driver stop follows the ordinary exit and output behavior.
+
+Certification requires an administrator-installed qualification record for
+the method and executable digest under
+`/usr/share/cfdlean/ho-binary64-qualified/burgers-muscl-vanleer-ssprk3/`.
+Without it the method reports `native-qualification-unavailable`. The
+hosted replay builds a separate fixture record in a mount namespace.
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh
