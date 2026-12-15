@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-COMPOSABILITY-proposal.md",
-  "status": "frozen",
+  "status": "accepted",
   "baseline": "b0553dcc230fae0621895813d3927d11ebd17371",
   "results": [
     {
@@ -103,5 +103,7 @@
   ],
   "reviewed_proposal_revision": "8e21c8ddaa84852117de995ecc4b5b894ddd0fd9",
   "freeze_record": "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
-  "matrix_sha256": "7014c02f7f0881dd272241e88e93c5c564a44b8e30479b9781bae220f5ba3841"
+  "matrix_sha256": "7014c02f7f0881dd272241e88e93c5c564a44b8e30479b9781bae220f5ba3841",
+  "acceptance_record": "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
+  "accepted_revision": "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2"
 }

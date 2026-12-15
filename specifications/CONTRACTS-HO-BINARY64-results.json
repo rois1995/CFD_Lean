@@ -1,0 +1,67 @@
+{
+  "scope": "specifications/CONTRACTS-HO-BINARY64-proposal.md",
+  "status": "proposed",
+  "baseline": "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2",
+  "results": [
+    {
+      "id": "HO64-REF",
+      "claim": "Bind the decoded input, saved steps and both exact-real SSPRK3 trajectories with weighted L1 comparison.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        10,
+        11,
+        15,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "HO64-MUSCL",
+      "claim": "Enclose and bound observed van Leer MUSCL states at every accepted SSPRK3 stage and prefix.",
+      "principles": [
+        1,
+        7,
+        9,
+        10,
+        11,
+        12,
+        16,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "HO64-RUN",
+      "claim": "Bind the compiled fv1d observations to a scoped, qualified and replayable method record with explicit failure.",
+      "principles": [
+        1,
+        2,
+        7,
+        14,
+        16,
+        17,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "HO64-WENO",
+      "claim": "Extend the same rigorous stage and prefix certificate to WENO-JS5 with owned native and rational controls.",
+      "principles": [
+        1,
+        2,
+        7,
+        9,
+        11,
+        12,
+        16,
+        17,
+        18
+      ],
+      "declarations": []
+    }
+  ]
+}
