@@ -4,7 +4,9 @@ import CFDLean.Exec.PeriodicMUSCL
 import CaseFile.Indexed
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.CartesianBurgers
+import CFDLean.Exec.FV.CartesianEuler
 import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
+import CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches
 
 open CFDLean.Exec.Mesh2D Lean
 
@@ -74,17 +76,22 @@ private def report2d (c : CaseFile.Indexed.Case) (dt : Float) (steps : Nat) {S :
 
 open CaseFile.Planar (EulerCell eulerCell) in
 private def eulerCellModel (gamma : Float) : Model Float (Area Float) EulerCell :=
-  let valid := CaseFile.Planar.eulerAdmissible gamma
-  let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid (eulerCell u) = true)
-    (fun u => valid (eulerCell u))
-  { zero := eulerCell base.zero
-    add := fun l r => eulerCell (base.add l.get r.get)
-    sub := fun l r => eulerCell (base.sub l.get r.get)
-    scale := fun a u => eulerCell (base.scale a u.get)
-    flux := fun area u => eulerCell (base.flux area u.get)
-    speed := fun area l r => base.speed area l.get r.get
-    admissible := fun u => valid u = true
-    testAdmissible := valid }
+  CartesianEuler.model gamma Float.abs Float.sqrt max (CaseFile.Planar.eulerAdmissible gamma)
+
+open CaseFile.Planar (EulerCell eulerCell) in
+theorem FV2Driver.eulerCellModel_eq_nativeComponents (gamma : Float) :
+    let valid := CaseFile.Planar.eulerAdmissible gamma
+    let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid (eulerCell u) = true)
+      (fun u => valid (eulerCell u))
+    eulerCellModel gamma = ({
+      zero := eulerCell base.zero
+      add := fun l r => eulerCell (base.add l.get r.get)
+      sub := fun l r => eulerCell (base.sub l.get r.get)
+      scale := fun a u => eulerCell (base.scale a u.get)
+      flux := fun area u => eulerCell (base.flux area u.get)
+      speed := fun area l r => base.speed area l.get r.get
+      admissible := fun u => valid u = true
+      testAdmissible := valid } : Model Float (Area Float) EulerCell) := rfl
 
 open CaseFile.Planar (EulerCell) in
 private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Float n ni nb)
@@ -101,12 +108,7 @@ private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Flo
   let indices := Indexed2D.cellIndex records topology
   let withTraces {T : Type} (u : Values EulerCell n)
       (consume : Fixed2D.Trace records topology EulerCell → T) : T :=
-    match reconstruction with
-    | none => consume (fun i => u[Indexed2D.incidentCell records i])
-    | some reconstruct =>
-      let coordinates : Components Float EulerCell := ⟨4, Vector.ofFn, Vector.get⟩
-      let stored := liftCells (m := mesh) model coordinates reconstruct stencil u.get
-      stored.use indices (Indexed2D.incidenceIndex records topology) consume
+    CartesianEuler.withTraces records topology model reconstruction stencil u consume
   let rate (area : Area Float) (left right : EulerCell) : Option Float :=
     if valid left && valid right then some (model.speed area left right) else none
   ⟨valid, "inadmissible Euler state",
@@ -477,6 +479,50 @@ theorem FV2Driver.burgersCartesian_weno_prepared_eq_native {n : Nat}
       (FV2Driver.burgersWenoPhysics r epsilon).1.fe dt u :=
   (FV2Driver.burgersWenoPhysics r epsilon).2.forward_eq u dt
 
+/-- Same coordinates and admissibility callback as the ordinary prepared Euler WENO route. -/
+def FV2Driver.eulerWenoPhysics {n : Nat} (r : CaseFile.Planar.Resolved n) (gamma epsilon : Float) :
+    (physics : FV1DDriver.Physics CaseFile.Planar.EulerCell) × FV1DDriver.LegacyPreparation physics :=
+  let model := eulerCellModel gamma
+  periodicWenoPhysics r model (CartesianEuler.components Float) (rusanov model (1 / 2)) epsilon
+
+def FV2Driver.eulerCartesianForward {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (method : CartesianEuler.Method) (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    Array CaseFile.Planar.EulerCell :=
+  (@CartesianEuler.forward Float inferInstance wenoOfNat n inferInstance r.grid.mesh
+    (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam method (eulerCellModel gamma)
+    epsilon FV2Driver.periodicWenoQuadrature dt (Vector.ofFn fun i => u[i.val]!)).toArray
+
+theorem FV2Driver.eulerCartesian_firstOrder_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    (eulerPhysics r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) gamma
+      (fun _ => Vector.ofFn Fin.elim0) none (Reconstruction2D.stencilCells r.seam)).fe dt u =
+      FV2Driver.eulerCartesianForward r .firstOrder gamma epsilon dt u := rfl
+
+theorem FV2Driver.eulerCartesian_muscl_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    let topology := Periodic2D.generatedTopology n Nat.toFloat 0
+    (eulerPhysics r.grid.mesh topology gamma (fun _ => Vector.ofFn Fin.elim0)
+      (some (Reconstruction2D.directional r.grid.mesh topology .vanLeer))
+      (Reconstruction2D.stencilCells r.seam)).fe dt u =
+      FV2Driver.eulerCartesianForward r .vanLeer gamma epsilon dt u := rfl
+
+theorem FV2Driver.eulerCartesian_weno_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    (FV2Driver.eulerWenoPhysics r gamma epsilon).1.fe dt u =
+      FV2Driver.eulerCartesianForward r .weno gamma epsilon dt u := rfl
+
+theorem FV2Driver.eulerCartesian_weno_prepared_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    ((FV2Driver.eulerWenoPhysics r gamma epsilon).2.evaluate u).2 dt =
+      FV2Driver.eulerCartesianForward r .weno gamma epsilon dt u :=
+  (FV2Driver.eulerWenoPhysics r gamma epsilon).2.forward_eq u dt
+
+private def eulerCartesianBranchReport {n : Nat} (r : CaseFile.Planar.Resolved n) (method : CartesianEuler.Method)
+    (gamma epsilon : Float) (state : Array CaseFile.Planar.EulerCell) : Except String Json :=
+  .ok (@eulerCartesianBranches Float n inferInstance inferInstance wenoOfNat r.grid.mesh
+    (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam method (eulerCellModel gamma)
+    epsilon FV2Driver.periodicWenoQuadrature (Vector.ofFn fun i => state[i.val]!))
+
 private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     (r : CaseFile.Planar.Resolved n) (scheme : CaseFile.Reconstruction)
     (model : Model Float (Area Float) S) (coordinates : Components Float S)
@@ -745,11 +791,10 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
         "burgers", "rusanov", params, []⟩ caseJson dump output args (some prepare) nativeTrace
         (burgersWenoBranches r epsilon)
     | .euler gamma =>
-      let model := eulerCellModel gamma
-      let ⟨physics, prepare⟩ := periodicWenoPhysics r model ⟨4, Vector.ofFn, Vector.get⟩ (rusanov model (1 / 2)) epsilon
+      let ⟨physics, prepare⟩ := FV2Driver.eulerWenoPhysics r gamma epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
         CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params, []⟩
-        caseJson dump output args (some prepare) nativeTrace
+        caseJson dump output args (some prepare) nativeTrace (eulerCartesianBranchReport r .weno gamma epsilon)
     | .advection _ =>
       IO.eprintln "fv2d: $.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
       return 1
@@ -782,6 +827,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
       CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩
       caseJson dump output args none nativeTrace
+      (eulerCartesianBranchReport r (if directional == some .vanLeer then .vanLeer else .firstOrder) gamma 0)
 
 private def md64Eligible (c : CaseFile.Planar.Case) (n : Nat) : Bool :=
   let modelOk := match c.model with

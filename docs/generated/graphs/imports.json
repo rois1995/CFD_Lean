@@ -547,6 +547,13 @@
       "path": "CFDLean/Exec/FV/CartesianBurgers.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.CartesianEuler",
+      "label": "CFDLean.Exec.FV.CartesianEuler",
+      "module": "CFDLean.Exec.FV.CartesianEuler",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/CartesianEuler.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.CartesianWeno",
       "label": "CFDLean.Exec.FV.CartesianWeno",
       "module": "CFDLean.Exec.FV.CartesianWeno",
@@ -1091,6 +1098,20 @@
       "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianArithmetic.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianBranches.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
@@ -4910,6 +4931,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.CartesianEuler",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianEuler",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.CartesianWeno",
       "target": "CFDLean.Discrete.Periodic.WenoStencil",
       "kind": "import",
@@ -6277,6 +6312,27 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "target": "CFDLean.Exec.FV.CartesianEuler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
+      "target": "CFDLean.Exec.FV.CartesianEuler",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -12619,6 +12675,20 @@
     {
       "source": "FV2Main",
       "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.CartesianEuler",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

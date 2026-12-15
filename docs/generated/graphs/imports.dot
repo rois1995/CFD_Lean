@@ -77,6 +77,7 @@ digraph {
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.CartesianBurgers" [label="CFDLean.Exec.FV.CartesianBurgers", layer="Exec", module="CFDLean.Exec.FV.CartesianBurgers", path="CFDLean/Exec/FV/CartesianBurgers.lean"];
+  "CFDLean.Exec.FV.CartesianEuler" [label="CFDLean.Exec.FV.CartesianEuler", layer="Exec", module="CFDLean.Exec.FV.CartesianEuler", path="CFDLean/Exec/FV/CartesianEuler.lean"];
   "CFDLean.Exec.FV.CartesianWeno" [label="CFDLean.Exec.FV.CartesianWeno", layer="Exec", module="CFDLean.Exec.FV.CartesianWeno", path="CFDLean/Exec/FV/CartesianWeno.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
   "CFDLean.Exec.FV.Contracts.APriori" [label="CFDLean.Exec.FV.Contracts.APriori", layer="Exec", module="CFDLean.Exec.FV.Contracts.APriori", path="CFDLean/Exec/FV/Contracts/APriori.lean"];
@@ -155,6 +156,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial" [label="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial", path="CFDLean/Exec/FV/Contracts/Multidimensional/BurgersSpatial.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation" [label="CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation", path="CFDLean/Exec/FV/Contracts/Multidimensional/CartesianRelation.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" [label="CFDLean.Exec.FV.Contracts.Multidimensional.Checks", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.Checks", path="CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic" [label="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic", path="CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianArithmetic.lean"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches" [label="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches", path="CFDLean/Exec/FV/Contracts/Multidimensional/EulerCartesianBranches.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy" [label="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy", path="CFDLean/Exec/FV/Contracts/Multidimensional/EulerContactEntropy.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy" [label="CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy", path="CFDLean/Exec/FV/Contracts/Multidimensional/EulerEntropy.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell" [label="CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell", path="CFDLean/Exec/FV/Contracts/Multidimensional/EulerEntropyCell.lean"];
@@ -700,6 +703,8 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.CartesianEuler" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.CartesianEuler" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Discrete.Periodic.WenoStencil" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Exec.FV.Fixed2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -896,6 +901,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.Checks" -> "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic" -> "CFDLean.Exec.FV.CartesianEuler" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic" -> "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches" -> "CFDLean.Exec.FV.CartesianEuler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Exec", target_layer="Discrete"];
@@ -1802,6 +1810,8 @@ digraph {
   "FV2Burgers" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Burgers" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "CFDLean.Exec.FV.CartesianBurgers" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CFDLean.Exec.FV.CartesianEuler" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
