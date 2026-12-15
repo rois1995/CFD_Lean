@@ -1563,10 +1563,9 @@ digraph {
   "CFDLean.Verification.FVMultidimensionalEulerCartesian" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FVMultidimensionalEulerCartesian" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FVMultidimensionalEulerCartesian" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.FVMultidimensionalEulerCartesian" -> "FV2Main" [kind="import", source_layer="Verification", target_layer="Entry points"];
   "CFDLean.Verification.FVMultidimensionalEulerLine" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FVMultidimensionalEulerLine" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.FVMultidimensionalEulerLine" -> "FVMain" [kind="import", source_layer="Verification", target_layer="Entry points"];
+  "CFDLean.Verification.FVMultidimensionalEulerLine" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2Wall" [kind="import", source_layer="Verification", target_layer="Papers"];
@@ -1887,6 +1886,7 @@ digraph {
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Verification.BlocksBLKVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BlocksHLLXVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BlocksHOVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1925,6 +1925,8 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DUnifiedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FVMultidimensionalBurgers" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.FVMultidimensionalEulerCartesian" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.FVMultidimensionalEulerLine" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.HighOrderBinary64" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.JST1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.MD64Verify" [kind="import", source_layer="Verification", target_layer="Verification"];

@@ -8409,11 +8409,6 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.FVMultidimensionalEulerCartesian" target="FV2Main">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Entry points</data>
-    </edge>
     <edge source="CFDLean.Verification.FVMultidimensionalEulerLine" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -8424,10 +8419,10 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.FVMultidimensionalEulerLine" target="FVMain">
+    <edge source="CFDLean.Verification.FVMultidimensionalEulerLine" target="CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
       <data key="edge_kind">import</data>
@@ -10029,6 +10024,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BlocksBLKVerify">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -10215,6 +10215,16 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.FVMultidimensionalBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.FVMultidimensionalEulerCartesian">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.FVMultidimensionalEulerLine">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
