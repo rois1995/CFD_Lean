@@ -457,6 +457,8 @@ digraph {
   "CFDLean.Verification.FVMultidimensionalEulerLine" [label="CFDLean.Verification.FVMultidimensionalEulerLine", layer="Verification", module="CFDLean.Verification.FVMultidimensionalEulerLine", path="CFDLean/Verification/FVMultidimensionalEulerLine.lean"];
   "CFDLean.Verification.HighOrderBinary64" [label="CFDLean.Verification.HighOrderBinary64", layer="Verification", module="CFDLean.Verification.HighOrderBinary64", path="CFDLean/Verification/HighOrderBinary64.lean"];
   "CFDLean.Verification.JST1Verify" [label="CFDLean.Verification.JST1Verify", layer="Verification", module="CFDLean.Verification.JST1Verify", path="CFDLean/Verification/JST1Verify.lean"];
+  "CFDLean.Verification.MD64Challenge" [label="CFDLean.Verification.MD64Challenge", layer="Verification", module="CFDLean.Verification.MD64Challenge", path="CFDLean/Verification/MD64Challenge.lean"];
+  "CFDLean.Verification.MD64Verify" [label="CFDLean.Verification.MD64Verify", layer="Verification", module="CFDLean.Verification.MD64Verify", path="CFDLean/Verification/MD64Verify.lean"];
   "CFDLean" [label="CFDLean", layer="Library", module="CFDLean", path="CFDLean.lean"];
   "CaseCheckMain" [label="CaseCheckMain", layer="Entry points", module="CaseCheckMain", path="CaseCheckMain.lean"];
   "CaseFile.Expr" [label="CaseFile.Expr", layer="Entry points", module="CaseFile.Expr", path="CaseFile/Expr.lean"];
@@ -486,6 +488,7 @@ digraph {
   "Challenges.FV1DUnified" [label="Challenges.FV1DUnified", layer="Verification", module="Challenges.FV1DUnified", path="Challenges/FV1DUnified.lean"];
   "Challenges.HighOrderBinary64" [label="Challenges.HighOrderBinary64", layer="Verification", module="Challenges.HighOrderBinary64", path="Challenges/HighOrderBinary64.lean"];
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
+  "Challenges.MD64" [label="Challenges.MD64", layer="Verification", module="Challenges.MD64", path="Challenges/MD64.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
   "FV1DDriverStages" [label="FV1DDriverStages", layer="Entry points", module="FV1DDriverStages", path="FV1DDriverStages.lean"];
   "FV1DUnifiedDriver" [label="FV1DUnifiedDriver", layer="Entry points", module="FV1DUnifiedDriver", path="FV1DUnifiedDriver.lean"];
@@ -559,6 +562,7 @@ digraph {
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.HighOrderBinary64Controls" [label="benchmarks.ReviewCases.HighOrderBinary64Controls", layer="Benchmarks", module="benchmarks.ReviewCases.HighOrderBinary64Controls", path="benchmarks/ReviewCases/HighOrderBinary64Controls.lean"];
   "benchmarks.ReviewCases.Indexed2D" [label="benchmarks.ReviewCases.Indexed2D", layer="Benchmarks", module="benchmarks.ReviewCases.Indexed2D", path="benchmarks/ReviewCases/Indexed2D.lean"];
+  "benchmarks.ReviewCases.MD64Refusals" [label="benchmarks.ReviewCases.MD64Refusals", layer="Benchmarks", module="benchmarks.ReviewCases.MD64Refusals", path="benchmarks/ReviewCases/MD64Refusals.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.PeriodicBurgers" [label="benchmarks.ReviewCases.PeriodicBurgers", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicBurgers", path="benchmarks/ReviewCases/PeriodicBurgers.lean"];
   "benchmarks.ReviewCases.PeriodicMUSCL" [label="benchmarks.ReviewCases.PeriodicMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMUSCL", path="benchmarks/ReviewCases/PeriodicMUSCL.lean"];
@@ -1612,6 +1616,14 @@ digraph {
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Spec.Item7" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Spec.Item8" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.MD64Challenge" -> "CFDLean.Verification.FVMultidimensionalBurgers" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.MD64Verify" -> "CFDLean.Verification.MD64Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean" -> "CFDLean.Discrete.Assembly" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Library", target_layer="Discrete"];
@@ -1826,6 +1838,7 @@ digraph {
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item7" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item8" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
+  "Challenges.MD64" -> "CFDLean.Verification.MD64Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DDriverStages" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Entry points", target_layer="Exec"];
@@ -1901,6 +1914,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.FVMultidimensionalBurgers" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.HighOrderBinary64" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.JST1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.MD64Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
@@ -2021,6 +2035,8 @@ digraph {
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CaseFile.Sha256" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
+  "benchmarks.ReviewCases.MD64Refusals" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.MD64Refusals" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicBurgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMUSCL" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

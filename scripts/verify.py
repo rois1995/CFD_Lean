@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "pending"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "pending", "MD64": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "f3fc598b48fe35af0ceb0e80a6fa11ffb5cd8d8356d8d57e62990bc198397613"
+RAW_TYPES_SHA256 = "8c14798ceca0af10b45dfef04f9181aed141021a8a18ac9da9cdf6993393b13b"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1508,6 +1508,92 @@ def c5_entropy_catalog_index(rows):
         row = rows[bridge + name]
         if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
             raise ValueError(f"C5 entropy statement is not bound to its audited theorem: {name}")
+    return mapped
+
+
+MD64_RESULT_MAP = "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+MD64_FREEZE = "64524786682efd8a28818b32fc800f47ac5dbb38"
+MD64_COMPARATOR_BINDINGS = {
+    "cartesian_quadratic_change":
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change",
+    "cartesian_burgers_ssprk":
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound",
+    "burgers_muscl_row_reduction":
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance",
+    "burgers_weno_row_reduction":
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance",
+    "burgers_native_prefixes":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound",
+    "euler_line_used_traces":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound",
+    "euler_line_native_slots":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+    "euler_line_native_prefixes":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound",
+    "euler_cartesian_used_traces":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound",
+    "euler_cartesian_native_slots":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound",
+    "euler_cartesian_native_prefixes":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound",
+    "physical_entropy_convex":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+    "physical_line_entropy_convex":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex",
+    "physical_contact_positive":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy",
+    "physical_contact_strict":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy",
+    "line_entropy_local":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+    "line_entropy_global":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy",
+    "line_entropy_conservation":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved",
+    "cartesian_entropy_local":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+    "cartesian_entropy_global":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy",
+    "cartesian_entropy_conservation":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved",
+    "certified_slot_budgets":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound",
+    "certified_stage_cfl":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+    "certified_thermodynamic_choice":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound",
+    "certified_thermodynamic_margins":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound",
+}
+
+
+def md64_catalog_index(rows):
+    record = json.loads(read_source(MD64_RESULT_MAP))
+    frozen = json.loads(git_blob(MD64_FREEZE, MD64_RESULT_MAP))
+    if (record["reviewed_proposal_revision"] != MD64_FREEZE or record["scope"] != frozen["scope"]
+            or record["baseline"] != frozen["baseline"]
+            or read_source(record["scope"]) != git_blob(MD64_FREEZE, frozen["scope"])
+            or MD64_FREEZE.encode() not in read_source(record["freeze_record"])):
+        raise ValueError("MD64 contract differs from its independent freeze")
+    for current, original in zip(record["results"], frozen["results"], strict=True):
+        if any(current[key] != original[key] for key in ("id", "claim", "principles")):
+            raise ValueError(f"MD64 claim differs from the freeze: {original['id']}")
+    mapped = catalog_index("MD64", record)
+    if set(mapped) != set(MD64_COMPARATOR_BINDINGS.values()):
+        raise ValueError("Missing or unexpected MD64 result bindings")
+    bridge = "CFDLean.Verification.MD64Verify"
+    comparator = "Challenges/MD64.comparator.json"
+    if record["comparator"] != comparator:
+        raise ValueError("Unexpected MD64 comparator path")
+    config = json.loads(read_source(comparator))
+    if (config["challenge_module"] != "Challenges.MD64" or config["solution_module"] != bridge
+            or set(config["theorem_names"]) != {f"{bridge}.{alias}" for alias in MD64_COMPARATOR_BINDINGS}
+            or config["definition_names"] or set(config["permitted_axioms"]) != ALLOWED):
+        raise ValueError("MD64 comparator differs from the audited claim bindings")
+    for alias, binding in MD64_COMPARATOR_BINDINGS.items():
+        row = rows[f"{bridge}.{alias}"]
+        if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
+            raise ValueError(f"MD64 statement is not bound to its audited theorem: {alias}")
     return mapped
 
 
@@ -6101,6 +6187,7 @@ def main(record_raw_types=False):
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["HO64"] = high_order_binary64_catalog_index(rows)
     fv_indices["C5"] = c5_entropy_catalog_index(rows)
+    fv_indices["MD64"] = md64_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1126 promised theorems, grouped by layer.
+1151 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -62,6 +62,9 @@ periodic Burgers. The result map records scientific acceptance and the driver ch
 extensions, and the checked global high-order criterion and fallback. The machine replay measures an arithmetic
 defect separately.
 
+**Multidimensional binary64.** MD64 binds periodic Cartesian Burgers and Euler, periodic line Euler, and the
+first-order Euler physical-entropy conditions. The qualification controls check each saved binary64 prefix.
+
 **Shared results.** A theorem can support a second result ID. Both IDs appear on its catalog row
 and the declaration has one raw-type pin.
 
@@ -76,19 +79,19 @@ that this file equals the generated text. Do not edit by hand.
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 97 | 0 | 65 | 4 | 28 |
-| Discrete operators | 142 | 10 | 113 | 19 | 0 |
-| Entropy framework | 42 | 0 | 36 | 0 | 6 |
+| Discrete operators | 144 | 10 | 115 | 19 | 0 |
+| Entropy framework | 47 | 0 | 37 | 0 | 10 |
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
-| Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 439 | 0 | 417 | 0 | 22 |
-| **Total** | 1126 | 17 | 880 | 30 | 199 |
+| Time | 141 | 0 | 114 | 0 | 27 |
+| Execution | 450 | 0 | 428 | 0 | 22 |
+| **Total** | 1151 | 17 | 901 | 30 | 203 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 910 |
-| method-free | 199 |
+| FVM | 931 |
+| method-free | 203 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -137,6 +140,7 @@ that this file equals the generated text. Do not edit by hand.
 | BLK-HO | accepted | 60 |
 | HO64 | accepted | 6 |
 | C5 | pending | 10 |
+| MD64 | pending | 25 |
 
 ## Foundations (12)
 
@@ -257,7 +261,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.generatedPeriodic2D_meshContract` | BLK-INST | FVM | accepted | The generated periodic grid with at least two cells per direction satisfies the mesh contract for any shear. |
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.generated_measures` | BLK-HLLX-PATH | FVM | accepted | The generated real grid has the executable volumes and oriented areas used by the periodic interval theorem. |
 
-## Discrete operators (142)
+## Discrete operators (144)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -403,8 +407,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.Reconstruction.evaluateAt_zero` | LR-A1-Z | FVM | accepted | A zero gradient gives the cell mean at any offset. |
 | `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero` | LR-A1-Z | FVM | accepted | Zero gradients give the ordered pair of incident cell means. |
 | `CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_zero` | LR-A1-Z | FVM | accepted | A zero owner gradient gives the boundary owner's cell mean. |
+| `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance` | MD64-B | FVM | pending | Row-repeated first-order and directional MUSCL advances reduce to the corresponding line update. |
+| `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance` | MD64-B | FVM | pending | Constant transverse data reduce Cartesian WENO to the shared line transfer with exact face quadrature. |
 
-## Entropy framework (42)
+## Entropy framework (47)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -450,6 +456,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound` | C5-HO | FVM | pending | A successful exact-real high-order tableau callback dissipates total entropy and preserves mass at the step output. |
 | `CFDLean.Exec.FV.Contracts.Entropy.checked_rat_step_sound` | C5-HO | FVM | pending | A successful exact-rational high-order Euler callback dissipates total entropy and preserves mass under the real embedding. |
 | `CFDLean.Exec.FV.Contracts.Entropy.checked_rat_schedule_sound` | C5-HO | FVM | pending | A successful exact-rational high-order tableau callback dissipates total entropy and preserves mass at the step output under the real embedding. |
+| `CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change` | MD64-B | FVM | pending | The difference in quadratic entropy equals the weighted face production and the squared candidate increment. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex` | MD64-E-ENT | method-free | pending | Physical entropy is convex on the admissible conservative Euler 2D states. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex` | MD64-E-ENT | method-free | pending | Physical entropy is convex on the admissible conservative Euler line states. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy` | MD64-E-ENT | method-free | pending | An exact Euler contact satisfies the Rusanov face-entropy inequality under the stated speed bound. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy` | MD64-E-ENT | method-free | pending | Physical entropy is strictly convex along the positive-density constant-pressure contact family. |
 
 ## Physics models (98)
 
@@ -721,7 +732,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem` | BLK-HO-LOCAL | FVM | accepted | A nonnegative unit-weight average of admissible subcell states lies in the same convex set. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel` | BLK-HO-LOCAL | FVM | accepted | The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample. |
 
-## Time (134)
+## Time (141)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -859,8 +870,15 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem` | BLK-HO-LOCAL | FVM | accepted | The flux witnesses yield an admissible subcell update under the occurrence-counted local CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | accepted | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | accepted | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
+| `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound` | MD64-B | FVM | pending | The checked Cartesian SSPRK3 steps preserve mass and the accepted total quadratic entropy bound. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy` | MD64-E-ENT | FVM | pending | First-order Euler line SSPRK3 obeys the local integrated physical-entropy inequality under its stage conditions. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy` | MD64-E-ENT | FVM | pending | First-order Euler line SSPRK3 bounds total physical entropy under its stage conditions. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved` | MD64-E-ENT | FVM | pending | Periodic Euler line SSPRK3 preserves every conserved component. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy` | MD64-E-ENT | FVM | pending | First-order Cartesian Euler SSPRK3 obeys the local physical-entropy inequality under its stage conditions. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy` | MD64-E-ENT | FVM | pending | The Cartesian stage inequalities yield the volume-weighted total physical-entropy bound. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved` | MD64-E-ENT | FVM | pending | Periodic Cartesian Euler SSPRK3 preserves the volume-weighted sum of every conserved component. |
 
-## Execution (439)
+## Execution (450)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1303,3 +1321,14 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` | HO64-RUN | FVM | accepted | A serialized MUSCL certificate comes from a checked trajectory covering all saved stages. |
 | `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover` | HO64-WENO | FVM | accepted | A collected outward WENO-JS5 stage encloses the corresponding real SSPRK3 state. |
 | `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound` | HO64-WENO | FVM | accepted | A serialized WENO-JS5 certificate comes from a checked trajectory covering all saved stages. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound` | MD64-B | FVM | pending | The Cartesian Burgers checker bounds every accepted prefix and all recorded stages. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound` | MD64-E1 | FVM | pending | Euler line interval transfer and rate operations enclose the corresponding exact stage. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound` | MD64-E1 | FVM | pending | An accepted Euler line step bounds all six slots and enforces the audited thermodynamic margins. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound` | MD64-E1 | FVM | pending | Euler line prefix certification composes the exact stages at the recorded binary64 times. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound` | MD64-E2 | FVM | pending | The Cartesian Euler interval stage encloses the same real update and rate on the indexed mesh. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound` | MD64-E2 | FVM | pending | An accepted Cartesian Euler step bounds all six slots and verifies thermodynamic margins. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound` | MD64-E2 | FVM | pending | The Cartesian Euler checker preserves the enclosure at every accepted prefix. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound` | MD64-RUN | FVM | pending | The certified stage bounds imply the width, volume-weighted error and component budgets. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound` | MD64-RUN | FVM | pending | The stage rate check implies the exact local Courant cap. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound` | MD64-RUN | FVM | pending | An accepted admissibility predicate determines the branch used for the corresponding exact state. |
+| `CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound` | MD64-RUN | FVM | pending | Accepted thermodynamic margins prove the exact density and pressure floors. |

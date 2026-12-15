@@ -99423,6 +99423,120 @@
       "type": "(motive : CFDLean.Exec.FV.Contracts.Certification.Path \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192\n    ((dx : Float) \u2192\n        motive\n          { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n            time := CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n      ((dx : Float) \u2192\n          motive\n            { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n              time := CFDLean.Exec.FV1D.TimeIntegrator.ssprk3, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n        ((l : CFDLean.Exec.Limiter) \u2192\n            (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (dx : Float) \u2192\n                motive\n                  { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.muscl l,\n                    time := t, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n          ((g dx : Float) \u2192\n              motive\n                { model := CaseFile.Model.euler g, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                  time := CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler,\n                  mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n            ((g dx : Float) \u2192\n                motive\n                  { model := CaseFile.Model.euler g,\n                    reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                    time := CFDLean.Exec.FV1D.TimeIntegrator.ssprk3,\n                    mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }) \u2192\n              ((x : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.geometry",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.amount",
+        "CFDLean.Exec.FV.evaluateTableau_related._proof_6",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedStage_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3",
+        "CFDLean.Exec.FV.StageOp",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.blend_sound",
+        "CFDLean.Exec.FV.evaluateTableau_related._proof_5",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.sspTableau",
+        "CFDLean.Exec.FV.StageOp.blend",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound._proof_1_1",
+        "CFDLean.Exec.FV.evaluateTableau_except_related",
+        "CFDLean.Exec.FV.StageOp.casesOn",
+        "CFDLean.Exec.FV.CartesianBurgers.Reconstruction",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.convexCoefficients",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.stageFE",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.evaluateTableau_related.match_1",
+        "CFDLean.Exec.FV.ShuOsherTableau.instruction",
+        "CFDLean.Exec.FV.StageOp.fe",
+        "CFDLean.Exec.FV.Contracts.Entropy.Refusal",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy",
+        "CFDLean.Exec.FV.Contracts.Entropy.StageDecision",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedStage",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.convexBlend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound",
+      "raw_type": "\u2200 {n : Nat} (h : LE.le (OfNat.ofNat 2) n) (method : CFDLean.Exec.FV.CartesianBurgers.Reconstruction) (epsilon dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul n n))\n  {out :\n    Vector (CFDLean.Exec.Mesh2D.Values Real (HMul.hMul n n))\n      (HAdd.hAdd CFDLean.Exec.FV.Contracts.Entropy.Cartesian.sspTableau\u271d.count (OfNat.ofNat 1))},\n  Eq (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3 h method epsilon dt u) (Except.ok out) \u2192\n    \u2200 (i : Fin (HAdd.hAdd CFDLean.Exec.FV.Contracts.Entropy.Cartesian.sspTableau\u271d.count (OfNat.ofNat 1))),\n      And\n        (LE.le\n          (CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy\n            (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.geometry h).volume (Vector.get (getElem out i \u22ef)))\n          (CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy\n            (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.geometry h).volume (Vector.get u)))\n        (Eq (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.amount\u271d h (getElem out i \u22ef))\n          (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.amount\u271d h u))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (h : 2 \u2264 n) (method : CFDLean.Exec.FV.CartesianBurgers.Reconstruction) (epsilon dt : \u211d)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (n * n))\n  {out :\n    Vector (CFDLean.Exec.Mesh2D.Values \u211d (n * n)) (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.sspTableau\u271d.count + 1)},\n  CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3 h method epsilon dt u = Except.ok out \u2192\n    \u2200 (i : Fin (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.sspTableau\u271d.count + 1)),\n      CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.geometry h).volume\n            (Vector.get out[i]) \u2264\n          CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.geometry h).volume\n            (Vector.get u) \u2227\n        CFDLean.Exec.FV.Contracts.Entropy.Cartesian.amount\u271d h out[i] =\n          CFDLean.Exec.FV.Contracts.Entropy.Cartesian.amount\u271d h u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance._proof_1",
+        "CFDLean.Exec.FV.CartesianBurgers.forward",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowTransfer_y",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV.CartesianBurgers.Reconstruction.vanLeer",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.grid",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.repeatRow",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.row_advance_from_transfers",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.topology",
+        "CFDLean.Exec.FV.CartesianBurgers.Reconstruction",
+        "CFDLean.Exec.FV.CartesianBurgers.faceTransfers",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowFirstOrMusclTransfer",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowTransfer_x",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.FV.CartesianBurgers.Reconstruction.firstOrder",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.quadrature"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance",
+      "raw_type": "\u2200 {n : Nat} (h : LE.le (OfNat.ofNat 2) n) (muscl : Bool) (u : Fin n \u2192 Real) (dt : Real) (row col : Fin n),\n  Eq\n    (getElem\n      (CFDLean.Exec.FV.CartesianBurgers.forward (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.grid h)\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.topology n)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h (OfNat.ofNat 0))\n        (ite (Eq muscl true) CFDLean.Exec.FV.CartesianBurgers.Reconstruction.vanLeer\n          CFDLean.Exec.FV.CartesianBurgers.Reconstruction.firstOrder)\n        (fun x => true) (OfNat.ofNat 0) CFDLean.Exec.FV.Contracts.Entropy.Cartesian.quadrature dt\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.repeatRow u))\n      (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex n) (Prod.mk row col)).val \u22ef)\n    (HSub.hSub (u col)\n      (HMul.hMul (HDiv.hDiv dt (HDiv.hDiv (OfNat.ofNat 1) n.cast))\n        (HSub.hSub (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowFirstOrMusclTransfer muscl u col)\n          (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowFirstOrMusclTransfer muscl u\n            (DFunLike.coe (Equiv.symm (finRotate n)) col)))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (h : 2 \u2264 n) (muscl : Bool) (u : Fin n \u2192 \u211d) (dt : \u211d) (row col : Fin n),\n  (CFDLean.Exec.FV.CartesianBurgers.forward (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.grid h)\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.topology n) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h 0)\n        (if muscl = true then CFDLean.Exec.FV.CartesianBurgers.Reconstruction.vanLeer\n        else CFDLean.Exec.FV.CartesianBurgers.Reconstruction.firstOrder)\n        (fun x => true) 0 CFDLean.Exec.FV.Contracts.Entropy.Cartesian.quadrature dt\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.repeatRow u))[\u2191((CFDLean.PeriodicMesh2D.cellIndex n) (row, col))] =\n    u col -\n      dt / (1 / \u2191n) *\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowFirstOrMusclTransfer muscl u col -\n          CFDLean.Exec.FV.Contracts.Entropy.Cartesian.rowFirstOrMusclTransfer muscl u ((Equiv.symm (finRotate n)) col))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.row_advance_from_transfers._proof_1",
+        "CFDLean.Exec.FV.CartesianBurgers.forward",
+        "CFDLean.Exec.FV.CartesianBurgers.Reconstruction.weno",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.transfers_x",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.lineTransfer",
+        "_private.CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance.0.CFDLean.Exec.FV.Contracts.Entropy.Cartesian.transfers_y",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.grid",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.repeatRow",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.row_advance_from_transfers",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.topology",
+        "CFDLean.Exec.FV.CartesianBurgers.faceTransfers",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.quadrature"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "name": "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance",
+      "raw_type": "\u2200 {n : Nat} (h : LE.le (OfNat.ofNat 2) n) (epsilon : Subtype fun a => LT.lt (OfNat.ofNat 0) a) (u : Fin n \u2192 Real)\n  (dt : Real) (row col : Fin n),\n  Eq\n    (getElem\n      (CFDLean.Exec.FV.CartesianBurgers.forward (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.grid h)\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.topology n)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h (OfNat.ofNat 0))\n        CFDLean.Exec.FV.CartesianBurgers.Reconstruction.weno (fun x => true) epsilon.val\n        CFDLean.Exec.FV.Contracts.Entropy.Cartesian.quadrature dt\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.repeatRow u))\n      (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex n) (Prod.mk row col)).val \u22ef)\n    (HSub.hSub (u col)\n      (HMul.hMul (HDiv.hDiv dt (HDiv.hDiv (OfNat.ofNat 1) n.cast))\n        (HSub.hSub (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.lineTransfer\u271d epsilon u col)\n          (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.lineTransfer\u271d epsilon u\n            (DFunLike.coe (Equiv.symm (finRotate n)) col)))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (h : 2 \u2264 n) (epsilon : { a // 0 < a }) (u : Fin n \u2192 \u211d) (dt : \u211d) (row col : Fin n),\n  (CFDLean.Exec.FV.CartesianBurgers.forward (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.grid h)\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.topology n) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h 0)\n        CFDLean.Exec.FV.CartesianBurgers.Reconstruction.weno (fun x => true) (\u2191epsilon)\n        CFDLean.Exec.FV.Contracts.Entropy.Cartesian.quadrature dt\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.repeatRow u))[\u2191((CFDLean.PeriodicMesh2D.cellIndex n) (row, col))] =\n    u col -\n      dt / (1 / \u2191n) *\n        (CFDLean.Exec.FV.Contracts.Entropy.Cartesian.lineTransfer\u271d epsilon u col -\n          CFDLean.Exec.FV.Contracts.Entropy.Cartesian.lineTransfer\u271d epsilon u ((Equiv.symm (finRotate n)) col))",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Entropy.CheckedSchedule": {
       "axioms": [],
       "direct": [
@@ -120807,6 +120921,865 @@
       "raw_type": "\u2200 (slot : Fin (OfNat.ofNat 6)), Not (LT.lt slot.val (OfNat.ofNat 6)) \u2192 False",
       "root": true,
       "type": "\u2200 (slot : Fin 6), \u00ac\u2191slot < 6 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.slots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.burgersPrefix",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersStep._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.stages",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.CheckedBurgersStep.enclosure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersStep._proof_2",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersStep._proof_5",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersStep_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.burgersPrefixSlots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.timestep",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersPrefixes.enclosure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersPrefixes.mk",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realBurgersForward",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersStep",
+        "CFDLean.Exec.FV.CartesianBurgers.Reconstruction",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersPrefixes",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.vectorBlend",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.CheckedBurgersStep.dt",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.CheckedBurgersStep",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersStep._proof_4",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersPrefixes.reports",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.CheckedBurgersStep.reports"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound",
+      "raw_type": "\u2200 {p n : Nat} (h : LE.le (OfNat.ofNat 2) n) (method : CFDLean.Exec.FV.CartesianBurgers.Reconstruction) (epsilon : Rat)\n  {u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.E1.Interval.Eval p) (HMul.hMul n n)}\n  {v : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul n n)},\n  CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.E1.Interval.Eval.Fits u v \u2192\n    \u2200 {observations : List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out : CFDLean.Exec.FV.Contracts.Multidimensional.BurgersPrefixes p n},\n      Eq (CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes p h method epsilon u observations)\n          (Except.ok out) \u2192\n        And\n          (List.Forall\u2082\n            (fun observed report =>\n              And (Eq (CFDLean.Exec.E1.value observed.timestep) (some report.1)) (LT.lt (OfNat.ofNat 0) report.1))\n            observations out.reports)\n          (And\n            (CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.E1.Interval.Eval.Fits out.enclosure\n              (CFDLean.Exec.FV.Contracts.Multidimensional.burgersPrefix h method epsilon v\n                (List.map Prod.fst out.reports)))\n            (CFDLean.Exec.FV.Contracts.Multidimensional.burgersPrefixSlots h method epsilon v observations out.reports))",
+      "root": true,
+      "type": "\u2200 {p n : \u2115} (h : 2 \u2264 n) (method : CFDLean.Exec.FV.CartesianBurgers.Reconstruction) (epsilon : \u211a)\n  {u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.E1.Interval.Eval p) (n * n)} {v : CFDLean.Exec.Mesh2D.Values \u211d (n * n)},\n  CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.E1.Interval.Eval.Fits u v \u2192\n    \u2200 {observations : List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out : CFDLean.Exec.FV.Contracts.Multidimensional.BurgersPrefixes p n},\n      CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes p h method epsilon u observations =\n          Except.ok out \u2192\n        List.Forall\u2082 (fun observed report => CFDLean.Exec.E1.value observed.timestep = some report.1 \u2227 0 < report.1)\n            observations out.reports \u2227\n          CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.E1.Interval.Eval.Fits out.enclosure\n              (CFDLean.Exec.FV.Contracts.Multidimensional.burgersPrefix h method epsilon v\n                (List.map Prod.fst out.reports)) \u2227\n            CFDLean.Exec.FV.Contracts.Multidimensional.burgersPrefixSlots h method epsilon v observations out.reports",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.slots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.enclosure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.reports",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.timestep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.dt",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_1",
+        "CFDLean.Exec.FV.CartesianEuler.Method",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianStages",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory._proof_3",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport.enclosure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.packEulerCartesian",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport.reports",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots._proof_5",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_2",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound",
+      "raw_type": "\u2200 {p n : Nat} (h : LE.le (OfNat.ofNat 2) n) (method : CFDLean.Exec.FV.CartesianEuler.Method) (gamma epsilon : Rat)\n  {u :\n    CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p)) (HMul.hMul n n)}\n  {v : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Real) (HMul.hMul n n)},\n  CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits\n      u v \u2192\n    \u2200 {observations : List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport\n          (CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n            (HMul.hMul n n))},\n      Eq\n          (CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory\n            (CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep p h method gamma epsilon) u\n            observations)\n          (Except.ok out) \u2192\n        have step := fun dt =>\n          CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianStages h method gamma.cast epsilon.cast dt.cast;\n        And\n          (List.Forall\u2082\n            (fun observed report =>\n              And (Eq (CFDLean.Exec.E1.value observed.timestep) (some report.1)) (LT.lt (OfNat.ofNat 0) report.1))\n            observations out.reports)\n          (And\n            (CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n              CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits out.enclosure\n              (CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory step v (List.map Prod.fst out.reports)))\n            (CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots\n              (CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume n) step\n              CFDLean.Exec.FV.Contracts.Multidimensional.packEulerCartesian v observations out.reports))",
+      "root": true,
+      "type": "\u2200 {p n : \u2115} (h : 2 \u2264 n) (method : CFDLean.Exec.FV.CartesianEuler.Method) (gamma epsilon : \u211a)\n  {u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p)) (n * n)}\n  {v : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State \u211d) (n * n)},\n  CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits\n      u v \u2192\n    \u2200 {observations : List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport\n          (CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n            (n * n))},\n      CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory\n            (CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep p h method gamma epsilon) u\n            observations =\n          Except.ok out \u2192\n        have step := fun dt =>\n          CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianStages h method \u2191gamma \u2191epsilon \u2191dt;\n        List.Forall\u2082 (fun observed report => CFDLean.Exec.E1.value observed.timestep = some report.1 \u2227 0 < report.1)\n            observations out.reports \u2227\n          CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n              CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits out.enclosure\n              (CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory step v (List.map Prod.fst out.reports)) \u2227\n            CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots\n              (CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume n) step\n              CFDLean.Exec.FV.Contracts.Multidimensional.packEulerCartesian v observations out.reports",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord.0.CFDLean.Exec.FV.Contracts.Multidimensional.auditCartesianSlot_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.slots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues",
+        "CFDLean.Exec.E1.Interval.mapM_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_3",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianStages",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.constant",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep",
+        "CFDLean.Exec.E1.Interval.decode_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianStages_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.enclosure",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord.0.CFDLean.Exec.FV.Contracts.Multidimensional.auditCartesianSlot",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.reports",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.timestep",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.dt",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianStages_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_1",
+        "CFDLean.Exec.FV.CartesianEuler.Method",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord.0.CFDLean.Exec.FV.Contracts.Multidimensional.checkEulerCartesianBranches",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianStages",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.interval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.constant_fits",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.packEulerCartesian",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEvery",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.branches",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.mk",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_2",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_5",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep._proof_4"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound",
+      "raw_type": "\u2200 {p n : Nat} (h : LE.le (OfNat.ofNat 2) n) (method : CFDLean.Exec.FV.CartesianEuler.Method) (gamma epsilon : Rat)\n  {u :\n    CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p)) (HMul.hMul n n)}\n  {v : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Real) (HMul.hMul n n)},\n  CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits\n      u v \u2192\n    \u2200 {obs : CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep\n          (CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n            (HMul.hMul n n))},\n      Eq (CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep p h method gamma epsilon u obs)\n          (Except.ok out) \u2192\n        have exact :=\n          CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianStages h method gamma.cast epsilon.cast\n            out.dt.cast v;\n        And (Eq (CFDLean.Exec.E1.value obs.timestep) (some out.dt))\n          (And (LT.lt (OfNat.ofNat 0) out.dt)\n            (And\n              (CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n                CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits out.enclosure\n                (getElem exact (OfNat.ofNat 5) \u22ef))\n              (\u2200 (i : Fin (OfNat.ofNat 6)),\n                Exists fun bound =>\n                  And (Eq (getElem? out.reports i.val) (some bound))\n                    (And\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume n) (getElem obs.slots i \u22ef)\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.packEulerCartesian (getElem exact i \u22ef)) bound)\n                      (\u2200 (j : Fin (HMul.hMul n n)),\n                        CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins gamma.cast\n                          (Vector.get (getElem exact i \u22ef) j))))))",
+      "root": true,
+      "type": "\u2200 {p n : \u2115} (h : 2 \u2264 n) (method : CFDLean.Exec.FV.CartesianEuler.Method) (gamma epsilon : \u211a)\n  {u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p)) (n * n)}\n  {v : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State \u211d) (n * n)},\n  CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits\n      u v \u2192\n    \u2200 {obs : CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep\n          (CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n            (n * n))},\n      CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep p h method gamma epsilon u obs =\n          Except.ok out \u2192\n        have exact :=\n          CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianStages h method (\u2191gamma) (\u2191epsilon) (\u2191out.dt) v;\n        CFDLean.Exec.E1.value obs.timestep = some out.dt \u2227\n          0 < out.dt \u2227\n            CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n                CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits out.enclosure exact[5] \u2227\n              \u2200 (i : Fin 6),\n                \u2203 bound,\n                  out.reports[\u2191i]? = some bound \u2227\n                    CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.squareCellVolume n) obs.slots[i]\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.packEulerCartesian exact[i]) bound \u2227\n                      \u2200 (j : Fin (n * n)),\n                        CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins (\u2191gamma)\n                          (Vector.get exact[i] j)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep._proof_2",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.slots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.enclosure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.reports",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.timestep",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.dt",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory._proof_3",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport.enclosure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport.reports",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots._proof_5",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound",
+      "raw_type": "\u2200 {p : Nat} (method : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod) (dx gamma epsilon : Rat)\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n    \u2200 {observations : List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport\n          (Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)))},\n      Eq\n          (CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory\n            (CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep p method dx gamma epsilon) u observations)\n          (Except.ok out) \u2192\n        And\n          (List.Forall\u2082\n            (fun observed report =>\n              And (Eq (CFDLean.Exec.E1.value observed.timestep) (some report.1)) (LT.lt (OfNat.ofNat 0) report.1))\n            observations out.reports)\n          (And\n            (CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out.enclosure\n              (CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory\n                (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots method dx gamma epsilon) v\n                (List.map Prod.fst out.reports)))\n            (CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots dx\n              (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots method dx gamma epsilon)\n              CFDLean.Exec.E1.Interval.packEuler v observations out.reports))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (method : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod) (dx gamma epsilon : \u211a)\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n    \u2200 {observations : List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryReport\n          (Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)))},\n      CFDLean.Exec.FV.Contracts.Multidimensional.certifyTrajectory\n            (CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep p method dx gamma epsilon) u observations =\n          Except.ok out \u2192\n        List.Forall\u2082 (fun observed report => CFDLean.Exec.E1.value observed.timestep = some report.1 \u2227 0 < report.1)\n            observations out.reports \u2227\n          CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out.enclosure\n              (CFDLean.Exec.FV.Contracts.Multidimensional.exactTrajectory\n                (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots method dx gamma epsilon) v\n                (List.map Prod.fst out.reports)) \u2227\n            CFDLean.Exec.FV.Contracts.Multidimensional.trajectorySlots dx\n              (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots method dx gamma epsilon)\n              CFDLean.Exec.E1.Interval.packEuler v observations out.reports",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep._proof_1",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord.0.CFDLean.Exec.FV.Contracts.Multidimensional.auditLineSlot_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep._proof_2",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.slots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep._proof_3",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineStages",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord.0.CFDLean.Exec.FV.Contracts.Multidimensional.auditLineSlot",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds",
+        "CFDLean.Exec.E1.Interval.mapM_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.stages",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineStages_sound._proof_1",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.constant",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep",
+        "CFDLean.Exec.E1.Interval.decode_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.enclosure",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.reports",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.timestep",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.dt",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.interval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.FV1D.eulerBlend",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.constant_fits",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineStages_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerLineForward",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord.0.CFDLean.Exec.FV.Contracts.Multidimensional.checkEulerLineBranches",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEvery",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep.branches",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep._proof_4",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep.mk",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+      "raw_type": "\u2200 {p : Nat} (method : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod) (dx gamma epsilon : Rat)\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n    \u2200 {obs : CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep\n          (Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)))},\n      Eq (CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep p method dx gamma epsilon u obs)\n          (Except.ok out) \u2192\n        have exact := CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots method dx gamma epsilon out.dt v;\n        And (Eq (CFDLean.Exec.E1.value obs.timestep) (some out.dt))\n          (And (LT.lt (OfNat.ofNat 0) out.dt)\n            (And\n              (CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out.enclosure\n                (getElem exact (OfNat.ofNat 5) \u22ef))\n              (\u2200 (i : Fin (OfNat.ofNat 6)),\n                Exists fun bound =>\n                  And (Eq (getElem? out.reports i.val) (some bound))\n                    (And\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound dx (getElem obs.slots i \u22ef)\n                        (CFDLean.Exec.E1.Interval.packEuler (getElem exact i \u22ef)) bound)\n                      (\u2200 (j : Nat) (hj : LT.lt j (getElem exact i \u22ef).size),\n                        CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins gamma.cast\n                          (getElem (getElem exact i \u22ef) j hj))))))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (method : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod) (dx gamma epsilon : \u211a)\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n    \u2200 {obs : CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep}\n      {out :\n        CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryStep\n          (Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)))},\n      CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep p method dx gamma epsilon u obs = Except.ok out \u2192\n        have exact := CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerLineSlots method dx gamma epsilon out.dt v;\n        CFDLean.Exec.E1.value obs.timestep = some out.dt \u2227\n          0 < out.dt \u2227\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out.enclosure exact[5] \u2227\n              \u2200 (i : Fin 6),\n                \u2203 bound,\n                  out.reports[\u2191i]? = some bound \u2227\n                    CFDLean.Exec.FV.Contracts.Multidimensional.SlotSound dx obs.slots[i]\n                        (CFDLean.Exec.E1.Interval.packEuler exact[i]) bound \u2227\n                      \u2200 (j : \u2115) (hj : j < exact[i].size),\n                        CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins (\u2191gamma) exact[i][j]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds.mk",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.Checks.0.CFDLean.Exec.FV.Contracts.Multidimensional.componentError",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.stageBound",
+        "CFDLean.Exec.E1.Interval.mapM_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.SoundBound",
+        "CFDLean.Exec.E1.Interval.decode_sound",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.boundSlot",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds.width",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.componentBudget",
+        "CFDLean.Exec.E1.Interval.collect_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot",
+        "CFDLean.Exec.E1.Interval.EvalArray",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.Checks.0.CFDLean.Exec.FV.Contracts.Multidimensional.componentError_ge",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBound",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBound.width",
+        "CFDLean.Exec.E1.Interval.cellBound",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.budgets",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.interval",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.boundSlot_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds.componentError",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.E1.Interval.cell_error_le",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds.weightedL1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.componentLimit",
+        "CFDLean.Exec.E1.Interval.ArrayRel.mk",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound._proof_1",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBound.mk",
+        "CFDLean.Exec.E1.Interval.collect",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBound.weightedL1",
+        "_private.CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds.0.CFDLean.Exec.FV.Contracts.HighOrderBinary64.checkBudget"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound",
+      "raw_type": "\u2200 {p : Nat} {volume : Rat} {words : Array Float} {state : Array (CFDLean.Exec.E1.Interval.Eval p)}\n  {exactState : Array Real} {out : CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds},\n  LE.le (OfNat.ofNat 0) volume \u2192\n    CFDLean.Exec.E1.Interval.EvalArray state exactState \u2192\n      Eq (CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot volume words state) (Except.ok out) \u2192\n        And\n          (CFDLean.Exec.FV.Contracts.HighOrderBinary64.SoundBound volume\n            CFDLean.Exec.FV.Contracts.Multidimensional.budgets words exactState\n            { width := out.width, weightedL1 := out.weightedL1 })\n          (Exists fun values =>\n            Exists fun size =>\n              And (CFDLean.Exec.E1.Interval.ArrayRel (fun w q => Eq (CFDLean.Exec.E1.value w) (some q)) words values)\n                (And\n                  (\u2200 (i : Fin values.size),\n                    LE.le (abs (HSub.hSub (getElem values i \u22ef).cast (getElem exactState i.val \u22ef)))\n                      out.componentError.cast)\n                  (LE.le out.componentError CFDLean.Exec.FV.Contracts.Multidimensional.componentLimit)))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {volume : \u211a} {words : Array Float} {state : Array (CFDLean.Exec.E1.Interval.Eval p)} {exactState : Array \u211d}\n  {out : CFDLean.Exec.FV.Contracts.Multidimensional.SlotBounds},\n  0 \u2264 volume \u2192\n    CFDLean.Exec.E1.Interval.EvalArray state exactState \u2192\n      CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot volume words state = Except.ok out \u2192\n        CFDLean.Exec.FV.Contracts.HighOrderBinary64.SoundBound volume CFDLean.Exec.FV.Contracts.Multidimensional.budgets\n            words exactState { width := out.width, weightedL1 := out.weightedL1 } \u2227\n          \u2203 values,\n            \u2203 (size : values.size = exactState.size),\n              CFDLean.Exec.E1.Interval.ArrayRel (fun w q => CFDLean.Exec.E1.value w = some q) words values \u2227\n                (\u2200 (i : Fin values.size), |\u2191values[i] - exactState[\u2191i]| \u2264 \u2191out.componentError) \u2227\n                  out.componentError \u2264 CFDLean.Exec.FV.Contracts.Multidimensional.componentLimit",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEvery_sound",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound._proof_1",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks._proof_1",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.interval",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.E1.Interval.Encloses.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.cfl",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+      "raw_type": "\u2200 {p d : Nat} {dt : CFDLean.Exec.E1.Interval.Eval p} {step : Real}\n  {rate : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.E1.Interval.Eval p) d} {exactRate : Fin d \u2192 Real},\n  dt.Fits step \u2192\n    (\u2200 (i : Fin d), (getElem rate i \u22ef).Fits (exactRate i)) \u2192\n      \u2200 {out : Array Rat},\n        Eq (CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks dt rate) (Except.ok out) \u2192\n          \u2200 (i : Fin d), LE.le (HMul.hMul step (exactRate i)) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))",
+      "root": true,
+      "type": "\u2200 {p d : \u2115} {dt : CFDLean.Exec.E1.Interval.Eval p} {step : \u211d}\n  {rate : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.E1.Interval.Eval p) d} {exactRate : Fin d \u2192 \u211d},\n  dt.Fits step \u2192\n    (\u2200 (i : Fin d), rate[i].Fits (exactRate i)) \u2192\n      \u2200 {out : Array \u211a},\n        CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks dt rate = Except.ok out \u2192\n          \u2200 (i : Fin d), step * exactRate i \u2264 1 / 2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.pressureMargin",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal.densityMargin",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics.0.CFDLean.Exec.FV.Contracts.Multidimensional.checkMargin_sound",
+        "CFDLean.Exec.E1.Interval.eulerMargin",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics.0.CFDLean.Exec.FV.Contracts.Multidimensional.checkMargin",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound",
+      "raw_type": "\u2200 {p : Nat} {density : CFDLean.Exec.E1.Interval.Eval p} {pressure : Unit \u2192 CFDLean.Exec.E1.Interval.Eval p}\n  {rho gasPressure : Real},\n  density.Fits rho \u2192\n    (pressure Unit.unit).Fits gasPressure \u2192\n      Eq (CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins density pressure) (Except.ok Unit.unit) \u2192\n        And (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast rho)\n          (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast gasPressure)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {density : CFDLean.Exec.E1.Interval.Eval p} {pressure : Unit \u2192 CFDLean.Exec.E1.Interval.Eval p}\n  {rho gasPressure : \u211d},\n  density.Fits rho \u2192\n    (pressure ()).Fits gasPressure \u2192\n      CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins density pressure = Except.ok () \u2192\n        \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 rho \u2227 \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 gasPressure",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_bar",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy._proof_1",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovBar._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.contactNormalVelocity",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_mix",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2D_domain_convex",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovBar",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_admissible",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RusanovFaceEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_normalVelocity",
+        "CFDLean.Exec.Mesh2D.Euler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy",
+      "raw_type": "\u2200 {gamma p rate r s : Real},\n  LT.lt (OfNat.ofNat 1) gamma \u2192\n    LT.lt (OfNat.ofNat 0) p \u2192\n      LT.lt (OfNat.ofNat 0) r \u2192\n        LT.lt (OfNat.ofNat 0) s \u2192\n          \u2200 (normal v : CFDLean.Exec.Mesh2D.Area Real),\n            LT.lt (OfNat.ofNat 0) rate \u2192\n              LE.le (abs (CFDLean.Exec.FV.Contracts.Multidimensional.contactNormalVelocity normal v)) rate \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.RusanovFaceEntropy\n                  (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma)\n                  (CFDLean.Exec.Mesh2D.Euler.physical gamma normal)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux gamma normal) rate\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact gamma p v r)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact gamma p v s)",
+      "root": true,
+      "type": "\u2200 {gamma p rate r s : \u211d},\n  1 < gamma \u2192\n    0 < p \u2192\n      0 < r \u2192\n        0 < s \u2192\n          \u2200 (normal v : CFDLean.Exec.Mesh2D.Area \u211d),\n            0 < rate \u2192\n              |CFDLean.Exec.FV.Contracts.Multidimensional.contactNormalVelocity normal v| \u2264 rate \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.RusanovFaceEntropy\n                  (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma)\n                  (CFDLean.Exec.Mesh2D.Euler.physical gamma normal)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux gamma normal) rate\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact gamma p v r)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact gamma p v s)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_entropyValue",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy",
+      "raw_type": "\u2200 {gamma : Real},\n  LT.lt (OfNat.ofNat 1) gamma \u2192\n    \u2200 (p : Real) (v : CFDLean.Exec.Mesh2D.Area Real),\n      StrictConvexOn Real (Set.Ioi (OfNat.ofNat 0)) fun d =>\n        CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma\n          (CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact gamma p v d)",
+      "root": true,
+      "type": "\u2200 {gamma : \u211d},\n  1 < gamma \u2192\n    \u2200 (p : \u211d) (v : CFDLean.Exec.Mesh2D.Area \u211d),\n      StrictConvexOn \u211d (Set.Ioi 0) fun d =>\n        CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma\n          (CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact gamma p v d)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward_conserved",
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Time.SSP.ssprk3_linear",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineComponentTotal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved",
+      "raw_type": "\u2200 {n : Nat} (dx g dt : Real) (k : Fin (OfNat.ofNat 3))\n  (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField n),\n  Eq\n    (Finset.univ.sum fun i =>\n      HMul.hMul dx\n        (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt) u i k))\n    (Finset.univ.sum fun i => HMul.hMul dx (u i k))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (dx g dt : \u211d) (k : Fin 3) (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField n),\n  \u2211 i, dx * CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt) u i k =\n    \u2211 i, dx * u i k",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.sum_prevIdx",
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineQ",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy._simp_1_1",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy",
+      "raw_type": "\u2200 {n : Nat} {dx g dt : Real},\n  LT.lt (OfNat.ofNat 1) g \u2192\n    LT.lt (OfNat.ofNat 0) dx \u2192\n      LE.le (OfNat.ofNat 0) dt \u2192\n        \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField n),\n          (\u2200 (i : Fin n), Membership.mem (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain g) (u i)) \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt (Array.ofFn u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                  (Array.ofFn (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u)) \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                    (Array.ofFn\n                      (HAdd.hAdd (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u)\n                        (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))\n                          (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u))))) \u2192\n                  LE.le\n                    (Finset.univ.sum fun i =>\n                      HMul.hMul dx\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g\n                          (CFDLean.Time.SSP.ssprk3\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt) u i)))\n                    (Finset.univ.sum fun i =>\n                      HMul.hMul dx (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g (u i)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {dx g dt : \u211d},\n  1 < g \u2192\n    0 < dx \u2192\n      0 \u2264 dt \u2192\n        \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField n),\n          (\u2200 (i : Fin n), u i \u2208 CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain g) \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt (Array.ofFn u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                  (Array.ofFn (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u)) \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                    (Array.ofFn\n                      ((3 / 4) \u2022 u +\n                        (1 / 4) \u2022\n                          CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u))) \u2192\n                  \u2211 i,\n                      dx *\n                        CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g\n                          (CFDLean.Time.SSP.ssprk3\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt) u i) \u2264\n                    \u2211 i, dx * CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g (u i)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineQ",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerSSP_localBalance",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldLocal",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+      "raw_type": "\u2200 {n : Nat} {dx g dt : Real},\n  LT.lt (OfNat.ofNat 1) g \u2192\n    LT.lt (OfNat.ofNat 0) dx \u2192\n      LE.le (OfNat.ofNat 0) dt \u2192\n        \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField n) (i : Fin n),\n          Membership.mem (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain g) (u i) \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt (Array.ofFn u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                  (Array.ofFn (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u)) \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                    (Array.ofFn\n                      (HAdd.hAdd (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u)\n                        (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))\n                          (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u))))) \u2192\n                  have f := CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt;\n                  have middle :=\n                    HAdd.hAdd (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u)\n                      (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)) (f (f u)));\n                  have divergence := fun q =>\n                    HSub.hSub\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineQ g (q i) (q (CFDLean.Exec.nextIdx i)))\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineQ g (q (CFDLean.Exec.prevIdx i)) (q i));\n                  And\n                    (Membership.mem (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain g)\n                      (CFDLean.Time.SSP.ssprk3 f u i))\n                    (LE.le\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g (CFDLean.Time.SSP.ssprk3 f u i))\n                      (HSub.hSub (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g (u i))\n                        (HMul.hMul (HDiv.hDiv dt dx)\n                          (HAdd.hAdd (HDiv.hDiv (HAdd.hAdd (divergence u) (divergence (f u))) (OfNat.ofNat 6))\n                            (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) (divergence middle))))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {dx g dt : \u211d},\n  1 < g \u2192\n    0 < dx \u2192\n      0 \u2264 dt \u2192\n        \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineField n) (i : Fin n),\n          u i \u2208 CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain g \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt (Array.ofFn u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                  (Array.ofFn (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u)) \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropyReady g dx dt\n                    (Array.ofFn\n                      ((3 / 4) \u2022 u +\n                        (1 / 4) \u2022\n                          CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt u))) \u2192\n                  have f := CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldForward dx g dt;\n                  have middle := (3 / 4) \u2022 u + (1 / 4) \u2022 f (f u);\n                  have divergence := fun q =>\n                    CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineQ g (q i) (q (CFDLean.Exec.nextIdx i)) -\n                      CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineQ g (q (CFDLean.Exec.prevIdx i)) (q i);\n                  CFDLean.Time.SSP.ssprk3 f u i \u2208 CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineDomain g \u2227\n                    CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g (CFDLean.Time.SSP.ssprk3 f u i) \u2264\n                      CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineEntropy g (u i) -\n                        dt / dx * ((divergence u + divergence (f u)) / 6 + 2 / 3 * divergence middle)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Time.SSP.ssprk3_linear",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianComponentTotal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder_conserved",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved",
+      "raw_type": "\u2200 {n : Nat} (h : LE.le (OfNat.ofNat 2) n) (g dt : Real)\n  (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField n) (k : Fin (OfNat.ofNat 4)),\n  Eq\n    (Finset.univ.sum fun c =>\n      HMul.hMul (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) n.cast) (OfNat.ofNat 2))\n        (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt) u c\n          k))\n    (Finset.univ.sum fun c => HMul.hMul (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) n.cast) (OfNat.ofNat 2)) (u c k))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (h : 2 \u2264 n) (g dt : \u211d) (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField n) (k : Fin 4),\n  \u2211 c,\n      (1 / \u2191n) ^ 2 *\n        CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt) u c\n          k =\n    \u2211 c, (1 / \u2191n) ^ 2 * u c k",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady",
+        "CFDLean.Time.SSP.ssprk3",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.sum_cartesianDifferences",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerQ",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy",
+      "raw_type": "\u2200 {n : Nat} (h : LE.le (OfNat.ofNat 2) n) {g dt : Real},\n  LT.lt (OfNat.ofNat 1) g \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField n),\n        (\u2200 (c : CFDLean.PeriodicMesh2D.Cell n),\n            Membership.mem (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain g) (u c)) \u2192\n          CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt u \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                  (HAdd.hAdd (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u)\n                    (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u)))) \u2192\n                LE.le\n                  (Finset.univ.sum fun c =>\n                    HMul.hMul (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) n.cast) (OfNat.ofNat 2))\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g\n                        (CFDLean.Time.SSP.ssprk3\n                          (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt) u c)))\n                  (Finset.univ.sum fun c =>\n                    HMul.hMul (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) n.cast) (OfNat.ofNat 2))\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g (u c)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (h : 2 \u2264 n) {g dt : \u211d},\n  1 < g \u2192\n    0 \u2264 dt \u2192\n      \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField n),\n        (\u2200 (c : CFDLean.PeriodicMesh2D.Cell n), u c \u2208 CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain g) \u2192\n          CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt u \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                  ((3 / 4) \u2022 u +\n                    (1 / 4) \u2022\n                      CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u)) \u2192\n                \u2211 c,\n                    (1 / \u2191n) ^ 2 *\n                      CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g\n                        (CFDLean.Time.SSP.ssprk3\n                          (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt) u c) \u2264\n                  \u2211 c, (1 / \u2191n) ^ 2 * CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g (u c)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady",
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerSSP_localBalance",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder_localEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+      "raw_type": "\u2200 {n : Nat} (h : LE.le (OfNat.ofNat 2) n) {g dt : Real},\n  LT.lt (OfNat.ofNat 1) g \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField n) (c : CFDLean.PeriodicMesh2D.Cell n),\n        Membership.mem (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain g) (u c) \u2192\n          CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt u \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                  (HAdd.hAdd (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u)\n                    (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u)))) \u2192\n                have f := CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt;\n                have mid :=\n                  HAdd.hAdd (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u)\n                    (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)) (f (f u)));\n                And (Membership.mem (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain g) (CFDLean.Time.SSP.ssprk3 f u c))\n                  (LE.le\n                    (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g (CFDLean.Time.SSP.ssprk3 f u c))\n                    (HSub.hSub (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g (u c))\n                      (HMul.hMul (HDiv.hDiv dt (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) n.cast) (OfNat.ofNat 2)))\n                        (HAdd.hAdd\n                          (HDiv.hDiv\n                            (HAdd.hAdd\n                              (CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence g u c)\n                              (CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence g (f u) c))\n                            (OfNat.ofNat 6))\n                          (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))\n                            (CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence g mid c))))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (h : 2 \u2264 n) {g dt : \u211d},\n  1 < g \u2192\n    0 \u2264 dt \u2192\n      \u2200 (u : CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianField n) (c : CFDLean.PeriodicMesh2D.Cell n),\n        u c \u2208 CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain g \u2192\n          CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt u \u2192\n            CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u) \u2192\n              CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyReady g dt\n                  ((3 / 4) \u2022 u +\n                    (1 / 4) \u2022\n                      CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt u)) \u2192\n                have f := CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianFirstOrder h g dt;\n                have mid := (3 / 4) \u2022 u + (1 / 4) \u2022 f (f u);\n                CFDLean.Time.SSP.ssprk3 f u c \u2208 CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain g \u2227\n                  CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g (CFDLean.Time.SSP.ssprk3 f u c) \u2264\n                    CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy g (u c) -\n                      dt / (1 / \u2191n) ^ 2 *\n                        ((CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence g u c +\n                              CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence g (f u) c) /\n                            6 +\n                          2 / 3 * CFDLean.Exec.FV.Contracts.Multidimensional.cartesianEulerEntropyDivergence g mid c)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerFacePoints",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.evalNat",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianTransfers_eq_shared",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalTopology",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianAdvance_related",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker.0.CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerCartesianUsed",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalRule",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianModel",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.constant",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianTransfers_related",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEvery_sound",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalRule_related",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerCartesianMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerFacePointsFits",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianPoints",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerCartesianMargins_sound",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.GeometryRelation",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalGrid",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianRates",
+        "CFDLean.Exec.FV.CartesianEuler.Method",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues._proof_2",
+        "CFDLean.Exec.FV.Contracts.Blocks.gaussLegendre3",
+        "CFDLean.Exec.FV.CartesianEuler.faceTransfers",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianModel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianPoints_related",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.constant_fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianForward",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianRates",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianTransfers",
+        "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalSeam",
+        "CFDLean.Exec.FV.CartesianEuler.forward",
+        "CFDLean.Exec.FV.CartesianWeno.Quadrature",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerCartesianRates_related",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEvery",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianPoints",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianPoints",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.generatedGeometry_related",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.evalNat_fits"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianChecker",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound",
+      "raw_type": "\u2200 {p n : Nat} (h : LE.le (OfNat.ofNat 2) n) (method : CFDLean.Exec.FV.CartesianEuler.Method)\n  {gamma epsilon dt : CFDLean.Exec.E1.Interval.Eval p} {g e step : Real},\n  gamma.Fits g \u2192\n    epsilon.Fits e \u2192\n      dt.Fits step \u2192\n        \u2200\n          {u :\n            CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n              (HMul.hMul n n)}\n          {v : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Real) (HMul.hMul n n)},\n          CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n              CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits u v \u2192\n            \u2200\n              {out :\n                CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n                  (HMul.hMul n n)}\n              {expectedBranch : Option Json},\n              Eq\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward h method gamma epsilon dt u\n                    expectedBranch)\n                  (Except.ok out) \u2192\n                And\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n                    CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits out\n                    (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianForward h method g e step v))\n                  (And\n                    (\u2200 (i : Fin (HMul.hMul n n)),\n                      And (CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins g (Vector.get v i))\n                        (LE.le\n                          (HMul.hMul step\n                            (Vector.get\n                              (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianRates h method g e v) i))\n                          (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))))\n                    (\u2200 (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))) (k : Fin (OfNat.ofNat 3)),\n                      have points :=\n                        Vector.get (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianPoints h method g e v)\n                          f;\n                      And\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins g (Vector.get points.1 k))\n                        (CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins g\n                          (Vector.get points.2 k))))",
+      "root": true,
+      "type": "\u2200 {p n : \u2115} (h : 2 \u2264 n) (method : CFDLean.Exec.FV.CartesianEuler.Method)\n  {gamma epsilon dt : CFDLean.Exec.E1.Interval.Eval p} {g e step : \u211d},\n  gamma.Fits g \u2192\n    epsilon.Fits e \u2192\n      dt.Fits step \u2192\n        \u2200\n          {u :\n            CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p)) (n * n)}\n          {v : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State \u211d) (n * n)},\n          CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n              CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits u v \u2192\n            \u2200\n              {out :\n                CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State (CFDLean.Exec.E1.Interval.Eval p))\n                  (n * n)}\n              {expectedBranch : Option Json},\n              CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward h method gamma epsilon dt u\n                    expectedBranch =\n                  Except.ok out \u2192\n                CFDLean.Exec.FV.Contracts.Multidimensional.RelatedValues\n                    CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianFits out\n                    (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianForward h method g e step v) \u2227\n                  (\u2200 (i : Fin (n * n)),\n                      CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins g (Vector.get v i) \u2227\n                        step *\n                            Vector.get\n                              (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianRates h method g e v) i \u2264\n                          1 / 2) \u2227\n                    \u2200 (f : Fin (2 * (n * n))) (k : Fin 3),\n                      have points :=\n                        Vector.get (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerCartesianPoints h method g e v)\n                          f;\n                      CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins g (Vector.get points.1 k) \u2227\n                        CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerCartesianMargins g (Vector.get points.2 k)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Eval.fitsDiv",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.evalNat",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineSelect.eq_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineForward",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerPair",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineLimiterChecks",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineSelect",
+        "CFDLean.Exec.E1.Interval.mapM_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerPair_sound",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.materializeEulerArray",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEvery_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound._proof_1_3",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerMargins_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRate",
+        "CFDLean.Exec.E1.Interval.instScalarSignEval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRawPairs_fits",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV1D.selectEulerPair",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFromPairs_eq_profile",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRawPairs",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerValid",
+        "CFDLean.Exec.FV1D.Model.speed",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRawPairs._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLine_cast_next",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.Scalar.max",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound._proof_1_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.ofFn_get",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.realEulerLineForward",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.intervalEulerModel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerMargins",
+        "CFDLean.Exec.FV1D.euler",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerValid",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.materializeEulerArray_eq",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerLineUsed",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerLinePairs._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFromPairs",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker.0.CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineLimiterChecks_sound",
+        "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.auditEulerLinePairs",
+        "CFDLean.Exec.FV1D.pressure",
+        "CFDLean.Exec.E1.Interval.eulerMargin",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFromPairs_fits",
+        "CFDLean.Exec.Scalar.abs",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound._proof_1_2",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.realEulerModel",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound",
+      "raw_type": "\u2200 {p : Nat} (method : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod)\n  {dx gamma epsilon dt : CFDLean.Exec.E1.Interval.Eval p} {width g regularization step : Real},\n  dx.Fits width \u2192\n    gamma.Fits g \u2192\n      epsilon.Fits regularization \u2192\n        dt.Fits step \u2192\n          \u2200 {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n            {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n              \u2200 {out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))},\n                Eq (CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward method dx gamma epsilon dt u)\n                    (Except.ok out) \u2192\n                  have used :=\n                    CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineSelect\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerValid g) v\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRawPairs method width regularization v);\n                  And\n                    (CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerLineForward method width g regularization\n                        step v))\n                    (\u2200 (i : Fin v.size),\n                      And (CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins g (getElem v i \u22ef))\n                        (And (CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins g (used.get i).1)\n                          (And (CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins g (used.get i).2)\n                            (LE.le\n                              (HMul.hMul step\n                                (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRate width g Real.sqrt used i))\n                              (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))))))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (method : CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineMethod)\n  {dx gamma epsilon dt : CFDLean.Exec.E1.Interval.Eval p} {width g regularization step : \u211d},\n  dx.Fits width \u2192\n    gamma.Fits g \u2192\n      epsilon.Fits regularization \u2192\n        dt.Fits step \u2192\n          \u2200 {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n            {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n              \u2200 {out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))},\n                CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward method dx gamma epsilon dt u =\n                    Except.ok out \u2192\n                  have used :=\n                    CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineSelect\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerValid g) v\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRawPairs method width regularization v);\n                  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out\n                      (CFDLean.Exec.FV.Contracts.Multidimensional.realEulerLineForward method width g regularization\n                        step v) \u2227\n                    \u2200 (i : Fin v.size),\n                      CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins g v[i] \u2227\n                        CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins g (used.get i).1 \u2227\n                          CFDLean.Exec.FV.Contracts.Multidimensional.HasEulerMargins g (used.get i).2 \u2227\n                            step * CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineRate width g Real.sqrt used i \u2264\n                              1 / 2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2D_internalEnergy_concave",
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "_private.CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy.0.CFDLean.Exec.FV.Contracts.Multidimensional.entropy_perspective",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2D_internalEnergy_pos",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain._proof_1",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2D_domain_convex",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DInternalEnergy",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+      "raw_type": "\u2200 {gamma : Real},\n  LT.lt (OfNat.ofNat 1) gamma \u2192\n    ConvexOn Real (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma)\n      (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma)",
+      "root": true,
+      "type": "\u2200 {gamma : \u211d},\n  1 < gamma \u2192\n    ConvexOn \u211d (CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma)\n      (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.embedEulerLine_pressure",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain._proof_1",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy._proof_2",
+        "CFDLean.Exec.FV1D.pressure",
+        "CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain._proof_2",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.embedEulerLine"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex",
+      "raw_type": "\u2200 {gamma : Real},\n  LT.lt (OfNat.ofNat 1) gamma \u2192\n    ConvexOn Real\n      (Set.ofPred fun u =>\n        And (LT.lt (OfNat.ofNat 0) (u \u27e80, Fin.instOfNat\u27e9))\n          (LT.lt (OfNat.ofNat 0) (CFDLean.Exec.FV1D.pressure (OfNat.ofNat 1) (OfNat.ofNat 2) gamma u)))\n      fun u =>\n      HMul.hMul (Neg.neg (u \u27e80, Fin.instOfNat\u27e9))\n        (HSub.hSub (Real.log (CFDLean.Exec.FV1D.pressure (OfNat.ofNat 1) (OfNat.ofNat 2) gamma u))\n          (HMul.hMul gamma (Real.log (u \u27e80, Fin.instOfNat\u27e9))))",
+      "root": true,
+      "type": "\u2200 {gamma : \u211d},\n  1 < gamma \u2192\n    ConvexOn \u211d {u | 0 < u 0 \u2227 0 < CFDLean.Exec.FV1D.pressure 1 2 gamma u} fun u =>\n      -u 0 * (Real.log (CFDLean.Exec.FV1D.pressure 1 2 gamma u) - gamma * Real.log (u 0))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.positiveBranch",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.positiveBranch_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.Refusal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Thermodynamics",
+      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound",
+      "raw_type": "\u2200 {p : Nat} {density : CFDLean.Exec.E1.Interval.Eval p} {pressure : Unit \u2192 CFDLean.Exec.E1.Interval.Eval p}\n  {rho gasPressure : Real},\n  density.Fits rho \u2192\n    (pressure Unit.unit).Fits gasPressure \u2192\n      \u2200 {selected : Bool},\n        Eq (CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch density pressure) (Except.ok selected) \u2192\n          Eq selected ((decide (LT.lt (OfNat.ofNat 0) rho)).and (decide (LT.lt (OfNat.ofNat 0) gasPressure)))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {density : CFDLean.Exec.E1.Interval.Eval p} {pressure : Unit \u2192 CFDLean.Exec.E1.Interval.Eval p}\n  {rho gasPressure : \u211d},\n  density.Fits rho \u2192\n    (pressure ()).Fits gasPressure \u2192\n      \u2200 {selected : Bool},\n        CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch density pressure = Except.ok selected \u2192\n          selected = (decide (0 < rho) && decide (0 < gasPressure))",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.RealStateOps": {
@@ -304523,6 +305496,32 @@
       "type": "(\u211d \u2192 \u211d) \u2192 (\u211d \u2192 \u211d) \u2192 CFDLean.Scalar.NumericalFlux \u2192 Prop",
       "unsafe": false
     },
+    "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Scalar.FiniteVolume.quadraticEntropy",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy._proof_1",
+        "_private.CFDLean.Entropy.Scalar.ClosedMesh.0.CFDLean.Scalar.FiniteVolume.ClosedMesh.weightedDivergence",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.divergence",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.squaredDivergence",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.production",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change._simp_1_11",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "name": "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change",
+      "raw_type": "\u2200 {C : Type u_1} {F : Type u_2} {B : Type u_3} [inst : Fintype C] [inst_1 : Fintype F] [inst_2 : Fintype B] [IsEmpty B]\n  [inst_4 : DecidableEq C] (m : CFDLean.Assembly.Interfaces C F B) (volume : C \u2192 Real) (dt : Real) (u : C \u2192 Real)\n  (transfer : F \u2192 Real),\n  (\u2200 (c : C), LT.lt (OfNat.ofNat 0) (volume c)) \u2192\n    Eq\n      (HSub.hSub\n        (CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy volume\n          (CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate m volume dt u transfer))\n        (CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy volume u))\n      (HAdd.hAdd (HMul.hMul (Neg.neg dt) (CFDLean.Scalar.FiniteVolume.ClosedMesh.production m u transfer))\n        (HDiv.hDiv\n          (HMul.hMul (HPow.hPow dt (OfNat.ofNat 2))\n            (CFDLean.Scalar.FiniteVolume.ClosedMesh.squaredDivergence m volume transfer))\n          (OfNat.ofNat 2)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {F : Type u_2} {B : Type u_3} [inst : Fintype C] [inst_1 : Fintype F] [inst_2 : Fintype B] [IsEmpty B]\n  [inst_4 : DecidableEq C] (m : CFDLean.Assembly.Interfaces C F B) (volume : C \u2192 \u211d) (dt : \u211d) (u : C \u2192 \u211d)\n  (transfer : F \u2192 \u211d),\n  (\u2200 (c : C), 0 < volume c) \u2192\n    CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy volume\n          (CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate m volume dt u transfer) -\n        CFDLean.Scalar.FiniteVolume.ClosedMesh.entropy volume u =\n      -dt * CFDLean.Scalar.FiniteVolume.ClosedMesh.production m u transfer +\n        dt ^ 2 * CFDLean.Scalar.FiniteVolume.ClosedMesh.squaredDivergence m volume transfer / 2",
+      "unsafe": false
+    },
     "CFDLean.Scalar.FiniteVolume.MinmodBounded": {
       "axioms": [
         "propext",
@@ -334952,6 +335951,456 @@
       "raw_type": "CFDLean.JST1.Spec.P8_23_2",
       "root": true,
       "type": "CFDLean.JST1.Spec.P8_23_2",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.burgers_muscl_row_reduction": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance",
+        "CFDLean.Verification.MD64Challenge.BurgersMusclRowReduction"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.burgers_muscl_row_reduction",
+      "raw_type": "CFDLean.Verification.MD64Challenge.BurgersMusclRowReduction",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.BurgersMusclRowReduction",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.burgers_native_prefixes": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.BurgersNativePrefixes",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.burgers_native_prefixes",
+      "raw_type": "CFDLean.Verification.MD64Challenge.BurgersNativePrefixes",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.BurgersNativePrefixes",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.burgers_weno_row_reduction": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance",
+        "CFDLean.Verification.MD64Challenge.BurgersWenoRowReduction"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.burgers_weno_row_reduction",
+      "raw_type": "CFDLean.Verification.MD64Challenge.BurgersWenoRowReduction",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.BurgersWenoRowReduction",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.cartesian_burgers_ssprk": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.CartesianBurgersSsprk",
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.cartesian_burgers_ssprk",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CartesianBurgersSsprk",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CartesianBurgersSsprk",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.cartesian_entropy_conservation": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved",
+        "CFDLean.Verification.MD64Challenge.CartesianEntropyConservation"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.cartesian_entropy_conservation",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CartesianEntropyConservation",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CartesianEntropyConservation",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.cartesian_entropy_global": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy",
+        "CFDLean.Verification.MD64Challenge.CartesianEntropyGlobal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.cartesian_entropy_global",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CartesianEntropyGlobal",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CartesianEntropyGlobal",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.cartesian_entropy_local": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+        "CFDLean.Verification.MD64Challenge.CartesianEntropyLocal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.cartesian_entropy_local",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CartesianEntropyLocal",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CartesianEntropyLocal",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.cartesian_quadratic_change": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.CartesianQuadraticChange",
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.cartesian_quadratic_change",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CartesianQuadraticChange",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CartesianQuadraticChange",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.certified_slot_budgets": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound",
+        "CFDLean.Verification.MD64Challenge.CertifiedSlotBudgets"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.certified_slot_budgets",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CertifiedSlotBudgets",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CertifiedSlotBudgets",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.certified_stage_cfl": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+        "CFDLean.Verification.MD64Challenge.CertifiedStageCfl"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.certified_stage_cfl",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CertifiedStageCfl",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CertifiedStageCfl",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.certified_thermodynamic_choice": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.CertifiedThermodynamicChoice",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.certified_thermodynamic_choice",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CertifiedThermodynamicChoice",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CertifiedThermodynamicChoice",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.certified_thermodynamic_margins": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound",
+        "CFDLean.Verification.MD64Challenge.CertifiedThermodynamicMargins"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.certified_thermodynamic_margins",
+      "raw_type": "CFDLean.Verification.MD64Challenge.CertifiedThermodynamicMargins",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.CertifiedThermodynamicMargins",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.euler_cartesian_native_prefixes": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound",
+        "CFDLean.Verification.MD64Challenge.EulerCartesianNativePrefixes"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.euler_cartesian_native_prefixes",
+      "raw_type": "CFDLean.Verification.MD64Challenge.EulerCartesianNativePrefixes",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.EulerCartesianNativePrefixes",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.euler_cartesian_native_slots": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.EulerCartesianNativeSlots",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.euler_cartesian_native_slots",
+      "raw_type": "CFDLean.Verification.MD64Challenge.EulerCartesianNativeSlots",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.EulerCartesianNativeSlots",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.euler_cartesian_used_traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.EulerCartesianUsedTraces",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.euler_cartesian_used_traces",
+      "raw_type": "CFDLean.Verification.MD64Challenge.EulerCartesianUsedTraces",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.EulerCartesianUsedTraces",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.euler_line_native_prefixes": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.EulerLineNativePrefixes",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.euler_line_native_prefixes",
+      "raw_type": "CFDLean.Verification.MD64Challenge.EulerLineNativePrefixes",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.EulerLineNativePrefixes",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.euler_line_native_slots": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+        "CFDLean.Verification.MD64Challenge.EulerLineNativeSlots"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.euler_line_native_slots",
+      "raw_type": "CFDLean.Verification.MD64Challenge.EulerLineNativeSlots",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.EulerLineNativeSlots",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.euler_line_used_traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.EulerLineUsedTraces",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.euler_line_used_traces",
+      "raw_type": "CFDLean.Verification.MD64Challenge.EulerLineUsedTraces",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.EulerLineUsedTraces",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.line_entropy_conservation": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved",
+        "CFDLean.Verification.MD64Challenge.LineEntropyConservation"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.line_entropy_conservation",
+      "raw_type": "CFDLean.Verification.MD64Challenge.LineEntropyConservation",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.LineEntropyConservation",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.line_entropy_global": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy",
+        "CFDLean.Verification.MD64Challenge.LineEntropyGlobal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.line_entropy_global",
+      "raw_type": "CFDLean.Verification.MD64Challenge.LineEntropyGlobal",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.LineEntropyGlobal",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.line_entropy_local": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+        "CFDLean.Verification.MD64Challenge.LineEntropyLocal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.line_entropy_local",
+      "raw_type": "CFDLean.Verification.MD64Challenge.LineEntropyLocal",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.LineEntropyLocal",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.physical_contact_positive": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy",
+        "CFDLean.Verification.MD64Challenge.PhysicalContactPositive"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.physical_contact_positive",
+      "raw_type": "CFDLean.Verification.MD64Challenge.PhysicalContactPositive",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.PhysicalContactPositive",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.physical_contact_strict": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.PhysicalContactStrict",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.physical_contact_strict",
+      "raw_type": "CFDLean.Verification.MD64Challenge.PhysicalContactStrict",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.PhysicalContactStrict",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.physical_entropy_convex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+        "CFDLean.Verification.MD64Challenge.PhysicalEntropyConvex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.physical_entropy_convex",
+      "raw_type": "CFDLean.Verification.MD64Challenge.PhysicalEntropyConvex",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.PhysicalEntropyConvex",
+      "unsafe": false
+    },
+    "CFDLean.Verification.MD64Verify.physical_line_entropy_convex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.MD64Challenge.PhysicalLineEntropyConvex",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.MD64Verify",
+      "name": "CFDLean.Verification.MD64Verify.physical_line_entropy_convex",
+      "raw_type": "CFDLean.Verification.MD64Challenge.PhysicalLineEntropyConvex",
+      "root": true,
+      "type": "CFDLean.Verification.MD64Challenge.PhysicalLineEntropyConvex",
       "unsafe": false
     },
     "CFDLean.admissible_exists": {

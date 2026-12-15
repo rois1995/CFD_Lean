@@ -2756,6 +2756,18 @@
       <data key="node_module">CFDLean.Verification.JST1Verify</data>
       <data key="node_path">CFDLean/Verification/JST1Verify.lean</data>
     </node>
+    <node id="CFDLean.Verification.MD64Challenge">
+      <data key="node_label">CFDLean.Verification.MD64Challenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.MD64Challenge</data>
+      <data key="node_path">CFDLean/Verification/MD64Challenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.MD64Verify">
+      <data key="node_label">CFDLean.Verification.MD64Verify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.MD64Verify</data>
+      <data key="node_path">CFDLean/Verification/MD64Verify.lean</data>
+    </node>
     <node id="CFDLean">
       <data key="node_label">CFDLean</data>
       <data key="node_layer">Library</data>
@@ -2929,6 +2941,12 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">Challenges.JST1</data>
       <data key="node_path">Challenges/JST1.lean</data>
+    </node>
+    <node id="Challenges.MD64">
+      <data key="node_label">Challenges.MD64</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.MD64</data>
+      <data key="node_path">Challenges/MD64.lean</data>
     </node>
     <node id="Driver">
       <data key="node_label">Driver</data>
@@ -3367,6 +3385,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.Indexed2D</data>
       <data key="node_path">benchmarks/ReviewCases/Indexed2D.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.MD64Refusals">
+      <data key="node_label">benchmarks.ReviewCases.MD64Refusals</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.MD64Refusals</data>
+      <data key="node_path">benchmarks/ReviewCases/MD64Refusals.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.OrientedTriangles">
       <data key="node_label">benchmarks.ReviewCases.OrientedTriangles</data>
@@ -8647,6 +8671,46 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Papers</data>
     </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Challenge" target="CFDLean.Verification.FVMultidimensionalBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.MD64Verify" target="CFDLean.Verification.MD64Challenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Discrete.Assembly">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -9717,6 +9781,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Papers</data>
     </edge>
+    <edge source="Challenges.MD64" target="CFDLean.Verification.MD64Challenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="Driver" target="CFDLean.Exec.LimiterKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -10088,6 +10157,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.JST1Verify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.MD64Verify">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
@@ -10691,6 +10765,16 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.MD64Refusals" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.MD64Refusals" target="CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.PeriodicBurgers" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>

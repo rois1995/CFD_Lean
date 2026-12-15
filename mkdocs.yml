@@ -62,5 +62,6 @@ nav:
       - Manifest schemas: guides/manifest-schema.md
       - Case files: guides/case-files.md
       - Proof certificate: guides/proof-certificate.md
+      - Periodic trajectory qualification: guides/md64.md
       - Proposal to acceptance: guides/proposal-to-acceptance.md
       - Lean performance: LEAN_PERFORMANCE.md

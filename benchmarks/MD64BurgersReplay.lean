@@ -76,10 +76,10 @@ private def checkBurgers (c : CaseFile.Planar.Case) (trace : Json) : Except Stri
 
 private def run (solver casePath tracePath : System.FilePath) (negative : List System.FilePath) : IO Json := do
   let source ← IO.FS.readFile casePath
-  let sourceCase ← IO.ofExcept (do
+  let sourceCase ← IO.ofExcept ((do
     let (header, schema) ← CaseFile.Planar.caseHeader source
     unless schema == 2 do throw "scope-mismatch"
-    CaseFile.Planar.decode2 header)
+    CaseFile.Planar.decode2 header).mapError caseRefusal)
   let _ ← IO.ofExcept (pathMethod sourceCase)
   withReplay solver casePath tracePath ["shear_word", "spacing_word", "area_words", "volume_words"]
     negative (checkBurgers sourceCase)

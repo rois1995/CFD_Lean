@@ -109,14 +109,18 @@ private theorem componentError_ge {values : Array ℚ} {box : Array E1.Interval.
     simpa only [List.length_zipWith, Array.length_toList, Nat.lt_min] using And.intro hv hb
   simpa only [List.getElem_zipWith, Array.getElem_toList] using List.getElem_mem h
 
-def certifySlot {p : Nat} (volume : ℚ) (words : Array Float)
-    (state : Array (Eval p)) : Except Refusal SlotBounds := do
-  let bound ← (HighOrderBinary64.boundSlot volume budgets words state).mapError .interval
+def certifySlotWithLimits {p : Nat} (volume : ℚ) (limits : HighOrderBinary64.Budgets)
+    (componentCap : ℚ) (words : Array Float) (state : Array (Eval p)) : Except Refusal SlotBounds := do
+  let bound ← (HighOrderBinary64.boundSlot volume limits words state).mapError .interval
   let values ← (words.mapM decode).mapError .interval
   let box ← (collect state).mapError .interval
   let err := componentError values box
-  if err > componentLimit then throw .componentBudget
+  if err > componentCap then throw .componentBudget
   return ⟨bound.width, bound.weightedL1, err⟩
+
+def certifySlot {p : Nat} (volume : ℚ) (words : Array Float)
+    (state : Array (Eval p)) : Except Refusal SlotBounds :=
+  certifySlotWithLimits volume budgets componentLimit words state
 
 /-- All recorded components and the total volume-weighted error lie within the audited budgets. -/
 theorem certifySlot_sound {p : Nat} {volume : ℚ} {words : Array Float} {state : Array (Eval p)}
@@ -130,17 +134,17 @@ theorem certifySlot_sound {p : Nat} {volume : ℚ} {words : Array Float} {state 
         |(values[i] : ℝ) - exactState[i.val]'(size ▸ i.isLt)| ≤ (out.componentError : ℝ)) ∧
       out.componentError ≤ componentLimit := by
   cases hbound : HighOrderBinary64.boundSlot volume budgets words state with
-  | error msg => simp [certifySlot, hbound, Except.mapError, bind, Except.bind] at success
+  | error msg => simp [certifySlot, certifySlotWithLimits, hbound, Except.mapError, bind, Except.bind] at success
   | ok bound =>
     cases hvalues : words.mapM decode with
-    | error msg => simp [certifySlot, hbound, hvalues, Except.mapError, bind, Except.bind] at success
+    | error msg => simp [certifySlot, certifySlotWithLimits, hbound, hvalues, Except.mapError, bind, Except.bind] at success
     | ok values =>
       cases hbox : collect state with
-      | error msg => simp [certifySlot, hbound, hvalues, hbox, Except.mapError, bind, Except.bind] at success
+      | error msg => simp [certifySlot, certifySlotWithLimits, hbound, hvalues, hbox, Except.mapError, bind, Except.bind] at success
       | ok box =>
         by_cases cap : componentError values box > componentLimit
-        · simp [certifySlot, hbound, hvalues, hbox, cap, Except.mapError, bind, Except.bind, throw] at success
-        · simp only [certifySlot, hbound, hvalues, hbox, cap, Except.mapError, bind, Except.bind, ite_false,
+        · simp [certifySlot, certifySlotWithLimits, hbound, hvalues, hbox, cap, Except.mapError, bind, Except.bind, throw] at success
+        · simp only [certifySlot, certifySlotWithLimits, hbound, hvalues, hbox, cap, Except.mapError, bind, Except.bind, ite_false,
             pure, Except.pure, Except.ok.injEq] at success
           cases success
           refine ⟨HighOrderBinary64.boundSlot_sound positive fits hbound, ?_⟩

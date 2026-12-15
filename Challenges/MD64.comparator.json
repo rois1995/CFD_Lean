@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenges.MD64",
+  "solution_module": "CFDLean.Verification.MD64Verify",
+  "theorem_names": [
+    "CFDLean.Verification.MD64Verify.cartesian_quadratic_change",
+    "CFDLean.Verification.MD64Verify.cartesian_burgers_ssprk",
+    "CFDLean.Verification.MD64Verify.burgers_muscl_row_reduction",
+    "CFDLean.Verification.MD64Verify.burgers_weno_row_reduction",
+    "CFDLean.Verification.MD64Verify.burgers_native_prefixes",
+    "CFDLean.Verification.MD64Verify.euler_line_used_traces",
+    "CFDLean.Verification.MD64Verify.euler_line_native_slots",
+    "CFDLean.Verification.MD64Verify.euler_line_native_prefixes",
+    "CFDLean.Verification.MD64Verify.euler_cartesian_used_traces",
+    "CFDLean.Verification.MD64Verify.euler_cartesian_native_slots",
+    "CFDLean.Verification.MD64Verify.euler_cartesian_native_prefixes",
+    "CFDLean.Verification.MD64Verify.physical_entropy_convex",
+    "CFDLean.Verification.MD64Verify.physical_line_entropy_convex",
+    "CFDLean.Verification.MD64Verify.physical_contact_positive",
+    "CFDLean.Verification.MD64Verify.physical_contact_strict",
+    "CFDLean.Verification.MD64Verify.line_entropy_local",
+    "CFDLean.Verification.MD64Verify.line_entropy_global",
+    "CFDLean.Verification.MD64Verify.line_entropy_conservation",
+    "CFDLean.Verification.MD64Verify.cartesian_entropy_local",
+    "CFDLean.Verification.MD64Verify.cartesian_entropy_global",
+    "CFDLean.Verification.MD64Verify.cartesian_entropy_conservation",
+    "CFDLean.Verification.MD64Verify.certified_slot_budgets",
+    "CFDLean.Verification.MD64Verify.certified_stage_cfl",
+    "CFDLean.Verification.MD64Verify.certified_thermodynamic_choice",
+    "CFDLean.Verification.MD64Verify.certified_thermodynamic_margins"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

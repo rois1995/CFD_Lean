@@ -88,7 +88,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "usage: md64EulerLineReplay FV1D CASE NATIVE-TRACE [NEGATIVE-TRACE ...]"
     return 2
   try
-    let c ← IO.ofExcept (CaseFile.decode (← IO.FS.readFile source))
+    let c ← IO.ofExcept ((CaseFile.decode (← IO.FS.readFile source)).mapError caseRefusal)
     let setup ← IO.ofExcept (config c)
     IO.println (← withReplay solver source trace ["geometry", "width_words", "gamma_word", "weno_epsilon_word"]
       (negatives.map System.FilePath.mk) (checkEuler c.cells setup)).compress

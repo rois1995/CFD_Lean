@@ -3207,6 +3207,20 @@
       "path": "CFDLean/Verification/JST1Verify.lean"
     },
     {
+      "id": "CFDLean.Verification.MD64Challenge",
+      "label": "CFDLean.Verification.MD64Challenge",
+      "module": "CFDLean.Verification.MD64Challenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/MD64Challenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.MD64Verify",
+      "label": "CFDLean.Verification.MD64Verify",
+      "module": "CFDLean.Verification.MD64Verify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/MD64Verify.lean"
+    },
+    {
       "id": "CFDLean",
       "label": "CFDLean",
       "module": "CFDLean",
@@ -3408,6 +3422,13 @@
       "module": "Challenges.JST1",
       "layer": "Verification",
       "path": "Challenges/JST1.lean"
+    },
+    {
+      "id": "Challenges.MD64",
+      "label": "Challenges.MD64",
+      "module": "Challenges.MD64",
+      "layer": "Verification",
+      "path": "Challenges/MD64.lean"
     },
     {
       "id": "Driver",
@@ -3919,6 +3940,13 @@
       "module": "benchmarks.ReviewCases.Indexed2D",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/Indexed2D.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.MD64Refusals",
+      "label": "benchmarks.ReviewCases.MD64Refusals",
+      "module": "benchmarks.ReviewCases.MD64Refusals",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/MD64Refusals.lean"
     },
     {
       "id": "benchmarks.ReviewCases.OrientedTriangles",
@@ -11294,6 +11322,62 @@
       "target_layer": "Papers"
     },
     {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianMeshEntropy",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Challenge",
+      "target": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.MD64Verify",
+      "target": "CFDLean.Verification.MD64Challenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean",
       "target": "CFDLean.Discrete.Assembly",
       "kind": "import",
@@ -12792,6 +12876,13 @@
       "target_layer": "Papers"
     },
     {
+      "source": "Challenges.MD64",
+      "target": "CFDLean.Verification.MD64Challenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Driver",
       "target": "CFDLean.Exec.LimiterKernel",
       "kind": "import",
@@ -13312,6 +13403,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.JST1Verify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.MD64Verify",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
@@ -14155,6 +14253,20 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.MD64Refusals",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineChecker",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.MD64Refusals",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicBurgers",

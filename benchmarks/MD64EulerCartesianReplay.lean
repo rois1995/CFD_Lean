@@ -96,7 +96,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "usage: md64EulerCartesianReplay FV2D CASE NATIVE-TRACE [NEGATIVE-TRACE ...]"
     return 2
   try
-    let c ← IO.ofExcept (CaseFile.Planar.decode (← IO.FS.readFile source))
+    let c ← IO.ofExcept ((CaseFile.Planar.decode (← IO.FS.readFile source)).mapError caseRefusal)
     let setup ← IO.ofExcept (config c)
     if h : 2 ≤ c.cells then
       let r ← IO.ofExcept (CaseFile.Planar.resolve c h)

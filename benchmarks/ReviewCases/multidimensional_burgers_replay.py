@@ -108,7 +108,7 @@ def run_case(solver, replay, output, method, uniform=False):
 
 def altered_traces(directory, original):
     traces = []
-    for name in ("altered-stage", "truncated", "rebound"):
+    for name in ("altered-stage", "truncated", "rebound", "wrong-geometry", "wrong-model", "wrong-method"):
         candidate = json.loads(original.read_text())
         if name == "altered-stage":
             word = int(candidate["steps"][1]["slots"][4][0][0])
@@ -117,9 +117,19 @@ def altered_traces(directory, original):
         elif name == "truncated":
             candidate["steps"].pop()
             expected = "incomplete-run"
-        else:
-            candidate["executable_sha256"] = "0"*64
+        elif name == "rebound":
+            candidate["executable_sha256"] = "0" * 64
             expected = "unqualified-executable"
+        else:
+            key, replacement = {
+                "wrong-geometry": (("geometry", "cartesian-periodic") if candidate["driver"] == "fv1d"
+                                   else ("spacing_word", str(0))),
+                "wrong-model": ("model", "different-model"),
+                "wrong-method": ("reconstruction", "different-method"),
+            }[name]
+            assert candidate[key] != replacement
+            candidate[key] = replacement
+            expected = "scope-mismatch"
         altered = directory / f"{name}.json"
         write_json(altered, candidate)
         traces.append((altered, expected))
@@ -136,7 +146,15 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     successes = [run_case(solver, replay, output, method) for method in ("first-order", "muscl", "weno-js5")]
     successes.append(run_case(solver, replay, output, "first-order", uniform=True))
-    write_json(output / "report.json", {"accepted": successes})
+    weno = output / "weno-js5"
+    case = json.loads((weno / "case.json").read_text())
+    case["scheme"]["weno_epsilon"] = 0
+    invalid = output / "zero-epsilon.json"
+    write_json(invalid, case)
+    result, _ = invoke([replay, solver, invalid, weno / "native.json"])
+    reason = json.loads(result.stdout)
+    assert result.returncode == 1 and reason == {"status": "refused", "reason": "invalid-regularization"}, reason
+    write_json(output / "report.json", {"accepted": successes, "zero_epsilon": reason})
 
 
 if __name__ == "__main__":

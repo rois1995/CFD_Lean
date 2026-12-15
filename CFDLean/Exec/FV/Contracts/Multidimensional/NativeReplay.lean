@@ -60,6 +60,10 @@ def slotJson (bound : SlotBounds) : Json :=
     ("weighted_l1_upper_bound", toJson (toString bound.weightedL1)),
     ("maximum_component_error", toJson (toString bound.componentError))]
 
+/-- Use a stable MD64 reason for the ordinary schema's zero epsilon rejection. -/
+def caseRefusal (reason : String) : String :=
+  if reason == "$.scheme.weno_epsilon: must be greater than zero" then "invalid-regularization" else reason
+
 def sameTrace (geometry : List String) (candidate reference : Json) : Except String Unit := do
   unless (← field candidate "executable_sha256") == (← field reference "executable_sha256") do
     throw "unqualified-executable"
