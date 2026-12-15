@@ -36,6 +36,8 @@ import CFDLean.Verification.ContractsC4
 import CFDLean.Verification.ContractsFluxControl
 import CFDLean.Verification.ContractsMultiBlock
 import CFDLean.Verification.JST1Verify
+import CFDLean.Verification.HighOrderBinary64
+import CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native
 import Lean
 
 open Lean

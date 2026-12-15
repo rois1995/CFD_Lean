@@ -11736,6 +11736,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Verification.BlocksBLKVerify",
       "kind": "import",
       "source_layer": "Verification",
@@ -11982,6 +11989,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.FV1DUnifiedVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.HighOrderBinary64",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
