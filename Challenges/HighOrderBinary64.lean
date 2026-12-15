@@ -1,4 +1,4 @@
-import CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence
+import CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report
 
 namespace CFDLean.Verification.HighOrderBinary64
 
@@ -28,5 +28,12 @@ theorem prefix_cover {cfg : Parameters} {k : Nat} {words : Array Float}
   induction trace generalizing real with
   | done => exact start
   | next head _ ih => exact ih (head.enclosed.encloses start 5)
+
+theorem muscl_record_sound (ctx : RecordContext) (cfg : Parameters) (maxSteps : Nat)
+    (initial : Array Float) (steps : List (FV1DDriver.SavedStep Float)) {row : Lean.Json}
+    (issued : issueMuscl ctx cfg maxSteps initial steps = .ok row) :
+    ∃ record : RunEvidence cfg initial steps, row = ready ctx record ∧
+      cfg.method = .musclVanLeer ∧ record.trace.Sound cfg record.initialWords.real :=
+  CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound ctx cfg maxSteps initial steps issued
 
 end CFDLean.Verification.HighOrderBinary64

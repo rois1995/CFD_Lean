@@ -50,10 +50,10 @@
         17,
         18
       ],
-      "declarations": [],
-      "planned_declarations": [
+      "declarations": [
         "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound"
-      ]
+      ],
+      "statement_challenge": "Challenges/HighOrderBinary64.lean"
     },
     {
       "id": "HO64-WENO",

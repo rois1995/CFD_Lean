@@ -123,6 +123,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/IntervalStages.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/NativeChecks.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/StageBounds.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/StepEvidence.lean"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [label="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence", path="CFDLean/Exec/FV/Contracts/HighOrderBinary64/TraceEvidence.lean"];
@@ -781,6 +782,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1364,7 +1366,7 @@ digraph {
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "CFDLean.Verification.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2Wall" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Closure" [kind="import", source_layer="Verification", target_layer="Papers"];
@@ -1611,7 +1613,7 @@ digraph {
   "Challenges.FV1DNonuniform" -> "CFDLean.Verification.FV1DNonuniformChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DNonuniformArray" -> "CFDLean.Verification.FV1DNonuniformArrayChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DUnified" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "Challenges.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "Challenges.HighOrderBinary64" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" [kind="import", source_layer="Verification", target_layer="Exec"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item1" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item10" [kind="import", source_layer="Verification", target_layer="Papers"];

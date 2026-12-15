@@ -752,6 +752,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds">
       <data key="node_label">CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds</data>
       <data key="node_layer">Exec</data>
@@ -4428,6 +4434,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -7343,7 +7354,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence">
+    <edge source="CFDLean.Verification.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -8578,7 +8589,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="Challenges.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence">
+    <edge source="Challenges.HighOrderBinary64" target="CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
