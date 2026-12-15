@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 from high_order_binary64_oracle import MUSCL, euler, word_float, weno_uniform
 
@@ -181,6 +182,8 @@ def main():
     parser.add_argument("exact_report", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
+    # Summing the frozen 64-cell WENO fixture combines many exact denominators.
+    sys.set_int_max_str_digits(65_536)
     args.destination.mkdir(parents=True, exist_ok=True)
     report = {
         "executable_sha256": hashlib.sha256(args.executable.read_bytes()).hexdigest(),

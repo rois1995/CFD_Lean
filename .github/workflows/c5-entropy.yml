@@ -49,7 +49,7 @@ jobs:
 
           report="$RUNNER_TEMP/c5-entropy"
           mkdir -p "$report"
-          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/C5HighOrderControls.lean             > "$report/exact.json"
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/C5HighOrderControls.lean > "$report/exact.json"
           python3 benchmarks/ReviewCases/c5_entropy_replay.py .lake/build/bin/fv1d "$report/exact.json" "$report/native"
           {
             git rev-parse HEAD 'HEAD^{tree}'
