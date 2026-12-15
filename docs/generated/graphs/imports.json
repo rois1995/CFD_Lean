@@ -13738,6 +13738,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
       "kind": "import",
       "source_layer": "Verification",
@@ -14026,6 +14033,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.FV1DUnifiedVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.FVLongHorizon",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
