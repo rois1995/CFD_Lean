@@ -902,6 +902,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/InvariantDomain.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.LongHorizon.Segments">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.Segments</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.LongHorizon.Segments</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.ManifestClaims">
       <data key="node_label">CFDLean.Exec.FV.Contracts.ManifestClaims</data>
       <data key="node_layer">Exec</data>
@@ -2743,6 +2749,12 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">CFDLean.Verification.FV1DUnifiedVerify</data>
       <data key="node_path">CFDLean/Verification/FV1DUnifiedVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.FVLongHorizon">
+      <data key="node_label">CFDLean.Verification.FVLongHorizon</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.FVLongHorizon</data>
+      <data key="node_path">CFDLean/Verification/FVLongHorizon.lean</data>
     </node>
     <node id="CFDLean.Verification.FVMultidimensionalBurgers">
       <data key="node_label">CFDLean.Verification.FVMultidimensionalBurgers</data>
@@ -5090,6 +5102,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.Segments" target="CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -8383,6 +8400,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="CFDLean.Verification.FVLongHorizon" target="CFDLean.Exec.FV.Contracts.LongHorizon.Segments">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.FVMultidimensionalBurgers" target="CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows">
       <data key="edge_kind">import</data>

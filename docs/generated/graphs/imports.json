@@ -1044,6 +1044,13 @@
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.ManifestClaims",
       "label": "CFDLean.Exec.FV.Contracts.ManifestClaims",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
@@ -3191,6 +3198,13 @@
       "module": "CFDLean.Verification.FV1DUnifiedVerify",
       "layer": "Verification",
       "path": "CFDLean/Verification/FV1DUnifiedVerify.lean"
+    },
+    {
+      "id": "CFDLean.Verification.FVLongHorizon",
+      "label": "CFDLean.Verification.FVLongHorizon",
+      "module": "CFDLean.Verification.FVLongHorizon",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FVLongHorizon.lean"
     },
     {
       "id": "CFDLean.Verification.FVMultidimensionalBurgers",
@@ -6305,6 +6319,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10914,6 +10935,13 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.FVLongHorizon",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Verification.FVMultidimensionalBurgers",

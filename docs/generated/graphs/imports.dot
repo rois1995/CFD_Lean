@@ -148,6 +148,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.IndexedBalance" [label="CFDLean.Exec.FV.Contracts.IndexedBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBalance", path="CFDLean/Exec/FV/Contracts/IndexedBalance.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", path="CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" [label="CFDLean.Exec.FV.Contracts.ManifestClaims", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestClaims", path="CFDLean/Exec/FV/Contracts/ManifestClaims.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" [label="CFDLean.Exec.FV.Contracts.ManifestEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestEvidence", path="CFDLean/Exec/FV/Contracts/ManifestEvidence.lean"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker" [label="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker", layer="Exec", module="CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker", path="CFDLean/Exec/FV/Contracts/Multidimensional/BurgersChecker.lean"];
@@ -455,6 +456,7 @@ digraph {
   "CFDLean.Verification.FV1DNonuniformVerify" [label="CFDLean.Verification.FV1DNonuniformVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformVerify", path="CFDLean/Verification/FV1DNonuniformVerify.lean"];
   "CFDLean.Verification.FV1DUnifiedChallenge" [label="CFDLean.Verification.FV1DUnifiedChallenge", layer="Verification", module="CFDLean.Verification.FV1DUnifiedChallenge", path="CFDLean/Verification/FV1DUnifiedChallenge.lean"];
   "CFDLean.Verification.FV1DUnifiedVerify" [label="CFDLean.Verification.FV1DUnifiedVerify", layer="Verification", module="CFDLean.Verification.FV1DUnifiedVerify", path="CFDLean/Verification/FV1DUnifiedVerify.lean"];
+  "CFDLean.Verification.FVLongHorizon" [label="CFDLean.Verification.FVLongHorizon", layer="Verification", module="CFDLean.Verification.FVLongHorizon", path="CFDLean/Verification/FVLongHorizon.lean"];
   "CFDLean.Verification.FVMultidimensionalBurgers" [label="CFDLean.Verification.FVMultidimensionalBurgers", layer="Verification", module="CFDLean.Verification.FVMultidimensionalBurgers", path="CFDLean/Verification/FVMultidimensionalBurgers.lean"];
   "CFDLean.Verification.FVMultidimensionalEulerCartesian" [label="CFDLean.Verification.FVMultidimensionalEulerCartesian", layer="Verification", module="CFDLean.Verification.FVMultidimensionalEulerCartesian", path="CFDLean/Verification/FVMultidimensionalEulerCartesian.lean"];
   "CFDLean.Verification.FVMultidimensionalEulerLine" [label="CFDLean.Verification.FVMultidimensionalEulerLine", layer="Verification", module="CFDLean.Verification.FVMultidimensionalEulerLine", path="CFDLean/Verification/FVMultidimensionalEulerLine.lean"];
@@ -900,6 +902,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Rusanov" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" -> "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker" -> "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1558,6 +1561,7 @@ digraph {
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.FVLongHorizon" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FVMultidimensionalBurgers" -> "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FVMultidimensionalBurgers" -> "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FVMultidimensionalEulerCartesian" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianControls" [kind="import", source_layer="Verification", target_layer="Exec"];
