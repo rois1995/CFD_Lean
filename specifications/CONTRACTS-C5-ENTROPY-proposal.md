@@ -76,6 +76,7 @@ are included. The theorem covers the first-order shared step via
 
 ### C5-SSP — Local and total first-order SSPRK2/3
 
+Require a uniform width `dx > 0` and a timestep `dt ≥ 0`.
 Use the identical spatial action and the existing autonomous
 `ssprk2Tableau` and `ssprk3Tableau`. Check the C5-FE condition at
 every actual FE input for this `dt`. For SSPRK2 the two FE inputs are
@@ -115,9 +116,16 @@ with the ordinary FE state. The independent Fraction checker calculates
 the conservative flux and the change directly, outside the implementation.
 
 Offer an explicitly selected checked variant as a shared FE callback.
-It takes a single positive scalar width and periodic cell states.
+It takes a single scalar width, a timestep and periodic cell states.
 An adapter taking a mesh selector must refuse any explicitly supplied
 width array and every other nonuniform selector before the callback.
+For the checked first-order schedule and both high-order methods, reject
+`dx ≤ 0` with `invalid-width` and `dt < 0` with `negative-timestep`.
+Check width first, then timestep,
+before testing CFL, forming the high-order candidate or running
+any FE input audit. No invalid-parameter call produces a successor.
+The C5-HO proof assumes `dx > 0` and `dt ≥ 0`, which every
+successful callback must check.
 Test the production guard that checks `P ≥ 0` first. The corresponding
 refusal is `negative-production-margin`; if it passes and the second
 test fails, return `quadratic-remainder` as the high-order refusal.
@@ -200,13 +208,21 @@ cite the exact-real C5 scope and link its distinct machine observations.
    `j ∈ {3,4,5,6}`. Require a positive `dt`, a retained
    high-order FE action for each reconstruction and a final state
    distinct from first-order. Also require a nonconstant accepted
-   SSP run (SSPRK2 or SSPRK3) with retained high-order action and
-   a final state distinct from the all-first-order update. Use
-   `ε=2^-20` for WENO. Check a synthetic conservative face candidate
-   with `P<0` and another with `P≥0` but `λ S>2P`, separately.
-   Confirm that the certified fallback refuses when its own CFL
-   fails. Test a boundary case `λ S=2P` with a nonzero divergence
-   in the generic flux checker. These tests are over exact rationals.
+   van Leer MUSCL SSPRK3 run on the listed vector at `j=3`, with
+   retained high-order action and a final state distinct from the
+   all-first-order update. Use `ε=2^-20` for the WENO FE checks.
+   For synthetic conservative face candidates, use `u=[1,0]` and
+   `dx=1/2`. Use `G=[0,1]` at `λ=1/8` for `P<0`;
+   use `G=[1,0]` at `λ=3/2` for `P=1`, `S=2` and
+   `λS>2P`. Send the latter candidate through the generic fallback
+   selector and require refusal because the first-order CFL also
+   fails. Use `G=[1,0]` at `λ=1` for exact `λS=2P` with
+   nonzero divergence. On `u=[0,1,0,−1]`, `dx=1/4`, `dt=−1/24`,
+   require `negative-timestep` and no accepted successor for both
+   checked high-order methods and the checked first-order schedule.
+   With the same `u`, `dt=1/24` and `dx ∈ {0,−1/4}`, require
+   `invalid-width` before any flux evaluation. These tests are over
+   exact rationals.
 5. **Machine observation.** Run the compiled fv1d on the periodic
    uniform grid with eight cells of width `1/8`. Use center sampling
    of a piecewise constant expression with cell values

@@ -5,7 +5,7 @@
   "results": [
     {
       "id": "C5-FE",
-      "claim": "On exact real uniform periodic Burgers, the shared first-order Rusanov FE update satisfies its local B4 entropy flux balance and the global quadratic inequality under the per-cell CFL.",
+      "claim": "On exact real uniform periodic Burgers, the shared first-order Rusanov FE update satisfies its local B4 entropy flux balance and the global quadratic inequality under the per-cell CFL. The step conserves mass.",
       "principles": [
         1,
         2,
@@ -24,7 +24,7 @@
     },
     {
       "id": "C5-SSP",
-      "claim": "The same fully discrete local and global entropy statements compose with the shared SSPRK2 and SSPRK3 tableaus under the CFL checked on every actual Euler input.",
+      "claim": "The same fully discrete local and global entropy statements compose with the shared SSPRK2 and SSPRK3 tableaus under the CFL checked on every actual Euler input. Each schedule conserves mass.",
       "principles": [
         1,
         2,
@@ -42,7 +42,7 @@
     },
     {
       "id": "C5-HO",
-      "claim": "A checked periodic shared MUSCL or WENO action or its first-order fallback preserves mass and bounds total quadratic entropy for every successful FE or SSP call.",
+      "claim": "A checked periodic shared MUSCL or WENO action or its first-order fallback preserves mass and bounds total quadratic entropy for every successful FE or SSP call. Successful calls require positive width and nonnegative time step.",
       "principles": [
         1,
         2,
