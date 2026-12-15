@@ -67,17 +67,27 @@ def fixture_payload(root, version, marker, stage="draft"):
         write_json(record, payload)
         records[method] = payload
         hashes[method] = package.sha256(record)
+    fp3_result = {"status": "accepted", "prefixes": [1, 2, 3, 4, 5],
+                  "native_qualification": hashes[package.FP3]}
+    samples = [{"phase": "fixture"}]
+    environment = {key: records[package.FP3][key] for key in
+                   ("target", "compiler_flags", "compiler_sha256", "runtime_sha256")}
+    write_json(root / "metadata/environment.json", environment)
+    write_json(root / "metadata/runtime-environment.json", samples)
     write_json(root / "replay/fp3/replay.json",
                {"fixture_qualification": records[package.FP3], "executable_sha256": binary,
                 "scientific_revision": package.FP3_PIN, "qualification_sha256": hashes[package.FP3],
-                "controls": list(range(20)), "common_ssprk3": {"fixture": True}})
+                "controls": list(range(20)), "environment_samples": samples,
+                "common_ssprk3": {key: {"results": {"a-priori": fp3_result}} for key in ("internal", "external")}})
     write_json(root / "replay/ho64/replay.json",
                {"commit": source["commit"], "tree": source["tree"], "executable_sha256": binary,
                 "scientific_revisions": dict.fromkeys(package.HO64_THEOREMS, package.HO64_PIN),
                 "qualification_sha256": {name: hashes[name] for name in package.HO64_THEOREMS},
-                "replays": [{"method": name, "status": "accepted", "prefixes": [1], "executable_sha256": binary,
-                             "scientific_revision": package.HO64_PIN, "checker_theorem": checker,
-                             "qualification_sha256": hashes[name]} for name, checker in package.HO64_THEOREMS.items()]})
+                "replays": {f"{name}: {case}": {"method": name, "status": "accepted", "prefixes": [1],
+                                              "executable_sha256": binary, "scientific_revision": package.HO64_PIN,
+                                              "checker_theorem": checker, "qualification_sha256": hashes[name]}
+                            for name, checker in package.HO64_THEOREMS.items()
+                            for case in ("smooth/8", "extrema/8", "exact rational stage enclosure")}})
     for route, (program, _, theorem_id, count) in package.MD64_ROUTES.items():
         binary_hash = package.sha256(root / f"bin/{program}")
         for scheme in package.RECONSTRUCTIONS:
