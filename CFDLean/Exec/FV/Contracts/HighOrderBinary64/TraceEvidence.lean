@@ -17,11 +17,11 @@ structure InitialWords (initial : Array Float) where
 noncomputable def InitialWords.real {initial : Array Float} (state : InitialWords initial) : Array ℝ :=
   state.values.map (fun (q : ℚ) => (q : ℝ))
 
-def InitialWords.enclosure {initial : Array Float} (state : InitialWords initial) : IntervalState precision :=
+def InitialWords.enclosure {p : Nat} {initial : Array Float} (state : InitialWords initial) : IntervalState p :=
   state.values.map (fun q => ⟨singleton q⟩)
 
-theorem InitialWords.encloses {initial : Array Float} (state : InitialWords initial) :
-    EvalArray state.enclosure state.real := by
+theorem InitialWords.encloses {p : Nat} {initial : Array Float} (state : InitialWords initial) :
+    EvalArray (state.enclosure (p := p)) state.real := by
   refine ⟨by simp [InitialWords.enclosure, InitialWords.real], ?_⟩
   intro i hi hj
   simpa only [InitialWords.enclosure, InitialWords.real, Array.getElem_map, Eval.Fits] using
@@ -41,7 +41,7 @@ private def initialWords (initial : Array Float) : Except Failure (InitialWords 
     .ok ⟨values, decoded.size_eq, fun i hlo hhi => decode_sound (decoded.cell i hlo hhi)⟩
 
 /-- Carry the final interval state, and the actual saved native output, into each following step. -/
-inductive CheckedTrace (cfg : Parameters) : Nat → Array Float → IntervalState precision →
+inductive CheckedTrace (cfg : Parameters) : Nat → Array Float → IntervalState cfg.method.workingPrecision →
     List (SavedStep Float) → Type where
   | done {k words enclosure} : CheckedTrace cfg k words enclosure []
   | next {k words enclosure saved rest}
@@ -50,7 +50,7 @@ inductive CheckedTrace (cfg : Parameters) : Nat → Array Float → IntervalStat
       CheckedTrace cfg k words enclosure (saved :: rest)
 
 private def checkTrace (cfg : Parameters) (backend : StageBackend cfg) (k : Nat) (words : Array Float)
-    (enclosure : IntervalState precision) (steps : List (SavedStep Float)) :
+    (enclosure : IntervalState cfg.method.workingPrecision) (steps : List (SavedStep Float)) :
     Except TraceFailure (CheckedTrace cfg k words enclosure steps) :=
   match steps with
   | [] => .ok .done
@@ -82,7 +82,7 @@ def checkWeno (cfg : Parameters) (maxSteps : Nat) (initial : Array Float)
   if h : cfg.method = .wenoJS5 then checkRun cfg (wenoBackend cfg h) maxSteps initial steps
   else .error ⟨0, ⟨0, .interval .invalidParameters⟩⟩
 
-abbrev StageSound (cfg : Parameters) {k : Nat} {words : Array Float} {enclosure : IntervalState precision}
+abbrev StageSound (cfg : Parameters) {k : Nat} {words : Array Float} {enclosure : IntervalState cfg.method.workingPrecision}
     {saved : SavedStep Float} (head : CheckedStep cfg k words enclosure saved) (real : Array ℝ) : Prop :=
   ∀ slot : Fin 5, SoundBound cfg.width cfg.budgets
     (nativeStages cfg.method cfg.epsilonWord cfg.widthWord saved.dt saved.input)[slot.succ]
@@ -92,7 +92,7 @@ abbrev StageSound (cfg : Parameters) {k : Nat} {words : Array Float} {enclosure 
 /-- Starting from the decoded initial frame, every transition uses the real
 SSPRK3 output of the preceding prefix with the corresponding saved timestep. -/
 def CheckedTrace.Sound (cfg : Parameters) {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)}
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)}
     (trace : CheckedTrace cfg k words enclosure steps) (real : Array ℝ) : Prop :=
   match trace with
   | .done => True
@@ -105,7 +105,7 @@ def CheckedTrace.Sound (cfg : Parameters) {k : Nat} {words : Array Float}
       tail.Sound cfg ((stages cfg.method (cfg.epsilon : ℝ) (cfg.width : ℝ) (head.time : ℝ) real)[5])
 
 theorem CheckedTrace.sound (cfg : Parameters) {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)}
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)}
     (trace : CheckedTrace cfg k words enclosure steps) {real : Array ℝ}
     (start : EvalArray enclosure real) : trace.Sound cfg real := by
   induction trace generalizing real with
@@ -115,19 +115,19 @@ theorem CheckedTrace.sound (cfg : Parameters) {k : Nat} {words : Array Float}
       head.stage_sound start, ih (head.enclosed.encloses start 5)⟩
 
 def CheckedTrace.times {cfg : Parameters} {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)} :
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)} :
     CheckedTrace cfg k words enclosure steps → List ℚ
   | .done => []
   | .next head tail => head.time :: tail.times
 
 def CheckedTrace.finalEnclosure {cfg : Parameters} {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)} :
-    CheckedTrace cfg k words enclosure steps → IntervalState precision
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)} :
+    CheckedTrace cfg k words enclosure steps → IntervalState cfg.method.workingPrecision
   | .done => enclosure
   | .next _ tail => tail.finalEnclosure
 
 def CheckedTrace.take {cfg : Parameters} {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)} (count : Nat)
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)} (count : Nat)
     (trace : CheckedTrace cfg k words enclosure steps) : CheckedTrace cfg k words enclosure (steps.take count) :=
   match count, trace with
   | 0, _ => .done
@@ -135,7 +135,7 @@ def CheckedTrace.take {cfg : Parameters} {k : Nat} {words : Array Float}
   | n + 1, .next head tail => .next head (tail.take n)
 
 theorem CheckedTrace.decoded_times {cfg : Parameters} {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)}
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)}
     (trace : CheckedTrace cfg k words enclosure steps) :
     steps.mapM (fun (saved : SavedStep Float) => E1.value saved.dt) = some trace.times := by
   induction trace with
@@ -143,7 +143,7 @@ theorem CheckedTrace.decoded_times {cfg : Parameters} {k : Nat} {words : Array F
   | next head _ ih => simp [CheckedTrace.times, head.timeDecoded, ih]
 
 theorem CheckedTrace.final_cover {cfg : Parameters} {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (SavedStep Float)}
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (SavedStep Float)}
     (trace : CheckedTrace cfg k words enclosure steps) {real : Array ℝ} (start : EvalArray enclosure real) :
     EvalArray trace.finalEnclosure (realPrefix cfg.method cfg.epsilon cfg.width real trace.times) := by
   induction trace generalizing real with

@@ -14,7 +14,7 @@ README = "catalog/README.md"
 LAYERS = ("Foundations", "Geometry", "Discrete operators", "Entropy framework", "Physics models", "Schemes", "Time",
           "Execution")
 MILESTONES = ("M1", "M2", "M3", "M4", "M5", "MC-N", "B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c", "JST1", "FV1D", "FVP", "FVA", "FVN",
-              "FVNA", "E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "C1", "BLK", "BLK-HLLX", "BLK-HO")
+              "FVNA", "E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "C1", "BLK", "BLK-HLLX", "BLK-HO", "HO64")
 STATUSES = ("accepted", "pending", "candidate")
 METHOD_SETS = (("FEM",), ("FVM",), ("FEM", "FVM"), ("method-free",))
 
@@ -71,6 +71,9 @@ generic time-stepping statements are `method-free`.
 
 **U2.** KU2 lists the accepted indexed 2D layer, compatibility and exact-real refinement theorems.
 The binary replay and driver controls are recorded separately under KU2-D.
+
+**High-order binary64.** HO64 lists the shared SSPRK3 reference and the weighted certificate bindings for uniform
+periodic Burgers. The result map records scientific acceptance and the driver checks native qualification at execution.
 
 **Shared results.** A theorem can support a second result ID. Both IDs appear on its catalog row
 and the declaration has one raw-type pin.

@@ -9,8 +9,7 @@ open Certification (GuaranteeRequest HighOrderRequest Path highOrderRequestKey)
 open FV1DDriver (SavedStep)
 
 def Method.scientificRevision : Method → Option String
-  | .musclVanLeer => some "4adcbea3c3c983ba213df464a4c4204321cc5e91"
-  | .wenoJS5 => none
+  | .musclVanLeer | .wenoJS5 => none
 
 private def hex (size : Nat) (s : String) : Bool :=
   s.utf8ByteSize == size && s.toList.all (fun c => ('0' ≤ c && c ≤ '9') || ('a' ≤ c && c ≤ 'f'))
@@ -34,10 +33,7 @@ private def validateQualification (method : Method) (revision : String) (bytes :
 
 private def runningExecutableSha256 : IO (Option String) := do
   try
-    let pid ← IO.Process.getPID
-    let result ← IO.Process.output {cmd := "sha256sum", args := #["--zero", "--", s!"/proc/{pid}/exe"]}
-    let digest := (result.stdout.take 64).toString
-    return if result.exitCode == 0 && hex 64 digest then some digest else none
+    return some (CaseFile.Sha256.hash (← IO.FS.readBinFile "/proc/self/exe"))
   catch _ => return none
 
 private def readQualification (method : Method) (revision digest : String) : IO (Option String) := do
@@ -74,6 +70,10 @@ private def unavailableCollector (ctx : RecordContext) (reason : String) : Colle
 private def rejectCollector (ctx : RecordContext) (reason : Reason) : Collector :=
   ⟨0, fun _ => pure (), fun _ => pure (readySummary ctx true none, refused ctx ⟨0, ⟨0, reason⟩⟩)⟩
 
+private def boundedBudget (budget : ℚ) : Bool :=
+  let limit : Nat := 1 <<< 4096
+  budget.num.natAbs < limit && budget.den < limit
+
 private def issue (ctx : RecordContext) (cfg : Parameters) (request : HighOrderRequest)
     (initial : Array Float) (steps : List (SavedStep Float)) : Except TraceFailure Json :=
   match cfg.method with
@@ -93,7 +93,9 @@ def collectNative (p : Path) (guarantees : GuaranteeRequest) (request : HighOrde
   let some qualification ← readQualification method revision digest |
     return unavailableCollector ctx "native-qualification-unavailable"
   let ctx := {ctx with qualificationSha256 := some qualification}
-  if request.precision != precision then return rejectCollector ctx (.interval .invalidParameters)
+  if request.precision != method.workingPrecision then return rejectCollector ctx (.interval .invalidParameters)
+  if !boundedBudget request.widthBudget || !boundedBudget request.weightedBudget then
+    return rejectCollector ctx (.interval .resourceLimit)
   if !(6 ≤ cells && cells ≤ 64 && 1 ≤ request.maxSteps && request.maxSteps ≤ 128) ||
       planned.any (· > request.maxSteps) then return rejectCollector ctx (.interval .resourceLimit)
   let .ok cfg := parameters method width epsilon ⟨request.widthBudget, request.weightedBudget⟩ |

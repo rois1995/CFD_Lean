@@ -33,6 +33,10 @@ def parameters (method : Method) (width epsilon : Float) (budgets : Budgets) : E
 
 def precision : Nat := 96
 
+def Method.workingPrecision : Method → Nat
+  | .musclVanLeer => precision
+  | .wenoJS5 => 1024
+
 abbrev Frame := _root_.Vector (Array Float) 6
 
 def feInput (label : Fin 5) : Option (Fin 6) :=
@@ -75,7 +79,7 @@ theorem checkCfl_sound {cfg : Parameters} {step radius : ℚ} (h : checkCfl cfg 
   rename_i hRadius hCfl
   exact ⟨le_of_not_gt hRadius, le_of_not_gt hCfl⟩
 
-def cflAudit (cfg : Parameters) (step : ℚ) (native : Frame) : StageAudit precision :=
+def cflAudit {p : Nat} (cfg : Parameters) (step : ℚ) (native : Frame) : StageAudit p :=
   let physics := FV1DDriver.burgersPhysics (cfg.method.reconstruction cfg.epsilonWord)
     (.uniform cfg.widthWord) native[0].size
   fun label _ => do
@@ -84,7 +88,7 @@ def cflAudit (cfg : Parameters) (step : ℚ) (native : Frame) : StageAudit preci
     let radius ← (decode radiusWord).mapError .interval
     checkCfl cfg step radius
 
-def branchAudit (native : Frame) : StageAudit precision :=
+def branchAudit {p : Nat} (native : Frame) : StageAudit p :=
   fun label state => do
     let some input := feInput label | throw (.interval .shape)
     checkVanLeerBranches state native[input]

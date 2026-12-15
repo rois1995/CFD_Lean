@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1110 promised theorems, grouped by layer.
+1116 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -55,6 +55,9 @@ generic time-stepping statements are `method-free`.
 **U2.** KU2 lists the accepted indexed 2D layer, compatibility and exact-real refinement theorems.
 The binary replay and driver controls are recorded separately under KU2-D.
 
+**High-order binary64.** HO64 lists the shared SSPRK3 reference and the weighted certificate bindings for uniform
+periodic Burgers. The result map records scientific acceptance and the driver checks native qualification at execution.
+
 **Shared results.** A theorem can support a second result ID. Both IDs appear on its catalog row
 and the declaration has one raw-type pin.
 
@@ -74,13 +77,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 134 | 0 | 107 | 0 | 27 |
-| Execution | 433 | 0 | 411 | 0 | 22 |
-| **Total** | 1110 | 17 | 864 | 30 | 199 |
+| Execution | 439 | 0 | 417 | 0 | 22 |
+| **Total** | 1116 | 17 | 870 | 30 | 199 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 894 |
+| FVM | 900 |
 | method-free | 199 |
 
 | Milestone | Status | Theorems |
@@ -128,6 +131,7 @@ that this file equals the generated text. Do not edit by hand.
 | BLK | accepted | 45 |
 | BLK-HLLX | accepted | 20 |
 | BLK-HO | accepted | 60 |
+| HO64 | candidate | 6 |
 
 ## Foundations (12)
 
@@ -841,7 +845,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem` | BLK-HO-FE | FVM | accepted | The reconstructed finite-volume update preserves the convex domain under the sample-weighted CFL. |
 | `CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem` | BLK-HO-PATH | FVM | accepted | The pure tableau preserves the domain when its actual FE inputs satisfy the reconstruction and CFL contracts. |
 
-## Execution (433)
+## Execution (439)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1278,3 +1282,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesian_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The actual shared Cartesian quadrature and ordered scatter give the real reconstructed driver update. |
 | `CFDLean.Exec.FV.Contracts.Blocks.eulerCartesianMusclTrace_eq_raw_lift` | BLK-HO-DRIVER | FVM | accepted | The real native conserved-state lift and formal Cartesian MUSCL provider select the same raw traces without fallback or a primitive map. |
 | `CFDLean.Exec.FV.Contracts.Blocks.cartesian_midpoint_reconstructedStep_eq_driver` | BLK-HO-DRIVER | FVM | accepted | The actual Cartesian MUSCL point transfer and indexed scatter are the exact-real reconstructed operator. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau` | HO64-REF | FVM | candidate | The final slot of the shared tableau is the existing SSPRK3 Burgers step. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover` | HO64-MUSCL | FVM | candidate | A collected outward van Leer MUSCL slot encloses the corresponding real SSPRK3 state. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover` | HO64-MUSCL | FVM | candidate | The final enclosure of a checked trace follows the real reference on its saved timestep words. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_record_sound` | HO64-RUN | FVM | candidate | A serialized MUSCL certificate comes from a checked trajectory covering all saved stages. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_stage_cover` | HO64-WENO | FVM | candidate | A collected outward WENO-JS5 stage encloses the corresponding real SSPRK3 state. |
+| `CFDLean.Exec.FV.Contracts.HighOrderBinary64.weno_record_sound` | HO64-WENO | FVM | candidate | A serialized WENO-JS5 certificate comes from a checked trajectory covering all saved stages. |

@@ -6,7 +6,7 @@ namespace CFDLean.Exec.FV.Contracts.HighOrderBinary64
 open E1.Interval
 open FV1DDriver (SavedStep)
 
-abbrev IntervalFrame := _root_.Vector (IntervalState precision) 6
+abbrev IntervalFrame (p : Nat) := _root_.Vector (IntervalState p) 6
 
 def require (condition : Prop) [Decidable condition] (reason : Reason) : Except Reason (PLift condition) :=
   if h : condition then .ok ⟨h⟩ else .error reason
@@ -14,17 +14,17 @@ def require (condition : Prop) [Decidable condition] (reason : Reason) : Except 
 def atSlot {α : Type} (slot : Nat) (action : Except Reason α) : Except StageFailure α :=
   action.mapError fun reason => ⟨slot, reason⟩
 
-structure EnclosedStages (cfg : Parameters) (step : ℚ) (initial : IntervalState precision) where
-  frame : IntervalFrame
+structure EnclosedStages (cfg : Parameters) (step : ℚ) (initial : IntervalState cfg.method.workingPrecision) where
+  frame : IntervalFrame cfg.method.workingPrecision
   encloses : ∀ {real : Array ℝ}, EvalArray initial real → ∀ slot : Fin 6,
     EvalArray frame[slot] (stages cfg.method (cfg.epsilon : ℝ) (cfg.width : ℝ) (step : ℝ) real)[slot]
 
-abbrev StageBackend (cfg : Parameters) := (step : ℚ) → (initial : IntervalState precision) →
-  Frame → StageAudit precision → Except StageFailure (EnclosedStages cfg step initial)
+abbrev StageBackend (cfg : Parameters) := (step : ℚ) → (initial : IntervalState cfg.method.workingPrecision) →
+  Frame → StageAudit cfg.method.workingPrecision → Except StageFailure (EnclosedStages cfg step initial)
 
-private def exactInterval (q : ℚ) : Eval precision := ⟨singleton q⟩
+private def exactInterval {p : Nat} (q : ℚ) : Eval p := ⟨singleton q⟩
 
-theorem exactInterval_fits (q : ℚ) : (exactInterval q).Fits (q : ℝ) := singleton_encloses q
+theorem exactInterval_fits {p : Nat} (q : ℚ) : (exactInterval (p := p) q).Fits (q : ℝ) := singleton_encloses q
 
 def musclBackend (cfg : Parameters) (method : cfg.method = .musclVanLeer) : StageBackend cfg :=
   fun step initial native after => do
@@ -48,18 +48,18 @@ def wenoBackend (cfg : Parameters) (method : cfg.method = .wenoJS5) : StageBacke
         simpa only [method] using weno_stages_related (exactInterval_fits cfg.epsilon)
           (exactInterval_fits cfg.width) (exactInterval_fits step) contained h slot⟩
 
-private def slotAudit (cfg : Parameters) (native : Frame) : StageAudit precision :=
+private def slotAudit (cfg : Parameters) (native : Frame) : StageAudit cfg.method.workingPrecision :=
   fun label state => ((boundSlot cfg.width cfg.budgets native[label.succ] state).map fun _ => ())
     |>.mapError .interval
 
 /-- The issued bounds use precisely the five ordered output slots. -/
-structure Reports (cfg : Parameters) (native : Frame) (interval : IntervalFrame) where
+structure Reports (cfg : Parameters) (native : Frame) (interval : IntervalFrame cfg.method.workingPrecision) where
   values : Array StageBound
   count : values.size = 5
   verified : ∀ i : Fin 5,
     boundSlot cfg.width cfg.budgets native[i.succ] interval[i.succ] = .ok (values[i.val]'(Nat.lt_of_lt_of_eq i.isLt count.symm))
 
-def reportsFor (cfg : Parameters) (native : Frame) (interval : IntervalFrame) :
+def reportsFor (cfg : Parameters) (native : Frame) (interval : IntervalFrame cfg.method.workingPrecision) :
     Except StageFailure (Reports cfg native interval) := do
   let labels : Array (Fin 5) := Array.ofFn id
   let measure (label : Fin 5) :=
@@ -85,7 +85,7 @@ def reportsFor (cfg : Parameters) (native : Frame) (interval : IntervalFrame) :
       ⟩
 
 structure CheckedStep (cfg : Parameters) (k : Nat) (previous : Array Float)
-    (initial : IntervalState precision) (saved : SavedStep Float) where
+    (initial : IntervalState cfg.method.workingPrecision) (saved : SavedStep Float) where
   time : ℚ
   timeDecoded : E1.value saved.dt = some time
   timePositive : 0 < time
@@ -97,7 +97,7 @@ structure CheckedStep (cfg : Parameters) (k : Nat) (previous : Array Float)
   reports : Reports cfg (nativeStages cfg.method cfg.epsilonWord cfg.widthWord saved.dt saved.input) enclosed.frame
 
 def checkStep (cfg : Parameters) (backend : StageBackend cfg) (k : Nat) (previous : Array Float)
-    (initial : IntervalState precision) (saved : SavedStep Float) (replay : Option Frame := none) :
+    (initial : IntervalState cfg.method.workingPrecision) (saved : SavedStep Float) (replay : Option Frame := none) :
     Except StageFailure (CheckedStep cfg k previous initial saved) := do
   let native := nativeStages cfg.method cfg.epsilonWord cfg.widthWord saved.dt saved.input
   let ⟨number⟩ ← atSlot 0 (require (saved.number = k ∧ saved.input.size = initial.size ∧
@@ -117,7 +117,7 @@ def checkStep (cfg : Parameters) (backend : StageBackend cfg) (k : Nat) (previou
   return ⟨t, decoded, positive, number.1, inputBinding, outputBinding, enclosed, bounds⟩
 
 theorem CheckedStep.stage_sound {cfg : Parameters} {k : Nat} {previous : Array Float}
-    {initial : IntervalState precision} {saved : SavedStep Float} {real : Array ℝ}
+    {initial : IntervalState cfg.method.workingPrecision} {saved : SavedStep Float} {real : Array ℝ}
     (check : CheckedStep cfg k previous initial saved) (hInitial : EvalArray initial real) (slot : Fin 5) :
     SoundBound cfg.width cfg.budgets
       (nativeStages cfg.method cfg.epsilonWord cfg.widthWord saved.dt saved.input)[slot.succ]

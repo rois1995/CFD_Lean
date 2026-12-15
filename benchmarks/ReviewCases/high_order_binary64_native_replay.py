@@ -63,19 +63,23 @@ def replay(executable, revision, toolchain, pins, work):
         path.write_text(json.dumps(record, sort_keys=True) + "\n")
         return digest(path)
 
-    def invoke(label, fixture_case, request=REQUEST, installed=True, failure=None, check=True):
+    def invoke(label, fixture_case, request=None, installed=True, failure=None, check=True):
         workspace = Path(tempfile.mkdtemp(prefix="sample-", dir=work))
         source = workspace / "case.json"
         source.write_text(json.dumps(fixture_case, sort_keys=True) + "\n")
         request_path = workspace / "request.json"
+        if request is None:
+            request = REQUEST | {"precision": 1024 if fixture_case["scheme"]["reconstruction"] == "weno-js5" else 96}
         request_path.write_text(json.dumps({"schema_version": 1, "methods": {KEY: request}}, sort_keys=True) + "\n")
         cmd = ["bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/usr/share",
                "--dir", "/usr/share/cfdlean", "--bind", str(workspace), str(workspace)]
         if installed:
             cmd += ["--ro-bind", str(fixture), "/usr/share/cfdlean/ho-binary64-qualified"]
         cmd += [str(executable), "--case", "case.json", "--output", "output", "--guarantees", "request.json"]
+        peak_path = workspace / "peak-rss.txt"
+        timed = ["/usr/bin/time", "--quiet", "--format", "%M", "--output", str(peak_path), *cmd]
         start = time.monotonic()
-        process = subprocess.run(cmd, cwd=workspace, capture_output=True, timeout=120,
+        process = subprocess.run(timed, cwd=workspace, capture_output=True, timeout=240,
                                  env={**os.environ, "CFDLEAN_REVISION": revision})
         elapsed = time.monotonic() - start
         stderr = process.stderr.decode()
@@ -85,7 +89,7 @@ def replay(executable, revision, toolchain, pins, work):
             require(process.returncode == code and complaint in stderr and not manifest_path.exists(),
                     f"{label}: expected native stop {failure}, got {process.returncode} {stderr}")
             observed[label] = {"exit": code, "stderr": stderr}
-            return None, elapsed, None
+            return None, None, None
         require(process.returncode == 0, f"{label}: fv1d failed: {stderr}")
         manifest = json.loads(manifest_path.read_bytes())
         guarantees = manifest["guarantees"]
@@ -96,7 +100,9 @@ def replay(executable, revision, toolchain, pins, work):
             require(guarantees["executable_sha256"] == executable_hash, f"{label}: wrong binary")
         observed[label] = {"status": receipt["status"], "reason": receipt.get("reason"),
                            "prefix": receipt.get("failing_prefix"), "slot": receipt.get("failing_slot")}
-        return receipt, elapsed, manifest
+        measurement = {"seconds": elapsed, "peak_rss_kib": int(peak_path.read_text().strip()),
+                       "manifest_bytes": manifest_path.stat().st_size}
+        return receipt, measurement, manifest
 
     def expect(label, row, status, reason=None, prefix=None, slot=None):
         require(row["status"] == status and row.get("reason") == reason,
@@ -105,8 +111,9 @@ def replay(executable, revision, toolchain, pins, work):
             require(row.get("failing_prefix") == prefix and row.get("failing_slot") == slot,
                     f"{label}: wrong rejection location {observed[label]}")
 
-    detailed = {}
+    detailed, oracle_outcomes = {}, {}
     for method, payload in qualification.items():
+        wanted = REQUEST | {"precision": 1024 if method == WENO else 96}
         label = f"{method}: missing qualification"
         missing, _, _ = invoke(label, case(method), installed=False)
         expect(label, missing, "unavailable", "native-qualification-unavailable")
@@ -124,25 +131,36 @@ def replay(executable, revision, toolchain, pins, work):
             row, _, _ = invoke(label, case(method))
             expect(label, row, "unavailable", "native-qualification-unavailable")
         hashes[method] = write_fixture(method, payload)
+        label = f"{method}: precision for the other variant"
+        row, _, _ = invoke(label, case(method), wanted | {"precision": 96 if method == WENO else 1024})
+        expect(label, row, "rejected", "invalid-parameters", 0, 0)
+        label = f"{method}: 4097-bit weighted budget"
+        row, _, _ = invoke(label, case(method), wanted | {"weighted_l1_budget": str(1 << 4096)})
+        expect(label, row, "rejected", "resource-limit", 0, 0)
+        if method == WENO:
+            label = f"{method}: zero width budget"
+            row, _, _ = invoke(label, case(method), wanted | {"width_budget": "0"})
+            expect(label, row, "rejected", "width-budget", 1, 1)
         smooth8 = None
         for name, expression in (("smooth", SMOOTH), ("extrema", EXTREMA)):
             for cells in (8, 16, 32):
                 label = f"{method}: {name}/{cells}"
-                row, elapsed, manifest = invoke(label, case(method, cells, expression))
+                row, measurement, manifest = invoke(label, case(method, cells, expression))
                 expect(label, row, "accepted")
                 require(row["qualification_sha256"] == hashes[method] and row["method"] == method and
-                        row["scientific_revision"] == pins[method] and row["executable_sha256"] == executable_hash,
+                        row["scientific_revision"] == pins[method] and row["executable_sha256"] == executable_hash
+                        and row["precision"] == wanted["precision"],
                         label + ": installed provenance")
                 require(len(row["trace"]) >= 4 and len(row["trace"]) == manifest["steps"] and
                         Q(str(manifest["final_time"])) == Q(1, 64) and
                         row["trace"][-1]["output_words"] != row["initial_words"], label + ": nontrivial final-time run")
                 if cells == 8:
-                    check_replay(row)
+                    oracle_outcomes[label] = check_replay(row)
                     detailed[label] = row
                     if name == "smooth":
                         smooth8 = row
                 stages = [stage for step in row["trace"] for stage in step["stages"]]
-                measurements[label] = {"seconds": elapsed, "steps": len(row["trace"]),
+                measurements[label] = {**measurement, "steps": len(row["trace"]),
                     "max_width": str(max(Q(stage["maximum_width"]) for stage in stages)),
                     "max_weighted_bound": str(max(Q(stage["weighted_l1_upper_bound"]) for stage in stages))}
         label = f"{method}: exact rational stage enclosure"
@@ -154,10 +172,10 @@ def replay(executable, revision, toolchain, pins, work):
         cap = max(Q(stage["weighted_l1_upper_bound"]) for step in smooth8["trace"] for stage in step["stages"])
         require(cap > 0, "budget control has no positive bound")
         label = f"{method}: exact budget equality"
-        row, _, _ = invoke(label, case(method), REQUEST | {"weighted_l1_budget": str(cap)})
+        row, _, _ = invoke(label, case(method), wanted | {"weighted_l1_budget": str(cap)})
         expect(label, row, "accepted")
         label = f"{method}: half weighted budget"
-        row, _, _ = invoke(label, case(method), REQUEST | {"weighted_l1_budget": str(cap / 2)})
+        row, _, _ = invoke(label, case(method), wanted | {"weighted_l1_budget": str(cap / 2)})
         expect(label, row, "rejected", "error-budget")
         corrupt = copy.deepcopy(smooth8)
         changed = corrupt["trace"][1]["stages"][3]["words"]
@@ -175,6 +193,11 @@ def replay(executable, revision, toolchain, pins, work):
     label = "wrong reconstruction"
     row, _, _ = invoke(label, wrong_path)
     expect(label, row, "unavailable", "path-unavailable")
+    wrong_path["scheme"]["flux"] = "hll"
+    label = "wrong HLL flux"
+    row, _, _ = invoke(label, wrong_path, check=False)
+    expect(label, row, "unavailable", "requires-rusanov-flux")
+    require(isinstance(row["case_sha256"], str) and isinstance(row["request_sha256"], str), label + ": provenance")
     label = "driver overflow"
     invoke(label, case(MUSCL, expression="1e200", steps=1), failure=(2, "non-finite Burgers state"))
     label = "driver rejects FE2 CFL"
@@ -189,7 +212,7 @@ def replay(executable, revision, toolchain, pins, work):
     return {"commit": revision, "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
             "runner": os.getenv("ImageVersion", "local"), "executable_sha256": executable_hash,
             "scientific_revisions": pins, "qualification_sha256": hashes, "controls": observed,
-            "measurements": measurements, "replays": detailed}
+            "measurements": measurements, "oracle_outcomes": oracle_outcomes, "replays": detailed}
 
 
 def main():

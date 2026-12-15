@@ -221,13 +221,15 @@ for the supported request, guard order and argument for the error bound.
 
 The optional `burgers-high-order-weighted-l1` method checks the arithmetic
 error for periodic Burgers with implicit uniform widths, Rusanov flux, van
-Leer MUSCL and SSPRK3. It follows the real shared discretization from the
+Leer MUSCL or WENO-JS5, and SSPRK3. It follows the real shared discretization from the
 exact decoded initial words with the saved timestep words. Each step records
 five reconstructed native output slots, the final slot bound and the weighted
 L1 discrepancy limit. The record covers arithmetic error against these
 same discrete inputs and timesteps.
 
-Use a schema-version 1 guarantees file with the following method entry.
+Use a schema-version 1 guarantees file with the following entry for MUSCL.
+Use `precision: 1024` for WENO-JS5. The precision selects the dyadic grid
+for enclosure arithmetic. Both variants compare binary64 words.
 
 ```json
 {
@@ -252,7 +254,8 @@ and slot. A driver stop follows the ordinary exit and output behavior.
 
 Certification requires an administrator-installed qualification record for
 the method and executable digest under
-`/usr/share/cfdlean/ho-binary64-qualified/burgers-muscl-vanleer-ssprk3/`.
+`/usr/share/cfdlean/ho-binary64-qualified/`, in the
+`burgers-muscl-vanleer-ssprk3` or `burgers-weno-js5-ssprk3` subdirectory.
 Without it the method reports `native-qualification-unavailable`. The
 hosted replay builds a separate fixture record in a mount namespace.
 

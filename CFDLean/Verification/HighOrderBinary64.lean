@@ -22,7 +22,7 @@ theorem muscl_stage_cover {p : Nat} {dx dt : Eval p} {epsilon width step : ℝ}
   CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover hWidth hStep hInitial success slot collected
 
 theorem prefix_cover {cfg : Parameters} {k : Nat} {words : Array Float}
-    {enclosure : IntervalState precision} {steps : List (FV1DDriver.SavedStep Float)}
+    {enclosure : IntervalState cfg.method.workingPrecision} {steps : List (FV1DDriver.SavedStep Float)}
     (trace : CheckedTrace cfg k words enclosure steps) {real : Array ℝ} (start : EvalArray enclosure real) :
     EvalArray trace.finalEnclosure (realPrefix cfg.method cfg.epsilon cfg.width real trace.times) :=
   trace.final_cover start

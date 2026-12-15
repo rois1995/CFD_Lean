@@ -66,12 +66,12 @@ private def prefixRow (k : Nat) (bound : StageBound) : Json :=
 
 private def wordsJson (words : Array Float) : Json := toJson (words.map binaryWord)
 
-private def enclosureJson (value : Eval precision) : Json :=
+private def enclosureJson {p : Nat} (value : Eval p) : Json :=
   match value.result with
   | .error _ => Json.null
   | .ok box => Json.arr #[rational box.lo, rational box.hi]
 
-private def stepRow {cfg : Parameters} {k : Nat} {words : Array Float} {box : IntervalState precision}
+private def stepRow {cfg : Parameters} {k : Nat} {words : Array Float} {box : IntervalState cfg.method.workingPrecision}
     {saved : FV1DDriver.SavedStep Float} (step : CheckedStep cfg k words box saved) : Json :=
   let native := nativeStages cfg.method cfg.epsilonWord cfg.widthWord saved.dt saved.input
   let slots : Array Json := Array.ofFn fun i : Fin 5 =>
@@ -83,7 +83,7 @@ private def stepRow {cfg : Parameters} {k : Nat} {words : Array Float} {box : In
   Json.mkObj [("prefix", toJson k), ("dt_word", toJson (binaryWord saved.dt)),
     ("input_words", wordsJson saved.input), ("output_words", wordsJson saved.output), ("stages", Json.arr slots)]
 
-private def traceRows {cfg : Parameters} {k : Nat} {words : Array Float} {box : IntervalState precision}
+private def traceRows {cfg : Parameters} {k : Nat} {words : Array Float} {box : IntervalState cfg.method.workingPrecision}
     {steps : List (FV1DDriver.SavedStep Float)} (trace : CheckedTrace cfg k words box steps) : List Json × List Json :=
   match trace with
   | .done => ([], [])
@@ -100,7 +100,7 @@ def ready (ctx : RecordContext) {cfg : Parameters} {initial : Array Float}
     width := some cfg.widthWord
     regularization := some cfg.epsilonWord }
   Json.mkObj (fields boundCtx ++ [("status", Json.str "accepted"), ("disposition", Json.str "ready"), ("norm", Json.str "weighted-l1"),
-    ("precision", toJson precision), ("width_budget", rational cfg.budgets.width),
+    ("precision", toJson cfg.method.workingPrecision), ("width_budget", rational cfg.budgets.width),
     ("weighted_l1_budget", rational cfg.budgets.weightedL1), ("initial_words", wordsJson initial),
     ("prefixes", toJson (prefixRow 0 ⟨0, 0⟩ :: prefixes)), ("trace", toJson stages),
     ("word_encoding", Json.str "unsigned binary64 decimal strings"),

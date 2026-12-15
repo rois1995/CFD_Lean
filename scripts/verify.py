@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "candidate"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "699f2184ceccc649841d1c2c233950b68de00170149435cd3c6e10b8c44fed12"
+RAW_TYPES_SHA256 = "edab97248c214b769043eb2159401af350a5fd9a5549b2c3bc7611070968c72a"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -417,7 +417,7 @@ FV1D_WIDTH_DRIVER_SOURCES = {
 
 HO64_DRIVER_BASE = "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2"
 HO64_DRIVER_SOURCES = {
-    "FVMain.lean": "bfcd0f2bbbdbc2bc9a935244d063f74e1e207e194cc722e03be56e3385cb3b73",
+    "FVMain.lean": "63d05bfadfb8fd515e46a7e10032887803d1cf579fed57a52dc245ae6884aaf2",
     "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean": "e2d54673b2b5e47e2e7e885187db838b937f1306da17669759dc6b66120c7aad",
 }
 
@@ -1412,6 +1412,42 @@ def m1_accepted_theorems(integrity_text):
     if not names or len(set(names)) != len(names):
         raise ValueError("M1 accepted theorem list missing or duplicated in Integrity.lean")
     return {"CFDLean." + name: ("M1", None) for name in names}
+
+
+def high_order_binary64_catalog_index(rows):
+    path = "specifications/CONTRACTS-HO-BINARY64-results.json"
+    record = json.loads(read_source(path))
+    revision = "08cff0603fcb42ee0ede62f4126808ab142ef675"
+    frozen = json.loads(git_blob(revision, path))
+    if (record["reviewed_proposal_revision"] != revision or record["scope"] != frozen["scope"]
+            or record["baseline"] != frozen["baseline"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])):
+        raise ValueError("High-order binary64 original contract differs from its freeze")
+    amendment = record["weno_precision_amendment"]
+    amended_revision = "21a5cf8316b69778a9041895390e378a37e0f6a1"
+    if (amendment["status"] != "frozen" or amendment["reviewed_revision"] != amended_revision
+            or read_source(amendment["scope"]) != git_blob(amended_revision, amendment["scope"])
+            or amended_revision.encode() not in read_source(amendment["freeze_record"])):
+        raise ValueError("High-order binary64 precision amendment differs from its freeze")
+    for current, original in zip(record["results"], frozen["results"], strict=True):
+        if any(current[key] != original[key] for key in ("id", "claim", "principles")):
+            raise ValueError(f"Changed high-order binary64 claim: {original['id']}")
+    mapped = catalog_index("HO64", record)
+    names = ["reference_uses_shared_tableau", "muscl_stage_cover", "CheckedTrace.final_cover",
+             "muscl_record_sound", "weno_stage_cover", "weno_record_sound"]
+    namespace = "CFDLean.Exec.FV.Contracts.HighOrderBinary64."
+    if set(mapped) != {namespace + name for name in names}:
+        raise ValueError("Incomplete high-order binary64 result bindings")
+    comparator = json.loads(read_source(record["comparator"]))
+    bridge = "CFDLean.Verification.HighOrderBinary64."
+    expected = {bridge + ("prefix_cover" if name == "CheckedTrace.final_cover" else name) for name in names}
+    if (set(comparator["theorem_names"]) != expected or comparator["definition_names"]
+            or set(comparator["permitted_axioms"]) != ALLOWED):
+        raise ValueError("High-order binary64 comparator differs from its exact claim bindings")
+    for name in mapped.keys() | expected:
+        if not trusted_theorem(rows[name]):
+            raise ValueError(f"High-order binary64 theorem outside the audited root: {name}")
+    return mapped
 
 
 def catalog_index(milestone, contract):
@@ -6002,6 +6038,7 @@ def main(record_raw_types=False):
                 raise ValueError(f"{milestone} acceptance differs from the independently reviewed bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
+    fv_indices["HO64"] = high_order_binary64_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6209,6 +6246,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
         "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
         "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
+        "reviews/CONTRACTS/HO-BINARY64-WENO-Precision-Freeze.md",
         "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
         "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
         "benchmarks/ReviewCases/high_order_binary64_oracle.py",

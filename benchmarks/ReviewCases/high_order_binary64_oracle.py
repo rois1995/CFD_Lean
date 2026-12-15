@@ -168,7 +168,7 @@ def bounds(reference, observed, width):
     return width * lower, width * upper
 
 
-def check_replay(record):
+def _check_replay(record):
     method = record["method"]
     dx = decoded(record["width_word"])
     eps = decoded(record["regularization_word"])
@@ -204,6 +204,25 @@ def check_replay(record):
                                "weighted_l1_upper_bound": final["weighted_l1_upper_bound"]}, "prefix projection")
         words = row["output_words"]
         initial = exact[-1]
+
+
+def check_replay(record):
+    global SCALE
+    outcomes = []
+    baseline = SCALE
+    try:
+        for precision in (160, 320):
+            SCALE = 1 << precision
+            try:
+                _check_replay(record)
+            except AssertionError as error:
+                if precision == 320 or not str(error).endswith(": independent comparison inconclusive"):
+                    raise
+                outcomes.append({"precision": precision, "status": "inconclusive", "reason": str(error)})
+            else:
+                return outcomes + [{"precision": precision, "status": "passed"}]
+    finally:
+        SCALE = baseline
 
 
 def check_rational_fixture(record):

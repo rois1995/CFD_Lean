@@ -77,7 +77,9 @@ def main : IO Unit := do
   demand (match checkCfl cfg (1/16 + 1/(2^60)) 1 with
     | .error .certificateCfl => true
     | _ => false) "exact certificate CFL rejects a positive rational excess"
-  let weno := wenoIntervalFE (point 0) (point (1/8)) (point (1/1024)) 8 (fun _ _ => .ok ())
-  let collectSlot : StageAudit precision := fun _ state => ((collect state).mapError .interval).map (fun _ => ())
-  expectStage (intervalStages weno collectSlot (.replicate 8 (point 1))) 1 (.interval .undefinedDivision)
+  let wenoPoint (x : ℚ) : Eval (Method.workingPrecision .wenoJS5) := ⟨singleton x⟩
+  let weno := wenoIntervalFE (wenoPoint 0) (wenoPoint (1/8)) (wenoPoint (1/1024)) 8 (fun _ _ => .ok ())
+  let collectSlot : StageAudit (Method.workingPrecision .wenoJS5) :=
+    fun _ state => ((collect state).mapError .interval).map (fun _ => ())
+  expectStage (intervalStages weno collectSlot (.replicate 8 (wenoPoint 1))) 1 (.interval .undefinedDivision)
   IO.println "HO64 interval, word, guard, denominator and budget controls passed"
