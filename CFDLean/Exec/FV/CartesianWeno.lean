@@ -65,18 +65,18 @@ def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
   let total := wa + wb + wc + wd
   _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
 
-private def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
+def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
     PeriodicMesh2D.Cell n → PeriodicMesh2D.Cell n :=
   fun (row, column) => if alongX then (row, shift column) else (shift row, column)
 
-private def shiftFace (shift : Fin n → Fin n) (face : Fin (2 * (n * n))) : Fin (2 * (n * n)) :=
+def shiftFace (shift : Fin n → Fin n) (face : Fin (2 * (n * n))) : Fin (2 * (n * n)) :=
   let index := PeriodicMesh2D.faceIndex n
   let (direction, cell) := index.symm face
   index (direction, shiftCell (direction != 0) shift cell)
 
 /-- The normal finite-volume reconstruction gives a face average for each side in each row
 or column. Retain the component values for the transverse pass. -/
-private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     (coordinates : Components α S) (epsilon : α) (u : Values S (n * n)) :
     Values (S × S) (2 * (n * n)) :=
   let index := PeriodicMesh2D.cellIndex n
@@ -92,14 +92,21 @@ private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     let inside := grid.interior[f]
     (read prevIdx nextIdx inside.owner, read nextIdx prevIdx inside.neighbor)
 
-private def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
-    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S) (f : Fin (2 * (n * n)))
-    (mean : S) : _root_.Vector S 3 :=
+/-- The unselected transverse points used by the side admissibility test. -/
+@[inline] def sideCandidates (coordinates : Components α S) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S)
+    (f : Fin (2 * (n * n))) : _root_.Vector S 3 :=
   let polynomials : _root_.Vector (Polynomial α) coordinates.count := _root_.Vector.ofFn fun k =>
     transverse epsilon (GradedWeno.gather (shiftFace prevIdx) (shiftFace nextIdx) (fun i => coordinates.unpack (u i) k) f)
-  let points := quadrature.map fun (x, _) =>
+  quadrature.map fun (x, _) =>
     let values := _root_.Vector.ofFn fun k => evaluate (coordinates.unpack (u f) k) polynomials[k] x
     coordinates.pack values.get
+
+/-- Use all raw transverse points or fall back on the same cell mean at every point. -/
+def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S) (f : Fin (2 * (n * n)))
+    (mean : S) : _root_.Vector S 3 :=
+  let points := sideCandidates coordinates epsilon quadrature u f
   if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
 
 /-- Sample both sides at common quadrature points. An inadmissible side falls back to its

@@ -53,6 +53,16 @@ def reconstruct (grid : Grid α N) (topology : Indexed2D.Topology α (N * N) (2 
   | .musclNone => reconstructWith grid topology seam (fun _ _ _ => one)
   | .musclBJ => reconstructWith grid topology seam (barthJespersen one seam)
 
+/-- Adjacent cells in the direction normal to the selected Cartesian face. -/
+@[inline] def directionalNeighbors (cell : Fin (N * N)) (face : Fin (2 * (N * N))) :
+    Fin (N * N) × Fin (N * N) :=
+  let horizontal := ((CFDLean.PeriodicMesh2D.faceIndex N).symm face).1 == 0
+  let cells := CFDLean.PeriodicMesh2D.cellIndex N
+  let (row, column) := cells.symm cell
+  let before := if horizontal then cells (row, prevIdx column) else cells (prevIdx row, column)
+  let after := if horizontal then cells (row, nextIdx column) else cells (nextIdx row, column)
+  (before, after)
+
 /-- Cartesian MUSCL reconstructs along each face normal using the shared 1D slope limiter. -/
 def directional [ScalarSign α] (grid : Grid α N)
     (topology : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
@@ -61,11 +71,7 @@ def directional [ScalarSign α] (grid : Grid α N)
     match incidence with
     | .inr boundary => boundary.elim0
     | .inl (face, side) =>
-      let horizontal := ((CFDLean.PeriodicMesh2D.faceIndex N).symm face).1 == 0
-      let cells := CFDLean.PeriodicMesh2D.cellIndex N
-      let (row, column) := cells.symm cell
-      let before := if horizontal then cells (row, prevIdx column) else cells (prevIdx row, column)
-      let after := if horizontal then cells (row, nextIdx column) else cells (nextIdx row, column)
+      let (before, after) := directionalNeighbors cell face
       let center := values cell
       let increment := limiterSlope limiter (center - values before) (values after - center) / Scalar.two
       if side then center - increment else center + increment

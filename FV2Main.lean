@@ -3,7 +3,7 @@ import RunOutput
 import CFDLean.Exec.PeriodicMUSCL
 import CaseFile.Indexed
 import FV1DUnifiedDriver
-import CFDLean.Exec.FV.CartesianWeno
+import CFDLean.Exec.FV.CartesianBurgers
 
 open CFDLean.Exec.Mesh2D Lean
 
@@ -373,6 +373,13 @@ private def wenoFloatLiterals : Vector Float 81 :=
   · simp only [cachedWenoOfNat, h, ↓reduceDIte]
     rfl
 
+/-- The native three-node face rule, using the same decoded weights and operation order as the run. -/
+def FV2Driver.periodicWenoQuadrature : CartesianWeno.Quadrature Float :=
+  let gauss := CaseFile.gaussRule 3
+  Vector.ofFn fun i =>
+    let (node, weight) := gauss[i.val]!
+    (node / 2, weight / 2)
+
 private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile.Planar.Resolved n)
     (model : Model Float (Area Float) S) (coordinates : Components Float S)
     (flux : NumericalTransfer (Area Float) S) (epsilon : Float) :
@@ -381,10 +388,7 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
   let topology := Periodic2D.generatedTopology n Nat.toFloat 0
   let mesh := Indexed2D.mesh records topology
   let indices := Indexed2D.cellIndex records topology
-  let gauss := CaseFile.gaussRule 3
-  let quadrature : CartesianWeno.Quadrature Float := Vector.ofFn fun i =>
-    let (node, weight) := gauss[i.val]!
-    (node / 2, weight / 2)
+  let quadrature := FV2Driver.periodicWenoQuadrature
   let field (state : Array S) : Values S (n * n) := Vector.ofFn fun i => state[i.val]!
   let samples := @CartesianWeno.faceSamples Float S n inferInstance wenoOfNat records coordinates
     model.testAdmissible epsilon quadrature
@@ -411,6 +415,42 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
       (radius face, forward u face)
     radius_eq := fun _ => rfl
     forward_eq := fun _ _ => rfl }⟩
+
+/-- The ordinary Burgers WENO path uses the finite-word side check. -/
+def FV2Driver.burgersWenoPhysics {n : Nat} (r : CaseFile.Planar.Resolved n) (epsilon : Float) :
+    (physics : FV1DDriver.Physics Float) × FV1DDriver.LegacyPreparation physics :=
+  let model : Model Float (Area Float) Float := { Periodic2D.burgersModel with
+    admissible := fun u => u.isFinite = true, testAdmissible := Float.isFinite }
+  periodicWenoPhysics r model (scalarComponents Float) Periodic2D.burgersTransfer epsilon
+
+theorem FV2Driver.burgersCartesian_firstOrder_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (q epsilon dt : Float) (u : Array Float) :
+    (FV2Driver.burgersPhysics .first r 0 q).fe dt u =
+      (CartesianBurgers.forward r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam
+        .firstOrder Float.isFinite epsilon FV2Driver.periodicWenoQuadrature dt
+        (Vector.ofFn fun i => u[i.val]!)).toArray := rfl
+
+theorem FV2Driver.burgersCartesian_muscl_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (q epsilon dt : Float) (u : Array Float) :
+    (FV2Driver.directionalBurgersPhysics .vanLeer r q).fe dt u =
+      (CartesianBurgers.forward r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam
+        .vanLeer Float.isFinite epsilon FV2Driver.periodicWenoQuadrature dt
+        (Vector.ofFn fun i => u[i.val]!)).toArray := rfl
+
+theorem FV2Driver.burgersCartesian_weno_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (epsilon dt : Float) (u : Array Float) :
+    (FV2Driver.burgersWenoPhysics r epsilon).1.fe dt u =
+      (CartesianBurgers.forward r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam
+        .weno Float.isFinite epsilon FV2Driver.periodicWenoQuadrature dt
+        (Vector.ofFn fun i => u[i.val]!)).toArray := by
+  rw [CartesianBurgers.forward_eq_shared]
+  rfl
+
+theorem FV2Driver.burgersCartesian_weno_prepared_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (epsilon dt : Float) (u : Array Float) :
+    ((FV2Driver.burgersWenoPhysics r epsilon).2.evaluate u).2 dt =
+      (FV2Driver.burgersWenoPhysics r epsilon).1.fe dt u :=
+  (FV2Driver.burgersWenoPhysics r epsilon).2.forward_eq u dt
 
 private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     (r : CaseFile.Planar.Resolved n) (scheme : CaseFile.Reconstruction)
@@ -640,10 +680,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     let params := [("weno_epsilon", RunOutput.number epsilon)]
     match c.model with
     | .burgers =>
-      let model : Model Float (Area Float) Float := { Periodic2D.burgersModel with
-        admissible := fun u => u.isFinite = true, testAdmissible := Float.isFinite }
-      let ⟨physics, prepare⟩ := periodicWenoPhysics r model (scalarComponents Float)
-        Periodic2D.burgersTransfer epsilon
+      let ⟨physics, prepare⟩ := FV2Driver.burgersWenoPhysics r epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
         "burgers", "rusanov", params, []⟩ caseJson dump output args (some prepare)
     | .euler gamma =>

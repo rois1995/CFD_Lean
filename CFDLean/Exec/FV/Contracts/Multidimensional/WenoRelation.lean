@@ -118,6 +118,29 @@ private theorem decomposition {α : Type} [Scalar α] [∀ k, OfNat α k]
     (epsilon : α) (u : GradedWeno.Stencil α) :
     CartesianWeno.transverse epsilon u = weightedPolynomials epsilon (polynomials u) := rfl
 
+/-- Reconstruct no transverse variation when all five exact means coincide. -/
+theorem transverse_constant (epsilon value : ℝ) :
+    CartesianWeno.transverse epsilon ⟨value, value, value, value, value⟩ = Vector.replicate 4 0 := by
+  let stencil : GradedWeno.Stencil ℝ := ⟨value, value, value, value, value⟩
+  let ps := polynomials stencil
+  have left (i : Fin 4) : ps.left[i] = 0 := by
+    fin_cases i <;> simp [ps, polynomials, stencil]
+  have middle (i : Fin 4) : ps.middle[i] = 0 := by
+    fin_cases i <;> simp [ps, polynomials, stencil]
+  have right (i : Fin 4) : ps.right[i] = 0 := by
+    fin_cases i <;> simp [ps, polynomials, stencil]
+  have central (i : Fin 4) : ps.central[i] = 0 := by
+    fin_cases i <;> simp [ps, polynomials, stencil]
+  rw [decomposition]
+  apply Vector.ext
+  intro i hi
+  let k : Fin 4 := ⟨i, hi⟩
+  change (weightedPolynomials epsilon ps)[k] = (Vector.replicate 4 (0 : ℝ))[k]
+  simp only [weightedPolynomials, Fin.getElem_fin, Vector.getElem_ofFn, Vector.getElem_replicate]
+  rw [show ps.central[i] = 0 from central k, show ps.left[i] = 0 from left k,
+    show ps.middle[i] = 0 from middle k, show ps.right[i] = 0 from right k]
+  simp
+
 private theorem polynomials_fits {left : GradedWeno.Stencil (Eval p)} {right : GradedWeno.Stencil ℝ}
     (h : StencilRelated left right) :
     PolynomialRelated (polynomials left).central (polynomials right).central ∧
