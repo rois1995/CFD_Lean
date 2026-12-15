@@ -3338,12 +3338,12 @@ def ci_pre_profiles(path, active):
             if hashlib.sha256(active[start:finish]).hexdigest() == "003dc1ce335b12abb8cfc71e377594de4ae920c03f8c86a65eba58326d387005":
                 active = active[:start] + active[finish:]
         # Project the separately pinned high-order arithmetic checks.
-        marker = b"      - name: Build the high-order binary64 reference\n"
+        marker = b"      - name: Build and test the high-order binary64 reference and MUSCL checker\n"
         tail = b"      - name: Check implementation against trusted Burgers statements\n"
         if marker in active:
             start = active.index(marker)
             finish = active.index(tail, start)
-            if hashlib.sha256(active[start:finish]).hexdigest() == "46fac7c9af1274da76a83af0764b159e884dc8eadb940a02786c576af72ca157":
+            if hashlib.sha256(active[start:finish]).hexdigest() == "467f305cd81724cff5c41e4e6693cf068889764ce1f7cba4e24d4784d9f0df87":
                 active = active[:start] + active[finish:]
         # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
@@ -6200,6 +6200,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/composability_fp3_replay.py",
         "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
         "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
+        "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
+        "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
     ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",

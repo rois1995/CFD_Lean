@@ -16,8 +16,7 @@
         15,
         18
       ],
-      "declarations": [],
-      "planned_declarations": [
+      "declarations": [
         "CFDLean.Exec.FV.Contracts.HighOrderBinary64.reference_uses_shared_tableau"
       ]
     },
@@ -34,9 +33,9 @@
         16,
         18
       ],
-      "declarations": [],
-      "planned_declarations": [
-        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover"
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.muscl_stage_cover",
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.final_cover"
       ]
     },
     {
@@ -78,5 +77,9 @@
     }
   ],
   "reviewed_proposal_revision": "08cff0603fcb42ee0ede62f4126808ab142ef675",
-  "freeze_record": "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md"
+  "freeze_record": "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
+  "comparator": "Challenges/HighOrderBinary64.comparator.json",
+  "controls": [
+    "benchmarks/ReviewCases/HighOrderBinary64Controls.lean"
+  ]
 }

@@ -848,11 +848,46 @@
       "path": "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/IntervalStages.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/NativeChecks.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
       "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
       "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Reference.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/StageBounds.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/StepEvidence.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "label": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "module": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/HighOrderBinary64/TraceEvidence.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.IndexedBalance",
@@ -2752,6 +2787,13 @@
       "path": "CFDLean/Verification/FV1DUnifiedVerify.lean"
     },
     {
+      "id": "CFDLean.Verification.HighOrderBinary64",
+      "label": "CFDLean.Verification.HighOrderBinary64",
+      "module": "CFDLean.Verification.HighOrderBinary64",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/HighOrderBinary64.lean"
+    },
+    {
       "id": "CFDLean.Verification.JST1Verify",
       "label": "CFDLean.Verification.JST1Verify",
       "module": "CFDLean.Verification.JST1Verify",
@@ -2939,6 +2981,13 @@
       "module": "Challenges.FV1DUnified",
       "layer": "Verification",
       "path": "Challenges/FV1DUnified.lean"
+    },
+    {
+      "id": "Challenges.HighOrderBinary64",
+      "label": "Challenges.HighOrderBinary64",
+      "module": "Challenges.HighOrderBinary64",
+      "layer": "Verification",
+      "path": "Challenges/HighOrderBinary64.lean"
     },
     {
       "id": "Challenges.JST1",
@@ -3408,6 +3457,13 @@
       "module": "benchmarks.ReviewCases.GradedWeno",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/GradedWeno.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.HighOrderBinary64Controls",
+      "label": "benchmarks.ReviewCases.HighOrderBinary64Controls",
+      "module": "benchmarks.ReviewCases.HighOrderBinary64Controls",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/HighOrderBinary64Controls.lean"
     },
     {
       "id": "benchmarks.ReviewCases.Indexed2D",
@@ -5393,6 +5449,20 @@
       "target_layer": "Entry points"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
       "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "kind": "import",
@@ -5402,6 +5472,27 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Reference",
       "target": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalStages",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -9467,6 +9558,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.HighOrderBinary64",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.JST1Verify",
       "target": "CFDLean.Papers.JST1.Proofs.Addendum2",
       "kind": "import",
@@ -11189,6 +11287,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "Challenges.HighOrderBinary64",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "Challenges.JST1",
       "target": "CFDLean.Papers.JST1.Spec.Addendum2",
       "kind": "import",
@@ -12510,6 +12615,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Discrete"
+    },
+    {
+      "source": "benchmarks.ReviewCases.HighOrderBinary64Controls",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.TraceEvidence",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.Indexed2D",
