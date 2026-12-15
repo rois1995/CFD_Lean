@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "model": {
+    "name": "burgers"
+  },
+  "mesh": {
+    "cells": 64,
+    "grading": {
+      "kind": "uniform"
+    }
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "gauss",
+      "points": 5
+    },
+    "u": "1/2+sin(2*pi*x)/512"
+  },
+  "scheme": {
+    "reconstruction": "muscl",
+    "limiter": "vanleer"
+  },
+  "time": {
+    "integrator": "ssprk3",
+    "cfl": 0.25,
+    "cfl_max": 0.5,
+    "policy": "fixed",
+    "steps": 1000
+  },
+  "segmented_certificate": {
+    "schema_version": 1,
+    "fixed_dt": "1/256",
+    "segment_steps": 128,
+    "strategy": "direct"
+  }
+}

@@ -3,7 +3,8 @@
 Request independent FREEZE of F6A–F6D on develop
 `5bcdcfdd5796062bbc7439851eb4c9972401ee3e` and tree
 `526632c46e94aa5bf38caff2174b8a0c82264c1e`. See the
-[executable result map](CONTRACTS-FV-LONG-HORIZON-results.json).
+[result map](CONTRACTS-FV-LONG-HORIZON-results.json) and
+[acceptance matrix](CONTRACTS-FV-LONG-HORIZON-matrix.json).
 The minimum is one uninterrupted exact-discrete reference from the
 decoded binary64 state at time zero through at least 1,000 observed
 Burgers steps and 100 observed Euler steps, with a nonconstant run
@@ -61,11 +62,13 @@ with its original Python metric and data. A discrepancy fails the historical
 baseline until reconciled with the archive. Keep the 210-bit historical sizing
 run separate. The archived runs do not count as F6 native certificates.
 
-Reuse the HO64 five computed slots and recover slot zero from the native
-input. MD64 already has six slots, three FE branch records and timestep
-words. Reuse these payload definitions in each dimension where available.
-Capture any missing **actual** states or branch records at their call site.
-No state or branch may be synthesized from a rounded summary.
+Reuse the HO64 and MD64 slot, FE branch and timestep payload definitions.
+The current MD64 collector reproduces intermediate slots from the saved input.
+F6 captures the values returned by the existing ordered tableau as the
+solver advances, including the two blends, and records branch choices where
+the existing spatial action consumes them. Re-evaluation is an independent
+comparison. F6 adds case-sourced uniform Burgers capture to fv1d. The old
+`--md64-trace` eligibility and payload retain their current scope.
 
 ### F6B · Segment composition and resume
 
@@ -75,7 +78,11 @@ positive finite decoded dt, the reference is the exact discrete
 SSPRK3 trajectory starting at the decoded original state and using that
 ordered list of decoded timesteps. The conclusion covers each checked stage
 and the final reference enclosure. In Euler the checked density and pressure
-floors apply to the existing MD64 scope and all checked states.
+floors apply to the six real saved slots of every accepted step. The stage
+checker retains the audited domain and branch conditions for used face
+reconstructions. Euler segment proofs carry the explicit saved-slot margin
+conclusion of the current one-step theorems instead of projecting it away
+as the earlier prefix theorems do.
 
 A segment consumes the inherited enclosure, saved native word frame,
 global step/slot order and both clocks. Its successor inherits its final
@@ -98,7 +105,12 @@ with stage slots numbered 0–5. Reject missing, empty, duplicate and reordered
 segments, broken time or word continuity, forged radius or endpoint,
 truncation, mismatched digest and precision beyond the cap. A verified
 partial prefix may be reported with its first refusal and is distinct from a
-complete requested run. Write an interrupted segment outside the committed
+complete requested run. A capture or resumed capture has status
+`unverified` until the native replay and the proof-backed sequence
+verification pass. Controls include consistent forged words and a
+zero-radius checkpoint with all affected hashes recomputed. The input
+format is untrusted at both preflight and solver restart.
+Write an interrupted segment outside the committed
 chain and publish it atomically only after the complete segment is saved.
 The previously published checkpoint must remain usable after an interrupted write.
 
@@ -129,14 +141,32 @@ prevents progress, recompute verified predecessors from genesis at the higher
 precision, recording the replacement chain and costs. No precision downgrade
 or reset to point data at a boundary.
 
+For a native word `x` and an enclosure `[l,u]`, the lower bound on
+discrepancy is `max(0,l-x,x-u)` and the upper bound is
+`max(|x-l|,|x-u|)`. Use the nonnegative volume-weighted sum for the
+L1 lower and upper bounds, and the maximum for component bounds.
+A numerical failure requires the lower bound to exceed its maximum
+or the upper bound to be below a required minimum. An overlap is
+inconclusive and eligible for a precision retry. Width above the
+allowed enclosure width alone is inconclusive. Apply two-sided
+classification also to CFL upper limits, density/pressure lower
+limits and sign branches. Exact equality with the required inclusive
+limit passes. Legacy HO64 and MD64 refusal policies keep their existing
+semantics. The new checker retries overlap cases even when the previous
+implementation would have returned a one-sided budget refusal.
+
 [FloVer](https://arxiv.org/abs/1707.02115v2) motivates untrusted numerical
 witnesses with separately checked interval operations. [Boldo et al.,
 sections 5–6](https://arxiv.org/abs/1212.6641v3) distinguish stability,
 roundoff and approximation. Neither supplies a theorem for the Euler or
 high-order operators in this proposal. Reuse the codebase's own bounds.
 Use [Crandall–Majda](https://doi.org/10.1090/S0025-5718-1980-0551288-3)
-and [Champier–Gallouët–Herbin, lemma 2.1](https://www.numdam.org/item/M2AN_1994__28_3_267_0/)
-as scope checks on the monotone scalar argument.
+and [Vila, lemma 2.1, pp. 275–276](https://www.numdam.org/item/M2AN_1994__28_3_267_0/)
+as scope checks on the monotone scalar argument. The latter requires a
+max-closed set and integral preservation before using the equivalence. The newer
+[FloatLib v2](https://arxiv.org/abs/2609.19352v2) (4 December 2026) describes
+additional arithmetic and compiled/reference equivalences. F6 keeps the
+repository dependency pins and imports no new FloatLib API.
 
 ### F6D · Fixed campaign and acceptance matrix
 
@@ -144,8 +174,15 @@ Use Linux x86-64 little endian, binary64, Lean v4.36.0, the pinned compiler,
 SSE2, round to nearest and existing no-contraction/no-fast-math build
 controls. Use Rusanov/SSPRK3, WENO epsilon `1/32768`. Use five-point
 Gauss sampling for smooth profiles and center sampling for step data.
-Every time step is the same exact dyadic word within each row. Split at
-64-step boundaries by default and compare at 32 and 128 boundaries.
+Every time step is the same exact dyadic word within each row. Store it
+in `segmented_certificate.fixed_dt`, a positive rational string that must
+decode back exactly from its finite binary64 value. Pass that word and
+the explicit `time.steps` to the shared fixed-step Plan. Use `time.cfl=1/4`
+for the planned-CFL observation and `time.cfl_max=1/2` for the stage stop
+threshold. Legacy periodic cases continue to use their existing CFL
+planner. The F6 case refuses adaptive time, final-time planning and mesh
+or snapshot overrides that change the execution contract. Split at 64-step
+boundaries by default and compare at 32 and 128 boundaries.
 The replay caps stages at six slots and 128 steps per segment, 10,000
 steps per run, 64 cells in 1D and 8×8 in 2D for this schema. A resource refusal
 must distinguish stage, route, elapsed time and attempted precision.
@@ -156,13 +193,15 @@ must distinguish stage, route, elapsed time and attempted precision.
 | B1 forming shock | 64 | 1/512 | u=1/2+sin(2πx)/2 | 25/128, 125/64, 625/32 |
 | E1 contact wave | 64 | 1/512 | γ=1.4, ρ=1+sin(2πx)/16, v=1/2, p=1 | 25/128, 125/64, 625/32 |
 | E1 two-state shock tube | 64 | 1/512 | γ=1.4, v=0, (ρ,p)=(1,1) for x<1/2 and (1/8,1/10) elsewhere | 25/128, 125/64, 625/32 |
-| B2 smooth | 8×8 | 1/128 | u=3/4+sin(2π(x+2y))/512 | 25/32, 125/16, 625/8 |
+| B2 sine, potentially post-shock | 8×8 | 1/128 | u=3/4+sin(2π(x+2y))/512 | 25/32, 125/16, 625/8 |
 | E2 contact wave | 8×8 | 1/128 | γ=1.4, ρ=1+sin(2π(x+2y))/16, v=(1/2,1/4), p=1 | 25/32, 125/16, 625/8 |
 
 The amplitude choices retain resolvable nonconstant data and give a 1D
 smooth Burgers pre-shock horizon beyond the longest fixed run. The forming
 shock profile has inviscid characteristic crossing at `1/pi`, between
-its first two observation times. Use the observation as a test split,
+its first two observation times. For B2 the slope along the flux direction
+gives initial characteristic crossing near 27.2, before the final target.
+Use the observation as a test split,
 not a PDE certificate. Verify at least one one-dimensional time halving at
 fixed horizon and one horizon doubling at fixed dt. Keep positivity and CFL
 conditions on all accepted prefixes. Capture a stress result for each requested
@@ -184,9 +223,27 @@ scope, independent from these discrepancy bounds.
 Direct precision sequence is 160, 320, 640, 1280, 2560, 5120, 8192 for
 first order and MUSCL. WENO uses 1024, 1536, 3072, 6144, 8192. The maxima
 bound big-integer work while exploring long amplification histories;
-starting precisions match the existing controls. Cap each isolated campaign
-case at 30 minutes wall time, 4 GiB RSS, one Lean worker and 256 MiB staged
-trace. Report limit hits, elapsed solver/checker time per cell per stage,
+starting precisions match the existing controls. Cap the whole solver and verifier budget per campaign case, including all
+precision attempts, at 30 minutes wall time, 4 GiB RSS, one Lean worker and
+256 MiB staged trace. For the two minimum cases use the 5120-bit rung as
+the predeclared starting precision for B1 MUSCL and 320 bits for E1 first
+order; higher available rungs are tried only if the classifier says
+inconclusive. Lower rungs are measured in the separate sizing experiment.
+Run 18 long campaign rows, each reporting its 100, 1,000 and 10,000 step
+observations or the first cut-off. Split comparison and time-halving or
+horizon-doubling controls are installed rows outside the campaign.
+The long campaign has a ceiling of nine job-hours before smaller controls,
+in up to six concurrent jobs. Produce one shared build artifact for the
+case jobs. No cap is relaxed based on the observed campaign results. For proposal
+sizing, the [native Lean precision pilot](fixtures/f06/precision-pilot.lean)
+uses the exact B1 initializer, shared float stages, current dyadic MUSCL
+audit and every slot bound at 5120 bits. Its initial 32 steps took 18.51 s
+and peak RSS was 81,548 KiB. This pilot excludes capture serialization,
+persistent checkpoint handling, native replay verification and the new
+two-sided classifier. Record the full 1,000-step pilot separately before
+the amended FREEZE. An independently proved integer-dyadic implementation
+may replace expensive rational operations in F6 after equality of endpoints,
+rounding and refusal classifications is checked. Report limit hits, elapsed solver/checker time per cell per stage,
 maximum RSS, interval widths, precision attempts and first refusal. Use
 separate capped jobs for campaign rows. Classify timeout/resource exhaustion,
 numerical refusal, invalid input and inconclusive interval distinctly. The
@@ -198,18 +255,18 @@ Release minimum cases are B1 smooth MUSCL at 1,000 and E1 contact wave first
 order at 100. Confirm state variation greater than `2^-12` in at least
 one component at genesis and the terminal native state on each minimum
 case. The floor is above the native error budgets and below the specified
-initial amplitudes. Show a nonzero high-order transfer difference on at
-least one face and stage on the minimum Burgers run. The comparator
+initial amplitudes. Show a nonzero high-order transfer difference of at least `2^-30` in at least one absolute face transfer
+component and stage on the minimum Burgers run. The comparator
 checks that the real dispatch did not devolve wholesale to first order.
 
 ## Executable crosswalk and pins
 
 | Existing layer | Proposed extension | Minimum missing proof or evidence |
 | --- | --- | --- |
-| `HighOrderBinary64.CheckedTrace.sound`, `CheckedTrace.final_cover` and `checkRun` | Proof-backed bounded segment entry owning the existing one-step backend | Inherited initial relation, concatenation and compatible outward precision changes. Keep legacy 64-cell/128-step guards and accepted bindings. |
-| MD64 `certifyTrajectory_sound` and per-route `certify*Step_sound` | Bounded ordered segment fold over accepted per-step checkers | Flattening and final-state relation across segments. Record exact dt word order and observed stage comparison for every route. |
-| Both native drivers and existing stage hooks | Optional versioned `segmented_certificate` case section and compiled commands below | Same step, output and clock words in uninterrupted/resumed comparisons. Machine evidence and scientific theorem identified individually. |
-| E1W-B checked shadow and E1W-E Python experiment | Guarded scalar shadow interface and comparison of basis witnesses | Transfer of propagated radius and optional basis inclusion with independently recomputed controls. |
+| `HighOrderBinary64.CheckedTrace.sound`, `CheckedTrace.final_cover` and `checkRun` | `certifyBurgersLineSegments_sound`, using precision-polymorphic `intervalStages`, `muscl_stages_related` and `weno_stages_related` | New precision-polymorphic wrapper around the current stage evaluator and guard/report logic. Prove agreement with old wrapper at 96 (MUSCL) and 1024 (WENO) bits under common gates, preserving old guards and bindings. For first order, relate all six slots of the shared forward and blend operators to the public first-order interval check. |
+| MD64 `certifyTrajectory_sound` and per-route `certify*Step_sound` | `flattenSegments_sound`, `certifyBurgersCartesianSegments_sound`, `certifyEulerLineSegments_sound`, `certifyEulerCartesianSegments_sound` | Flattening, inherited final-state relation and sound word order. Add `eulerLineSegmentMargins_sound` and `eulerCartesianSegmentMargins_sound` using the saved-slot conclusion of the current one-step results. |
+| Both native drivers and existing stage hooks | Versioned `segmented_certificate` case section, recorded native tableau evaluation and fixed-step continuation through the existing driver loop | Prove `FV1DDriver.evolveFixedFrom_append` over the ordered results of the shared fixed-step schedule: starting from a completed boundary's exact native state, index and clock, the next callbacks and final words agree with the corresponding uninterrupted suffix. Keep simulation and comparison separate. |
+| E1W-B checked shadow and E1W-E Python experiment | `burgersLineShadowSegments_sound`, `classifyInterval_sound`, `promoteDyadic_preservesFits` and `changeBoxBasis_sound` | Scalar shadow radius transfer with guarded stage claims, checked retry and outward re-expression. Euler shadow/characteristic comparisons remain separately marked until proved with applicable domain and inverse conditions. |
 | Qualified release v0.4.0 packer and test harness | Installable F6 native replay and case inputs, signed delivery kept separate | New exact digest, positive/negative package use outside checkout, and retained F5 evidence. |
 
 The planned installed interfaces are
@@ -240,6 +297,19 @@ selected per-stage numerical enclosure and both budget metrics. Mutations
 cover reordering, truncation, missing stage, fabricated radius, foreign binary,
 clock shift and wrong case/geometry. Include one intentional interval
 inconclusive control and a separate resource refusal.
+
+The matrix lists real frozen files under
+`specifications/fixtures/f06`. Package the same bytes under
+`share/cfdlean/f6` and validate every matrix command from the installation
+root. The development harness generates only the declared negative mutations
+and does not provide the native replay. Exit 0 marks a completed command
+(capture remains unverified), 1 a proved numerical refusal, 2 invalid input
+or binding, 3 inconclusive and 4 resource exhaustion. A complete minimum
+requires status `certified` from verification and every numerical gate in
+its row. Experimental results expose their status and verified horizon.
+CI checks the declared input and expected code and reason for every
+negative row, including mutated inputs whose hashes are recomputed. Historical
+rows run their actual programs as development controls.
 
 Pass exact candidate CI, including bounded campaign jobs and installable
 production build at candidate H. Execute the installation from outside the

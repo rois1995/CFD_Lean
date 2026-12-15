@@ -32,13 +32,12 @@
         14,
         18
       ],
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound"
+      ],
       "configuration": "case.segmented_certificate (schema v1)",
-      "commands": [
-        "DRIVER --case CASE --f6-capture DIRECTORY",
-        "DRIVER --case CASE --f6-capture DIRECTORY --f6-resume CHECKPOINT",
-        "DRIVER --case CASE --f6-verify DIRECTORY"
-      ]
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json"
     },
     {
       "id": "F6-B1-CHAIN",
@@ -69,10 +68,9 @@
       ],
       "declarations": [],
       "configuration": "case.segmented_certificate (schema v1)",
-      "commands": [
-        "fv1d --case CASE --f6-capture DIRECTORY",
-        "fv1d --case CASE --f6-capture DIRECTORY --f6-resume CHECKPOINT",
-        "fv1d --case CASE --f6-verify DIRECTORY"
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound"
       ]
     },
     {
@@ -105,10 +103,10 @@
       ],
       "declarations": [],
       "configuration": "case.segmented_certificate (schema v1)",
-      "commands": [
-        "fv1d --case CASE --f6-capture DIRECTORY",
-        "fv1d --case CASE --f6-capture DIRECTORY --f6-resume CHECKPOINT",
-        "fv1d --case CASE --f6-verify DIRECTORY"
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerLineSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.eulerLineSegmentMargins_sound"
       ]
     },
     {
@@ -141,11 +139,10 @@
       ],
       "declarations": [],
       "configuration": "case.segmented_certificate (schema v1)",
-      "commands": [
-        "DRIVER --case CASE --f6-capture DIRECTORY",
-        "DRIVER --case CASE --f6-capture DIRECTORY --f6-stop-after 64",
-        "DRIVER --case CASE --f6-capture DIRECTORY --f6-resume CHECKPOINT",
-        "DRIVER --case CASE --f6-verify DIRECTORY"
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "FV1DDriver.evolveFixedFrom_append",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.flattenSegments_sound"
       ]
     },
     {
@@ -178,10 +175,12 @@
       ],
       "declarations": [],
       "configuration": "case.segmented_certificate (schema v1)",
-      "commands": [
-        "DRIVER --case CASE --f6-capture DIRECTORY",
-        "DRIVER --case CASE --f6-capture DIRECTORY --f6-resume CHECKPOINT",
-        "DRIVER --case CASE --f6-verify DIRECTORY"
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.classifyInterval_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.promoteDyadic_preservesFits",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.changeBoxBasis_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound"
       ]
     },
     {
@@ -226,10 +225,11 @@
       ],
       "declarations": [],
       "configuration": "case.segmented_certificate (schema v1)",
-      "commands": [
-        "DRIVER --case CASE --f6-capture DIRECTORY",
-        "DRIVER --case CASE --f6-capture DIRECTORY --f6-resume CHECKPOINT",
-        "DRIVER --case CASE --f6-verify DIRECTORY"
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersCartesianSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound"
       ]
     }
   ]

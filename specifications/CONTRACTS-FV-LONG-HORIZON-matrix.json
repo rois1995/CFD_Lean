@@ -1,0 +1,2230 @@
+{
+  "schema_version": 1,
+  "status": "proposed",
+  "fixture_source_directory": "specifications/fixtures/f06",
+  "installed_working_directory": "isolated installation root, populated by the production build",
+  "development_harness": "benchmarks/ReviewCases/f6_matrix.py",
+  "limits": {
+    "per_row_wall_seconds_all_precision_attempts": 1800,
+    "rss_mib": 4096,
+    "trace_bytes": 268435456,
+    "workers_per_case": 1,
+    "heavy_jobs_parallelism": 6,
+    "precision_cap": 8192,
+    "campaign_case_count": 18,
+    "campaign_job_time_seconds_cap": 32400
+  },
+  "comparison_pairs": [
+    {
+      "ids": [
+        "b1-smooth-muscl-1000",
+        "b1-smooth-muscl-1000-split32",
+        "b1-smooth-muscl-1000-split128"
+      ],
+      "comparison": "exact saved native words and endpoint reference containment"
+    },
+    {
+      "ids": [
+        "e1-contact-first-order-100",
+        "e1-contact-first-order-200-half-dt"
+      ],
+      "comparison": "same final physical time, record cost and coverage; distinct discrete trajectories"
+    },
+    {
+      "ids": [
+        "e1-contact-first-order-100",
+        "e1-contact-first-order-200-double-time"
+      ],
+      "comparison": "same dt, doubled time, record cost and coverage"
+    }
+  ],
+  "rows": [
+    {
+      "id": "b1-smooth-muscl-1000",
+      "claim": "F6-B1-CHAIN",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/b1-smooth-muscl-1000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000",
+          "--f6-stop-after",
+          "64"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000",
+          "--f6-resume",
+          "runs/b1-smooth-muscl-1000/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000.json",
+          "--f6-verify",
+          "runs/b1-smooth-muscl-1000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 1000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "125/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "min_genesis_and_terminal_component_variation_exclusive": "1/4096",
+        "minimum_effective_high_order_transfers_different_from_first_order": 1,
+        "minimum_absolute_transfer_difference": "1/1073741824",
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "e1-contact-first-order-100",
+      "claim": "F6-E1-CHAIN",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-100",
+          "--f6-stop-after",
+          "32"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-100",
+          "--f6-resume",
+          "runs/e1-contact-first-order-100/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/e1-contact-first-order-100"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-100-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 100,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 32,
+        "exact_time": "25/128",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "min_genesis_and_terminal_component_variation_exclusive": "1/4096",
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "b2-sine-first-order-100",
+      "claim": "F6-RESUME",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/b2-sine-first-order-100.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-first-order-100.json",
+          "--f6-capture",
+          "runs/b2-sine-first-order-100",
+          "--f6-stop-after",
+          "64"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-first-order-100.json",
+          "--f6-capture",
+          "runs/b2-sine-first-order-100",
+          "--f6-resume",
+          "runs/b2-sine-first-order-100/checkpoint.json"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-first-order-100.json",
+          "--f6-verify",
+          "runs/b2-sine-first-order-100"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-first-order-100.json",
+          "--f6-capture",
+          "runs/b2-sine-first-order-100-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 100,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "25/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "e2-contact-first-order-100",
+      "claim": "F6-RESUME",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/e2-contact-first-order-100.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/e2-contact-first-order-100",
+          "--f6-stop-after",
+          "64"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/e2-contact-first-order-100",
+          "--f6-resume",
+          "runs/e2-contact-first-order-100/checkpoint.json"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/e2-contact-first-order-100"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/e2-contact-first-order-100-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 100,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "25/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "b1-smooth-muscl-1000-split32",
+      "claim": "F6-RESUME",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/b1-smooth-muscl-1000-split32.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split32.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-split32",
+          "--f6-stop-after",
+          "32"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split32.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-split32",
+          "--f6-resume",
+          "runs/b1-smooth-muscl-1000-split32/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split32.json",
+          "--f6-verify",
+          "runs/b1-smooth-muscl-1000-split32"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split32.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-split32-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 1000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 32,
+        "exact_time": "125/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "b1-smooth-muscl-1000-split128",
+      "claim": "F6-RESUME",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/b1-smooth-muscl-1000-split128.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split128.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-split128",
+          "--f6-stop-after",
+          "128"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split128.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-split128",
+          "--f6-resume",
+          "runs/b1-smooth-muscl-1000-split128/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split128.json",
+          "--f6-verify",
+          "runs/b1-smooth-muscl-1000-split128"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-1000-split128.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-1000-split128-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 1000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 128,
+        "exact_time": "125/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "e1-contact-first-order-200-half-dt",
+      "claim": "F6-STABILITY",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-200-half-dt",
+          "--f6-stop-after",
+          "64"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-200-half-dt",
+          "--f6-resume",
+          "runs/e1-contact-first-order-200-half-dt/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+          "--f6-verify",
+          "runs/e1-contact-first-order-200-half-dt"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-200-half-dt-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 200,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "25/128",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "e1-contact-first-order-200-double-time",
+      "claim": "F6-STABILITY",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/e1-contact-first-order-200-double-time.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-double-time.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-200-double-time",
+          "--f6-stop-after",
+          "64"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-double-time.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-200-double-time",
+          "--f6-resume",
+          "runs/e1-contact-first-order-200-double-time/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-double-time.json",
+          "--f6-verify",
+          "runs/e1-contact-first-order-200-double-time"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-double-time.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-200-double-time-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 200,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "25/64",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "b1-smooth-first-order-shadow-1000",
+      "claim": "F6-STABILITY",
+      "kind": "installed",
+      "case": "share/cfdlean/f6/b1-smooth-first-order-shadow-1000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-first-order-shadow-1000.json",
+          "--f6-capture",
+          "runs/b1-smooth-first-order-shadow-1000",
+          "--f6-stop-after",
+          "64"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-first-order-shadow-1000.json",
+          "--f6-capture",
+          "runs/b1-smooth-first-order-shadow-1000",
+          "--f6-resume",
+          "runs/b1-smooth-first-order-shadow-1000/checkpoint.json"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-first-order-shadow-1000.json",
+          "--f6-verify",
+          "runs/b1-smooth-first-order-shadow-1000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-first-order-shadow-1000.json",
+          "--f6-capture",
+          "runs/b1-smooth-first-order-shadow-1000-uninterrupted"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "requested_steps": 1000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "125/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "verify_status": "certified"
+      }
+    },
+    {
+      "id": "b1-smooth-first-order-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b1-smooth-first-order-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-first-order-10000.json",
+          "--f6-capture",
+          "runs/b1-smooth-first-order-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-first-order-10000.json",
+          "--f6-verify",
+          "runs/b1-smooth-first-order-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/16",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/64",
+          "125/32",
+          "625/16"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b1-smooth-muscl-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b1-smooth-muscl-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-10000.json",
+          "--f6-capture",
+          "runs/b1-smooth-muscl-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-muscl-10000.json",
+          "--f6-verify",
+          "runs/b1-smooth-muscl-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/16",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/64",
+          "125/32",
+          "625/16"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b1-smooth-weno-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b1-smooth-weno-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-weno-10000.json",
+          "--f6-capture",
+          "runs/b1-smooth-weno-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-weno-10000.json",
+          "--f6-verify",
+          "runs/b1-smooth-weno-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "weno-js5",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/16",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/64",
+          "125/32",
+          "625/16"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b1-forming-shock-first-order-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b1-forming-shock-first-order-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-forming-shock-first-order-10000.json",
+          "--f6-capture",
+          "runs/b1-forming-shock-first-order-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-forming-shock-first-order-10000.json",
+          "--f6-verify",
+          "runs/b1-forming-shock-first-order-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b1-forming-shock-muscl-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b1-forming-shock-muscl-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-forming-shock-muscl-10000.json",
+          "--f6-capture",
+          "runs/b1-forming-shock-muscl-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-forming-shock-muscl-10000.json",
+          "--f6-verify",
+          "runs/b1-forming-shock-muscl-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b1-forming-shock-weno-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b1-forming-shock-weno-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-forming-shock-weno-10000.json",
+          "--f6-capture",
+          "runs/b1-forming-shock-weno-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-forming-shock-weno-10000.json",
+          "--f6-verify",
+          "runs/b1-forming-shock-weno-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "weno-js5",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e1-contact-first-order-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e1-contact-first-order-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-10000.json",
+          "--f6-capture",
+          "runs/e1-contact-first-order-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-10000.json",
+          "--f6-verify",
+          "runs/e1-contact-first-order-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e1-contact-muscl-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e1-contact-muscl-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-muscl-10000.json",
+          "--f6-capture",
+          "runs/e1-contact-muscl-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-muscl-10000.json",
+          "--f6-verify",
+          "runs/e1-contact-muscl-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e1-contact-weno-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e1-contact-weno-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-weno-10000.json",
+          "--f6-capture",
+          "runs/e1-contact-weno-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-weno-10000.json",
+          "--f6-verify",
+          "runs/e1-contact-weno-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "weno-js5",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e1-shock-tube-first-order-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e1-shock-tube-first-order-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-shock-tube-first-order-10000.json",
+          "--f6-capture",
+          "runs/e1-shock-tube-first-order-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-shock-tube-first-order-10000.json",
+          "--f6-verify",
+          "runs/e1-shock-tube-first-order-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e1-shock-tube-muscl-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e1-shock-tube-muscl-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-shock-tube-muscl-10000.json",
+          "--f6-capture",
+          "runs/e1-shock-tube-muscl-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-shock-tube-muscl-10000.json",
+          "--f6-verify",
+          "runs/e1-shock-tube-muscl-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e1-shock-tube-weno-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e1-shock-tube-weno-10000.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-shock-tube-weno-10000.json",
+          "--f6-capture",
+          "runs/e1-shock-tube-weno-10000"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-shock-tube-weno-10000.json",
+          "--f6-verify",
+          "runs/e1-shock-tube-weno-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "weno-js5",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/32",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/128",
+          "125/64",
+          "625/32"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b2-sine-first-order-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b2-sine-first-order-10000.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-first-order-10000.json",
+          "--f6-capture",
+          "runs/b2-sine-first-order-10000"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-first-order-10000.json",
+          "--f6-verify",
+          "runs/b2-sine-first-order-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/8",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/32",
+          "125/16",
+          "625/8"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b2-sine-muscl-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b2-sine-muscl-10000.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-muscl-10000.json",
+          "--f6-capture",
+          "runs/b2-sine-muscl-10000"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-muscl-10000.json",
+          "--f6-verify",
+          "runs/b2-sine-muscl-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/8",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/32",
+          "125/16",
+          "625/8"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "b2-sine-weno-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/b2-sine-weno-10000.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-weno-10000.json",
+          "--f6-capture",
+          "runs/b2-sine-weno-10000"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/b2-sine-weno-10000.json",
+          "--f6-verify",
+          "runs/b2-sine-weno-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "weno-js5",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/8",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/32",
+          "125/16",
+          "625/8"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e2-contact-first-order-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e2-contact-first-order-10000.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-first-order-10000.json",
+          "--f6-capture",
+          "runs/e2-contact-first-order-10000"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-first-order-10000.json",
+          "--f6-verify",
+          "runs/e2-contact-first-order-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "first-order",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/8",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/32",
+          "125/16",
+          "625/8"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e2-contact-muscl-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e2-contact-muscl-10000.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-muscl-10000.json",
+          "--f6-capture",
+          "runs/e2-contact-muscl-10000"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-muscl-10000.json",
+          "--f6-verify",
+          "runs/e2-contact-muscl-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "muscl-vanleer",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/8",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/32",
+          "125/16",
+          "625/8"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "e2-contact-weno-10000",
+      "claim": "F6-CAMPAIGN",
+      "kind": "campaign",
+      "case": "share/cfdlean/f6/e2-contact-weno-10000.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-weno-10000.json",
+          "--f6-capture",
+          "runs/e2-contact-weno-10000"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f6/e2-contact-weno-10000.json",
+          "--f6-verify",
+          "runs/e2-contact-weno-10000"
+        ]
+      ],
+      "accepted_exit_codes": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "expected": {
+        "requested_steps": 10000,
+        "requested_method": "weno-js5",
+        "actual_method_matches_request": true,
+        "segment_steps": 64,
+        "exact_time": "625/8",
+        "weighted_l1_upper": "1/67108864",
+        "max_component_error_upper": "1/4194304",
+        "max_width_upper": "1/16777216",
+        "stage_cfl_upper": "1/2",
+        "time_and_state_mismatches": 0,
+        "density_and_pressure_floor": "1/16777216",
+        "observe_prefixes": [
+          100,
+          1000,
+          10000
+        ],
+        "certified_times_at_observations": [
+          "25/32",
+          "125/16",
+          "625/8"
+        ],
+        "require_metrics_for_first_refusal": true,
+        "capture_verification_status": "unverified",
+        "stage_slots_per_completed_step": 6,
+        "per_row_wall_seconds_cap_including_retries": 1800
+      }
+    },
+    {
+      "id": "reject-swap-two-segments",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Exchange the first two segment payloads",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-swap-two-segments"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "segment-order",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-remove-segment",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Remove an interior segment file while retaining its listed identity.",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-remove-segment"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "missing-segment",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-duplicate-segment",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "List the first segment file and identity twice in the manifest and recompute the manifest digest.",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-duplicate-segment"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "duplicate-segment",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-empty-segment",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Set an interior segment to zero steps",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-empty-segment"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "empty-segment",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-truncate-stage",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Remove slot three from the first observed SSPRK3 frame",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-truncate-stage"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "stage-count",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-wrong-stage-word",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Change one finite word at step two slot three and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-wrong-stage-word"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "native-replay-mismatch",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-foreign-case",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+      "mutation": "Use the half-dt case with the first-order minimum trace",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-200-half-dt.json",
+          "--f6-verify",
+          "runs/negative-foreign-case"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "case-identity",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-foreign-executable",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Rebind to the genuine fv2d digest in all headers and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-foreign-executable"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "executable-identity",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-foreign-geometry",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Change the geometry descriptor and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-foreign-geometry"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "geometry-identity",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-wrong-clock",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Change the native checkpoint time by one ulp and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/negative-wrong-clock",
+          "--f6-resume",
+          "runs/negative-wrong-clock/checkpoint.json"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "clock-continuity",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-forged-enclosure",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Replace a nonzero inherited enclosure by observed point data and repair every hash and following segment header",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/negative-forged-enclosure",
+          "--f6-resume",
+          "runs/negative-forged-enclosure/checkpoint.json"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "checkpoint-evidence-mismatch",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-forged-endpoint",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Change a finite end-frame word and its next-segment input consistently and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/negative-forged-endpoint",
+          "--f6-resume",
+          "runs/negative-forged-endpoint/checkpoint.json"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "native-replay-mismatch",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-precision-downgrade",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Set a successor to a lower valid precision and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/negative-precision-downgrade",
+          "--f6-resume",
+          "runs/negative-precision-downgrade/checkpoint.json"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "precision-downgrade",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-precision-over-cap",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Request one bit above 8192 in an otherwise valid checkpoint and repair every hash",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-capture",
+          "runs/negative-precision-over-cap",
+          "--f6-resume",
+          "runs/negative-precision-over-cap/checkpoint.json"
+        ]
+      ],
+      "expected_exit_code": 4,
+      "expected_reason": "precision-cap",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "reject-trace-over-cap",
+      "claim": "F6-RESUME",
+      "kind": "negative",
+      "fixture_from": "e1-contact-first-order-100",
+      "case": "share/cfdlean/f6/e1-contact-first-order-100.json",
+      "mutation": "Supply a 268435457-byte trace member before parsing",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-first-order-100.json",
+          "--f6-verify",
+          "runs/negative-trace-over-cap"
+        ]
+      ],
+      "expected_exit_code": 4,
+      "expected_reason": "trace-cap",
+      "no_new_accepted_prefix": true
+    },
+    {
+      "id": "control-overlap-budget",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "overlap-budget"
+        ]
+      ],
+      "expected_exit_code": 3,
+      "expected_reason": "interval-inconclusive",
+      "construction": {
+        "value": "0",
+        "box": [
+          "0",
+          "1/33554432"
+        ],
+        "upper_budget": "1/67108864"
+      }
+    },
+    {
+      "id": "control-proved-error",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "proved-error"
+        ]
+      ],
+      "expected_exit_code": 1,
+      "expected_reason": "error-budget-violated",
+      "construction": {
+        "value": "0",
+        "box": [
+          "1/33554432",
+          "3/67108864"
+        ],
+        "upper_budget": "1/67108864"
+      }
+    },
+    {
+      "id": "control-cfl-overlap",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "cfl-overlap"
+        ]
+      ],
+      "expected_exit_code": 3,
+      "expected_reason": "interval-inconclusive",
+      "construction": {
+        "box": [
+          "511/1024",
+          "513/1024"
+        ],
+        "upper_budget": "1/2"
+      }
+    },
+    {
+      "id": "control-floor-overlap",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "floor-overlap"
+        ]
+      ],
+      "expected_exit_code": 3,
+      "expected_reason": "interval-inconclusive",
+      "construction": {
+        "box": [
+          "1/33554432",
+          "3/33554432"
+        ],
+        "lower_budget": "1/16777216"
+      }
+    },
+    {
+      "id": "control-basis-singular",
+      "claim": "F6-STABILITY",
+      "kind": "checker-control",
+      "commands": [
+        [
+          "bin/cfdlean-f6-replay",
+          "--control",
+          "basis-singular"
+        ]
+      ],
+      "expected_exit_code": 2,
+      "expected_reason": "invalid-basis",
+      "construction": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "historical-e1w-e",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          "python3",
+          "benchmarks/ReviewCases/e1w_euler_basis_oracle.py",
+          "shock",
+          "64",
+          "0.5",
+          "fe",
+          "shadow",
+          "--steps",
+          "1000",
+          "--bits",
+          "192"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "accepted_steps": 530,
+        "first_refusal": "error-budget"
+      }
+    },
+    {
+      "id": "historical-e1s",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          ".lake/build/bin/e1SSPRK3Replay"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "stage_words": 30,
+        "positive_prefixes": 2
+      }
+    },
+    {
+      "id": "historical-e1w-b",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          "python3",
+          "benchmarks/ReviewCases/e1w_b_compiled_replay.py",
+          "--write-words",
+          "baseline/e1w-b.words"
+        ],
+        [
+          ".lake/build/bin/e1WBReplay",
+          "baseline/e1w-b.words"
+        ],
+        [
+          "python3",
+          "benchmarks/ReviewCases/e1w_b_compiled_replay.py",
+          "--compare",
+          "baseline/e1w-b.prefixes"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "gate_prefixes": 4000
+      },
+      "stdout_to_file": {
+        "1": "baseline/e1w-b.prefixes"
+      }
+    },
+    {
+      "id": "historical-ho64",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          "python3",
+          "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
+          ".lake/build/bin/fv1d",
+          "baseline/toolchain",
+          "--muscl-pin",
+          "3a158d7aef02de509cb762477904779f3478dac2",
+          "--weno-pin",
+          "3a158d7aef02de509cb762477904779f3478dac2"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "methods": 2,
+        "budget": "historical"
+      }
+    },
+    {
+      "id": "historical-md64-burgers",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          "python3",
+          "benchmarks/ReviewCases/multidimensional_burgers_replay.py",
+          ".lake/build/bin/fv2d",
+          ".lake/build/bin/md64BurgersReplay",
+          "baseline/md64-burgers"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "methods": 3,
+        "positive_steps_per_method": 4
+      }
+    },
+    {
+      "id": "historical-md64-euler-line",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          "python3",
+          "benchmarks/ReviewCases/multidimensional_euler_line_replay.py",
+          ".lake/build/bin/fv1d",
+          ".lake/build/bin/md64EulerLineReplay",
+          "baseline/md64-euler-line"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "methods": 3,
+        "positive_steps_per_method": 4
+      }
+    },
+    {
+      "id": "historical-md64-euler-cartesian",
+      "claim": "F6-BASE",
+      "kind": "development-baseline",
+      "commands": [
+        [
+          "python3",
+          "benchmarks/ReviewCases/multidimensional_euler_cartesian_replay.py",
+          ".lake/build/bin/fv2d",
+          ".lake/build/bin/md64EulerCartesianReplay",
+          "baseline/md64-euler-cartesian"
+        ]
+      ],
+      "expected_exit_code": 0,
+      "expected": {
+        "methods": 3,
+        "positive_steps_per_method": 7
+      }
+    },
+    {
+      "id": "b1-smooth-direct-shadow-experiment",
+      "claim": "F6-STABILITY",
+      "kind": "installed-experiment",
+      "case": "share/cfdlean/f6/b1-smooth-direct-shadow-experiment.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-direct-shadow-experiment.json",
+          "--f6-capture",
+          "runs/b1-smooth-direct-shadow-experiment"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/b1-smooth-direct-shadow-experiment.json",
+          "--f6-verify",
+          "runs/b1-smooth-direct-shadow-experiment"
+        ]
+      ],
+      "accepted_exit_codes": [
+        [
+          0
+        ],
+        [
+          0,
+          3,
+          4
+        ]
+      ],
+      "expected": {
+        "capture_verification_status": "unverified",
+        "experimental_strategy": "direct-shadow-experiment",
+        "measured_horizon_required": true,
+        "guarantee_without_witness": false,
+        "stage_slots_per_completed_step": 6
+      }
+    },
+    {
+      "id": "e1-contact-characteristic-experiment",
+      "claim": "F6-STABILITY",
+      "kind": "installed-experiment",
+      "case": "share/cfdlean/f6/e1-contact-characteristic-experiment.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-characteristic-experiment.json",
+          "--f6-capture",
+          "runs/e1-contact-characteristic-experiment"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f6/e1-contact-characteristic-experiment.json",
+          "--f6-verify",
+          "runs/e1-contact-characteristic-experiment"
+        ]
+      ],
+      "accepted_exit_codes": [
+        [
+          0
+        ],
+        [
+          0,
+          3,
+          4
+        ]
+      ],
+      "expected": {
+        "capture_verification_status": "unverified",
+        "experimental_strategy": "characteristic-experiment",
+        "measured_horizon_required": true,
+        "guarantee_without_witness": false,
+        "stage_slots_per_completed_step": 6
+      }
+    }
+  ]
+}

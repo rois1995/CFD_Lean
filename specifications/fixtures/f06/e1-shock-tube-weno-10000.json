@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "model": {
+    "name": "euler",
+    "gamma": 1.4
+  },
+  "mesh": {
+    "cells": 64,
+    "grading": {
+      "kind": "uniform"
+    }
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "center"
+    },
+    "density": "if x < 1/2 then 1 else 1/8",
+    "velocity": "0",
+    "pressure": "if x < 1/2 then 1 else 1/10"
+  },
+  "scheme": {
+    "reconstruction": "weno-js5",
+    "weno_epsilon": 3.0517578125e-05
+  },
+  "time": {
+    "integrator": "ssprk3",
+    "cfl": 0.25,
+    "cfl_max": 0.5,
+    "policy": "fixed",
+    "steps": 10000
+  },
+  "segmented_certificate": {
+    "schema_version": 1,
+    "fixed_dt": "1/512",
+    "segment_steps": 64,
+    "strategy": "direct"
+  }
+}
