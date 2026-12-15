@@ -6541,6 +6541,9 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/workflows/qualified-release.yml",
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
+        "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
+        ".github/workflows/f6-historical-baselines.yml",
+        "benchmarks/ReviewCases/f6_historical_baselines.py",
     ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
