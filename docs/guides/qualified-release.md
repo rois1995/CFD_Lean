@@ -52,6 +52,9 @@ file and authorized principal come from the trusted installation
 environment. Keep the bundle, signed record material and package
 digests on the approved private channel. Public workflows can publish
 unsigned drafts and test receipts labeled `not for distribution`.
+The FP3 workflow run and the release gate both label the historical
+`fp3-native-replay` upload as test evidence. Its reviewed native job
+and artifact identifier retain their exact binding.
 [OpenSSH signature verification](https://man.openbsd.org/ssh-keygen#-Y).
 
 ## Install, update and roll back
