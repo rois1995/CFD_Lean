@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy
-import FVMain
+import CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay
 
-/-! Connect the ordinary executable and MD64 Euler line soundness statements to CI. -/
+/-! Audit Euler line soundness and replay. The native entry point is built as the separate fv1d target. -/
