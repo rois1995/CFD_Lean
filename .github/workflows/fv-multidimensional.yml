@@ -154,6 +154,8 @@ jobs:
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: true
+      - name: Build the typed refusal fixture and its imports
+        run: ~/.elan/bin/lake build --wfail +ReviewCases.MD64Refusals
       - name: Evaluate each fixed profile and the Euler jump cases
         run: |
           set -euo pipefail
@@ -179,9 +181,8 @@ jobs:
           python3 benchmarks/ReviewCases/multidimensional_euler_entropy_oracle.py \
             "$incoming/md64-euler-line/native/first-order/native.json" \
             "$incoming/md64-euler-cartesian/native/first-order/native.json" > "$report/euler-entropy.json"
-          ~/.elan/bin/lake build --wfail CFDLean.Verification.MD64Verify
           ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/MD64Refusals.lean \
-            "$incoming/md64-euler-line/native/weno-js5/native.json" > "$report/typed-refusals.json"
+            "$incoming/md64-euler-line/native/weno-js5/native.json" | tee "$report/typed-refusals.json"
           (cd "$report" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
