@@ -421,14 +421,14 @@ F6_NATIVE_PREDECESSOR = "5bcdcfdd5796062bbc7439851eb4c9972401ee3e"
 F6_NATIVE_SCOPE = "specifications/CONTRACTS-FV-LONG-HORIZON-native-pins-proposal.md"
 F6_NATIVE_FREEZE = "378e929bc53a24a8eaf0f89b85ca9656d658e6e0"
 F6_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Native-Pins-Freeze.md"
-F6_NATIVE_SOURCE = "90e43d28f02b4a0e5727b82d305a788fc097b612"
+F6_NATIVE_SOURCE = "7d5969a942224f4d3123e7aae37a5cc7d5b3c1c4"
 F6_NATIVE_PINS = {
     "FV1DUnifiedDriver.lean": ("405d23e5469c7979afa6fe7d2a31c1528145b1c0",
                              "5493147b8f2928a1b0950cf5fdd7044dfbe354af9f719a656c8bc1f6d4b119a1"),
-    "FVMain.lean": ("5dad3b659827b07c073e9881a46dc24c39a5804b",
-                    "98002a8290a0e93ae0fec1cf38b3a9fa2f2be112cf1b54c62d5e2ddd058e5fbf"),
-    "FV2Main.lean": ("db2329067ad6b7159cf854acff577da352a38155",
-                     "3a1c5078f7edd649c7ca1741342d809138a809b2c8929d46c22ba762d41cb050"),
+    "FVMain.lean": ("bb74eee12d5107934aa7c5dda9299b625cdee207",
+                    "b66074cb6ca7b7301fdad1c1eb68c0a4d48027b69392219031117467bd8c2a8d"),
+    "FV2Main.lean": ("2ba7c9dd8ee4eb28338d3c437312742bee5fd609",
+                     "a3088f1f93ac54869c7b7d0405a4972dec9911119ee5a7321c9f98066876112d"),
 }
 
 
@@ -6587,6 +6587,9 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/qualified_release_install.py",
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
         F6_NATIVE_FREEZE_RECORD,
+        "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
+        "benchmarks/ReviewCases/f6_shock_trace.py",
+        "docs/guides/f6-moving-shock.md",
         ".github/workflows/f6-historical-baselines.yml",
         "benchmarks/ReviewCases/f6_historical_baselines.py",
     ))
