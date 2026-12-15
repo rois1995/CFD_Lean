@@ -1784,6 +1784,7 @@ digraph {
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Verification.BlocksBLKVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BlocksHLLXVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BlocksHOVerify" [kind="import", source_layer="Verification", target_layer="Verification"];

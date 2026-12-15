@@ -12499,6 +12499,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Verification.BlocksBLKVerify",
       "kind": "import",
       "source_layer": "Verification",
