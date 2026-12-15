@@ -233,7 +233,12 @@ Run 18 long campaign rows, each reporting its 100, 1,000 and 10,000 step
 observations or the first cut-off. Split comparison and time-halving or
 horizon-doubling controls are installed rows outside the campaign.
 The long campaign has a ceiling of nine job-hours before smaller controls,
-in up to six concurrent jobs. Produce one shared build artifact for the
+in up to six concurrent jobs. The nine installed positive and two
+experimental rows each have the same 30-minute cap. Bound each of the
+seven historical rows at 20 minutes and each of the twenty negative
+or typed controls at five minutes. The shared build and install preparation
+has a two-hour limit. These caps sum to 20.5 job-hours, excluding queue
+and artifact transfer time. Produce one shared build artifact for the
 case jobs. No cap is relaxed based on the observed campaign results. For proposal
 sizing, the [native Lean precision pilot](fixtures/f06/precision-pilot.lean)
 uses the exact B1 initializer, shared float stages, current dyadic MUSCL

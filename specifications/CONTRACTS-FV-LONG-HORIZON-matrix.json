@@ -12,7 +12,11 @@
     "heavy_jobs_parallelism": 6,
     "precision_cap": 8192,
     "campaign_case_count": 18,
-    "campaign_job_time_seconds_cap": 32400
+    "campaign_job_time_seconds_cap": 32400,
+    "historical_row_wall_seconds_cap": 1200,
+    "negative_or_checker_row_wall_seconds_cap": 300,
+    "shared_build_and_install_wall_seconds_cap": 7200,
+    "all_job_time_seconds_cap": 73800
   },
   "comparison_pairs": [
     {
@@ -101,7 +105,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-first-order-100",
@@ -164,7 +169,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b2-sine-first-order-100",
@@ -225,7 +231,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e2-contact-first-order-100",
@@ -287,7 +294,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-smooth-muscl-1000-split32",
@@ -348,7 +356,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-smooth-muscl-1000-split128",
@@ -409,7 +418,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-first-order-200-half-dt",
@@ -471,7 +481,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-first-order-200-double-time",
@@ -533,7 +544,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-smooth-first-order-shadow-1000",
@@ -594,7 +606,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "verify_status": "certified"
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-smooth-first-order-10000",
@@ -648,7 +661,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-smooth-muscl-10000",
@@ -702,7 +716,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-smooth-weno-10000",
@@ -756,7 +771,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-forming-shock-first-order-10000",
@@ -810,7 +826,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-forming-shock-muscl-10000",
@@ -864,7 +881,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b1-forming-shock-weno-10000",
@@ -918,7 +936,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-first-order-10000",
@@ -973,7 +992,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-muscl-10000",
@@ -1028,7 +1048,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-weno-10000",
@@ -1083,7 +1104,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-shock-tube-first-order-10000",
@@ -1138,7 +1160,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-shock-tube-muscl-10000",
@@ -1193,7 +1216,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-shock-tube-weno-10000",
@@ -1248,7 +1272,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b2-sine-first-order-10000",
@@ -1302,7 +1327,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b2-sine-muscl-10000",
@@ -1356,7 +1382,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "b2-sine-weno-10000",
@@ -1410,7 +1437,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e2-contact-first-order-10000",
@@ -1465,7 +1493,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e2-contact-muscl-10000",
@@ -1520,7 +1549,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e2-contact-weno-10000",
@@ -1575,7 +1605,8 @@
         "capture_verification_status": "unverified",
         "stage_slots_per_completed_step": 6,
         "per_row_wall_seconds_cap_including_retries": 1800
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "reject-swap-two-segments",
@@ -1595,7 +1626,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "segment-order",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-remove-segment",
@@ -1615,7 +1647,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "missing-segment",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-duplicate-segment",
@@ -1635,7 +1668,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "duplicate-segment",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-empty-segment",
@@ -1655,7 +1689,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "empty-segment",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-truncate-stage",
@@ -1675,7 +1710,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "stage-count",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-wrong-stage-word",
@@ -1695,7 +1731,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "native-replay-mismatch",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-foreign-case",
@@ -1715,7 +1752,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "case-identity",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-foreign-executable",
@@ -1735,7 +1773,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "executable-identity",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-foreign-geometry",
@@ -1755,7 +1794,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "geometry-identity",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-wrong-clock",
@@ -1777,7 +1817,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "clock-continuity",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-forged-enclosure",
@@ -1799,7 +1840,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "checkpoint-evidence-mismatch",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-forged-endpoint",
@@ -1821,7 +1863,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "native-replay-mismatch",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-precision-downgrade",
@@ -1843,7 +1886,8 @@
       ],
       "expected_exit_code": 2,
       "expected_reason": "precision-downgrade",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-precision-over-cap",
@@ -1865,7 +1909,8 @@
       ],
       "expected_exit_code": 4,
       "expected_reason": "precision-cap",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "reject-trace-over-cap",
@@ -1885,7 +1930,8 @@
       ],
       "expected_exit_code": 4,
       "expected_reason": "trace-cap",
-      "no_new_accepted_prefix": true
+      "no_new_accepted_prefix": true,
+      "wall_seconds_cap": 300
     },
     {
       "id": "control-overlap-budget",
@@ -1907,7 +1953,8 @@
           "1/33554432"
         ],
         "upper_budget": "1/67108864"
-      }
+      },
+      "wall_seconds_cap": 300
     },
     {
       "id": "control-proved-error",
@@ -1929,7 +1976,8 @@
           "3/67108864"
         ],
         "upper_budget": "1/67108864"
-      }
+      },
+      "wall_seconds_cap": 300
     },
     {
       "id": "control-cfl-overlap",
@@ -1950,7 +1998,8 @@
           "513/1024"
         ],
         "upper_budget": "1/2"
-      }
+      },
+      "wall_seconds_cap": 300
     },
     {
       "id": "control-floor-overlap",
@@ -1971,7 +2020,8 @@
           "3/33554432"
         ],
         "lower_budget": "1/16777216"
-      }
+      },
+      "wall_seconds_cap": 300
     },
     {
       "id": "control-basis-singular",
@@ -1997,7 +2047,8 @@
             4
           ]
         ]
-      }
+      },
+      "wall_seconds_cap": 300
     },
     {
       "id": "historical-e1w-e",
@@ -2022,7 +2073,8 @@
       "expected": {
         "accepted_steps": 530,
         "first_refusal": "error-budget"
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "historical-e1s",
@@ -2037,7 +2089,8 @@
       "expected": {
         "stage_words": 30,
         "positive_prefixes": 2
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "historical-e1w-b",
@@ -2067,7 +2120,8 @@
       },
       "stdout_to_file": {
         "1": "baseline/e1w-b.prefixes"
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "historical-ho64",
@@ -2089,7 +2143,8 @@
       "expected": {
         "methods": 2,
         "budget": "historical"
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "historical-md64-burgers",
@@ -2108,7 +2163,8 @@
       "expected": {
         "methods": 3,
         "positive_steps_per_method": 4
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "historical-md64-euler-line",
@@ -2127,7 +2183,8 @@
       "expected": {
         "methods": 3,
         "positive_steps_per_method": 4
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "historical-md64-euler-cartesian",
@@ -2146,7 +2203,8 @@
       "expected": {
         "methods": 3,
         "positive_steps_per_method": 7
-      }
+      },
+      "wall_seconds_cap": 1200
     },
     {
       "id": "b1-smooth-direct-shadow-experiment",
@@ -2185,7 +2243,8 @@
         "measured_horizon_required": true,
         "guarantee_without_witness": false,
         "stage_slots_per_completed_step": 6
-      }
+      },
+      "wall_seconds_cap": 1800
     },
     {
       "id": "e1-contact-characteristic-experiment",
@@ -2224,7 +2283,8 @@
         "measured_horizon_required": true,
         "guarantee_without_witness": false,
         "stage_slots_per_completed_step": 6
-      }
+      },
+      "wall_seconds_cap": 1800
     }
   ]
 }
