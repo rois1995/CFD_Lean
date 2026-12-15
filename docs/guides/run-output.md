@@ -221,11 +221,11 @@ for the supported request, guard order and argument for the error bound.
 
 The optional `burgers-high-order-weighted-l1` method checks the arithmetic
 error for periodic Burgers with implicit uniform widths, Rusanov flux, van
-Leer MUSCL or WENO-JS5, and SSPRK3. It follows the real shared discretization from the
-exact decoded initial words with the saved timestep words. Each step records
-five reconstructed native output slots, the final slot bound and the weighted
-L1 discrepancy limit. The record covers arithmetic error against these
-same discrete inputs and timesteps.
+Leer MUSCL or WENO-JS5, and SSPRK3. It follows the real shared discretization
+from the exact decoded initial words with the saved timestep words. Each step
+records five reconstructed native output slots, the final slot bound and the
+weighted L1 discrepancy limit. The record covers arithmetic error against
+these same discrete inputs and timesteps.
 
 Use a schema-version 1 guarantees file with the following entry for MUSCL.
 Use `precision: 1024` for WENO-JS5. The precision selects the dyadic grid
@@ -245,9 +245,17 @@ for enclosure arithmetic. Both variants compare binary64 words.
 }
 ```
 
-Run `fv1d --case CASE.json --output OUT --guarantees REQUEST.json`. The
-checker supports 6 to 64 cells and a requested limit of 1 to 128 steps.
-The device-independent CFL guard uses exact decoded values and requires
+From the source checkout that built `fv1d`, run the command below. In an
+installed package, set `CFDLEAN_REVISION` to its full build commit instead.
+
+```sh
+CFDLEAN_REVISION="$(git rev-parse HEAD)" .lake/build/bin/fv1d \
+  --case CASE.json --output OUT --guarantees REQUEST.json
+```
+
+The checker supports 6 to 64 cells and a requested limit of 1 to 128 steps.
+Find the result under `guarantees.results.burgers-high-order-weighted-l1` in
+`OUT/run.json`. The exact rational CFL guard uses decoded values and requires
 `dt × radius / width ≤ 1/2` at each Euler input. A completed simulation
 can therefore report a certificate refusal with the first failing prefix
 and slot. A driver stop follows the ordinary exit and output behavior.

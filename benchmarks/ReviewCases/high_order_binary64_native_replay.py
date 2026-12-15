@@ -71,7 +71,7 @@ def replay(executable, revision, toolchain, pins, work):
         if request is None:
             request = REQUEST | {"precision": 1024 if fixture_case["scheme"]["reconstruction"] == "weno-js5" else 96}
         request_path.write_text(json.dumps({"schema_version": 1, "methods": {KEY: request}}, sort_keys=True) + "\n")
-        cmd = ["bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/usr/share",
+        cmd = ["bwrap", "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/usr/share",
                "--dir", "/usr/share/cfdlean", "--bind", str(workspace), str(workspace)]
         if installed:
             cmd += ["--ro-bind", str(fixture), "/usr/share/cfdlean/ho-binary64-qualified"]
