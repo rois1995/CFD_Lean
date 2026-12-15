@@ -14,38 +14,18 @@ import tempfile
 from contracts_manifest_replay import INTERVAL, M, digest, require
 from finite_volume_composability import (
     MATRIX, MUTATIONS, ROOT, case_file, contains_diagnostic, describe, exclusions, read, scoped_guarantees,
-    verify_matrix,
+    matches, verify_matrix,
 )
 
 INTEGRATOR_NAMES = {"fe": "forward-euler", "ssprk2": "ssprk2", "ssprk3": "ssprk3"}
 MACHINE_FAMILIES = {"burgers-dyadic", "burgers-muscl-dyadic", "burgers-shadow", "euler-dyadic"}
-HLL_IDS = ["BLK-HLLX-REFINE", "BLK-HLLX-PATH", "BLK-EXT"]
 BALANCE_TOLERANCE = Decimal("1e-12")
 
 
-def line_ids(row):
-    model, recon, time = row["model"], row["reconstruction"], row["integrator"]
-    uniform = row["geometry"] == "line-uniform"
-    if model == "burgers":
-        if recon == "first-order":
-            ids = (["FVA-B"] if time == "fe" else []) + ["E0-S"] if uniform else [
-                "FVNA-F" if time == "fe" else "U-B1"
-            ]
-        elif recon == "muscl":
-            ids = ["E0c-S" if uniform else "FVNA-M"]
-        elif time == "ssprk2":
-            ids = ["U-B1"]
-        else:
-            ids = ["B-F" if time == "fe" else "B-3"] + (["G-P"] if uniform else [])
-    elif recon == "first-order":
-        ids = ["FVA-E" if uniform else "FVNA-F"] if time == "fe" else ["U-S1"]
-    elif recon == "weno-js5":
-        ids = ["E-F"] + (["G-P"] if uniform else []) if time == "fe" else ["U-S1"]
-    elif row["limiter_operator"] == "minmod":
-        ids = ["E-F" if time == "fe" else "U-S1"]
-    else:
-        ids = ["U-L2"] + ([] if time == "fe" else ["U-S1"])
-    return ids + ["U-I"]
+def line_ids(matrix, row):
+    ledger = matrix["driver_refinement"]
+    recorded = next(rule["ids"] for rule in ledger["line_base_ids"] if matches(rule["when"], row))
+    return recorded + ledger["line_default_ids"]
 
 
 def line_statement_keys(row, ids):
@@ -86,26 +66,14 @@ def line_statement_keys(row, ids):
     return keys
 
 
-def refinement_ids(row):
-    if row["domain"] != "absent":
-        group = "EULER" if row["model"] == "euler" else ("WENO" if row["domain"] == "scale" else "MUSCL")
-        return ["BLK-HO-FE", "BLK-HO-PATH", f"BLK-HO-{group}"]
-    if row["transfer"] == "hll":
-        return HLL_IDS
-    if row["dimension"] == 1:
-        return [] if row["limiter"] == "barth-jespersen" else line_ids(row)
-    if row["model"] == "euler" or row["reconstruction"] == "weno-js5":
-        return []
-    if row["geometry"] == "triangles":
-        return ["BLK-HLLX-DRIVER", "BLK-INST", "BLK-PATH"]
-    if row["limiter"] in (None, "default", "none", "barth-jespersen"):
-        ids = ["MD-BURGERS-2D-C", "MD-BURGERS-2D-K", "MD-BURGERS-2D-R", "MD-BURGERS-2D-E"]
-        return ids + (["MD-BURGERS-2D-S"] if row["integrator"] != "fe" else [])
-    return []
+def refinement_ids(matrix, row):
+    recorded = next(rule["ids"] for rule in matrix["driver_refinement"]["manifest_ids"]
+                    if matches(rule["when"], row))
+    return line_ids(matrix, row) if recorded == "line" else recorded
 
 
 def expected_driver(matrix, row, embedded):
-    ids = refinement_ids(row)
+    ids = refinement_ids(matrix, row)
     selected = row["limiter"]
     limiter = matrix["default_limiter"] if selected == "default" else selected
     schedule = ("adaptive-clipped" if row["schedule"] == "adaptive"
@@ -124,13 +92,14 @@ def expected_driver(matrix, row, embedded):
         if blocked:
             line["unavailable"] = blocked
         else:
-            line["real_ids"] = line_ids(row)
+            line["real_ids"] = line_ids(matrix, row)
             line["statements"] = [embedded[name] for name in line_statement_keys(row, line["real_ids"])]
             methods = MACHINE_FAMILIES.intersection(scoped_guarantees(matrix, row)["machine"])
             # The plain output exposes the MC adapter's internal methods. A
             # separate native refusal tests the actual case-file BJ request.
-            if row["model"] == "burgers" and selected == "barth-jespersen":
-                methods = {"burgers-muscl-dyadic"}
+            alias = matrix["driver_refinement"]["internal_barth_jespersen"]
+            if row["model"] == "burgers" and selected == alias["limiter"]:
+                methods = set(alias["burgers_methods_reported_in_plain_output"])
             line["methods"] = sorted(methods)
     else:
         if row["domain"] != "absent":

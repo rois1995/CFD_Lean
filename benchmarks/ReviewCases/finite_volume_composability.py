@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 
 from contracts_manifest_replay import digest, require
+from composability_claim_scopes import matrix_drift_controls, verify_scopes
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "specifications"
@@ -64,6 +65,9 @@ def selections(matrix):
             yield row
             if geometry == "triangles" and reconstruction == "first-order" and domain == "absent":
                 for schedule in ("fixed-cfl", "adaptive"):
+                    yield row | {"schedule": schedule}
+            if geometry != "triangles" and reconstruction == "first-order" and domain == "absent" and flux == "default":
+                for schedule in matrix["driver_refinement"]["periodic_schedules"]:
                     yield row | {"schedule": schedule}
 
 
@@ -128,6 +132,7 @@ def evidence_catalog(matrix):
                     digest_of_type = hashlib.sha256(raw_type(audit, active).encode()).hexdigest()
                     require(digest_of_type == projected["successor_raw_type_sha256"],
                             f"wrong projected Burgers successor: {active}")
+                    accepted_catalog(active, catalog, pinned, audit)
                     claims[claim_id].append(active)
                     continue
                 if source["pins"] == "catalog":
@@ -156,16 +161,12 @@ def verify_matrix(matrix):
         for source, claims in rule["bindings"].items():
             require(claims and all(claim in evidence.get(source, {}) for claim in claims),
                     f"unbound guarantee {rule['id']} in {source}")
-    covered = {group["id"] for group in groups}
-    observed = set()
-    for row in selections(matrix):
-        if not exclusions(matrix, row):
-            for rules in scoped_guarantees(matrix, row).values():
-                observed.update(rules)
-    require(observed == covered, f"unreachable guarantee rules: {covered - observed}")
+    admitted = [row for row in selections(matrix) if not exclusions(matrix, row)]
+    verify_scopes(matrix, admitted, scoped_guarantees)
+    rejected_mutations = matrix_drift_controls(matrix, admitted, scoped_guarantees)
     result = read(RESULTS)
     require(digest(MATRIX) == result["matrix_sha256"], "frozen matrix bytes differ")
-    return evidence
+    return {"sources": evidence, "matrix_drift_controls": rejected_mutations}
 
 
 def case_file(matrix, row):
@@ -292,8 +293,7 @@ def main():
     parser.add_argument("--case-check", type=Path)
     args = parser.parse_args()
     matrix = read(MATRIX)
-    sources = verify_matrix(matrix)
-    report = {"matrix_sha256": digest(MATRIX), "sources": sources}
+    report = {"matrix_sha256": digest(MATRIX), **verify_matrix(matrix)}
     if args.case_check:
         report["decoder"] = decoder_report(args.case_check.resolve(), matrix)
     print(json.dumps(report, sort_keys=True))

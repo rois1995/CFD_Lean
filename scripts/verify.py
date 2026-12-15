@@ -6188,6 +6188,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (
         "benchmarks/ReviewCases/finite_volume_composability.py",
         "benchmarks/ReviewCases/composability_native_drivers.py",
+        "benchmarks/ReviewCases/composability_claim_scopes.py",
         "benchmarks/ReviewCases/composability_fp3_replay.py",
         "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
     ))

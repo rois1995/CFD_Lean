@@ -33,4 +33,9 @@ CI remain implementation evidence.
   numerical layers. The reviewer approved the single test-harness exception
   for the isolated bubblewrap mounts in the two additional native runs.
 
+The live result map records the freeze, identifies the implementation
+checks and pins the completed matrix. The reviewed result-map bytes remain
+at the exact proposal revision in the table. The frozen claim identifiers,
+hypotheses and scope still govern the implementation.
+
 Proceed under [standing implementation authorization](../Standing_Authorization.md).

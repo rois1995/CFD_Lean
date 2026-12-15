@@ -11,7 +11,7 @@ from contracts_manifest_replay import B, S, digest, fixture, require
 from fp3_run_native_replay import replay
 
 
-def refuse(binary, revision, request, qualification, case, case_dir, expected):
+def invoke(binary, revision, request, qualification, case, case_dir):
     case_dir.mkdir()
     case_path = case_dir / "case.json"
     case_path.write_text(json.dumps(case, sort_keys=True) + "\n")
@@ -22,7 +22,8 @@ def refuse(binary, revision, request, qualification, case, case_dir, expected):
     cmd = ["bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/usr/share",
            "--dir", "/usr/share/cfdlean", "--bind", str(case_dir), str(case_dir),
            "--ro-bind", str(qualification.parent), "/usr/share/cfdlean/fp3-qualified",
-           str(binary), "--case", "case.json", "--output", "output", "--guarantees", "request.json"]
+           str(binary), "--case", "case.json", "--output", "output", "--guarantees", "request.json",
+           "--e1i-budget", "1/262144", "--e1i-width", "1/262144"]
     process = subprocess.run(cmd, cwd=case_dir, capture_output=True, timeout=90,
                              env={**os.environ, "CFDLEAN_REVISION": revision})
     require(process.returncode == 0, process.stderr.decode())
@@ -32,6 +33,13 @@ def refuse(binary, revision, request, qualification, case, case_dir, expected):
             and manifest["final_time"] > 0, "missing native trajectory on the excluded certificate route")
     require(manifest["case"]["sha256"] == digest(case_path) and guarantees["request_sha256"] == digest(request),
             "excluded certificate route used different case or request bytes")
+    evidence = {"case_sha256": digest(case_path), "request_sha256": guarantees["request_sha256"],
+                "executable_sha256": digest(binary), "steps": manifest["steps"]}
+    return manifest, guarantees, evidence
+
+
+def refuse(binary, revision, request, qualification, case, case_dir, expected):
+    manifest, guarantees, evidence = invoke(binary, revision, request, qualification, case, case_dir)
     claimed_executable = guarantees.get("executable_sha256")
     if case["scheme"].get("flux") == "hll":
         require(guarantees["replay"] is None and not guarantees["qualified_methods"] and claimed_executable is None,
@@ -44,8 +52,10 @@ def refuse(binary, revision, request, qualification, case, case_dir, expected):
                 f"{family} issued evidence on an excluded path")
         observed[family] = result["reason"]
     require(observed == expected, f"certificate refusal differs: {observed}")
-    return {"case_sha256": digest(case_path), "request_sha256": guarantees["request_sha256"],
-            "executable_sha256": digest(binary), "steps": manifest["steps"], "outcomes": observed}
+    if case["scheme"].get("flux") == "hll":
+        require(manifest["interval_trajectory_certification"]["reason"] == "requires-rusanov-flux",
+                "HLL legacy interval refusal differs")
+    return evidence | {"outcomes": observed}
 
 
 def check(binary, revision, toolchain, scientific_revision):
@@ -65,6 +75,12 @@ def check(binary, revision, toolchain, scientific_revision):
                 row = results[method]
                 require(row["status"] == "accepted" and [v["prefix"] for v in row["prefixes"]] == list(range(5)),
                         f"{producer} {method} did not issue all original prefixes")
+        _, control, evidence = invoke(binary, revision, request, record, fixture("ssprk3"), root / "adapter-first-order")
+        actual = control["results"]["a-priori"]
+        require(control["executable_sha256"] == binary_hash and actual == internal["results"]["a-priori"]
+                and actual["native_qualification"] == digest(record), "adapter did not load the temporary qualification")
+        original["adapter_first_order"] = evidence | {"qualification_sha256": actual["native_qualification"],
+                                                      "certified_prefixes": len(actual["prefixes"])}
         muscl = fixture("ssprk3")
         muscl["scheme"].update(reconstruction="muscl", limiter="vanleer")
         hll = fixture("ssprk3")
