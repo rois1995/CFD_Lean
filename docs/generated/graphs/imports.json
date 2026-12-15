@@ -1044,6 +1044,48 @@
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/ArithmeticStep.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/Bounds.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/BurgersLineReplay.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/CartesianReplay.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/EulerLineReplay.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/FrameBounds.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
       "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
@@ -1070,6 +1112,20 @@
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/LongHorizon/NativeShock.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/NativeVerification.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "label": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/LongHorizon/Precision.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
@@ -6352,6 +6408,97 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
+      "target": "CFDLean.Exec.E1.IntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "target": "CFDLean.Exec.E1.SharedInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineRecord",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.FrameBounds",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
       "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
       "kind": "import",
@@ -6395,7 +6542,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
-      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6403,6 +6550,48 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock",
       "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "target": "CFDLean.Exec.E1.IntervalScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

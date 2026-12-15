@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal
-import CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock
+import CFDLean.Exec.FV.Contracts.LongHorizon.NativeVerification
 
 /-! Native F6 capture and checkpoint continuation use one scheduled driver action. -/
 
@@ -100,13 +100,13 @@ def runCaptureCommand {S : Type} (inputs : RunInputs S) (settings : CaseSettings
     IO UInt32 := do
   try
     let run ← makeNativeRun inputs settings
-    let result ← match command with
-      | .capture directory resume stopAfter => captureNative run directory resume stopAfter
-      | .verify directory => do
-        let _ ← replayNative run directory
-        throw (IO.userError "segmented-arithmetic-verifier-unavailable")
+    let (result, code) ← match command with
+      | .capture directory resume stopAfter =>
+        pure (← captureNative run directory resume stopAfter, 0)
+      | .verify directory =>
+        verifyArithmetic run.spec fun audit => Prod.snd <$> replayNative run directory audit
     IO.println result.compress
-    return 0
+    return code
   catch err =>
     let reason := match err with
       | .userError reason => reason
