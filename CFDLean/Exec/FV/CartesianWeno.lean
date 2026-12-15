@@ -173,14 +173,46 @@ def advanceFromSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
   Fixed2D.advanceFromTransfers grid topology model 1 dt u
     (integratedTransfers grid model flux quadrature samples) (_root_.Vector.ofFn Fin.elim0)
 
+/-- Reduce the rates from the three samples in the same order used to prepare a native stage. -/
+@[inline] def foldFaceRate {M : Type → Type} [Monad M] (speed : S → S → M α)
+    (left right : _root_.Vector S 3) : M α :=
+  (List.finRange 3).foldlM (fun best j => do
+    let value ← speed left[j] right[j]
+    return Scalar.max best value) 0
+
+theorem foldFaceRate_pure (speed : S → S → α) (left right : _root_.Vector S 3) :
+    foldFaceRate (M := Id) speed left right =
+      Fin.foldl 3 (fun best j => Scalar.max best (speed left[j] right[j])) 0 := rfl
+
 /-- The stage CFL uses the largest valid wave speed among the face quadrature points. -/
 def faceRate [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)
     (area : Area α) (left right : _root_.Vector S 3) : Option α :=
-  (List.finRange 3).foldlM (fun best j => do
-    let l := left[j]
-    let r := right[j]
+  foldFaceRate (fun l r =>
     if !model.testAdmissible l || !model.testAdmissible r then none else
     let speed := model.speed area l r
-    if !valid speed || speed < 0 then none else some (Scalar.max best speed)) 0
+    if !valid speed || speed < 0 then none else some speed) left right
+
+/-- With both native guards established the rate agrees with the unguarded ordered fold. -/
+theorem faceRate_eq_fold [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)
+    (area : Area α) (left right : _root_.Vector S 3)
+    (audit : ∀ j : Fin 3, model.testAdmissible left[j] = true ∧ model.testAdmissible right[j] = true ∧
+      valid (model.speed area left[j] right[j]) = true ∧ ¬ model.speed area left[j] right[j] < 0) :
+    faceRate model valid area left right =
+      some (foldFaceRate (M := Id) (model.speed area) left right) := by
+  let check (l r : S) :=
+    if !model.testAdmissible l || !model.testAdmissible r then none else
+    let speed := model.speed area l r
+    if !valid speed || speed < 0 then none else some speed
+  have every (j : Fin 3) : check left[j] right[j] = some (model.speed area left[j] right[j]) := by
+    simpa [check, Fin.getElem_fin, and_assoc] using audit j
+  change foldFaceRate check left right = _
+  unfold foldFaceRate
+  generalize (List.finRange 3) = points
+  generalize (0 : α) = start
+  induction points generalizing start with
+  | nil => rfl
+  | cons j rest ih =>
+    rw [List.foldlM_cons, List.foldlM_cons, every j]
+    exact ih _
 
 end CFDLean.Exec.FV.CartesianWeno

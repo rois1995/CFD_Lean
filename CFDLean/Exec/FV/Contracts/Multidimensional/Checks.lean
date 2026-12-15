@@ -1,0 +1,120 @@
+import CFDLean.Exec.E1.EulerInterval
+import CFDLean.Exec.FV.Contracts.Blocks.HO.WENO
+import CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds
+import CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces
+
+/-! Exact geometric constants and absolute stage budgets for MD64. -/
+
+namespace CFDLean.Exec.FV.Contracts.Multidimensional
+
+open CFDLean.Exec.E1.Interval
+
+inductive Refusal where
+  | interval (reason : Failure)
+  | cfl
+  | unsupportedRoute
+  | geometry
+  | ambiguousAdmissibility
+  | densityMargin
+  | pressureMargin
+  | componentBudget
+  | unfinishedTrace
+  | nativeProvenance
+  deriving DecidableEq, Repr
+
+def constant (p : Nat) (q : ℚ) : Eval p := ⟨round p q q⟩
+
+theorem constant_fits (p : Nat) (q : ℚ) : (constant p q).Fits (q : ℝ) :=
+  Eval.fitsConstant p q
+
+def intervalRule (p : Nat) : CartesianWeno.Quadrature (Eval p) :=
+  let a := evalSqrt (constant p (3/5)) / constant p 2
+  #v[(-a, constant p (5/18)), (constant p 0, constant p (4/9)), (a, constant p (5/18))]
+
+theorem intervalRule_related (p : Nat) : RuleRelated (intervalRule p) Blocks.gaussLegendre3 := by
+  have a : (evalSqrt (constant p (3/5)) / constant p 2).Fits (Real.sqrt (3 / 5) / 2) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      Eval.fitsDiv (evalSqrt_fits (constant_fits p (3/5))) (constant_fits p 2)
+  have w : (constant p (5/18)).Fits (5/18 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using constant_fits p (5/18)
+  have wc : (constant p (4/9)).Fits (4/9 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using constant_fits p (4/9)
+  have z : (constant p 0).Fits (0 : ℝ) := by
+    simpa only [Rat.cast_zero] using constant_fits p 0
+  intro i
+  fin_cases i
+  · exact ⟨Eval.fitsNeg a, w⟩
+  · exact ⟨z, wc⟩
+  · exact ⟨a, w⟩
+
+def budgets : HighOrderBinary64.Budgets := ⟨1 / (2 ^ 24), 1 / (2 ^ 26)⟩
+def componentLimit : ℚ := 1 / (2 ^ 22)
+
+structure SlotBounds where
+  width : ℚ
+  weightedL1 : ℚ
+  componentError : ℚ
+  deriving DecidableEq, Repr
+
+private def componentError (values : Array ℚ) (box : Array E1.Interval.Dyadic) : ℚ :=
+  (0 :: values.toList.zipWith cellBound box.toList).max (List.cons_ne_nil _ _)
+
+private theorem componentError_ge {values : Array ℚ} {box : Array E1.Interval.Dyadic} {i : Nat}
+    (hv : i < values.size) (hb : i < box.size) :
+    cellBound values[i] box[i] ≤ componentError values box := by
+  apply List.le_max_of_mem
+  apply List.mem_cons_of_mem
+  have h : i < (values.toList.zipWith cellBound box.toList).length := by
+    simpa only [List.length_zipWith, Array.length_toList, Nat.lt_min] using And.intro hv hb
+  simpa only [List.getElem_zipWith, Array.getElem_toList] using List.getElem_mem h
+
+def certifySlot {p : Nat} (volume : ℚ) (words : Array Float)
+    (state : Array (Eval p)) : Except Refusal SlotBounds := do
+  let bound ← (HighOrderBinary64.boundSlot volume budgets words state).mapError .interval
+  let values ← (words.mapM decode).mapError .interval
+  let box ← (collect state).mapError .interval
+  let err := componentError values box
+  if err > componentLimit then throw .componentBudget
+  return ⟨bound.width, bound.weightedL1, err⟩
+
+/-- All recorded components and the total volume-weighted error lie within the audited budgets. -/
+theorem certifySlot_sound {p : Nat} {volume : ℚ} {words : Array Float} {state : Array (Eval p)}
+    {exactState : Array ℝ} {out : SlotBounds}
+    (positive : 0 ≤ volume) (fits : EvalArray state exactState)
+    (success : certifySlot volume words state = .ok out) :
+    HighOrderBinary64.SoundBound volume budgets words exactState ⟨out.width, out.weightedL1⟩ ∧
+    ∃ (values : Array ℚ) (size : values.size = exactState.size),
+      ArrayRel (fun w q => E1.value w = some q) words values ∧
+      (∀ i : Fin values.size,
+        |(values[i] : ℝ) - exactState[i.val]'(size ▸ i.isLt)| ≤ (out.componentError : ℝ)) ∧
+      out.componentError ≤ componentLimit := by
+  cases hbound : HighOrderBinary64.boundSlot volume budgets words state with
+  | error msg => simp [certifySlot, hbound, Except.mapError, bind, Except.bind] at success
+  | ok bound =>
+    cases hvalues : words.mapM decode with
+    | error msg => simp [certifySlot, hbound, hvalues, Except.mapError, bind, Except.bind] at success
+    | ok values =>
+      cases hbox : collect state with
+      | error msg => simp [certifySlot, hbound, hvalues, hbox, Except.mapError, bind, Except.bind] at success
+      | ok box =>
+        by_cases cap : componentError values box > componentLimit
+        · simp [certifySlot, hbound, hvalues, hbox, cap, Except.mapError, bind, Except.bind, throw] at success
+        · simp only [certifySlot, hbound, hvalues, hbox, cap, Except.mapError, bind, Except.bind, ite_false,
+            pure, Except.pure, Except.ok.injEq] at success
+          cases success
+          refine ⟨HighOrderBinary64.boundSlot_sound positive fits hbound, ?_⟩
+          have decoded := mapM_sound hvalues
+          have bounds := collect_sound fits hbox
+          have shape : values.size = box.size := by
+            by_contra diff
+            simp [HighOrderBinary64.boundSlot, hvalues, hbox, diff, bind, Except.bind] at hbound
+          let size := shape.trans bounds.size_eq
+          refine ⟨values, size, ⟨decoded.size_eq, ?_⟩, ?_, le_of_not_gt cap⟩
+          · intro i hi hj
+            exact decode_sound (decoded.cell i hi hj)
+          · intro i
+            have hi : i.val < box.size := shape ▸ i.isLt
+            exact (cell_error_le (bounds.cell i.val hi (size ▸ i.isLt))).trans
+              (Rat.cast_le.mpr (componentError_ge i.isLt hi))
+
+end CFDLean.Exec.FV.Contracts.Multidimensional

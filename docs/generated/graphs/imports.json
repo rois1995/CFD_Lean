@@ -225,6 +225,20 @@
       "path": "CFDLean/Entropy/Scalar/Certificates.lean"
     },
     {
+      "id": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "label": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "module": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "layer": "Entropy",
+      "path": "CFDLean/Entropy/Scalar/ClosedMesh.lean"
+    },
+    {
+      "id": "CFDLean.Entropy.Scalar.ClosedMeshBurgers",
+      "label": "CFDLean.Entropy.Scalar.ClosedMeshBurgers",
+      "module": "CFDLean.Entropy.Scalar.ClosedMeshBurgers",
+      "layer": "Entropy",
+      "path": "CFDLean/Entropy/Scalar/ClosedMeshBurgers.lean"
+    },
+    {
       "id": "CFDLean.Entropy.Scalar.Controls",
       "label": "CFDLean.Entropy.Scalar.Controls",
       "module": "CFDLean.Entropy.Scalar.Controls",
@@ -524,6 +538,13 @@
       "module": "CFDLean.Exec.FV.AdvectionRefinement",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/AdvectionRefinement.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.CartesianBurgers",
+      "label": "CFDLean.Exec.FV.CartesianBurgers",
+      "module": "CFDLean.Exec.FV.CartesianBurgers",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/CartesianBurgers.lean"
     },
     {
       "id": "CFDLean.Exec.FV.CartesianWeno",
@@ -841,6 +862,41 @@
       "path": "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.CartesianBurgers",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.CartesianBurgers",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianBurgers",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/CartesianBurgers.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/CartesianCheck.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/CartesianMusclRows.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/CartesianWenoBalance.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "label": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "module": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Entropy/CartesianWenoRows.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
       "label": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
       "module": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
@@ -993,6 +1049,76 @@
       "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/ManifestEvidence.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/BurgersChecker.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/BurgersRates.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/BurgersRecord.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/BurgersSpatial.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/CartesianRelation.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/Checks.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/NativeCapture.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/Stages.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/WenoFaces.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "label": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Multidimensional/WenoRelation.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
@@ -2871,6 +2997,13 @@
       "path": "CFDLean/Verification/FV1DUnifiedVerify.lean"
     },
     {
+      "id": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "label": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "module": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FVMultidimensionalBurgers.lean"
+    },
+    {
       "id": "CFDLean.Verification.HighOrderBinary64",
       "label": "CFDLean.Verification.HighOrderBinary64",
       "module": "CFDLean.Verification.HighOrderBinary64",
@@ -3331,6 +3464,13 @@
       "module": "benchmarks.FV2DIndexedCaseReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/FV2DIndexedCaseReplay.lean"
+    },
+    {
+      "id": "benchmarks.MD64BurgersReplay",
+      "label": "benchmarks.MD64BurgersReplay",
+      "module": "benchmarks.MD64BurgersReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/MD64BurgersReplay.lean"
     },
     {
       "id": "benchmarks.ReviewCases.BlockControls",
@@ -3963,6 +4103,27 @@
       "kind": "import",
       "source_layer": "Entropy",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "target": "CFDLean.Discrete.FixedMesh",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "target": "CFDLean.Entropy.Scalar.FluxCriterion",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Entropy.Scalar.ClosedMeshBurgers",
+      "target": "CFDLean.Entropy.Scalar.ClosedMesh",
+      "kind": "import",
+      "source_layer": "Entropy",
+      "target_layer": "Entropy"
     },
     {
       "source": "CFDLean.Entropy.Scalar.Controls",
@@ -4618,6 +4779,20 @@
     {
       "source": "CFDLean.Exec.FV.AdvectionRefinement",
       "target": "CFDLean.Exec.FV.PeriodicConservation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianBurgers",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianBurgers",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5519,6 +5694,83 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianBurgers",
+      "target": "CFDLean.Entropy.Scalar.ClosedMeshBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entropy"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianBurgers",
+      "target": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.HighOrder",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoBalance",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "target": "CFDLean.Discrete.Periodic.GradedWeno",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Entropy.CartesianWenoRows",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Entropy.FirstOrder",
       "target": "CFDLean.Entropy.Scalar.FullyDiscrete",
       "kind": "import",
@@ -5794,6 +6046,202 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
       "target": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "target": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRates",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "target": "CFDLean.Exec.E1.IntervalLimiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersSpatial",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "target": "CFDLean.Exec.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "target": "CFDLean.Exec.E1.EulerInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageBounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "target": "CaseFile.Float64",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "target": "CFDLean.Exec.FV.TableauRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.Stages",
+      "target": "FV1DDriverStages",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoFaces",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Multidimensional.WenoRelation",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -9838,6 +10286,20 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "target": "CFDLean.Exec.FV.Contracts.Entropy.CartesianMusclRows",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.HighOrderBinary64",
       "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Report",
       "kind": "import",
@@ -11855,7 +12317,14 @@
     },
     {
       "source": "FV2Main",
-      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "target": "CFDLean.Exec.FV.CartesianBurgers",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
@@ -12233,6 +12702,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Verification.FVMultidimensionalBurgers",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Verification.HighOrderBinary64",
       "kind": "import",
       "source_layer": "Verification",
@@ -12521,6 +12997,27 @@
     {
       "source": "benchmarks.FV2DIndexedCaseReplay",
       "target": "CaseFile.Indexed",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.MD64BurgersReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.BurgersRecord",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.MD64BurgersReplay",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.MD64BurgersReplay",
+      "target": "CaseFile.Sha256",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"

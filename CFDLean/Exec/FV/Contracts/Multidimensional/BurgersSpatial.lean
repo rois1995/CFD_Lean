@@ -53,7 +53,7 @@ theorem burgersTransfer_fits {a : Area (Eval p)} {b : Area ℝ} {l r : Eval p} {
 variable {left : Mesh2D.Mesh (Eval p) (n * n) (2 * (n * n)) 0}
 variable {right : Mesh2D.Mesh ℝ (n * n) (2 * (n * n)) 0}
 
-private theorem stageTraces_scalar {α : Type} [Scalar α]
+theorem stageTraces_scalar {α : Type} [Scalar α]
     (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     (t : Indexed2D.Topology α (n * n) (2 * (n * n)) 0) (seam : Mesh2D.Periodic.SeamData α n)
     (r : ScalarReconstruction (Indexed2D.mesh grid t)) (u : Values α (n * n))

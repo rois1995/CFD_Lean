@@ -147,3 +147,8 @@ root = "E1DirectIntervalLimiterReplay"
 name = "e1ShadowBurgersReplay"
 srcDir = "benchmarks"
 root = "E1ShadowBurgersReplay"
+
+[[lean_exe]]
+name = "md64BurgersReplay"
+srcDir = "benchmarks"
+root = "MD64BurgersReplay"

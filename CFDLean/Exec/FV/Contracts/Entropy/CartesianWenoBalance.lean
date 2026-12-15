@@ -13,15 +13,15 @@ open scoped BigOperators
 
 variable {n : ℕ}
 
-private theorem ownerOf (h : 2 ≤ n) (d : Fin 2) (c : Cell n) :
+theorem ownerOf (h : 2 ≤ n) (d : Fin 2) (c : Cell n) :
     (geometry h).interfaces.tail (faceIndex n (d, c)) = cellIndex n c := by
   simp [Mesh2D.geometry, grid, Mesh2D.PeriodicMUSCL.realMesh, Mesh2D.Periodic.generate]
 
-private theorem neighborOf (h : 2 ≤ n) (d : Fin 2) (c : Cell n) :
+theorem neighborOf (h : 2 ≤ n) (d : Fin 2) (c : Cell n) :
     (geometry h).interfaces.head (faceIndex n (d, c)) = cellIndex n (neighbor d c) := by
   simp [Mesh2D.geometry, grid, Mesh2D.PeriodicMUSCL.realMesh, Mesh2D.Periodic.generate]
 
-private theorem areaOf (h : 2 ≤ n) (d : Fin 2) (c : Cell n) :
+theorem areaOf (h : 2 ≤ n) (d : Fin 2) (c : Cell n) :
     (grid h).interior[(faceIndex n (d, c)).val].area =
       if d = 0 then ((1 : ℝ) / n, 0) else (0, (1 : ℝ) / n) := by
   simp [grid, Mesh2D.PeriodicMUSCL.realMesh, Mesh2D.Periodic.generate]
@@ -95,21 +95,19 @@ private theorem transfers_y (h : 2 ≤ n) (epsilon : {a : ℝ // 0 < a}) (u : Fi
           (weno_repeatRow_y h epsilon u other col ⟨j, hj⟩).symm)
   simp only [rowTransfers, CartesianWeno.integratedTransfers, Vector.getElem_ofFn, Fin.getElem_fin, samples, areaOf]
 
-/-- On repeated rows the exact Gauss nodes drop out of the WENO update, and the y-transfers cancel. -/
-theorem weno_repeatRow_advance (h : 2 ≤ n) (epsilon : {a : ℝ // 0 < a}) (u : Fin n → ℝ)
-    (dt : ℝ) (row col : Fin n) :
-    (CartesianBurgers.forward (grid h) (topology n) (Mesh2D.PeriodicMUSCL.realSeam h 0)
-      .weno (fun _ => true) epsilon.val quadrature dt (repeatRow u))[(cellIndex n (row, col)).val] =
-      u col - (dt / ((1 : ℝ) / n)) *
-        (lineTransfer epsilon u col - lineTransfer epsilon u ((finRotate n).symm col)) := by
-  change (advance h dt (repeatRow u) (rowTransfers h epsilon u))[cellIndex n (row, col)] = _
-  rw [advance_eq_candidate]
+theorem row_advance_from_transfers (h : 2 ≤ n) (u : Fin n → ℝ)
+    (dt : ℝ) (row col : Fin n) (transfer : Values ℝ (2 * (n * n))) (line : Fin n → ℝ)
+    (xTransfer : ∀ a b, transfer[(faceIndex n (0, a, b)).val] = (1 : ℝ) / n * line b)
+    (yTransfer : ∀ a b c, transfer[(faceIndex n (1, a, c)).val] = transfer[(faceIndex n (1, b, c)).val]) :
+    (advance h dt (repeatRow u) transfer)[(cellIndex n (row, col)).val] =
+      u col - (dt / ((1 : ℝ) / n)) * (line col - line ((finRotate n).symm col)) := by
+  rw [← Fin.getElem_fin, advance_eq_candidate]
   simp only [candidate, FixedMesh.step, smul_eq_mul, divergence_directions, Fin.sum_univ_two, Fin.getElem_fin]
   have x : (neighbor (0 : Fin 2)).symm (row, col) = (row, (finRotate n).symm col) := by
     simp [neighbor]
   have y : (neighbor (1 : Fin 2)).symm (row, col) = ((finRotate n).symm row, col) := by
     simp [neighbor]
-  simp only [x, y, transfers_x, transfers_y h epsilon u row ((finRotate n).symm row) col, sub_self, add_zero]
+  simp only [x, y, xTransfer, yTransfer row ((finRotate n).symm row) col, sub_self, add_zero]
   have vol : (geometry h).volume (cellIndex n (row, col)) = ((1 : ℝ) / n) * ((1 : ℝ) / n) := by
     simp [Mesh2D.geometry, grid, Mesh2D.PeriodicMUSCL.realMesh, Mesh2D.Periodic.generate]
   have hq : (1 : ℝ) / n ≠ 0 := by positivity
@@ -118,5 +116,34 @@ theorem weno_repeatRow_advance (h : 2 ≤ n) (epsilon : {a : ℝ // 0 < a}) (u :
     simp [repeatRow]
   rw [vol, held]
   field_simp [hq]
+
+/-- On repeated rows the exact Gauss nodes drop out of the WENO update, and the y-transfers cancel. -/
+theorem weno_repeatRow_advance (h : 2 ≤ n) (epsilon : {a : ℝ // 0 < a}) (u : Fin n → ℝ)
+    (dt : ℝ) (row col : Fin n) :
+    (CartesianBurgers.forward (grid h) (topology n) (Mesh2D.PeriodicMUSCL.realSeam h 0)
+      .weno (fun _ => true) epsilon.val quadrature dt (repeatRow u))[(cellIndex n (row, col)).val] =
+      u col - (dt / ((1 : ℝ) / n)) *
+        (lineTransfer epsilon u col - lineTransfer epsilon u ((finRotate n).symm col)) :=
+  row_advance_from_transfers h u dt row col _ _ (transfers_x h epsilon u) (transfers_y h epsilon u)
+
+/-- A row-repeated state has the same weighted moment as its one-dimensional profile. -/
+theorem repeatRow_moment (h : 2 ≤ n) (u : Fin n → ℝ) (moment : ℝ → ℝ) :
+    (∑ i : Fin (n * n), (geometry h).volume i * moment ((repeatRow u).get i)) =
+      ∑ i : Fin n, ((1 : ℝ) / n) * moment (u i) := by
+  let term (i : Fin (n * n)) := (geometry h).volume i * moment ((repeatRow u).get i)
+  change (∑ i, term i) = _
+  rw [← Fintype.sum_equiv (cellIndex n) (fun c => term (cellIndex n c)) term (fun _ => rfl),
+    Fintype.sum_prod_type]
+  have volume (c : Cell n) : (geometry h).volume (cellIndex n c) = ((1 : ℝ) / n) * ((1 : ℝ) / n) := by
+    simp [Mesh2D.geometry, grid, Mesh2D.PeriodicMUSCL.realMesh, Mesh2D.Periodic.generate]
+  have read (c : Cell n) : (repeatRow u).get (cellIndex n c) = u c.2 := by
+    change (repeatRow u)[(cellIndex n c).val] = u c.2
+    simp [repeatRow]
+  simp only [term, volume, read, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+  field_simp [hn]
 
 end CFDLean.Exec.FV.Contracts.Entropy.Cartesian
