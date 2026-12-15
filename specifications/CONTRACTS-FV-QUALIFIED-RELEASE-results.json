@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FV-QUALIFIED-RELEASE-proposal.md",
-  "status": "proposed",
+  "status": "frozen",
   "baseline": "a10dc3edd57fed1deb9138c158a8bb9e4f41c98d",
   "results": [
     {
@@ -107,5 +107,7 @@
         ]
       }
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "a5d06c626361e5f29f26decbafed500dcc093590",
+  "freeze_record": "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md"
 }
