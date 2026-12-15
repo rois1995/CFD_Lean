@@ -693,6 +693,15 @@ class MD64SourcePinsTests(unittest.TestCase):
                 mutated = current + b" "
                 self.assertEqual(verify.md64_pre_native(path, mutated), mutated)
 
+    def test_historical_blk_closure_checks_the_exact_stage_files(self):
+        for path in verify.md64_block_pins():
+            with self.subTest(path=path):
+                active = verify.read_source(path)
+                baseline = verify.git_blob(verify.MD64_NATIVE_BASE, path)
+                self.assertEqual(verify.md64_pre_block_source(path, active), baseline)
+                for mutated in (active + b" ", b"import MD64.Unreviewed\n" + active):
+                    self.assertEqual(verify.md64_pre_block_source(path, mutated), mutated)
+
     def test_lake_projection_refuses_partial_or_extra_target_bytes(self):
         path = "lakefile.toml"
         current = verify.read_source(path)

@@ -139,8 +139,16 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: md64-*
-          path: ${{ runner.temp }}/native-invoices/
+          name: md64-cartesian-burgers
+          path: ${{ runner.temp }}/native-invoices/md64-cartesian-burgers/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: md64-euler-line
+          path: ${{ runner.temp }}/native-invoices/md64-euler-line/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: md64-euler-cartesian
+          path: ${{ runner.temp }}/native-invoices/md64-euler-cartesian/
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           auto-config: false
