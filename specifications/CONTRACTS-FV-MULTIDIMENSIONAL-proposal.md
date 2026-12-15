@@ -20,10 +20,13 @@ Use `CFDLean.Exec.FV.Kernel`, `Mesh`, `Tableau`, `TableauRelation`,
 `Contracts/Blocks` and the existing model, reconstruction and geometry
 instances. A shared concrete profile composes the lift, selected
 reconstruction and limiter, orientation, paired transfer, scatter and time
-integrator. The interval shadow changes the scalar and state representation,
-while calling the same profile or a relationally equivalent implementation
-with identical consumed arithmetic and stage structure. Bind real, interval
-and native use at the level where the existing code selects the profile.
+integrator. The interval shadow changes the scalar and state representation while calling the same profile. A relational wrapper can
+change the layout or share evaluated values only with an equality preserving
+the arithmetic and stage structure. An implementation of an operation
+outside its existing shared block must be named and independently approved
+as a no-copy exception before any work on it starts. This contract requests
+no such exception. Bind real, interval and native use at the level where
+the existing code selects the profile.
 
 The result map cites the affected [principles](../roadmap/PRINCIPLES.md).
 Use sequencing on [geometry](../roadmap/SEQUENCING.md#4-general-fixed-control-volume-geometry),
@@ -59,11 +62,67 @@ independent amendment for that scope. The archive and raw types of accepted
 results are preserved. Update the catalog, result map, audit, capability map
 and import graphs for the bindings introduced here.
 
+## Executable crosswalk and pins
+
+The checked route uses the ordinary shared Rusanov profile. Euler routes
+with `invariant_domain` are excluded from MD64 certification and retain
+their current scope. Witness names here are implementation obligations and
+may specialize a shared theorem.
+
+| Native route | Existing entry point | New binding and equality evidence |
+| --- | --- | --- |
+| Burgers 2D first order | `FV2Driver.burgersPhysics` with the first-order `mode` through `Periodic2D.step` | `burgersCartesianForward` first-order profile and `burgersCartesian_firstOrder_eq_native` |
+| Burgers 2D van Leer MUSCL | `FV2Driver.directionalBurgersPhysics` using `Reconstruction2D.directional`, `periodicScalarPhysics` and `Periodic2D.step` | `burgersCartesianForward` directional profile and `burgersCartesian_muscl_eq_native` |
+| Burgers 2D WENO | `FV2Main.periodicWenoPhysics` with `Periodic2D.burgersTransfer`, `CartesianWeno.faceSamples`, `integrate` and `Fixed2D.advanceFromTransfers` | `burgersCartesianForward` WENO profile, `burgersCartesian_weno_eq_native` and prepared-versus-direct identity |
+| Euler 1D first order | `FV1DDriver.eulerPhysics` with `firstOrder` and `.fv1d` arithmetic in the implicit uniform mesh | `eulerLineForward` first-order profile and `eulerLine_firstOrder_eq_native` using `eulerForwardEuler_eqGeneric` |
+| Euler 1D van Leer MUSCL | `FV1DDriver.eulerPhysics` with `.muscl .vanLeer`, `EulerCompatibility.eulerMUSCLProfile` and the existing admissibility trace selection | `eulerLineForward` MUSCL profile and `eulerLine_muscl_eq_native` preserving component operations and fallback |
+| Euler 1D WENO-JS5 | `FV1DDriver.eulerPhysics` with `.weno`, `EulerCompatibility.eulerProfileStep` and uniform `GradedWeno` | `eulerLineForward` WENO profile and `eulerLine_weno_eq_native` preserving ordered arithmetic, endpoints and fallback |
+| Euler 2D first order | `FV2Main.eulerCellModel`, `eulerPhysics` with `reconstruction = none`, empty exterior and zero shear | `eulerCartesianForward` first-order profile and `eulerCartesian_firstOrder_eq_native` with component round trips |
+| Euler 2D van Leer MUSCL | `FV2Main.eulerPhysics` with `Reconstruction2D.directional`, existing Euler component lift and fallback | `eulerCartesianForward` MUSCL profile and `eulerCartesian_muscl_eq_native` for the used traces and ordered scatter |
+| Euler 2D WENO | `FV2Main.periodicWenoPhysics` with `eulerCellModel`, four conserved components, Rusanov, `faceSamples` and `integrate` | `eulerCartesianForward` WENO profile, `eulerCartesian_weno_eq_native` and prepared-versus-direct identity |
+
+Use the existing state pack and unpack where available and prove their
+component order. `FV2Main.eulerCellModel`, `eulerPhysics` and
+`periodicWenoPhysics` are private today. If a delegate must be exported,
+keep its old wrapper, test exact old and new FE states and preserve the
+prepared rate and transfer reuse. Prove SSP result equality through
+`FV1DDriver.observedStep`, `evolveWithLegacyPreparation` and the shared
+state observer for both direct and prepared paths. Compare native results
+and ordered trace word records, including the observed endpoint, on the
+same saved words and cases. Retain `FV2Main.wenoOfNat` and its `@[csimp]`
+`cachedWenoOfNat` table of 81 binary64 values and repeat its equality check.
+Maintain or explicitly amend the qualification record when the executable
+digest changes.
+
+Keep the historical `evidence/raw-types.json` rows for C5, FP3, HO64,
+E1E/U3-E1E/E1E-shared and BLK-HO. The audit must compare old rows byte for
+byte and append the MD64 bindings. Preserve the source and build pins
+named in their result maps and prior reviews, including
+`EulerInterval.lean`, `EulerIntervalTrajectory.lean`, `FVMain.lean`,
+`FV1DUnifiedDriver.lean`, `FV2Main.lean` and `CartesianWeno.lean` as scoped at
+the historical accepted revisions. Current-source extractions must show
+old-path equality and preserve legacy CSV bytes. A change to a frozen
+definition, trusted statement, raw type, scientific claim or declared
+precision requires an independent amendment before that edit. Existing
+frozen revision pins keep their original references. Add source, statement,
+proof and comparator bindings for all new results to the audit.
+
+E1E remains the existing p80 first-order Euler 1D interval certificate with
+`EulerIntervalTrajectory.eulerPrecision = 80`, the accepted scope and report
+key `euler_interval_trajectory_certification` in `FVMain.lean`, and
+`checkSharedEuler_sound` and its archived pins. MD64 reuses proved Euler
+arithmetic and stage relations as applicable. Its p160/p320 Euler 1D
+first-order witness is an additional method-scoped record. It keeps the E1E
+certificate, selector, precision and output unchanged. The FP3 and HO64
+schemas and proof scopes stay fixed.
+
 ## MD64-B, Cartesian Burgers and the scalar entropy criterion
 
 Certify nine profiles in this workstream. In Cartesian Burgers certify first
 order, directional MUSCL with van Leer and Cartesian WENO with SSPRK3. Use
 the zero-shear periodic Rusanov routes of `fv2d` on the existing `n×n` grid.
+The MD64 WENO checker refuses a periodic axis with fewer than five cells.
+The existing unqualified native routes keep their supported size range.
 No alternate route selection, HLL, gradient MUSCL or invariant-domain mode
 is required. Preserve and test them as regressions where applicable. Axis
 neighbors wrap separately. Each periodic face retains its orientation,
@@ -105,13 +164,24 @@ specified and audited machine theorem.
 ## MD64-E1 and MD64-E2, Euler binary64 trajectories
 
 Certify Rusanov with first order, directional/componentwise van Leer MUSCL
-and WENO-JS5 with SSPRK3 in the periodic uniform `fv1d` path and in the
-zero-shear Cartesian `fv2d` path. The 1D ordering is density, momentum,
-energy. The 2D ordering is density, x and y momenta, energy. Use existing
+and the route's WENO with SSPRK3 in the periodic uniform `fv1d` path and in
+the zero-shear Cartesian `fv2d` path. Use plain Euler with no
+`invariant_domain` in the input. The 1D ordering is density, momentum,
+energy. The 2D ordering is density, x and y momenta, energy. The 1D WENO
+is WENO-JS5. The 2D `weno-js5` selector combines the normal
+`GradedWeno.edge` with transverse CWENO. Its four polynomials use positive
+ideal weights `(1/2,1/6,1/6,1/6)`, minimum-denominator normalization,
+and the zero-mean basis constants `1/12` and `1/80`. Each inadmissible
+side falls back to the cell mean at all quadrature nodes of that side. Use existing
 Euler kinds and their component projections. Record `γ` and all geometric
 and case parameters from their saved binary64 words. The real reference
 uses the exact embedding of those physical parameters, per-cell measures
-and oriented face areas. Prove the comparison with exact `γ > 1`, including
+and oriented face areas. For the certified unscaled square fixtures check
+`q=1/n`, each axial face length `q` and every volume `q²` exactly from their
+words. In 1D check exact `dx=1/n`. Refuse MD64 qualification if these
+identities fail. This admits the specified power-of-two grids and keeps the
+abstract entropy proof available for distinct-scale rectangles. Prove the
+comparison with exact `γ > 1`, including
 when `7/5` is represented by a nearby word. The real SSPRK3 coefficients
 are exact rationals. The Cartesian reconstruction and quadrature comparison
 uses the exact reference abscissae `(−√(3/5)/2, 0, √(3/5)/2)` and weights
@@ -122,7 +192,8 @@ reference encloses the exact quadrature constants separately.
 For exact weighted state error use
 `Σ_i V_i Σ_k |u_native[i,k] − u_ref[i,k]| / s_k`, with scales `s=1` for
 scalar Burgers, `s=(1,1,1)` for Euler 1D and `s=(1,1,1,1)` for Euler 2D in
-the nondimensional test cases. The checker may accept other positive
+the nondimensional test cases. The same three absolute budgets below apply to
+Burgers and both Euler dimensions. The checker may accept other positive
 explicit scales if they are pinned and audited. Also report the maximum
 cell/component error and enclosure width. The frozen public fixtures use
 weighted absolute error limit `2^-26`, maximum absolute component error
@@ -141,16 +212,27 @@ Its rejected pressure or density does not have to meet the margin of the
 selected state. Audit the nonnegative square-root
 argument and nonzero division denominators in the interval computation,
 Rusanov normal area scaling and the actual directional per-cell rate and
-SSPRK stage guard. Reuse `E1.Interval` primitives, `EulerInterval` margins
+SSPRK stage guard. In 1D the native CFL is `ν₁=dt max_f a_f / dx`.
+The local sum `(dt/dx)(a_left+a_right) ≤ 2ν₁`, so `ν₁≤1/2` suffices
+for the Euler bound 1. In 2D the shared rate is
+`r_i=(Σ_f |A_f| a_f)/(2V_i)` and the native CFL is `ν₂=dt max_i r_i`.
+Plain Burgers returns `q max_i r_i` with run scale `q`. WENO and Euler
+use `max_i r_i` with run scale one. WENO takes the maximum of the pointwise
+rates on the used quadrature states at each face. The Euler theorem cell
+bound 1 corresponds to `ν₂≤1/2`. First-order Burgers fallback bound
+`1/3` corresponds to `ν₂≤1/6` for the first-order rates. The checker rechecks
+its exact `ν≤1/2` and each required theorem CFL without the driver's
+floating `1+1e-12` tolerance. Reuse `E1.Interval` primitives, `EulerInterval` margins
 and square-root enclosure, and `SharedIntervalLimiter`. If the existing
 function needs to be generalized, prove equality of the old entry point
 before adopting it. A branch straddled by the interval must be covered by
 proved branch enclosures or cause a stable refusal. In particular Euler
 WENO’s admissibility fallback compares the actual used point state or a
-checked hull. A positivity result for the full high-order update is claimed
-through a BLK-HO theorem only where the corresponding reconstruction,
-subcell partition and CFL hypotheses are actually checked. A direct positive
-interval enclosure of a saved state is a separate admissibility witness.
+checked hull. The qualification for plain routes provides direct positive interval
+enclosures of the saved states and the trace and rate hypotheses listed
+here. The hypothesis table records which BLK-HO premises these audits
+witness. A proof via the BLK-HO reconstructed update requires the subcell
+partition, reconstructed CFL and the other premises of that theorem.
 
 The accepted reference evaluates shared exact FE on the same initial real
 embedding of the binary64 inputs and on the saved timestep words, then
@@ -158,9 +240,11 @@ composes the shared exact SSPRK3. The native trace consists of exactly
 captured accepted output rows with input, output, step number and `dt`
 words. Where a stage is regenerated rather than captured, bind the native
 pure tableau to the real driver, compare the recomputed output bitwise,
-and record its exact method/geometry and guard identity. Check the stage
-sequence `1,2,4` for Euler callbacks and all five instruction outputs. The
-proof follows across all prefixes, including the recorded start, and does
+and record its exact method/geometry and guard identity. The driver labels
+FE visits 1, 2 and 3. Their shared SSPRK3 input registers are 0, 1 and 3,
+and corresponding produced slots are 1, 2 and 4. Every record identifies
+the visit ordinal and produced slot when relevant. Compare all five
+instruction outputs, including both blends. The proof follows across all prefixes, including the recorded start, and does
 not require the two arithmetic profiles to choose the same adaptive steps.
 The priority is the fixed-to-final-time native scheduler. Verify that the
 whole native run reaches the requested target and record the precise sum of
@@ -241,27 +325,48 @@ closing the nine specified native trajectory certifications.
    averages in 1D and the tensor product of that rule in 2D. The certificate
    compares the exact embeddings of the resulting captured words. Verify genuine nonconstant evolution and a used
    high-order FE action distinct from first order for each MUSCL/WENO route.
-2. Exercise uniform equality, density contact, a two-state discontinuity
-   (`ρ,p` both `1` on one half and `1/2` on the other with zero velocity),
-   and near-admissible Euler inputs. A uniform zero-velocity fixture with
-   density and pressure `2^-20` exercises positive margins, while pressure
-   or density `2^-25` exercises refusal. Distinguish real and machine
-   admissibility guards. Negative checks include a bad stage rate,
-   ambiguous thermodynamic branch, zero denominator, nonfinite word, wrong
-   method/geometry/pin and a changed native trace or too-small budget.
-   Include one late-stage refusal and an incomplete-run record rejection.
-   For exact entropy test a nonconstant density contact satisfying the
-   face condition, a constant equality and a face or stage-CFL hypothesis
-   failure. For scalar 2D test an accepted nonconstant candidate and a
-   synthetic transfer causing negative production or excess time remainder.
+2. Run the fixed controls below. Use the same geometry, pressure-to-state
+   conversion, epsilon, sign conventions, start schedule and target as in
+   check 1 unless a row specifies a different exact stage or parameter.
+   A deliberately altered trace is a checker control on a previously
+   successful native run. Verify that every refusal suppresses issuance.
+
+   | Fixture | Explicit route | Expected result |
+   | --- | --- | --- |
+   | Uniform Burgers `u=3/4` and Euler `ρ=p=1`, velocity zero | First-order periodic 1D Euler and first-order Cartesian 2D Burgers and Euler | Exact update equals input, zero change of periodic sums and exact entropy equality. The native trajectory certificate succeeds within its bounds. |
+   | Smooth nonconstant contact from check 1 | Plain first-order Euler 1D and 2D | All exact contact face bounds are proved, SSP stages conserve mass, momenta and energy, and mathematical entropy decreases. Native trajectory certificate succeeds. |
+   | Left half `ρ=p=1`, right half `ρ=p=1/2`, zero velocity | Plain first-order Euler 1D and 2D, cut at `x=1/2` | Native completion, certificate accepted and conserved-component discrepancies with respect to the independent Rusanov oracle within the reported discrete bounds. |
+   | Uniform `ρ=p=2^-20`, zero velocity, and respective variants `ρ=2^-25` or `p=2^-25` with other margin unchanged | Plain first-order Euler 1D and 2D | Positive case succeeds. The two variants fail qualification with `density-margin` and `pressure-margin`, respectively. Compare ordinary native admission with qualification admission. |
+   | An Euler WENO candidate with interval `ρ∈[2^-25,2^-23]` and pressure bounded away from zero | Cartesian Euler WENO qualification guard control | The fixture requests direct admission of this point. It refuses with `ambiguous-admissibility`. |
+   | `ε=0`, nonfinite binary64 input, and valid trace with all error and width budgets `2^-100` | WENO regularization guard, first-order Cartesian Burgers decode, and the nonconstant Euler 1D WENO trace | Reject `invalid-regularization`, `nonfinite-word` and `budget-exceeded`, respectively. |
+   | Positive 1D Euler candidate replayed with Cartesian geometry, mismatched model/method or re-bound binary digest | MD64 record verifier | Refuse the altered field with `scope-mismatch` or `unqualified-executable`. |
+   | Alter a captured output word at prefix 2, produced FE slot 4; omit the last row of a completed trace | Plain Euler 1D SSPRK3 verifier with typed slot records and final trace checker | Refuse `stage-word-mismatch` at prefix 2/slot 4 and `incomplete-run` for the truncated run. If native capture publishes only step outputs, exercise the first mutation against the verifier's explicit regenerated stage record. |
+   | Set the saved `dt` so the observed stage-3 rate necessarily violates cap `1/2`, holding that stage state fixed as a guard input | Cartesian Euler first-order stage-rate control | Refuse `cfl` even when the remaining state and flux inputs are admissible. |
+   | C5 eight-cell positive vector `[1,5/4,3/2,7/4,3/2,5/4,1,3/4]` repeated along the other axis, `dt=q/(16·max|u|)` and `ε=2^-20` | Shared checked Cartesian van Leer MUSCL and WENO FE | Both keep the high-order candidate. Volume-weighted mass is conserved and entropy is bounded. Both accepted successors differ from first order. |
+   | C5 symmetric negative bump `u_i = 1−4[x_i(1−x_i)]³`, `x_i=(2i+1)/16`, repeated rows on `8×8`, `dt=q/(16·max|u|)` | Shared checked Cartesian WENO FE | Unguarded entropy increases and the selected transfer falls back to first order. The area-weighted first-order bound still holds, with mass conserved and entropy decreased. This row uses the previously accepted 1D WENO fallback inputs with a constant transverse profile. |
+   | Positive `dx=1/2`, `dy=1/3` on `2×3`, `u(x,y)=(1+x+2y)/8`, `dt=1/64` | Exact Cartesian first-order Burgers incidence fixture | Two distinct faces link neighboring cells along the two-cell axis. The sum contains all 12 oriented faces and both axis scalings. Verify the exact identity, periodic cancellation and first-order CFL. |
+   | Euler contact `ρ_L=1`, `ρ_R=2`, `p=1`, `v·n=1`, with synthetic `a=1/2` | Exact Euler face inequality, in both dimensions | The bar density is `1/2` and is strictly admissible. The face inequality fails, independently of any timestep gate. |
+   | Uniform `ρ=1`, `p=1/2`, zero velocity, `γ=2`, `dt=1/2` and `dx=1/2` in 1D or `q=1/2` in 2D | Exact first-order Euler with genuine unit speed | The face inequality is an equality and the separate cell CFL fails. |
+
+   The contact family is decided by the Lean contact theorem and checked
+   independently with rigorous bounds on `log`. Use range reduction
+   `x=2^k y`, `1≤y<2`, and the positive atanh series
+   `log y=2 Σ_{j≥0} z^(2j+1)/(2j+1)` with `z=(y−1)/(y+1)`. For `m`
+   terms, bound the remainder by `2 z^(2m+1)/((2m+1)(1−z²))`, using the
+   same series at `z=1/3` to bound `log 2`. The synthetic strict failure also
+   follows from `log 2>0` and the two distinct density weights.
 3. An independent Python oracle decodes the words, rebuilds oriented
    periodic faces and the reconstruction and checks conserved totals and
    each checked prefix. Use exact `Fraction` for small algebraic controls
    and directed high-precision interval or rigorous bracketing for Euler
    square roots and Cartesian Gaussian nodes. The oracle reports
-   inconclusive if its own bracket cannot decide a comparison. The first
-   bounds use 160 or 320 bits with one deterministic retry at double that
-   precision. Replay a positive and negative case of each qualification
+   inconclusive if its own bracket cannot decide a comparison. The fixed
+   independent working precision is 160 bits for first order and MUSCL,
+   with one deterministic retry at 320 bits. Use 1024 bits for WENO,
+   with one retry at 2048 bits. An unresolved comparison after the retry
+   fails the control. Use interval bracketing for WENO prefixes even in
+   scalar Burgers. Exact rational arithmetic is for bounded small algebraic
+   fixtures. Replay a positive and negative case of each qualification
    family from the built native package. Compare mass, each momentum and
    energy for Euler and signed numerical diagnostics separately.
 4. Measure cost and certified width on the fixed native fixtures. For
@@ -276,6 +381,7 @@ closing the nine specified native trajectory certifications.
    Compare time refinements at each fixed grid using successively halved
    planning CFLs and the same target. Record actual saved steps and require
    distinct native step counts for the two time levels used in the test.
+   Record the exact sum of saved timestep words in every run.
    Interpret a spatial slope only where their difference is at most 5% of
    the finest run’s spatial error. Start from CFL
    `1/8`, refine at least twice and at most six times. Report any unresolved
@@ -290,8 +396,12 @@ closing the nine specified native trajectory certifications.
 6. Run independent comparators for the new theorem bindings and every
    affected frozen scope, plus exact hosted native, documentation and full
    Integration CI. Bind artifacts to the compiled hash, merge candidate,
-   toolchain and cases. Obtain an independent cumulative **ACCEPT** on the
-   exact B/H/T covering A through D after all applicable checks are green.
+   toolchain and cases. Publish a hypothesis table listing each certified
+   route, its mesh and qualification geometry, reconstruction/limiter,
+   arithmetic and budgets, periodic closure, stage rate, thermodynamic
+   guards, entropy scope and evidence. Obtain an independent cumulative
+   **ACCEPT** on the exact B/H/T covering A through D and all five result
+   IDs after all applicable checks are green.
 
 The implementation is staged as A Cartesian Burgers and C5 extension,
 B Euler 1D, C Euler 2D and physical entropy, D native diagnostics, reference
