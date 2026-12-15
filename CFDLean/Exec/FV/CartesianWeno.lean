@@ -13,7 +13,7 @@ variable {α S : Type} {n : Nat} [Scalar α] [∀ k, OfNat α k]
 /-- Nodes use the unit-width face coordinate. Weights integrate the face average. -/
 abbrev Quadrature (α : Type) := _root_.Vector (α × α) 3
 
-private def square (a : α) : α := a * a
+def square (a : α) : α := a * a
 
 /-- Nonconstant coefficients in the zero-mean basis ξ, ξ²−1/12, ξ³, ξ⁴−1/80. -/
 abbrev Polynomial (α : Type) := _root_.Vector α 4
@@ -26,7 +26,7 @@ def evaluate (mean : α) (p : Polynomial α) (x : α) : α :=
 
 /-- Integral of the squared derivatives of orders one through four on the unit cell.
 Each line uses the orthogonal Legendre basis on the cell. -/
-private def smoothness (p : Polynomial α) : α :=
+def smoothness (p : Polynomial α) : α :=
   let b := p[0]
   let c := p[1]
   let d := p[2]
@@ -65,18 +65,18 @@ def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
   let total := wa + wb + wc + wd
   _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
 
-private def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
+def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
     PeriodicMesh2D.Cell n → PeriodicMesh2D.Cell n :=
   fun (row, column) => if alongX then (row, shift column) else (shift row, column)
 
-private def shiftFace (shift : Fin n → Fin n) (face : Fin (2 * (n * n))) : Fin (2 * (n * n)) :=
+def shiftFace (shift : Fin n → Fin n) (face : Fin (2 * (n * n))) : Fin (2 * (n * n)) :=
   let index := PeriodicMesh2D.faceIndex n
   let (direction, cell) := index.symm face
   index (direction, shiftCell (direction != 0) shift cell)
 
 /-- The normal finite-volume reconstruction gives a face average for each side in each row
 or column. Retain the component values for the transverse pass. -/
-private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     (coordinates : Components α S) (epsilon : α) (u : Values S (n * n)) :
     Values (S × S) (2 * (n * n)) :=
   let index := PeriodicMesh2D.cellIndex n
@@ -92,15 +92,32 @@ private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     let inside := grid.interior[f]
     (read prevIdx nextIdx inside.owner, read nextIdx prevIdx inside.neighbor)
 
-private def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
-    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S) (f : Fin (2 * (n * n)))
-    (mean : S) : _root_.Vector S 3 :=
+/-- The unselected transverse points used by the side admissibility test. -/
+@[inline] def sideCandidates (coordinates : Components α S) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S)
+    (f : Fin (2 * (n * n))) : _root_.Vector S 3 :=
   let polynomials : _root_.Vector (Polynomial α) coordinates.count := _root_.Vector.ofFn fun k =>
     transverse epsilon (GradedWeno.gather (shiftFace prevIdx) (shiftFace nextIdx) (fun i => coordinates.unpack (u i) k) f)
-  let points := quadrature.map fun (x, _) =>
+  quadrature.map fun (x, _) =>
     let values := _root_.Vector.ofFn fun k => evaluate (coordinates.unpack (u f) k) polynomials[k] x
     coordinates.pack values.get
+
+/-- Use all raw transverse points or fall back on the same cell mean at every point. -/
+def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S) (f : Fin (2 * (n * n)))
+    (mean : S) : _root_.Vector S 3 :=
+  let points := sideCandidates coordinates epsilon quadrature u f
   if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
+
+/-- Apply the ordinary side-wide fallback to the already computed raw quadrature points. -/
+def selectSide (valid : S → Bool) (points : _root_.Vector S 3) (mean : S) : _root_.Vector S 3 :=
+  if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
+
+theorem sideSamples_eq_selectSide (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S)
+    (f : Fin (2 * (n * n))) (mean : S) :
+    sideSamples coordinates valid epsilon quadrature u f mean =
+      selectSide valid (sideCandidates coordinates epsilon quadrature u f) mean := rfl
 
 /-- Sample both sides at common quadrature points. An inadmissible side falls back to its
 cell mean at every point of that face. -/
@@ -150,14 +167,62 @@ def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α)
     (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
   Fin.foldl 3 (fun total j => model.add total (model.scale quadrature[j].2 (flux area left[j] right[j]))) model.zero
 
+/-- The oriented face transfers shared by the Cartesian update and its audits. -/
+def integratedTransfers (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+    (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
+    (quadrature : Quadrature α) (samples : Values (_root_.Vector S 3 × _root_.Vector S 3) (2 * (n * n))) :
+    Values S (2 * (n * n)) :=
+  _root_.Vector.ofFn fun i => integrate model flux quadrature grid.interior[i].area samples[i].1 samples[i].2
+
+/-- Use the same prepared quadrature values for the shared advance. -/
+def advanceFromSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+    (topology : Indexed2D.Topology α (n * n) (2 * (n * n)) 0)
+    (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S) (quadrature : Quadrature α)
+    (dt : α) (u : Values S (n * n)) (samples : Values (_root_.Vector S 3 × _root_.Vector S 3) (2 * (n * n))) :
+    Values S (n * n) :=
+  Fixed2D.advanceFromTransfers grid topology model 1 dt u
+    (integratedTransfers grid model flux quadrature samples) (_root_.Vector.ofFn Fin.elim0)
+
+/-- Reduce the rates from the three samples in the same order used to prepare a native stage. -/
+@[inline] def foldFaceRate {M : Type → Type} [Monad M] (speed : S → S → M α)
+    (left right : _root_.Vector S 3) : M α :=
+  (List.finRange 3).foldlM (fun best j => do
+    let value ← speed left[j] right[j]
+    return Scalar.max best value) 0
+
+theorem foldFaceRate_pure (speed : S → S → α) (left right : _root_.Vector S 3) :
+    foldFaceRate (M := Id) speed left right =
+      Fin.foldl 3 (fun best j => Scalar.max best (speed left[j] right[j])) 0 := rfl
+
 /-- The stage CFL uses the largest valid wave speed among the face quadrature points. -/
 def faceRate [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)
     (area : Area α) (left right : _root_.Vector S 3) : Option α :=
-  (List.finRange 3).foldlM (fun best j => do
-    let l := left[j]
-    let r := right[j]
+  foldFaceRate (fun l r =>
     if !model.testAdmissible l || !model.testAdmissible r then none else
     let speed := model.speed area l r
-    if !valid speed || speed < 0 then none else some (Scalar.max best speed)) 0
+    if !valid speed || speed < 0 then none else some speed) left right
+
+/-- With both native guards established the rate agrees with the unguarded ordered fold. -/
+theorem faceRate_eq_fold [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)
+    (area : Area α) (left right : _root_.Vector S 3)
+    (audit : ∀ j : Fin 3, model.testAdmissible left[j] = true ∧ model.testAdmissible right[j] = true ∧
+      valid (model.speed area left[j] right[j]) = true ∧ ¬ model.speed area left[j] right[j] < 0) :
+    faceRate model valid area left right =
+      some (foldFaceRate (M := Id) (model.speed area) left right) := by
+  let check (l r : S) :=
+    if !model.testAdmissible l || !model.testAdmissible r then none else
+    let speed := model.speed area l r
+    if !valid speed || speed < 0 then none else some speed
+  have every (j : Fin 3) : check left[j] right[j] = some (model.speed area left[j] right[j]) := by
+    simpa [check, Fin.getElem_fin, and_assoc] using audit j
+  change foldFaceRate check left right = _
+  unfold foldFaceRate
+  generalize (List.finRange 3) = points
+  generalize (0 : α) = start
+  induction points generalizing start with
+  | nil => rfl
+  | cons j rest ih =>
+    rw [List.foldlM_cons, List.foldlM_cons, every j]
+    exact ih _
 
 end CFDLean.Exec.FV.CartesianWeno

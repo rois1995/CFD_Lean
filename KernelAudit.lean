@@ -8,6 +8,12 @@ import CFDLean.Verification.BurgersB2Verify
 import CFDLean.Verification.BurgersB3Verify
 import CFDLean.Verification.BurgersB3bVerify
 import CFDLean.Verification.BurgersB4Verify
+import CFDLean.Verification.C5Verify
+import CFDLean.Verification.FVMultidimensionalBurgers
+import CFDLean.Verification.FVMultidimensionalEulerLine
+import CFDLean.Verification.FVMultidimensionalEulerCartesian
+import CFDLean.Verification.MD64Verify
+import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
 import CFDLean.Verification.BurgersE0SharedVerify
 import CFDLean.Verification.BurgersE0bVerify
 import CFDLean.Verification.BurgersE0cVerify
@@ -36,6 +42,8 @@ import CFDLean.Verification.ContractsC4
 import CFDLean.Verification.ContractsFluxControl
 import CFDLean.Verification.ContractsMultiBlock
 import CFDLean.Verification.JST1Verify
+import CFDLean.Verification.HighOrderBinary64
+import CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native
 import Lean
 
 open Lean

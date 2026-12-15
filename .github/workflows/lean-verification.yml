@@ -182,9 +182,84 @@ jobs:
           git rev-parse HEAD
           uname -sm
           sha256sum .lake/build/bin/fv1d
+      - name: Replay finite-volume compatibility and qualification controls
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null || ! command -v gdb >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq bubblewrap gdb
+          fi
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          report="$RUNNER_TEMP/fv-composability"
+          mkdir -p "$report"
+          revision=$(git rev-parse HEAD)
+          proof_revision=$(jq -er '.qualification.scientific_revision | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-FP3-run-amendment-results.json)
+          git merge-base --is-ancestor "$proof_revision" "$revision"
+          driver=.lake/build/bin/fv1d
+          python3 benchmarks/ReviewCases/finite_volume_composability.py \
+            --case-check .lake/build/bin/caseCheck > "$report/decoder.json"
+          python3 benchmarks/ReviewCases/composability_native_drivers.py \
+            "$report/decoder.json" "$driver" .lake/build/bin/fv2d "$revision" > "$report/drivers.json"
+          python3 benchmarks/ReviewCases/composability_fp3_replay.py \
+            "$driver" "$revision" "$proof_revision" "$("$HOME/.elan/bin/lean" --print-prefix)" > "$report/fp3.json"
+          python3 benchmarks/ReviewCases/fp3_arithmetic_controls.py "$report/fp3.json" > "$report/fp3-arithmetic.json"
+          python3 benchmarks/ReviewCases/contracts_multi_block_replay.py \
+            "$driver" "$revision" > "$report/muscl.json"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            "$HOME/.elan/bin/lean" --version
+            sha256sum .lake/build/bin/{caseCheck,fv1d,fv2d} lean-toolchain lake-manifest.json
+            (cd "$report" && sha256sum ./*.json)
+          } > "$report/provenance.txt"
+          jq -c '.decoder | del(.rows)' "$report/decoder.json"
+          jq -c '{native_count,drift_controls,refusals:(.refusals|keys)}' "$report/drivers.json"
+          cat "$report/muscl.json"
+      - name: Upload finite-volume compatibility and qualification replays
+        if: steps.docs.outputs.only != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fv-composability
+          path: ${{ runner.temp }}/fv-composability/
+          if-no-files-found: error
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
+      - name: Build and test the high-order binary64 reference and MUSCL checker
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          ~/.elan/bin/lake build --wfail +CFDLean.Verification.HighOrderBinary64 +Challenges.HighOrderBinary64
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/HighOrderBinary64Controls.lean
+      - name: Replay high-order binary64 native certificates
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/ho-binary64"
+          mkdir -p "$report"
+          muscl_pin=$(jq -er '.native_qualification.muscl | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-HO-BINARY64-results.json)
+          weno_pin=$(jq -er '.native_qualification.weno | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-HO-BINARY64-results.json)
+          git merge-base --is-ancestor "$muscl_pin" HEAD
+          git merge-base --is-ancestor "$weno_pin" HEAD
+          python3 benchmarks/ReviewCases/high_order_binary64_native_replay.py \
+            .lake/build/bin/fv1d "$("$HOME/.elan/bin/lean" --print-prefix)" --muscl-pin "$muscl_pin" \
+            --weno-pin "$weno_pin" > "$report/replay.json"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            "$HOME/.elan/bin/lean" --version
+            sha256sum .lake/build/bin/fv1d lean-toolchain lake-manifest.json
+            (cd "$report" && sha256sum replay.json)
+          } > "$report/provenance.txt"
+          jq -c '{executable_sha256, controls, measurements}' "$report/replay.json"
+      - name: Upload high-order binary64 native replays
+        if: steps.docs.outputs.only != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ho-binary64-native-replays
+          path: ${{ runner.temp }}/ho-binary64/
+          if-no-files-found: error
       - name: Check implementation against trusted Burgers statements
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0SharedVerify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify

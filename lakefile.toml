@@ -147,3 +147,18 @@ root = "E1DirectIntervalLimiterReplay"
 name = "e1ShadowBurgersReplay"
 srcDir = "benchmarks"
 root = "E1ShadowBurgersReplay"
+
+[[lean_exe]]
+name = "md64BurgersReplay"
+srcDir = "benchmarks"
+root = "MD64BurgersReplay"
+
+[[lean_exe]]
+name = "md64EulerLineReplay"
+srcDir = "benchmarks"
+root = "MD64EulerLineReplay"
+
+[[lean_exe]]
+name = "md64EulerCartesianReplay"
+srcDir = "benchmarks"
+root = "MD64EulerCartesianReplay"

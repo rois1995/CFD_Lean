@@ -1412,6 +1412,70 @@
         "reviews/FV1D-U/Acceptance.md",
         "reviews/FV1D-U/Contract_Freeze.md"
       ]
+    },
+    {
+      "id": "md64_stage_bounds",
+      "label": "Binary64 prefix bounds for periodic 1D and Cartesian 2D",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "MD64-B",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+          ]
+        },
+        {
+          "id": "MD64-E1",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+          ]
+        },
+        {
+          "id": "MD64-E2",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+          ]
+        },
+        {
+          "id": "MD64-RUN",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "docs/guides/md64.md"
+      ]
+    },
+    {
+      "id": "md64_physical_entropy",
+      "label": "First-order physical entropy on periodic Euler meshes",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "MD64-E-ENT",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "docs/guides/md64.md"
+      ]
     }
   ],
   "edges": [
@@ -1708,6 +1772,16 @@
     {
       "source": "execution",
       "target": "unified_1d_euler_ssp_dispatch",
+      "kind": "contains"
+    },
+    {
+      "source": "machine_arithmetic",
+      "target": "md64_stage_bounds",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "md64_physical_entropy",
       "kind": "contains"
     }
   ]

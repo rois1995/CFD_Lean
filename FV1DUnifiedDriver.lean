@@ -936,6 +936,46 @@ theorem evolveStep_fe_callback {S : Type} (physics : Physics S) (options : Numer
           pure (.ok (saved, summary))) := by
   simpa only [method] using evolveStep_pure_callback physics options plan h t i u save
 
+@[inline] private def preparedStage {S P : Type} (prepare : Nat → Nat → Array S → Except String P)
+    (advanceStage : P → Float → Nat → Nat → StateT StageCfl (Except String) (Array S))
+    (cached : Option P) (dt : Float) (step stage : Nat) (state : Array S) :
+    StateT StageCfl (Except String) (Array S) := do
+  let prepared ← match if stage == 1 then cached else none with
+    | some prepared => pure prepared
+    | none => prepare step stage state
+  advanceStage prepared dt step stage
+
+@[inline] private def preparedTableau {S P : Type} (physics : Physics S) (method : TimeIntegrator)
+    (prepare : Nat → Nat → Array S → Except String P)
+    (advanceStage : P → Float → Nat → Nat → StateT StageCfl (Except String) (Array S))
+    (cached : Option P) (dt : Float) (step : Nat) (u : Array S) :
+    StateT StageCfl (Except String) (Array S) :=
+  let tableau := match method with
+    | .forwardEuler => FV.feTableau (α := Float)
+    | .ssprk2 => FV.ssprk2Tableau (0 : Float)
+    | .ssprk3 => FV.ssprk3Tableau (0 : Float)
+  FV.runTableau (M := StateT StageCfl (Except String)) tableau (T := Unit)
+    (fun _ _ _ => ()) (fun label _ _ state =>
+      let stage := match method with
+        | .ssprk3 => if label.val == 3 then 3 else label.val + 1
+        | _ => label.val + 1
+      preparedStage prepare advanceStage cached dt step stage state)
+    (fun _ a l b r => pure (physics.blend a l b r)) () () u
+
+private theorem preparedTableau_ssprk3 {S P : Type} (physics : Physics S)
+    (prepare : Nat → Nat → Array S → Except String P)
+    (advanceStage : P → Float → Nat → Nat → StateT StageCfl (Except String) (Array S))
+    (cached : Option P) (dt : Float) (step : Nat) (u : Array S) :
+    preparedTableau physics .ssprk3 prepare advanceStage cached dt step u = (do
+      let action := preparedStage prepare advanceStage cached dt step
+      let first ← action 1 u
+      let second ← action 2 first
+      let third ← action 3 (physics.blend Scalar.threeQuarters u Scalar.quarter second)
+      pure (physics.blend Scalar.third u Scalar.twoThirds third)) := by
+  simp [preparedTableau, FV.runTableau, FV.runTableau.evaluate, FV.ssprk3Tableau,
+    Fin.cases, Fin.induction, Fin.induction.go]
+  rfl
+
 /-- Use the checked stage object for the forward update and reuse the first adaptive stage for planning. -/
 private def evolvePreparedStep {S P : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (prepare : Nat → Nat → Array S → Except String P) (rate : P → Float)
@@ -947,20 +987,7 @@ private def evolvePreparedStep {S P : Type} (physics : Physics S) (options : Num
     let cached ← if plan.dt.isNone then some <$> prepare step 1 u else pure none
     let (dt, time, final) ← scheduledStep options plan h t step
       (fun _ => pure (cached.elim 0 rate))
-    let tableau := match options.integrator with
-      | .forwardEuler => FV.feTableau (α := Float)
-      | .ssprk2 => FV.ssprk2Tableau (0 : Float)
-      | .ssprk3 => FV.ssprk3Tableau (0 : Float)
-    let (next, summary) ← (FV.runTableau (M := StateT StageCfl (Except String)) tableau (T := Unit)
-      (fun _ _ _ => ()) (fun label _ _ state => do
-        let stage := match options.integrator with
-          | .ssprk3 => if label.val == 3 then 3 else label.val + 1
-          | _ => label.val + 1
-        let prepared ← match if stage == 1 then cached else none with
-          | some prepared => pure prepared
-          | none => prepare step stage state
-        advanceStage prepared dt step stage)
-      (fun _ a l b r => pure (physics.blend a l b r)) () () u).run {}
+    let (next, summary) ← (preparedTableau physics options.integrator prepare advanceStage cached dt step u).run {}
     checkState physics step "final" next
     return (⟨step, time, dt, summary.maximum, final, u, next⟩, summary)
     : Except String (SavedStep S × StageCfl))
@@ -969,6 +996,121 @@ private def evolvePreparedStep {S P : Type} (physics : Physics S) (options : Num
   | .ok out =>
     save out.1
     return .ok out
+
+private def advanceLegacyPrepared {S : Type} (options : NumericalOptions) (h : Float)
+    (prepared : (Float × Nat) × (Float → Array S)) (dt : Float) (step stage : Nat) :
+    StateT StageCfl (Except String) (Array S) := do
+  let ((speed, cell), forward) := prepared
+  observeLegacyCfl options h dt speed step stage cell
+  pure (forward dt)
+
+private theorem checkedLegacy_forward {S : Type} (physics : Physics S) (prepare : LegacyPreparation physics)
+    {step stage : Nat} {u : Array S} {out : (Float × Nat) × (Float → Array S)}
+    (success : requireLegacyPrepared physics prepare step stage u = .ok out) (dt : Float) :
+    out.2 dt = physics.fe dt u := by
+  unfold requireLegacyPrepared at success
+  cases hState : checkState physics step (toString stage) u with
+  | error msg => simp only [bind, Except.bind, hState] at success; cases success
+  | ok checked =>
+    cases evaluate : prepare.evaluate u with
+    | mk radius forward =>
+      cases radius with
+      | error cell =>
+        simp only [hState, evaluate, Except.mapError, bind, Except.bind] at success
+        cases success
+      | ok speed =>
+        simp only [hState, evaluate, Except.mapError, bind, Except.bind, pure, Except.pure,
+          Except.ok.injEq] at success
+        cases success
+        simpa only [evaluate] using prepare.forward_eq u dt
+
+private theorem legacyStage_output {S : Type} (physics : Physics S) (prepare : LegacyPreparation physics)
+    (options : NumericalOptions) (h dt : Float) (step stage : Nat) (u : Array S)
+    (cached : Option ((Float × Nat) × (Float → Array S)))
+    (cacheSound : ∀ p, (if stage == 1 then cached else none) = some p →
+      requireLegacyPrepared physics prepare step stage u = .ok p)
+    {before after : StageCfl} {out : Array S}
+    (accepted : (preparedStage (requireLegacyPrepared physics prepare) (advanceLegacyPrepared options h)
+      cached dt step stage u).run before = .ok (out, after)) :
+    out = physics.fe dt u := by
+  have finish (p : (Float × Nat) × (Float → Array S))
+      (certificate : requireLegacyPrepared physics prepare step stage u = .ok p)
+      (result : (advanceLegacyPrepared options h p dt step stage).run before = .ok (out, after)) :
+      out = physics.fe dt u := by
+    rcases p with ⟨⟨speed, cell⟩, forward⟩
+    change ((do observeLegacyCfl options h dt speed step stage cell; pure (forward dt)).run before) =
+      .ok (out, after) at result
+    obtain ⟨_, tail⟩ := next_of_observed result
+    exact (output_of_pure tail).trans (checkedLegacy_forward physics prepare certificate dt)
+  cases cachedStage : (if stage == 1 then cached else none) with
+  | some p =>
+    apply finish p (cacheSound p cachedStage)
+    simpa only [preparedStage, cachedStage, pure_bind] using accepted
+  | none =>
+    simp only [preparedStage, cachedStage] at accepted
+    cases loaded : requireLegacyPrepared physics prepare step stage u with
+    | error msg => simp only [loaded] at accepted; cases accepted
+    | ok p =>
+      simp only [loaded] at accepted
+      exact finish p loaded accepted
+
+
+private theorem prepared_bind_success {σ ε X Y : Type}
+    {first : StateT σ (Except ε) X} {rest : X → StateT σ (Except ε) Y}
+    {before after : σ} {output : Y}
+    (accepted : ((do let value ← first; rest value).run before) = .ok (output, after)) :
+    ∃ value middle, first.run before = .ok (value, middle) ∧ (rest value).run middle = .ok (output, after) := by
+  change (do
+    let (value, next) ← first.run before
+    (rest value).run next) = .ok (output, after) at accepted
+  cases result : first.run before with
+  | error msg => simp [result, bind, Except.bind] at accepted
+  | ok pair =>
+    obtain ⟨value, middle⟩ := pair
+    exact ⟨value, middle, rfl, by simpa only [result, bind, Except.bind] using accepted⟩
+
+/-- The legacy prepared SSPRK3 branch saves the pure tableau result after its native guards succeed. -/
+theorem legacyPreparedSSPRK3_pure_output {S : Type} (physics : Physics S) (prepare : LegacyPreparation physics)
+    (options : NumericalOptions) (h dt : Float) (step : Nat) (u : Array S)
+    (cached : Option ((Float × Nat) × (Float → Array S)))
+    (cacheSound : ∀ p, cached = some p → requireLegacyPrepared physics prepare step 1 u = .ok p)
+    {summary : StageCfl} {out : Array S}
+    (accepted : (preparedTableau physics .ssprk3 (requireLegacyPrepared physics prepare)
+      (advanceLegacyPrepared options h) cached dt step u).run {} = .ok (out, summary)) :
+    out = observedStep (M := Id) .ssprk3 (fun _ _ => ()) (physics.fe dt) physics.blend u := by
+  rw [preparedTableau_ssprk3] at accepted
+  obtain ⟨first, _, firstOk, afterFirst⟩ := prepared_bind_success accepted
+  obtain ⟨second, _, secondOk, afterSecond⟩ := prepared_bind_success afterFirst
+  obtain ⟨third, _, thirdOk, last⟩ := prepared_bind_success afterSecond
+  have one := legacyStage_output physics prepare options h dt step 1 u cached
+    (fun p hp => cacheSound p (by simpa using hp)) firstOk
+  have two := legacyStage_output physics prepare options h dt step 2 first cached
+    (fun _ hp => by simp at hp) secondOk
+  have three := legacyStage_output physics prepare options h dt step 3
+    (physics.blend Scalar.threeQuarters u Scalar.quarter second) cached (fun _ hp => by simp at hp) thirdOk
+  rw [observedStep_eq_legacy]
+  rw [output_of_pure last, three, two, one]
+  rfl
+
+/-- The cache built for a legacy native step is valid on its first SSPRK3 input. -/
+theorem legacyPreparedSSPRK3_cached_pure_output {S : Type} (physics : Physics S) (prepare : LegacyPreparation physics)
+    (options : NumericalOptions) (plan : Plan) (h dt : Float) (step : Nat) (u : Array S)
+    (cached : Option ((Float × Nat) × (Float → Array S)))
+    (cache : (if plan.dt.isNone then some <$> requireLegacyPrepared physics prepare step 1 u else pure none) = .ok cached)
+    {summary : StageCfl} {out : Array S}
+    (accepted : (preparedTableau physics .ssprk3 (requireLegacyPrepared physics prepare)
+      (advanceLegacyPrepared options h) cached dt step u).run {} = .ok (out, summary)) :
+    out = observedStep (M := Id) .ssprk3 (fun _ _ => ()) (physics.fe dt) physics.blend u := by
+  apply legacyPreparedSSPRK3_pure_output physics prepare options h dt step u cached _ accepted
+  intro p found
+  rw [found] at cache
+  split at cache
+  · cases loaded : requireLegacyPrepared physics prepare step 1 u with
+    | error msg => simp [loaded, Functor.map, Except.map] at cache
+    | ok prepared =>
+      simp only [loaded, Functor.map, Except.map, Except.ok.injEq, Option.some.injEq] at cache
+      exact congrArg Except.ok cache
+  · simp [pure, Except.pure] at cache
 
 def evolveWithLegacyPreparation {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (h : Float) (initial : Array S) (save : SavedStep S → IO Unit)
@@ -985,9 +1127,7 @@ def evolveWithLegacyPreparation {S : Type} (physics : Physics S) (options : Nume
           observePrepared prepared options dt step stage
           pure (prepared.forward dt)) h
     | none, some prepare => evolvePreparedStep physics options plan (requireLegacyPrepared physics prepare) (·.1.1)
-        (fun ((speed, cell), forward) dt step stage => do
-          observeLegacyCfl options h dt speed step stage cell
-          pure (forward dt)) h
+        (advanceLegacyPrepared options h) h
     | none, none => evolveStep physics options plan h
   repeat
     let i := steps + 1

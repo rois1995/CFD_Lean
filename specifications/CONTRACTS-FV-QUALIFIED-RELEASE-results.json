@@ -1,0 +1,118 @@
+{
+  "scope": "specifications/CONTRACTS-FV-QUALIFIED-RELEASE-proposal.md",
+  "status": "implementation accepted",
+  "baseline": "a10dc3edd57fed1deb9138c158a8bb9e4f41c98d",
+  "results": [
+    {
+      "id": "QUAL-PACK",
+      "claim": "Reproduce deterministic assembly of exact-source native executables and their scoped reviewed evidence, keeping tagged production material in private staging.",
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5A",
+        "checks": [
+          "repeated archive bytes",
+          "exact source and native evidence",
+          "draft and annotated-tag identity",
+          "private tagged package and clearly marked public test fixtures"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-PAIR",
+      "claim": "Package the exact replayed FP3 and two HO64 runtime records at the fixed per-executable paths and isolate the MD64 replay-only evidence.",
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5A/5B",
+        "checks": [
+          "exact runtime record bytes for FP3 and both HO64 methods",
+          "pinned theorem, scientific revision and executable digest binding",
+          "FP3 and HO64 actual native accepted, missing and swapped controls"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-AUTH",
+      "claim": "Authenticate exact archive members and install all matching records and executables transactionally under the external authority, with validated rollback and administrative withdrawal.",
+      "principles": [
+        1,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5B",
+        "checks": [
+          "isolated clean install, upgrade, rollback and withdrawal",
+          "bad authority, namespace, digest, member and expiry",
+          "interrupted update before and after each publication",
+          "existing differing record refusal before any write",
+          "permitted generation complete after any switch"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-DOC",
+      "claim": "Document the scoped methods and runtime qualification status, including fixed paths and administrator withdrawal after installation-time validity checks.",
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5C",
+        "checks": [
+          "strict documentation and generated graphs",
+          "documented successful and refused installed FP3 and HO64 runs",
+          "record lifetime, expiry, revocation and withdrawal",
+          "exact independent review archive"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-RELEASE",
+      "claim": "Promote independently accepted source through the complete release gate, build and review the exact tagged package in private staging, and gate delivery on the authorized authority and channel.",
+      "principles": [
+        1,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "promotion and distribution",
+        "checks": [
+          "exact release PR independent verdict and full CI including C5 and MD64",
+          "verified annotated tag and main-to-develop synchronization",
+          "actual package independent review",
+          "public source and test evidence only",
+          "signed distribution and clean installed replay or explicit authority blocker"
+        ]
+      }
+    }
+  ],
+  "reviewed_proposal_revision": "a5d06c626361e5f29f26decbafed500dcc093590",
+  "freeze_record": "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
+  "accepted_revision": "1ecd149d37c3cca255e83253e1dc933b05acc7ea",
+  "integration_revision": "61a1cc96dbb97e1f3f3851fe9e7818624b2d514a",
+  "acceptance_record": "reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md",
+  "acceptance_record_sha256": "1413486e6f3bf98acce0be688498ee9829f216640abbd46e3867e3d1a1bfd559",
+  "delivery_status": "open"
+}

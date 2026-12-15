@@ -1,13 +1,18 @@
+import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import FV2Burgers
 import RunOutput
 import CFDLean.Exec.PeriodicMUSCL
 import CaseFile.Indexed
 import FV1DUnifiedDriver
-import CFDLean.Exec.FV.CartesianWeno
+import CFDLean.Exec.FV.CartesianBurgers
+import CFDLean.Exec.FV.CartesianEuler
+import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
+import CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches
 
 open CFDLean.Exec.Mesh2D Lean
 
 open CFDLean.Exec.FV
+open CFDLean.Exec.FV.Contracts.Multidimensional
 
 private def indexedTopology (r : CaseFile.Indexed.Records) :
     Indexed2D.Topology Float r.cells.size r.faces.size r.boundaries.size where
@@ -72,17 +77,22 @@ private def report2d (c : CaseFile.Indexed.Case) (dt : Float) (steps : Nat) {S :
 
 open CaseFile.Planar (EulerCell eulerCell) in
 private def eulerCellModel (gamma : Float) : Model Float (Area Float) EulerCell :=
-  let valid := CaseFile.Planar.eulerAdmissible gamma
-  let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid (eulerCell u) = true)
-    (fun u => valid (eulerCell u))
-  { zero := eulerCell base.zero
-    add := fun l r => eulerCell (base.add l.get r.get)
-    sub := fun l r => eulerCell (base.sub l.get r.get)
-    scale := fun a u => eulerCell (base.scale a u.get)
-    flux := fun area u => eulerCell (base.flux area u.get)
-    speed := fun area l r => base.speed area l.get r.get
-    admissible := fun u => valid u = true
-    testAdmissible := valid }
+  CartesianEuler.model gamma Float.abs Float.sqrt max (CaseFile.Planar.eulerAdmissible gamma)
+
+open CaseFile.Planar (EulerCell eulerCell) in
+theorem FV2Driver.eulerCellModel_eq_nativeComponents (gamma : Float) :
+    let valid := CaseFile.Planar.eulerAdmissible gamma
+    let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid (eulerCell u) = true)
+      (fun u => valid (eulerCell u))
+    eulerCellModel gamma = ({
+      zero := eulerCell base.zero
+      add := fun l r => eulerCell (base.add l.get r.get)
+      sub := fun l r => eulerCell (base.sub l.get r.get)
+      scale := fun a u => eulerCell (base.scale a u.get)
+      flux := fun area u => eulerCell (base.flux area u.get)
+      speed := fun area l r => base.speed area l.get r.get
+      admissible := fun u => valid u = true
+      testAdmissible := valid } : Model Float (Area Float) EulerCell) := rfl
 
 open CaseFile.Planar (EulerCell) in
 private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Float n ni nb)
@@ -99,12 +109,7 @@ private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Flo
   let indices := Indexed2D.cellIndex records topology
   let withTraces {T : Type} (u : Values EulerCell n)
       (consume : Fixed2D.Trace records topology EulerCell → T) : T :=
-    match reconstruction with
-    | none => consume (fun i => u[Indexed2D.incidentCell records i])
-    | some reconstruct =>
-      let coordinates : Components Float EulerCell := ⟨4, Vector.ofFn, Vector.get⟩
-      let stored := liftCells (m := mesh) model coordinates reconstruct stencil u.get
-      stored.use indices (Indexed2D.incidenceIndex records topology) consume
+    CartesianEuler.withTraces records topology model reconstruction stencil u consume
   let rate (area : Area Float) (left right : EulerCell) : Option Float :=
     if valid left && valid right then some (model.speed area left right) else none
   ⟨valid, "inadmissible Euler state",
@@ -295,7 +300,7 @@ private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
   return 0
 
 private def usage : String :=
-  "usage: fv2d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR]"
+  "usage: fv2d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] [--md64-trace FILE | --md64-timesteps FILE]"
 
 private def retiredOptions : List (String × String) :=
   [("--n", "mesh.cells"), ("--shear", "mesh.shear"), ("--recon", "scheme.reconstruction"),
@@ -373,6 +378,36 @@ private def wenoFloatLiterals : Vector Float 81 :=
   · simp only [cachedWenoOfNat, h, ↓reduceDIte]
     rfl
 
+/-- The native three-node face rule, using the same decoded weights and operation order as the run. -/
+def FV2Driver.periodicWenoQuadrature : CartesianWeno.Quadrature Float :=
+  let gauss := CaseFile.gaussRule 3
+  Vector.ofFn fun i =>
+    let (node, weight) := gauss[i.val]!
+    (node / 2, weight / 2)
+
+private def burgersWenoBranches {n : Nat} (r : CaseFile.Planar.Resolved n) (epsilon : Float)
+    (state : Array Float) : Except String Json := do
+  let grid := r.grid.mesh
+  let rule := FV2Driver.periodicWenoQuadrature
+  let components := scalarComponents Float
+  let field := Vector.ofFn fun i : Fin (n * n) => state[i.val]!
+  let normal := @CartesianWeno.normalTraces Float Float n inferInstance wenoOfNat grid components epsilon field
+  let valid (u : Fin (2 * (n * n)) → Float) (f : Fin (2 * (n * n))) :=
+    (@CartesianWeno.sideCandidates Float Float n inferInstance wenoOfNat components epsilon rule u f).toArray.all Float.isFinite
+  for f in List.finRange (2 * (n * n)) do
+    unless valid (fun i => normal[i].1) f && valid (fun i => normal[i].2) f do throw "branch-mismatch"
+  return toJson "all-weno-points-used"
+
+private def burgersVanLeerBranches (n : Nat) (state : Array Float) : Except String Json :=
+  let check (f : Fin (2 * (n * n))) :=
+    let cell := (CFDLean.PeriodicMesh2D.faceIndex n).symm f
+    let owner := CFDLean.PeriodicMesh2D.cellIndex n cell.2
+    let (before, after) := Reconstruction2D.directionalNeighbors owner f
+    let a := state[owner.val]! - state[before.val]!
+    let b := state[after.val]! - state[owner.val]!
+    CFDLean.Exec.ScalarSign.isPos (a * b)
+  .ok (toJson (Array.ofFn check))
+
 private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile.Planar.Resolved n)
     (model : Model Float (Area Float) S) (coordinates : Components Float S)
     (flux : NumericalTransfer (Area Float) S) (epsilon : Float) :
@@ -381,10 +416,7 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
   let topology := Periodic2D.generatedTopology n Nat.toFloat 0
   let mesh := Indexed2D.mesh records topology
   let indices := Indexed2D.cellIndex records topology
-  let gauss := CaseFile.gaussRule 3
-  let quadrature : CartesianWeno.Quadrature Float := Vector.ofFn fun i =>
-    let (node, weight) := gauss[i.val]!
-    (node / 2, weight / 2)
+  let quadrature := FV2Driver.periodicWenoQuadrature
   let field (state : Array S) : Values S (n * n) := Vector.ofFn fun i => state[i.val]!
   let samples := @CartesianWeno.faceSamples Float S n inferInstance wenoOfNat records coordinates
     model.testAdmissible epsilon quadrature
@@ -395,9 +427,7 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
       | .inr tag => tag.elim0
     cellRateMaximum (m := mesh) indices 2 Float.isFinite (CartesianWeno.faceRate model Float.isFinite) pairs
   let forward (u : Values S (n * n)) (face : Values (Vector S 3 × Vector S 3) (2 * (n * n))) (dt : Float) :=
-    let inside := Vector.ofFn fun i =>
-      CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
-    (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray
+    (CartesianWeno.advanceFromSamples records topology model flux quadrature dt u face).toArray
   let physics : FV1DDriver.Physics S :=
     ⟨model.testAdmissible, "inadmissible periodic WENO state",
       fun state => radius (samples (field state)),
@@ -413,6 +443,86 @@ private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile
       (radius face, forward u face)
     radius_eq := fun _ => rfl
     forward_eq := fun _ _ => rfl }⟩
+
+/-- The ordinary Burgers WENO path uses the finite-word side check. -/
+def FV2Driver.burgersWenoPhysics {n : Nat} (r : CaseFile.Planar.Resolved n) (epsilon : Float) :
+    (physics : FV1DDriver.Physics Float) × FV1DDriver.LegacyPreparation physics :=
+  let model : Model Float (Area Float) Float := { Periodic2D.burgersModel with
+    admissible := fun u => u.isFinite = true, testAdmissible := Float.isFinite }
+  periodicWenoPhysics r model (scalarComponents Float) Periodic2D.burgersTransfer epsilon
+
+theorem FV2Driver.burgersCartesian_firstOrder_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (q epsilon dt : Float) (u : Array Float) :
+    (FV2Driver.burgersPhysics .first r 0 q).fe dt u =
+      (CartesianBurgers.forward r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam
+        .firstOrder Float.isFinite epsilon FV2Driver.periodicWenoQuadrature dt
+        (Vector.ofFn fun i => u[i.val]!)).toArray := rfl
+
+theorem FV2Driver.burgersCartesian_muscl_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (q epsilon dt : Float) (u : Array Float) :
+    (FV2Driver.directionalBurgersPhysics .vanLeer r q).fe dt u =
+      (CartesianBurgers.forward r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam
+        .vanLeer Float.isFinite epsilon FV2Driver.periodicWenoQuadrature dt
+        (Vector.ofFn fun i => u[i.val]!)).toArray := rfl
+
+theorem FV2Driver.burgersCartesian_weno_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (epsilon dt : Float) (u : Array Float) :
+    (FV2Driver.burgersWenoPhysics r epsilon).1.fe dt u =
+      (CartesianBurgers.forward r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam
+        .weno Float.isFinite epsilon FV2Driver.periodicWenoQuadrature dt
+        (Vector.ofFn fun i => u[i.val]!)).toArray := by
+  rw [CartesianBurgers.forward_eq_shared]
+  rfl
+
+theorem FV2Driver.burgersCartesian_weno_prepared_eq_native {n : Nat}
+    (r : CaseFile.Planar.Resolved n) (epsilon dt : Float) (u : Array Float) :
+    ((FV2Driver.burgersWenoPhysics r epsilon).2.evaluate u).2 dt =
+      (FV2Driver.burgersWenoPhysics r epsilon).1.fe dt u :=
+  (FV2Driver.burgersWenoPhysics r epsilon).2.forward_eq u dt
+
+/-- Same coordinates and admissibility callback as the ordinary prepared Euler WENO route. -/
+def FV2Driver.eulerWenoPhysics {n : Nat} (r : CaseFile.Planar.Resolved n) (gamma epsilon : Float) :
+    (physics : FV1DDriver.Physics CaseFile.Planar.EulerCell) × FV1DDriver.LegacyPreparation physics :=
+  let model := eulerCellModel gamma
+  periodicWenoPhysics r model (CartesianEuler.components Float) (rusanov model (1 / 2)) epsilon
+
+def FV2Driver.eulerCartesianForward {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (method : CartesianEuler.Method) (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    Array CaseFile.Planar.EulerCell :=
+  (@CartesianEuler.forward Float inferInstance wenoOfNat n inferInstance r.grid.mesh
+    (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam method (eulerCellModel gamma)
+    epsilon FV2Driver.periodicWenoQuadrature dt (Vector.ofFn fun i => u[i.val]!)).toArray
+
+theorem FV2Driver.eulerCartesian_firstOrder_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    (eulerPhysics r.grid.mesh (Periodic2D.generatedTopology n Nat.toFloat 0) gamma
+      (fun _ => Vector.ofFn Fin.elim0) none (Reconstruction2D.stencilCells r.seam)).fe dt u =
+      FV2Driver.eulerCartesianForward r .firstOrder gamma epsilon dt u := rfl
+
+theorem FV2Driver.eulerCartesian_muscl_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    let topology := Periodic2D.generatedTopology n Nat.toFloat 0
+    (eulerPhysics r.grid.mesh topology gamma (fun _ => Vector.ofFn Fin.elim0)
+      (some (Reconstruction2D.directional r.grid.mesh topology .vanLeer))
+      (Reconstruction2D.stencilCells r.seam)).fe dt u =
+      FV2Driver.eulerCartesianForward r .vanLeer gamma epsilon dt u := rfl
+
+theorem FV2Driver.eulerCartesian_weno_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    (FV2Driver.eulerWenoPhysics r gamma epsilon).1.fe dt u =
+      FV2Driver.eulerCartesianForward r .weno gamma epsilon dt u := rfl
+
+theorem FV2Driver.eulerCartesian_weno_prepared_eq_native {n : Nat} (r : CaseFile.Planar.Resolved n)
+    (gamma epsilon dt : Float) (u : Array CaseFile.Planar.EulerCell) :
+    ((FV2Driver.eulerWenoPhysics r gamma epsilon).2.evaluate u).2 dt =
+      FV2Driver.eulerCartesianForward r .weno gamma epsilon dt u :=
+  (FV2Driver.eulerWenoPhysics r gamma epsilon).2.forward_eq u dt
+
+private def eulerCartesianBranchReport {n : Nat} (r : CaseFile.Planar.Resolved n) (method : CartesianEuler.Method)
+    (gamma epsilon : Float) (state : Array CaseFile.Planar.EulerCell) : Except String Json :=
+  .ok (@eulerCartesianBranches Float n inferInstance inferInstance wenoOfNat r.grid.mesh
+    (Periodic2D.generatedTopology n Nat.toFloat 0) r.seam method (eulerCellModel gamma)
+    epsilon FV2Driver.periodicWenoQuadrature (Vector.ofFn fun i => state[i.val]!))
 
 private def periodicInvariantPhysics {n : Nat} {S : Type} [Inhabited S]
     (r : CaseFile.Planar.Resolved n) (scheme : CaseFile.Reconstruction)
@@ -502,7 +612,9 @@ open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (execution : PeriodicExecution S)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
-    (legacyPrepare : Option (LegacyPreparation execution.physics) := none) : IO UInt32 := do
+    (legacyPrepare : Option (LegacyPreparation execution.physics) := none)
+    (nativeTrace : Option NativeCapture.Request := none)
+    (nativeBranch : Array S → Except String Json := fun _ => .ok .null) : IO UInt32 := do
   let fail (code : UInt32) (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv2d: {msg}"
     return code
@@ -528,6 +640,32 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     | .fixedSteps k, some dt => k.toFloat * dt
     | .fixedSteps _, none => 0
     | .fixedTime t, _ | .adaptive t, _ => t
+  let capture ← nativeTrace.mapM fun recording =>
+    let word := CaseFile.word
+    let qrule := FV2Driver.periodicWenoQuadrature
+    let wenoWords := match c.scheme with
+      | .weno epsilon => [
+        ("weno_epsilon_word", toJson (word epsilon)),
+        ("weno_numeral_words", toJson (wenoFloatLiterals.toArray.map word)),
+        ("quadrature_words", toJson (qrule.toArray.map fun (x, w) => [word x, word w]))]
+      | _ => []
+    let gasWords := match c.model with
+      | .euler gamma => [("gamma_word", toJson (word gamma))]
+      | _ => []
+    NativeCapture.start recording execution.physics execution.scale execution.coords initial ([
+      ("driver", toJson "fv2d"), ("model", toJson execution.model), ("flux", toJson execution.flux),
+      ("reconstruction", toJson spatial), ("limiter", limiter),
+      ("integrator", toJson (integratorName integrator)), ("timestep_policy", toJson schedule.name),
+      ("guard", toJson "fv1d-observeLegacyCfl"), ("prepared", toJson legacyPrepare.isSome),
+      ("components", toJson execution.components), ("n", toJson n),
+      ("target_word", toJson (schedule.target.map word)), ("cfl_word", toJson (word c.time.cfl)),
+      ("cfl_max_word", toJson (word c.time.cflMax)), ("case_sha256", (caseJson.getObjVal? "sha256").toOption.getD .null),
+      ("shear_word", toJson (word c.shear)), ("spacing_word", toJson (word q)),
+      ("volume_words", toJson (r.grid.mesh.volume.toArray.map word)),
+      ("area_words", toJson (r.grid.mesh.interior.toArray.map fun face => [word face.area.1, word face.area.2])),
+      ("face_owners", toJson (r.grid.mesh.interior.toArray.map fun face => face.owner.val)),
+      ("face_neighbors", toJson (r.grid.mesh.interior.toArray.map fun face => face.neighbor.val))]
+      ++ wenoWords ++ gasWords) nativeBranch
   let exact ← match CaseFile.Planar.reference c r (some plannedFinal) with
     | .ok (some values) =>
       let some state := execution.states values | return ← fail 1 "reference state does not match model"
@@ -553,12 +691,15 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
     out.diagnostics.flush
     pure out
   let (steps, time, state, summary) ← match ← evolveWithLegacyPreparation execution.physics options plan execution.scale initial (fun saved => do
+      if let some trace := capture then trace.observe saved
       if let some out := writer then
         out.sample saved.number saved.time saved.dt (rows saved.output) (some options.cfl) (some saved.cfl)
           saved.final zero
         out.diagnostics.flush) legacyPrepare with
     | .ok result => pure result
     | .error msg => return ← fail 2 msg
+  if let some trace := capture then
+    try trace.finish steps time state catch err => return ← fail 2 (toString err)
   if let some out := writer then
     let info := Json.mkObj ([("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)] ++
@@ -598,7 +739,8 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
   return 0
 
 private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
-    (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+    (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String)
+    (nativeTrace : Option NativeCapture.Request) : IO UInt32 := do
   let q := CaseFile.Planar.spacing n
   let mode := match c.scheme with
     | .muscl l => if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone
@@ -608,8 +750,11 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     | _ => none
   let scalar (physics : FV1DDriver.Physics Float) (model flux : String) (params : List (String × Json))
       (claims : List String) : IO UInt32 :=
+    let audit := match c.model, directional with
+      | .burgers, some .vanLeer => burgersVanLeerBranches n
+      | _, _ => fun _ => .ok .null
     runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
-      model, flux, params, claims⟩ caseJson dump output args
+      model, flux, params, claims⟩ caseJson dump output args none nativeTrace audit
   if let some domain := c.invariantDomain then
     let params := match c.scheme with
       | .weno epsilon => [("weno_epsilon", RunOutput.number epsilon)]
@@ -642,18 +787,15 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     let params := [("weno_epsilon", RunOutput.number epsilon)]
     match c.model with
     | .burgers =>
-      let model : Model Float (Area Float) Float := { Periodic2D.burgersModel with
-        admissible := fun u => u.isFinite = true, testAdmissible := Float.isFinite }
-      let ⟨physics, prepare⟩ := periodicWenoPhysics r model (scalarComponents Float)
-        Periodic2D.burgersTransfer epsilon
+      let ⟨physics, prepare⟩ := FV2Driver.burgersWenoPhysics r epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
-        "burgers", "rusanov", params, []⟩ caseJson dump output args (some prepare)
+        "burgers", "rusanov", params, []⟩ caseJson dump output args (some prepare) nativeTrace
+        (burgersWenoBranches r epsilon)
     | .euler gamma =>
-      let model := eulerCellModel gamma
-      let ⟨physics, prepare⟩ := periodicWenoPhysics r model ⟨4, Vector.ofFn, Vector.get⟩ (rusanov model (1 / 2)) epsilon
+      let ⟨physics, prepare⟩ := FV2Driver.eulerWenoPhysics r gamma epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
         CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params, []⟩
-        caseJson dump output args (some prepare)
+        caseJson dump output args (some prepare) nativeTrace (eulerCartesianBranchReport r .weno gamma epsilon)
     | .advection _ =>
       IO.eprintln "fv2d: $.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
       return 1
@@ -685,9 +827,25 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     -- Euler's face-rate reduction already divides by cell area.
     runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
       CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩
-      caseJson dump output args
+      caseJson dump output args none nativeTrace
+      (eulerCartesianBranchReport r (if directional == some .vanLeer then .vanLeer else .firstOrder) gamma 0)
 
-private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot budgetRequested : Bool) : IO UInt32 := do
+private def md64Eligible (c : CaseFile.Planar.Case) (n : Nat) : Bool :=
+  let modelOk := match c.model with
+    | .burgers | .euler _ => true
+    | .advection _ => false
+  let schemeOk := match c.scheme with
+    | .firstOrder => true
+    | .muscl name => name == "vanleer"
+    | .weno _ => 5 ≤ n
+  let targetOk := match c.time.stop with
+    | .finalTime t => 0 < t
+    | .steps _ => false
+  modelOk && schemeOk && targetOk && c.time.integrator == "ssprk3" && c.shear == 0 &&
+    c.invariantDomain.isNone && c.flux != some .hll
+
+private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot budgetRequested : Bool)
+    (nativeTrace : Option NativeCapture.Request) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do IO.eprintln s!"fv2d: {msg}"; return 1
   let (path, cells, dump) ← match parseCaseArgs args none none false with
     | .ok parsed => pure parsed
@@ -699,6 +857,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
     | .error msg => return ← bad msg
   if version != 2 then return ← bad "$.schema_version: fv2d requires schema version 2"
   if CaseFile.Indexed.selected header then
+    if nativeTrace.isSome then return ← bad "md64: unsupported-route"
     if budgetRequested then return ← bad "2D cases do not support certification budgets"
     if cells.isSome then return ← bad "$.mesh.cells: --cells is only available for periodic-2d"
     let c ← match CaseFile.Indexed.decode2 header with
@@ -713,6 +872,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
   if budgetRequested && c.invariantDomain.isNone then
     return ← bad "2D cases do not support certification budgets"
   let n := cells.getD c.cells
+  if nativeTrace.isSome && !md64Eligible c n then return ← bad "md64: unsupported-route"
   if h : 2 ≤ n then
     let r ← match CaseFile.Planar.resolve c h with
       | .ok r => pure r
@@ -731,7 +891,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
       ("content", (Json.parse text).toOption.getD Json.null),
       ("overrides", Json.mkObj [("cells", toJson cells), ("snapshot_every", toJson snapshotOverride)]),
       ("resolved", resolved)]
-    periodicRun c r caseJson dump output args
+    periodicRun c r caseJson dump output args nativeTrace
   else
     bad "$.mesh.cells: must be an integer >= 2"
 
@@ -753,6 +913,11 @@ private def hasInvariantDomainSelection (args : List String) : IO Bool := do
   catch _ => return false
 
 def main (args : List String) : IO UInt32 := do
+  let (args, nativeTrace) ← match NativeCapture.parseOption args with
+    | .ok parsed => pure parsed
+    | .error msg =>
+      IO.eprintln s!"fv2d: {msg}"
+      return 1
   let original := args
   let caseRun := args.contains "--case" || args.contains "--cells"
   if let some msg := retiredArgument args then
@@ -780,7 +945,10 @@ def main (args : List String) : IO UInt32 := do
     | .error e =>
       IO.eprintln s!"fv2d: {e}"
       return if caseRun then 1 else 2
-  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested
+  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested nativeTrace
+  if nativeTrace.isSome then
+    IO.eprintln "fv2d: MD64 recording requires --case"
+    return 1
   if args == ["--help"] then
     IO.println usage
     return 0

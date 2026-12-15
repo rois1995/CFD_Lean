@@ -1,0 +1,73 @@
+{
+  "scope": "specifications/CONTRACTS-C5-ENTROPY-proposal.md",
+  "status": "accepted",
+  "baseline": "b251de460eeadd2ef8a117d57d071fa8fde43a9d",
+  "results": [
+    {
+      "id": "C5-FE",
+      "claim": "On exact real uniform periodic Burgers, the shared first-order Rusanov FE update satisfies its local B4 entropy flux balance and the global quadratic inequality under the per-cell CFL. The step conserves mass.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_cell_entropy",
+        "CFDLean.Exec.FV.Contracts.Entropy.firstOrder_total_entropy"
+      ]
+    },
+    {
+      "id": "C5-SSP",
+      "claim": "The same fully discrete local and global entropy statements compose with the shared SSPRK2 and SSPRK3 tableaus under the CFL checked on every actual Euler input. Each schedule conserves mass.",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        12
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Entropy.ssprk2_cell_entropy",
+        "CFDLean.Exec.FV.Contracts.Entropy.ssprk3_cell_entropy",
+        "CFDLean.Exec.FV.Contracts.Entropy.ssprk_total_entropy"
+      ]
+    },
+    {
+      "id": "C5-HO",
+      "claim": "A checked periodic shared MUSCL or WENO action or its first-order fallback preserves mass and bounds total quadratic entropy for every successful FE or SSP call. Successful calls require positive width and nonnegative time step.",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Scalar.FiniteVolume.candidate_entropy",
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_step_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_schedule_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_rat_step_sound",
+        "CFDLean.Exec.FV.Contracts.Entropy.checked_rat_schedule_sound"
+      ]
+    }
+  ],
+  "reviewed_proposal_revision": "0f62a6d73642e61d2a77eb40d7cf29b6c3ae53c2",
+  "freeze_record": "reviews/CONTRACTS/C5-Entropy-Contract-Freeze.md",
+  "comparator": "Challenges/C5.comparator.json",
+  "accepted_revision": "27853e05f88e10d7923347bf1bc2a7f7ad9e5ec9",
+  "acceptance_record": "reviews/CONTRACTS/C5-Entropy-Acceptance.md"
+}

@@ -674,9 +674,42 @@ class CatalogTests(unittest.TestCase):
         expected.update(verify.blk_followup_catalog_index("BLK-HLLX"))
         high_order, ho_recovered = verify.blk_ho_catalog_bindings(rows)
         expected.update(high_order)
+        expected.update(verify.high_order_binary64_catalog_index(rows))
+        expected.update(verify.c5_entropy_catalog_index(rows))
+        expected.update(verify.md64_catalog_index(rows))
         self.assertEqual(verify.check_catalog(catalog, expected, rows, recovered | ho_recovered), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())
+
+
+class MD64SourcePinsTests(unittest.TestCase):
+    def test_driver_bytes_are_projected_only_when_the_exact_current_pin_matches(self):
+        for path, pin in verify.md64_driver_pins().items():
+            with self.subTest(path=path):
+                self.assertIsNotNone(pin)
+                current = verify.read_source(path)
+                baseline = verify.git_blob(verify.MD64_NATIVE_BASE, path)
+                self.assertEqual(verify.md64_pre_native(path, current), baseline)
+                mutated = current + b" "
+                self.assertEqual(verify.md64_pre_native(path, mutated), mutated)
+
+    def test_historical_blk_closure_checks_the_exact_stage_files(self):
+        for path in verify.md64_block_pins():
+            with self.subTest(path=path):
+                active = verify.read_source(path)
+                baseline = verify.git_blob(verify.MD64_NATIVE_BASE, path)
+                self.assertEqual(verify.md64_pre_block_source(path, active), baseline)
+                for mutated in (active + b" ", b"import MD64.Unreviewed\n" + active):
+                    self.assertEqual(verify.md64_pre_block_source(path, mutated), mutated)
+
+    def test_lake_projection_refuses_partial_or_extra_target_bytes(self):
+        path = "lakefile.toml"
+        current = verify.read_source(path)
+        baseline = verify.git_blob(verify.MD64_NATIVE_BASE, path)
+        self.assertEqual(verify.md64_pre_native(path, current), baseline)
+        for mutated in (current[:-1], current + b" ", baseline + verify.md64_lake_appendix(2)):
+            with self.subTest(length=len(mutated)):
+                self.assertEqual(verify.md64_pre_native(path, mutated), mutated)
 
 
 class JST1Tests(unittest.TestCase):

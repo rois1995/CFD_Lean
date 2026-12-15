@@ -3,7 +3,7 @@
 
 An arrow points from the importing layer to the layer it depends on. Layer edges summarize direct imports between distinct layers.
 
-The module graph contains 501 modules and 1313 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
+The module graph contains 581 modules and 1493 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
 
 [Architecture guide](../ARCHITECTURE.md) · [GRAPHML](generated/graphs/imports.graphml) · [DOT](generated/graphs/imports.dot) · [JSON](generated/graphs/imports.json) · [Layer data](generated/imports.json) · [Mermaid source](generated/imports.mmd)
 
@@ -35,8 +35,10 @@ flowchart TD
     n_4 --> n_0
     n_4 --> n_2
     n_4 --> n_5
+    n_4 --> n_6
     n_11 --> n_7
     n_7 --> n_3
+    n_7 --> n_4
     n_7 --> n_11
     n_7 --> n_1
     n_7 --> n_5
@@ -80,23 +82,25 @@ flowchart TD
 | Importing layer | Imported layer | Direct module imports |
 | --- | --- | ---: |
 | Benchmarks | Discrete | 6 |
-| Benchmarks | Entry points | 11 |
-| Benchmarks | Exec | 100 |
+| Benchmarks | Entry points | 14 |
+| Benchmarks | Exec | 112 |
 | Benchmarks | Schemes | 2 |
 | Benchmarks | Verification | 2 |
 | Discrete | Geometry | 1 |
 | Discrete | Schemes | 4 |
 | Discrete | Time | 1 |
-| Entropy | Discrete | 1 |
+| Entropy | Discrete | 2 |
 | Entropy | Foundations | 1 |
 | Entropy | Geometry | 1 |
-| Entropy | Schemes | 2 |
-| Entry points | Exec | 18 |
-| Exec | Discrete | 7 |
-| Exec | Entry points | 3 |
+| Entropy | Schemes | 3 |
+| Entropy | Time | 1 |
+| Entry points | Exec | 25 |
+| Exec | Discrete | 9 |
+| Exec | Entropy | 4 |
+| Exec | Entry points | 10 |
 | Exec | Physics | 1 |
 | Exec | Schemes | 16 |
-| Exec | Time | 1 |
+| Exec | Time | 2 |
 | Foundations | Physics | 1 |
 | Geometry | Discrete | 2 |
 | Geometry | Foundations | 1 |
@@ -124,8 +128,8 @@ flowchart TD
 | Tooling | Exec | 1 |
 | Tooling | Library | 2 |
 | Tooling | Verification | 1 |
-| Verification | Entropy | 1 |
-| Verification | Exec | 79 |
+| Verification | Entropy | 2 |
+| Verification | Exec | 100 |
 | Verification | Library | 2 |
 | Verification | Papers | 86 |
 | Verification | Schemes | 6 |

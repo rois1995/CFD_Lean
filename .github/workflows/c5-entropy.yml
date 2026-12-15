@@ -1,0 +1,66 @@
+name: C5 entropy controls
+
+on:
+  pull_request:
+    branches: [develop, 'proposal/**', 'feat/**']
+    paths:
+      - '.github/workflows/c5-entropy.yml'
+      - 'CFDLean/Entropy/Scalar/**'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Verification/C5*.lean'
+      - 'Challenges/C5*'
+      - 'benchmarks/ReviewCases/C5*'
+      - 'benchmarks/ReviewCases/c5_*'
+      - 'benchmarks/ReviewCases/high_order_binary64_oracle.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'FVMain.lean'
+      - 'FV1DUnifiedDriver.lean'
+      - 'RunOutput.lean'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c5-entropy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controls:
+    name: Exact entropy controls and native diagnostics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build trusted statements and execute the rational controls
+        run: |
+          set -o pipefail
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.C5Verify CFDLean.Exec.E1.ExactStep fv1d
+          ~/.elan/bin/lake build +Challenges.C5
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/C5FirstOrderControls.lean
+
+          report="$RUNNER_TEMP/c5-entropy"
+          mkdir -p "$report"
+          ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/C5HighOrderControls.lean > "$report/exact.json"
+          python3 benchmarks/ReviewCases/c5_entropy_replay.py .lake/build/bin/fv1d "$report/exact.json" "$report/native"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum .lake/build/bin/fv1d lean-toolchain lake-manifest.json
+            (cd "$report" && sha256sum exact.json native/report.json)
+          } > "$report/provenance.txt"
+      - name: Upload the exact cases and machine defects
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c5-entropy-controls-and-replay
+          path: ${{ runner.temp }}/c5-entropy/
+          if-no-files-found: error

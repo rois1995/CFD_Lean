@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "699f2184ceccc649841d1c2c233950b68de00170149435cd3c6e10b8c44fed12"
+RAW_TYPES_SHA256 = "8c14798ceca0af10b45dfef04f9181aed141021a8a18ac9da9cdf6993393b13b"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -372,6 +372,117 @@ def read_source(path):
 
 
 
+MD64_NATIVE_BASE = "cdb77305a63c9221f4708a3e59f3194253ca7d6a"
+MD64_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-native-pins.md"
+MD64_NATIVE_AMENDMENT_FREEZE = "ceff266437c1c1f1fd9cff62b911b0aa719c1ef3"
+MD64_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-Multidimensional-Native-Pins-Freeze.md"
+MD64_FV1D_DRIVER_PIN = ("a6b974df577f156cfad022782702cc210933b7eb21bb5f6a8421d7907a2b79a6",
+                     "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
+MD64_FV1D_ENTRY_PIN = ("cb602fcb1f19bb0db2ed767384097ae14b79ec3344603a12352764e86b66ac0b",
+                     "f709a5cf724d7440462aab9c8a0e7fd90bf76401")
+MD64_FV2D_ENTRY_PIN = ("890a223502d55c066e978541ce97bad24c0e591bd0d6fdd4eaef3b7338dbfeaf",
+                     "f709a5cf724d7440462aab9c8a0e7fd90bf76401")
+MD64_LAKE_STAGE = 3
+MD64_LAKE_TARGETS = ("Burgers", "EulerLine", "EulerCartesian")
+MD64_BLOCK_PINS = (
+    ("CFDLean/Exec/FV/CartesianWeno.lean", (1, 2),
+     "9e729be778e8f4cc1946296d23f1a8d240ae7150", "7f69d29ab745db9cec488160df33b24f4252bda8",
+     "de6476bc552cff2bf0d85b986b52689bd418e3b0d57390e3cb57de818765ed9a"),
+    ("CFDLean/Exec/FV/CartesianWeno.lean", (3,),
+     "2edcf246fcc4b85fc16a8bd3d3588754b155696a", "013c9e174fc6f878b5090f9dcb200399e2c5ab62",
+     "d6fa843c9a81aeef2f1d34ce46ed9d16d038722172d6ba96954705c410b9cdbc"),
+    ("CFDLean/Exec/FV/Indexed2D.lean", (3,),
+     "2edcf246fcc4b85fc16a8bd3d3588754b155696a", "e5e527f69376d02f1ce2cee9632a205667ae63aa",
+     "1d5d568bd8446c335b286b7fffcb60624956c14ab7c18dee10817e222c9ce017"),
+    ("CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean", (2, 3),
+     "c02f2b6b9a8238ac101d996643052a00de15ffda", "ead03b817c503724441080f016bf39dfabd94954",
+     "ce3dc712c99dcf37b8b2a44f117bd3e80f4f7d84b7db0cb5e3d4ea722f2c2505"),
+)
+MD64_RETAINED_SOURCES = (
+    "CFDLean/Exec/FV/Reconstruction2D.lean",
+    "CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean",
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
+    "lake-manifest.json",
+)
+
+
+def md64_driver_pins():
+    return {"FV1DUnifiedDriver.lean": MD64_FV1D_DRIVER_PIN,
+            "FVMain.lean": MD64_FV1D_ENTRY_PIN, "FV2Main.lean": MD64_FV2D_ENTRY_PIN}
+
+
+def md64_lake_appendix(count):
+    return b"".join(
+        f'\n[[lean_exe]]\nname = "md64{model}Replay"\nsrcDir = "benchmarks"\nroot = "MD64{model}Replay"\n'.encode()
+        for model in MD64_LAKE_TARGETS[:count])
+
+
+def md64_pre_native(path, active):
+    """Where a live successor matches its exact pin, project to the MD64 predecessor."""
+    if path == "lakefile.toml":
+        baseline = git_blob(MD64_NATIVE_BASE, path)
+        if active == baseline + md64_lake_appendix(MD64_LAKE_STAGE):
+            return baseline
+    pin = md64_driver_pins().get(path)
+    if pin and hashlib.sha256(active).hexdigest() == pin[0]:
+        return git_blob(MD64_NATIVE_BASE, path)
+    return active
+
+
+def md64_block_pins():
+    return {path: (commit, blob, digest) for path, stages, commit, blob, digest in MD64_BLOCK_PINS
+            if MD64_LAKE_STAGE in stages}
+
+
+def md64_pre_block_source(path, active):
+    pin = md64_block_pins().get(path)
+    if pin and hashlib.sha256(active).hexdigest() == pin[2]:
+        baseline = git_blob(MD64_NATIVE_BASE, path)
+        if imported_modules(active) == imported_modules(baseline):
+            return baseline
+    return active
+
+
+def check_md64_native_source_pins():
+    if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
+            or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
+        raise ValueError("MD64 native source amendment differs from its independent freeze")
+    for path in MD64_RETAINED_SOURCES:
+        if read_source(path) != git_blob(MD64_NATIVE_BASE, path):
+            raise ValueError(f"MD64 changed a retained historical source: {path}")
+    for path, pin in md64_driver_pins().items():
+        baseline = git_blob(MD64_NATIVE_BASE, path)
+        active = read_source(path)
+        if pin is None:
+            if active != baseline:
+                raise ValueError(f"Unpinned MD64 active driver: {path}")
+            continue
+        digest, revision = pin
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+        if active != git_blob(revision, path) or hashlib.sha256(active).hexdigest() != digest:
+            raise ValueError(f"MD64 active driver differs from its stage source pin: {path}")
+    for path, (revision, blob, digest) in md64_block_pins().items():
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+        archived_blob = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{revision}:{path}"], text=True).strip()
+        active = read_source(path)
+        if (archived_blob != blob or active != git_blob(revision, path)
+                or hashlib.sha256(active).hexdigest() != digest
+                or md64_pre_block_source(path, active) != git_blob(MD64_NATIVE_BASE, path)):
+            raise ValueError(f"MD64 BLK input differs from its reviewed stage pin or ordered imports: {path}")
+    path = "lakefile.toml"
+    if read_source(path) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
+        raise ValueError("MD64 Lake targets differ from the frozen complete stage records")
+    path = "FVMain.lean"
+    baseline, active = git_blob(MD64_NATIVE_BASE, path), read_source(path)
+    anchors = (b"CFDLean.Exec.E1.SharedIntervalLimiter", b"else checkDirectMuscl", b"else checkSharedEuler",
+               b"euler_interval_trajectory_certification", b"Certification.collectGuarantees",
+               b"HighOrderBinary64.collectNative")
+    for line in baseline.splitlines():
+        if any(anchor in line for anchor in anchors) and line not in active.splitlines():
+            raise ValueError(f"MD64 changed a retained fv1d certificate anchor: {line!r}")
+
+
 BLK_HLLX_DRIVER_BASE = "774ef3b1cc2ccba6171370c7396e0ce65a9ae5d0"
 BLK_HLLX_DRIVER_SOURCES = {
     "CaseFile.lean": "696bbb9765e111d79f20c7ab2d1d42f40dacecca0040978206d98c224a7be939",
@@ -415,9 +526,18 @@ FV1D_WIDTH_DRIVER_SOURCES = {
 }
 
 
+HO64_DRIVER_BASE = "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2"
+HO64_DRIVER_SOURCES = {
+    "FVMain.lean": "63d05bfadfb8fd515e46a7e10032887803d1cf579fed57a52dc245ae6884aaf2",
+    "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean": "e2d54673b2b5e47e2e7e885187db838b937f1306da17669759dc6b66120c7aad",
+}
+
+
 def blk_hllx_pre_driver(path, active):
     """Follow exact, audited driver successors when checking older pins."""
+    active = md64_pre_native(path, active)
     for base, sources in (
+        (HO64_DRIVER_BASE, HO64_DRIVER_SOURCES),
         (FV1D_WIDTH_DRIVER_BASE, FV1D_WIDTH_DRIVER_SOURCES),
         (WENO_STAGE_DRIVER_BASE, WENO_STAGE_DRIVER_SOURCES),
         (WENO_LITERAL_DRIVER_BASE, WENO_LITERAL_DRIVER_SOURCES),
@@ -1190,7 +1310,7 @@ def check_block_challenges(rows, indices, read=read_source):
         path = module.replace(".", "/") + ".lean"
         if item["path"] != path:
             raise ValueError(f"Block comparator trusted input has the wrong path: {module}")
-        source = read(path)
+        source = md64_pre_block_source(path, read(path))
         if hashlib.sha256(source).hexdigest() != item["sha256"]:
             raise ValueError(f"Block comparator trusted input changed: {module}")
         imports_by_module[module] = imported_modules(source)
@@ -1404,6 +1524,203 @@ def m1_accepted_theorems(integrity_text):
     if not names or len(set(names)) != len(names):
         raise ValueError("M1 accepted theorem list missing or duplicated in Integrity.lean")
     return {"CFDLean." + name: ("M1", None) for name in names}
+
+
+def high_order_binary64_catalog_index(rows):
+    path = "specifications/CONTRACTS-HO-BINARY64-results.json"
+    record = json.loads(read_source(path))
+    revision = "08cff0603fcb42ee0ede62f4126808ab142ef675"
+    frozen = json.loads(git_blob(revision, path))
+    if (record["reviewed_proposal_revision"] != revision or record["scope"] != frozen["scope"]
+            or record["baseline"] != frozen["baseline"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])):
+        raise ValueError("High-order binary64 original contract differs from its freeze")
+    amendment = record["weno_precision_amendment"]
+    amended_revision = "21a5cf8316b69778a9041895390e378a37e0f6a1"
+    if (amendment["status"] != "frozen" or amendment["reviewed_revision"] != amended_revision
+            or read_source(amendment["scope"]) != git_blob(amended_revision, amendment["scope"])
+            or amended_revision.encode() not in read_source(amendment["freeze_record"])):
+        raise ValueError("High-order binary64 precision amendment differs from its freeze")
+    for current, original in zip(record["results"], frozen["results"], strict=True):
+        if any(current[key] != original[key] for key in ("id", "claim", "principles")):
+            raise ValueError(f"Changed high-order binary64 claim: {original['id']}")
+    accepted_revision = "9f08413bcd3faacb3af084928dce880b52fe0246"
+    acceptance = "reviews/CONTRACTS/HO-BINARY64-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted_revision
+            or record.get("acceptance_record") != acceptance
+            or accepted_revision.encode() not in read_source(acceptance)
+            or record["results"] != json.loads(git_blob(accepted_revision, path))["results"]):
+        raise ValueError("High-order binary64 implementation acceptance differs from the reviewed bindings")
+    mapped = catalog_index("HO64", record)
+    names = ["reference_uses_shared_tableau", "muscl_stage_cover", "CheckedTrace.final_cover",
+             "muscl_record_sound", "weno_stage_cover", "weno_record_sound"]
+    namespace = "CFDLean.Exec.FV.Contracts.HighOrderBinary64."
+    if set(mapped) != {namespace + name for name in names}:
+        raise ValueError("Incomplete high-order binary64 result bindings")
+    comparator = json.loads(read_source(record["comparator"]))
+    bridge = "CFDLean.Verification.HighOrderBinary64."
+    expected = {bridge + ("prefix_cover" if name == "CheckedTrace.final_cover" else name) for name in names}
+    if (set(comparator["theorem_names"]) != expected or comparator["definition_names"]
+            or set(comparator["permitted_axioms"]) != ALLOWED):
+        raise ValueError("High-order binary64 comparator differs from its exact claim bindings")
+    for name in mapped.keys() | expected:
+        if not trusted_theorem(rows[name]):
+            raise ValueError(f"High-order binary64 theorem outside the audited root: {name}")
+    if (set(record["raw_type_sha256"]) != mapped.keys() or any(
+            hashlib.sha256(rows[name]["raw_type"].encode()).hexdigest() != digest
+            for name, digest in record["raw_type_sha256"].items())):
+        raise ValueError("High-order binary64 theorem differs from its result type pin")
+    if set(record["native_qualification"]) != {"muscl", "weno"}:
+        raise ValueError("High-order binary64 qualification pins are incomplete")
+    for variant, revision in record["native_qualification"].items():
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+        if (f"theorem {variant}_record_sound".encode() not in git_blob(revision,
+                "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Report.lean") or revision.encode() not in read_source(
+                "CFDLean/Exec/FV/Contracts/HighOrderBinary64/Native.lean")):
+            raise ValueError(f"High-order binary64 qualification pin lacks its proof or selector: {variant}")
+    return mapped
+
+
+def c5_entropy_catalog_index(rows):
+    path = "specifications/CONTRACTS-C5-ENTROPY-results.json"
+    record = json.loads(read_source(path))
+    revision = "0f62a6d73642e61d2a77eb40d7cf29b6c3ae53c2"
+    frozen = json.loads(git_blob(revision, path))
+    if (record["reviewed_proposal_revision"] != revision or record["scope"] != frozen["scope"]
+            or record["baseline"] != frozen["baseline"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or revision.encode() not in read_source(record["freeze_record"])):
+        raise ValueError("C5 entropy contract differs from its independent freeze")
+    for current, original in zip(record["results"], frozen["results"], strict=True):
+        if any(current[key] != original[key] for key in ("id", "claim", "principles")):
+            raise ValueError(f"C5 entropy claim differs from the freeze: {original['id']}")
+    accepted_revision = "27853e05f88e10d7923347bf1bc2a7f7ad9e5ec9"
+    acceptance = "reviews/CONTRACTS/C5-Entropy-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted_revision
+            or record.get("acceptance_record") != acceptance
+            or accepted_revision.encode() not in read_source(acceptance)
+            or record["results"] != json.loads(git_blob(accepted_revision, "specifications/CONTRACTS-C5-ENTROPY-results.json"))["results"]):
+        raise ValueError("C5 implementation acceptance differs from the reviewed bindings")
+    mapped = catalog_index("C5", record)
+    ns = "CFDLean.Exec.FV.Contracts.Entropy."
+    bridge = "CFDLean.Verification.C5Verify."
+    pairs = {
+        "first_order_cell_entropy": ns + "firstOrder_cell_entropy",
+        "first_order_total_entropy": ns + "firstOrder_total_entropy",
+        "ssprk2_cell_balance": ns + "ssprk2_cell_entropy",
+        "ssprk3_cell_balance": ns + "ssprk3_cell_entropy",
+        "ssprk_total_balance": ns + "ssprk_total_entropy",
+        "entropy_flux_criterion": "CFDLean.Scalar.FiniteVolume.candidate_entropy",
+        "checked_stage_balance": ns + "checked_step_sound",
+        "checked_schedule_balance": ns + "checked_schedule_sound",
+        "checked_rat_stage_balance": ns + "checked_rat_step_sound",
+        "checked_rat_schedule_balance": ns + "checked_rat_schedule_sound",
+    }
+    if set(mapped) != set(pairs.values()):
+        raise ValueError("Missing or unexpected C5 entropy result bindings")
+    config = json.loads(read_source(record["comparator"]))
+    if (config["challenge_module"] != "Challenges.C5" or config["solution_module"] != bridge[:-1]
+            or set(config["theorem_names"]) != {bridge + name for name in pairs}
+            or config["definition_names"] or set(config["permitted_axioms"]) != ALLOWED):
+        raise ValueError("C5 entropy comparator differs from the audited claim bindings")
+    for name, binding in pairs.items():
+        row = rows[bridge + name]
+        if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
+            raise ValueError(f"C5 entropy statement is not bound to its audited theorem: {name}")
+    return mapped
+
+
+MD64_RESULT_MAP = "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"
+MD64_FREEZE = "64524786682efd8a28818b32fc800f47ac5dbb38"
+MD64_COMPARATOR_BINDINGS = {
+    "cartesian_quadratic_change":
+        "CFDLean.Scalar.FiniteVolume.ClosedMesh.candidate_entropy_change",
+    "cartesian_burgers_ssprk":
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.checkedSSPRK3_sound",
+    "burgers_muscl_row_reduction":
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance",
+    "burgers_weno_row_reduction":
+        "CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance",
+    "burgers_native_prefixes":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyBurgersPrefixes_sound",
+    "euler_line_used_traces":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerLineForward_sound",
+    "euler_line_native_slots":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLineStep_sound",
+    "euler_line_native_prefixes":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound",
+    "euler_cartesian_used_traces":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.intervalEulerCartesianForward_sound",
+    "euler_cartesian_native_slots":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianStep_sound",
+    "euler_cartesian_native_prefixes":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerCartesianPrefixes_sound",
+    "physical_entropy_convex":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex",
+    "physical_line_entropy_convex":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex",
+    "physical_contact_positive":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy",
+    "physical_contact_strict":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy",
+    "line_entropy_local":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_localEntropy",
+    "line_entropy_global":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_globalEntropy",
+    "line_entropy_conservation":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLineFieldSSP_conserved",
+    "cartesian_entropy_local":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy",
+    "cartesian_entropy_global":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy",
+    "cartesian_entropy_conservation":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved",
+    "certified_slot_budgets":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifySlot_sound",
+    "certified_stage_cfl":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound",
+    "certified_thermodynamic_choice":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound",
+    "certified_thermodynamic_margins":
+        "CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound",
+}
+
+
+def md64_catalog_index(rows):
+    record = json.loads(read_source(MD64_RESULT_MAP))
+    frozen = json.loads(git_blob(MD64_FREEZE, MD64_RESULT_MAP))
+    if (record["reviewed_proposal_revision"] != MD64_FREEZE or record["scope"] != frozen["scope"]
+            or record["baseline"] != frozen["baseline"]
+            or read_source(record["scope"]) != git_blob(MD64_FREEZE, frozen["scope"])
+            or MD64_FREEZE.encode() not in read_source(record["freeze_record"])):
+        raise ValueError("MD64 contract differs from its independent freeze")
+    for current, original in zip(record["results"], frozen["results"], strict=True):
+        if any(current[key] != original[key] for key in ("id", "claim", "principles")):
+            raise ValueError(f"MD64 claim differs from the freeze: {original['id']}")
+    accepted_revision = "fb5e1e8ea757961088ba41cd2c398cd7631ff05a"
+    acceptance = "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md"
+    if (record.get("status") != "accepted" or record.get("accepted_revision") != accepted_revision
+            or record.get("acceptance_record") != acceptance
+            or accepted_revision.encode() not in read_source(acceptance)
+            or record["results"] != json.loads(git_blob(accepted_revision, "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json"))["results"]):
+        raise ValueError("MD64 implementation acceptance differs from the reviewed bindings")
+    mapped = catalog_index("MD64", record)
+    if set(mapped) != set(MD64_COMPARATOR_BINDINGS.values()):
+        raise ValueError("Missing or unexpected MD64 result bindings")
+    bridge = "CFDLean.Verification.MD64Verify"
+    comparator = "Challenges/MD64.comparator.json"
+    if record["comparator"] != comparator:
+        raise ValueError("Unexpected MD64 comparator path")
+    config = json.loads(read_source(comparator))
+    if (config["challenge_module"] != "Challenges.MD64" or config["solution_module"] != bridge
+            or set(config["theorem_names"]) != {f"{bridge}.{alias}" for alias in MD64_COMPARATOR_BINDINGS}
+            or config["definition_names"] or set(config["permitted_axioms"]) != ALLOWED):
+        raise ValueError("MD64 comparator differs from the audited claim bindings")
+    for alias, binding in MD64_COMPARATOR_BINDINGS.items():
+        row = rows[f"{bridge}.{alias}"]
+        if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
+            raise ValueError(f"MD64 statement is not bound to its audited theorem: {alias}")
+    return mapped
 
 
 def catalog_index(milestone, contract):
@@ -3329,6 +3646,22 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
+        # Project the separately pinned composability replay for historical comparisons.
+        marker = b"      - name: Replay finite-volume compatibility and qualification controls\n"
+        tail = b"      - name: Build Burgers modules\n"
+        if marker in active:
+            start = active.index(marker)
+            finish = active.index(tail, start)
+            if hashlib.sha256(active[start:finish]).hexdigest() == "003dc1ce335b12abb8cfc71e377594de4ae920c03f8c86a65eba58326d387005":
+                active = active[:start] + active[finish:]
+        # Project the separately pinned high-order arithmetic checks.
+        marker = b"      - name: Build and test the high-order binary64 reference and MUSCL checker\n"
+        tail = b"      - name: Check implementation against trusted Burgers statements\n"
+        if marker in active:
+            start = active.index(marker)
+            finish = active.index(tail, start)
+            if hashlib.sha256(active[start:finish]).hexdigest() == "9755a756865ca4e7245155952126fcdde62d051298c653d0be69531c4879d822":
+                active = active[:start] + active[finish:]
         # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
         active = active.replace(b"\n          python3 benchmarks/ReviewCases/blk_invariant_oracle.py\n", b"\n", 1)
@@ -3341,7 +3674,7 @@ def ci_pre_profiles(path, active):
 
 
 def c3_pre_archive(path, active):
-    active = ci_pre_profiles(path, active)
+    active = ci_pre_profiles(path, md64_pre_native(path, active))
     if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() in {
             "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46",
             "fcaff73304032fb7b1f3eaf1252c388616b536e79d37b7c77029e59599322ba0"}:
@@ -5291,6 +5624,7 @@ def check_fp3_run_acceptance(ledger, acceptance):
 
 
 def main(record_raw_types=False):
+    check_md64_native_source_pins()
     check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
     check_c3_periodic_residual_sources()
@@ -5978,6 +6312,9 @@ def main(record_raw_types=False):
                 raise ValueError(f"{milestone} acceptance differs from the independently reviewed bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
+    fv_indices["HO64"] = high_order_binary64_catalog_index(rows)
+    fv_indices["C5"] = c5_entropy_catalog_index(rows)
+    fv_indices["MD64"] = md64_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6177,6 +6514,34 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
+    files.extend(ROOT / path for path in (
+        "benchmarks/ReviewCases/finite_volume_composability.py",
+        "benchmarks/ReviewCases/composability_native_drivers.py",
+        "benchmarks/ReviewCases/composability_claim_scopes.py",
+        "benchmarks/ReviewCases/composability_fp3_replay.py",
+        "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
+        "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
+        "reviews/CONTRACTS/HO-BINARY64-Contract-Freeze.md",
+        "reviews/CONTRACTS/HO-BINARY64-WENO-Precision-Freeze.md",
+        "reviews/CONTRACTS/HO-BINARY64-Acceptance.md",
+        "reviews/CONTRACTS/C5-Entropy-Contract-Freeze.md",
+        ".github/workflows/c5-entropy.yml",
+        "benchmarks/ReviewCases/C5FirstOrderControls.lean",
+        "benchmarks/ReviewCases/C5HighOrderControls.lean",
+        "benchmarks/ReviewCases/c5_entropy_replay.py",
+        "benchmarks/ReviewCases/HighOrderBinary64Controls.lean",
+        "benchmarks/ReviewCases/high_order_binary64_native_replay.py",
+        "benchmarks/ReviewCases/high_order_binary64_oracle.py",
+    ))
+    files.extend(ROOT / path for path in (
+        "reviews/CONTRACTS/C5-Entropy-Acceptance.md",
+        "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
+        "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
+        "reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md",
+        ".github/workflows/qualified-release.yml",
+        ".github/workflows/release.yml",
+        "benchmarks/ReviewCases/qualified_release_install.py",
+    ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",

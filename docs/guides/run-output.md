@@ -209,13 +209,63 @@ replays the native path in an isolated namespace. The release workflow packages
 the tested binary and its matching record for review alongside the source,
 compiler, linker, disassembly and replay evidence. The distribution authority
 installs the authenticated record only alongside the matching binary after that
-review. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
+review. The [qualified release runbook](qualified-release.md) covers the signed bundle, all three runtime records and administrative withdrawal. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
 the trust assumptions for the shared mesh width, callback and stored trace.
 The [FP3 development acceptance](../../reviews/CONTRACTS/FP3-RUN-Acceptance.md)
 links the exact tested executable, comparator reports and artifact digests.
 
 See the [SSPRK3 run contract](../../specifications/CONTRACTS-FP3-run-amendment-proposal.md)
 for the supported request, guard order and argument for the error bound.
+
+## Weighted binary64 evidence for high-order Burgers
+
+The optional `burgers-high-order-weighted-l1` method checks the arithmetic
+error for periodic Burgers with implicit uniform widths, Rusanov flux, van
+Leer MUSCL or WENO-JS5, and SSPRK3. It follows the real shared discretization
+from the exact decoded initial words with the saved timestep words. Each step
+records five reconstructed native output slots, the final slot bound and the
+weighted L1 discrepancy limit. The record covers arithmetic error against
+these same discrete inputs and timesteps.
+
+Use a schema-version 1 guarantees file with the following entry for MUSCL.
+Use `precision: 1024` for WENO-JS5. The precision selects the dyadic grid
+for enclosure arithmetic. Both variants compare binary64 words.
+
+```json
+{
+  "schema_version": 1,
+  "methods": {
+    "burgers-high-order-weighted-l1": {
+      "precision": 96,
+      "width_budget": "1/274877906944",
+      "weighted_l1_budget": "1/274877906944",
+      "max_steps": 128
+    }
+  }
+}
+```
+
+From the source checkout that built `fv1d`, run the command below. In an
+installed package, set `CFDLEAN_REVISION` to its full build commit instead.
+
+```sh
+CFDLEAN_REVISION="$(git rev-parse HEAD)" .lake/build/bin/fv1d \
+  --case CASE.json --output OUT --guarantees REQUEST.json
+```
+
+The checker supports 6 to 64 cells and a requested limit of 1 to 128 steps.
+Find the result under `guarantees.results.burgers-high-order-weighted-l1` in
+`OUT/run.json`. The exact rational CFL guard uses decoded values and requires
+`dt × radius / width ≤ 1/2` at each Euler input. A completed simulation
+can therefore report a certificate refusal with the first failing prefix
+and slot. A driver stop follows the ordinary exit and output behavior.
+
+Certification requires an administrator-installed qualification record for
+the method and executable digest under
+`/usr/share/cfdlean/ho-binary64-qualified/`, in the
+`burgers-muscl-vanleer-ssprk3` or `burgers-weno-js5-ssprk3` subdirectory.
+Without it the method reports `native-qualification-unavailable`. The
+hosted replay builds a separate fixture record in a mount namespace.
 
 ## Plot snapshots, compare runs and export polygons
 

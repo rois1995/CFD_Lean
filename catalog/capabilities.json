@@ -849,6 +849,39 @@
         "reviews/FV1D-U/Acceptance.md",
         "reviews/FV1D-U/Contract_Freeze.md"
       ]
+    },
+    {
+      "id": "md64_stage_bounds",
+      "label": "Binary64 prefix bounds for periodic 1D and Cartesian 2D",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "result_ids": [
+          "MD64-B",
+          "MD64-E1",
+          "MD64-E2",
+          "MD64-RUN"
+        ]
+      },
+      "docs": [
+        "docs/guides/md64.md"
+      ]
+    },
+    {
+      "id": "md64_physical_entropy",
+      "label": "First-order physical entropy on periodic Euler meshes",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": {
+        "result_ids": [
+          "MD64-E-ENT"
+        ]
+      },
+      "docs": [
+        "docs/guides/md64.md"
+      ]
     }
   ]
 }

@@ -1,0 +1,109 @@
+{
+  "scope": "specifications/CONTRACTS-COMPOSABILITY-proposal.md",
+  "status": "accepted",
+  "baseline": "b0553dcc230fae0621895813d3927d11ebd17371",
+  "results": [
+    {
+      "id": "COMP-STATE",
+      "claim": "Reconcile the active execution inventory and accepted, qualified and open scopes with the roadmap.",
+      "principles": [
+        1,
+        7,
+        11,
+        14
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "outputs": [
+          "roadmap/CURRENT.md",
+          "roadmap/NEXT.md",
+          "TODO.md"
+        ],
+        "binding_verification": "scripts/verify.py"
+      }
+    },
+    {
+      "id": "COMP-MATRIX",
+      "claim": "Record compatible and excluded Burgers and Euler block configurations with scoped conservation, domain, entropy and machine evidence.",
+      "principles": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "outputs": [
+          "specifications/CONTRACTS-COMPOSABILITY-matrix.json"
+        ],
+        "checks": [
+          "benchmarks/ReviewCases/finite_volume_composability.py"
+        ]
+      }
+    },
+    {
+      "id": "COMP-DRIVER",
+      "claim": "Verify the compatibility inventory against the production decoders, driver observations and audited bindings with positive, negative and drift controls.",
+      "principles": [
+        1,
+        2,
+        7,
+        12,
+        14,
+        16
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "checks": [
+          "benchmarks/ReviewCases/finite_volume_composability.py",
+          "CaseCheckMain.lean",
+          "benchmarks/ReviewCases/composability_native_drivers.py",
+          "benchmarks/ReviewCases/composability_claim_scopes.py"
+        ],
+        "ci": [
+          ".github/workflows/lean-verification.yml"
+        ]
+      }
+    },
+    {
+      "id": "COMP-REPLAY",
+      "claim": "Verify the compiled MUSCL demonstration, original FP3 prefix replay with both shadow producers, and incompatible-method controls.",
+      "principles": [
+        7,
+        11,
+        12,
+        14,
+        16,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "checks": [
+          "benchmarks/ReviewCases/contracts_multi_block_replay.py",
+          "benchmarks/ReviewCases/composability_fp3_replay.py"
+        ],
+        "ci": [
+          ".github/workflows/lean-verification.yml"
+        ],
+        "unchanged_evidence": [
+          "benchmarks/ReviewCases/fp3_run_native_replay.py",
+          "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+          "FV1DUnifiedDriver.lean",
+          ".github/workflows/fp-verification.yml#fp3-native-replay"
+        ]
+      }
+    }
+  ],
+  "reviewed_proposal_revision": "8e21c8ddaa84852117de995ecc4b5b894ddd0fd9",
+  "freeze_record": "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
+  "matrix_sha256": "7014c02f7f0881dd272241e88e93c5c564a44b8e30479b9781bae220f5ba3841",
+  "acceptance_record": "reviews/CONTRACTS/COMPOSABILITY-Acceptance.md",
+  "accepted_revision": "4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2"
+}

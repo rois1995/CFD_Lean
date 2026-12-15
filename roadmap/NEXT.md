@@ -3,7 +3,7 @@
 This file contains work that is actionable or close enough to guide near-term implementation. Long-horizon ideas
 belong in `FUTURE.md`; persistent architectural rules belong in `PRINCIPLES.md`.
 
-Status date: 2026-11-30.
+Status covers the independently accepted composability, HO64, C5 and MD64 work and the separately gated qualified delivery.
 
 ## Solver output and analysis
 
@@ -11,36 +11,26 @@ Both native drivers can save versioned runs with conservative snapshots and diag
 The [run format](../docs/guides/run-output.md) supports offline SVG plots, temporal sequences, run comparison and 2D VTK export. The same files
 feed empirical Euler density-wave and smooth Burgers convergence studies.
 
-## Euler and Burgers executable parity
+## Finite-volume verification
 
-The four paths are cell-centered Euler and Burgers in `fv1d` and `fv2d`. Use a uniform Cartesian
-reference geometry in each dimension for common acceptance. Keep the existing graded, sheared and indexed
-routes and their separate evidence. The target matrix uses first order, MUSCL (unlimited, minmod, MC,
-superbee, van Leer, van Albada and Barth–Jespersen), and WENO, each with FE, SSPRK2 and SSPRK3.
-The limiter options refer to MUSCL. A new dimensional adaptation needs a defined stencil and trace
-bounds for that geometry, plus Euler admissibility checks. WENO's stencil and admissibility policy
-have their own checks. Verify executable configurations through case files and record the selected
-blocks and outcomes.
+The [current inventory](CURRENT.md#finite-volume-execution-and-assurance)
+records which Burgers and Euler routes already run through the shared FV
+blocks and which bindings have acceptance. Keep the graded, sheared and
+indexed routes and their separate evidence while extending the periodic
+reference geometries.
 
-1. Euler 2D first order uses CFL-controlled Forward Euler on indexed meshes and all three time
-   tableaus on the periodic Cartesian reference route. Native cases exercise conservation, the
-   selected time tableau and rejection of inadmissible inputs before extending reconstruction.
-2. MUSCL and all common limiter choices run on uniform 1D and Cartesian periodic 2D Euler and
-   Burgers with each time tableau. The native matrix exercises conservative balance and Euler
-   admissibility. Directional face traces have an independent Burgers oracle.
-3. WENO uses the existing 1D path and a Cartesian 2D normal JS5 reconstruction with transverse
-   CWENO and face quadrature. The native controls cover both models, their time tableaus,
-   an independent Burgers transfer calculation and a smooth 2D Euler refinement check.
-4. After the capability changes merge, run representative first-order, MUSCL and WENO studies for
-   each equation and dimension. Compare at common final times on successively refined grids, separate
-   temporal error when measuring spatial order, and report weighted conservation and boundary
-   transfers. Use long runs with saved frames for videos, separately from smooth convergence cases.
+The first four workstreams have independent cumulative acceptance.
+The [composability acceptance](../reviews/CONTRACTS/COMPOSABILITY-Acceptance.md),
+[HO64 acceptance](../reviews/CONTRACTS/HO-BINARY64-Acceptance.md),
+[C5 acceptance](../reviews/CONTRACTS/C5-Entropy-Acceptance.md) and
+[MD64 acceptance](../reviews/CONTRACTS/FV-Multidimensional-Acceptance.md)
+record their scopes and exact revisions.
 
-Finish and integrate each workstream before opening the next one. Use the ordinary integration
-profile and request a cumulative independent review of the workstream, covering its related changes
-together. Run the larger gate at promotion to main. Pause after this sequence before extending the
-existing shadow certificate to bound the exact-real versus binary64 discrepancy on the new paths.
-Discuss any entropy-based stability estimate at that point.
+The operational release step is a signed private delivery of the
+reviewed tagged package and a clean installed replay. The existing
+condition for advancement is the authorized signing configuration and
+approved private channel. Preserve the FP3 and HO64 authority lifecycles
+and exact digest pairings. [Qualified release runbook](../docs/guides/qualified-release.md).
 
 ## Next multidimensional milestone
 
@@ -312,13 +302,14 @@ call-site and structural checks as follow-ups. The
 closes the SSPRK3 cost item. The
 [Euler 2D study](../reviews/KERNEL-UNIFY/Euler2D-Materialization-Study.md)
 records the measured materialization gain on the indexed route.
-E1T and the E1W-E certificate keep their separate gates. The v0.2.0
-release requires the owner's explicit approval and release CI.
+E1T and the E1W-E certificate keep their separate gates. The
+[FP3-RUN acceptance](../reviews/CONTRACTS/FP3-RUN-Acceptance.md) covers an
+exact development build. Authenticated private distribution remains open.
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts
 with a design proposal defining an arithmetic backend and its refinement contract. Backend implementations follow
-when the contract or a concrete use case justifies them. [Kernel](../CFDLean/Exec/Kernel.lean) ·
+when the contract or a concrete use case justifies them. [Kernel](../CFDLean/Exec/FV/Kernel.lean) ·
 [Limiter kernel](../CFDLean/Exec/LimiterKernel.lean) · [Driver](../FVMain.lean)
 
 | Capability | Scope for E1 |
@@ -381,7 +372,7 @@ designed so later certification can attach to it.
 
 Candidates, to be proposed/frozen separately:
 
-- fully discrete entropy inequality;
+- [fully discrete entropy](#finite-volume-verification) with explicit CFL and stage hypotheses;
 - sharper CFL bounds for B1 and B3;
 - accuracy/order statements;
 - eventual convergence statements;

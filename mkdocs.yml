@@ -38,6 +38,7 @@ validation:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Upgrade to v0.4: guides/upgrade-v0.4.md
   - Upgrade to v0.3: guides/upgrade-v0.3.md
   - Capabilities: CAPABILITIES.md
   - Architecture graph: ARCHITECTURE-GRAPH.md
@@ -59,8 +60,10 @@ nav:
       - Time integrator: guides/time-integrator.md
       - Executable kernel: guides/executable-kernel.md
       - Saved solver runs: guides/run-output.md
+      - Qualified release and installation: guides/qualified-release.md
       - Manifest schemas: guides/manifest-schema.md
       - Case files: guides/case-files.md
       - Proof certificate: guides/proof-certificate.md
+      - Periodic trajectory qualification: guides/md64.md
       - Proposal to acceptance: guides/proposal-to-acceptance.md
       - Lean performance: LEAN_PERFORMANCE.md

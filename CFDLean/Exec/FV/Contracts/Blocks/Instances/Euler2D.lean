@@ -23,6 +23,9 @@ def euler2DDomain (γ : ℝ) : Set (State ℝ) :=
 private def internalEnergy (u : State ℝ) : ℝ :=
   u 3 - (u 1 * u 1 + u 2 * u 2) / (2 * u 0)
 
+/-- Internal energy density in the accepted Cartesian Euler component order. -/
+@[reducible] def euler2DInternalEnergy : State ℝ → ℝ := internalEnergy
+
 private theorem euler2D_domain_iff (γ : ℝ) (hg : 1 < γ) (u : State ℝ) :
     u ∈ euler2DDomain γ ↔ 0 < u 0 ∧ 0 < internalEnergy u := by
   change (0 < u 0 ∧ 0 < (γ - 1) * internalEnergy u) ↔ _
@@ -66,6 +69,35 @@ theorem euler2D_domain_convex (γ : ℝ) (hg : 1 < γ) : Convex ℝ (euler2DDoma
     positivity
   rw [← henergy, weighted]
   exact weighted_pos ha hb total (pos u huρ huE) (pos v hvρ hvE)
+
+/-- The gap at the barycentre is the sum of the two nonnegative velocity-square gaps. -/
+theorem euler2D_internalEnergy_concave (γ : ℝ) (hg : 1 < γ) :
+    ConcaveOn ℝ (euler2DDomain γ) euler2DInternalEnergy := by
+  refine ⟨euler2D_domain_convex γ hg, ?_⟩
+  intro u hu v hv a b ha hb total
+  let w := a • u + b • v
+  have hwρ : 0 < w 0 := (euler2D_domain_convex γ hg hu hv ha hb total).1
+  let test : Area ℝ := (w 1 / w 0, w 2 / w 0)
+  have attained : energyAgainst w test = internalEnergy w := by
+    rw [energyAgainst_eq w hwρ]
+    simp [test]
+  have atTest (x : State ℝ) (hx : 0 < x 0) : internalEnergy x ≤ energyAgainst x test := by
+    rw [energyAgainst_eq x hx]
+    have nonneg : 0 ≤ x 0 / 2 * ((test.1 - x 1 / x 0)^2 + (test.2 - x 2 / x 0)^2) := by
+      positivity
+    linarith
+  have weighted : energyAgainst w test = a * energyAgainst u test + b * energyAgainst v test := by
+    simp only [energyAgainst, w, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  change a * internalEnergy u + b * internalEnergy v ≤ internalEnergy w
+  rw [← attained, weighted]
+  exact add_le_add (mul_le_mul_of_nonneg_left (atTest u hu.1) ha) (mul_le_mul_of_nonneg_left (atTest v hv.1) hb)
+
+theorem euler2D_pressure_eq_internalEnergy (γ : ℝ) (u : State ℝ) :
+    pressure γ u = (γ - 1) * euler2DInternalEnergy u := rfl
+
+theorem euler2D_internalEnergy_pos {γ : ℝ} (hg : 1 < γ) {u : State ℝ} (h : u ∈ euler2DDomain γ) :
+    0 < euler2DInternalEnergy u := ((euler2D_domain_iff γ hg u).mp h).2
 
 abbrev euler2DModel (γ : ℝ) (test : State ℝ → Bool) : Model ℝ (Area ℝ) (State ℝ) :=
   Fixed2D.eulerModel γ abs Real.sqrt max (fun u => u ∈ euler2DDomain γ) test

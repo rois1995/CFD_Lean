@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenges.HighOrderBinary64",
+  "solution_module": "CFDLean.Verification.HighOrderBinary64",
+  "theorem_names": [
+    "CFDLean.Verification.HighOrderBinary64.reference_uses_shared_tableau",
+    "CFDLean.Verification.HighOrderBinary64.muscl_stage_cover",
+    "CFDLean.Verification.HighOrderBinary64.prefix_cover",
+    "CFDLean.Verification.HighOrderBinary64.muscl_record_sound",
+    "CFDLean.Verification.HighOrderBinary64.weno_stage_cover",
+    "CFDLean.Verification.HighOrderBinary64.weno_record_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
