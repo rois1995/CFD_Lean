@@ -15001,6 +15001,19 @@
       "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-RUN)"
     },
     {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree",
+      "id": "F6-B1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The F6 and HO64 MUSCL and WENO stage frames and legacy bound projections agree under the common gates at the historical working precisions.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
       "name": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.check_sound",
       "id": "F6-B1-CHAIN",
       "milestone": "F6",
@@ -15192,7 +15205,7 @@
       "methods": [
         "FVM"
       ],
-      "summary": "An accepted shadow replay uses the checked scalar contraction witness from the original native genesis.",
+      "summary": "Each accepted shadow report has six checked stage bounds on the exact trajectory from decoded genesis.",
       "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
     }
   ]

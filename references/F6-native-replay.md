@@ -33,6 +33,10 @@ discrepancy sums. The earlier arithmetic-only pilot took 499.28 seconds,
 so its duration underestimates the cost of the installed command.
 The scalar shadow case exercises first order and a different precision,
 so this comparison alone does not isolate a speedup at fixed method.
+That development result used the pre-review radius transfer. The current candidate
+implementation encloses the inherited radius at entry and uses the direct
+interval audit at all six stages. Its own timings and bounds are in the
+candidate's installed receipts.
 At 5,120 bits, repeating the observed direct cost per step would put
 10,000 steps outside the fixed 1,800-second cap. Cost and coverage beyond
 1,000 steps are measured by the campaign with independently recorded

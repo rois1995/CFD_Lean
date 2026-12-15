@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "0fea15f667794e5583acaba956588ee8883d3a02a3862f3f2833fbed6ec27d73"
+RAW_TYPES_SHA256 = "029e5252344af44c5ca55e65d351f34a35e8d07b068756e84c2f9bb2a5e97579"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1792,7 +1792,8 @@ def f6_catalog_index(rows):
             raise ValueError(f"F6 frozen scope differs from its independent review: {scope}")
     if read_source(F6_RESULTS) != git_blob(F6_SHOCK_FREEZE, F6_RESULTS):
         raise ValueError("F6 scientific result map differs from its freeze")
-    claims = {record["id"] for record in json.loads(read_source(F6_RESULTS))["results"]}
+    claims = {record["id"]: record.get("planned_declarations", [])
+              for record in json.loads(read_source(F6_RESULTS))["results"]}
     data = json.loads(read_source(F6_BINDINGS))
     if (data["schema_version"], data["status"], data["comparator"]) != (1, "candidate", "Challenges/F6.comparator.json"):
         raise ValueError("Invalid F6 bindings record")
@@ -1802,11 +1803,24 @@ def f6_catalog_index(rows):
         if name in index or result not in claims or not trusted_theorem(rows[name]):
             raise ValueError(f"Invalid F6 theorem binding: {name}")
         index[name] = ("F6", result)
+    alias = {"FV1DDriver.evolveFixedFrom_append": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"}
+    if data["planned_bindings"] != alias:
+        raise ValueError("Invalid F6 accepted driver bridge binding")
+    for result, planned in claims.items():
+        for declaration in planned:
+            if index.get(alias.get(declaration, declaration)) != ("F6", result):
+                raise ValueError(f"Missing planned F6 proof binding: {declaration}")
     comparator = json.loads(read_source(data["comparator"]))
     solution = "CFDLean.Verification.F6Verify"
+    comparator_theorems = {f"{solution}.{name}" for name in (
+        "certifyBurgersLineSegments_sound", "certifyEulerLineSegments_sound",
+        "certifyBurgersCartesianSegments_sound", "certifyEulerCartesianSegments_sound",
+        "eulerLineSegmentMargins_sound", "eulerCartesianSegmentMargins_sound",
+        "burgersLineLegacyStageBounds_agree", "burgersLineShadowSegments_sound")}
     if (comparator["challenge_module"] != "Challenges.F6" or comparator["solution_module"] != solution
             or comparator["definition_names"] or set(comparator["permitted_axioms"]) != ALLOWED
-            or len(comparator["theorem_names"]) != 6):
+            or (len(comparator["theorem_names"]) != len(comparator_theorems)
+                or set(comparator["theorem_names"]) != comparator_theorems)):
         raise ValueError("Invalid F6 comparator configuration")
     for alias in comparator["theorem_names"]:
         original = "CFDLean.Exec.FV.Contracts.LongHorizon." + alias.rsplit(".", 1)[1]

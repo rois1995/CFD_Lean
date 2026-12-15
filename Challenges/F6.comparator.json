@@ -7,7 +7,9 @@
     "CFDLean.Verification.F6Verify.certifyBurgersCartesianSegments_sound",
     "CFDLean.Verification.F6Verify.certifyEulerCartesianSegments_sound",
     "CFDLean.Verification.F6Verify.eulerLineSegmentMargins_sound",
-    "CFDLean.Verification.F6Verify.eulerCartesianSegmentMargins_sound"
+    "CFDLean.Verification.F6Verify.eulerCartesianSegmentMargins_sound",
+    "CFDLean.Verification.F6Verify.burgersLineLegacyStageBounds_agree",
+    "CFDLean.Verification.F6Verify.burgersLineShadowSegments_sound"
   ],
   "definition_names": [],
   "permitted_axioms": [

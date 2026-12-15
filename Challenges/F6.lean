@@ -24,4 +24,10 @@ theorem eulerLineSegmentMargins_sound : EulerLineSegmentMargins :=
 theorem eulerCartesianSegmentMargins_sound : EulerCartesianSegmentMargins :=
   @CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound
 
+theorem burgersLineLegacyStageBounds_agree : BurgersLegacyStages :=
+  @CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree
+
+theorem burgersLineShadowSegments_sound : BurgersShadowSegments :=
+  @CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound
+
 end CFDLean.Verification.F6Verify

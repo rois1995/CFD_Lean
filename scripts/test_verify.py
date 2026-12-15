@@ -683,6 +683,21 @@ class CatalogTests(unittest.TestCase):
                                     verify.load_catalog_renderer())
 
 
+class F6BindingTests(unittest.TestCase):
+    def test_planned_legacy_agreement_cannot_be_omitted(self):
+        from unittest.mock import patch
+
+        path = verify.F6_BINDINGS
+        read = verify.read_source
+        binding = json.loads(read(path))
+        binding["results"] = [entry for entry in binding["results"]
+                              if not entry["theorem"].endswith("burgersLineLegacyStageBounds_agree")]
+        rows = json.loads((verify.ROOT / "evidence/verification.json").read_text())["declarations"]
+        with patch.object(verify, "read_source", side_effect=lambda f: json.dumps(binding).encode() if f == path else read(f)):
+            with self.assertRaisesRegex(ValueError, "Missing planned F6 proof binding: .*burgersLineLegacyStageBounds_agree"):
+                verify.f6_catalog_index(rows)
+
+
 class MD64SourcePinsTests(unittest.TestCase):
     def test_driver_bytes_are_projected_only_when_the_exact_current_pin_matches(self):
         for path, pin in verify.md64_driver_pins().items():

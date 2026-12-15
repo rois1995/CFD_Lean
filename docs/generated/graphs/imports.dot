@@ -928,8 +928,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" -> "CFDLean.Exec.E1.DyadicRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.CartesianReplay" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1606,6 +1605,7 @@ digraph {
   "CFDLean.Verification.ContractsRun" -> "CFDLean.Exec.FV.Contracts.RunManifest" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsShadow" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.F6Statements" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.F6Statements" -> "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.F6Verify" -> "CFDLean.Verification.F6Statements" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Verification", target_layer="Exec"];

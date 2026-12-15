@@ -90,7 +90,8 @@ private def withJournalLock {α : Type} (directory : FilePath) (exclusive : Bool
       handle.unlock
 
 def captureNative {S : Type} (run : NativeRun S) (directory : FilePath)
-    (resume : Option FilePath) (stopAfter : Option Nat) : IO Json := do
+    (resume : Option FilePath) (stopAfter : Option Nat) : IO (Json × UInt32) := do
+  let started ← IO.monoMsNow
   let settings := run.spec.settings
   let stop := stopAfter.getD settings.steps
   unless stop > 0 && stop ≤ settings.steps && (stop == settings.steps || stop % settings.segmentSteps == 0) do
@@ -110,16 +111,31 @@ def captureNative {S : Type} (run : NativeRun S) (directory : FilePath)
     unless incoming.number ≤ stop do throw (IO.userError "invalid-segment-stop")
     let mut cursor := initial
     let mut boundary := incoming
+    let position (boundary : Boundary) (stage : String) : IO Json := do
+      let elapsed := (← IO.monoMsNow) - started
+      return progressPosition run.spec "capture" stage boundary.number
+        (if boundary.number == 0 then none else some 5) 53 elapsed
+    IO.eprintln (← position boundary "capture-entry").compress
     while boundary.number < stop do
       let (next, rows) ← collect run cursor (segmentEnd run.spec boundary)
-      boundary ← appendSegment directory run.spec boundary rows
+      try
+        boundary ← appendSegment directory run.spec boundary rows
+      catch
+      | .userError "trace-cap" =>
+        let stopInfo ← position boundary "before-segment-publication"
+        return (Json.mkObj [("schema_version", toJson (1 : Nat)),
+          ("status", toJson "resource-exhausted"), ("reason", toJson "trace-cap"),
+          ("first_stop", stopInfo), ("attempted_segment_end", toJson (segmentEnd run.spec boundary)),
+          ("initial_replay_precision_bits", toJson settings.initialPrecision)], 4)
+      | error => throw error
       cursor := next
+      IO.eprintln (← position boundary "segment-committed").compress
     let elapsed : ℚ := (boundary.number : ℚ) * settings.exactDt
-    return addShockSummary settings.shockBenchmark elapsed (Json.mkObj [
+    return (addShockSummary settings.shockBenchmark elapsed (Json.mkObj [
       ("schema_version", toJson (1 : Nat)), ("status", toJson "unverified"),
       ("capture_status", toJson (if boundary.number == settings.steps then "complete" else "partial")),
       ("prefix", toJson boundary.number), ("exact_time", toJson (toString elapsed)),
-      ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)])
+      ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)]), 0)
 
 def rejectNative (reason : String) : IO UInt32 := do
   let exhausted := ["trace-cap", "step-cap", "segment-step-cap", "precision-cap"].contains reason
@@ -135,7 +151,7 @@ def runCaptureCommand {S : Type} (inputs : RunInputs S) (settings : CaseSettings
     let run ← makeNativeRun inputs settings
     let (result, code) ← match command with
       | .capture directory resume stopAfter =>
-        pure (← captureNative run directory resume stopAfter, 0)
+        captureNative run directory resume stopAfter
       | .verify directory => withJournalLock directory true do
         let (report, code) ← verifyArithmetic run.spec fun audit => Prod.snd <$> replayNative run directory audit
         return (← bindWitnesses directory report, code)

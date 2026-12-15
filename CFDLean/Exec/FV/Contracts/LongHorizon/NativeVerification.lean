@@ -65,12 +65,15 @@ structure ArithmeticAttempt where
 
 def NativeBranchAudit := (Boundary → Segment → IO Unit) → IO Boundary
 
-private def runArithmeticAttempt {State : Type} (audit : NativeBranchAudit) (precision cells components : Nat)
+private def runArithmeticAttempt {State : Type} (spec : JournalSpec) (audit : NativeBranchAudit)
+    (precision cells components : Nat)
     (begin : State × ReplayProgress)
     (pack : State → Except Failure Json)
     (check : State → ObservedStep → Except ArithmeticRefusal (ArithmeticStep State)) :
     IO (ArithmeticAttempt × (State × ReplayProgress)) := do
   let start ← IO.monoMsNow
+  IO.eprintln (progressPosition spec "replay" "attempt-entry" begin.2.completed
+    (if begin.2.completed == 0 then none else some 5) precision 0).compress
   let cursor ← IO.mkRef begin
   let lastComplete ← IO.mkRef begin
   let checkpoint ← audit fun boundary segment => do
@@ -107,8 +110,14 @@ private def runArithmeticAttempt {State : Type} (audit : NativeBranchAudit) (pre
       current := { current with witnesses := current.witnesses.push witness }
       lastComplete.set (shadow, current)
     cursor.set (shadow, current)
-    if segment.boundary.number ≥ 100 && current.completed != progress.completed then
-      IO.eprintln (milestone current precision ((← IO.monoMsNow) - start)).compress
+    let elapsed := (← IO.monoMsNow) - start
+    let (stage, slot) := match current.firstRefusal with
+      | none => ("segment-checked", some 5)
+      | some refusal => ("step-refused", refusal.slot)
+    let position := progressPosition spec "replay" stage current.completed slot precision elapsed
+    let metrics := milestone current precision elapsed
+    let position := position.setObjVal! "metrics" metrics
+    IO.eprintln (position.setObjVal! "reason" (toJson (current.firstRefusal.map (·.reason)))).compress
   unless begin.2.completed ≤ checkpoint.number do throw (IO.userError "segment-order")
   return (⟨(← cursor.get).2, checkpoint, (← IO.monoMsNow) - start, precision, begin.2.completed⟩,
     ← lastComplete.get)
@@ -166,6 +175,9 @@ private def replayStatus (run : JournalSpec) (attempt : ArithmeticAttempt)
     ("characteristic_width", toJson (checked.maxBasisWidth.map toString)),
     ("restored_characteristic_width", toJson (checked.maxRestoredBasisWidth.map toString)),
     ("first_refusal", toJson (checked.firstRefusal.map (refusalJson checked.completed))),
+    ("first_stop", toJson (checked.firstRefusal.map fun refusal =>
+      (progressPosition run "replay" "step-refused" checked.completed refusal.slot attempt.precision attempt.elapsedMs)
+        |>.setObjVal! "metrics" (milestone checked attempt.precision attempt.elapsedMs))),
     ("max_width", toJson (toString checked.maxWidth)),
     ("weighted_l1_upper", toJson (toString checked.maxWeightedL1)),
     ("max_component_error_upper", toJson (toString checked.maxComponentError)),
@@ -201,11 +213,11 @@ private def replayPrecisions {State : Nat → Type} (spec : JournalSpec) (audit 
         | .ok restored => pure (restored, progress)
         | .error _ => pure (← genesis, {})
       | none => pure (← genesis, {})
-    let (attempt, last) ← runArithmeticAttempt audit p cells components begin (pack p) (check p)
+    let (attempt, last) ← runArithmeticAttempt spec audit p cells components begin (pack p) (check p)
     let (attempt, last) ←
       if begin.2.completed > 0 && attempt.progress.firstRefusal.any (·.kind == .inconclusive) then do
         previous := previous.push attempt
-        runArithmeticAttempt audit p cells components (← genesis, {}) (pack p) (check p)
+        runArithmeticAttempt spec audit p cells components (← genesis, {}) (pack p) (check p)
       else pure (attempt, last)
     if attempt.progress.firstRefusal.any (·.kind == .inconclusive) && p != precisions.getLast! then
       previous := previous.push attempt
@@ -335,7 +347,7 @@ private def compareEulerCharacteristic (spec : JournalSpec) (audit : NativeBranc
       let checkpoint ← audit fun _ _ => pure ()
       replayStatus spec ⟨{ firstRefusal := some problem }, checkpoint, 0, p, 0⟩ #[]
     | .ok bases => do
-      let (trial, _) ← runArithmeticAttempt audit p cells 3 (initial, {})
+      let (trial, _) ← runArithmeticAttempt spec audit p cells 3 (initial, {})
         (fun values => serializeEnclosure (packEuler values)) (checkEulerCharacteristic config bases)
       replayStatus spec trial #[]
   let code := max directCode characteristicCode

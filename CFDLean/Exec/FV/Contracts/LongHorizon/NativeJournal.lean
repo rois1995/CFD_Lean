@@ -192,6 +192,18 @@ private def segmentPayload (spec : JournalSpec) (incoming : Boundary) (rows : Ar
     ("exact_start", toJson (toString ((incoming.number : ℚ) * spec.settings.exactDt))),
     ("exact_end", toJson (toString ((finish : ℚ) * spec.settings.exactDt))), ("steps", .arr rows)]
 
+/-- Position in a bound run. The slot denotes the last completed or the refused slot
+as identified by `stage`, and is absent while validating the run header. -/
+def progressPosition (spec : JournalSpec) (phase stage : String) (completed : Nat)
+    (slot : Option Nat) (precision elapsedMs : Nat) : Json :=
+  let native := (spec.header.getObjVal? "native").toOption.getD .null
+  let route := Json.mkObj <| ["driver", "model", "reconstruction"].map fun key =>
+    (key, (native.getObjVal? key).toOption.getD .null)
+  Json.mkObj [("phase", toJson phase), ("stage", toJson stage), ("route", route),
+    ("prefix", toJson completed), ("slot", toJson slot),
+    ("exact_time", toJson (toString ((completed : ℚ) * spec.settings.exactDt))),
+    ("precision_bits", toJson precision), ("elapsed_attempt_milliseconds", toJson elapsedMs)]
+
 def appendSegment (directory : FilePath) (spec : JournalSpec) (incoming : Boundary)
     (rows : Array Json) : IO Boundary := do
   let words ← IO.ofExcept (checkRows spec incoming rows)

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1166 promised theorems, grouped by layer.
+1167 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -84,13 +84,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 98 | 0 | 5 | 0 | 93 |
 | Schemes | 162 | 7 | 137 | 7 | 11 |
 | Time | 141 | 0 | 114 | 0 | 27 |
-| Execution | 465 | 0 | 443 | 0 | 22 |
-| **Total** | 1166 | 17 | 916 | 30 | 203 |
+| Execution | 466 | 0 | 444 | 0 | 22 |
+| **Total** | 1167 | 17 | 917 | 30 | 203 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 946 |
+| FVM | 947 |
 | method-free | 203 |
 
 | Milestone | Status | Theorems |
@@ -878,7 +878,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy` | MD64-E-ENT | FVM | accepted | The Cartesian stage inequalities yield the volume-weighted total physical-entropy bound. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved` | MD64-E-ENT | FVM | accepted | Periodic Cartesian Euler SSPRK3 preserves the volume-weighted sum of every conserved component. |
 
-## Execution (465)
+## Execution (466)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1332,6 +1332,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Multidimensional.cflChecks_sound` | MD64-RUN | FVM | accepted | The stage rate check implies the exact local Courant cap. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.thermodynamicBranch_sound` | MD64-RUN | FVM | accepted | An accepted admissibility predicate determines the branch used for the corresponding exact state. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.checkThermodynamicMargins_sound` | MD64-RUN | FVM | accepted | Accepted thermodynamic margins prove the exact density and pressure floors. |
+| `CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree` | F6-B1-CHAIN | FVM | candidate | The F6 and HO64 MUSCL and WENO stage frames and legacy bound projections agree under the common gates at the historical working precisions. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.check_sound` | F6-B1-CHAIN | FVM | candidate | Relates all six accepted scalar line stages to the ordered real SSPRK3 profiles and bounds their discrepancies. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound` | F6-B1-CHAIN | FVM | candidate | Composes scalar line inclusions and stage bounds from the original enclosed state. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay.check_sound` | F6-E1-CHAIN | FVM | candidate | Encloses the accepted real Euler line stages and checks their thermodynamic floors. |
@@ -1346,4 +1347,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound` | F6-CAMPAIGN | FVM | candidate | Composes Cartesian Euler stage certificates for the exact-discrete reference. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound` | F6-CAMPAIGN | FVM | candidate | Retains the thermodynamic floors at each checked Euler Cartesian stage across segment boundaries. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append` | F6-RESUME | FVM | candidate | Splitting the fixed scheduled evolution preserves the order of effects and the resulting cursor. |
-| `CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound` | F6-STABILITY | FVM | candidate | An accepted shadow replay uses the checked scalar contraction witness from the original native genesis. |
+| `CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound` | F6-STABILITY | FVM | candidate | Each accepted shadow report has six checked stage bounds on the exact trajectory from decoded genesis. |

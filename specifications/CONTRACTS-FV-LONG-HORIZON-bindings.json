@@ -1,7 +1,14 @@
 {
   "schema_version": 1,
   "status": "candidate",
+  "planned_bindings": {
+    "FV1DDriver.evolveFixedFrom_append": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"
+  },
   "results": [
+    {
+      "id": "F6-B1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree"
+    },
     {
       "id": "F6-B1-CHAIN",
       "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.check_sound"

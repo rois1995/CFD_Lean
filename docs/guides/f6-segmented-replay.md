@@ -44,6 +44,10 @@ come from the arithmetic checks.
   gives the entry checkpoint and precision.
 - `weighted-l1-shadow` uses the inherited scalar contraction radius for
   uniform first-order Burgers when the shared-domain and CFL checks hold.
+  The checker expands each decoded center by the inherited radius divided
+  by the cell width. It audits all six interval stages from that entry box.
+  The width and both discrepancy bounds cover the exact trajectory from
+  the original initial state.
 - `direct-shadow-experiment` compares the supported scalar direct and
   shadow routes. `characteristic-experiment` compares first-order Euler
   conservative enclosures with a version using E1W-E coordinates and
@@ -55,6 +59,12 @@ Capture reports are `unverified`. A full successful verification reports
 `certified`. A replay of every committed segment in a shorter journal
 reports `partial` with its exact covered prefix and exits successfully.
 This also gives the covered prefix after capture hits the trace-size cap.
+The resource report gives the last known prefix, exact simulation time,
+phase, stage, route and precision. Capture uses the 53-bit binary64
+significand. Replay reports the interval grid precision. An elapsed-time
+stop retains the last position emitted by the run, including an entry
+position when the first segment has yet to complete. Its slot describes
+the last completed stage when one is available.
 Exit codes 1, 2, 3 and 4 respectively identify proved numerical
 refusal, invalid input or trace, inconclusive enclosure and resource
 exhaustion. The `cfdlean-f6-replay --control NAME` executable runs the

@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings
+import CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay
 
 /-! Trusted statements for the F6 recursive replay obligations. -/
 
@@ -81,5 +82,32 @@ def EulerCartesianSegmentMargins : Prop :=
     stagesSatisfy (fun dt => realEulerCartesianStages h method (gamma : ℝ) (epsilon : ℝ) (dt : ℝ))
       (fun state => ∀ j, HasEulerCartesianMargins (gamma : ℝ) (state.get j)) reference
       (out.reports.map Prod.fst)
+
+open Contracts.HighOrderBinary64 in
+def BurgersLegacyStages : Prop :=
+  ∀ (cfg : Parameters) (step : ℚ)
+    {initial : IntervalState cfg.method.workingPrecision} {native : Frame}
+    {after : StageAudit cfg.method.workingPrecision} {legacy : EnclosedStages cfg step initial}
+    {frame : IntervalFrame cfg.method.workingPrecision},
+    native[0].size = initial.size →
+    (∀ q ∈ [cfg.width, cfg.epsilon, step], ∃ point, singleton q = .ok point) →
+    (match method : cfg.method with
+      | .musclVanLeer => musclBackend cfg method
+      | .wenoJS5 => wenoBackend cfg method) step initial native after = .ok legacy →
+    (let reconstruction : CaseFile.Reconstruction := match cfg.method with
+      | .musclVanLeer => .muscl "van-leer"
+      | .wenoJS5 => .weno cfg.epsilonWord
+     burgersLineIntervalFrame reconstruction cfg.width cfg.epsilon step native initial = .ok frame) →
+    ∀ i : Fin 6, frame[i] = legacy.frame[i] ∧
+      boundSlot cfg.width cfg.budgets native[i] frame[i] =
+        boundSlot cfg.width cfg.budgets native[i] legacy.frame[i]
+
+def BurgersShadowSegments : Prop :=
+  ∀ (p : Nat) (dxWord : Float) (initial : Array Float)
+    (observations : Array ObservedStep) {out : ShadowComparison},
+    checkBurgersShadow p dxWord initial observations = .ok out →
+    ∃ (dx : ℚ) (n : Nat) (nonzero : NeZero n) (first : E1.Restart.Frame n initial),
+      E1.value dxWord = some dx ∧ initial.mapM E1.value = some first.rats ∧
+      @ShadowFramesSound n nonzero dx (E1.Restart.real first.vec) observations.toList out.steps.toList
 
 end CFDLean.Verification.F6Statements

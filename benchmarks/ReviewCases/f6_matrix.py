@@ -189,9 +189,14 @@ def timed_run(command, install, evidence, label, deadline, memory_mib):
     if timed_out:
         progress = []
         for line in stderr.read_text().splitlines():
-            if line.startswith("{"):
-                progress.append(json.loads(line))
-        output = {"status": "resource-exhausted", "reason": "wall-clock-cap", "progress": progress}
+            try:
+                point = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(point, dict) and "phase" in point and "route" in point:
+                progress.append(point)
+        output = {"status": "resource-exhausted", "reason": "wall-clock-cap", "progress": progress,
+                  "first_stop": progress[-1] if progress else None}
         code = 4
     else:
         output = read_json(stdout)
@@ -267,6 +272,48 @@ def audit_native(directory, command, install, expected, complete=True):
             "trace_bytes": sum(item.stat().st_size for item in directory.glob("*.json"))}
 
 
+def audit_effective_muscl(directory, report, expected):
+    """Use exactly decoded genesis and first forward slot for the flux control."""
+    header = read_json(directory / "checkpoint.json")
+    native = header["native"]
+    require((native["driver"], native["model"], native["reconstruction"]) == ("fv1d", "burgers", "muscl"),
+            "effective transfer check requires native Burgers MUSCL")
+    step = next(index_paths(directory))[1]["payload"]["steps"][0]
+    states = [rational_word(cell[0]) for cell in step["slots"][0]]
+    observed = [rational_word(cell[0]) for cell in step["slots"][1]]
+    dt = rational_word(step["dt_word"])
+    dx = rational_word(native["width_words"][0])
+    slopes = []
+    for i, state in enumerate(states):
+        backward = state - states[i - 1]
+        forward = states[(i + 1) % len(states)] - state
+        product = backward * forward
+        slopes.append(2 * product / (backward + forward) if product > 0 else Fraction(0))
+
+    def flux(left, right):
+        return (left**2 + right**2) / 4 - max(abs(left), abs(right)) * (right - left) / 2
+
+    low, high = [], []
+    for i, state in enumerate(states):
+        j = (i + 1) % len(states)
+        low.append(flux(state, states[j]))
+        high.append(flux(state + slopes[i] / 2, states[j] - slopes[j] / 2))
+    differences = [abs(a - b) for a, b in zip(low, high, strict=True)]
+    threshold = Fraction(expected["minimum_absolute_transfer_difference"])
+    differing = sum(delta >= threshold for delta in differences)
+    require(differing >= expected["minimum_effective_high_order_transfers_different_from_first_order"],
+            "too few effective high-order transfers at the frozen threshold")
+    limit = Fraction(report["max_component_error_upper"])
+    high_error = max(abs(word - (state - dt / dx * (high[i] - high[i - 1])))
+                     for i, (state, word) in enumerate(zip(states, observed, strict=True)))
+    low_error = max(abs(word - (state - dt / dx * (low[i] - low[i - 1])))
+                    for i, (state, word) in enumerate(zip(states, observed, strict=True)))
+    require(high_error <= limit < low_error, "native forward visit does not discriminate MUSCL from first order")
+    return {"step": 1, "input_slot": 0, "differing_faces": differing,
+            "maximum_flux_difference": str(max(differences)), "muscl_component_error": str(high_error),
+            "first_order_component_error": str(low_error)}
+
+
 def first_forward_error(directory, report):
     header = read_json(directory / "checkpoint.json")
     native = header["native"]
@@ -329,6 +376,44 @@ def audit_report(report, expected):
         floor = Fraction(expected["density_and_pressure_floor"])
         require(Fraction(report["density_lower"]) >= floor and Fraction(report["pressure_lower"]) >= floor,
                 "missing thermodynamic margin")
+
+
+def audit_stop_metrics(output, command, install, expected, trace, elapsed):
+    point = output.get("first_stop")
+    require(isinstance(point, dict), "campaign stop without a reported prefix, stage, route, time and precision")
+    case = read_json(install / command[2])
+    reconstruction = case["scheme"]["reconstruction"]
+    if isinstance(reconstruction, dict):
+        reconstruction = reconstruction["kind"]
+    if reconstruction in {"muscl-vanleer", "muscl-van-leer"}:
+        reconstruction = "muscl"
+    route = {"driver": Path(command[0]).name, "model": case["model"]["name"],
+             "reconstruction": reconstruction}
+    phase = "capture" if "--f6-capture" in command else "replay"
+    require(point["phase"] == phase and point["route"] == route and point["stage"], "wrong campaign stop route or stage")
+    prefix = point["prefix"]
+    require(0 <= prefix <= expected["requested_steps"] and
+            Fraction(point["exact_time"]) == prefix * Fraction(case["segmented_certificate"]["fixed_dt"]),
+            "campaign stop clock differs from its prefix")
+    require(point["slot"] is None or 0 <= point["slot"] < 6, "unknown campaign stage slot")
+    require(0 <= point["elapsed_attempt_milliseconds"] <= 1000 * (elapsed + 1), "wrong campaign stop duration")
+    if trace is not None:
+        require(prefix <= trace["recorded_steps"], "campaign stop refers to unpublished stages")
+    if phase == "capture":
+        require(point["precision_bits"] == 53, "capture stop has the wrong machine precision")
+        if output["reason"] == "trace-cap":
+            require(point["stage"] == "before-segment-publication" and trace is not None and
+                    prefix == trace["recorded_steps"] < output["attempted_segment_end"] and
+                    output["initial_replay_precision_bits"] == expected["initial_precision_bits"],
+                    "trace-size stop is missing a committed segment or next endpoint")
+    else:
+        ladder = [1024, 1536, 3072, 6144, 8192] if reconstruction == "weno-js5" else [160, 320, 640, 1280, 2560, 5120, 8192]
+        require(point["precision_bits"] in ladder and point["precision_bits"] >= expected["initial_precision_bits"],
+                "replay stop has the wrong interval precision")
+        if point["stage"] != "attempt-entry":
+            require(point["metrics"]["prefix"] == prefix and all(key in point["metrics"] for key in
+                    ("max_width", "weighted_l1_upper", "max_component_error_upper", "stage_cfl_upper")),
+                    "replay stop is missing measured state bounds")
 
 
 def linked_copy(source, destination):
@@ -417,6 +502,8 @@ def run_row(row, rows, installation, evidence, memory):
             require(audit["last_segment_sha256"] == outputs[2]["last_segment_sha256"],
                     "comparison and certificate have different traces")
             audit["independent_first_forward"] = first_forward_error(install / commands[2][4], outputs[2])
+            if "minimum_effective_high_order_transfers_different_from_first_order" in expected:
+                audit["effective_muscl"] = audit_effective_muscl(install / commands[2][4], outputs[2], expected)
             if row["id"] == "e1-moving-shock-trace":
                 require(outputs[2]["pde_error_status"] == "not_computed" and outputs[2]["boundary_validity"] == "pending",
                         "unexpected PDE status")
@@ -438,6 +525,10 @@ def run_row(row, rows, installation, evidence, memory):
                 audit = audit_native(directory, commands[0], install, expected,
                                      complete=outputs[0]["capture_status"] == "complete"
                                      if "capture_status" in outputs[0] else False)
+            if expected.get("require_metrics_for_first_refusal"):
+                for output, command, record in zip(outputs, commands[:len(outputs)], metrics, strict=True):
+                    if output["status"] in {"resource-exhausted", "inconclusive", "refused"}:
+                        audit_stop_metrics(output, command, install, expected, audit, record["wall_seconds"])
             if final["status"] == "certified":
                 audit_report(final, expected)
             else:

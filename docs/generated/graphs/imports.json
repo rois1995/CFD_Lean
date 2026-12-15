@@ -6507,14 +6507,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
-      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.NativeChecks",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
-      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.WenoInterval",
+      "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.StepEvidence",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -11247,6 +11240,13 @@
     {
       "source": "CFDLean.Verification.F6Statements",
       "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.F6Statements",
+      "target": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
