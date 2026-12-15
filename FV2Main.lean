@@ -874,7 +874,10 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
         return ← Contracts.LongHorizon.rejectNative "incompatible-options"
       match (Json.parse text).bind Contracts.LongHorizon.decodeCaseSettings with
       | .error msg => return ← Contracts.LongHorizon.rejectNative msg
-      | .ok (settings, legacy) => pure (some (settings, command), legacy.compress)
+      | .ok (settings, legacy) =>
+        if settings.shockBenchmark then
+          return ← Contracts.LongHorizon.rejectNative "pde-benchmark-scope"
+        else pure (some (settings, command), legacy.compress)
   let (header, version) ← match CaseFile.Planar.caseHeader caseText with
     | .ok header => pure header
     | .error msg => return ← bad msg

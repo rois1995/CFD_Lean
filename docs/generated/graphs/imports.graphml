@@ -920,6 +920,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/LongHorizon/NativeRun.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/LongHorizon/NativeShock.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.LongHorizon.Segments">
       <data key="node_label">CFDLean.Exec.FV.Contracts.LongHorizon.Segments</data>
       <data key="node_layer">Exec</data>
@@ -5150,6 +5156,16 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>

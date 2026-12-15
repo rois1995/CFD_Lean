@@ -32,11 +32,15 @@ def stepRow {S : Type} (physics : Physics S) (scale : Float) (coords : S → Lis
   let inputSlots : _root_.Vector (Fin 6) 3 := #v[0, 1, 3]
   let outputSlots : _root_.Vector Nat 3 := #v[1, 2, 4]
   let saved := observed.saved
+  let some dt := E1.value saved.dt | throw "bad-word"
+  let start := ((saved.number - 1 : Nat) : ℚ) * dt
+  let clocks : _root_.Vector ℚ 3 := #v[start, start + dt, start + dt / 2]
   let visits ← (List.finRange 3).mapM fun i => do
     let input := observed.slots[inputSlots[i]]
     let (speed, cell) ← (physics.radius input).mapError fun _ => "invalid-rate"
     let decisions ← branch input
     return Json.mkObj [("spatial_branches", decisions), ("visit", toJson (i.val + 1)),
+      ("exact_input_time", toJson (toString clocks[i])),
       ("input_slot", toJson inputSlots[i].val), ("output_slot", toJson outputSlots[i]),
       ("rate_word", toJson (CaseFile.word speed)), ("rate_cell", toJson cell),
       ("native_cfl_word", toJson (CaseFile.word (saved.dt * speed / scale)))]
@@ -99,6 +103,9 @@ def startJournal (directory : FilePath) (spec : JournalSpec) : IO Boundary := do
 
 def openJournal (directory : FilePath) (spec : JournalSpec) : IO Boundary := do
   let (actual, bytes) ← readChecked (directory / "checkpoint.json") traceByteCap "missing-checkpoint"
+  let benchmark (header : Json) := (header.getObjVal? "native").bind
+    (·.getObjVal? "pde_benchmark") |>.toOption
+  unless benchmark actual == benchmark spec.header do throw (IO.userError "pde-benchmark-metadata")
   for (field, problem) in [("case_sha256", "case-identity"), ("executable_sha256", "executable-identity"),
       ("native", "geometry-identity"), ("initial", "native-replay-mismatch")] do
     unless (actual.getObjVal? field).toOption == (spec.header.getObjVal? field).toOption do throw (IO.userError problem)

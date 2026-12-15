@@ -328,6 +328,7 @@ private structure RunSetup where
   invariantDomain : Option CaseFile.InvariantDomain := none
   nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request := none
   f6 : Option (FV.Contracts.LongHorizon.CaseSettings × FV.Contracts.LongHorizon.Command) := none
+  shockMetadata : Option Json := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -357,6 +358,9 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       ("gamma_word", toJson (setup.gamma.map word)), ("weno_epsilon_word", toJson epsilon),
       ("components", toJson columns), ("n", toJson w.size), ("geometry", toJson setup.meshKind),
       ("cfl_max_word", toJson (word options.cflMax))]
+    let metadata := match setup.shockMetadata with
+      | none => metadata
+      | some shock => metadata.setObjVal! "pde_benchmark" shock
     return ← FV.Contracts.LongHorizon.runCaptureCommand
       ⟨physics, options, h, initial, row, nativeBranches, none, digest, metadata⟩ settings command
   let plan ← match planRun options h physics initial with
@@ -573,6 +577,12 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     | some e => do
       let state ← CaseFile.sample "$.exact_solution" c.model consts res.mesh e t
       pure (some (state.map (·.toList)))
+  let shockMetadata ←
+    if f6.any (·.1.shockBenchmark) then
+      match FV.Contracts.LongHorizon.shockMetadata c res.mesh with
+      | .ok record => pure (some record)
+      | .error msg => return ← FV.Contracts.LongHorizon.rejectNative msg
+    else pure none
   let components := CaseFile.components c.model
   let stateWords := (List.range components.length).toArray.flatMap fun k =>
     res.initial.map fun q => CaseFile.word q[k]!
@@ -610,7 +620,7 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     let setup := match c.scheme with
       | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
       | _ => setup
-    driveUnified model physics initial columns row reference certificates r mesh w xs { setup with f6 } dump options output args
+    driveUnified model physics initial columns row reference certificates r mesh w xs { setup with f6, shockMetadata } dump options output args
       ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request nativeBranches
   let dispatch : IO UInt32 ← match c.model with
   | .burgers => do

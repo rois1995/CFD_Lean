@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal
+import CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock
 
 /-! Native F6 capture and checkpoint continuation use one scheduled driver action. -/
 
@@ -80,11 +81,12 @@ def captureNative {S : Type} (run : NativeRun S) (directory : FilePath)
     let (next, rows) ← collect run cursor (segmentEnd run.spec boundary)
     boundary ← appendSegment directory run.spec boundary rows
     cursor := next
-  return Json.mkObj [
+  let elapsed : ℚ := (boundary.number : ℚ) * settings.exactDt
+  return addShockSummary settings.shockBenchmark elapsed (Json.mkObj [
     ("schema_version", toJson (1 : Nat)), ("status", toJson "unverified"),
     ("capture_status", toJson (if boundary.number == settings.steps then "complete" else "partial")),
-    ("prefix", toJson boundary.number), ("exact_time", toJson (toString ((boundary.number : ℚ) * settings.exactDt))),
-    ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)]
+    ("prefix", toJson boundary.number), ("exact_time", toJson (toString elapsed)),
+    ("native_time_word", toJson (CaseFile.word cursor.time)), ("last_segment_sha256", toJson boundary.digest)])
 
 def rejectNative (reason : String) : IO UInt32 := do
   let exhausted := ["trace-cap", "step-cap", "segment-step-cap", "precision-cap"].contains reason
@@ -100,7 +102,9 @@ def runCaptureCommand {S : Type} (inputs : RunInputs S) (settings : CaseSettings
     let run ← makeNativeRun inputs settings
     let result ← match command with
       | .capture directory resume stopAfter => captureNative run directory resume stopAfter
-      | .verify _ => throw (IO.userError "segmented-arithmetic-verifier-unavailable")
+      | .verify directory => do
+        let _ ← replayNative run directory
+        throw (IO.userError "segmented-arithmetic-verifier-unavailable")
     IO.println result.compress
     return 0
   catch err =>

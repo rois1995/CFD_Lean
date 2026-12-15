@@ -151,6 +151,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeJournal.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeOptions.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeRun.lean"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock" [label="CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock", path="CFDLean/Exec/FV/Contracts/LongHorizon/NativeShock.lean"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" [label="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", layer="Exec", module="CFDLean.Exec.FV.Contracts.LongHorizon.Segments", path="CFDLean/Exec/FV/Contracts/LongHorizon/Segments.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" [label="CFDLean.Exec.FV.Contracts.ManifestClaims", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestClaims", path="CFDLean/Exec/FV/Contracts/ManifestClaims.lean"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" [label="CFDLean.Exec.FV.Contracts.ManifestEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.ManifestEvidence", path="CFDLean/Exec/FV/Contracts/ManifestEvidence.lean"];
@@ -911,6 +912,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" -> "CaseFile" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeJournal" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.LongHorizon.NativeShock" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeOptions" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.LongHorizon.Segments" -> "CFDLean.Exec.FV.Contracts.Multidimensional.TrajectoryRecord" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestClaims" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ManifestEvidence" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];

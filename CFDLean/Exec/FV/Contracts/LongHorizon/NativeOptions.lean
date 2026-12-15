@@ -21,6 +21,9 @@ structure CaseSettings where
   segmentSteps : Nat
   initialPrecision : Nat
   strategy : Strategy
+  shockBenchmark : Bool := false
+
+def shockBenchmarkId : String := "euler1d-moving-shock-v1"
 
 inductive Command where
   | capture (directory : FilePath) (resume : Option FilePath) (stopAfter : Option Nat)
@@ -92,7 +95,7 @@ def decodeCaseSettings (source : Json) : Except String (CaseSettings × Json) :=
   let key := "segmented_certificate"
   let .obj entries := source | throw "invalid-case"
   let options ← CaseFile.obj ("$." ++ key) (← source.getObjVal? key)
-    ["schema_version", "fixed_dt", "segment_steps", "initial_precision_bits", "strategy"]
+    ["schema_version", "fixed_dt", "segment_steps", "initial_precision_bits", "strategy", "pde_benchmark"]
   let time ← CaseFile.obj "$.time" (← source.getObjVal? "time")
     ["integrator", "cfl", "cfl_max", "policy", "steps", "final_time"]
   if time.get? "policy" == some (.str "adaptive") then throw "adaptive-time-unsupported"
@@ -111,7 +114,15 @@ def decodeCaseSettings (source : Json) : Except String (CaseSettings × Json) :=
   unless (precisionLadder scheme).contains initialPrecision do throw "invalid-initial-precision"
   let (dt, exact) ← fixedDt (← (options.req "fixed_dt").bind (CaseFile.str (options.at "fixed_dt")))
   let strategy ← parseStrategy (← (options.req "strategy").bind (CaseFile.str (options.at "strategy")))
-  return (⟨dt, exact, steps, segmentSteps, initialPrecision, strategy⟩,
+  let shockBenchmark ← match options.get? "pde_benchmark" with
+    | none => pure false
+    | some (.str value) =>
+      if value == shockBenchmarkId then pure true else throw "pde-benchmark-scope"
+    | some _ => throw "pde-benchmark-scope"
+  if shockBenchmark && !(exact == 1/1024 && steps == 8 && segmentSteps == 4 &&
+      initialPrecision == 320 && strategy == .direct) then
+    throw "pde-benchmark-scope"
+  return (⟨dt, exact, steps, segmentSteps, initialPrecision, strategy, shockBenchmark⟩,
     Json.mkObj (entries.toList.filter (·.1 != key)))
 
 end CFDLean.Exec.FV.Contracts.LongHorizon
