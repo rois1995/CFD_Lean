@@ -40,6 +40,6 @@ jobs:
       - name: Build trusted statements and verify the first-order controls
         run: |
           set -o pipefail
-          ~/.elan/bin/lake build --wfail CFDLean.Verification.C5Verify
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.C5Verify CFDLean.Exec.E1.ExactStep
           ~/.elan/bin/lake build +Challenges.C5
           ~/.elan/bin/lake env lean -DwarningAsError=true --run benchmarks/ReviewCases/C5FirstOrderControls.lean
