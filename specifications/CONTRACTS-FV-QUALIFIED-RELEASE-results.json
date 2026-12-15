@@ -1,0 +1,105 @@
+{
+  "scope": "specifications/CONTRACTS-FV-QUALIFIED-RELEASE-proposal.md",
+  "status": "proposed",
+  "baseline": "a10dc3edd57fed1deb9138c158a8bb9e4f41c98d",
+  "results": [
+    {
+      "id": "QUAL-PACK",
+      "claim": "Reproduce an exact-source native release bundle with deterministic assembly, build evidence and a complete scoped replay ledger.",
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5A",
+        "checks": [
+          "repeated archive bytes",
+          "exact source and native evidence",
+          "draft and annotated-tag identity"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-PAIR",
+      "claim": "Bind actual native replay records to the compatible executables and preserve the original FP3 record path and trust boundary.",
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5A/5B",
+        "checks": [
+          "actual FP3 record bytes and scientific pin",
+          "HO64 and MD64 native replay identities",
+          "FP3 missing and mismatched record refusal"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-AUTH",
+      "claim": "Verify authority signature and package validity, install a complete paired generation and validate rollback while refusing mismatches.",
+      "principles": [
+        1,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5B",
+        "checks": [
+          "isolated clean install, upgrade and rollback",
+          "bad authority, namespace, digest, member and expiry",
+          "previous generation retained after refusal"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-DOC",
+      "claim": "Document the accepted scoped machine and exact-real capabilities, reproducible installation and the visible qualification status.",
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "5C",
+        "checks": [
+          "strict documentation and generated graphs",
+          "documented successful and refused run",
+          "exact independent review archive"
+        ]
+      }
+    },
+    {
+      "id": "QUAL-RELEASE",
+      "claim": "Promote the independently accepted and verified source, build and review the exact tagged package, and gate delivery and clean installation on the authorized private authority and channel.",
+      "principles": [
+        1,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "planned_deliverables": {
+        "stage": "promotion and distribution",
+        "checks": [
+          "exact release PR independent verdict and full CI",
+          "verified annotated tag and main-to-develop synchronization",
+          "actual package independent review, signed distribution and clean installed replay or explicit authority blocker"
+        ]
+      }
+    }
+  ]
+}
