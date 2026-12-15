@@ -6537,6 +6537,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/C5-Entropy-Acceptance.md",
         "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
         "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
+        "reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md",
         ".github/workflows/qualified-release.yml",
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",

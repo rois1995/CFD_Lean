@@ -45,9 +45,14 @@ def directories(root, relative, create=False):
         except FileNotFoundError:
             if not create:
                 continue
-            root.mkdir()
-            root.chmod(0o755)
-            fsync_directory(root.parent)
+            try:
+                root.mkdir()
+            except FileExistsError:
+                # A concurrent installer may have created the directory first.
+                pass
+            else:
+                root.chmod(0o755)
+                fsync_directory(root.parent)
             mode = root.lstat().st_mode
         require(stat.S_ISDIR(mode), f"installation path is not a real directory: {root}")
     return root
@@ -97,9 +102,7 @@ def validate_manifest(manifest, data):
     source = validate_source(manifest["source"])
     require(manifest["publication"] == ("private distribution" if source["stage"] == "tagged"
                                        else "not for distribution"), "invalid distribution label")
-    now = datetime.now(timezone.utc)
-    require(utc_time(manifest["valid_from"]) <= now < utc_time(manifest["expires"]),
-            "signed manifest is outside its validity interval")
+    check_validity(manifest)
     archive = manifest["archive"]
     require(isinstance(archive, dict) and set(archive) == {"name", "size", "sha256"}
             and archive["name"] == "payload.tar.gz" and type(archive["size"]) is int and archive["size"] > 0
@@ -114,6 +117,12 @@ def validate_manifest(manifest, data):
     expected_reviews = {key: {"commit": commit, "verdict_sha256": verdict}
                         for key, (commit, verdict) in RELEASE_REVIEWS.items()}
     require(manifest["scientific_reviews"] == expected_reviews, "scientific acceptance references differ")
+
+
+def check_validity(manifest):
+    now = datetime.now(timezone.utc)
+    require(utc_time(manifest["valid_from"]) <= now < utc_time(manifest["expires"]),
+            "signed manifest is outside its validity interval")
 
 
 def copy_verified_archive(package, temporary, manifest):
@@ -269,6 +278,7 @@ def install(package, root, signer_options):
     manifest, data, signature = attest(package / "manifest.json", package / "manifest.sig", *signer_options)
     require(root != Path("/") or manifest["source"]["stage"] == "tagged", "draft package refused on production root")
     with installation_lock(root) as store:
+        check_validity(manifest)
         check_update(store, manifest)
         with tempfile.TemporaryDirectory(prefix=".package-", dir=store) as temporary:
             temporary = Path(temporary)
@@ -288,6 +298,7 @@ def install(package, root, signer_options):
                     os.fsync(stream.fileno())
             for directory, _, _ in os.walk(staged, topdown=False):
                 fsync_directory(directory)
+            check_validity(manifest)
             digest = sha256(staged / "manifest.json")
             destination = generation_path(store, digest)
             if destination.exists():
@@ -303,6 +314,7 @@ def install(package, root, signer_options):
                 fsync_directory(generations)
             for relative, record in records:
                 publish_record(root, relative, record)
+            check_validity(manifest)
             activate(store, digest)
         return digest
 
@@ -316,6 +328,7 @@ def rollback(root, digest, signer_options):
         verify_payload(destination / "payload", manifest)
         # Withdrawal and incomplete installs stay effective through rollback.
         preflight_records(root, list(approved_records(destination / "payload", manifest)), require_installed=True)
+        check_validity(manifest)
         activate(store, digest)
     return digest
 

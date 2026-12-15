@@ -141,7 +141,8 @@ def required_context_files(stage):
         "replay/ho64/replay.json",
     }
     if stage == "tagged":
-        paths.add("proof/reviews/CONTRACTS/FV-Multidimensional-Acceptance.md")
+        paths.update({"proof/reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
+                      "proof/reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md"})
     for route in MD64_ROUTES:
         controls = "zero-epsilon.json" if route == "cartesian-burgers" else "controls.json"
         for report in ("report.json", controls):

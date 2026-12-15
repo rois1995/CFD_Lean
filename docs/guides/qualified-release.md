@@ -96,7 +96,9 @@ The solver's runtime checks use those administrator-installed records.
 Signature, expiry and revocation enforcement occurs at install,
 upgrade or rollback. The administrator withdraws an installed
 permission when it expires or should be revoked. Repeat withdrawal
-safely if a previous operation was interrupted.
+safely if a previous operation was interrupted. An explicit fresh
+install of a currently authorized package can publish the records again.
+Rollback requires the earlier records to still be present.
 
 ## Reproduce success and refusal
 
