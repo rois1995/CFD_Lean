@@ -374,7 +374,7 @@ def read_source(path):
 
 MD64_NATIVE_BASE = "cdb77305a63c9221f4708a3e59f3194253ca7d6a"
 MD64_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-native-pins.md"
-MD64_NATIVE_AMENDMENT_FREEZE = "5e982aba77f22a4a9f7e0aadaaf4c946368b2cd7"
+MD64_NATIVE_AMENDMENT_FREEZE = "ceff266437c1c1f1fd9cff62b911b0aa719c1ef3"
 MD64_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-Multidimensional-Native-Pins-Freeze.md"
 MD64_FV1D_DRIVER_PIN = ("a6b974df577f156cfad022782702cc210933b7eb21bb5f6a8421d7907a2b79a6",
                      "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
@@ -384,6 +384,20 @@ MD64_FV2D_ENTRY_PIN = ("434d11426829eb66cdd496ae8474a26ef6de68bff77ffd0f246a0d06
                      "ce0e4d7829cba5c47d07c63e4b68df4e4d03ab2e")
 MD64_LAKE_STAGE = 2
 MD64_LAKE_TARGETS = ("Burgers", "EulerLine", "EulerCartesian")
+MD64_BLOCK_PINS = (
+    ("CFDLean/Exec/FV/CartesianWeno.lean", (1, 2),
+     "9e729be778e8f4cc1946296d23f1a8d240ae7150", "7f69d29ab745db9cec488160df33b24f4252bda8",
+     "de6476bc552cff2bf0d85b986b52689bd418e3b0d57390e3cb57de818765ed9a"),
+    ("CFDLean/Exec/FV/CartesianWeno.lean", (3,),
+     "2edcf246fcc4b85fc16a8bd3d3588754b155696a", "013c9e174fc6f878b5090f9dcb200399e2c5ab62",
+     "d6fa843c9a81aeef2f1d34ce46ed9d16d038722172d6ba96954705c410b9cdbc"),
+    ("CFDLean/Exec/FV/Indexed2D.lean", (3,),
+     "2edcf246fcc4b85fc16a8bd3d3588754b155696a", "e5e527f69376d02f1ce2cee9632a205667ae63aa",
+     "1d5d568bd8446c335b286b7fffcb60624956c14ab7c18dee10817e222c9ce017"),
+    ("CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean", (2, 3),
+     "c02f2b6b9a8238ac101d996643052a00de15ffda", "ead03b817c503724441080f016bf39dfabd94954",
+     "ce3dc712c99dcf37b8b2a44f117bd3e80f4f7d84b7db0cb5e3d4ea722f2c2505"),
+)
 MD64_RETAINED_SOURCES = (
     "CFDLean/Exec/FV/Reconstruction2D.lean",
     "CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean",
@@ -415,6 +429,20 @@ def md64_pre_native(path, active):
     return active
 
 
+def md64_block_pins():
+    return {path: (commit, blob, digest) for path, stages, commit, blob, digest in MD64_BLOCK_PINS
+            if MD64_LAKE_STAGE in stages}
+
+
+def md64_pre_block_source(path, active):
+    pin = md64_block_pins().get(path)
+    if pin and hashlib.sha256(active).hexdigest() == pin[2]:
+        baseline = git_blob(MD64_NATIVE_BASE, path)
+        if imported_modules(active) == imported_modules(baseline):
+            return baseline
+    return active
+
+
 def check_md64_native_source_pins():
     if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
             or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
@@ -433,6 +461,15 @@ def check_md64_native_source_pins():
         subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
         if active != git_blob(revision, path) or hashlib.sha256(active).hexdigest() != digest:
             raise ValueError(f"MD64 active driver differs from its stage source pin: {path}")
+    for path, (revision, blob, digest) in md64_block_pins().items():
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+        archived_blob = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{revision}:{path}"], text=True).strip()
+        active = read_source(path)
+        if (archived_blob != blob or active != git_blob(revision, path)
+                or hashlib.sha256(active).hexdigest() != digest
+                or md64_pre_block_source(path, active) != git_blob(MD64_NATIVE_BASE, path)):
+            raise ValueError(f"MD64 BLK input differs from its reviewed stage pin or ordered imports: {path}")
     path = "lakefile.toml"
     if read_source(path) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
         raise ValueError("MD64 Lake targets differ from the frozen complete stage records")
@@ -1273,7 +1310,7 @@ def check_block_challenges(rows, indices, read=read_source):
         path = module.replace(".", "/") + ".lean"
         if item["path"] != path:
             raise ValueError(f"Block comparator trusted input has the wrong path: {module}")
-        source = read(path)
+        source = md64_pre_block_source(path, read(path))
         if hashlib.sha256(source).hexdigest() != item["sha256"]:
             raise ValueError(f"Block comparator trusted input changed: {module}")
         imports_by_module[module] = imported_modules(source)
