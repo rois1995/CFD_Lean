@@ -176,6 +176,9 @@ def runtime_binding(payload, name, files, replay, expected_record_hash, expected
     require(record in files and files[record]["size"] <= 65536, f"{name}: missing or oversized runtime record")
     value = read_json(payload / record)
     require(runtime_record_valid(value, name, executable_hash), f"{name}: runtime record metadata mismatch")
+    environment = read_json(payload / "metadata/environment.json")
+    require(all(environment[key] == value[key] for key in ("compiler_sha256", "runtime_sha256")),
+            f"{name}: compiler or runtime digest differs from the capture")
     require(files[record]["sha256"] == expected_record_hash, f"{name}: record differs from native replay")
     if expected_record is not None:
         require(value == expected_record, f"{name}: replayed record differs")
@@ -196,22 +199,35 @@ def method_bindings(payload, files, source):
     fp3_name = "replay/fp3/replay.json"
     fp3 = read_json(payload / fp3_name)
     require(fp3["executable_sha256"] == executable_hash and fp3["scientific_revision"] == FP3_PIN
-            and len(fp3["controls"]) >= 20 and len(fp3["common_ssprk3"]) > 0,
+            and len(fp3["controls"]) >= 20 and set(fp3["common_ssprk3"]) == {"internal", "external"},
             "FP3 replay differs from the packaged executable or scope")
-    methods = {FP3: runtime_binding(payload, FP3, files, fp3_name, fp3["qualification_sha256"],
-                                    fp3["fixture_qualification"])}
+    for replay in fp3["common_ssprk3"].values():
+        result = replay["results"]["a-priori"]
+        require(result["status"] == "accepted" and len(result["prefixes"]) == 5
+                and result["native_qualification"] == fp3["qualification_sha256"],
+                "FP3 replay lost its certified prefixes or record binding")
+    environment = read_json(payload / "metadata/environment.json")
+    fixture = fp3["fixture_qualification"]
+    require(environment["target"] == TARGET and environment["compiler_flags"] == FLAGS
+            and all(environment[key] == fixture[key] for key in ("compiler_sha256", "runtime_sha256"))
+            and fp3["environment_samples"]
+            and read_json(payload / "metadata/runtime-environment.json") == fp3["environment_samples"],
+            "FP3 replay environment differs from the native capture")
+    methods = {FP3: runtime_binding(payload, FP3, files, fp3_name, fp3["qualification_sha256"], fixture)}
     ho_name = "replay/ho64/replay.json"
     ho = read_json(payload / ho_name)
     require(ho["commit"] == source["commit"] and ho["tree"] == source["tree"]
             and ho["executable_sha256"] == executable_hash
             and ho["scientific_revisions"] == dict.fromkeys(HO64_THEOREMS, HO64_PIN),
             "HO64 replay differs from the packaged source, executable or methods")
-    for name in HO64_THEOREMS:
-        receipt = next((row for row in ho["replays"] if row["method"] == name and row["status"] == "accepted"), None)
-        require(receipt and receipt["executable_sha256"] == executable_hash
-                and receipt["scientific_revision"] == HO64_PIN and receipt["checker_theorem"] == HO64_THEOREMS[name]
-                and receipt["qualification_sha256"] == ho["qualification_sha256"][name] and receipt["prefixes"],
-                f"{name}: missing matching accepted native replay")
+    for name, theorem in HO64_THEOREMS.items():
+        for case in ("smooth/8", "extrema/8", "exact rational stage enclosure"):
+            receipt = ho["replays"].get(f"{name}: {case}")
+            require(receipt and receipt["method"] == name and receipt["status"] == "accepted"
+                    and receipt["executable_sha256"] == executable_hash
+                    and receipt["scientific_revision"] == HO64_PIN and receipt["checker_theorem"] == theorem
+                    and receipt["qualification_sha256"] == ho["qualification_sha256"][name] and receipt["prefixes"],
+                    f"{name}: missing matching accepted native replay {case}")
         methods[name] = runtime_binding(payload, name, files, ho_name, ho["qualification_sha256"][name])
     for route, (program, checker, theorem_part, count) in MD64_ROUTES.items():
         executable, checker_path = f"bin/{program}", f"bin/{checker}"
