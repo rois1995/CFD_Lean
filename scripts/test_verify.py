@@ -1117,16 +1117,16 @@ class RawTypeTests(unittest.TestCase):
         for field in ("raw_type", "type"):
             types = json.loads(json.dumps(self.types))
             types["A.x"][field] += " "
-            with self.assertRaises(ValueError, msg=field):
+            with self.assertRaises(verify.RawTypePinMismatch, msg=field):
                 verify.check_raw_types(types, self.data)
 
     def test_cover_and_file_pin(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(verify.RawTypePinMismatch):
             verify.check_raw_types({"A.x": self.types["A.x"]}, self.data)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(verify.RawTypePinMismatch):
             verify.check_raw_types(dict(self.types, **{"A.z": self.types["A.x"]}), self.data)
         forged = self.data.replace(b"R A.x", b"R A.z")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(verify.RawTypePinMismatch):
             verify.check_raw_types(self.types, forged)
 
     def test_promised_theorem_needs_a_raw_type(self):
