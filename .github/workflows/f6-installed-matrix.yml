@@ -112,7 +112,8 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 6
+      # The 18 frozen campaigns fit in two waves on separate runners.
+      max-parallel: 9
       matrix:
         row: ${{ fromJSON(needs.build.outputs.campaign) }}
     steps:
