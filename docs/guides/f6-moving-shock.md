@@ -6,10 +6,8 @@ of `1/128` on the unit mesh and `1/4` in the reference coordinates.
 Its physical measurement window `[-1,1]` is bounded by faces 30 and 34.
 The exact reference shock starts at zero and moves right with speed one.
 
-From the isolated installation root, capture the first segment and
-continue the same run using its original checkpoint.
-
-Set `install_dir` to the installed generation and run the example from a writable directory outside it.
+Set `install_dir` to the installed generation. From a writable directory
+outside it, capture the first segment and resume from its checkpoint.
 
 ```bash
 install_dir=/usr/local/lib/cfdlean/qualified/current
