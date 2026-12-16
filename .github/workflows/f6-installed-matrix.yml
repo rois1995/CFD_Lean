@@ -5,6 +5,7 @@ on:
     branches: [develop, 'feat/**', 'proposal/**']
     paths:
       - '.github/workflows/f6-installed-matrix.yml'
+      - '.github/actions/native-dependency-cache/action.yml'
       - 'benchmarks/ReviewCases/f6_*.py'
       - '!benchmarks/ReviewCases/f6_qualified_capture.py'
       - 'CFDLean/Exec/FV/Contracts/LongHorizon/**'
@@ -53,6 +54,11 @@ jobs:
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: true
+      - name: Restore native dependencies for development
+        if: >-
+          github.event_name == 'pull_request' &&
+          (github.base_ref == 'develop' || startsWith(github.base_ref, 'feat/') || startsWith(github.base_ref, 'proposal/'))
+        uses: ./.github/actions/native-dependency-cache
       - name: Build and bind the isolated installation to the exact checkout
         env:
           LEAN_NUM_THREADS: 2
