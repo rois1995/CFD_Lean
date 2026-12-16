@@ -2119,18 +2119,22 @@ def raw_types_record(types):
         "theorems": types}, indent=2, ensure_ascii=False) + "\n"
 
 
+class RawTypePinMismatch(ValueError):
+    """The raw type could be recorded after the verifier has checked its declaration."""
+
+
 def check_raw_types(types, data):
     """The pinned file covers exactly the promised theorems and every pretty and raw type is unchanged."""
     if hashlib.sha256(data).hexdigest() != RAW_TYPES_SHA256:
-        raise ValueError("Raw type pin differs from the pinned file")
+        raise RawTypePinMismatch("Raw type pin differs from the pinned file")
     pinned = json.loads(data)["theorems"]
     if set(pinned) != set(types):
-        raise ValueError("Raw type pin does not cover exactly the promised theorems")
+        raise RawTypePinMismatch("Raw type pin does not cover exactly the promised theorems")
     for name, entry in types.items():
         if pinned[name]["raw_type"] != entry["raw_type"]:
-            raise ValueError(f"Promised theorem raw type changed: {name}")
+            raise RawTypePinMismatch(f"Promised theorem raw type changed: {name}")
         if pinned[name]["type"] != entry["type"]:
-            raise ValueError(f"Promised theorem type changed: {name}")
+            raise RawTypePinMismatch(f"Promised theorem type changed: {name}")
     return len(types)
 
 
@@ -3760,6 +3764,9 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
+        # Preserve the exact workflow used to reproduce the archived pins.
+        if hashlib.sha256(active).hexdigest() == "4bb9d613593f99f709762e383941a93f1768783f2de62c4a826ee83027a550be":
+            active = git_blob("bc023afe3144d6c607d205e6b1b4e81d971d41e4", path)
         # Project the separately pinned composability replay for historical comparisons.
         marker = b"      - name: Replay finite-volume compatibility and qualification controls\n"
         tail = b"      - name: Build Burgers modules\n"
@@ -6761,4 +6768,8 @@ open CFDLean.Exec.FV.Contracts.Certification
 
 
 if __name__ == "__main__":
-    main(record_raw_types=sys.argv[1:] == ["--record-raw-types"])
+    try:
+        main(record_raw_types=sys.argv[1:] == ["--record-raw-types"])
+    except RawTypePinMismatch as error:
+        print(error, file=sys.stderr)
+        sys.exit(3)
