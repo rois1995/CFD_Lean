@@ -6666,6 +6666,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
         "benchmarks/ReviewCases/f6_shock_trace.py",
         "benchmarks/ReviewCases/f6_matrix.py",
+        ".github/actions/native-dependency-cache/action.yml",
+        ".github/workflows/develop-cache.yml",
         ".github/workflows/f6-installed-matrix.yml",
         "docs/guides/f6-segmented-replay.md",
         "docs/guides/f6-moving-shock.md",
