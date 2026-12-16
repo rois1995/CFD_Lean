@@ -5850,6 +5850,8 @@ def main(record_raw_types=False):
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
+    if result.returncode:
+        print(result.stdout, end="", file=sys.stderr)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
