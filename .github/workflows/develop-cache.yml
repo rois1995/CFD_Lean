@@ -45,3 +45,9 @@ jobs:
         with:
           path: .lake/build
           key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
+      - name: Restore the native development dependency cache
+        id: native-cache
+        uses: ./.github/actions/native-dependency-cache
+      - name: Prime the native dependency cache
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: ~/.elan/bin/lake build --wfail fv1d fv2d cfdlean-f6-replay

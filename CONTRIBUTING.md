@@ -19,8 +19,9 @@ For partial work, check off the completed deliverables and keep the overall item
 - Integration CI reuses the compiled modules of unchanged files from a build cache (restored from the same PR or
   from `develop`, which [Develop build cache](.github/workflows/develop-cache.yml) refreshes after each merge). Lake
   validates its saved build traces and rebuilds artifacts whose recorded inputs no longer match, so source and import
-  changes invalidate affected modules transitively. Release verification never uses this cache and builds everything
-  from scratch.
+  changes invalidate affected modules transitively. Development workflows also cache native object files for pinned
+  remote dependencies on the exact runner image. Release verification builds the package and its native dependency
+  objects without the development caches.
 - Promote `develop` to `main` through a release PR. [Release verification](.github/workflows/release.yml) runs the
   complete native certificate replays, paired comparisons, and every trusted challenge with the paranoid comparator.
   The required release check also enforces the FP and indexed materialization jobs. Use a merge commit for the release.

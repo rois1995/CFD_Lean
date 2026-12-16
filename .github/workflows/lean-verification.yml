@@ -83,6 +83,9 @@ jobs:
           path: .lake/build
           key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Restore native dependencies (integration only)
+        if: ${{ !inputs.release && steps.docs.outputs.only != 'true' }}
+        uses: ./.github/actions/native-dependency-cache
       - name: Check the native fv1d and fv2d drivers and reference fixtures
         if: steps.docs.outputs.only != 'true'
         run: |

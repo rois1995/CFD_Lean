@@ -3765,7 +3765,7 @@ CI_PROFILE_WORKFLOWS = {
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
         # Recover the exact prior workflow for archived pins after the CI audit and comparator changes.
-        if hashlib.sha256(active).hexdigest() == "0ef0fef1bb1ef43da29f67c2ff3771dc347156deaae2636853085c7137e9dc4e":
+        if hashlib.sha256(active).hexdigest() == "aa1085551feed12eb6b89ea01a459edabede0bff812a116f9d4904a01c901f2b":
             active = git_blob("bc023afe3144d6c607d205e6b1b4e81d971d41e4", path)
         # Project the separately pinned composability replay for historical comparisons.
         marker = b"      - name: Replay finite-volume compatibility and qualification controls\n"
@@ -6676,6 +6676,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
         "benchmarks/ReviewCases/f6_shock_trace.py",
         "benchmarks/ReviewCases/f6_matrix.py",
+        ".github/actions/native-dependency-cache/action.yml",
+        ".github/workflows/develop-cache.yml",
         ".github/workflows/f6-installed-matrix.yml",
         "docs/guides/f6-segmented-replay.md",
         "docs/guides/f6-moving-shock.md",
