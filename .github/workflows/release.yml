@@ -17,7 +17,10 @@ jobs:
     uses: ./.github/workflows/lean-verification.yml
     with:
       release: true
-  # FP-1: the root comparator step only loops over Challenges/*.comparator.json, so the FP jobs run here too.
+  comparator:
+    name: All root trusted challenges
+    uses: ./.github/workflows/paranoid.yml
+  # The root comparator covers Challenges/*.comparator.json. The FP challenges live in fp/.
   fp:
     name: FP verification (test evidence, not for distribution)
     uses: ./.github/workflows/fp-verification.yml
@@ -46,11 +49,11 @@ jobs:
     uses: ./.github/workflows/f6-historical-baselines.yml
   gate:
     name: Release checks / Lean verification
-    needs: [release, fp, certificates, materialization, c5, md64, qualified, f6, f6_baselines]
+    needs: [release, comparator, fp, certificates, materialization, c5, md64, qualified, f6, f6_baselines]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Require all release jobs to pass
         env:
-          ALL_PASSED: ${{ needs.release.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' && needs.c5.result == 'success' && needs.md64.result == 'success' && needs.qualified.result == 'success' && needs.f6.result == 'success' && needs.f6_baselines.result == 'success' }}
+          ALL_PASSED: ${{ needs.release.result == 'success' && needs.comparator.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' && needs.c5.result == 'success' && needs.md64.result == 'success' && needs.qualified.result == 'success' && needs.f6.result == 'success' && needs.f6_baselines.result == 'success' }}
         run: test "$ALL_PASSED" = true

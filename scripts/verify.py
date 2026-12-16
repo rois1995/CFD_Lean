@@ -3764,8 +3764,8 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
-        # Preserve the exact workflow used to reproduce the archived pins.
-        if hashlib.sha256(active).hexdigest() == "4bb9d613593f99f709762e383941a93f1768783f2de62c4a826ee83027a550be":
+        # Recover the exact prior workflow for archived pins after the CI audit and comparator changes.
+        if hashlib.sha256(active).hexdigest() == "0ef0fef1bb1ef43da29f67c2ff3771dc347156deaae2636853085c7137e9dc4e":
             active = git_blob("bc023afe3144d6c607d205e6b1b4e81d971d41e4", path)
         # Project the separately pinned composability replay for historical comparisons.
         marker = b"      - name: Replay finite-volume compatibility and qualification controls\n"
@@ -6662,6 +6662,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
         "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
         "reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md",
+        ".github/workflows/paranoid.yml",
         ".github/workflows/qualified-release.yml",
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
