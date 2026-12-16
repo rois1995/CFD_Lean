@@ -11,6 +11,7 @@ separate release records.
 | First-order Burgers Rusanov SSPRK3 | The exact FP3 executable SHA-256 selects the administrator-installed record at `/usr/share/cfdlean/fp3-qualified/<sha256>.json`. Its scientific revision and checker are pinned by the accepted native selector. |
 | Periodic uniform HO64 Burgers MUSCL and WENO | Each method has an independent file at `/usr/share/cfdlean/ho-binary64-qualified/<method>/<sha256>.json`. The two method IDs are `burgers-muscl-vanleer-ssprk3` and `burgers-weno-js5-ssprk3`. |
 | Fixed periodic MD64 Burgers and Euler | The captured ordinary solver trace and the route-specific replay executable provide the checked certificate. |
+| Segmented F6 replay from v0.5.0 | The archived cases and native drivers cover the replays recorded in the manifest. Each receipt binds its discrete trajectory, binary, case, method and covered prefix. |
 | Conditional exact entropy | The C5 and MD64 results retain their theorem premises. Native rounded diagnostics and empirical convergence are separate records. |
 
 An otherwise eligible FP3 or HO64 request with a missing or mismatched
@@ -25,15 +26,16 @@ Use a fresh checkout with the pinned Lean and Mathlib toolchain, Linux
 x86-64, Python 3.12, Git, GNU binutils, `bubblewrap` and `gdb`.
 The capture requires the build commands and the native environment
 observations. Use an empty local build directory and the pinned
-dependency cache. For a tagged bundle, check out the verified annotated
-tag from the first-parent history of `origin/main`.
+dependency cache. The repository `VERSION` supplies the product version
+for v0.5.0 and later captures. For a tagged bundle, check out the verified
+annotated tag from the first-parent history of `origin/main`.
 
 ```bash
 git fetch origin main --tags
-git worktree add --detach /tmp/cfdlean-v0.4.0 v0.4.0
-cd /tmp/cfdlean-v0.4.0
+git worktree add --detach /tmp/cfdlean-v0.5.0 v0.5.0
+cd /tmp/cfdlean-v0.5.0
 python3 scripts/capture_qualified_release.py "$PRIVATE_STAGE/payload" \
-  --version v0.4.0 --tag v0.4.0
+  --version v0.5.0 --tag v0.5.0
 python3 scripts/qualified_release.py "$PRIVATE_STAGE/payload" "$PRIVATE_STAGE/bundle" \
   --valid-from "$AUTHORIZED_VALID_FROM_UTC" --expires "$AUTHORIZED_EXPIRES_UTC"
 ```
@@ -93,6 +95,14 @@ records to still be installed. A withdrawal removes the three
 qualification records for the selected executable digest. New eligible
 solver requests then report `native-qualification-unavailable`.
 The solver's runtime checks use those administrator-installed records.
+F6 cases and examples are installed in `current/share/cfdlean/f6` alongside
+the native programs in `current/bin`. Existing case files keep their
+original dispatch. Enable the versioned `segmented_certificate` section
+when starting a new segmented run. Keep each journal paired with the
+binary that wrote it. After an upgrade, use the archived executable from
+that generation or start a new journal with the upgraded executable.
+See the [segmented replay guide](f6-segmented-replay.md).
+
 Signature, expiry and revocation enforcement occurs at install,
 upgrade or rollback. The administrator withdraws an installed
 permission when it expires or should be revoked. Repeat withdrawal
@@ -110,6 +120,20 @@ bundle.
 
 ```bash
 python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$DRAFT_BUNDLE"
+```
+
+For the technical v0.5.0 check, the draft and tagged test bundles can be
+verified under the existing isolated test authority. Pass the previous
+bundle for the upgrade and rollback control. The `--f6-full` option
+runs the installed matrix against the selected package, including
+resumption from a committed checkpoint and rejection of altered data.
+The command records both executable and case digests in the receipts.
+
+```bash
+python3 benchmarks/ReviewCases/qualified_release_install.py \
+  --native-bundle "$CURRENT_TEST_BUNDLE" \
+  --previous-native-bundle "$PREVIOUS_TEST_BUNDLE" \
+  --f6-full --f6-evidence "$PRIVATE_STAGE/f6-install-receipts"
 ```
 
 For authority acceptance, use the actual delivered package with the

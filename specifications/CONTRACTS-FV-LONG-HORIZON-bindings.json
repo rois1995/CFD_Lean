@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "accepted",
+  "planned_bindings": {
+    "FV1DDriver.evolveFixedFrom_append": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"
+  },
+  "results": [
+    {
+      "id": "F6-B1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree"
+    },
+    {
+      "id": "F6-B1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.check_sound"
+    },
+    {
+      "id": "F6-B1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound"
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay.check_sound"
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerLineSegments_sound"
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.eulerLineSegmentMargins_sound"
+    },
+    {
+      "id": "F6-RESUME",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.flattenSegments_sound"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.classifyInterval_sound"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.promoteDyadic_preservesFits"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.changeBoxBasis_sound"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.shadowSlots_l1_le"
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersCartesianSegments_sound"
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound"
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound"
+    },
+    {
+      "id": "F6-RESUME",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"
+    },
+    {
+      "id": "F6-STABILITY",
+      "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound"
+    }
+  ],
+  "comparator": "Challenges/F6.comparator.json",
+  "accepted_revision": "91914556d35160c36ab9fbd81b98fec8cec5ba56",
+  "acceptance_record": "reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md"
+}

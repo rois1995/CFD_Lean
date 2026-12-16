@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "8c14798ceca0af10b45dfef04f9181aed141021a8a18ac9da9cdf6993393b13b"
+RAW_TYPES_SHA256 = "029e5252344af44c5ca55e65d351f34a35e8d07b068756e84c2f9bb2a5e97579"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -417,8 +417,59 @@ def md64_lake_appendix(count):
         for model in MD64_LAKE_TARGETS[:count])
 
 
+F6_NATIVE_PREDECESSOR = "5bcdcfdd5796062bbc7439851eb4c9972401ee3e"
+F6_NATIVE_SCOPE = "specifications/CONTRACTS-FV-LONG-HORIZON-native-pins-proposal.md"
+F6_NATIVE_FREEZE = "378e929bc53a24a8eaf0f89b85ca9656d658e6e0"
+F6_NATIVE_FREEZE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Native-Pins-Freeze.md"
+F6_NATIVE_SOURCE = "7d5969a942224f4d3123e7aae37a5cc7d5b3c1c4"
+F6_NATIVE_LAKE_APPENDIX = b'\n[[lean_exe]]\nname = "cfdlean-f6-replay"\nroot = "F6ReplayMain"\n'
+F6_NATIVE_PINS = {
+    "FV1DUnifiedDriver.lean": ("405d23e5469c7979afa6fe7d2a31c1528145b1c0",
+                             "5493147b8f2928a1b0950cf5fdd7044dfbe354af9f719a656c8bc1f6d4b119a1"),
+    "FVMain.lean": ("bb74eee12d5107934aa7c5dda9299b625cdee207",
+                    "b66074cb6ca7b7301fdad1c1eb68c0a4d48027b69392219031117467bd8c2a8d"),
+    "FV2Main.lean": ("2ba7c9dd8ee4eb28338d3c437312742bee5fd609",
+                     "a3088f1f93ac54869c7b7d0405a4972dec9911119ee5a7321c9f98066876112d"),
+}
+
+
+def f6_pre_native(path, active):
+    """Project only a byte-exact F6 transition to its pinned predecessor."""
+    if path == "lakefile.toml":
+        baseline = git_blob(F6_NATIVE_PREDECESSOR, path)
+        if active == baseline + F6_NATIVE_LAKE_APPENDIX:
+            return baseline
+    pin = F6_NATIVE_PINS.get(path)
+    if (pin and hashlib.sha256(active).hexdigest() == pin[1]
+            and active == git_blob(F6_NATIVE_SOURCE, path)):
+        return git_blob(F6_NATIVE_PREDECESSOR, path)
+    return active
+
+
+def check_f6_native_source_pins():
+    if (read_source(F6_NATIVE_SCOPE) != git_blob(F6_NATIVE_FREEZE, F6_NATIVE_SCOPE)
+            or F6_NATIVE_FREEZE.encode() not in read_source(F6_NATIVE_FREEZE_RECORD)):
+        raise ValueError("F6 native source amendment differs from its independent freeze")
+    for ancestor, descendant in ((F6_NATIVE_PREDECESSOR, F6_NATIVE_FREEZE),
+                                 (F6_NATIVE_FREEZE, F6_NATIVE_SOURCE),
+                                 (F6_NATIVE_SOURCE, "HEAD")):
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant],
+                       check=True)
+    lakefile = read_source("lakefile.toml")
+    if lakefile != git_blob(F6_NATIVE_PREDECESSOR, "lakefile.toml") + F6_NATIVE_LAKE_APPENDIX:
+        raise ValueError("F6 Lake registration differs from the exact control appendix")
+    for path, (blob, digest) in F6_NATIVE_PINS.items():
+        revision_blob = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{F6_NATIVE_SOURCE}:{path}"], text=True).strip()
+        active = read_source(path)
+        if (revision_blob != blob or hashlib.sha256(active).hexdigest() != digest
+                or f6_pre_native(path, active) != git_blob(F6_NATIVE_PREDECESSOR, path)):
+            raise ValueError(f"F6 native driver differs from its exact source pin: {path}")
+
+
 def md64_pre_native(path, active):
     """Where a live successor matches its exact pin, project to the MD64 predecessor."""
+    active = f6_pre_native(path, active)
     if path == "lakefile.toml":
         baseline = git_blob(MD64_NATIVE_BASE, path)
         if active == baseline + md64_lake_appendix(MD64_LAKE_STAGE):
@@ -444,6 +495,7 @@ def md64_pre_block_source(path, active):
 
 
 def check_md64_native_source_pins():
+    check_f6_native_source_pins()
     if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
             or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
         raise ValueError("MD64 native source amendment differs from its independent freeze")
@@ -452,7 +504,7 @@ def check_md64_native_source_pins():
             raise ValueError(f"MD64 changed a retained historical source: {path}")
     for path, pin in md64_driver_pins().items():
         baseline = git_blob(MD64_NATIVE_BASE, path)
-        active = read_source(path)
+        active = f6_pre_native(path, read_source(path))
         if pin is None:
             if active != baseline:
                 raise ValueError(f"Unpinned MD64 active driver: {path}")
@@ -471,7 +523,7 @@ def check_md64_native_source_pins():
                 or md64_pre_block_source(path, active) != git_blob(MD64_NATIVE_BASE, path)):
             raise ValueError(f"MD64 BLK input differs from its reviewed stage pin or ordered imports: {path}")
     path = "lakefile.toml"
-    if read_source(path) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
+    if f6_pre_native(path, read_source(path)) != git_blob(MD64_NATIVE_BASE, path) + md64_lake_appendix(MD64_LAKE_STAGE):
         raise ValueError("MD64 Lake targets differ from the frozen complete stage records")
     path = "FVMain.lean"
     baseline, active = git_blob(MD64_NATIVE_BASE, path), read_source(path)
@@ -1721,6 +1773,68 @@ def md64_catalog_index(rows):
         if not trusted_theorem(row) or not trusted_theorem(rows[binding]) or binding not in row["direct"]:
             raise ValueError(f"MD64 statement is not bound to its audited theorem: {alias}")
     return mapped
+
+
+F6_BINDINGS = "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"
+F6_RESULTS = "specifications/CONTRACTS-FV-LONG-HORIZON-results.json"
+F6_PROPOSAL_FREEZE = "13956b21fd2a6da64d12246429ec66595777642c"
+F6_SHOCK_FREEZE = "ae481da7db0fd49dac8a8ca678e648e367ed2df0"
+F6_ACCEPTED = "91914556d35160c36ab9fbd81b98fec8cec5ba56"
+F6_ACCEPTANCE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md"
+
+
+def f6_catalog_index(rows):
+    for revision, scope, freeze in (
+        (F6_PROPOSAL_FREEZE, "specifications/CONTRACTS-FV-LONG-HORIZON-proposal.md",
+         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md"),
+        (F6_SHOCK_FREEZE, "specifications/CONTRACTS-FV-LONG-HORIZON-euler-shock-proposal.md",
+         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md"),
+    ):
+        if read_source(scope) != git_blob(revision, scope) or revision.encode() not in read_source(freeze):
+            raise ValueError(f"F6 frozen scope differs from its independent review: {scope}")
+    if read_source(F6_RESULTS) != git_blob(F6_SHOCK_FREEZE, F6_RESULTS):
+        raise ValueError("F6 scientific result map differs from its freeze")
+    claims = {record["id"]: record.get("planned_declarations", [])
+              for record in json.loads(read_source(F6_RESULTS))["results"]}
+    data = json.loads(read_source(F6_BINDINGS))
+    reviewed = json.loads(git_blob(F6_ACCEPTED, F6_BINDINGS))
+    reviewed.update(status="accepted", accepted_revision=F6_ACCEPTED, acceptance_record=F6_ACCEPTANCE_RECORD)
+    if (data.get("accepted_revision") != F6_ACCEPTED or data.get("acceptance_record") != F6_ACCEPTANCE_RECORD
+            or F6_ACCEPTED.encode() not in read_source(F6_ACCEPTANCE_RECORD)):
+        raise ValueError("F6 acceptance differs from the independently reviewed revision")
+    index = {}
+    for entry in data["results"]:
+        name, result = entry["theorem"], entry["id"]
+        if name in index or result not in claims or not trusted_theorem(rows[name]):
+            raise ValueError(f"Invalid F6 theorem binding: {name}")
+        index[name] = ("F6", result)
+    alias = {"FV1DDriver.evolveFixedFrom_append": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"}
+    if data["planned_bindings"] != alias:
+        raise ValueError("Invalid F6 accepted driver bridge binding")
+    for result, planned in claims.items():
+        for declaration in planned:
+            if index.get(alias.get(declaration, declaration)) != ("F6", result):
+                raise ValueError(f"Missing planned F6 proof binding: {declaration}")
+    if data != reviewed:
+        raise ValueError("F6 bindings differ from the independently accepted candidate")
+    comparator = json.loads(read_source(data["comparator"]))
+    solution = "CFDLean.Verification.F6Verify"
+    comparator_theorems = {f"{solution}.{name}" for name in (
+        "certifyBurgersLineSegments_sound", "certifyEulerLineSegments_sound",
+        "certifyBurgersCartesianSegments_sound", "certifyEulerCartesianSegments_sound",
+        "eulerLineSegmentMargins_sound", "eulerCartesianSegmentMargins_sound",
+        "burgersLineLegacyStageBounds_agree", "burgersLineShadowSegments_sound")}
+    if (comparator["challenge_module"] != "Challenges.F6" or comparator["solution_module"] != solution
+            or comparator["definition_names"] or set(comparator["permitted_axioms"]) != ALLOWED
+            or (len(comparator["theorem_names"]) != len(comparator_theorems)
+                or set(comparator["theorem_names"]) != comparator_theorems)):
+        raise ValueError("Invalid F6 comparator configuration")
+    for alias in comparator["theorem_names"]:
+        original = "CFDLean.Exec.FV.Contracts.LongHorizon." + alias.rsplit(".", 1)[1]
+        if (alias.rsplit(".", 1)[0] != solution or original not in index
+                or not trusted_theorem(rows[alias]) or original not in rows[alias]["direct"]):
+            raise ValueError(f"F6 comparator statement differs from its implementation: {alias}")
+    return index
 
 
 def catalog_index(milestone, contract):
@@ -6315,6 +6429,7 @@ def main(record_raw_types=False):
     fv_indices["HO64"] = high_order_binary64_catalog_index(rows)
     fv_indices["C5"] = c5_entropy_catalog_index(rows)
     fv_indices["MD64"] = md64_catalog_index(rows)
+    fv_indices["F6"] = f6_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6420,8 +6535,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         if revision != package["rev"] or dirty:
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
-                                     "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
-                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
+                                     "lake-manifest.json", "VERSION", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
+                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "F6ReplayMain.lean",
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean", "FV2Burgers.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
                                      "benchmarks/FV2DIndexedCaseReplay.lean",
@@ -6541,6 +6656,21 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/workflows/qualified-release.yml",
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
+        "benchmarks/ReviewCases/f6_qualified_capture.py",
+        "docs/guides/qualified-release.md",
+        "docs/guides/upgrade-v0.5.md",
+        F6_ACCEPTANCE_RECORD,
+        "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
+        F6_NATIVE_FREEZE_RECORD,
+        "Challenges/F6.comparator.json",
+        "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
+        "benchmarks/ReviewCases/f6_shock_trace.py",
+        "benchmarks/ReviewCases/f6_matrix.py",
+        ".github/workflows/f6-installed-matrix.yml",
+        "docs/guides/f6-segmented-replay.md",
+        "docs/guides/f6-moving-shock.md",
+        ".github/workflows/f6-historical-baselines.yml",
+        "benchmarks/ReviewCases/f6_historical_baselines.py",
     ))
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",

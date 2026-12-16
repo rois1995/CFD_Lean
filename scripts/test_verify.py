@@ -677,9 +677,25 @@ class CatalogTests(unittest.TestCase):
         expected.update(verify.high_order_binary64_catalog_index(rows))
         expected.update(verify.c5_entropy_catalog_index(rows))
         expected.update(verify.md64_catalog_index(rows))
+        expected.update(verify.f6_catalog_index(rows))
         self.assertEqual(verify.check_catalog(catalog, expected, rows, recovered | ho_recovered), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())
+
+
+class F6BindingTests(unittest.TestCase):
+    def test_planned_legacy_agreement_cannot_be_omitted(self):
+        from unittest.mock import patch
+
+        path = verify.F6_BINDINGS
+        read = verify.read_source
+        binding = json.loads(read(path))
+        binding["results"] = [entry for entry in binding["results"]
+                              if not entry["theorem"].endswith("burgersLineLegacyStageBounds_agree")]
+        rows = json.loads((verify.ROOT / "evidence/verification.json").read_text())["declarations"]
+        with patch.object(verify, "read_source", side_effect=lambda f: json.dumps(binding).encode() if f == path else read(f)):
+            with self.assertRaisesRegex(ValueError, "Missing planned F6 proof binding: .*burgersLineLegacyStageBounds_agree"):
+                verify.f6_catalog_index(rows)
 
 
 class MD64SourcePinsTests(unittest.TestCase):

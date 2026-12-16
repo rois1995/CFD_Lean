@@ -1,0 +1,275 @@
+{
+  "status": "proposed",
+  "baseline": "5bcdcfdd5796062bbc7439851eb4c9972401ee3e",
+  "scope": "F6 fixed periodic Rusanov SSPRK3 segmented binary64 native replay",
+  "results": [
+    {
+      "id": "F6-BASE",
+      "claim": "Reproduce method-specific legacy controls and bind the actual stage words.",
+      "stage": "6A",
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "evidence": [
+        "HO64",
+        "MD64",
+        "E1S",
+        "E1W-B",
+        "E1W-E-192"
+      ],
+      "negative": "altered stage word",
+      "expected": {
+        "historical_e1w_e_fe_prefix": 530,
+        "tolerance_steps": 0
+      },
+      "level": "legacy separate and empirical",
+      "principles": [
+        1,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.HighOrderBinary64.CheckedTrace.sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.certifyEulerLinePrefixes_sound"
+      ],
+      "configuration": "case.segmented_certificate (schema v1)",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json"
+    },
+    {
+      "id": "F6-B1-CHAIN",
+      "claim": "Compose a segmented nonconstant Burgers MUSCL SSPRK3 trajectory from decoded genesis.",
+      "stage": "6B",
+      "route": [
+        "fv1d"
+      ],
+      "evidence": [
+        "b1-smooth-muscl-1000"
+      ],
+      "negative": "swap two segments, forge radius or use foreign binary",
+      "expected": {
+        "accepted_steps": 1000,
+        "exact_time": "125/32",
+        "width_max": "1/16777216",
+        "weighted_l1_max": "1/67108864",
+        "component_max": "1/4194304"
+      },
+      "level": "exact-discrete run certificate",
+      "principles": [
+        1,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "configuration": "case.segmented_certificate (schema v1)",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree"
+      ]
+    },
+    {
+      "id": "F6-E1-CHAIN",
+      "claim": "Compose a segmented nonconstant Euler first-order SSPRK3 trajectory from decoded genesis.",
+      "stage": "6B",
+      "route": [
+        "fv1d"
+      ],
+      "evidence": [
+        "e1-contact-first-order-100"
+      ],
+      "negative": "delete or duplicate a segment, change clock or stage slot",
+      "expected": {
+        "accepted_steps": 100,
+        "exact_time": "25/128",
+        "state_floor": "1/16777216",
+        "width_max": "1/16777216",
+        "weighted_l1_max": "1/67108864",
+        "component_max": "1/4194304"
+      },
+      "level": "exact-discrete run certificate",
+      "principles": [
+        1,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "configuration": "case.segmented_certificate (schema v1)",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerLineSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.eulerLineSegmentMargins_sound"
+      ]
+    },
+    {
+      "id": "F6-RESUME",
+      "claim": "Restart recorded fixed-step native runs and verify the continuation from the original case.",
+      "stage": "6B",
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "evidence": [
+        "b1-smooth-muscl-1000",
+        "e1-contact-first-order-100",
+        "b2-sine-first-order-100",
+        "e2-contact-first-order-100"
+      ],
+      "negative": "alter clock, case, geometry, binary or predecessor",
+      "expected": {
+        "native_word_mismatches": 0,
+        "clock_word_mismatches": 0
+      },
+      "level": "native replay and exact-discrete checker",
+      "principles": [
+        1,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "configuration": "case.segmented_certificate (schema v1)",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "FV1DDriver.evolveFixedFrom_append",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.flattenSegments_sound"
+      ]
+    },
+    {
+      "id": "F6-STABILITY",
+      "claim": "Check warm-start enclosure and scalar weighted-L1 propagation within their domains and measure alternate coordinate widths.",
+      "stage": "6C",
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "evidence": [
+        "direct",
+        "shadow-center",
+        "weighted-l1-burgers",
+        "characteristic-euler"
+      ],
+      "negative": "invalid inverse, outside scalar CFL, precision downgrade or recenter-to-point",
+      "expected": {
+        "maximum_precision_bits": 8192,
+        "independent_checked_enclosure_violations": 0
+      },
+      "level": "checked subject to premises, experimental comparisons separately",
+      "principles": [
+        1,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "configuration": "case.segmented_certificate (schema v1)",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.classifyInterval_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.promoteDyadic_preservesFits",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.changeBoxBasis_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound"
+      ]
+    },
+    {
+      "id": "F6-CAMPAIGN",
+      "claim": "Measure six fixed profiles, three spatial methods, three increasing horizons, and first refusal with bounded resources.",
+      "stage": "6D",
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "evidence": [
+        "b1-smooth",
+        "b1-forming-shock",
+        "e1-contact",
+        "e1-shock-tube",
+        "b2-sine",
+        "e2-contact"
+      ],
+      "negative": "force resource limit separately from interval inconclusive",
+      "expected": {
+        "steps": [
+          100,
+          1000,
+          10000
+        ],
+        "methods": [
+          "first-order",
+          "muscl-vanleer",
+          "weno-js5"
+        ],
+        "rss_mib_cap": 4096,
+        "wall_time_seconds_cap": 1800
+      },
+      "level": "measurement plus accepted prefix certificates",
+      "principles": [
+        1,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [],
+      "configuration": "case.segmented_certificate (schema v1)",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersCartesianSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound",
+        "CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound"
+      ]
+    },
+    {
+      "id": "F6-E1-SHOCK-TRACE",
+      "claim": "Bind actual Euler moving-shock stage words and exact comparison metadata for later PDE diagnostics.",
+      "stage": "6A",
+      "route": [
+        "fv1d"
+      ],
+      "evidence": [
+        "e1-moving-shock-trace",
+        "reject-shock-window-metadata",
+        "reject-shock-benchmark-plan"
+      ],
+      "negative": "a changed measurement window or incompatible fixed plan is rejected",
+      "expected": {
+        "native_steps": 8,
+        "exact_physical_time": "1/4",
+        "pde_error_status": "not_computed",
+        "boundary_validity": "pending"
+      },
+      "level": "native capture provenance and exact-discrete F6 replay",
+      "principles": [
+        7,
+        14,
+        17,
+        18
+      ],
+      "declarations": [],
+      "reference_declarations": [
+        "PDEResearch.ShockData.UL_eq",
+        "PDEResearch.ShockData.UR_eq",
+        "PDEResearch.ShockData.rankineHugoniot",
+        "PDEResearch.ShockData.lax1",
+        "PDEResearch.ShockData.shock_isWeakSolution",
+        "PDEResearch.ShockData.shock_isEntropyAdmissible"
+      ],
+      "configuration": "case.segmented_certificate.pde_benchmark = euler1d-moving-shock-v1",
+      "acceptance_matrix": "CONTRACTS-FV-LONG-HORIZON-matrix.json"
+    }
+  ]
+}

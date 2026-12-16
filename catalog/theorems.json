@@ -14999,6 +14999,214 @@
       ],
       "summary": "Accepted thermodynamic margins prove the exact density and pressure floors.",
       "source": "specifications/CONTRACTS-FV-MULTIDIMENSIONAL-results.json (MD64-RUN)"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineLegacyStageBounds_agree",
+      "id": "F6-B1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The F6 and HO64 MUSCL and WENO stage frames and legacy bound projections agree under the common gates at the historical working precisions.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.check_sound",
+      "id": "F6-B1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relates all six accepted scalar line stages to the ordered real SSPRK3 profiles and bounds their discrepancies.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersLineSegments_sound",
+      "id": "F6-B1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Composes scalar line inclusions and stage bounds from the original enclosed state.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay.check_sound",
+      "id": "F6-E1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Encloses the accepted real Euler line stages and checks their thermodynamic floors.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerLineSegments_sound",
+      "id": "F6-E1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Checks every saved Euler line stage against one exact real trajectory across segment boundaries.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.eulerLineSegmentMargins_sound",
+      "id": "F6-E1-CHAIN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Retains the density and pressure floors at each checked Euler line stage across all segments.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.flattenSegments_sound",
+      "id": "F6-RESUME",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Certifies the decoded step sequence and telescopes inclusions over the ordered segments.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.classifyInterval_sound",
+      "id": "F6-STABILITY",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Distinguishes proven acceptance and proven refusal for a two-sided interval bound.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.promoteDyadic_preservesFits",
+      "id": "F6-STABILITY",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward re-expression at higher precision preserves the inherited enclosure.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.changeBoxBasis_sound",
+      "id": "F6-STABILITY",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A checked rational inverse transports the old enclosure through the basis and its inverse.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.shadowSlots_l1_le",
+      "id": "F6-STABILITY",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "First-order periodic Burgers under the shared-box CFL contracts the discrepancy at every real SSPRK3 stage.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyBurgersCartesianSegments_sound",
+      "id": "F6-CAMPAIGN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Composes the Cartesian Burgers stage-certificate relations and exact elapsed time across segments.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.certifyEulerCartesianSegments_sound",
+      "id": "F6-CAMPAIGN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Composes Cartesian Euler stage certificates for the exact-discrete reference.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound",
+      "id": "F6-CAMPAIGN",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Retains the thermodynamic floors at each checked Euler Cartesian stage across segment boundaries.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append",
+      "id": "F6-RESUME",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Splitting the fixed scheduled evolution preserves the order of effects and the resulting cursor.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 native pinned driver"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound",
+      "id": "F6-STABILITY",
+      "milestone": "F6",
+      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each accepted shadow report has six checked stage bounds on the exact trajectory from decoded genesis.",
+      "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
     }
   ]
 }

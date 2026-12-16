@@ -1146,4 +1146,118 @@ def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan :
     IO (Except String (Nat × Float × Array S × StageCfl)) :=
   evolveWithLegacyPreparation physics options plan h initial save none
 
+/-- State at a complete native fixed-step boundary. -/
+structure FixedCursor (S : Type) where
+  number : Nat
+  time : Float
+  state : Array S
+  summary : StageCfl := {}
+
+structure FixedObservation (S : Type) where
+  saved : SavedStep S
+  slots : Vector (Array S) 6
+
+/-- Iterate the very same scheduled action before and after a checkpoint. -/
+def evolveFixedFrom {M : Type → Type} [Monad M] {S : Type}
+    (advance : FixedCursor S → M (FixedCursor S)) : Nat → FixedCursor S → M (FixedCursor S)
+  | 0, cursor => pure cursor
+  | k + 1, cursor => do
+    let next ← advance cursor
+    evolveFixedFrom advance k next
+
+theorem evolveFixedFrom_append {M : Type → Type} [Monad M] [LawfulMonad M] {S : Type}
+    (advance : FixedCursor S → M (FixedCursor S)) (first remaining : Nat) (cursor : FixedCursor S) :
+    evolveFixedFrom advance (first + remaining) cursor =
+      (evolveFixedFrom advance first cursor >>= evolveFixedFrom advance remaining) := by
+  induction first generalizing cursor with
+  | zero => simp [evolveFixedFrom]
+  | succ first ih =>
+    simp [Nat.succ_add, evolveFixedFrom, ih, bind_assoc]
+
+private def fixedFrame {M : Type → Type} [Monad M] {S : Type}
+    (action : Nat → Array S → M (Array S))
+    (blend : Float → Array S → Float → Array S → Array S) (initial : Array S) :
+    M (Vector (Array S) 6) :=
+  FV.runTableau.evaluate (FV.ssprk3Tableau (0 : Float)) (T := Unit)
+    (fun _ _ _ => ()) (fun label _ _ state => action (if label.val = 3 then 3 else label.val + 1) state)
+    (fun _ a l b r => pure (blend a l b r)) () () initial 5 (Nat.le_refl 5)
+
+theorem fixedFrame_observedStep {M : Type → Type} [Monad M] {S : Type}
+    (observe : Nat → Array S → M Unit) (forward : Array S → Array S)
+    (blend : Float → Array S → Float → Array S → Array S) (initial : Array S) :
+    (do
+      let slots ← fixedFrame (fun i state => do observe i state; pure (forward state)) blend initial
+      pure slots[5]) = observedStep .ssprk3 observe forward blend initial := by
+  rfl
+
+private def capturedStage {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (legacyPrepare : Option (LegacyPreparation physics)) (h dt : Float) (step : Nat)
+    (stage : Nat) (state : Array S) : StateT StageCfl (Except String) (Array S) :=
+  match legacyPrepare with
+  | none => do
+    observeStage physics options h dt step stage state
+    pure (physics.fe dt state)
+  | some prepare =>
+    preparedStage (requireLegacyPrepared physics prepare) (advanceLegacyPrepared options h)
+      none dt step stage state
+
+private theorem fixedFrame_legacyPrepared {S : Type} (physics : Physics S)
+    (options : NumericalOptions) (prepare : LegacyPreparation physics)
+    (h dt : Float) (step : Nat) (state : Array S) :
+    (do
+      let slots ← fixedFrame (capturedStage physics options (some prepare) h dt step) physics.blend state
+      pure slots[5]) =
+    preparedTableau physics .ssprk3 (requireLegacyPrepared physics prepare)
+      (advanceLegacyPrepared options h) none dt step state := by
+  simp [fixedFrame, capturedStage, preparedTableau, FV.runTableau, FV.runTableau.evaluate,
+    FV.ssprk3Tableau, Fin.cases, Fin.induction, Fin.induction.go]
+  rfl
+
+private def fixedObservation {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (legacyPrepare : Option (LegacyPreparation physics)) (plan : Plan)
+    (h : Float) (cursor : FixedCursor S) : Except String (FixedObservation S × StageCfl) := do
+  let step := cursor.number + 1
+  let (dt, time, final) ← scheduledStep options plan h cursor.time step
+    (fun _ => (checkedRadius physics step "1" cursor.state).map Prod.fst)
+  let (slots, stages) ← (fixedFrame (capturedStage physics options legacyPrepare h dt step)
+    physics.blend cursor.state).run {}
+  let next := slots[5]
+  checkState physics step "final" next
+  let saved : SavedStep S := ⟨step, time, dt, stages.maximum, final, cursor.state, next⟩
+  let previous := cursor.summary
+  return (⟨saved, slots⟩, ⟨max previous.maximum stages.maximum, previous.abovePlanned + stages.abovePlanned,
+    previous.scaledCells + stages.scaledCells, previous.limitedCells + stages.limitedCells⟩)
+
+/-- The F6 opt-in explicit plan retains the stage CFL controls of the ordinary
+driver and fixes the represented timestep before the initial state is advanced. -/
+def planExplicitFixed {S : Type} (options : NumericalOptions) (physics : Physics S)
+    (dt : Float) (initial : Array S) : Except String Plan := do
+  let .fixedSteps count := options.schedule | throw "fixed-step plan required"
+  unless count ≤ maxSteps do throw stepCapMessage
+  unless dt.isFinite && 0 < dt && (count.toFloat * dt).isFinite do throw "invalid fixed timestep"
+  checkState physics 0 "initial" initial
+  return ⟨some count, some dt⟩
+
+/-- Expose the six states emitted by the shared evaluator. The end index is
+a capture boundary, so an early checkpoint does not change the original plan. -/
+def evolveCapturedFixed {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
+    (h : Float) (cursor : FixedCursor S) (stopIndex : Nat) (save : FixedObservation S → IO Unit)
+    (legacyPrepare : Option (LegacyPreparation physics) := none) :
+    IO (Except String (FixedCursor S)) := do
+  let .fixedSteps count := options.schedule | return .error "fixed-step plan required"
+  let some dt := plan.dt | return .error "fixed timestep required"
+  let .ssprk3 := options.integrator | return .error "unsupported fixed-stage capture"
+  unless physics.guarded.isNone do
+    return .error "unsupported fixed-stage capture"
+  unless plan.count == some count && cursor.number ≤ stopIndex && stopIndex ≤ count &&
+      (cursor.number.toFloat * dt).toBits == cursor.time.toBits do
+    return .error "invalid fixed-step cursor"
+  let advance (previous : FixedCursor S) : ExceptT String IO (FixedCursor S) := ExceptT.mk do
+    match fixedObservation physics options legacyPrepare plan h previous with
+    | .error problem => return .error problem
+    | .ok (observed, summary) =>
+      save observed
+      return .ok ⟨observed.saved.number, observed.saved.time, observed.saved.output, summary⟩
+  (evolveFixedFrom advance (stopIndex - cursor.number) cursor).run
+
 end FV1DDriver

@@ -162,3 +162,7 @@ root = "MD64EulerLineReplay"
 name = "md64EulerCartesianReplay"
 srcDir = "benchmarks"
 root = "MD64EulerCartesianReplay"
+
+[[lean_exe]]
+name = "cfdlean-f6-replay"
+root = "F6ReplayMain"
