@@ -310,7 +310,7 @@ class PolicyTests(unittest.TestCase):
                              self.second_bin if after else self.first_bin)
 
 
-def check_installed_f6(installation, evidence, full):
+def check_installed_f6(installation, evidence, full, workers=1):
     from f6_matrix import MATRIX, compare_receipts, read_json
 
     matrix = read_json(MATRIX)
@@ -326,9 +326,8 @@ def check_installed_f6(installation, evidence, full):
                         "--evidence", str(evidence / row_id)], check=True)
 
     # Run certificates before the concurrent controls and long-horizon campaigns.
-    for row in rows:
-        if row["kind"] == "installed":
-            run(row["id"])
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(run, (row["id"] for row in rows if row["kind"] == "installed")))
     with ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(run, (row["id"] for row in rows if row["kind"] != "installed")))
     if full:
@@ -336,7 +335,7 @@ def check_installed_f6(installation, evidence, full):
     return {row["id"]: package.sha256(evidence / row["id"] / "receipt.json") for row in rows}
 
 
-def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None):
+def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None, f6_workers=1):
     from fp3_run_native_replay import DT, DX, INITIAL, STEPS, Q, fixture, stage_majorants, word
     from high_order_binary64_native_replay import KEY, REQUEST, case
 
@@ -401,7 +400,8 @@ def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None):
             results[name] = {"installed": accepted["status"], "swapped": refused["reason"]}
         f6 = None
         if package.includes_f6(manifest["source"]):
-            f6 = check_installed_f6(installation.resolve(), f6_evidence or work / "f6-acceptance", f6_full)
+            f6 = check_installed_f6(installation.resolve(), f6_evidence or work / "f6-acceptance",
+                                    f6_full, f6_workers)
         assert len(installer.withdraw(root, binary)) == 3
         for name, spec, key, request in fixtures:
             refused = invoke(spec, key, request, records)
@@ -424,10 +424,11 @@ if __name__ == "__main__":
     parser.add_argument("--previous-native-bundle", type=Path)
     parser.add_argument("--f6-full", action="store_true", help="repeat the entire matrix on the installed package")
     parser.add_argument("--f6-evidence", type=Path)
+    parser.add_argument("--f6-workers", type=int, choices=(1, 2), default=1)
     arguments = parser.parse_args()
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(PolicyTests)
     if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
         sys.exit(1)
     if arguments.native_bundle:
         native_smoke(arguments.native_bundle, arguments.previous_native_bundle,
-                     arguments.f6_full, arguments.f6_evidence)
+                     arguments.f6_full, arguments.f6_evidence, arguments.f6_workers)

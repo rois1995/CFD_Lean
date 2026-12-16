@@ -51,15 +51,17 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
       - name: Build and capture native replay evidence
+        id: capture
         run: |
           set -euo pipefail
           payload="$RUNNER_TEMP/qualified-payload"
           version=$(cat VERSION)
           workers=1
-          if [[ $(nproc) -ge 4 ]] && awk '/^MemAvailable:/ {exit !($2 >= 12*1024*1024)}' /proc/meminfo; then
+          if [[ $(nproc) -ge 4 ]] && awk '$1 == "MemAvailable:" { available=$2 } END { exit !(available >= 12*1024*1024) }' /proc/meminfo; then
             workers=2
           fi
           echo "F6 capture workers: $workers"
+          echo "workers=$workers" >> "$GITHUB_OUTPUT"
           python3 scripts/capture_qualified_release.py "$payload" --version "$version" --f6-workers "$workers"
       - name: Assemble and verify the exact native draft fixture
         run: |
@@ -81,10 +83,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/qualified-public-receipt"
           cp "$first/manifest.json" "$RUNNER_TEMP/qualified-public-receipt/manifest-not-for-distribution.json"
       - name: Test authenticated staged installation and exact solver refusals
+        env:
+          F6_WORKERS: ${{ steps.capture.outputs.workers }}
         run: |
           set -euo pipefail
           python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$RUNNER_TEMP/bundle-first" \
-            --f6-evidence "$RUNNER_TEMP/qualified-f6-install-test" \
+            --f6-evidence "$RUNNER_TEMP/qualified-f6-install-test" --f6-workers "$F6_WORKERS" \
             | tee "$RUNNER_TEMP/qualified-public-receipt/install-test-not-for-distribution.json"
       - name: Upload the unsigned draft receipt marked not for distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
