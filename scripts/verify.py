@@ -2119,18 +2119,22 @@ def raw_types_record(types):
         "theorems": types}, indent=2, ensure_ascii=False) + "\n"
 
 
+class RawTypePinMismatch(ValueError):
+    """The raw type could be recorded after the verifier has checked its declaration."""
+
+
 def check_raw_types(types, data):
     """The pinned file covers exactly the promised theorems and every pretty and raw type is unchanged."""
     if hashlib.sha256(data).hexdigest() != RAW_TYPES_SHA256:
-        raise ValueError("Raw type pin differs from the pinned file")
+        raise RawTypePinMismatch("Raw type pin differs from the pinned file")
     pinned = json.loads(data)["theorems"]
     if set(pinned) != set(types):
-        raise ValueError("Raw type pin does not cover exactly the promised theorems")
+        raise RawTypePinMismatch("Raw type pin does not cover exactly the promised theorems")
     for name, entry in types.items():
         if pinned[name]["raw_type"] != entry["raw_type"]:
-            raise ValueError(f"Promised theorem raw type changed: {name}")
+            raise RawTypePinMismatch(f"Promised theorem raw type changed: {name}")
         if pinned[name]["type"] != entry["type"]:
-            raise ValueError(f"Promised theorem type changed: {name}")
+            raise RawTypePinMismatch(f"Promised theorem type changed: {name}")
     return len(types)
 
 
@@ -3760,6 +3764,9 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
+        # Recover the exact prior workflow for archived pins after the CI audit and comparator changes.
+        if hashlib.sha256(active).hexdigest() == "aa1085551feed12eb6b89ea01a459edabede0bff812a116f9d4904a01c901f2b":
+            active = git_blob("bc023afe3144d6c607d205e6b1b4e81d971d41e4", path)
         # Project the separately pinned composability replay for historical comparisons.
         marker = b"      - name: Replay finite-volume compatibility and qualification controls\n"
         tail = b"      - name: Build Burgers modules\n"
@@ -5843,6 +5850,8 @@ def main(record_raw_types=False):
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
+    if result.returncode:
+        print(result.stdout, end="", file=sys.stderr)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
@@ -6653,6 +6662,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FV-Multidimensional-Acceptance.md",
         "reviews/CONTRACTS/FV-Qualified-Release-Contract-Freeze.md",
         "reviews/CONTRACTS/FV-Qualified-Release-Acceptance.md",
+        ".github/workflows/paranoid.yml",
         ".github/workflows/qualified-release.yml",
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
@@ -6763,4 +6773,8 @@ open CFDLean.Exec.FV.Contracts.Certification
 
 
 if __name__ == "__main__":
-    main(record_raw_types=sys.argv[1:] == ["--record-raw-types"])
+    try:
+        main(record_raw_types=sys.argv[1:] == ["--record-raw-types"])
+    except RawTypePinMismatch as error:
+        print(error, file=sys.stderr)
+        sys.exit(3)
