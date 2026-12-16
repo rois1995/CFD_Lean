@@ -6,6 +6,7 @@ import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
+import CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineFaces
 import FV1DUnifiedDriver
 import CaseFile
@@ -326,6 +327,8 @@ private structure RunSetup where
   certificateUnavailable : Option String := none
   invariantDomain : Option CaseFile.InvariantDomain := none
   nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request := none
+  f6 : Option (FV.Contracts.LongHorizon.CaseSettings × FV.Contracts.LongHorizon.Command) := none
+  shockMetadata : Option Json := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -336,6 +339,30 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     (request : Option FV.Contracts.Certification.GuaranteeRequest)
     (nativeBranches : Array S → Except String Json := fun _ => .ok .null) : IO UInt32 := do
   let h := if setup.flux == "hll" || setup.invariantDomain.isSome then 1 else minArray w
+  if let some (settings, command) := setup.f6 then
+    let some digest := caseSourceDigest setup.extra | return ← FV.Contracts.LongHorizon.rejectNative "case-identity"
+    let word := CaseFile.word
+    let modelName := match model with
+      | .burgers => "burgers"
+      | .euler => "euler"
+      | .advection => "advection"
+    let reconstruction := match r with
+      | .firstOrder => "first-order"
+      | .muscl .vanLeer => "muscl"
+      | .wenoJS5 _ => "weno-js5"
+      | _ => "unsupported"
+    let epsilon := match r with | .wenoJS5 e => some (word e) | _ => none
+    let metadata := Json.mkObj [
+      ("driver", toJson "fv1d"), ("model", toJson modelName), ("flux", toJson setup.flux),
+      ("reconstruction", toJson reconstruction), ("width_words", toJson (w.map word)),
+      ("gamma_word", toJson (setup.gamma.map word)), ("weno_epsilon_word", toJson epsilon),
+      ("components", toJson columns), ("n", toJson w.size), ("geometry", toJson setup.meshKind),
+      ("cfl_max_word", toJson (word options.cflMax))]
+    let metadata := match setup.shockMetadata with
+      | none => metadata
+      | some shock => metadata.setObjVal! "pde_benchmark" shock
+    return ← FV.Contracts.LongHorizon.runCaptureCommand
+      ⟨physics, options, h, initial, row, nativeBranches, none, digest, metadata⟩ settings command
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
     | .error msg =>
@@ -515,7 +542,8 @@ private def wordsSha256 (words : Array String) : String :=
 private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : CaseFile.Resolved)
     (cellsOverride snapshotOverride : Option Nat) (dump : Bool) (output : Option RunOutput.Options)
     (args : List String) (request : Option FV.Contracts.Certification.GuaranteeRequest)
-    (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request) : IO UInt32 := do
+    (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request)
+    (f6 : Option (FV.Contracts.LongHorizon.CaseSettings × FV.Contracts.LongHorizon.Command)) : IO UInt32 := do
   let c := res.case
   let n := res.mesh.widths.size
   let r : FV1D.ReconstructionOption Float := match c.scheme with
@@ -549,6 +577,12 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     | some e => do
       let state ← CaseFile.sample "$.exact_solution" c.model consts res.mesh e t
       pure (some (state.map (·.toList)))
+  let shockMetadata ←
+    if f6.any (·.1.shockBenchmark) then
+      match FV.Contracts.LongHorizon.shockMetadata c res.mesh with
+      | .ok record => pure (some record)
+      | .error msg => return ← FV.Contracts.LongHorizon.rejectNative msg
+    else pure none
   let components := CaseFile.components c.model
   let stateWords := (List.range components.length).toArray.flatMap fun k =>
     res.initial.map fun q => CaseFile.word q[k]!
@@ -586,7 +620,7 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     let setup := match c.scheme with
       | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
       | _ => setup
-    driveUnified model physics initial columns row reference certificates r mesh w xs setup dump options output args
+    driveUnified model physics initial columns row reference certificates r mesh w xs { setup with f6, shockMetadata } dump options output args
       ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request nativeBranches
   let dispatch : IO UInt32 ← match c.model with
   | .burgers => do
@@ -654,7 +688,8 @@ private def md64LineEligible (c : CaseFile.Case) : Bool :=
 
 /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
 private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options)
-    (request : Option FV.Contracts.Certification.GuaranteeRequest) (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request) :
+    (request : Option FV.Contracts.Certification.GuaranteeRequest) (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request)
+    (f6Command : Option FV.Contracts.LongHorizon.Command) :
     IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
@@ -667,10 +702,28 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
     | .error e => return ← bad e
   let bytes ← try IO.FS.readBinFile path catch e => return ← invalid s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← invalid s!"{path} is not valid UTF-8"
-  let c ← match CaseFile.decode text with
+  let (f6, caseText) ← match f6Command with
+    | none => pure (none, text)
+    | some command =>
+      if cells.isSome || output.isSome || dump || request.isSome || nativeTrace.isSome then
+        return ← FV.Contracts.LongHorizon.rejectNative "incompatible-options"
+      match (Json.parse text).bind FV.Contracts.LongHorizon.decodeCaseSettings with
+      | .error msg => return ← FV.Contracts.LongHorizon.rejectNative msg
+      | .ok (settings, legacy) => pure (some (settings, command), legacy.compress)
+  let c ← match CaseFile.decode caseText with
     | .ok c => pure c
     | .error e => return ← invalid e
   if nativeTrace.isSome && !md64LineEligible c then return ← invalid "md64: unsupported-route"
+  if f6.isSome then
+    let uniform := match c.grading with | .uniform => true | _ => false
+    let supportedModel := match c.model with | .burgers | .euler _ => true | _ => false
+    let supportedScheme := match c.scheme with
+      | .firstOrder => c.cells ≥ 2
+      | .muscl name => name == "vanleer" && c.cells ≥ 3
+      | .weno _ => c.cells ≥ 6
+    unless uniform && supportedModel && supportedScheme && c.cells ≤ 64 &&
+        c.invariantDomain.isNone && c.flux != some .hll do
+      return ← FV.Contracts.LongHorizon.rejectNative "unsupported-route"
   if let .muscl "barth-jespersen" := c.scheme then
     let budget := output.any (fun o => o.e1Budget.isSome || o.e1sBudget.isSome || o.interval.isSome || o.eulerInterval.isSome)
     if c.invariantDomain.isNone && (request.isSome || budget) then
@@ -690,12 +743,15 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   let output := output.map fun o => match snapshotOverride, c.snapshotEvery with
     | none, some k => { o with every := k }
     | _, _ => o
-  runCase path bytes content res cells snapshotOverride dump output args request nativeTrace
+  runCase path bytes content res cells snapshotOverride dump output args request nativeTrace f6
 
 def main (args : List String) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
+  let (args, f6) ← match FV.Contracts.LongHorizon.parseCommand args with
+    | .ok parsed => pure parsed
+    | .error msg => return ← FV.Contracts.LongHorizon.rejectNative msg
   let (args, nativeTrace) ← match FV.Contracts.Multidimensional.NativeCapture.parseOption args with
     | .ok result => pure result
     | .error msg => return ← bad msg
@@ -714,4 +770,4 @@ def main (args : List String) : IO UInt32 := do
       match FV.Contracts.Certification.parseGuarantees bytes with
       | .error msg => return ← bad msg
       | .ok value => pure (some value)
-  caseMain rawArgs args output request nativeTrace
+  caseMain rawArgs args output request nativeTrace f6

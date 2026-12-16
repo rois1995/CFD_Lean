@@ -1,0 +1,182 @@
+name: F6 installed native matrix
+
+on:
+  pull_request:
+    branches: [develop, main, 'feat/**', 'proposal/**']
+    paths:
+      - '.github/workflows/f6-installed-matrix.yml'
+      - 'benchmarks/ReviewCases/f6_*.py'
+      - 'CFDLean/Exec/FV/Contracts/LongHorizon/**'
+      - 'CFDLean/Verification/F6*.lean'
+      - 'Challenges/F6*'
+      - 'specifications/CONTRACTS-FV-LONG-HORIZON-*.json'
+      - 'specifications/fixtures/f06/**'
+      - 'FV1DUnifiedDriver.lean'
+      - 'FVMain.lean'
+      - 'FV2Main.lean'
+      - 'F6ReplayMain.lean'
+      - 'lakefile.toml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f6-installed-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+
+jobs:
+  build:
+    name: Build F6 production executables and stage case files
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    outputs:
+      short: ${{ steps.matrix.outputs.short }}
+      campaign: ${{ steps.matrix.outputs.campaign }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: matrix
+        name: Validate installed coverage and generate the job matrix
+        run: |
+          echo "short=$(python3 benchmarks/ReviewCases/f6_matrix.py --identify short)" >> "$GITHUB_OUTPUT"
+          echo "campaign=$(python3 benchmarks/ReviewCases/f6_matrix.py --identify campaign)" >> "$GITHUB_OUTPUT"
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and bind the isolated installation to the exact checkout
+        env:
+          LEAN_NUM_THREADS: 2
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          timeout --kill-after=5s 7200 ~/.elan/bin/lake build --wfail fv1d fv2d cfdlean-f6-replay
+          python3 benchmarks/ReviewCases/f6_matrix.py --stage "$RUNNER_TEMP/f6-installed"
+          git merge-base --is-ancestor "$CANDIDATE_HEAD" HEAD
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$RUNNER_TEMP/f6-installed/revision.txt"
+          cd "$RUNNER_TEMP"
+          tar -cf f6-installed.tar f6-installed
+          sha256sum f6-installed.tar > f6-installed.tar.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f6-build-test-only
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/f6-installed.tar
+            ${{ runner.temp }}/f6-installed.tar.sha256
+          if-no-files-found: error
+
+  installed:
+    name: Installed F6 / ${{ matrix.row }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        row: ${{ fromJSON(needs.build.outputs.short) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f6-build-test-only
+          path: ${{ runner.temp }}
+      - name: Run isolated installed row
+        env:
+          ROW: ${{ matrix.row }}
+        run: |
+          (cd "$RUNNER_TEMP" && sha256sum -c f6-installed.tar.sha256 && tar -xf f6-installed.tar)
+          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f6-installed/revision.txt")"
+          python3 benchmarks/ReviewCases/f6_matrix.py --row "$ROW" --install "$RUNNER_TEMP/f6-installed" --evidence "$RUNNER_TEMP/receipt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f6-receipt-${{ matrix.row }}
+          path: ${{ runner.temp }}/receipt
+          if-no-files-found: warn
+
+  campaign:
+    name: F6 long horizon / ${{ matrix.row }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        row: ${{ fromJSON(needs.build.outputs.campaign) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f6-build-test-only
+          path: ${{ runner.temp }}
+      - name: Run the frozen long-horizon case
+        env:
+          ROW: ${{ matrix.row }}
+        run: |
+          (cd "$RUNNER_TEMP" && sha256sum -c f6-installed.tar.sha256 && tar -xf f6-installed.tar)
+          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f6-installed/revision.txt")"
+          python3 benchmarks/ReviewCases/f6_matrix.py --row "$ROW" --install "$RUNNER_TEMP/f6-installed" --evidence "$RUNNER_TEMP/receipt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f6-receipt-${{ matrix.row }}
+          path: ${{ runner.temp }}/receipt
+          if-no-files-found: warn
+
+  coverage:
+    name: Check F6 matrix coverage and cross-row comparisons
+    runs-on: ubuntu-latest
+    needs: [installed, campaign, comparator]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: f6-receipt-*
+          path: ${{ runner.temp }}/receipts
+      - run: python3 benchmarks/ReviewCases/f6_matrix.py --audit-receipts "$RUNNER_TEMP/receipts"
+
+  comparator:
+    name: Paranoid comparator for the F6 segment bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compare exact theorem statements with the external kernels
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          mkdir -p "$RUNNER_TEMP/f6-comparator"
+          ~/.elan/bin/lake build CFDLean.Verification.F6Verify Challenges.F6
+          ~/.elan/bin/lake comparator --paranoid --config Challenges/F6.comparator.json 2>&1 | tee "$RUNNER_TEMP/f6-comparator/comparator.log"
+          git rev-parse HEAD 'HEAD^{tree}' > "$RUNNER_TEMP/f6-comparator/revision.txt"
+          sha256sum Challenges/F6.comparator.json lean-toolchain lake-manifest.json >> "$RUNNER_TEMP/f6-comparator/revision.txt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f6-comparator-evidence
+          path: ${{ runner.temp }}/f6-comparator
+          if-no-files-found: warn

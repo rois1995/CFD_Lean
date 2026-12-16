@@ -1,0 +1,56 @@
+name: F6A historical baselines
+
+on:
+  pull_request:
+    branches: [develop, 'proposal/**', 'feat/**']
+    paths:
+      - '.github/workflows/f6-historical-baselines.yml'
+      - 'benchmarks/ReviewCases/f6_historical_baselines.py'
+      - 'specifications/CONTRACTS-FV-LONG-HORIZON-matrix.json'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f6-historical-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 270
+    env:
+      LEAN_NUM_THREADS: 2
+      PYTHONDONTWRITEBYTECODE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Prepare isolated fixture runtime and build the native baseline executables
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          timeout 7200 ~/.elan/bin/lake build --wfail fv1d fv2d e1SSPRK3Replay e1WBReplay \
+            md64BurgersReplay md64EulerLineReplay md64EulerCartesianReplay
+      - name: Compare all seven frozen historical rows
+        run: |
+          python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
+          python3 benchmarks/ReviewCases/f6_historical_baselines.py \
+            --toolchain "$(~/.elan/bin/lean --print-prefix)" \
+            --output "$RUNNER_TEMP/f6-historical-baselines"
+      - name: Upload historical test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f6-historical-baselines-not-for-distribution
+          path: ${{ runner.temp }}/f6-historical-baselines
+          if-no-files-found: warn

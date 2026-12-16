@@ -154,7 +154,7 @@
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
-      "count": 25
+      "count": 30
     },
     {
       "source": "Exec",
@@ -172,7 +172,7 @@
       "source": "Exec",
       "target": "Entry points",
       "kind": "import",
-      "count": 10
+      "count": 14
     },
     {
       "source": "Exec",
@@ -364,7 +364,7 @@
       "source": "Verification",
       "target": "Exec",
       "kind": "import",
-      "count": 100
+      "count": 108
     },
     {
       "source": "Verification",

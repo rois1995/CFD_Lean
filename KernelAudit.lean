@@ -13,6 +13,13 @@ import CFDLean.Verification.FVMultidimensionalBurgers
 import CFDLean.Verification.FVMultidimensionalEulerLine
 import CFDLean.Verification.FVMultidimensionalEulerCartesian
 import CFDLean.Verification.MD64Verify
+import CFDLean.Verification.F6Verify
+import CFDLean.Verification.FVLongHorizon
+import CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun
+import CFDLean.Exec.FV.Contracts.LongHorizon.Basis
+import CFDLean.Exec.FV.Contracts.LongHorizon.Precision
+import CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages
+import CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay
 import CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture
 import CFDLean.Verification.BurgersE0SharedVerify
 import CFDLean.Verification.BurgersE0bVerify
