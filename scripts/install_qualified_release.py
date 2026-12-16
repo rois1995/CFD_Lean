@@ -17,9 +17,10 @@ import tarfile
 import tempfile
 
 from qualified_release import (
-    BINARIES, FP3, HO64_THEOREMS, RELEASE_REVIEWS, TARGET, QualificationError,
+    FP3, HO64_THEOREMS, TARGET, QualificationError,
     canonical_json, decode_json, inventory, is_hex, method_bindings, record_paths,
-    required_context_files, require, safe_member, sha256, source_metadata, utc_time, validate_source,
+    package_binaries, package_required_files, package_reviews, require, safe_member, sha256,
+    source_metadata, utc_time, validate_source,
 )
 
 
@@ -108,15 +109,14 @@ def validate_manifest(manifest, data):
             and archive["name"] == "payload.tar.gz" and type(archive["size"]) is int and archive["size"] > 0
             and is_hex(archive["sha256"], 64), "invalid signed archive identity")
     files = manifest["files"]
-    require(isinstance(files, dict) and BINARIES | required_context_files(source["stage"]) <= files.keys(),
+    require(isinstance(files, dict) and package_required_files(source) <= files.keys(),
             "signed manifest omits required package members")
+    binaries = package_binaries(source)
     for name, info in files.items():
         require(safe_member(name) and isinstance(info, dict) and set(info) == {"sha256", "size", "mode"}
                 and type(info["size"]) is int and info["size"] >= 0 and is_hex(info["sha256"], 64)
-                and info["mode"] == (0o755 if name in BINARIES else 0o644), f"invalid signed member {name}")
-    expected_reviews = {key: {"commit": commit, "verdict_sha256": verdict}
-                        for key, (commit, verdict) in RELEASE_REVIEWS.items()}
-    require(manifest["scientific_reviews"] == expected_reviews, "scientific acceptance references differ")
+                and info["mode"] == (0o755 if name in binaries else 0o644), f"invalid signed member {name}")
+    require(manifest["scientific_reviews"] == package_reviews(source), "scientific acceptance references differ")
 
 
 def check_validity(manifest):

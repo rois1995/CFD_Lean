@@ -12,8 +12,9 @@ import sys
 import tempfile
 
 from qualified_release import (
-    BINARIES, FLAGS, FP3, FP3_PIN, HO64_PIN, MD64_ROUTES, MUSCL, TARGET, TOOLCHAIN, WENO,
-    QualificationError, canonical_json, read_json, record_paths, require, required_context_files,
+    F6_REVISION, FLAGS, FP3, FP3_PIN, HO64_PIN, MD64_ROUTES, MUSCL, TARGET, TOOLCHAIN, WENO,
+    QualificationError, canonical_json, includes_f6, package_binaries, package_required_files,
+    read_json, record_paths, require,
     sha256, source_metadata,
 )
 
@@ -66,9 +67,10 @@ def record_source(payload, version, tag):
     return source_metadata(payload)
 
 
-def build(payload, compiler, executable_directory):
+def build(payload, compiler, executable_directory, source):
     log = payload / "logs/build.log"
-    targets = sorted(Path(name).name for name in BINARIES)
+    binaries = package_binaries(source)
+    targets = sorted(Path(name).name for name in binaries)
     try:
         with log.open("wb") as stream:
             run("lake", "-v", "build", "--wfail", *targets, stdout=stream, stderr=subprocess.STDOUT)
@@ -82,7 +84,7 @@ def build(payload, compiler, executable_directory):
     (payload / "logs/compiler-commands.txt").write_text("\n".join(fp_commands) + "\n")
     (payload / "logs/linker-command.txt").write_text("\n".join(links) + "\n")
     shutil.copyfile(executable_directory / "fv1d.rsp", payload / "logs/fv1d-linker-arguments.rsp")
-    for name in sorted(BINARIES):
+    for name in sorted(binaries):
         destination = payload / name
         shutil.copyfile(executable_directory / destination.name, destination)
         destination.chmod(0o755)
@@ -169,6 +171,10 @@ def capture(payload, version, tag):
         for name in ("bin", "metadata", "logs", "replay"):
             (staging / name).mkdir(parents=True, exist_ok=True)
         source = record_source(staging, version, tag)
+        if includes_f6(source):
+            version_file = ROOT / "VERSION"
+            require(version_file.read_text().strip() == source["version"], "product VERSION does not match the capture")
+            shutil.copyfile(version_file, staging / "metadata/product-version.txt")
         for item in ("lean-toolchain", "lake-manifest.json"):
             shutil.copyfile(ROOT / item, staging / "metadata" / item)
         environment = {"target": TARGET, "platform": platform.platform(), "lean": output("lean", "--version"),
@@ -176,12 +182,16 @@ def capture(payload, version, tag):
                        "compiler_sha256": sha256(compiler), "runtime_sha256": sha256(toolchain / "lib/lean/libleanrt.a"),
                        "python": platform.python_version(), "libc": platform.libc_ver(), "compiler_flags": FLAGS}
         (staging / "metadata/environment.json").write_bytes(canonical_json(environment))
-        build(staging, compiler, ROOT / ".lake/build/bin")
+        build(staging, compiler, ROOT / ".lake/build/bin", source)
         capture_stdout(staging / "metadata/dynamic-dependencies.txt", "ldd", staging / "bin/fv1d", staging / "bin/fv2d")
         capture_disassembly(staging)
         capture_native_replays(staging, source, toolchain)
+        if includes_f6(source):
+            run("git", "merge-base", "--is-ancestor", F6_REVISION, source["commit"])
+            capture_stdout(staging / "logs/f6-installed-replays.log", sys.executable,
+                           BENCH / "f6_qualified_capture.py", staging)
 
-        proof = sorted(name.removeprefix("proof/") for name in required_context_files(source["stage"])
+        proof = sorted(name.removeprefix("proof/") for name in package_required_files(source)
                        if name.startswith("proof/"))
         for name in (*proof, *EXTRA_PROOF):
             path = staging / "proof" / name

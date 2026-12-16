@@ -26,10 +26,11 @@ The [composability acceptance](../reviews/CONTRACTS/COMPOSABILITY-Acceptance.md)
 [MD64 acceptance](../reviews/CONTRACTS/FV-Multidimensional-Acceptance.md)
 record their scopes and exact revisions.
 
-The operational release step is a signed private delivery of the
-reviewed tagged package and a clean installed replay. The existing
-condition for advancement is the authorized signing configuration and
-approved private channel. Preserve the FP3 and HO64 authority lifecycles
+The F6 segmented replay has [independent acceptance](../reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md).
+Complete the source and isolated installation gates for v0.5.0 before the
+F7 interface work on Euler face speed and entropy conditions. Production
+signing and private delivery are tracked separately under the owner’s
+December 2026 authorization. Preserve the FP3 and HO64 authority lifecycles
 and exact digest pairings. [Qualified release runbook](../docs/guides/qualified-release.md).
 
 ## Next multidimensional milestone

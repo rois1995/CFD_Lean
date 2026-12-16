@@ -38,6 +38,7 @@ validation:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Upgrade to v0.5: guides/upgrade-v0.5.md
   - Upgrade to v0.4: guides/upgrade-v0.4.md
   - Upgrade to v0.3: guides/upgrade-v0.3.md
   - Capabilities: CAPABILITIES.md
@@ -60,6 +61,8 @@ nav:
       - Time integrator: guides/time-integrator.md
       - Executable kernel: guides/executable-kernel.md
       - Saved solver runs: guides/run-output.md
+      - Segmented replay: guides/f6-segmented-replay.md
+      - Moving Euler shock: guides/f6-moving-shock.md
       - Qualified release and installation: guides/qualified-release.md
       - Manifest schemas: guides/manifest-schema.md
       - Case files: guides/case-files.md

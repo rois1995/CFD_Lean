@@ -9,11 +9,16 @@ Burgers and Euler Rusanov/SSPRK3 routes on uniform 1D and square periodic
 2D grids. They retain the historical arithmetic and defaults for ordinary
 case files.
 
+Set `install_dir` to the installed generation and run the example from a writable directory outside it.
+
 ```bash
-case_file=share/cfdlean/f6/e1-contact-first-order-100.json
-bin/fv1d --case "$case_file" --f6-capture runs/contact --f6-stop-after 32
-bin/fv1d --case "$case_file" --f6-capture runs/contact --f6-resume runs/contact/checkpoint.json
-bin/fv1d --case "$case_file" --f6-verify runs/contact
+install_dir=/usr/local/lib/cfdlean/qualified/current
+mkdir -p "$HOME/cfdlean-runs"
+cd "$HOME/cfdlean-runs"
+case_file="$install_dir/share/cfdlean/f6/e1-contact-first-order-100.json"
+"$install_dir/bin/fv1d" --case "$case_file" --f6-capture runs/contact --f6-stop-after 32
+"$install_dir/bin/fv1d" --case "$case_file" --f6-capture runs/contact --f6-resume runs/contact/checkpoint.json
+"$install_dir/bin/fv1d" --case "$case_file" --f6-verify runs/contact
 ```
 
 The example verifies 100 steps from the decoded initial state at time
