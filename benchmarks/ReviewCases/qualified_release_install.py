@@ -316,7 +316,7 @@ def check_installed_f6(installation, evidence, full):
     matrix = read_json(MATRIX)
     selected = {"b1-smooth-muscl-1000", "e1-contact-first-order-100", "e1-moving-shock-trace",
                 "reject-swap-two-segments"}
-    rows = [row["id"] for row in matrix["rows"] if row["kind"] != "development-baseline"
+    rows = [row for row in matrix["rows"] if row["kind"] != "development-baseline"
             and (full or row["id"] in selected)]
     evidence.mkdir(parents=True, exist_ok=True)
 
@@ -325,11 +325,15 @@ def check_installed_f6(installation, evidence, full):
         subprocess.run([sys.executable, str(bench), "--row", row_id, "--install", str(installation),
                         "--evidence", str(evidence / row_id)], check=True)
 
+    # Run certificates before the concurrent controls and long-horizon campaigns.
+    for row in rows:
+        if row["kind"] == "installed":
+            run(row["id"])
     with ThreadPoolExecutor(max_workers=6) as pool:
-        list(pool.map(run, rows))
+        list(pool.map(run, (row["id"] for row in rows if row["kind"] != "installed")))
     if full:
         compare_receipts(matrix, evidence)
-    return {row_id: package.sha256(evidence / row_id / "receipt.json") for row_id in rows}
+    return {row["id"]: package.sha256(evidence / row["id"] / "receipt.json") for row in rows}
 
 
 def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None):

@@ -24,7 +24,9 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The full package job now schedules the F6 certification rows serially.
+    # Each row keeps the wall-clock and memory caps from the frozen matrix.
+    timeout-minutes: 150
     env:
       LEAN_NUM_THREADS: 2
     steps:
@@ -49,14 +51,16 @@ jobs:
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
           sudo swapon /swapfile
-      - name: Build and verify the exact native draft fixture
+      - name: Build and capture native replay evidence
         run: |
           set -euo pipefail
           payload="$RUNNER_TEMP/qualified-payload"
           version=$(cat VERSION)
-          if ! python3 scripts/capture_qualified_release.py "$payload" --version "$version"; then
-            exit 1
-          fi
+          python3 scripts/capture_qualified_release.py "$payload" --version "$version"
+      - name: Assemble and verify the exact native draft fixture
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/qualified-payload"
           first="$RUNNER_TEMP/bundle-first"
           second="$RUNNER_TEMP/bundle-second"
           valid_from=$(date -u -d '1 day ago' +%FT%TZ)

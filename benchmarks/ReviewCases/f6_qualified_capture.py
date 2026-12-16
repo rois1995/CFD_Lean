@@ -1,6 +1,5 @@
 """Capture the installed F6 certificates on the actual release executables."""
 
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shutil
 import subprocess
@@ -25,20 +24,20 @@ def capture(payload):
         (guides / name).write_text(text.replace("../../specifications/CONTRACTS-FV-LONG-HORIZON-matrix.json",
                                                 "../acceptance-matrix.json"))
 
-    rows = {row["id"]: row for row in matrix["rows"] if row["kind"] == "installed"}
+    rows = [row["id"] for row in matrix["rows"] if row["kind"] == "installed"]
     replay = payload / "replay/f6"
     replay.mkdir()
     with tempfile.TemporaryDirectory(prefix="f6-qualification-", dir=payload.parent) as work:
         evidence = Path(work)
 
-        def run(row_id):
+        # Each certificate has its own wall-clock budget. Give it the runner to itself.
+        for row_id in rows:
+            print(f"Capturing F6 certificate {row_id}", file=sys.stderr, flush=True)
             subprocess.run([sys.executable, str(Path(__file__).with_name("f6_matrix.py")), "--row", row_id,
                             "--install", str(payload), "--evidence", str(evidence / row_id)], check=True)
             shutil.copyfile(evidence / row_id / "receipt.json", replay / f"{row_id}.json")
             print(row_id, flush=True)
-
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            list(pool.map(run, rows))
+            print(f"Captured F6 certificate {row_id}", file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

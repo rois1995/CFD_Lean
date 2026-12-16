@@ -125,6 +125,7 @@ def capture_native_replays(payload, source, toolchain):
             "repository scientific revision pins differ from the installed executable scope")
     for pin in (FP3_PIN, HO64_PIN):
         run("git", "merge-base", "--is-ancestor", pin, commit)
+    print("Capturing FP3 native replay and floating-point environment", file=sys.stderr, flush=True)
     fp3_directory = payload / "replay/fp3"
     fp3_directory.mkdir(parents=True)
     capture_stdout(fp3_directory / "replay.json", sys.executable, BENCH / "fp3_run_native_replay.py",
@@ -139,6 +140,7 @@ def capture_native_replays(payload, source, toolchain):
     fp3_path.write_bytes((json.dumps(fp3["fixture_qualification"], sort_keys=True) + "\n").encode())
     require(sha256(fp3_path) == fp3["qualification_sha256"], "FP3 fixture bytes differ from the replay")
 
+    print("Capturing HO64 native replays", file=sys.stderr, flush=True)
     ho_directory = payload / "replay/ho64"
     ho_directory.mkdir()
     ho_records = payload / "records/ho-binary64-qualified"
@@ -154,6 +156,7 @@ def capture_native_replays(payload, source, toolchain):
                       "euler-line": "multidimensional_euler_line_replay.py",
                       "euler-cartesian": "multidimensional_euler_cartesian_replay.py"}
     for route, (program, checker, _, _) in MD64_ROUTES.items():
+        print(f"Capturing MD64 native replay {route}", file=sys.stderr, flush=True)
         run(sys.executable, BENCH / replay_scripts[route], payload / "bin" / program,
             payload / "bin" / checker, payload / "replay/md64" / route)
 
@@ -182,6 +185,7 @@ def capture(payload, version, tag):
                        "compiler_sha256": sha256(compiler), "runtime_sha256": sha256(toolchain / "lib/lean/libleanrt.a"),
                        "python": platform.python_version(), "libc": platform.libc_ver(), "compiler_flags": FLAGS}
         (staging / "metadata/environment.json").write_bytes(canonical_json(environment))
+        print("Building the native release executables", file=sys.stderr, flush=True)
         build(staging, compiler, ROOT / ".lake/build/bin", source)
         capture_stdout(staging / "metadata/dynamic-dependencies.txt", "ldd", staging / "bin/fv1d", staging / "bin/fv2d")
         capture_disassembly(staging)
