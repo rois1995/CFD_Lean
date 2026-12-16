@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [develop, 'feat/**', 'proposal/**']
     paths:
+      - 'VERSION'
       - '.github/workflows/qualified-release.yml'
       - 'scripts/capture_qualified_release.py'
       - 'scripts/qualified_release.py'
