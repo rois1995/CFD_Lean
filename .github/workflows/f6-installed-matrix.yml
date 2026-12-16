@@ -2,7 +2,7 @@ name: F6 installed native matrix
 
 on:
   pull_request:
-    branches: [develop, main, 'feat/**', 'proposal/**']
+    branches: [develop, 'feat/**', 'proposal/**']
     paths:
       - '.github/workflows/f6-installed-matrix.yml'
       - 'benchmarks/ReviewCases/f6_*.py'

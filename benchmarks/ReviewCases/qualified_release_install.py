@@ -310,7 +310,29 @@ class PolicyTests(unittest.TestCase):
                              self.second_bin if after else self.first_bin)
 
 
-def native_smoke(bundle):
+def check_installed_f6(installation, evidence, full):
+    from f6_matrix import MATRIX, compare_receipts, read_json
+
+    matrix = read_json(MATRIX)
+    selected = {"b1-smooth-muscl-1000", "e1-contact-first-order-100", "e1-moving-shock-trace",
+                "reject-swap-two-segments"}
+    rows = [row["id"] for row in matrix["rows"] if row["kind"] != "development-baseline"
+            and (full or row["id"] in selected)]
+    evidence.mkdir(parents=True, exist_ok=True)
+
+    def run(row_id):
+        bench = Path(__file__).with_name("f6_matrix.py")
+        subprocess.run([sys.executable, str(bench), "--row", row_id, "--install", str(installation),
+                        "--evidence", str(evidence / row_id)], check=True)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(run, rows))
+    if full:
+        compare_receipts(matrix, evidence)
+    return {row_id: package.sha256(evidence / row_id / "receipt.json") for row_id in rows}
+
+
+def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None):
     from fp3_run_native_replay import DT, DX, INITIAL, STEPS, Q, fixture, stage_majorants, word
     from high_order_binary64_native_replay import KEY, REQUEST, case
 
@@ -322,9 +344,17 @@ def native_smoke(bundle):
         sign(copied, key)
         root = work / "root"
         root.mkdir()
+        previous_digest = None
+        if previous is not None:
+            old = work / "previous-test-signed"
+            shutil.copytree(previous, old)
+            sign(old, key)
+            previous_digest = installer.install(old, root, signer)
         digest = installer.install(copied, root, signer)
-        executable = root / installer.STORE / "current/bin/fv1d"
-        source = package.read_json(copied / "manifest.json")["source"]["commit"]
+        installation = root / installer.STORE / "current"
+        executable = installation / "bin/fv1d"
+        manifest = package.read_json(copied / "manifest.json")
+        source = manifest["source"]["commit"]
         records = root / "usr/share/cfdlean"
         envelope = Q(17, 16)
         allowance = stage_majorants(envelope, DX, DT)["local_allowance"]
@@ -365,20 +395,35 @@ def native_smoke(bundle):
             assert accepted["status"] == "accepted", accepted
             assert refused["status"] == "unavailable" and refused["reason"] == "native-qualification-unavailable", refused
             results[name] = {"installed": accepted["status"], "swapped": refused["reason"]}
+        f6 = None
+        if package.includes_f6(manifest["source"]):
+            f6 = check_installed_f6(installation.resolve(), f6_evidence or work / "f6-acceptance", f6_full)
         assert len(installer.withdraw(root, binary)) == 3
         for name, spec, key, request in fixtures:
             refused = invoke(spec, key, request, records)
             assert refused["status"] == "unavailable" and refused["reason"] == "native-qualification-unavailable", refused
             results[name]["withdrawn"] = refused["reason"]
-        print(json.dumps({"generation": digest, "methods": results, "scope": "isolated test authority"}, sort_keys=True))
+        receipt = {"generation": digest, "methods": results, "scope": "isolated test authority"}
+        if f6 is not None:
+            receipt["f6_receipts"] = f6
+        if previous_digest is not None:
+            assert installer.rollback(root, previous_digest, signer) == previous_digest
+            assert installer.active_digest(root / installer.STORE) == previous_digest
+            receipt["upgrade_from"] = previous_digest
+            receipt["rollback"] = previous_digest
+        print(json.dumps(receipt, sort_keys=True))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-bundle", type=Path)
+    parser.add_argument("--previous-native-bundle", type=Path)
+    parser.add_argument("--f6-full", action="store_true", help="repeat the entire matrix on the installed package")
+    parser.add_argument("--f6-evidence", type=Path)
     arguments = parser.parse_args()
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(PolicyTests)
     if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
         sys.exit(1)
     if arguments.native_bundle:
-        native_smoke(arguments.native_bundle)
+        native_smoke(arguments.native_bundle, arguments.previous_native_bundle,
+                     arguments.f6_full, arguments.f6_evidence)

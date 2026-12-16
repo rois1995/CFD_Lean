@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime, timezone
+from fractions import Fraction
 import gzip
 import hashlib
 import json
@@ -34,6 +35,19 @@ MD64_ROUTES = {
 RECONSTRUCTIONS = ("first-order", "muscl", "weno-js5")
 BINARIES = {
     f"bin/{name}" for name in ("fv1d", "fv2d", *(route[1] for route in MD64_ROUTES.values()))
+}
+F6_BINARIES = BINARIES | {"bin/cfdlean-f6-replay"}
+F6_SHARE = "share/cfdlean/f6"
+F6_MATRIX = f"{F6_SHARE}/acceptance-matrix.json"
+F6_MATRIX_SHA256 = "0d65c8d59b1aac6d9378aa5b6c763b51123044b14ea80e845c006a07c6588306"
+F6_CASES_SHA256 = "2e8c4f2f370c8c5fa1fba578c30420ec4381032b2947025e31898e2e4952bb93"
+F6_REVISION = "91914556d35160c36ab9fbd81b98fec8cec5ba56"
+F6_REVIEW = (F6_REVISION, "a0fb5bfdb14e8624b0f8e95b1398c7f01a9b25e473a7339716129acbf664d85c")
+F6_CHECKERS = {
+    ("fv1d", "burgers"): "certifyBurgersLineSegments_sound",
+    ("fv1d", "euler"): "certifyEulerLineSegments_sound",
+    ("fv2d", "burgers"): "certifyBurgersCartesianSegments_sound",
+    ("fv2d", "euler"): "certifyEulerCartesianSegments_sound",
 }
 RELEASE_REVIEWS = {
     "composition": ("4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2", "d599a513733d200918081c2cc747b35c2b87ea84e7efe294ee1df1efa0bdcf67"),
@@ -249,20 +263,122 @@ def method_bindings(payload, files, source):
             methods[f"md64-{route}-{scheme}"] = binding(files, executable, replay, theorem, MD64_PIN, "md64") | {
                 "replay_executable": checker_path, "replay_executable_sha256": files[checker_path]["sha256"]
             }
+    if includes_f6(source):
+        require((payload / "metadata/product-version.txt").read_text().strip() == source["version"],
+                "F6 product version differs from the source identity")
+        methods.update(f6_methods(payload, files))
+    return methods
+
+
+def includes_f6(source):
+    return tuple(map(int, source["version"][1:].split("."))) >= (0, 5, 0)
+
+
+def package_binaries(source):
+    return F6_BINARIES if includes_f6(source) else BINARIES
+
+
+def package_reviews(source):
+    reviews = RELEASE_REVIEWS | ({"f6": F6_REVIEW} if includes_f6(source) else {})
+    return {key: {"commit": commit, "verdict_sha256": verdict} for key, (commit, verdict) in reviews.items()}
+
+
+def package_required_files(source):
+    files = package_binaries(source) | required_context_files(source["stage"])
+    if includes_f6(source):
+        files.update({F6_MATRIX, "metadata/product-version.txt", f"{F6_SHARE}/guides/f6-segmented-replay.md",
+                      f"{F6_SHARE}/guides/f6-moving-shock.md", f"{F6_SHARE}/guides/upgrade-v0.5.md",
+                      "proof/reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md",
+                      "proof/specifications/CONTRACTS-FV-LONG-HORIZON-results.json",
+                      "proof/specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"})
+    return files
+
+
+def f6_methods(payload, files):
+    require(files[F6_MATRIX]["sha256"] == F6_MATRIX_SHA256, "F6 matrix differs from the accepted scope")
+    matrix = read_json(payload / F6_MATRIX)
+    expected_cases = {row["case"] for row in matrix["rows"] if row.get("case")}
+    installed_cases = {name for name in files if name.startswith(f"{F6_SHARE}/") and name.endswith(".json")}
+    require(installed_cases == expected_cases | {F6_MATRIX}, "F6 installed case membership differs from the matrix")
+    fixture_hashes = {name: files[name]["sha256"] for name in expected_cases}
+    require(hashlib.sha256(canonical_json(fixture_hashes)).hexdigest() == F6_CASES_SHA256,
+            "F6 installed case bytes differ from the accepted fixtures")
+    rows = {row["id"]: row for row in matrix["rows"] if row["kind"] == "installed"}
+    receipts = {f"replay/f6/{row_id}.json" for row_id in rows}
+    require(receipts == {name for name in files if name.startswith("replay/f6/")},
+            "F6 qualification receipts are incomplete or unexpected")
+    methods = {}
+    for row_id, row in rows.items():
+        replay = f"replay/f6/{row_id}.json"
+        receipt = read_json(payload / replay)
+        command = row["commands"][2]
+        executable = command[0]
+        expected = row["expected"]
+        case = read_json(payload / row["case"])
+        program = Path(executable).name
+        model = case["model"]["name"]
+        config = case["segmented_certificate"]
+        require(receipt["row"] == row_id and [item["argv"] for item in receipt["metrics"]] == row["commands"]
+                and all(item["exit"] == 0 and item["timed_out"] is False for item in receipt["metrics"]),
+                f"{row_id}: F6 command receipt mismatch")
+        checked = receipt["observed"][2]
+        audit = receipt["native_audit"]
+        require(checked["schema_version"] == 1 and checked["status"] == "certified"
+                and checked["executable_sha256"] == files[executable]["sha256"]
+                and checked["case_sha256"] == files[row["case"]]["sha256"]
+                and checked["prefix"] == audit["recorded_steps"] == expected["requested_steps"]
+                and Fraction(checked["exact_time"]) == Fraction(audit["exact_time"]) == Fraction(expected["exact_time"])
+                and checked["last_segment_sha256"] == audit["last_segment_sha256"] and checked["fallback"] is None,
+                f"{row_id}: F6 certified trajectory differs from the packaged case or executable")
+        for field in ("weighted_l1_upper", "max_component_error_upper", "stage_cfl_upper"):
+            if field in expected:
+                require(Fraction(checked[field]) <= Fraction(expected[field]), f"{row_id}: F6 {field} exceeds budget")
+        if "max_width_upper" in expected:
+            require(Fraction(checked["max_width"]) <= Fraction(expected["max_width_upper"]),
+                    f"{row_id}: F6 width exceeds budget")
+        if "density_and_pressure_floor" in expected:
+            floor = Fraction(expected["density_and_pressure_floor"])
+            require(Fraction(checked["density_lower"]) >= floor and Fraction(checked["pressure_lower"]) >= floor,
+                    f"{row_id}: F6 thermodynamic margin differs")
+        if "minimum_effective_high_order_transfers_different_from_first_order" in expected:
+            transfers = audit["effective_muscl"]
+            require(transfers["differing_faces"] >= expected["minimum_effective_high_order_transfers_different_from_first_order"]
+                    and Fraction(transfers["maximum_flux_difference"]) >= Fraction(expected["minimum_absolute_transfer_difference"]),
+                    f"{row_id}: F6 effective transfers are missing")
+        if "requested_method" in expected:
+            require(checked["requested_method"] == checked["actual_method"] == expected["requested_method"],
+                    f"{row_id}: F6 actual method differs")
+        checker = F6_CHECKERS[program, model]
+        if config["strategy"] == "weighted-l1-shadow":
+            require(checked["strategy"] == config["strategy"], f"{row_id}: F6 shadow strategy differs")
+            checker = "burgersLineShadowSegments_sound"
+        elif config.get("pde_benchmark"):
+            require(checked["physical_exact_time"] == expected["physical_exact_time"]
+                    and checked["boundary_validity"] == "pending" and checked["pde_error_status"] == "not_computed",
+                    f"{row_id}: F6 moving-shock scope differs")
+        methods[f"f6-{row_id}"] = binding(files, executable, replay,
+            "CFDLean.Exec.FV.Contracts.LongHorizon." + checker, F6_REVISION, "f6") | {
+                "case": row["case"], "case_sha256": files[row["case"]]["sha256"],
+                "covered_steps": checked["prefix"], "exact_unit_time": checked["exact_time"],
+                "method": checked["actual_method"], "strategy": config["strategy"],
+            }
     return methods
 
 
 def inventory(payload):
+    source = source_metadata(payload)
+    binaries = package_binaries(source)
     files = {}
     for path in sorted(payload.rglob("*")):
         name = path.relative_to(payload).as_posix()
         require(safe_member(name) and not path.is_symlink(), f"unsafe payload member {name}")
         if path.is_dir():
             continue
-        require(path.is_file() and (name in BINARIES or name.split("/", 1)[0] in
+        allowed_share = includes_f6(source) and name.startswith(f"{F6_SHARE}/")
+        require(path.is_file() and (name in binaries or allowed_share or name.split("/", 1)[0] in
                 {"metadata", "logs", "proof", "records", "replay"}), f"unexpected payload member {name}")
         files[name] = {"sha256": sha256(path), "size": path.stat().st_size,
-                       "mode": 0o755 if name in BINARIES else 0o644}
+                       "mode": 0o755 if name in binaries else 0o644}
     return files
 
 
@@ -281,7 +397,7 @@ def pack(payload, output, valid_from, expires):
     require(utc_time(valid_from) < utc_time(expires), "invalid signed validity interval")
     source = source_metadata(payload)
     files = inventory(payload)
-    missing = (BINARIES | required_context_files(source["stage"])) - files.keys()
+    missing = package_required_files(source) - files.keys()
     require(not missing, "missing required payload members: " + ", ".join(sorted(missing)))
     methods = method_bindings(payload, files, source)
     recorded = {data["qualification"]["path"] for data in methods.values() if "qualification" in data}
@@ -304,8 +420,7 @@ def pack(payload, output, valid_from, expires):
             "publication": "private distribution" if source["stage"] == "tagged" else "not for distribution",
             "archive": {"name": archive.name, "size": archive.stat().st_size, "sha256": sha256(archive)},
             "files": files, "methods": methods,
-            "scientific_reviews": {key: {"commit": commit, "verdict_sha256": verdict}
-                                   for key, (commit, verdict) in RELEASE_REVIEWS.items()},
+            "scientific_reviews": package_reviews(source),
         }
         (staging / "manifest.json").write_bytes(canonical_json(manifest))
         staging.rename(output)

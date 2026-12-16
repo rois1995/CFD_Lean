@@ -15005,7 +15005,7 @@
       "id": "F6-B1-CHAIN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15018,7 +15018,7 @@
       "id": "F6-B1-CHAIN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15031,7 +15031,7 @@
       "id": "F6-B1-CHAIN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15044,7 +15044,7 @@
       "id": "F6-E1-CHAIN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.EulerLineReplay",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15057,7 +15057,7 @@
       "id": "F6-E1-CHAIN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15070,7 +15070,7 @@
       "id": "F6-E1-CHAIN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15083,7 +15083,7 @@
       "id": "F6-RESUME",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Segments",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15096,7 +15096,7 @@
       "id": "F6-STABILITY",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Bounds",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15109,7 +15109,7 @@
       "id": "F6-STABILITY",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Precision",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15122,7 +15122,7 @@
       "id": "F6-STABILITY",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15135,7 +15135,7 @@
       "id": "F6-STABILITY",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowStages",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15148,7 +15148,7 @@
       "id": "F6-CAMPAIGN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15161,7 +15161,7 @@
       "id": "F6-CAMPAIGN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15174,7 +15174,7 @@
       "id": "F6-CAMPAIGN",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15187,7 +15187,7 @@
       "id": "F6-RESUME",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeBindings",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -15200,7 +15200,7 @@
       "id": "F6-STABILITY",
       "milestone": "F6",
       "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

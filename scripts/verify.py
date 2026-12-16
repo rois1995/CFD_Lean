@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "candidate"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1779,6 +1779,8 @@ F6_BINDINGS = "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"
 F6_RESULTS = "specifications/CONTRACTS-FV-LONG-HORIZON-results.json"
 F6_PROPOSAL_FREEZE = "13956b21fd2a6da64d12246429ec66595777642c"
 F6_SHOCK_FREEZE = "ae481da7db0fd49dac8a8ca678e648e367ed2df0"
+F6_ACCEPTED = "91914556d35160c36ab9fbd81b98fec8cec5ba56"
+F6_ACCEPTANCE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md"
 
 
 def f6_catalog_index(rows):
@@ -1795,8 +1797,11 @@ def f6_catalog_index(rows):
     claims = {record["id"]: record.get("planned_declarations", [])
               for record in json.loads(read_source(F6_RESULTS))["results"]}
     data = json.loads(read_source(F6_BINDINGS))
-    if (data["schema_version"], data["status"], data["comparator"]) != (1, "candidate", "Challenges/F6.comparator.json"):
-        raise ValueError("Invalid F6 bindings record")
+    reviewed = json.loads(git_blob(F6_ACCEPTED, F6_BINDINGS))
+    reviewed.update(status="accepted", accepted_revision=F6_ACCEPTED, acceptance_record=F6_ACCEPTANCE_RECORD)
+    if (data.get("accepted_revision") != F6_ACCEPTED or data.get("acceptance_record") != F6_ACCEPTANCE_RECORD
+            or F6_ACCEPTED.encode() not in read_source(F6_ACCEPTANCE_RECORD)):
+        raise ValueError("F6 acceptance differs from the independently reviewed revision")
     index = {}
     for entry in data["results"]:
         name, result = entry["theorem"], entry["id"]
@@ -1810,6 +1815,8 @@ def f6_catalog_index(rows):
         for declaration in planned:
             if index.get(alias.get(declaration, declaration)) != ("F6", result):
                 raise ValueError(f"Missing planned F6 proof binding: {declaration}")
+    if data != reviewed:
+        raise ValueError("F6 bindings differ from the independently accepted candidate")
     comparator = json.loads(read_source(data["comparator"]))
     solution = "CFDLean.Verification.F6Verify"
     comparator_theorems = {f"{solution}.{name}" for name in (
@@ -6528,7 +6535,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         if revision != package["rev"] or dirty:
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
-                                     "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
+                                     "lake-manifest.json", "VERSION", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "F6ReplayMain.lean",
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean", "FV2Burgers.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
@@ -6649,6 +6656,10 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/workflows/qualified-release.yml",
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
+        "benchmarks/ReviewCases/f6_qualified_capture.py",
+        "docs/guides/qualified-release.md",
+        "docs/guides/upgrade-v0.5.md",
+        F6_ACCEPTANCE_RECORD,
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
         F6_NATIVE_FREEZE_RECORD,
         "Challenges/F6.comparator.json",

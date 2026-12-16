@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "candidate",
+  "status": "accepted",
   "planned_bindings": {
     "FV1DDriver.evolveFixedFrom_append": "CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append"
   },
@@ -70,5 +70,7 @@
       "theorem": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound"
     }
   ],
-  "comparator": "Challenges/F6.comparator.json"
+  "comparator": "Challenges/F6.comparator.json",
+  "accepted_revision": "91914556d35160c36ab9fbd81b98fec8cec5ba56",
+  "acceptance_record": "reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md"
 }
