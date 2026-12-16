@@ -11,6 +11,7 @@ on:
   pull_request:
     branches: [develop]
     types: [labeled, synchronize, reopened]
+  workflow_call:
   workflow_dispatch:
     inputs:
       configs:
@@ -30,6 +31,7 @@ jobs:
   comparator:
     name: Paranoid comparator
     if: >-
+      github.base_ref == 'main' ||
       github.event_name == 'workflow_dispatch' ||
       contains(github.event.pull_request.labels.*.name, 'paranoid')
     runs-on: ubuntu-latest
@@ -48,7 +50,7 @@ jobs:
           shopt -s nullglob
           configs=( $CONFIGS )
           if [ ${#configs[@]} -eq 0 ]; then echo "No config matches: $CONFIGS"; exit 1; fi
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" = pull_request ] && [ "$BASE" != main ]; then
             changed=$(git diff --name-only "origin/$BASE...HEAD")
             if ! grep -qE '^(CFDLean/Papers/JST1/|CFDLean/Verification/JST1|Challenges/JST1|specifications/JST1/)' <<< "$changed"; then
               kept=()

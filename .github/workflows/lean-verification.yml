@@ -375,10 +375,3 @@ jobs:
           name: fp2-run-native-replay
           path: evidence/fp2-run-native-replay.json
           if-no-files-found: error
-      - name: Judge each bridge against its trusted challenge (kernel and five external checkers)
-        if: inputs.release
-        run: |
-          for config in Challenges/*.comparator.json; do
-            echo "== $config"
-            ~/.elan/bin/lake comparator --paranoid --config "$config"
-          done
