@@ -1,0 +1,1969 @@
+{
+  "schema_version": 1,
+  "baseline": "7a2d615d07cfe7fc27af63d0b5497e696cf0f5b7",
+  "primitive_order": [
+    "density",
+    "velocity components",
+    "pressure"
+  ],
+  "common_fixture": {
+    "gauss_points": 1,
+    "domain": "[0,1] periodic",
+    "gamma": "3/2",
+    "axis_cells": 8,
+    "cfl": "1/8",
+    "cfl_max": "1/2",
+    "policy": "adaptive"
+  },
+  "fixtures": {
+    "mild-1d": {
+      "left": [
+        "1",
+        "1/8",
+        "1"
+      ],
+      "right": [
+        "5/4",
+        "1/8",
+        "9/8"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/64"
+    },
+    "mild-2d": {
+      "left": [
+        "1",
+        "1/8",
+        "-1/16",
+        "1"
+      ],
+      "right": [
+        "5/4",
+        "1/8",
+        "1/16",
+        "9/8"
+      ],
+      "selector": "(x < 1/2 and y < 1/2) or (x >= 1/2 and y >= 1/2)",
+      "final_time": "1/64"
+    },
+    "shock": {
+      "left": [
+        "1",
+        "0",
+        "1"
+      ],
+      "right": [
+        "1/8",
+        "0",
+        "1/8"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/128"
+    },
+    "contact": {
+      "left": [
+        "1",
+        "0",
+        "1"
+      ],
+      "right": [
+        "2",
+        "0",
+        "1"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/128"
+    },
+    "expansion": {
+      "left": [
+        "1",
+        "-7/4",
+        "1"
+      ],
+      "right": [
+        "1",
+        "7/4",
+        "1"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/128"
+    },
+    "smooth": {
+      "primitive": [
+        "1+cos(2*pi*x)/16",
+        "1/8+sin(2*pi*x)/32",
+        "1+cos(2*pi*x)/16"
+      ],
+      "final_time": "1/128"
+    },
+    "appendix-b": {
+      "gamma": "7/5",
+      "left": [
+        "1/100",
+        "0",
+        "1/100"
+      ],
+      "right": [
+        "1000",
+        "0",
+        "1000"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/256"
+    },
+    "near-vacuum": {
+      "left": [
+        "1/1073741824",
+        "0",
+        "1/1073741824"
+      ],
+      "right": [
+        "1/536870912",
+        "0",
+        "1/1073741824"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/256"
+    },
+    "invalid-density": {
+      "from": "mild-1d",
+      "left": [
+        "0",
+        "1/8",
+        "1"
+      ]
+    },
+    "invalid-gamma": {
+      "from": "mild-1d",
+      "gamma": "17/10"
+    },
+    "vacuum": {
+      "left": [
+        "1",
+        "-8",
+        "1"
+      ],
+      "right": [
+        "1",
+        "8",
+        "1"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/256"
+    },
+    "vacuum-equality": {
+      "left": [
+        "1",
+        "-6",
+        "3/2"
+      ],
+      "right": [
+        "1",
+        "6",
+        "3/2"
+      ],
+      "selector": "x < 1/2",
+      "final_time": "1/256"
+    },
+    "unsupported-reconstruction": {
+      "from": "mild-1d",
+      "reconstruction": "muscl-vanleer"
+    }
+  },
+  "comparison_pairs": [
+    {
+      "ids": [
+        "mild-1d-ssprk3-wave-bound",
+        "mild-1d-ssprk3-greedy"
+      ],
+      "expected": "greedy strictly reduces at least one initial jump face speed, same physical target"
+    },
+    {
+      "ids": [
+        "mild-2d-ssprk3-wave-bound",
+        "mild-2d-ssprk3-greedy"
+      ],
+      "expected": "greedy strictly reduces at least one initial jump face speed, same physical target"
+    }
+  ],
+  "limits": {
+    "platform": "Linux x86_64",
+    "build_memory_mib": 16384,
+    "per_row_memory_mib": 4096,
+    "workers_per_row": 1,
+    "interval_bits": [
+      160,
+      320
+    ],
+    "log_terms": [
+      64,
+      128
+    ],
+    "wave_pressure_doublings": 24,
+    "greedy_bisections": 24
+  },
+  "rows": [
+    {
+      "id": "mild-1d-fe-endpoints",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-ENDPOINTS",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/mild-1d-fe-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-fe-endpoints.json",
+          "--output",
+          "runs/mild-1d-fe-endpoints"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-fe-endpoints.json",
+          "--f7-verify",
+          "runs/mild-1d-fe-endpoints"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "endpoints",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-1d-fe-wave-bound",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-CONE",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/mild-1d-fe-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-fe-wave-bound.json",
+          "--output",
+          "runs/mild-1d-fe-wave-bound"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-fe-wave-bound.json",
+          "--f7-verify",
+          "runs/mild-1d-fe-wave-bound"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "wave-bound",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-1d-fe-greedy",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/mild-1d-fe-greedy.json",
+      "policy": "greedy",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-fe-greedy.json",
+          "--output",
+          "runs/mild-1d-fe-greedy"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-fe-greedy.json",
+          "--f7-verify",
+          "runs/mild-1d-fe-greedy"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "greedy",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-1d-ssprk3-endpoints",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-ENDPOINTS",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/mild-1d-ssprk3-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-ssprk3-endpoints.json",
+          "--output",
+          "runs/mild-1d-ssprk3-endpoints"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-ssprk3-endpoints.json",
+          "--f7-verify",
+          "runs/mild-1d-ssprk3-endpoints"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "endpoints",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-1d-ssprk3-wave-bound",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-CONE",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/mild-1d-ssprk3-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-ssprk3-wave-bound.json",
+          "--output",
+          "runs/mild-1d-ssprk3-wave-bound"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-ssprk3-wave-bound.json",
+          "--f7-verify",
+          "runs/mild-1d-ssprk3-wave-bound"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "wave-bound",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-1d-ssprk3-greedy",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/mild-1d-ssprk3-greedy.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-ssprk3-greedy.json",
+          "--output",
+          "runs/mild-1d-ssprk3-greedy"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/mild-1d-ssprk3-greedy.json",
+          "--f7-verify",
+          "runs/mild-1d-ssprk3-greedy"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "greedy",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-2d-fe-endpoints",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-ENDPOINTS",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/mild-2d-fe-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-fe-endpoints.json",
+          "--output",
+          "runs/mild-2d-fe-endpoints"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-fe-endpoints.json",
+          "--f7-verify",
+          "runs/mild-2d-fe-endpoints"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "endpoints",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-2d-fe-wave-bound",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-CONE",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/mild-2d-fe-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-fe-wave-bound.json",
+          "--output",
+          "runs/mild-2d-fe-wave-bound"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-fe-wave-bound.json",
+          "--f7-verify",
+          "runs/mild-2d-fe-wave-bound"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "wave-bound",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-2d-fe-greedy",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/mild-2d-fe-greedy.json",
+      "policy": "greedy",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-fe-greedy.json",
+          "--output",
+          "runs/mild-2d-fe-greedy"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-fe-greedy.json",
+          "--f7-verify",
+          "runs/mild-2d-fe-greedy"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "greedy",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-2d-ssprk3-endpoints",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-ENDPOINTS",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/mild-2d-ssprk3-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-ssprk3-endpoints.json",
+          "--output",
+          "runs/mild-2d-ssprk3-endpoints"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-ssprk3-endpoints.json",
+          "--f7-verify",
+          "runs/mild-2d-ssprk3-endpoints"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "endpoints",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-2d-ssprk3-wave-bound",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-CONE",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/mild-2d-ssprk3-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-ssprk3-wave-bound.json",
+          "--output",
+          "runs/mild-2d-ssprk3-wave-bound"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-ssprk3-wave-bound.json",
+          "--f7-verify",
+          "runs/mild-2d-ssprk3-wave-bound"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "wave-bound",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "mild-2d-ssprk3-greedy",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "certificate",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/mild-2d-ssprk3-greedy.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-ssprk3-greedy.json",
+          "--output",
+          "runs/mild-2d-ssprk3-greedy"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/mild-2d-ssprk3-greedy.json",
+          "--f7-verify",
+          "runs/mild-2d-ssprk3-greedy"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "policy": "greedy",
+        "minimum_steps": 1,
+        "all_native_and_reference_stages": true,
+        "stage_face_records_required": true,
+        "maximum_convex_cfl": "1",
+        "maximum_native_normalized_cfl": "1/2",
+        "phi_upper_max": "0",
+        "transfer_comparison_relative": "1/1099511627776",
+        "target_time": "1/64",
+        "decoded_time_absolute_tolerance": "1/1125899906842624"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-shock-endpoints",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-ENDPOINTS"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "shock",
+      "case": "share/cfdlean/f7/study-shock-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-shock-endpoints.json",
+          "--output",
+          "runs/study-shock-endpoints"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-shock-endpoints.json",
+          "--f7-verify",
+          "runs/study-shock-endpoints"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-shock-wave-bound",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-CONE"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "shock",
+      "case": "share/cfdlean/f7/study-shock-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-shock-wave-bound.json",
+          "--output",
+          "runs/study-shock-wave-bound"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-shock-wave-bound.json",
+          "--f7-verify",
+          "runs/study-shock-wave-bound"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-shock-greedy",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-GREEDY"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "shock",
+      "case": "share/cfdlean/f7/study-shock-greedy.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-shock-greedy.json",
+          "--output",
+          "runs/study-shock-greedy"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-shock-greedy.json",
+          "--f7-verify",
+          "runs/study-shock-greedy"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-contact-endpoints",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-ENDPOINTS"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "contact",
+      "case": "share/cfdlean/f7/study-contact-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-contact-endpoints.json",
+          "--output",
+          "runs/study-contact-endpoints"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-contact-endpoints.json",
+          "--f7-verify",
+          "runs/study-contact-endpoints"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-contact-wave-bound",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-CONE"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "contact",
+      "case": "share/cfdlean/f7/study-contact-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-contact-wave-bound.json",
+          "--output",
+          "runs/study-contact-wave-bound"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-contact-wave-bound.json",
+          "--f7-verify",
+          "runs/study-contact-wave-bound"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-contact-greedy",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-GREEDY"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "contact",
+      "case": "share/cfdlean/f7/study-contact-greedy.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-contact-greedy.json",
+          "--output",
+          "runs/study-contact-greedy"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-contact-greedy.json",
+          "--f7-verify",
+          "runs/study-contact-greedy"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-expansion-endpoints",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-ENDPOINTS"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "expansion",
+      "case": "share/cfdlean/f7/study-expansion-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-expansion-endpoints.json",
+          "--output",
+          "runs/study-expansion-endpoints"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-expansion-endpoints.json",
+          "--f7-verify",
+          "runs/study-expansion-endpoints"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-expansion-wave-bound",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-CONE"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "expansion",
+      "case": "share/cfdlean/f7/study-expansion-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-expansion-wave-bound.json",
+          "--output",
+          "runs/study-expansion-wave-bound"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-expansion-wave-bound.json",
+          "--f7-verify",
+          "runs/study-expansion-wave-bound"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-expansion-greedy",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-GREEDY"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "expansion",
+      "case": "share/cfdlean/f7/study-expansion-greedy.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-expansion-greedy.json",
+          "--output",
+          "runs/study-expansion-greedy"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-expansion-greedy.json",
+          "--f7-verify",
+          "runs/study-expansion-greedy"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-smooth-endpoints",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-ENDPOINTS"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "smooth",
+      "case": "share/cfdlean/f7/study-smooth-endpoints.json",
+      "policy": "endpoints",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-smooth-endpoints.json",
+          "--output",
+          "runs/study-smooth-endpoints"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-smooth-endpoints.json",
+          "--f7-verify",
+          "runs/study-smooth-endpoints"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-smooth-wave-bound",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-CONE"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "smooth",
+      "case": "share/cfdlean/f7/study-smooth-wave-bound.json",
+      "policy": "wave-bound",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-smooth-wave-bound.json",
+          "--output",
+          "runs/study-smooth-wave-bound"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-smooth-wave-bound.json",
+          "--f7-verify",
+          "runs/study-smooth-wave-bound"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "study-smooth-greedy",
+      "claims": [
+        "F7-CAMPAIGN",
+        "F7-GREEDY"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "smooth",
+      "case": "share/cfdlean/f7/study-smooth-greedy.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-smooth-greedy.json",
+          "--output",
+          "runs/study-smooth-greedy"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/study-smooth-greedy.json",
+          "--f7-verify",
+          "runs/study-smooth-greedy"
+        ]
+      ],
+      "expected": {
+        "allowed": [
+          "accepted",
+          "refused",
+          "inconclusive",
+          "resource-exhausted"
+        ],
+        "target_time": "1/128",
+        "if_accepted_time_tolerance": "1/1125899906842624",
+        "measure": [
+          "maximum_face_speed",
+          "stage_cfl",
+          "recorded_time",
+          "entropy_diagnostic",
+          "total_variation_density",
+          "mean_density_change",
+          "elapsed_verification_seconds",
+          "first_stop",
+          "density_dissipation_transfer_absolute_integral",
+          "phi_interval_width_max"
+        ]
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "appendix-b",
+      "claims": [
+        "F7-PHI",
+        "F7-ENDPOINTS"
+      ],
+      "kind": "campaign",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "appendix-b",
+      "case": "share/cfdlean/f7/appendix-b.json",
+      "policy": "endpoints",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/appendix-b.json",
+          "--output",
+          "runs/appendix-b"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/appendix-b.json",
+          "--f7-verify",
+          "runs/appendix-b"
+        ]
+      ],
+      "expected": {
+        "first_jump_phi_is_negative": true,
+        "first_jump_cone_upper_status": "unavailable",
+        "independent_exact_speed_and_cone_disagree": true
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "near-vacuum",
+      "claims": [
+        "F7-THERMO",
+        "F7-PHI",
+        "F7-CONE"
+      ],
+      "kind": "certificate",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "near-vacuum",
+      "case": "share/cfdlean/f7/near-vacuum.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/near-vacuum.json",
+          "--output",
+          "runs/near-vacuum"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/near-vacuum.json",
+          "--f7-verify",
+          "runs/near-vacuum"
+        ]
+      ],
+      "expected": {
+        "status": "accepted",
+        "density_lower_strictly_positive": true,
+        "pressure_lower_strictly_positive": true,
+        "positive_reference_volume": true,
+        "phi_upper_max": "0"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "invalid-density",
+      "claims": [
+        "F7-THERMO"
+      ],
+      "kind": "negative",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "invalid-density",
+      "case": "share/cfdlean/f7/invalid-density.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/invalid-density.json",
+          "--output",
+          "runs/invalid-density"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "inadmissible-endpoint"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "invalid-gamma",
+      "claims": [
+        "F7-CONE"
+      ],
+      "kind": "negative",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "invalid-gamma",
+      "case": "share/cfdlean/f7/invalid-gamma.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/invalid-gamma.json",
+          "--output",
+          "runs/invalid-gamma"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "wave-bound-gamma"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "vacuum",
+      "claims": [
+        "F7-CONE"
+      ],
+      "kind": "negative",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "vacuum",
+      "case": "share/cfdlean/f7/vacuum.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/vacuum.json",
+          "--output",
+          "runs/vacuum"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "wave-bound-vacuum"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "vacuum-equality",
+      "claims": [
+        "F7-CONE"
+      ],
+      "kind": "negative",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "vacuum-equality",
+      "case": "share/cfdlean/f7/vacuum-equality.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/vacuum-equality.json",
+          "--output",
+          "runs/vacuum-equality"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "wave-bound-vacuum"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "unsupported-reconstruction",
+      "claims": [
+        "F7-STAGES"
+      ],
+      "kind": "negative",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "unsupported-reconstruction",
+      "case": "share/cfdlean/f7/unsupported-reconstruction.json",
+      "policy": "wave-bound",
+      "integrator": "fe",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/unsupported-reconstruction.json",
+          "--output",
+          "runs/unsupported-reconstruction"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "unsupported-speed-policy-route"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "tamper-pressure",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/tamper-pressure.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-pressure.json",
+          "--output",
+          "runs/tamper-pressure"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-pressure.json",
+          "--f7-verify",
+          "runs/tamper-pressure"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "face-state-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Alter one decoded input energy word at a face while retaining the other report fields."
+    },
+    {
+      "id": "tamper-speed",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/tamper-speed.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-speed.json",
+          "--output",
+          "runs/tamper-speed"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-speed.json",
+          "--f7-verify",
+          "runs/tamper-speed"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "face-speed-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Alter one binary64 selected speed and retain the saved transfer and rate."
+    },
+    {
+      "id": "tamper-cfl",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/tamper-cfl.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-cfl.json",
+          "--output",
+          "runs/tamper-cfl"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-cfl.json",
+          "--f7-verify",
+          "runs/tamper-cfl"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "stage-cfl-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Increase one accepted timestep while retaining face words."
+    },
+    {
+      "id": "tamper-orientation",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/tamper-orientation.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-orientation.json",
+          "--output",
+          "runs/tamper-orientation"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-orientation.json",
+          "--f7-verify",
+          "runs/tamper-orientation"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "face-orientation-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Reverse the face owner and normal without exchanging endpoints."
+    },
+    {
+      "id": "tamper-binary",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/tamper-binary.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-binary.json",
+          "--output",
+          "runs/tamper-binary"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-binary.json",
+          "--f7-verify",
+          "runs/tamper-binary"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "executable-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Replace the bound executable SHA-256."
+    },
+    {
+      "id": "tamper-case",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/tamper-case.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-case.json",
+          "--output",
+          "runs/tamper-case"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/tamper-case.json",
+          "--f7-verify",
+          "runs/tamper-case"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "case-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Replace the case identity SHA-256."
+    },
+    {
+      "id": "missing-face",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/missing-face.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/missing-face.json",
+          "--output",
+          "runs/missing-face"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/missing-face.json",
+          "--f7-verify",
+          "runs/missing-face"
+        ]
+      ],
+      "expected": {
+        "guarantee": false,
+        "reason": "face-coverage-mismatch"
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Remove one ordered face row from a stage."
+    },
+    {
+      "id": "legacy-default",
+      "claims": [
+        "F7-CAMPAIGN"
+      ],
+      "kind": "legacy",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "mild-1d",
+      "case": "share/cfdlean/f7/legacy-default.json",
+      "policy": null,
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f7/legacy-default.json",
+          "--output",
+          "runs/legacy-default"
+        ]
+      ],
+      "expected": {
+        "default_against_baseline": "bitwise numerical output match",
+        "report_present": false
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    }
+  ]
+}

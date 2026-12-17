@@ -1,0 +1,260 @@
+{
+  "status": "proposed",
+  "baseline": "7a2d615d07cfe7fc27af63d0b5497e696cf0f5b7",
+  "results": [
+    {
+      "id": "F7-THERMO",
+      "stage": "7A",
+      "claim": "Reusable primitive conversions, normalized temperature, sound speed and specific entropy agree with the MD64 ideal-gas state.",
+      "hypotheses": "Real gamma > 1, rho > 0, p > 0; unit normal and orthonormal tangent for projection.",
+      "level": "exact-real",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.embedEulerLine_pressure",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.nativeThermodynamics_agree",
+        "CFDLean.Exec.FV.Contracts.EulerFace.normalProjection_pressure"
+      ],
+      "evidence": [
+        "mild-*",
+        "near-vacuum",
+        "invalid-density"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "F7-PHI",
+      "stage": "7A",
+      "claim": "The checked bar state and nonpositive Phi imply the MD64 face entropy condition.",
+      "hypotheses": "Finite binary64 words decoded exactly; positive rate, admissible endpoints, interval inclusion or exact identity.",
+      "level": "exact-real decoded-face certificate",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.RusanovFaceEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.logInterval_sound",
+        "CFDLean.Exec.FV.Contracts.EulerFace.verifyFace_sound"
+      ],
+      "evidence": [
+        "mild-*",
+        "appendix-b",
+        "near-vacuum",
+        "tamper-pressure",
+        "tamper-speed"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "F7-ENDPOINTS",
+      "stage": "7B",
+      "claim": "The active transfer uses the reported native endpoint speed and separately checks the actual pair.",
+      "hypotheses": "Finite admissible endpoints, gamma > 1, supported first-order periodic route.",
+      "level": "execution identity and exact-real decoded-face certificate",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerLine_rusanov"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.endpoints_agree"
+      ],
+      "evidence": [
+        "mild-*-endpoints",
+        "appendix-b",
+        "invalid-density"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "F7-CONE",
+      "stage": "7B",
+      "claim": "The residual at an enclosing pressure gives an upper wave estimate under the SPEED physical-root hypotheses.",
+      "hypotheses": "Ideal gas, 1 < gamma \u2264 5/3, admissible endpoints, no vacuum, unit normal, pressure-root identification.",
+      "level": "exact-real conditional wave-cone certificate",
+      "declarations": [],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.waveBound_sound"
+      ],
+      "evidence": [
+        "mild-*-wave-bound",
+        "invalid-gamma",
+        "vacuum",
+        "vacuum-equality"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "F7-GREEDY",
+      "stage": "7C",
+      "claim": "Reciprocal search selects a verified candidate, with a single oriented value used in both incidences.",
+      "hypotheses": "A valid wave-bound seed with a direct face witness; convex-domain and convex-entropy hypotheses; finite candidate budget.",
+      "level": "exact-real decoded-face certificate and execution identity",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovBar_reverse",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovFaceEntropy_reverse",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovTransfer_reverse"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.reciprocalFeasible_prefix",
+        "CFDLean.Exec.FV.Contracts.EulerFace.selectGreedy_sound"
+      ],
+      "evidence": [
+        "mild-*-greedy",
+        "tamper-orientation",
+        "tamper-speed"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "F7-STAGES",
+      "stage": "7D",
+      "claim": "Actual per-stage rate supplies the CFL premise and explicit chosen speeds give the associated real FE and SSPRK3 balance.",
+      "hypotheses": "All actual faces and stage means are bound; local exact reference stages meet face conditions and mathematical CFL \u2264 1.",
+      "level": "exact-real local reference and native dispatch evidence",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCellFaces.advance_entropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerSSP_localBalance"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerFE_entropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerSSP_entropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound"
+      ],
+      "evidence": [
+        "mild-*",
+        "tamper-cfl",
+        "tamper-binary",
+        "tamper-case",
+        "missing-face",
+        "unsupported-reconstruction"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "F7-CAMPAIGN",
+      "stage": "7D",
+      "claim": "Same-time installed comparisons of the three active policies document diffusivity, CFL, costs and coverage.",
+      "hypotheses": "Frozen moderate shock, stationary contact, rarefaction and smooth inputs; every stop is classified.",
+      "level": "empirical comparison and scoped checked face evidence",
+      "declarations": [],
+      "planned_declarations": [],
+      "evidence": [
+        "study-*",
+        "legacy-default"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.rusanov_speed",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-FACE-matrix.json",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17,
+        18
+      ]
+    }
+  ]
+}
