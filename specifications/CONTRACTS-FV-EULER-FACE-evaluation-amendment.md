@@ -38,8 +38,14 @@ selected value. When a positive-defect witness exists at the largest
 refused speed, all slower refused speeds lie in the infeasible suffix.
 Otherwise replay checks each documented refusal. It also recomputes
 inconclusive probes. Replay checks the case's own CFL limit in every
-native stage. Apparent numerical agreement carries no guarantee if
-any required identity, sign or coverage check is missing.
+native stage. For nonuniform exact reference stage inputs, try the same
+outward face check directly on dyadic inclusions before evaluating
+exact rational pressure for the contact identity. Identical states use
+the exact branch, and undecided defects may use the exact contact
+identity at the same precision. The returned reference evidence must
+prove the same admissibility, signed defect enclosure and face condition.
+Apparent numerical agreement carries no guarantee if any required
+identity, sign or coverage check is missing.
 
 The report version remains 1. Its probe encoding records the ordered
 coefficient words and outcomes. The verifier derives the rational proposal

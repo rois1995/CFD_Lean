@@ -291,6 +291,44 @@ theorem verifyExactFace_sound (p terms : Nat) (data : FaceData) {report : FaceEv
       (castState data.left) (castState data.right) :=
   (verifyExactFace_checked p terms data success).1
 
+/-- Prefer the dyadic test for nonuniform exact stage states. This avoids
+forming their potentially large rational pressure twice. -/
+def verifyReferenceFace (p terms : Nat) (data : FaceData) : Except FaceRefusal FaceEvidence := do
+  if ∀ k, data.left k = data.right k then return ← verifyExactFace p terms data
+  match verifyFace terms (constant p data.gamma)
+    (constant p data.normal.1, constant p data.normal.2) (constant p data.speed)
+    (toIntervals p data.left) (toIntervals p data.right) with
+  | .ok bounds => return ⟨bounds, .interval⟩
+  | .error (.ambiguousDefect _) => verifyExactFace p terms data
+  | .error reason => throw reason
+
+theorem verifyReferenceFace_sound (p terms : Nat) (data : FaceData) {report : FaceEvidence}
+    (success : verifyReferenceFace p terms data = .ok report) :
+    RusanovFaceEntropy (Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
+      (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+      (eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+      (castState data.left) (castState data.right) ∧
+    report.bounds.Encloses data.gamma (castArea data.normal) data.speed
+      (castState data.left) (castState data.right) := by
+  unfold verifyReferenceFace at success
+  split at success
+  · exact verifyExactFace_checked p terms data success
+  · cases h : verifyFace terms (constant p data.gamma)
+      (constant p data.normal.1, constant p data.normal.2) (constant p data.speed)
+      (toIntervals p data.left) (toIntervals p data.right) with
+    | error err =>
+      cases err <;> simp only [h] at success <;>
+        first | exact verifyExactFace_checked p terms data success | cases success
+    | ok bounds =>
+      simp only [h, pure, Except.pure, Except.ok.injEq] at success
+      subst report
+      have normalFit : AreaFits (constant p data.normal.1, constant p data.normal.2)
+          (castArea data.normal) := ⟨constant_fits p data.normal.1, constant_fits p data.normal.2⟩
+      have verified := verifyFace_checked terms (constant_fits p data.gamma) normalFit
+        (constant_fits p data.speed) (toIntervals_fits p data.left) (toIntervals_fits p data.right) h
+      simp only [unpack_pack] at verified
+      exact ⟨verified.1.2, verified.2⟩
+
 private def boxFaceData (p terms : Nat) (data : FaceData) : Except FaceRefusal Bounds :=
   encloseFace terms (constant p data.gamma) (constant p data.normal.1, constant p data.normal.2)
     (constant p data.speed) (toIntervals p data.left) (toIntervals p data.right)

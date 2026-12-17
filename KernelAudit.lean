@@ -15,6 +15,7 @@ import CFDLean.Verification.FVMultidimensionalEulerCartesian
 import CFDLean.Verification.MD64Verify
 import CFDLean.Verification.F6Verify
 import CFDLean.Verification.F7Verify
+import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import CFDLean.Verification.FVLongHorizon
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun
 import CFDLean.Exec.FV.Contracts.LongHorizon.Basis

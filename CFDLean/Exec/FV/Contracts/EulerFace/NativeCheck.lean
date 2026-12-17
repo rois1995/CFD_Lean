@@ -37,6 +37,31 @@ theorem checkNativeFace_sound (data : FaceData) {report : FaceEvidence}
     cases reason <;> simp only [first] at success <;>
       first | exact verifyExactFace_checked 320 128 data success | cases success
 
+def checkReferenceFace (data : FaceData) : NativeCheck :=
+  match verifyReferenceFace 160 64 data with
+  | .error .ambiguousAdmissibility | .error (.ambiguousDefect _) =>
+    ⟨[160, 320], verifyReferenceFace 320 128 data⟩
+  | result => ⟨[160], result⟩
+
+theorem checkReferenceFace_sound (data : FaceData) {report : FaceEvidence}
+    (success : (checkReferenceFace data).result = .ok report) :
+    Multidimensional.RusanovFaceEntropy (FV.Contracts.Blocks.euler2DDomain data.gamma)
+      (Multidimensional.physicalEulerEntropy data.gamma)
+      (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+      (Multidimensional.eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+      (castState data.left) (castState data.right) ∧
+        report.bounds.Encloses data.gamma (castArea data.normal) data.speed
+          (castState data.left) (castState data.right) := by
+  unfold checkReferenceFace at success
+  cases first : verifyReferenceFace 160 64 data with
+  | ok bounds =>
+    rw [first] at success
+    cases success
+    exact verifyReferenceFace_sound 160 64 data first
+  | error reason =>
+    cases reason <;> simp only [first] at success <;>
+      first | exact verifyReferenceFace_sound 320 128 data success | cases success
+
 theorem checkNativeFace_admissible (data : FaceData) {report : FaceEvidence}
     (success : (checkNativeFace data).result = .ok report) :
     1 < (data.gamma : ℝ) ∧ castState data.left ∈ FV.Contracts.Blocks.euler2DDomain data.gamma ∧

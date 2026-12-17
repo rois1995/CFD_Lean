@@ -98,7 +98,7 @@ abbrev RefState := CartesianEuler.State ℚ
 structure VerifiedReferenceFace where
   data : FaceData
   evidence : FaceEvidence
-  checked : (checkNativeFace data).result = .ok evidence
+  checked : (checkReferenceFace data).result = .ok evidence
 
 structure ReferenceStage where
   input : Array RefState
@@ -164,7 +164,7 @@ private def referenceForward {S : Type} (route : Route S) (g dt : ℚ) (volumes 
     let field (c : exact.Cell) := input[(index.slot c).val]?.getD model.zero
     let evaluated ← records.mapM fun f => do
       let some data := referenceData f input | throw "face-orientation-mismatch"
-      match h : (checkNativeFace data).result with
+      match h : (checkReferenceFace data).result with
       | .error reason => throw (faceReason reason)
       | .ok proof => return (⟨data, proof, h⟩ : VerifiedReferenceFace)
     let output := Thunk.mk fun _ =>
@@ -252,7 +252,7 @@ theorem verifyRun_sound {S : Type} {route : Route S} {method : Method} {dt : Flo
       have identity : replay.val = ledger := by simpa [replayReferenceStep, h, Except.map] using success
       exact identity ▸ replay.property
   · intro stage _
-    refine ⟨?_, fun face _ => checkNativeFace_sound face.data face.checked⟩
+    refine ⟨?_, fun face _ => checkReferenceFace_sound face.data face.checked⟩
     intro c hc
     exact of_decide_eq_true ((Array.all_eq_true_iff_forall_mem.mp stage.cflChecked) c hc)
 

@@ -2014,6 +2014,7 @@ digraph {
   "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerFace.Driver" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" [kind="import", source_layer="Verification", target_layer="Exec"];
