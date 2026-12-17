@@ -67,6 +67,9 @@ for an inconclusive interval and exit 4 when a resource cap is exceeded.
 An incomplete run carries no accepted face report. The installation
 matrix records observed entropy, density variation, dissipation,
 timestep and replay cost with the same physical time in each comparison.
+The independent test recomputes the native-face arithmetic and CFL across
+the run and reconstructs the rational reference at the first, middle
+and last steps. The compiled verifier checks every reference stage.
 
 See the [contract](../../specifications/CONTRACTS-FV-EULER-FACE-proposal.md)
 and [installed matrix](../../specifications/CONTRACTS-FV-EULER-FACE-matrix.json).

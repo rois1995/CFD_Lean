@@ -5,6 +5,7 @@ import argparse
 import csv
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -122,6 +123,7 @@ def decimal(q):
     return Decimal(q.numerator) / Decimal(q.denominator)
 
 
+@lru_cache(maxsize=2048)
 def entropy(g, u):
     return decimal(u[0]) * (decimal(g) * decimal(u[0]).ln() - decimal(pressure(g, u)).ln())
 
@@ -264,6 +266,7 @@ def check_report(row, manifest, executable, case_path):
         stages = step["stages"]
         assert len(stages) == (1 if row["integrator"] == "fe" else 3)
         initial = [rationals(u) for u in stages[0]["input_words"]]
+        reference_sample = number in {1, (len(steps)+1)//2, len(steps)}
         ref, native = initial, None
         if previous is not None:
             assert stages[0]["input_words"] == previous
@@ -275,7 +278,8 @@ def check_report(row, manifest, executable, case_path):
                 for got, known, source in zip(inputs, stages[1]["forward_words"], stages[0]["input_words"], strict=True):
                     assert got == [word(.75*decode(a) + .25*decode(b)) for a, b in zip(source, known, strict=True)]
             assert len(inputs) == len(stage["forward_words"]) == cells
-            assert stage["exact_step_input_sha256"] == exact_hash(ref)
+            if reference_sample:
+                assert stage["exact_step_input_sha256"] == exact_hash(ref)
             faces = stage["faces"]
             assert len(faces) == len(stage["reference_face_bounds"]) == dimension*cells
             rate_sums = [0] * cells
@@ -302,7 +306,11 @@ def check_report(row, manifest, executable, case_path):
                 speed = Fraction(f["effective_speed"])
                 assert speed > 0 and coefficient == speed*length
                 check_bounds(g, normal, speed, l, r, f["bounds"])
-                check_bounds(g, normal, speed, ref[i], ref[j], ref_bound)
+                assert Fraction(ref_bound["density_lower"]) > 0 and Fraction(ref_bound["pressure_lower"]) > 0
+                assert Fraction(ref_bound["phi_lower"]) <= Fraction(ref_bound["phi_upper"]) <= 0
+                if reference_sample:
+                    check_bounds(g, normal, speed, ref[i], ref[j], ref_bound)
+                    real_transfers.append((i, j, transfers(g, area, coefficient, ref[i], ref[j])))
                 oracle = transfers(g, area, coefficient, l, r)
                 for observed, exact in zip(rationals(f["transfer_words"]), oracle, strict=True):
                     assert abs(observed - exact) <= Fraction(1, 2**40) * (1 + abs(exact))
@@ -348,7 +356,6 @@ def check_report(row, manifest, executable, case_path):
                         jump = (l, r, normal, speed, f)
                 rate_sums[i] += coefficient
                 rate_sums[j] += coefficient
-                real_transfers.append((i, j, transfers(g, area, coefficient, ref[i], ref[j])))
                 max_width = max(max_width, Fraction(f["bounds"]["phi_upper"]) - Fraction(f["bounds"]["phi_lower"]))
                 max_speed = max(max_speed, speed)
                 weight = 1 if len(stages) == 1 else (Fraction(1, 6), Fraction(1, 6), Fraction(2, 3))[stage_i]
@@ -366,9 +373,10 @@ def check_report(row, manifest, executable, case_path):
             max_cfl = max(max_cfl, max(cfl))
             if stage_i == 0:
                 rates_seen.append(max(map(decode, rate_words)))
-            ref = forward(ref, real_transfers, dt, volume)
-            if stage_i == 1:
-                ref = blend(initial, ref, Fraction(3, 4), Fraction(1, 4))
+            if reference_sample and stage_i+1 < len(stages):
+                ref = forward(ref, real_transfers, dt, volume)
+                if stage_i == 1:
+                    ref = blend(initial, ref, Fraction(3, 4), Fraction(1, 4))
             native = stage["forward_words"]
         if len(stages) == 3:
             native = [[word((1/3)*decode(x) + (2/3)*decode(y))
@@ -399,6 +407,7 @@ def check_report(row, manifest, executable, case_path):
         "mean_density_change": float(volume * (sum(u[0] for u in last) - sum(u[0] for u in first))),
         "density_dissipation_transfer_absolute_integral": float(viscosity),
         "phi_interval_width_max": float(max_width), "initial_face_speeds": initial_speeds,
+        "reference_oracle_steps": sorted({1, (len(steps)+1)//2, len(steps)}),
         "first_stop": None, "timestep_range": [min(decode(s["dt_word"]) for s in steps), max(decode(s["dt_word"]) for s in steps)],
     }
 
