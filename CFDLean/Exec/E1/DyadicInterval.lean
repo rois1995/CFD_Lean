@@ -252,9 +252,157 @@ private theorem mul_eq_roundCorners (p : Nat) (x y : Dyadic) :
     shiftFloor_eq, shiftCeil_eq, floorRat_eq, ceilRat_eq,
     (atGrid_monotone _).map_min, (atGrid_monotone _).map_max]
 
-def div (p : Nat) (x y : Dyadic) : Result :=
+private def divReference (p : Nat) (x y : Dyadic) : Result :=
   if y.hi < 0 ∨ 0 < y.lo then roundCorners p (x.lo/y.lo) (x.lo/y.hi) (x.hi/y.lo) (x.hi/y.hi)
   else .error .undefinedDivision
+
+private theorem div_antitone_nonpos {a c d : ℚ} (ha : a ≤ 0) (hc : 0 < c) (hcd : c ≤ d) :
+    a / c ≤ a / d := by
+  have h := div_le_div_of_nonneg_left (neg_nonneg.mpr ha) hc hcd
+  exact neg_le_neg_iff.mp (by simpa only [neg_div] using h)
+
+private theorem lower_corner (a b c d : ℚ) (hab : a ≤ b) (hc : 0 < c) (hcd : c ≤ d) :
+    min (min (a / c) (a / d)) (min (b / c) (b / d)) = a / (if 0 ≤ a then d else c) := by
+  rw [min_eq_left (min_le_min (div_le_div_of_nonneg_right hab hc.le)
+      (div_le_div_of_nonneg_right hab (hc.le.trans hcd)))]
+  split
+  next h => exact min_eq_right (div_le_div_of_nonneg_left h hc hcd)
+  next h => exact min_eq_left (div_antitone_nonpos (le_of_not_ge h) hc hcd)
+
+private theorem upper_corner (a b c d : ℚ) (hab : a ≤ b) (hc : 0 < c) (hcd : c ≤ d) :
+    max (max (a / c) (a / d)) (max (b / c) (b / d)) = b / (if 0 ≤ b then c else d) := by
+  rw [max_eq_right (max_le_max (div_le_div_of_nonneg_right hab hc.le)
+      (div_le_div_of_nonneg_right hab (hc.le.trans hcd)))]
+  split
+  next h => exact max_eq_left (div_le_div_of_nonneg_left h hc hcd)
+  next h => exact max_eq_right (div_antitone_nonpos (le_of_not_ge h) hc hcd)
+
+private def shiftNum (p origin : Nat) (a : ℤ) := a <<< (p - origin)
+private def shiftDen (p origin : Nat) (b : ℕ) := b <<< (origin - p)
+
+private theorem shift_quotient (p q : Nat) (a : ℤ) (b : ℕ) (hb : 0 < b) :
+    (shiftNum p q a : ℚ) / (shiftDen p q b : ℚ) = (a : ℚ) / b * scale p / scale q := by
+  rcases le_total p q with h | h
+  · have eq : q = p + (q - p) := (Nat.add_sub_of_le h).symm
+    unfold shiftNum shiftDen scale
+    rw [Int.shiftLeft_eq, Nat.shiftLeft_eq, Nat.sub_eq_zero_of_le h, pow_zero, mul_one]
+    push_cast
+    conv_rhs => rw [eq, pow_add]
+    field_simp
+  · have eq : p = q + (p - q) := (Nat.add_sub_of_le h).symm
+    unfold shiftNum shiftDen scale
+    rw [Int.shiftLeft_eq, Nat.shiftLeft_eq, Nat.sub_eq_zero_of_le h, pow_zero, mul_one]
+    push_cast
+    conv_rhs => rw [eq, pow_add]
+    field_simp
+
+private theorem atGrid_nonneg (p : Nat) (a : ℤ) : 0 ≤ atGrid p a ↔ 0 ≤ a := by
+  unfold atGrid
+  rw [le_div_iff₀ (scale_pos p), zero_mul]
+  norm_cast
+
+private theorem atGrid_pos (p : Nat) (a : ℤ) : 0 < atGrid p a ↔ 0 < a := by
+  unfold atGrid
+  rw [lt_div_iff₀ (scale_pos p), zero_mul]
+  norm_cast
+
+private theorem atGrid_neg (p : Nat) (a : ℤ) : atGrid p (-a) = -atGrid p a := by
+  simp [atGrid, neg_div]
+
+private theorem div_shift_quotient (p x y : Nat) (a b : ℤ) (hb : 0 < b) :
+    (shiftNum (p + y) x a : ℚ) / (shiftDen (p + y) x b.toNat : ℚ) =
+      atGrid x a / atGrid y b * scale p := by
+  have bpos : 0 < b.toNat := by omega
+  rw [shift_quotient (b := b.toNat) _ _ _ bpos]
+  have bcast : (b.toNat : ℚ) = (b : ℚ) := by exact_mod_cast Int.toNat_of_nonneg hb.le
+  rw [bcast]
+  unfold atGrid scale
+  rw [pow_add]
+  have bne : (b : ℚ) ≠ 0 := by exact_mod_cast hb.ne'
+  field_simp
+
+private def divGridFloor (p x y : Nat) (a b : ℤ) : ℤ :=
+  shiftNum (p + y) x a / (shiftDen (p + y) x b.toNat : ℤ)
+
+private def divGridCeil (p x y : Nat) (a b : ℤ) : ℤ :=
+  -divGridFloor p x y (-a) b
+
+private theorem divGridFloor_eq (p x y : Nat) (a b : ℤ) (hb : 0 < b) :
+    divGridFloor p x y a b = ⌊atGrid x a / atGrid y b * scale p⌋ := by
+  rw [divGridFloor, ← Rat.floor_intCast_div_natCast, div_shift_quotient _ _ _ _ _ hb]
+
+private theorem divGridCeil_eq (p x y : Nat) (a b : ℤ) (hb : 0 < b) :
+    divGridCeil p x y a b = ⌈atGrid x a / atGrid y b * scale p⌉ := by
+  rw [divGridCeil, divGridFloor_eq _ _ _ _ _ hb, atGrid_neg, neg_div, neg_mul, Int.floor_neg, neg_neg]
+
+private def divBoundsPositive (p x y : Nat) (a b c d : ℤ) : ℤ × ℤ :=
+  (divGridFloor p x y a (if 0 ≤ a then d else c), divGridCeil p x y b (if 0 ≤ b then c else d))
+
+private def rationalCorners (p : Nat) (a b c d : ℚ) : ℤ × ℤ :=
+  (⌊min (min (a / c) (a / d)) (min (b / c) (b / d)) * scale p⌋,
+   ⌈max (max (a / c) (a / d)) (max (b / c) (b / d)) * scale p⌉)
+
+private theorem divBoundsPositive_eq (p x y : Nat) {a b c d : ℤ} (hab : a ≤ b) (hc : 0 < c) (hcd : c ≤ d) :
+    divBoundsPositive p x y a b c d = rationalCorners p (atGrid x a) (atGrid x b) (atGrid y c) (atGrid y d) := by
+  have hd := hc.trans_le hcd
+  unfold divBoundsPositive rationalCorners
+  rw [lower_corner _ _ _ _ (atGrid_monotone x hab) ((atGrid_pos y c).2 hc) (atGrid_monotone y hcd),
+    upper_corner _ _ _ _ (atGrid_monotone x hab) ((atGrid_pos y c).2 hc) (atGrid_monotone y hcd),
+    divGridFloor_eq _ _ _ _ _ (by split <;> assumption), divGridCeil_eq _ _ _ _ _ (by split <;> assumption)]
+  simp only [atGrid_nonneg]
+  congr 2 <;> split <;> simp_all
+
+private theorem rationalCorners_neg (p : Nat) (a b c d : ℚ) :
+    rationalCorners p (-b) (-a) (-d) (-c) = rationalCorners p a b c d := by
+  simp [rationalCorners, min_comm, min_left_comm, max_comm, max_left_comm]
+
+private theorem atGrid_lt_zero (p : Nat) (a : ℤ) : atGrid p a < 0 ↔ a < 0 := by
+  unfold atGrid
+  rw [div_lt_iff₀ (scale_pos p), zero_mul]
+  norm_cast
+
+private theorem pack_rationalCorners (p : Nat) (a b c d : ℚ) :
+    packRounded p (rationalCorners p a b c d).1 (rationalCorners p a b c d).2 =
+      roundCorners p (a / c) (a / d) (b / c) (b / d) := by
+  simp only [rationalCorners, roundCorners, round, floorRat_eq, ceilRat_eq]
+
+private def divFast (p : Nat) (x y : Dyadic) : Result :=
+  if 0 < y.lower then
+    let bounds := divBoundsPositive p x.precision y.precision x.lower x.upper y.lower y.upper
+    packRounded p bounds.1 bounds.2
+  else if y.upper < 0 then
+    let bounds := divBoundsPositive p x.precision y.precision (-x.upper) (-x.lower) (-y.upper) (-y.lower)
+    packRounded p bounds.1 bounds.2
+  else .error .undefinedDivision
+
+private theorem divFast_eq (p : Nat) (x y : Dyadic) : divFast p x y = divReference p x y := by
+  have yorder := y.ordered
+  have xorder := x.ordered
+  have yl : 0 < y.lo ↔ 0 < y.lower := atGrid_pos _ _
+  have yh : y.hi < 0 ↔ y.upper < 0 := atGrid_lt_zero _ _
+  unfold divFast divReference
+  simp only [yl, yh]
+  by_cases hp : 0 < y.lower
+  · simp only [ite_eq_left hp, ite_eq_left (Or.inr hp)]
+    rw [divBoundsPositive_eq _ _ _ xorder hp yorder, pack_rationalCorners]
+    rfl
+  · rw [ite_eq_right hp]
+    by_cases hn : y.upper < 0
+    · simp only [ite_eq_left hn, ite_eq_left (Or.inl hn)]
+      have hx : -x.upper ≤ -x.lower := by omega
+      have hy : 0 < -y.upper := by omega
+      have hxy : -y.upper ≤ -y.lower := by omega
+      rw [divBoundsPositive_eq _ _ _ hx hy hxy]
+      simp only [atGrid_neg, rationalCorners_neg, pack_rationalCorners]
+      rfl
+    · simp [hn, hp]
+
+/-- Divide using the extreme corners and exactly rounded integer quotients. -/
+def div (p : Nat) (x y : Dyadic) : Result := divFast p x y
+
+private theorem div_eq_reference (p : Nat) (x y : Dyadic) : div p x y = divReference p x y :=
+  divFast_eq p x y
+
 
 def absolute (p : Nat) (x : Dyadic) : Result :=
   round p (if x.lo ≤ 0 ∧ 0 ≤ x.hi then 0 else min |x.lo| |x.hi|) (max |x.lo| |x.hi|)
@@ -336,7 +484,8 @@ theorem divisor_ne_zero {y : Dyadic} {b : ℝ} (hb : y.Contains b) (h : y.hi < 0
 
 theorem div_encloses (p : Nat) {x y : Dyadic} {a b : ℝ} (ha : x.Contains a) (hb : y.Contains b) :
     Encloses (div p x y) (a/b) := by
-  unfold div
+  rw [div_eq_reference]
+  unfold divReference
   split
   next h =>
     have invBounds : (y.hi : ℝ)⁻¹ ≤ b⁻¹ ∧ b⁻¹ ≤ (y.lo : ℝ)⁻¹ := by
