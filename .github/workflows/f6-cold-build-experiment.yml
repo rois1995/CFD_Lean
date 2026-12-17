@@ -34,13 +34,13 @@ jobs:
           printf 'Image: %s %s\n' "$ImageOS" "$ImageVersion"
           lscpu | awk -F: '$1 ~ /^Model name/ {print $2}'
           nproc
-          cat /sys/fs/cgroup/cpu.max
+          if test -r /sys/fs/cgroup/cpu.max; then cat /sys/fs/cgroup/cpu.max; fi
           awk '/^MemAvailable:/ {print}' /proc/meminfo
           test "$(nproc)" -ge 4
           awk '$1 == "MemAvailable:" { available = $2 } END { exit !(available >= 12*1024*1024) }' /proc/meminfo
       - name: Compile the release executables from cold native dependencies
         run: |
-          /usr/bin/time -p -o "$RUNNER_TEMP/build.time" ~/.elan/bin/lake build --wfail fv1d fv2d cfdlean-f6-replay
+          /usr/bin/time -v -o "$RUNNER_TEMP/build.time" ~/.elan/bin/lake build --wfail fv1d fv2d cfdlean-f6-replay
           cat "$RUNNER_TEMP/build.time"
           sha256sum .lake/build/bin/{fv1d,fv2d,cfdlean-f6-replay}
       - name: Stage and archive the complete installed surface
