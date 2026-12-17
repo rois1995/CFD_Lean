@@ -332,6 +332,12 @@
       <data key="node_module">CFDLean.Exec.E1.LimiterChecker</data>
       <data key="node_path">CFDLean/Exec/E1/LimiterChecker.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.LogInterval">
+      <data key="node_label">CFDLean.Exec.E1.LogInterval</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.LogInterval</data>
+      <data key="node_path">CFDLean/Exec/E1/LogInterval.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.Propagation">
       <data key="node_label">CFDLean.Exec.E1.Propagation</data>
       <data key="node_layer">Exec</data>
@@ -811,6 +817,30 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.Euler</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Euler.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.Entropy">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.Entropy</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.Entropy</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/Entropy.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/ExactEntropy.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/NativeCheck.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerMinmodTraces">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerMinmodTraces</data>
@@ -2257,6 +2287,12 @@
       <data key="node_layer">Physics</data>
       <data key="node_module">CFDLean.Physics.Euler.State</data>
       <data key="node_path">CFDLean/Physics/Euler/State.lean</data>
+    </node>
+    <node id="CFDLean.Physics.Euler.Thermodynamics">
+      <data key="node_label">CFDLean.Physics.Euler.Thermodynamics</data>
+      <data key="node_layer">Physics</data>
+      <data key="node_module">CFDLean.Physics.Euler.Thermodynamics</data>
+      <data key="node_path">CFDLean/Physics/Euler/Thermodynamics.lean</data>
     </node>
     <node id="CFDLean.Physics.Roe.Averages">
       <data key="node_label">CFDLean.Physics.Roe.Averages</data>
@@ -4042,6 +4078,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.LogInterval" target="CFDLean.Exec.E1.DyadicRelation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.E1.PropagationChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -5106,6 +5147,51 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Entropy" target="CFDLean.Exec.E1.LogInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Entropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Entropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" target="CFDLean.Exec.E1.Binary64">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" target="CFDLean.Exec.FV.Contracts.EulerFace.Entropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" target="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" target="CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" target="CFDLean.Physics.Euler.Thermodynamics">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Physics</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodTraces" target="CFDLean.Exec.EulerTraces">
       <data key="edge_kind">import</data>
@@ -7856,6 +7942,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Physics</data>
       <data key="edge_target_layer">Foundations</data>
+    </edge>
+    <edge source="CFDLean.Physics.Euler.Thermodynamics" target="CFDLean.Physics.Euler.State">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Physics</data>
+      <data key="edge_target_layer">Physics</data>
     </edge>
     <edge source="CFDLean.Physics.Roe.Averages" target="CFDLean.Physics.Euler.PhysicalJacobian">
       <data key="edge_kind">import</data>

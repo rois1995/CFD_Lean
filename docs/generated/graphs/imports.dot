@@ -53,6 +53,7 @@ digraph {
   "CFDLean.Exec.E1.IntervalTrajectory" [label="CFDLean.Exec.E1.IntervalTrajectory", layer="Exec", module="CFDLean.Exec.E1.IntervalTrajectory", path="CFDLean/Exec/E1/IntervalTrajectory.lean"];
   "CFDLean.Exec.E1.Limiter" [label="CFDLean.Exec.E1.Limiter", layer="Exec", module="CFDLean.Exec.E1.Limiter", path="CFDLean/Exec/E1/Limiter.lean"];
   "CFDLean.Exec.E1.LimiterChecker" [label="CFDLean.Exec.E1.LimiterChecker", layer="Exec", module="CFDLean.Exec.E1.LimiterChecker", path="CFDLean/Exec/E1/LimiterChecker.lean"];
+  "CFDLean.Exec.E1.LogInterval" [label="CFDLean.Exec.E1.LogInterval", layer="Exec", module="CFDLean.Exec.E1.LogInterval", path="CFDLean/Exec/E1/LogInterval.lean"];
   "CFDLean.Exec.E1.Propagation" [label="CFDLean.Exec.E1.Propagation", layer="Exec", module="CFDLean.Exec.E1.Propagation", path="CFDLean/Exec/E1/Propagation.lean"];
   "CFDLean.Exec.E1.PropagationChecker" [label="CFDLean.Exec.E1.PropagationChecker", layer="Exec", module="CFDLean.Exec.E1.PropagationChecker", path="CFDLean/Exec/E1/PropagationChecker.lean"];
   "CFDLean.Exec.E1.RestartArithmetic" [label="CFDLean.Exec.E1.RestartArithmetic", layer="Exec", module="CFDLean.Exec.E1.RestartArithmetic", path="CFDLean/Exec/E1/RestartArithmetic.lean"];
@@ -133,6 +134,10 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Entropy.SSP" [label="CFDLean.Exec.FV.Contracts.Entropy.SSP", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.SSP", path="CFDLean/Exec/FV/Contracts/Entropy/SSP.lean"];
   "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" [label="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces", path="CFDLean/Exec/FV/Contracts/Entropy/SharedFaces.lean"];
   "CFDLean.Exec.FV.Contracts.Euler" [label="CFDLean.Exec.FV.Contracts.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Euler", path="CFDLean/Exec/FV/Contracts/Euler.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.Entropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Entropy", path="CFDLean/Exec/FV/Contracts/EulerFace/Entropy.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy", path="CFDLean/Exec/FV/Contracts/EulerFace/ExactEntropy.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" [label="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck", path="CFDLean/Exec/FV/Contracts/EulerFace/NativeCheck.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [label="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", path="CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [label="CFDLean.Exec.FV.Contracts.GuaranteeRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.GuaranteeRequest", path="CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"];
@@ -374,6 +379,7 @@ digraph {
   "CFDLean.Physics.Euler.PhysicalFlux" [label="CFDLean.Physics.Euler.PhysicalFlux", layer="Physics", module="CFDLean.Physics.Euler.PhysicalFlux", path="CFDLean/Physics/Euler/PhysicalFlux.lean"];
   "CFDLean.Physics.Euler.PhysicalJacobian" [label="CFDLean.Physics.Euler.PhysicalJacobian", layer="Physics", module="CFDLean.Physics.Euler.PhysicalJacobian", path="CFDLean/Physics/Euler/PhysicalJacobian.lean"];
   "CFDLean.Physics.Euler.State" [label="CFDLean.Physics.Euler.State", layer="Physics", module="CFDLean.Physics.Euler.State", path="CFDLean/Physics/Euler/State.lean"];
+  "CFDLean.Physics.Euler.Thermodynamics" [label="CFDLean.Physics.Euler.Thermodynamics", layer="Physics", module="CFDLean.Physics.Euler.Thermodynamics", path="CFDLean/Physics/Euler/Thermodynamics.lean"];
   "CFDLean.Physics.Roe.Averages" [label="CFDLean.Physics.Roe.Averages", layer="Physics", module="CFDLean.Physics.Roe.Averages", path="CFDLean/Physics/Roe/Averages.lean"];
   "CFDLean.Physics.Roe.Linearization" [label="CFDLean.Physics.Roe.Linearization", layer="Physics", module="CFDLean.Physics.Roe.Linearization", path="CFDLean/Physics/Roe/Linearization.lean"];
   "CFDLean.Physics.Roe.Spectral" [label="CFDLean.Physics.Roe.Spectral", layer="Physics", module="CFDLean.Physics.Roe.Spectral", path="CFDLean/Physics/Roe/Spectral.lean"];
@@ -685,6 +691,7 @@ digraph {
   "CFDLean.Exec.E1.Limiter" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Limiter" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.LimiterChecker" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.LogInterval" -> "CFDLean.Exec.E1.DyadicRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -898,6 +905,15 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.Contracts.PeriodicBindings" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Schemes.Euler.FV1DPositivity" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" -> "CFDLean.Exec.E1.LogInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" -> "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" -> "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" -> "CFDLean.Physics.Euler.Thermodynamics" [kind="import", source_layer="Exec", target_layer="Physics"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1448,6 +1464,7 @@ digraph {
   "CFDLean.Physics.Burgers.Flux" -> "CFDLean.Physics.Scalar.ConservationLaw" [kind="import", source_layer="Physics", target_layer="Physics"];
   "CFDLean.Physics.Euler.PhysicalFlux" -> "CFDLean.Physics.Euler.State" [kind="import", source_layer="Physics", target_layer="Physics"];
   "CFDLean.Physics.Euler.PhysicalJacobian" -> "CFDLean.Foundations.Coordinates" [kind="import", source_layer="Physics", target_layer="Foundations"];
+  "CFDLean.Physics.Euler.Thermodynamics" -> "CFDLean.Physics.Euler.State" [kind="import", source_layer="Physics", target_layer="Physics"];
   "CFDLean.Physics.Roe.Averages" -> "CFDLean.Physics.Euler.PhysicalJacobian" [kind="import", source_layer="Physics", target_layer="Physics"];
   "CFDLean.Physics.Roe.Linearization" -> "CFDLean.Physics.Roe.Averages" [kind="import", source_layer="Physics", target_layer="Physics"];
   "CFDLean.Physics.Roe.Spectral" -> "CFDLean.Physics.Roe.Linearization" [kind="import", source_layer="Physics", target_layer="Physics"];

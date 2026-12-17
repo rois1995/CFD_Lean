@@ -1,0 +1,257 @@
+import CFDLean.Exec.FV.Contracts.EulerFace.Entropy
+import CFDLean.Exec.E1.Binary64
+
+/-! Exact binary64 input interpretation and the equality cases of the face check. -/
+
+namespace CFDLean.Exec.FV.Contracts.EulerFace
+
+open CFDLean.Exec.E1.Interval Multidimensional
+open CartesianEuler (pack unpack_pack)
+open Mesh2D (Area)
+
+structure FaceData where
+  gamma : ℚ
+  normal : Area ℚ
+  speed : ℚ
+  left : Mesh2D.Euler.State ℚ
+  right : Mesh2D.Euler.State ℚ
+
+inductive FaceEvidenceKind where
+  | interval | equalStates | contact
+  deriving DecidableEq, Repr
+
+structure FaceEvidence where
+  bounds : Bounds
+  kind : FaceEvidenceKind
+
+def castState (u : Mesh2D.Euler.State ℚ) : RealState := fun k => u k
+
+def castArea (a : Area ℚ) : Area ℝ := (a.1, a.2)
+
+def toIntervals (p : Nat) (u : Mesh2D.Euler.State ℚ) : CartesianEuler.State (Eval p) :=
+  pack fun k => constant p (u k)
+
+private theorem toIntervals_fits (p : Nat) (u : Mesh2D.Euler.State ℚ) :
+    EulerCartesianFits (toIntervals p u) (pack (castState u)) := by
+  intro k
+  simp only [toIntervals, unpack_pack, castState]
+  exact constant_fits p (u k)
+
+def decodeState (state : Fin 4 → Float) : Except E1.Interval.Failure (Mesh2D.Euler.State ℚ) := do
+  let words ← Vector.ofFnM fun k =>
+    match E1.value (state k) with
+    | some q => .ok q
+    | none => .error .nonfinite
+  return words.get
+
+private def velocity {α : Type} [Div α] (u : Mesh2D.Euler.State α) : Area α :=
+  (u 1 / u 0, u 2 / u 0)
+
+private theorem reconstructContact {γ : ℝ} (hg : 1 < γ) (u : RealState) (hr : 0 < u 0) :
+    eulerContact γ (Mesh2D.Euler.pressure γ u) (velocity u) (u 0) = u := by
+  funext k
+  fin_cases k
+  · rfl
+  · change u 0 * (u 1 / u 0) = u 1
+    field_simp
+  · change u 0 * (u 2 / u 0) = u 2
+    field_simp
+  · change (γ - 1) * (u 3 - (u 1 * u 1 + u 2 * u 2) / (2 * u 0)) / (γ - 1) +
+      u 0 / 2 * ((u 1 / u 0) ^ 2 + (u 2 / u 0) ^ 2) = u 3
+    field_simp [hr.ne', (sub_ne_zero.mpr hg.ne')]
+    ring
+
+private def contactCondition (data : FaceData) : Prop :=
+  Mesh2D.Euler.pressure data.gamma data.left = Mesh2D.Euler.pressure data.gamma data.right ∧
+  (velocity data.left).1 = (velocity data.right).1 ∧
+  (velocity data.left).2 = (velocity data.right).2 ∧
+  |(velocity data.left).1 * data.normal.1 + (velocity data.left).2 * data.normal.2| ≤ data.speed
+
+private instance (data : FaceData) : Decidable (contactCondition data) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
+
+private def admissibleData (data : FaceData) : Prop :=
+  1 < data.gamma ∧ 0 < data.speed ∧ 0 < data.left 0 ∧ 0 < data.right 0 ∧
+    0 < Mesh2D.Euler.pressure data.gamma data.left ∧ 0 < Mesh2D.Euler.pressure data.gamma data.right
+
+private instance (data : FaceData) : Decidable (admissibleData data) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+
+private theorem pressure_cast (g : ℚ) (u : Mesh2D.Euler.State ℚ) :
+    ((Mesh2D.Euler.pressure g u : ℚ) : ℝ) = Mesh2D.Euler.pressure (g : ℝ) (castState u) := by
+  simp [Mesh2D.Euler.pressure, castState]
+
+private theorem contact_sound (data : FaceData) (valid : admissibleData data)
+    (contact : contactCondition data) :
+    RusanovFaceEntropy (Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
+      (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+      (eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+      (castState data.left) (castState data.right) := by
+  rcases valid with ⟨hg, ha, hl, hr, hp, _⟩
+  rcases contact with ⟨pe, vx, vy, dominates⟩
+  have gamma : (1 : ℝ) < data.gamma := by exact_mod_cast hg
+  have speed : (0 : ℝ) < data.speed := by exact_mod_cast ha
+  have left : 0 < castState data.left 0 := by
+    change (0 : ℝ) < (data.left 0 : ℝ)
+    exact_mod_cast hl
+  have right : 0 < castState data.right 0 := by
+    change (0 : ℝ) < (data.right 0 : ℝ)
+    exact_mod_cast hr
+  have pressurePos : 0 < Mesh2D.Euler.pressure (data.gamma : ℝ) (castState data.left) := by
+    rw [← pressure_cast]
+    exact_mod_cast hp
+  have pressureEq : Mesh2D.Euler.pressure (data.gamma : ℝ) (castState data.left) =
+      Mesh2D.Euler.pressure (data.gamma : ℝ) (castState data.right) := by
+    rw [← pressure_cast, ← pressure_cast]
+    exact_mod_cast pe
+  have ve : velocity (castState data.left) = velocity (castState data.right) := by
+    apply Prod.ext
+    · simpa [velocity, castState] using (congrArg (fun q : ℚ => (q : ℝ)) vx)
+    · simpa [velocity, castState] using (congrArg (fun q : ℚ => (q : ℝ)) vy)
+  have normalSpeed : |contactNormalVelocity (castArea data.normal) (velocity (castState data.left))| ≤
+      (data.speed : ℝ) := by
+    have castDominates : ((|(velocity data.left).1 * data.normal.1 +
+        (velocity data.left).2 * data.normal.2| : ℚ) : ℝ) ≤ data.speed := Rat.cast_le.mpr dominates
+    simpa [contactNormalVelocity, castArea, velocity, castState, Rat.cast_abs] using castDominates
+  have validFace := eulerContact_faceEntropy gamma pressurePos left right (castArea data.normal)
+    (velocity (castState data.left)) speed normalSpeed
+  rw [reconstructContact gamma _ left] at validFace
+  have rightState := reconstructContact gamma (castState data.right) right
+  rw [← pressureEq, ← ve] at rightState
+  rw [rightState] at validFace
+  exact validFace
+
+private theorem equalState_bar (g : ℝ) (n : Area ℝ) (a : ℝ) (u : RealState) :
+    rusanovBar (Mesh2D.Euler.physical g n) a u u = u := by
+  funext k
+  simp only [rusanovBar, Pi.smul_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul, sub_self,
+    Pi.zero_apply, mul_zero, sub_zero]
+  ring
+
+private theorem equalState_phi (g : ℝ) (n : Area ℝ) (a : ℝ) (u : RealState) :
+    phi g n a u u = 0 := by
+  rw [phi, equalState_bar]
+  simp only [sub_self, zero_div, add_zero]
+  ring
+
+private def uniformBounds (p : Nat) (data : FaceData) : Except FaceRefusal Bounds := do
+  let rho ← (round p (data.left 0) (data.left 0)).mapError .interval
+  let pressure := Mesh2D.Euler.pressure data.gamma data.left
+  let pr ← (round p pressure pressure).mapError .interval
+  let zero ← (round p 0 0).mapError .interval
+  return ⟨rho, pr, zero⟩
+
+private def checkedContact (p terms : Nat) (data : FaceData) : Except FaceRefusal Bounds := do
+  let n := (constant p data.normal.1, constant p data.normal.2)
+  let enclosure ← encloseFace terms (constant p data.gamma) n (constant p data.speed)
+    (toIntervals p data.left) (toIntervals p data.right)
+  let signed ← (round p enclosure.defect.lo (min 0 enclosure.defect.hi)).mapError .interval
+  return { enclosure with defect := signed }
+
+def verifyExactFace (p terms : Nat) (data : FaceData) : Except FaceRefusal FaceEvidence := do
+  if admissibleData data then
+    if ∀ k, data.left k = data.right k then
+      return ⟨← uniformBounds p data, .equalStates⟩
+    if contactCondition data then
+      return ⟨← checkedContact p terms data, .contact⟩
+    let normal := (constant p data.normal.1, constant p data.normal.2)
+    return ⟨← verifyFace terms (constant p data.gamma) normal (constant p data.speed)
+      (toIntervals p data.left) (toIntervals p data.right), .interval⟩
+  else if data.speed ≤ 0 then throw .nonpositiveRate
+  else throw .inadmissibleEndpoint
+
+private theorem roundedBounds {p : Nat} {lo hi : ℚ} {q : ℝ} {out : E1.Interval.Dyadic}
+    (lower : (lo : ℝ) ≤ q) (upper : q ≤ (hi : ℝ))
+    (h : (round p lo hi).mapError FaceRefusal.interval = .ok out) : out.Contains q := by
+  have enclosure := round_encloses p lower upper
+  cases result : round p lo hi with
+  | error e => simp [result, Except.mapError] at h
+  | ok d =>
+    simp only [result, Except.mapError, Except.ok.injEq] at h
+    subst out
+    simpa [result, Encloses] using enclosure
+
+private theorem uniformBounds_encloses (p : Nat) (data : FaceData)
+    (equal : castState data.left = castState data.right) {bounds : Bounds}
+    (success : uniformBounds p data = .ok bounds) :
+    bounds.Encloses data.gamma (castArea data.normal) data.speed
+      (castState data.left) (castState data.right) := by
+  obtain ⟨rho, hr, success⟩ := faceBind_ok success
+  obtain ⟨pressure, hp, success⟩ := faceBind_ok success
+  obtain ⟨signed, hd, success⟩ := faceBind_ok success
+  cases success
+  rw [← equal, Bounds.Encloses, equalState_bar, equalState_phi, ← pressure_cast]
+  exact ⟨roundedBounds le_rfl le_rfl hr, roundedBounds le_rfl le_rfl hp,
+    roundedBounds (by norm_num) (by norm_num) hd⟩
+
+private theorem checkedContact_encloses (p terms : Nat) (data : FaceData)
+    (valid : admissibleData data) (contact : contactCondition data) {bounds : Bounds}
+    (success : checkedContact p terms data = .ok bounds) :
+    bounds.Encloses data.gamma (castArea data.normal) data.speed
+      (castState data.left) (castState data.right) := by
+  obtain ⟨initial, hinitial, success⟩ := faceBind_ok success
+  obtain ⟨signed, hsigned, success⟩ := faceBind_ok success
+  cases success
+  have normalFit : AreaFits (constant p data.normal.1, constant p data.normal.2)
+      (castArea data.normal) := ⟨constant_fits p data.normal.1, constant_fits p data.normal.2⟩
+  have enclosed := encloseFace_sound terms (constant_fits p data.gamma) normalFit
+    (constant_fits p data.speed) (toIntervals_fits p data.left) (toIntervals_fits p data.right) hinitial
+  simp only [unpack_pack] at enclosed
+  have sign := (faceEntropy_iff data.gamma (castArea data.normal) data.speed
+    (castState data.left) (castState data.right)).1 (contact_sound data valid contact)
+  have upper := le_min sign.2 enclosed.2.2.2.2.2.2.2
+  exact ⟨enclosed.2.2.2.2.1, enclosed.2.2.2.2.2.1,
+    roundedBounds enclosed.2.2.2.2.2.2.1 (by simpa only [Rat.cast_min, Rat.cast_zero] using upper) hsigned⟩
+
+theorem verifyExactFace_checked (p terms : Nat) (data : FaceData) {report : FaceEvidence}
+    (success : verifyExactFace p terms data = .ok report) :
+    RusanovFaceEntropy (Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
+      (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+      (eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+      (castState data.left) (castState data.right) ∧
+    report.bounds.Encloses data.gamma (castArea data.normal) data.speed
+      (castState data.left) (castState data.right) := by
+  unfold verifyExactFace at success
+  split at success
+  · rename_i valid
+    split at success
+    · rename_i equal
+      obtain ⟨bounds, checked, h⟩ := faceBind_ok success
+      cases h
+      have equalReal : castState data.left = castState data.right := by
+        funext k
+        exact congrArg (fun q : ℚ => (q : ℝ)) (equal k)
+      have density : 0 < castState data.left 0 := by
+        change (0 : ℝ) < (data.left 0 : ℝ)
+        exact_mod_cast valid.2.2.1
+      have pressure : 0 < Mesh2D.Euler.pressure (data.gamma : ℝ) (castState data.left) := by
+        rw [← pressure_cast]
+        exact_mod_cast valid.2.2.2.2.1
+      refine ⟨?_, uniformBounds_encloses p data equalReal checked⟩
+      rw [← equalReal, faceEntropy_iff, equalState_bar, equalState_phi]
+      exact ⟨⟨density, pressure⟩, le_rfl⟩
+    · split at success
+      · rename_i contact
+        obtain ⟨bounds, checked, h⟩ := faceBind_ok success
+        cases h
+        exact ⟨contact_sound data valid contact, checkedContact_encloses p terms data valid contact checked⟩
+      · obtain ⟨bounds, checked, h⟩ := faceBind_ok success
+        cases h
+        have normalFit : AreaFits (constant p data.normal.1, constant p data.normal.2)
+            (castArea data.normal) := ⟨constant_fits p data.normal.1, constant_fits p data.normal.2⟩
+        have certified := verifyFace_checked terms (constant_fits p data.gamma)
+          normalFit (constant_fits p data.speed) (toIntervals_fits p data.left) (toIntervals_fits p data.right)
+          checked
+        simp only [unpack_pack] at certified
+        exact ⟨certified.1.2, certified.2⟩
+  · split at success <;> cases success
+
+theorem verifyExactFace_sound (p terms : Nat) (data : FaceData) {report : FaceEvidence}
+    (success : verifyExactFace p terms data = .ok report) :
+    RusanovFaceEntropy (Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
+      (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+      (eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+      (castState data.left) (castState data.right) :=
+  (verifyExactFace_checked p terms data success).1
+
+end CFDLean.Exec.FV.Contracts.EulerFace
