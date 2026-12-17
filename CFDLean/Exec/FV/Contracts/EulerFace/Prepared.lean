@@ -36,31 +36,52 @@ open Mesh2D.Euler (state) in
 def lineRoute (n : Nat) (dx gamma : Float) (valid : FV1D.EulerState Float → Bool) :
     Route (FV1D.EulerState Float) :=
   let width : Fin n → Float := fun _ => dx
+  let model := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt valid
   { dimension := 1
     mesh := Periodic1D.mesh width 1
     indices := Periodic1D.cellIndex width 1
     sides := Periodic1D.incidenceIndex width 1
     faceSlot := Fin.val
     areaVector := fun a => (a, 0)
-    model := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt valid
+    model := model
     coordinates := conservedComponents Float 3
     asEuler := fun u => state (u 0) (u 1) 0 (u 2)
-    endpoint := fun a l r => a.abs * lineEndpointCoefficient gamma l r
+    endpoint := model.speed
     gamma := gamma }
 
 def planarRoute {n ni : Nat} (grid : Mesh2D.Mesh Float n ni 0) (topology : Indexed2D.Topology Float n ni 0)
     (gamma : Float) (valid : CartesianEuler.State Float → Bool) : Route (CartesianEuler.State Float) :=
+  let model := CartesianEuler.model gamma Float.abs Float.sqrt max valid
   { dimension := 2
     mesh := Indexed2D.mesh grid topology
     indices := Indexed2D.cellIndex grid topology
     sides := Indexed2D.incidenceIndex grid topology
     faceSlot := fun f => match f with | .inl i => i.val | .inr i => Fin.elim0 i
     areaVector := id
-    model := CartesianEuler.model gamma Float.abs Float.sqrt max valid
+    model := model
     coordinates := CartesianEuler.components Float
     asEuler := Vector.get
-    endpoint := fun a l r => cartesianEndpointCoefficient gamma a l.get r.get
+    endpoint := model.speed
     gamma := gamma }
+
+def fixedSpeed {S Area : Type} (model : Model Float Area S) (coefficient : Float) :
+    Model Float Area S :=
+  { model with speed := fun _ _ _ => coefficient }
+
+private theorem fixedTransfer {A S : Type} (model : Model Float A S) (area : A) (l r : S) :
+    rusanov (fixedSpeed model (model.speed area l r)) Scalar.half area l r =
+      rusanov model Scalar.half area l r := rfl
+
+theorem endpointTransfer_agree (gamma area₁ : Float) (area₂ : Area Float)
+    (lineValid : FV1D.EulerState Float → Bool) (planarValid : CartesianEuler.State Float → Bool)
+    (l r : FV1D.EulerState Float) (u v : CartesianEuler.State Float) :
+    let line := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt lineValid
+    let planar := CartesianEuler.model gamma Float.abs Float.sqrt max planarValid
+    rusanov (fixedSpeed line (line.speed area₁ l r)) Scalar.half area₁ l r =
+      rusanov line Scalar.half area₁ l r ∧
+    rusanov (fixedSpeed planar (planar.speed area₂ u v)) Scalar.half area₂ u v =
+      rusanov planar Scalar.half area₂ u v :=
+  ⟨fixedTransfer _ area₁ l r, fixedTransfer _ area₂ u v⟩
 
 structure Selection where
   coefficient : Float
@@ -101,7 +122,8 @@ def waveReason : WaveRefusal → String
 private def selected {data : FaceData} {length : ℚ} (result : CheckedCoefficient data length) : Selection :=
   ⟨result.word, result.effectiveSpeed, result.evidence, result.precisions, none, [], #[]⟩
 
-private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float) :
+private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
+    (hints : Option (Array ProbeHint)) :
     Except String Selection := do
   match policy with
   | .endpoints => return selected (← (checkCoefficient data length (endpoint ())).mapError faceReason)
@@ -110,9 +132,13 @@ private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) 
     let checked ← (checkCoefficient data length choice.coefficient).mapError faceReason
     return { selected checked with seed := some choice, seedPrecisions := precisions }
   | .greedy =>
-    let choice ← (selectGreedy data length).mapError fun
+    let operation := match hints with
+      | none => selectGreedy data length
+      | some observed => replayGreedy data length observed
+    let choice ← operation.mapError fun
       | .wave reason => waveReason reason
       | .seed reason => faceReason reason
+      | .trace => "face-evidence-mismatch"
     return { selected choice.selected with
       seed := some choice.seed
       seedPrecisions := choice.seedPrecisions
@@ -130,7 +156,7 @@ private abbrev FaceKey := Array UInt64 × Array UInt64 × UInt64 × UInt64
 
 private def prepareFace {S : Type} (route : Route S) (policy : SpeedPolicy) (g : ℚ)
     (traces : route.mesh.Incidence → S) (f : route.mesh.Face)
-    (cache : Std.HashMap FaceKey Selection) : Except String (StageFace S × Std.HashMap FaceKey Selection) := do
+    (cache : Std.HashMap FaceKey Selection) (hints : Option (Array ProbeHint)) : Except String (StageFace S × Std.HashMap FaceKey Selection) := do
   let .inl neighbor := route.mesh.neighbor f | throw "unsupported-speed-policy-route"
   let pair := facePair (m := route.mesh) (fun (_ : Unit) _ _ u => u) () traces f
   let a := route.mesh.area f
@@ -154,9 +180,9 @@ private def prepareFace {S : Type} (route : Route S) (policy : SpeedPolicy) (g :
   let (selection, cache) ← match cache[key]? with
     | some picked => pure (picked, cache)
     | none => do
-      let picked ← selectSpeed policy canonical exactLength fun _ => route.endpoint a pair.1 pair.2
+      let picked ← selectSpeed policy canonical exactLength (fun _ => route.endpoint a pair.1 pair.2) hints
       pure (picked, cache.insert key picked)
-  let model := { route.model with speed := fun _ _ _ => selection.coefficient }
+  let model := fixedSpeed route.model selection.coefficient
   let transfer := rusanov model Scalar.half a pair.1 pair.2
   unless (List.finRange route.coordinates.count).all (fun k => (route.coordinates.unpack transfer k).isFinite) do
     throw "nonfinite-transfer"
@@ -166,10 +192,13 @@ private def prepareFace {S : Type} (route : Route S) (policy : SpeedPolicy) (g :
 private def materialize {S : Type} (route : Route S) (field : route.mesh.Cell → S) : Array S :=
   route.mesh.cells.map fun i => route.coordinates.materialize (field i)
 
-def prepareStage {S : Type} (route : Route S) (policy : SpeedPolicy) (states : Array S) :
+def prepareStage {S : Type} (route : Route S) (policy : SpeedPolicy) (states : Array S)
+    (hints : Option (Array (Array ProbeHint)) := none) :
     Except String (PreparedStage S) := do
   let m := route.mesh
   unless states.size == m.cells.size && !states.isEmpty do throw "state-shape"
+  if let some observed := hints then
+    unless observed.size == m.orderedFaces.size do throw "face-coverage-mismatch"
   let g ← decoded route.gamma
   let model := route.model
   let field (c : m.Cell) := states[(route.indices.slot c).val]?.getD model.zero
@@ -178,7 +207,7 @@ def prepareStage {S : Type} (route : Route S) (policy : SpeedPolicy) (states : A
   let mut faces := #[]
   for f in m.orderedFaces do
     unless route.faceSlot f == faces.size do throw "face-order"
-    let (picked, updated) ← prepareFace route policy g (lifted.get route.indices route.sides) f cache
+    let (picked, updated) ← prepareFace route policy g (lifted.get route.indices route.sides) f cache (hints.bind (·[faces.size]?))
     faces := faces.push picked
     cache := updated
   unless m.cells.all (fun c => (m.measure c).isFinite && 0 < m.measure c) do throw "invalid-cell-volume"

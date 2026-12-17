@@ -109,7 +109,7 @@ theorem waveRadius_mono {γ x y : ℝ} (hg : 1 < γ) {l r : Primitive 1}
     (add_le_add_right (mul_le_mul_of_nonneg_left
       (factor_mono (zero_lt_one.trans hg) hr.2 hxy) (Primitive.soundSpeed_pos hg hr).le) _)
 
-/-- Use the SPEED wave identification for the physical root; the upper trial uses only shock branches. -/
+/-- Use the SPEED (3.7)–(3.8) wave identification for the physical root; the upper trial uses only shock branches. -/
 theorem waveBound_sound {γ upper root a : ℝ} {l r : Primitive 1} (hg : 1 < γ)
     (hl : l.Admissible) (hr : r.Admissible) (ul : l.pressure ≤ upper) (ur : r.pressure ≤ upper)
     (hroot : pressureResidual γ l r root = 0) (hsign : 0 ≤ pressureResidual γ l r upper)

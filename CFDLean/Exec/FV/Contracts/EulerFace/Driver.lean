@@ -160,17 +160,19 @@ private def empirical {S : Type} (route : Route S) (method : Method) (dt : Float
     factor * dt * stage.prepared.faces.foldl (fun value face =>
       value + face.selection.coefficient *
         ((route.asEuler (stage.input[face.neighbor]?.getD route.model.zero) 0) - (route.asEuler (stage.input[face.owner]?.getD route.model.zero) 0)).abs / 2) 0).foldl (· + ·) 0
-  Json.mkObj [("level", toJson "binary64-diagnostic"), ("density_change", RunOutput.number (mass₁-mass₀)),
-    ("entropy_change", RunOutput.number (entropy₁-entropy₀)),
-    ("density_dissipation_transfer_absolute_integral", RunOutput.number diffusion)]
+  Json.mkObj [("level", toJson "binary64-diagnostic"), ("density_change_word", toJson (CaseFile.word (mass₁-mass₀))),
+    ("entropy_change_word", toJson (CaseFile.word (entropy₁-entropy₀))),
+    ("density_dissipation_transfer_absolute_integral_word", toJson (CaseFile.word diffusion))]
 
-private def checkedLedger {S : Type} (route : Route S) (method : Method) (dt : Float)
+private def checkedLedger {S : Type} (route : Route S) (method : Method) (dt cflMax : Float)
     (input output : Array S) (stages : Array (NativeStage S)) : Except String (Array Json) := do
   let exact ← replayReferenceStep route method dt input stages
   unless (stages.all fun s => s.input.all route.model.testAdmissible &&
       s.output.all route.model.testAdmissible) && output.all route.model.testAdmissible do
     throw "inadmissible-stage"
-  unless stages.all (fun s => dt ≤ 0.5 / s.prepared.action.rate) do throw "stage-cfl-mismatch"
+  unless stages.all (fun s =>
+    let rate := s.prepared.action.rate
+    (dt*rate).isFinite && dt ≤ cflMax / rate) do throw "stage-cfl-mismatch"
   return (Array.zip stages exact).mapIdx fun i (native, ref) => stageJson route i native ref
 
 private def stepJson {S : Type} (route : Route S) (method : Method)
@@ -248,6 +250,29 @@ private def readReport (directory : FilePath) : IO (Except String Json) := do
     return Json.parse text
   catch _ => return .error "report-unavailable"
 
+private def decodeProbeHint (row : Json) : Except String ProbeHint := do
+  let items ← row.getArr?
+  unless items.size == 2 do throw "face-evidence-mismatch"
+  let word ← if items[0]! == Json.null then pure none else
+    (rawWord items[0]!).map fun coefficient => some coefficient.toBits
+  let outcome ← match ← items[1]!.getStr? with
+    | "feasible" => pure ProbeOutcome.feasible
+    | "refused" => pure ProbeOutcome.refused
+    | "inconclusive" => pure ProbeOutcome.inconclusive
+    | "rounding" => pure ProbeOutcome.rounding
+    | "no-improvement" => pure ProbeOutcome.noImprovement
+    | _ => throw "face-evidence-mismatch"
+  return ⟨word, outcome⟩
+
+private def greedyHints (method : Method) (step : Json) : Except String (Array (Array (Array ProbeHint))) := do
+  let stages ← (← field step "stages").getArr?
+  unless stages.size == (if method == .fe then 1 else 3) do throw "stage-coverage-mismatch"
+  stages.mapM fun stage => do
+    let faces ← (← field stage "faces").getArr?
+    faces.mapM fun f => do
+      let probes ← (← field f "probes").getArr?
+      probes.mapM decodeProbeHint
+
 private def replayAgainst {S : Type} (route : Route S) (policy : SpeedPolicy) (method : Method)
     (options : NumericalOptions) (initial : Array S) (report : Json) (expectedHeader : Json) : Except String Unit := do
   equalField report expectedHeader "executable_sha256" "executable-mismatch"
@@ -268,7 +293,8 @@ private def replayAgainst {S : Type} (route : Route S) (policy : SpeedPolicy) (m
     unless dt.isFinite && 0 < dt && t.isFinite && previousTime < t do throw "stage-cfl-mismatch"
     if let some target := options.schedule.target then
       unless dt ≤ target - previousTime || plan.dt.isSome do throw "stage-cfl-mismatch"
-    let first ← prepareStage route policy input
+    let hints ← if policy == .greedy then some <$> greedyHints method reported else pure none
+    let first ← prepareStage route policy input (hints.bind (·[0]?))
     let dtExpected := adaptiveDt options plan previousTime first.action.rate
     let remaining := options.schedule.target.getD 0 - previousTime
     let tExpected := match plan.count, options.schedule.target with
@@ -277,8 +303,8 @@ private def replayAgainst {S : Type} (route : Route S) (policy : SpeedPolicy) (m
       | none, some target => if dtExpected == remaining then target else min target (previousTime + dtExpected)
       | none, none => previousTime + dtExpected
     unless dtExpected.toBits == dt.toBits && tExpected.toBits == t.toBits do throw "stage-cfl-mismatch"
-    let (output, stages) ← replayNativeStep route policy method dt input (some first)
-    let ledger ← checkedLedger route method dt input output stages
+    let (output, stages) ← replayNativeStep route policy method dt input (some first) hints
+    let ledger ← checkedLedger route method dt options.cflMax input output stages
     compareStep reported (stepJson route method (i+1) t dt input output stages ledger)
     exactTime := exactTime + (← decoded dt)
     input := output
@@ -333,7 +359,7 @@ private def run {S : Type} (route : Route S) (policy : SpeedPolicy) (method : Me
       let first ← IO.ofExcept (prepareStage route policy input)
       let dt := adaptiveDt options plan time first.action.rate
       let (native, stages) ← IO.ofExcept (replayNativeStep route policy method dt input (some first))
-      let ledger ← IO.ofExcept (checkedLedger route method dt input native stages)
+      let ledger ← IO.ofExcept (checkedLedger route method dt options.cflMax input native stages)
       let (step, _) ← IO.ofExcept (← evolveStep (stepPhysics route physics stages) options plan 1 time number input
         (fun _ => pure ()))
       unless step.dt.toBits == dt.toBits && native.map (words route) == step.output.map (words route) do
@@ -390,6 +416,8 @@ def lineCase (validState : Float → FV1D.EulerState Float → Bool)
   let .euler gamma := c.model | return ← fail "unsupported-speed-policy-route"
   let .uniform := c.grading | return ← fail "unsupported-speed-policy-route"
   let .firstOrder := c.scheme | return ← fail "unsupported-speed-policy-route"
+  if c.snapshotEvery.isSome then return ← fail "f7-case-snapshot-unsupported"
+  if c.exact.isSome then return ← fail "f7-exact-solution-unsupported"
   unless c.invariantDomain.isNone && c.flux.isNone && eligibleOutput output do
     return ← fail "unsupported-speed-policy-route"
   let (method, opts) ← match timeOptions c.time with
@@ -419,6 +447,8 @@ def planarCase (selected : CaseSelection) (bytes : ByteArray) (cells : Option Na
     | .error e => return ← invalid "fv2d" e
   let .euler gamma := c.model | return ← fail "unsupported-speed-policy-route"
   let .firstOrder := c.scheme | return ← fail "unsupported-speed-policy-route"
+  if c.snapshotEvery.isSome then return ← fail "f7-case-snapshot-unsupported"
+  if c.exact.isSome then return ← fail "f7-exact-solution-unsupported"
   unless c.shear == 0 && c.invariantDomain.isNone && c.flux.isNone && eligibleOutput output do
     return ← fail "unsupported-speed-policy-route"
   let (method, opts) ← match timeOptions c.time with

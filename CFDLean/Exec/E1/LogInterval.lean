@@ -151,33 +151,40 @@ private theorem logPolynomial_fits {p : Nat} {zz : Eval p} {z : ℝ} (hz : zz.Fi
     intro j _
     rw [← mul_div_assoc, pow_succ', show index + (j + 1) = index + 1 + j by omega]
 
-private def logTail (n : Nat) : ℚ :=
-  2 * (1 / 3) ^ (2 * n + 1) / (1 - (1 / 3) ^ (2 : Nat))
+private def logTail (n : Nat) (limit : ℚ) : ℚ :=
+  2 * limit ^ (2 * n + 1) / (1 - limit ^ (2 : Nat))
 
-private def logReduced (p n : Nat) (q : ℚ) : Result :=
-  if q < 1 ∨ 2 < q then .error .invalidParameters else do
-    let z := (q - 1) / (q + 1)
+theorem anchoredCorrectionTail160 : logTail 12 (1/256) < (1/2^160 : ℚ) := by
+  norm_num [logTail]
+
+theorem anchoredCorrectionTail320 : logTail 23 (1/256) < (1/2^320 : ℚ) := by
+  have splitPower : (2 : ℚ)^320 = ((2 : ℚ)^160)^2 := by rw [← pow_mul]
+  rw [splitPower]
+  norm_num [logTail]
+
+private def logReducedBound (p n : Nat) (q limit : ℚ) : Result :=
+  let z := (q - 1) / (q + 1)
+  if q < 1 ∨ limit < z ∨ 1 ≤ limit then .error .invalidParameters else do
     let approximate := exactValue p (2 * z) * logPolynomial (exactValue p (z ^ (2 : Nat))) 0 n
     let i ← approximate.result
-    round p i.lo (i.hi + logTail n)
+    round p i.lo (i.hi + logTail n limit)
 
-private theorem logReduced_encloses (p n : Nat) (q : ℚ) :
-    Encloses (logReduced p n q) (Real.log q) := by
-  unfold logReduced
-  by_cases range : q < 1 ∨ 2 < q
+private theorem logReducedBound_encloses (p n : Nat) (q limit : ℚ) :
+    Encloses (logReducedBound p n q limit) (Real.log q) := by
+  let z : ℚ := (q - 1) / (q + 1)
+  unfold logReducedBound
+  change Encloses (if q < 1 ∨ limit < z ∨ 1 ≤ limit then _ else _) _
+  by_cases range : q < 1 ∨ limit < z ∨ 1 ≤ limit
   · simp [range, Encloses]
   simp only [range, ↓reduceIte]
   push Not at range
-  let z : ℚ := (q - 1) / (q + 1)
   let t : ℝ := z
   have qOne : (1 : ℝ) ≤ q := by exact_mod_cast range.1
-  have qTwo : (q : ℝ) ≤ 2 := by exact_mod_cast range.2
   have ht : t = ((q : ℝ) - 1) / ((q : ℝ) + 1) := by simp [t, z]
   have tNonnegative : 0 ≤ t := by rw [ht]; positivity
-  have tBound : t ≤ 1 / 3 := by
-    rw [ht, div_le_iff₀ (by positivity)]
-    linarith
-  have tSmall : t < 1 := tBound.trans_lt (by norm_num)
+  have tBound : t ≤ limit := Rat.cast_le.mpr range.2.1
+  have limitSmall : (limit : ℝ) < 1 := by exact_mod_cast range.2.2
+  have tSmall : t < 1 := tBound.trans_lt limitSmall
   have ratio : (1 + t) / (1 - t) = q := by
     rw [ht]
     field_simp [show (q : ℝ) + 1 ≠ 0 by positivity]
@@ -199,11 +206,20 @@ private theorem logReduced_encloses (p n : Nat) (q : ℚ) :
   have lower := Real.sum_range_le_log_div tNonnegative tSmall n
   have upper := Real.log_div_le_sum_range_add tNonnegative tSmall n
   rw [ratio] at lower upper
-  have tail : 2 * t ^ (2 * n + 1) / (1 - t ^ 2) ≤ (logTail n : ℝ) := by
-    simp only [logTail, Rat.cast_div, Rat.cast_mul, Rat.cast_sub, Rat.cast_pow, Rat.cast_ofNat]
-    gcongr <;> first | exact tBound | norm_num
+  have tail : 2 * t ^ (2 * n + 1) / (1 - t ^ 2) ≤ (logTail n limit : ℝ) := by
+    simp only [logTail, Rat.cast_div, Rat.cast_mul, Rat.cast_sub, Rat.cast_pow, Rat.cast_ofNat, Rat.cast_one]
+    have limitNonnegative := tNonnegative.trans tBound
+    have dpos : 0 < 1 - (limit : ℝ)^2 := by
+      have prod := mul_pos (sub_pos.mpr limitSmall) (by linarith : 0 < (limit : ℝ) + 1)
+      nlinarith only [prod]
+    have greater : 1 - (limit : ℝ)^2 ≤ 1 - t^2 :=
+      sub_le_sub_left (pow_le_pow_left₀ tNonnegative tBound _) _
+    have numerator : 2 * t ^ (2*n+1) ≤ 2 * (limit : ℝ) ^ (2*n+1) := by
+      gcongr
+    exact (div_le_div_of_nonneg_right numerator (dpos.le.trans greater)).trans
+      (div_le_div_of_nonneg_left (by positivity) dpos greater)
   change Encloses ((exactValue p (2 * z) * logPolynomial (exactValue p (z ^ (2 : Nat))) 0 n).result.bind
-    (fun i => round p i.lo (i.hi + logTail n))) (Real.log q)
+    (fun i => round p i.lo (i.hi + logTail n limit))) (Real.log q)
   cases h : (exactValue p (2 * z) * logPolynomial (exactValue p (z ^ (2 : Nat))) 0 n).result with
   | error e => trivial
   | ok i =>
@@ -211,11 +227,72 @@ private theorem logReduced_encloses (p n : Nat) (q : ℚ) :
       simpa [Eval.Fits, h, Encloses] using fit
     push_cast at enclosed
     rw [mul_div_assoc] at tail
-    change Encloses (round p i.lo (i.hi + logTail n)) (Real.log q)
+    change Encloses (round p i.lo (i.hi + logTail n limit)) (Real.log q)
     refine round_encloses p (enclosed.1.trans (by linarith)) ?_
     push_cast
     have bound := enclosed.2
     linarith only [bound, upper, tail]
+
+private def logReduced (p n : Nat) (q : ℚ) : Result := logReducedBound p n q (1/3)
+
+private theorem logReduced_encloses (p n : Nat) (q : ℚ) :
+    Encloses (logReduced p n q) (Real.log q) := logReducedBound_encloses p n q (1/3)
+
+private def anchor (i : Nat) : ℚ := 1 + (i : ℚ) / 128
+
+private def anchorTable (p n : Nat) : Array Result :=
+  Array.ofFn fun i : Fin 129 => logReduced p n (anchor i.val)
+
+private def anchor160 : Array Result := anchorTable 160 64
+private def anchor320 : Array Result := anchorTable 320 128
+
+private def anchorLog (p n i : Nat) : Result :=
+  let table := if p = 160 ∧ n = 64 then anchor160
+    else if p = 320 ∧ n = 128 then anchor320 else #[]
+  match table[i]? with
+  | some box => box
+  | none => logReduced p n (anchor i)
+
+private theorem anchorLog_encloses (p n i : Nat) :
+    Encloses (anchorLog p n i) (Real.log (anchor i)) := by
+  suffices same : anchorLog p n i = logReduced p n (anchor i) by
+    exact same ▸ logReduced_encloses p n (anchor i)
+  unfold anchorLog
+  split
+  · rcases ‹p = 160 ∧ n = 64› with ⟨rfl, rfl⟩
+    by_cases small : i < 129 <;> simp [anchor160, anchorTable, small]
+  · split
+    · rcases ‹p = 320 ∧ n = 128› with ⟨rfl, rfl⟩
+      by_cases small : i < 129 <;> simp [anchor320, anchorTable, small]
+    · rfl
+
+/-- The anchor uses the full series. Enclose the correction with a grouped tail bounded
+by the geometric series on the much smaller correction interval. -/
+private def logReducedAnchored (p n : Nat) (q : ℚ) : Eval p :=
+  if p = 160 ∧ n = 64 ∨ p = 320 ∧ n = 128 then
+    let index := (((q - 1) * 128).floor).toNat
+    let correction := logReducedBound p (if p = 160 then 12 else 23) (q / anchor index) (1/256)
+    (⟨anchorLog p n index⟩ : Eval p) + ⟨correction⟩
+  else ⟨logReduced p n q⟩
+
+private theorem logReducedAnchored_fits (p n : Nat) {q : ℚ} (hq : 0 < q) :
+    (logReducedAnchored p n q).Fits (Real.log q) := by
+  unfold logReducedAnchored
+  split
+  · let i := (((q - 1) * 128).floor).toNat
+    have qa : (0 : ℝ) < q := by exact_mod_cast hq
+    have ai : (0 : ℝ) < anchor i := by
+      unfold anchor
+      push_cast
+      positivity
+    have anchored := Eval.fitsAdd (p := p) (anchorLog_encloses p n i)
+      (logReducedBound_encloses p (if p = 160 then 12 else 23) (q / anchor i) (1/256))
+    have identity : Real.log (anchor i) + Real.log ((q / anchor i : ℚ) : ℝ) = Real.log q := by
+      rw [Rat.cast_div, Real.log_div qa.ne' ai.ne']
+      ring
+    rw [← identity]
+    exact anchored
+  · exact logReduced_encloses p n q
 
 private def logScale (q : ℚ) : ℤ :=
   let guess := (q.num.natAbs.log2 : ℤ) - q.den.log2
@@ -223,14 +300,14 @@ private def logScale (q : ℚ) : ℤ :=
 
 private def logPoint (p n : Nat) (logTwo : Eval p) (q : ℚ) : Eval p :=
   let k := logScale q
-  (⟨logReduced p n (q / (2 : ℚ) ^ k)⟩ : Eval p) + exactValue p k * logTwo
+  logReducedAnchored p n (q / (2 : ℚ) ^ k) + exactValue p k * logTwo
 
 private theorem logPoint_fits (p n : Nat) {logTwo : Eval p} (hTwo : logTwo.Fits (Real.log 2))
     {q : ℚ} (hq : 0 < q) : (logPoint p n logTwo q).Fits (Real.log q) := by
   let k := logScale q
-  have core : (⟨logReduced p n (q / (2 : ℚ) ^ k)⟩ : Eval p).Fits
+  have core : (logReducedAnchored p n (q / (2 : ℚ) ^ k)).Fits
       (Real.log ((q : ℝ) / (2 : ℝ) ^ k)) := by
-    simpa [Eval.Fits] using logReduced_encloses p n (q / (2 : ℚ) ^ k)
+    simpa using logReducedAnchored_fits p n (div_pos hq (by positivity : 0 < (2 : ℚ) ^ k))
   have expFit : (exactValue p k).Fits (k : ℝ) := by simpa using exactValue_fits p (k : ℚ)
   have fit := Eval.fitsAdd core (Eval.fitsMul expFit hTwo)
   have nonzero : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'

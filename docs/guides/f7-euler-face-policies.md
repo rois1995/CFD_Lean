@@ -14,8 +14,11 @@ default and output.
 
 An F7 opt-in requires `--output DIR` to save a run or `--f7-verify DIR`
 to verify one. High-order, nonuniform, nonperiodic, alternative-flux,
-F6 and MD64 capture combinations are outside this interface. The case
-digest covers the original file, including the policy key.
+F6 and MD64 capture combinations are outside this interface. Set snapshot frequency with
+`--snapshot-every`. F7 refuses case-level snapshot frequency and sampled
+`exact_solution` settings. The case
+digest covers the original file, including the policy key. The wave-domain
+range applies to the exactly decoded binary64 value of gamma.
 
 From the root of an isolated installation, with `runs` created:
 
@@ -46,7 +49,9 @@ denominator. Each integer has a four-byte little-endian length and the
 shortest little-endian payload with one byte for zero. Each greedy probe
 stores the rounded coefficient word, or null if rounding failed, and
 its outcome in order. The exact proposed reciprocal is reconstructed
-from the seed and outcome history. The first is four times the seed
+from the seed and outcome history. Replay independently checks the selected
+coefficient, the feasible prefix and the refused suffix, with per-probe
+checks when the suffix lacks a positive-defect witness. The first is four times the seed
 reciprocal. Each subsequent probe bisects the accepted-to-upper interval,
 updating the accepted reciprocal only on a verified improvement.
 The real normalized CFL is `dt * sum(area_coefficient)/(2*V)` and

@@ -276,7 +276,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "829eb27757a880af3a447ce5aa68e56ead309f41c073577e0f295528a7723e71"
+RAW_TYPES_SHA256 = "86eeec21c13428d5c1c6075e9992fbcb789cf8f62aeb7012e07538df80a646d0"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1951,7 +1951,7 @@ def f7_catalog_index(rows):
     solution = "CFDLean.Verification.F7Verify"
     if (cmp["challenge_module"] != "Challenges.F7" or cmp["solution_module"] != solution
             or cmp["definition_names"] or set(cmp["permitted_axioms"]) != ALLOWED
-            or len(cmp["theorem_names"]) != 9 or len(set(cmp["theorem_names"])) != 9):
+            or len(cmp["theorem_names"]) != 11 or len(set(cmp["theorem_names"])) != 11):
         raise ValueError("Invalid F7 comparator")
     for alias in cmp["theorem_names"]:
         if not alias.startswith(solution + ".") or not trusted_theorem(rows[alias]):

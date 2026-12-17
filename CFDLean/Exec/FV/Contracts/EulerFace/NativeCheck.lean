@@ -37,6 +37,20 @@ theorem checkNativeFace_sound (data : FaceData) {report : FaceEvidence}
     cases reason <;> simp only [first] at success <;>
       first | exact verifyExactFace_checked 320 128 data success | cases success
 
+theorem checkNativeFace_admissible (data : FaceData) {report : FaceEvidence}
+    (success : (checkNativeFace data).result = .ok report) :
+    1 < (data.gamma : ℝ) ∧ castState data.left ∈ FV.Contracts.Blocks.euler2DDomain data.gamma ∧
+      castState data.right ∈ FV.Contracts.Blocks.euler2DDomain data.gamma := by
+  unfold checkNativeFace at success
+  cases first : verifyExactFace 160 64 data with
+  | ok bounds =>
+    rw [first] at success
+    cases success
+    exact verifyExactFace_admissible 160 64 data first
+  | error reason =>
+    cases reason <;> simp only [first] at success <;>
+      first | exact verifyExactFace_admissible 320 128 data success | cases success
+
 structure PreparedNativeFace (base : FaceData) where
   evaluate : ℚ → NativeCheck
   agrees : ∀ a, evaluate a = checkNativeFace {base with speed := a}

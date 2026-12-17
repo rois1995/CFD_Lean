@@ -72,6 +72,30 @@
     {
       "id": "F7-STAGES",
       "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound"
+    },
+    {
+      "id": "F7-ENDPOINTS",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.endpointTransfer_agree"
+    },
+    {
+      "id": "F7-PHI",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.positiveDefectCheck_sound"
+    },
+    {
+      "id": "F7-GREEDY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.replayGreedy_prefixChecked"
+    },
+    {
+      "id": "F7-GREEDY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.positiveDefect_slowerRate_refused"
+    },
+    {
+      "id": "F7-STAGES",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellFE_entropy"
+    },
+    {
+      "id": "F7-STAGES",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellSSP_entropy"
     }
   ],
   "planned_bindings": {

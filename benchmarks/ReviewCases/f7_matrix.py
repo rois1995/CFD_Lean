@@ -530,8 +530,52 @@ def run_row(row, install, evidence, baseline):
                     assert result["status"] == expected["status"]
             else:
                 assert result["verified"] is True and result["status"] == "accepted"
-                receipt["metrics"] = check_report(row, json.loads(report_path.read_text()), executable, case_path)
-                receipt["metrics"]["elapsed_verification_seconds"] = records[-1]["wall_seconds"]
+                manifest = json.loads(report_path.read_text())
+                receipt["metrics"] = check_report(row, manifest, executable, case_path)
+                if row_id == "mild-2d-fe-greedy":
+                    first_faces = manifest["steps"][0]["stages"][0]["faces"]
+                    face = next(f for f in first_faces if f["left_words"] != f["right_words"] and f["normal"] == ["1", "0"])
+                    assert any(decode(f[2]) != 0 for f in (face["left_words"], face["right_words"]))
+                    gamma = json.loads(case_path.read_text())["model"]["gamma"]
+                    reports = []
+                    for direction in (1, -1):
+                        l, r = face["left_words"], face["right_words"]
+                        if direction < 0:
+                            l, r = r, l
+                        put_json(work / "oriented.json", {"schema_version": 1, "gamma_word": word(gamma),
+                                 "normal_words": [word(float(direction)), word(0.0)],
+                                 "speed_word": word(float(Fraction(face["effective_speed"]))),
+                                 "left_words": l, "right_words": r})
+                        control = response(run([row["driver"], "--f7-face-check", "oriented.json"],
+                                               f"orientation-{direction}"), 0)
+                        assert control["guarantee"] is True
+                        reports.append(control)
+                    lo = max(Fraction(r["phi_lower"]) for r in reports)
+                    hi = min(Fraction(r["phi_upper"]) for r in reports)
+                    assert lo <= hi <= 0
+                    receipt["reversed_face_controls"] = reports
+                if row_id == "mild-1d-ssprk3-greedy":
+                    assert receipt["metrics"]["stage_cfl"] > .25
+                    tightened = json.loads(case_path.read_text())
+                    tightened["time"]["cfl_max"] = .25
+                    put_json(work / "tightened.json", tightened)
+                    manifest["case_sha256"] = digest(work / "tightened.json")
+                    put_json(report_path, manifest)
+                    altered = response(run([row["driver"], "--case", "tightened.json",
+                                            "--f7-verify", f"runs/{row_id}"], "tightened-cfl"), 2)
+                    assert altered["reason"] == "stage-cfl-mismatch"
+                    receipt["tightened_cfl_control"] = altered
+                if row_id in {"mild-1d-fe-endpoints", "mild-2d-fe-endpoints"}:
+                    for key, reason in (("output", "f7-case-snapshot-unsupported"),
+                                        ("exact_solution", "f7-exact-solution-unsupported")):
+                        unsupported = json.loads(case_path.read_text())
+                        unsupported[key] = {"snapshot_every": 4} if key == "output" else unsupported["initial_condition"]
+                        put_json(work / "unsupported.json", unsupported)
+                        refusal = response(run([row["driver"], "--case", "unsupported.json",
+                                                "--output", f"runs/{key}"], key), 2)
+                        assert refusal["reason"] == reason
+                        assert not (work / "runs" / key).exists()
+                receipt["metrics"]["elapsed_verification_seconds"] = records[1]["wall_seconds"]
                 assert all(key in receipt["metrics"] for key in expected.get("measure", []))
                 with (report_path.parent / "diagnostics.csv").open(newline="") as stream:
                     diagnostics = list(csv.DictReader(stream))

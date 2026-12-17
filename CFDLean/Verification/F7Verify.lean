@@ -31,4 +31,10 @@ theorem selectedEulerFE_entropy {I : Type} [Fintype I] : SelectedFE I :=
 theorem selectedEulerSSP_entropy : SelectedSSP :=
   @CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerSSP_entropy
 
+theorem endpointTransfer_agree : EndpointTransfers :=
+  @CFDLean.Exec.FV.Contracts.EulerFace.endpointTransfer_agree
+
+theorem verifyRun_sound {S : Type} : ReferenceReplaySound S :=
+  @CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound S
+
 end CFDLean.Verification.F7Verify

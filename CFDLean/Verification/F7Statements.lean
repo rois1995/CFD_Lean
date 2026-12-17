@@ -33,7 +33,7 @@ def NativeFace : Prop :=
 
 def EndpointSpeeds : Prop :=
   ∀ (g : Float) (face : Area Float) (l r : EulerState Float) (u v : Mesh2D.Euler.State Float),
-    lineEndpointCoefficient g l r = (FV1D.euler 1 2 g Float.abs Float.sqrt max).speed l r ∧
+    lineEndpointCoefficient g l r = (FV1D.euler 1 2 g Float.abs Float.sqrt Scalar.max).speed l r ∧
     cartesianEndpointCoefficient g face u v = Mesh2D.Euler.waveSpeed g Float.abs Float.sqrt max face u v
 
 def BoundedWave : Prop :=
@@ -75,5 +75,33 @@ def SelectedSSP : Prop :=
     let out := (1/3 : ℝ) • u + (2/3 : ℝ) • u₄
     out ∈ Contracts.Blocks.euler2DDomain g ∧ physicalEulerEntropy g out ≤
       physicalEulerEntropy g u - (loss₀ + loss₁)/6 - (2/3) * loss₃
+
+def EndpointTransfers : Prop :=
+  ∀ (gamma area₁ : Float) (area₂ : Area Float)
+    (lineValid : FV1D.EulerState Float → Bool) (planarValid : CartesianEuler.State Float → Bool)
+    (l r : FV1D.EulerState Float) (u v : CartesianEuler.State Float),
+    let line := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt lineValid
+    let planar := CartesianEuler.model gamma Float.abs Float.sqrt max planarValid
+    rusanov (fixedSpeed line (line.speed area₁ l r)) Scalar.half area₁ l r =
+      rusanov line Scalar.half area₁ l r ∧
+    rusanov (fixedSpeed planar (planar.speed area₂ u v)) Scalar.half area₂ u v =
+      rusanov planar Scalar.half area₂ u v
+
+def ReferenceReplaySound (S : Type) : Prop :=
+  ∀ {route : Route S} {method : Contracts.EulerFace.Method} {dt : Float}
+    {input : Array S} {stages : Array (NativeStage S)} {ledger : Array ReferenceStage},
+    replayReferenceStep route method dt input stages = .ok ledger →
+    (∃ (time : ℚ) (volumes : Array ℚ) (decodedInput : Array RefState),
+      decoded dt = .ok time ∧ route.mesh.cells.mapM (fun c => decoded (route.mesh.measure c)) = .ok volumes ∧
+      decodeReferenceInput route input = .ok decodedInput ∧
+      ReferenceBinding route method time volumes decodedInput stages ledger) ∧
+    ∀ stage ∈ ledger, (∀ c ∈ stage.localCfl, c ≤ 1/2) ∧
+      ∀ face ∈ stage.faces, let data := face.data
+        RusanovFaceEntropy (Contracts.Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
+          (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+          (eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+          (castState data.left) (castState data.right) ∧
+        face.evidence.bounds.Encloses data.gamma (castArea data.normal) data.speed
+          (castState data.left) (castState data.right)
 
 end CFDLean.Verification.F7Statements

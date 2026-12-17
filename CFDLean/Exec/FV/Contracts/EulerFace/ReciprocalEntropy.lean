@@ -84,6 +84,14 @@ theorem reciprocalFeasible_prefix {domain : Set X} {entropy : X → ℝ} (convex
     have result := scaleFeasible convex hl hr low high feasible
     rwa [div_mul_cancel₀ _ positive.ne'] at result
 
+theorem reciprocalInfeasible_suffix {domain : Set X} {entropy : X → ℝ}
+    (convex : ConvexOn ℝ domain entropy) {physical : X → X} {normalFlux : X → ℝ} {left right : X}
+    (hl : left ∈ domain) (hr : right ∈ domain) {xi larger : ℝ} (pos : 0 ≤ xi) (order : xi ≤ larger)
+    (refused : ¬ ReciprocalFeasible domain entropy physical normalFlux xi left right) :
+    ¬ ReciprocalFeasible domain entropy physical normalFlux larger left right := by
+  intro feasible
+  exact refused (reciprocalFeasible_prefix convex hl hr pos order feasible)
+
 private theorem physical_reverse (g : ℝ) (n : Mesh2D.Area ℝ) :
     Mesh2D.Euler.physical g (-n.1, -n.2) = fun u => -Mesh2D.Euler.physical g n u := by
   funext u k

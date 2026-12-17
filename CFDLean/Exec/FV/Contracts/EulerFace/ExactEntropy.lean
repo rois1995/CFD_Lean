@@ -291,4 +291,50 @@ theorem verifyExactFace_sound (p terms : Nat) (data : FaceData) {report : FaceEv
       (castState data.left) (castState data.right) :=
   (verifyExactFace_checked p terms data success).1
 
+private def boxFaceData (p terms : Nat) (data : FaceData) : Except FaceRefusal Bounds :=
+  encloseFace terms (constant p data.gamma) (constant p data.normal.1, constant p data.normal.2)
+    (constant p data.speed) (toIntervals p data.left) (toIntervals p data.right)
+
+def positiveDefectCheck (p terms : Nat) (data : FaceData) : Bool :=
+  match boxFaceData p terms data with
+  | .error _ => false
+  | .ok bounds => decide (0 < bounds.defect.lo)
+
+theorem positiveDefectCheck_sound (p terms : Nat) (data : FaceData)
+    (proved : positiveDefectCheck p terms data = true) :
+    ¬ RusanovFaceEntropy (Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
+      (Mesh2D.Euler.physical data.gamma (castArea data.normal))
+      (eulerEntropyFlux data.gamma (castArea data.normal)) data.speed
+      (castState data.left) (castState data.right) := by
+  intro feasible
+  unfold positiveDefectCheck at proved
+  split at proved
+  · contradiction
+  · rename_i bounds checked
+    have normalFit : AreaFits (constant p data.normal.1, constant p data.normal.2)
+        (castArea data.normal) := ⟨constant_fits p data.normal.1, constant_fits p data.normal.2⟩
+    have enclosure := encloseFace_sound terms (constant_fits p data.gamma) normalFit
+      (constant_fits p data.speed) (toIntervals_fits p data.left) (toIntervals_fits p data.right)
+      (show boxFaceData p terms data = .ok bounds from checked)
+    simp only [unpack_pack] at enclosure
+    have hi := ((faceEntropy_iff data.gamma (castArea data.normal) data.speed
+      (castState data.left) (castState data.right)).1 feasible).2
+    exact (not_lt_of_ge hi) ((Rat.cast_lt.mpr (of_decide_eq_true proved)).trans_le enclosure.2.2.2.2.2.2.1)
+
+
+theorem verifyExactFace_admissible (p terms : Nat) (data : FaceData) {report : FaceEvidence}
+    (success : verifyExactFace p terms data = .ok report) :
+    1 < (data.gamma : ℝ) ∧ castState data.left ∈ Blocks.euler2DDomain data.gamma ∧
+      castState data.right ∈ Blocks.euler2DDomain data.gamma := by
+  have valid : admissibleData data := by
+    by_contra invalid
+    simp only [verifyExactFace, invalid, ↓reduceIte] at success
+    split at success <;> cases success
+  obtain ⟨gamma, _, left, right, pLeft, pRight⟩ := valid
+  refine ⟨by exact_mod_cast gamma, ⟨Rat.cast_lt.mpr left, ?_⟩, ⟨Rat.cast_lt.mpr right, ?_⟩⟩
+  · rw [← pressure_cast]
+    exact_mod_cast pLeft
+  · rw [← pressure_cast]
+    exact_mod_cast pRight
+
 end CFDLean.Exec.FV.Contracts.EulerFace

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1185 promised theorems, grouped by layer.
+1191 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -80,17 +80,17 @@ that this file equals the generated text. Do not edit by hand.
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 97 | 0 | 65 | 4 | 28 |
 | Discrete operators | 144 | 10 | 115 | 19 | 0 |
-| Entropy framework | 50 | 0 | 40 | 0 | 10 |
+| Entropy framework | 51 | 0 | 41 | 0 | 10 |
 | Physics models | 104 | 0 | 5 | 0 | 99 |
-| Schemes | 164 | 7 | 139 | 7 | 11 |
-| Time | 142 | 0 | 115 | 0 | 27 |
-| Execution | 472 | 0 | 450 | 0 | 22 |
-| **Total** | 1185 | 17 | 929 | 30 | 209 |
+| Schemes | 165 | 7 | 140 | 7 | 11 |
+| Time | 143 | 0 | 116 | 0 | 27 |
+| Execution | 475 | 0 | 453 | 0 | 22 |
+| **Total** | 1191 | 17 | 935 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 959 |
+| FVM | 965 |
 | method-free | 209 |
 
 | Milestone | Status | Theorems |
@@ -141,7 +141,7 @@ that this file equals the generated text. Do not edit by hand.
 | HO64 | accepted | 6 |
 | C5 | accepted | 10 |
 | MD64 | accepted | 25 |
-| F7 | candidate | 18 |
+| F7 | candidate | 24 |
 
 ## Foundations (12)
 
@@ -411,7 +411,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance` | MD64-B | FVM | accepted | Row-repeated first-order and directional MUSCL advances reduce to the corresponding line update. |
 | `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance` | MD64-B | FVM | accepted | Constant transverse data reduce Cartesian WENO to the shared line transfer with exact face quadrature. |
 
-## Entropy framework (50)
+## Entropy framework (51)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -465,6 +465,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerFace.verifyFace_sound` | F7-PHI | FVM | candidate | Verified outward bar and defect bounds imply the Rusanov face condition. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.reciprocalFeasible_prefix` | F7-GREEDY | FVM | candidate | Convexity gives the feasible reciprocal prefix. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.phi_reverse` | F7-GREEDY | FVM | candidate | Exchanging endpoints and reversing the normal preserves the defect. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.positiveDefectCheck_sound` | F7-PHI | FVM | candidate | A positive outward lower bound refutes the real Rusanov face condition. |
 
 ## Physics models (104)
 
@@ -575,7 +576,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerFace.lineState_admissible` | F7-THERMO | method-free | candidate | The line conservative variables and MD64 line domain have the same positivity conditions. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.planarState_admissible` | F7-THERMO | method-free | candidate | The planar conservative variables and MD64 planar domain have the same positivity conditions. |
 
-## Schemes (164)
+## Schemes (165)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -743,8 +744,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel` | BLK-HO-LOCAL | FVM | accepted | The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.waveBound_sound` | F7-CONE | FVM | candidate | A verified upper pressure residual bounds the physical-root wave radius. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerFE_entropy` | F7-STAGES | FVM | candidate | The chosen real speeds give the conditional FE face balance and admissibility. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellFE_entropy` | F7-STAGES | FVM | candidate | A verified reference stage supplies the oriented face premises and its normalized CFL entry supplies the convex cap. |
 
-## Time (142)
+## Time (143)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -890,8 +892,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy` | MD64-E-ENT | FVM | accepted | The Cartesian stage inequalities yield the volume-weighted total physical-entropy bound. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved` | MD64-E-ENT | FVM | accepted | Periodic Cartesian Euler SSPRK3 preserves the volume-weighted sum of every conserved component. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerSSP_entropy` | F7-STAGES | FVM | candidate | The FE balances compose with the existing SSPRK3 weights. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellSSP_entropy` | F7-STAGES | FVM | candidate | The three reference FE balances compose in the existing SSPRK3 tableau order. |
 
-## Execution (472)
+## Execution (475)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1367,3 +1370,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerFace.selectWaveBound_sound` | F7-CONE | FVM | candidate | Native selection binds the outward coefficient and bounds the physical-root wave radius. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.selectGreedy_sound` | F7-GREEDY | FVM | candidate | A selected greedy coefficient retains a direct decoded-face certificate. |
 | `CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound` | F7-STAGES | FVM | candidate | Successful one-step replay supplies verified reference face conditions and the exact normalized CFL bound. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.endpointTransfer_agree` | F7-ENDPOINTS | FVM | candidate | The fixed speed used by the checked endpoint policy realizes the historical Rusanov transfer in both drivers. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.replayGreedy_prefixChecked` | F7-GREEDY | FVM | candidate | The checked selected coefficient proves feasibility of earlier accepted reciprocals. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.positiveDefect_slowerRate_refused` | F7-GREEDY | FVM | candidate | A rigorously positive defect refutes slower candidate speeds by convex feasibility of the reciprocal prefix. |

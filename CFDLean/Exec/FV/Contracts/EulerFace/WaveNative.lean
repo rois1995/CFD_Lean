@@ -11,7 +11,7 @@ open Multidimensional (constant constant_fits evalNat_fits)
 open scoped Multidimensional
 
 def lineEndpointCoefficient (gamma : Float) (left right : FV1D.EulerState Float) : Float :=
-  (FV1D.euler 1 2 gamma Float.abs Float.sqrt max).speed left right
+  (FV1D.euler 1 2 gamma Float.abs Float.sqrt Scalar.max).speed left right
 
 def cartesianEndpointCoefficient (gamma : Float) (area : Mesh2D.Area Float)
     (left right : Mesh2D.Euler.State Float) : Float :=
@@ -19,7 +19,7 @@ def cartesianEndpointCoefficient (gamma : Float) (area : Mesh2D.Area Float)
 
 theorem endpoints_agree (gamma : Float) (face : Mesh2D.Area Float)
     (l r : FV1D.EulerState Float) (u v : Mesh2D.Euler.State Float) :
-    lineEndpointCoefficient gamma l r = (FV1D.euler 1 2 gamma Float.abs Float.sqrt max).speed l r ∧
+    lineEndpointCoefficient gamma l r = (FV1D.euler 1 2 gamma Float.abs Float.sqrt Scalar.max).speed l r ∧
       cartesianEndpointCoefficient gamma face u v =
         Mesh2D.Euler.waveSpeed gamma Float.abs Float.sqrt max face u v :=
   ⟨rfl, rfl⟩

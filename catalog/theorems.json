@@ -15441,6 +15441,84 @@
       ],
       "summary": "Successful one-step replay supplies verified reference face conditions and the exact normalized CFL bound.",
       "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.endpointTransfer_agree",
+      "id": "F7-ENDPOINTS",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The fixed speed used by the checked endpoint policy realizes the historical Rusanov transfer in both drivers.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.positiveDefectCheck_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A positive outward lower bound refutes the real Rusanov face condition.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.replayGreedy_prefixChecked",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked selected coefficient proves feasibility of earlier accepted reciprocals.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.positiveDefect_slowerRate_refused",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A rigorously positive defect refutes slower candidate speeds by convex feasibility of the reciprocal prefix.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellFE_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A verified reference stage supplies the oriented face premises and its normalized CFL entry supplies the convex cap.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellSSP_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The three reference FE balances compose in the existing SSPRK3 tableau order.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
     }
   ]
 }
