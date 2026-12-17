@@ -1,0 +1,51 @@
+name: F6 cold build experiment
+
+on:
+  push:
+    branches: [ci/f6-gate-analysis]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.threads }} workers, replicate ${{ matrix.replicate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        threads: [3, 4]
+        replicate: [1, 2]
+    env:
+      LEAN_NUM_THREADS: ${{ matrix.threads }}
+      PYTHONDONTWRITEBYTECODE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Record runner and prerequisites
+        run: |
+          printf 'Image: %s %s\n' "$ImageOS" "$ImageVersion"
+          lscpu | awk -F: '$1 ~ /^Model name/ {print $2}'
+          nproc
+          cat /sys/fs/cgroup/cpu.max
+          awk '/^MemAvailable:/ {print}' /proc/meminfo
+          test "$(nproc)" -ge 4
+          awk '$1 == "MemAvailable:" { available = $2 } END { exit !(available >= 12*1024*1024) }' /proc/meminfo
+      - name: Compile the release executables from cold native dependencies
+        run: |
+          /usr/bin/time -p -o "$RUNNER_TEMP/build.time" ~/.elan/bin/lake build --wfail fv1d fv2d cfdlean-f6-replay
+          cat "$RUNNER_TEMP/build.time"
+          sha256sum .lake/build/bin/{fv1d,fv2d,cfdlean-f6-replay}
+      - name: Stage and archive the complete installed surface
+        run: |
+          python3 benchmarks/ReviewCases/f6_matrix.py --stage "$RUNNER_TEMP/f6-installed"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/f6-installed/revision.txt"
+          tar -cf "$RUNNER_TEMP/f6-installed.tar" -C "$RUNNER_TEMP" f6-installed
+          sha256sum "$RUNNER_TEMP/f6-installed.tar" > "$RUNNER_TEMP/f6-installed.tar.sha256"
