@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import RunOutput
 import CFDLean.Exec.FV.Contracts.RunManifest
 import CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native
@@ -689,7 +690,7 @@ private def md64LineEligible (c : CaseFile.Case) : Bool :=
 /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
 private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options)
     (request : Option FV.Contracts.Certification.GuaranteeRequest) (nativeTrace : Option FV.Contracts.Multidimensional.NativeCapture.Request)
-    (f6Command : Option FV.Contracts.LongHorizon.Command) :
+    (f6Command : Option FV.Contracts.LongHorizon.Command) (f7Verify : Option System.FilePath) :
     IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
@@ -702,6 +703,16 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
     | .error e => return ← bad e
   let bytes ← try IO.FS.readBinFile path catch e => return ← invalid s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← invalid s!"{path} is not valid UTF-8"
+  match F7Driver.selection text with
+  | .error reason => return ← F7Driver.fail reason
+  | .ok (some selected) =>
+    if f6Command.isSome || nativeTrace.isSome || request.isSome || dump ||
+        (f7Verify.isSome && output.isSome) then
+      return ← F7Driver.fail "unsupported-speed-policy-route"
+    return ← try F7Driver.lineCase admissibleWith selected bytes cells output f7Verify
+      catch e => F7Driver.fail (toString e)
+  | .ok none =>
+    if f7Verify.isSome then return ← F7Driver.fail "unsupported-speed-policy-route"
   let (f6, caseText) ← match f6Command with
     | none => pure (none, text)
     | some command =>
@@ -746,6 +757,12 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   runCase path bytes content res cells snapshotOverride dump output args request nativeTrace f6
 
 def main (args : List String) : IO UInt32 := do
+  if let ["--f7-face-check", path] := args then
+    return ← CFDLean.Exec.FV.Contracts.EulerFace.runFaceControl 1 ⟨path⟩
+  if args.contains "--f7-face-check" then return ← F7Driver.fail "invalid-f7-face-check-option"
+  let (args, f7Verify) ← match F7Driver.splitVerify args with
+    | .ok result => pure result
+    | .error reason => return ← F7Driver.fail reason
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
@@ -770,4 +787,4 @@ def main (args : List String) : IO UInt32 := do
       match FV.Contracts.Certification.parseGuarantees bytes with
       | .error msg => return ← bad msg
       | .ok value => pure (some value)
-  caseMain rawArgs args output request nativeTrace f6
+  caseMain rawArgs args output request nativeTrace f6 f7Verify

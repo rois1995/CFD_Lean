@@ -13,9 +13,33 @@ private def exactValue (p : Nat) (q : ℚ) : Eval p := ⟨round p q q⟩
 private theorem exactValue_fits (p : Nat) (q : ℚ) : (exactValue p q).Fits (q : ℝ) :=
   Eval.fitsConstant p q
 
+private def coefficients (p : Nat) : Array Result :=
+  Array.ofFn fun i : Fin 128 => (exactValue p (1 / (2 * i.val + 1 : ℕ))).result
+
+private def coefficients160 : Array Result := coefficients 160
+private def coefficients320 : Array Result := coefficients 320
+
+private def logCoefficient (p i : Nat) : Eval p :=
+  let default := fun () => exactValue p (1 / (2 * i + 1 : ℕ))
+  let table := if p = 160 then coefficients160 else if p = 320 then coefficients320 else #[]
+  match table[i]? with
+  | some rounded => ⟨rounded⟩
+  | none => default ()
+
+private theorem logCoefficient_eq (p i : Nat) :
+    logCoefficient p i = exactValue p (1 / (2 * i + 1 : ℕ)) := by
+  unfold logCoefficient
+  split
+  · subst p
+    by_cases hi : i < 128 <;> simp [coefficients160, coefficients, exactValue, hi]
+  · split
+    · subst p
+      by_cases hi : i < 128 <;> simp [coefficients320, coefficients, exactValue, hi]
+    · rfl
+
 private def logPolynomial {p : Nat} (zSquared : Eval p) (index : Nat) : Nat → Eval p
   | 0 => exactValue p 0
-  | n + 1 => exactValue p (1 / (2 * index + 1 : ℕ)) +
+  | n + 1 => logCoefficient p index +
       zSquared * logPolynomial zSquared (index + 1) n
 
 private theorem logPolynomial_fits {p : Nat} {zz : Eval p} {z : ℝ} (hz : zz.Fits z)
@@ -24,7 +48,7 @@ private theorem logPolynomial_fits {p : Nat} {zz : Eval p} {z : ℝ} (hz : zz.Fi
   induction n generalizing index with
   | zero => simpa [logPolynomial] using exactValue_fits p 0
   | succ n ih =>
-    rw [logPolynomial, Finset.sum_range_succ']
+    rw [logPolynomial, logCoefficient_eq, Finset.sum_range_succ']
     have coefficient : (exactValue p (1 / (2 * index + 1 : ℕ))).Fits
         (1 / (2 * index + 1 : ℕ)) := by
       simpa using exactValue_fits p (1 / (2 * index + 1 : ℕ))
@@ -123,9 +147,29 @@ private theorem logPoint_fits (p n : Nat) {logTwo : Eval p} (hTwo : logTwo.Fits 
   rw [Real.log_div nonzero (by positivity), Real.log_zpow, sub_add_cancel] at fit
   exact fit
 
+private def logTwo160 : Result := logReduced 160 64 2
+private def logTwo320 : Result := logReduced 320 128 2
+
+private def cachedLogTwo (p n : Nat) : Result :=
+  if p = 160 ∧ n = 64 then logTwo160
+  else if p = 320 ∧ n = 128 then logTwo320
+  else logReduced p n 2
+
+private theorem cachedLogTwo_eq (p n : Nat) : cachedLogTwo p n = logReduced p n 2 := by
+  unfold cachedLogTwo
+  split
+  · rename_i h
+    rcases h with ⟨rfl, rfl⟩
+    rfl
+  · split
+    · rename_i h
+      rcases h with ⟨rfl, rfl⟩
+      rfl
+    · rfl
+
 def logInterval (p n : Nat) (x : Dyadic) : Result :=
   if x.lo ≤ 0 then .error .undecidedSign else do
-    let logTwo : Eval p := ⟨logReduced p n 2⟩
+    let logTwo : Eval p := ⟨cachedLogTwo p n⟩
     let lo ← (logPoint p n logTwo x.lo).result
     if x.lo = x.hi then return lo
     let hi ← (logPoint p n logTwo x.hi).result
@@ -141,8 +185,8 @@ theorem logInterval_sound (p n : Nat) {x : Dyadic} {q : ℝ} (hq : x.Contains q)
   have loReal : (0 : ℝ) < x.lo := by exact_mod_cast loPositive
   have qPositive := loReal.trans_le hq.1
   simp only [nonpositive, ↓reduceIte]
-  let logTwo : Eval p := ⟨logReduced p n 2⟩
-  have twoFit : logTwo.Fits (Real.log 2) := by simpa [logTwo, Eval.Fits] using logReduced_encloses p n 2
+  let logTwo : Eval p := ⟨cachedLogTwo p n⟩
+  have twoFit : logTwo.Fits (Real.log 2) := by simpa [logTwo, cachedLogTwo_eq, Eval.Fits] using logReduced_encloses p n 2
   have loFit := logPoint_fits p n twoFit loPositive
   have hiFit := logPoint_fits p n twoFit hiPositive
   change Encloses ((logPoint p n logTwo x.lo).result.bind fun lo =>

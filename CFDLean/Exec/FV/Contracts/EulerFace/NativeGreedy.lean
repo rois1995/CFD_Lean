@@ -89,7 +89,7 @@ inductive GreedyRefusal where
   | wave (reason : WaveRefusal)
   | seed (reason : FaceRefusal)
 
-private def waveSeed (data : FaceData) (length : ℚ) : Except WaveRefusal (WaveChoice × List Nat) :=
+def waveSeed (data : FaceData) (length : ℚ) : Except WaveRefusal (WaveChoice × List Nat) :=
   match selectWaveBound 160 data length with
   | .ok picked => .ok (picked, [160])
   | .error .ambiguousVacuum | .error .pressureBudget =>

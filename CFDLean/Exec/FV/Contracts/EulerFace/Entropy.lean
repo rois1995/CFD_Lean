@@ -159,19 +159,13 @@ private theorem entropy_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits 
     (Eval.fitsSub (evalLog_fits (eulerCartesianPressure_fits hg hx))
       (Eval.fitsMul hg (evalLog_fits (hx 0))))
 
-private def entropyFlux (terms : Nat) (g : Eval p) (normal : Area (Eval p)) (u : State (Eval p)) :
-    Eval p := entropy terms g u * (Mesh2D.Euler.normalMomentum u.get normal / u.get 0)
-
-private theorem entropyFlux_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
-    {normal : Area (Eval p)} {n : Area ℝ} (hn : AreaFits normal n)
-    {x : State (Eval p)} {u : State ℝ} (hx : EulerCartesianFits x u) :
-    (entropyFlux terms g normal x).Fits (eulerEntropyFlux γ n u.get) :=
-  Eval.fitsMul (entropy_fits terms hg hx) (Eval.fitsDiv (momentum_fits hn hx) (hx 0))
-
 private def defect (terms : Nat) (g : Eval p) (normal : Area (Eval p)) (a : Eval p)
     (l r : State (Eval p)) : Eval p :=
-  entropy terms g (bar g normal a l r) - (entropy terms g l + entropy terms g r) / constant p 2 +
-    (entropyFlux terms g normal r - entropyFlux terms g normal l) / (constant p 2 * a)
+  let el := entropy terms g l
+  let er := entropy terms g r
+  let vn (u : State (Eval p)) := Mesh2D.Euler.normalMomentum u.get normal / u.get 0
+  entropy terms g (bar g normal a l r) - (el + er) / constant p 2 +
+    (er * vn r - el * vn l) / (constant p 2 * a)
 
 private theorem defect_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
     {normal : Area (Eval p)} {n : Area ℝ} (hn : AreaFits normal n)
@@ -183,7 +177,9 @@ private theorem defect_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits �
   have two : (constant p 2).Fits (2 : ℝ) := by simpa using constant_fits p 2
   exact Eval.fitsAdd (Eval.fitsSub hb (Eval.fitsDiv
     (Eval.fitsAdd (entropy_fits terms hg hl) (entropy_fits terms hg hr)) two))
-    (Eval.fitsDiv (Eval.fitsSub (entropyFlux_fits terms hg hn hr) (entropyFlux_fits terms hg hn hl))
+    (Eval.fitsDiv (Eval.fitsSub
+      (Eval.fitsMul (entropy_fits terms hg hr) (Eval.fitsDiv (momentum_fits hn hr) (hr 0)))
+      (Eval.fitsMul (entropy_fits terms hg hl) (Eval.fitsDiv (momentum_fits hn hl) (hl 0))))
       (Eval.fitsMul two ha))
 
 /-- The arithmetic can finish with an inconclusive or positive signed defect. -/
