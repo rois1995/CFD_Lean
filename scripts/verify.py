@@ -443,25 +443,40 @@ F6_DYADIC_SOURCE = "a196647584af7e52331c71a6f14d121246c9cfc1"
 F6_DYADIC_SOURCE_SHA256 = "150aae6d7682bacf1ebccba6889cee4be70ee6ad9fa98f58a9a353b2c5412194"
 F6_DYADIC_EULER_LEDGER = "specifications/CONTRACTS-FV-LONG-HORIZON-dyadic-euler-closure.json"
 F6_DYADIC_EULER_LEDGER_SHA256 = "bb63b443a411fc5c99c7a60c76c7ad7230e1b394cb331092750bfa9688abc1ae"
+F6_DYADIC_DIVISION_SCOPE = "specifications/CONTRACTS-FV-LONG-HORIZON-dyadic-division-amendment.md"
+F6_DYADIC_DIVISION_FREEZE_RECORD = "reviews/CONTRACTS/FV-LONG-HORIZON-Dyadic-Division-Freeze.md"
+F6_DYADIC_DIVISION_FREEZE = "2867f537a218f4aad5779638fb0e1b3f9a3ecfb2"
+F6_DYADIC_DIVISION_SOURCE = "b0b92544109a7d0d4ed538aa6a6937012d0e6dc3"
+F6_DYADIC_DIVISION_SOURCE_SHA256 = "de04600b548ad7e4126d1de14aeb990e364242720518bfcfee299ec182bc7f26"
+F6_DYADIC_DIVISION_EULER_LEDGER = "specifications/CONTRACTS-FV-LONG-HORIZON-dyadic-division-euler-closure.json"
+F6_DYADIC_DIVISION_EULER_LEDGER_SHA256 = "3058f01b5d15cfd54442a6ad9d79af700789e7139885059de5bc600800a10e79"
+
+
+def f6_dyadic_source_predecessor(active, scope, record, freeze, source, digest, predecessor):
+    if hashlib.sha256(active).hexdigest() != digest or active != git_blob(source, F6_DYADIC_PATH):
+        raise ValueError("F6 dyadic source differs from its fixed successor")
+    if (read_source(scope) != git_blob(freeze, scope)
+            or read_source(record) != git_blob(source, record)
+            or freeze.encode() not in read_source(record)):
+        raise ValueError("F6 dyadic scope differs from its independent freeze")
+    parent = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", source + "^"], text=True).strip()
+    if parent != freeze:
+        raise ValueError("F6 dyadic successor revision does not follow its freeze")
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", source, "HEAD"], check=True)
+    return git_blob(predecessor, F6_DYADIC_PATH)
 
 
 def f6_dyadic_predecessor(path, active):
     """Keep the old byte identities in the historical checks only."""
     if path != F6_DYADIC_PATH:
         return active
-    if (hashlib.sha256(active).hexdigest() != F6_DYADIC_SOURCE_SHA256
-            or active != git_blob(F6_DYADIC_SOURCE, path)):
-        raise ValueError("F6 dyadic source differs from its fixed successor")
-    if (read_source(F6_DYADIC_SCOPE) != git_blob(F6_DYADIC_FREEZE, F6_DYADIC_SCOPE)
-            or read_source(F6_DYADIC_FREEZE_RECORD) != git_blob(F6_DYADIC_SOURCE, F6_DYADIC_FREEZE_RECORD)
-            or F6_DYADIC_FREEZE.encode() not in read_source(F6_DYADIC_FREEZE_RECORD)):
-        raise ValueError("F6 dyadic scope differs from its independent freeze")
-    parent = subprocess.check_output(
-        ["git", "-C", str(ROOT), "rev-parse", F6_DYADIC_SOURCE + "^"], text=True).strip()
-    if parent != F6_DYADIC_FREEZE:
-        raise ValueError("F6 dyadic successor revision does not follow its freeze")
-    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", F6_DYADIC_SOURCE, "HEAD"], check=True)
-    return git_blob(F6_DYADIC_BASE, path)
+    active = f6_dyadic_source_predecessor(
+        active, F6_DYADIC_DIVISION_SCOPE, F6_DYADIC_DIVISION_FREEZE_RECORD,
+        F6_DYADIC_DIVISION_FREEZE, F6_DYADIC_DIVISION_SOURCE, F6_DYADIC_DIVISION_SOURCE_SHA256, F6_DYADIC_SOURCE)
+    return f6_dyadic_source_predecessor(
+        active, F6_DYADIC_SCOPE, F6_DYADIC_FREEZE_RECORD,
+        F6_DYADIC_FREEZE, F6_DYADIC_SOURCE, F6_DYADIC_SOURCE_SHA256, F6_DYADIC_BASE)
 
 
 def f6_pre_native(path, active):
@@ -4266,15 +4281,14 @@ def check_c3_generic_fv1d_body_output(stdout, ledger):
         raise ValueError("Generic FV1D kernel body equivalence checks are missing or out of scope")
 
 
-def f6_dyadic_euler_ledger(previous):
-    payload = read_source(F6_DYADIC_EULER_LEDGER)
-    if hashlib.sha256(payload).hexdigest() != F6_DYADIC_EULER_LEDGER_SHA256:
+def read_f6_dyadic_euler_ledger(path, digest, previous_digest, previous_count, source):
+    payload = read_source(path)
+    if hashlib.sha256(payload).hexdigest() != digest:
         raise ValueError("F6 dyadic Euler closure ledger differs from its fixed bytes")
     ledger = json.loads(payload)
     predecessor = ledger["predecessor"]
-    if (ledger["schema_version"] != 1 or predecessor["sha256"] != previous["candidate_sha256"]
-            or predecessor["constant_count"] != previous["candidate_constant_count"]
-            or ledger["successor"]["observed_revision"] != F6_DYADIC_SOURCE):
+    if (ledger["schema_version"] != 1 or predecessor["sha256"] != previous_digest
+            or predecessor["constant_count"] != previous_count or ledger["successor"]["observed_revision"] != source):
         raise ValueError("F6 dyadic Euler ledger does not extend the fixed predecessor")
     for observation in (predecessor, ledger["successor"]):
         tree = subprocess.check_output(
@@ -4284,12 +4298,22 @@ def f6_dyadic_euler_ledger(previous):
     return ledger
 
 
-def f6_dyadic_euler_predecessor(live_path, previous):
-    ledger = f6_dyadic_euler_ledger(previous)
-    successor = ledger["successor"]
-    live = euler_profile_closure.read_closure(
-        live_path, successor["sha256"], successor["constant_count"], scalar_move=True)
-    # Undo only the fixed dyadic delta before applying the existing archive crosswalk.
+def f6_dyadic_euler_ledger(previous):
+    return read_f6_dyadic_euler_ledger(
+        F6_DYADIC_EULER_LEDGER, F6_DYADIC_EULER_LEDGER_SHA256,
+        previous["candidate_sha256"], previous["candidate_constant_count"], F6_DYADIC_SOURCE)
+
+
+def f6_dyadic_division_euler_ledger(previous):
+    ledger = read_f6_dyadic_euler_ledger(
+        F6_DYADIC_DIVISION_EULER_LEDGER, F6_DYADIC_DIVISION_EULER_LEDGER_SHA256,
+        previous["sha256"], previous["constant_count"], F6_DYADIC_DIVISION_SOURCE)
+    if ledger["predecessor"] != previous:
+        raise ValueError("F6 dyadic division ledger lacks the exact predecessor observation")
+    return ledger
+
+
+def rewind_f6_dyadic_euler_closure(live, ledger):
     for name, binding in ledger["changes"].items():
         if live.get(name) != binding["successor"] or binding["predecessor"] == binding["successor"]:
             raise ValueError(f"F6 dyadic Euler closure differs at {name}")
@@ -4297,8 +4321,18 @@ def f6_dyadic_euler_predecessor(live_path, previous):
             del live[name]
         else:
             live[name] = binding["predecessor"]
-    if len(live) != previous["candidate_constant_count"]:
+    if len(live) != ledger["predecessor"]["constant_count"]:
         raise ValueError("F6 dyadic Euler closure cannot reconstruct the fixed predecessor")
+
+
+def f6_dyadic_euler_predecessor(live_path, previous):
+    initial = f6_dyadic_euler_ledger(previous)
+    division = f6_dyadic_division_euler_ledger(initial["successor"])
+    successor = division["successor"]
+    live = euler_profile_closure.read_closure(
+        live_path, successor["sha256"], successor["constant_count"], scalar_move=True)
+    rewind_f6_dyadic_euler_closure(live, division)
+    rewind_f6_dyadic_euler_closure(live, initial)
     return live
 
 
@@ -6742,6 +6776,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         F6_NATIVE_FREEZE_RECORD,
         F6_DYADIC_FREEZE_RECORD,
         F6_DYADIC_EULER_LEDGER,
+        F6_DYADIC_DIVISION_FREEZE_RECORD,
+        F6_DYADIC_DIVISION_EULER_LEDGER,
         "Challenges/F6.comparator.json",
         "reviews/CONTRACTS/FV-LONG-HORIZON-Euler-Shock-Freeze.md",
         "benchmarks/ReviewCases/f6_shock_trace.py",
