@@ -379,6 +379,13 @@
       "path": "CFDLean/Exec/E1/LimiterChecker.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.LogInterval",
+      "label": "CFDLean.Exec.E1.LogInterval",
+      "module": "CFDLean.Exec.E1.LogInterval",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/LogInterval.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.Propagation",
       "label": "CFDLean.Exec.E1.Propagation",
       "module": "CFDLean.Exec.E1.Propagation",
@@ -937,6 +944,34 @@
       "module": "CFDLean.Exec.FV.Contracts.Euler",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/Entropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/ExactEntropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/NativeCheck.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -2624,6 +2659,13 @@
       "module": "CFDLean.Physics.Euler.State",
       "layer": "Physics",
       "path": "CFDLean/Physics/Euler/State.lean"
+    },
+    {
+      "id": "CFDLean.Physics.Euler.Thermodynamics",
+      "label": "CFDLean.Physics.Euler.Thermodynamics",
+      "module": "CFDLean.Physics.Euler.Thermodynamics",
+      "layer": "Physics",
+      "path": "CFDLean/Physics/Euler/Thermodynamics.lean"
     },
     {
       "id": "CFDLean.Physics.Roe.Averages",
@@ -4805,6 +4847,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.LogInterval",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.Propagation",
       "target": "CFDLean.Exec.E1.PropagationChecker",
       "kind": "import",
@@ -6294,6 +6343,69 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "target": "CFDLean.Exec.E1.LogInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "target": "CFDLean.Exec.E1.Binary64",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "target": "CFDLean.Physics.Euler.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Physics"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -10144,6 +10256,13 @@
       "kind": "import",
       "source_layer": "Physics",
       "target_layer": "Foundations"
+    },
+    {
+      "source": "CFDLean.Physics.Euler.Thermodynamics",
+      "target": "CFDLean.Physics.Euler.State",
+      "kind": "import",
+      "source_layer": "Physics",
+      "target_layer": "Physics"
     },
     {
       "source": "CFDLean.Physics.Roe.Averages",
