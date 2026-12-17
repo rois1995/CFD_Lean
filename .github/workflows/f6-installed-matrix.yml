@@ -5,7 +5,9 @@ on:
     branches: [develop, 'feat/**', 'proposal/**']
     paths:
       - '.github/workflows/f6-installed-matrix.yml'
+      - '.github/actions/native-dependency-cache/action.yml'
       - 'benchmarks/ReviewCases/f6_*.py'
+      - '!benchmarks/ReviewCases/f6_qualified_capture.py'
       - 'CFDLean/Exec/FV/Contracts/LongHorizon/**'
       - 'CFDLean/Verification/F6*.lean'
       - 'Challenges/F6*'
@@ -52,11 +54,20 @@ jobs:
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: true
+      - name: Restore native dependencies for development
+        if: >-
+          github.event_name == 'pull_request' &&
+          (github.base_ref == 'develop' || startsWith(github.base_ref, 'feat/') || startsWith(github.base_ref, 'proposal/'))
+        uses: ./.github/actions/native-dependency-cache
       - name: Build and bind the isolated installation to the exact checkout
         env:
           LEAN_NUM_THREADS: 2
           CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          if [[ $(nproc) -ge 4 ]] && awk '$1 == "MemAvailable:" { available=$2 } END { exit !(available >= 12*1024*1024) }' /proc/meminfo; then
+            export LEAN_NUM_THREADS=3
+          fi
+          echo "F6 build Lean threads: $LEAN_NUM_THREADS"
           timeout --kill-after=5s 7200 ~/.elan/bin/lake build --wfail fv1d fv2d cfdlean-f6-replay
           python3 benchmarks/ReviewCases/f6_matrix.py --stage "$RUNNER_TEMP/f6-installed"
           git merge-base --is-ancestor "$CANDIDATE_HEAD" HEAD

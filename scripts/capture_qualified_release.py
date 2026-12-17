@@ -161,7 +161,7 @@ def capture_native_replays(payload, source, toolchain):
             payload / "bin" / checker, payload / "replay/md64" / route)
 
 
-def capture(payload, version, tag):
+def capture(payload, version, tag, f6_workers=1):
     require(not payload.exists(), "capture output already exists")
     require(sys.platform == "linux" and platform.machine() == "x86_64" and sys.byteorder == "little",
             "qualification uses the reviewed Linux x86_64 little-endian runtime")
@@ -193,7 +193,7 @@ def capture(payload, version, tag):
         if includes_f6(source):
             run("git", "merge-base", "--is-ancestor", F6_REVISION, source["commit"])
             capture_stdout(staging / "logs/f6-installed-replays.log", sys.executable,
-                           BENCH / "f6_qualified_capture.py", staging)
+                           BENCH / "f6_qualified_capture.py", staging, "--workers", str(f6_workers))
 
         proof = sorted(name.removeprefix("proof/") for name in package_required_files(source)
                        if name.startswith("proof/"))
@@ -211,10 +211,11 @@ def main():
     parser.add_argument("payload", type=lambda path: Path(path).resolve())
     parser.add_argument("--version", required=True)
     parser.add_argument("--tag")
+    parser.add_argument("--f6-workers", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     os.environ.update({"LC_ALL": "C", "TZ": "UTC", "LEAN_NUM_THREADS": os.environ.get("LEAN_NUM_THREADS", "2")})
     try:
-        capture(args.payload, args.version, args.tag)
+        capture(args.payload, args.version, args.tag, args.f6_workers)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f"qualification capture refused: {error}", file=sys.stderr)
         return 1
