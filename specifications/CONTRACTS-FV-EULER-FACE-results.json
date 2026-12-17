@@ -19,7 +19,8 @@
       "evidence": [
         "mild-*",
         "near-vacuum",
-        "invalid-density"
+        "invalid-density",
+        "positive-phi-*"
       ],
       "route": [
         "fv1d",
@@ -58,7 +59,10 @@
         "appendix-b",
         "near-vacuum",
         "tamper-pressure",
-        "tamper-speed"
+        "tamper-speed",
+        "positive-phi-*",
+        "inconclusive-positivity",
+        "report-byte-cap"
       ],
       "route": [
         "fv1d",
@@ -236,7 +240,8 @@
       "planned_declarations": [],
       "evidence": [
         "study-*",
-        "legacy-default"
+        "legacy-default-1d",
+        "legacy-default-2d"
       ],
       "route": [
         "fv1d",

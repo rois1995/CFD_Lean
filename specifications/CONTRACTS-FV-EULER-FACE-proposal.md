@@ -24,9 +24,11 @@ reconstruction, residual assembly or time scheme.
 
 These choices apply [principles 1, 2, 4, 5, 7, 8, 10–12, 14, 17 and 18](../roadmap/PRINCIPLES.md)
 and [sequencing sections 4, 5, 7, 10, 13 and 14](../roadmap/SEQUENCING.md).
-Independently check transfer/scatter reuse and decide at freeze whether
-preparing a face once requires a generalization of the guarded stage seam.
-Any such generalization needs agreement for existing instances before use.
+Reuse `Physics.guarded` and `HighOrderNative.Prepared` with the existing
+step interface. Save the face records separately and prove agreement with
+that preparation. The Rusanov transfer is the existing transfer with the
+model speed fixed to the selected face coefficient. Reuse first-order
+traces, scatter, rates and the time evaluator without interface changes.
 
 ## Claims and hypotheses
 
@@ -71,11 +73,28 @@ resource limit and an inconclusive interval have separate outcomes.
 
 ### F7-ENDPOINTS and F7-CONE
 
-`endpoints` selects the native maximum of the physical normal endpoint
-speeds `abs(u·n)+c`. Report the actual binary64 word. This policy may pass
+`endpoints` uses the existing native endpoint speed formula and
+Rusanov face transfer for identical left and right words in the same
+geometry and orientation. Their coefficient and transfer words must
+match the legacy per-face evaluation. In 1D the coefficient is the
+unit speed. In 2D the saved `coefficient_word` includes face length and
+is exactly the output of the historical `Mesh2D.Euler.waveSpeed`
+on the area vector. The recorded operative real `a` is the exact
+quotient of that decoded coefficient by the decoded length word. An
+optional diagnostic unit endpoint word has no authority over the
+transfer. The explicit `endpoints` run uses the checked local-rate
+controller and can produce different timestep and solution words
+from the normal driver. The cases without the opt-in key must match
+the legacy words. This policy may pass
 or fail the direct entropy condition and supplies no assertion that its
 speed bounds the Riemann cone. Include the counterexample from SPEED
-appendix B and a probe with positive `Phi` despite admissible `B`.
+appendix B and a supplied-speed probe with positive `Phi` despite
+admissible `B`. Both drivers expose `--f7-face-check FILE`. It checks
+one face using explicit conservative binary64 words, a unit normal
+and a supplied speed word. It calls the same face check and does not
+run a time step or set the speed of a solver run. The positive-defect
+probe uses rational primitive data `(1,0,1)` and `(1,0,2)` with
+`gamma=3/2` and `a=1/4`. The 2D control adds zero tangential momentum.
 
 `wave-bound` supplies a verified upper wave estimate on the domain of
 SPEED §4, with ideal-gas law, `1 < gamma <= 5/3`, admissible states,
@@ -85,7 +104,8 @@ unit normal and strict no-vacuum condition
 branches of (3.3)–(3.4) to verify a nonnegative pressure residual.
 Prove the implication from the verified sign to the root bound using the
 monotonic physical root relation, then monotonicity in (3.7) and the
-outward rounded speed selection. Give precise premises and the reference
+outward rounded speed selection. In 2D recheck the effective `a`
+after rounding the area coefficient. Give precise premises and the reference
 for the wave-cone identification in (3.8). Check the gas and no-vacuum
 conditions separately and include them in the reported status. Check
 `Phi` directly at the selected bound when claiming the MD64 face
@@ -99,9 +119,12 @@ the seed up to four times the seed reciprocal, using at most 24
 bisections after testing the right endpoint. `B(xi)` and the comparison
 entropy term are affine in `xi`. Use convexity to prove the feasible
 prefix property from the zero limit of `xi`. Round candidate speeds to
-finite positive binary64 and test their decoded values. Move the
+finite positive binary64 and test the effective speed obtained from
+the coefficient word and the length. Move the
 accepted endpoint only after checked positivity and entropy. A failed or
-inconclusive probe is retained in the report. The initial candidate can
+inconclusive probe is retained in the report. An inconclusive probe
+can shorten the sampled search interval and establishes no infeasibility
+claim. The initial candidate can
 remain the selected value and the report must state it. Require evidence
 of a strictly smaller selected speed on the frozen mild jump than
 `wave-bound`. The search makes no global minimization claim. Reversal
@@ -112,8 +135,8 @@ owner order before selection. [GREEDY §3](https://arxiv.org/abs/2310.01713v2).
 
 ### F7-STAGES and F7-CAMPAIGN
 
-Use `a` from the exact owner face record for both incident cells. Account
-for `a*length` in the rate. `cellRates` normalizes by `2*V`; the real
+Use the same area coefficient word from the exact owner face record
+for both incident cells. The real coefficient is exactly `a*length`. `cellRates` normalizes by `2*V`; the real
 convex combination needs `dt*sum(a*length)/V ≤ 1`. Require the actual
 per-stage mathematical CFL at most one and the native normalized limit
 at most one half, including any shortened final step. Reuse
@@ -155,9 +178,10 @@ insufficient for the new pair-dependent policy. The 2D path uses
 `CartesianEuler`, `eulerPhysics` and the rate reduction on ordered
 faces. Use a shared checked face value for transfer and rate in the
 new prepared path and preserve the existing paths and accepted
-statement hashes. New definitions and theorem names appear in the
-result map. Review changes to driver and verifier source pins before
-changing any accepted dispatch. Preserve all prior raw type entries.
+statement hashes. New definitions and theorem names appear in the result map. The
+[native-pin amendment](CONTRACTS-FV-EULER-FACE-native-pins-proposal.md)
+identifies the exact predecessors, permitted source sites and the
+successor review before any pin changes. Preserve all prior raw type entries.
 
 ## Acceptance checks
 
@@ -181,9 +205,15 @@ Build in production mode under 16 GiB on Linux x86_64. Run each matrix
 case from an isolated installation, with one verifier worker, 4 GiB
 per row and at most 300 s per row. The cases have at most 8 cells per
 axis and a short physical interval. These limits reserve headroom for
-native interval checks and cap unsuccessful precision searches. Report
-resource exhaustion as its own outcome. Evaluate the more demanding
-jumps even when a policy fails its guarantee. Repeat legacy defaults,
+native interval checks and cap unsuccessful precision searches. A complete report or face check exits 0 on acceptance. Use exit 2
+for a positive defect or invalid F7 evidence, exit 3 for inconclusive
+intervals and exit 4 for resource exhaustion. The matrix pins their
+reason words and includes an oversized replay report as a deterministic
+resource-cap control. Keep the historical case-reader error and exit 1
+for a zero-density primitive case. The 12 installed studies must pass
+at the common physical target. The positive-defect, near-vacuum and
+no-vacuum-domain controls evaluate the more demanding jumps. Repeat
+legacy defaults in 1D and 2D,
 compare source pins, and include theorem, comparator, replay, matrix,
 cost and pinned binary evidence in cumulative review. New claims remain
 pending until independent statement review and cumulative acceptance
@@ -198,3 +228,13 @@ below any planned timestep. Compare density transport using total
 variation and the integrated face viscosity contribution
 `sum(dt*length*a*abs(rho_R−rho_L)/2)`. Report that contribution as a
 numerical diagnostic alongside the independently checked face bound.
+
+The mild runs use physical time `1/4` in 1D and `1/8` in 2D. The four
+longer 1D study fixtures use `1/8`. For greedy runs require at least two
+accepted steps and face preparation at the new input and selected
+timestep. Check that the selected words differ from the seed on at
+least one initial jump face in each dimension. For the near-vacuum
+fixture the positive density and pressure are about `2^-30`, and the
+normal velocities are `−95/16` and `95/16`, with a strict initial
+no-vacuum gap of `1/8`. A pressure jump prevents the contact identity.
+Its accepted certificate must use interval evidence on the expansion face.

@@ -28,7 +28,7 @@
         "9/8"
       ],
       "selector": "x < 1/2",
-      "final_time": "1/64"
+      "final_time": "1/4"
     },
     "mild-2d": {
       "left": [
@@ -44,7 +44,7 @@
         "9/8"
       ],
       "selector": "(x < 1/2 and y < 1/2) or (x >= 1/2 and y >= 1/2)",
-      "final_time": "1/64"
+      "final_time": "1/8"
     },
     "shock": {
       "left": [
@@ -58,7 +58,7 @@
         "1/8"
       ],
       "selector": "x < 1/2",
-      "final_time": "1/128"
+      "final_time": "1/8"
     },
     "contact": {
       "left": [
@@ -72,7 +72,7 @@
         "1"
       ],
       "selector": "x < 1/2",
-      "final_time": "1/128"
+      "final_time": "1/8"
     },
     "expansion": {
       "left": [
@@ -86,7 +86,7 @@
         "1"
       ],
       "selector": "x < 1/2",
-      "final_time": "1/128"
+      "final_time": "1/8"
     },
     "smooth": {
       "primitive": [
@@ -94,7 +94,7 @@
         "1/8+sin(2*pi*x)/32",
         "1+cos(2*pi*x)/16"
       ],
-      "final_time": "1/128"
+      "final_time": "1/8"
     },
     "appendix-b": {
       "gamma": "7/5",
@@ -112,18 +112,19 @@
       "final_time": "1/256"
     },
     "near-vacuum": {
+      "gamma": "3/2",
       "left": [
         "1/1073741824",
-        "0",
-        "1/1073741824"
+        "-95/16",
+        "3/2147483648"
       ],
       "right": [
         "1/536870912",
-        "0",
-        "1/1073741824"
+        "95/16",
+        "3/1073741824"
       ],
       "selector": "x < 1/2",
-      "final_time": "1/256"
+      "final_time": "1/1024"
     },
     "invalid-density": {
       "from": "mild-1d",
@@ -168,6 +169,60 @@
     "unsupported-reconstruction": {
       "from": "mild-1d",
       "reconstruction": "muscl-vanleer"
+    },
+    "positive-phi-1d": {
+      "gamma": "3/2",
+      "unit_normal": [
+        "1"
+      ],
+      "speed": "1/4",
+      "conservative_left": [
+        "1",
+        "0",
+        "2"
+      ],
+      "conservative_right": [
+        "1",
+        "0",
+        "4"
+      ]
+    },
+    "positive-phi-2d": {
+      "gamma": "3/2",
+      "unit_normal": [
+        "1",
+        "0"
+      ],
+      "speed": "1/4",
+      "conservative_left": [
+        "1",
+        "0",
+        "0",
+        "2"
+      ],
+      "conservative_right": [
+        "1",
+        "0",
+        "0",
+        "4"
+      ]
+    },
+    "inconclusive-positivity": {
+      "gamma": "3/2",
+      "unit_normal": [
+        "1"
+      ],
+      "speed": "2",
+      "conservative_left": [
+        "2^-500",
+        "0",
+        "2^-499"
+      ],
+      "conservative_right": [
+        "2^-499",
+        "0",
+        "2^-498"
+      ]
     }
   },
   "comparison_pairs": [
@@ -200,7 +255,8 @@
       128
     ],
     "wave_pressure_doublings": 24,
-    "greedy_bisections": 24
+    "greedy_bisections": 24,
+    "maximum_report_bytes": 67108864
   },
   "rows": [
     {
@@ -245,8 +301,10 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/4",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "bitwise_coefficient_and_transfer_at_same_faces_as_legacy": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -293,8 +351,9 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/4",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -334,15 +393,17 @@
       "expected": {
         "status": "accepted",
         "policy": "greedy",
-        "minimum_steps": 1,
+        "minimum_steps": 2,
         "all_native_and_reference_stages": true,
         "stage_face_records_required": true,
         "maximum_convex_cfl": "1",
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/4",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -389,8 +450,10 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/4",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "bitwise_coefficient_and_transfer_at_same_faces_as_legacy": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -437,8 +500,9 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/4",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -478,15 +542,17 @@
       "expected": {
         "status": "accepted",
         "policy": "greedy",
-        "minimum_steps": 1,
+        "minimum_steps": 2,
         "all_native_and_reference_stages": true,
         "stage_face_records_required": true,
         "maximum_convex_cfl": "1",
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/4",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -533,8 +599,10 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/8",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "bitwise_coefficient_and_transfer_at_same_faces_as_legacy": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -581,8 +649,9 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/8",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -622,15 +691,17 @@
       "expected": {
         "status": "accepted",
         "policy": "greedy",
-        "minimum_steps": 1,
+        "minimum_steps": 2,
         "all_native_and_reference_stages": true,
         "stage_face_records_required": true,
         "maximum_convex_cfl": "1",
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/8",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -677,8 +748,10 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/8",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "bitwise_coefficient_and_transfer_at_same_faces_as_legacy": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -725,8 +798,9 @@
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/8",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -766,15 +840,17 @@
       "expected": {
         "status": "accepted",
         "policy": "greedy",
-        "minimum_steps": 1,
+        "minimum_steps": 2,
         "all_native_and_reference_stages": true,
         "stage_face_records_required": true,
         "maximum_convex_cfl": "1",
         "maximum_native_normalized_cfl": "1/2",
         "phi_upper_max": "0",
         "transfer_comparison_relative": "1/1099511627776",
-        "target_time": "1/64",
-        "decoded_time_absolute_tolerance": "1/1125899906842624"
+        "target_time": "1/8",
+        "decoded_time_absolute_tolerance": "1/1125899906842624",
+        "exit_code": 0,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -810,13 +886,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -829,7 +899,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -865,13 +938,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -884,7 +951,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -920,13 +990,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -939,7 +1003,12 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true,
+        "minimum_steps": 2,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -975,13 +1044,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -994,7 +1057,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1030,13 +1096,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1049,7 +1109,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1085,13 +1148,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1104,7 +1161,12 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true,
+        "minimum_steps": 2,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1140,13 +1202,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1159,7 +1215,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1195,13 +1254,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1214,7 +1267,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1250,13 +1306,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1269,7 +1319,12 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true,
+        "minimum_steps": 2,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1305,13 +1360,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1324,7 +1373,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1360,13 +1412,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1379,7 +1425,10 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1415,13 +1464,7 @@
         ]
       ],
       "expected": {
-        "allowed": [
-          "accepted",
-          "refused",
-          "inconclusive",
-          "resource-exhausted"
-        ],
-        "target_time": "1/128",
+        "target_time": "1/8",
         "if_accepted_time_tolerance": "1/1125899906842624",
         "measure": [
           "maximum_face_speed",
@@ -1434,7 +1477,12 @@
           "first_stop",
           "density_dissipation_transfer_absolute_integral",
           "phi_interval_width_max"
-        ]
+        ],
+        "status": "accepted",
+        "exit_code": 0,
+        "all_stage_faces_verified": true,
+        "minimum_steps": 2,
+        "must_recompute_rate_at_second_step": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1472,7 +1520,11 @@
       "expected": {
         "first_jump_phi_is_negative": true,
         "first_jump_cone_upper_status": "unavailable",
-        "independent_exact_speed_and_cone_disagree": true
+        "independent_exact_speed_and_cone_disagree": true,
+        "status": "accepted",
+        "exit_code": 0,
+        "target_time": "1/256",
+        "all_stage_faces_verified": true
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1513,7 +1565,12 @@
         "density_lower_strictly_positive": true,
         "pressure_lower_strictly_positive": true,
         "positive_reference_volume": true,
-        "phi_upper_max": "0"
+        "phi_upper_max": "0",
+        "initial_no_vacuum_gap": "1/8",
+        "interval_on_expansion_face": true,
+        "pressure_jump_nonzero": true,
+        "target_time": "1/1024",
+        "exit_code": 0
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1542,7 +1599,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "inadmissible-endpoint"
+        "exit_code": 1,
+        "stderr_contains": "density: density must be positive at"
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1571,7 +1629,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "wave-bound-gamma"
+        "reason": "wave-bound-gamma",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1600,7 +1659,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "wave-bound-vacuum"
+        "reason": "wave-bound-vacuum",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1629,7 +1689,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "wave-bound-vacuum"
+        "reason": "wave-bound-vacuum",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1658,7 +1719,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "unsupported-speed-policy-route"
+        "reason": "unsupported-speed-policy-route",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
@@ -1696,7 +1758,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "face-state-mismatch"
+        "reason": "face-state-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
@@ -1735,7 +1798,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "face-speed-mismatch"
+        "reason": "face-speed-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
@@ -1774,11 +1838,12 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "stage-cfl-mismatch"
+        "reason": "stage-cfl-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
-      "mutation": "Increase one accepted timestep while retaining face words."
+      "mutation": "Set the first recorded timestep word to 1.0, retaining face words, all transfers and the original case."
     },
     {
       "id": "tamper-orientation",
@@ -1813,7 +1878,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "face-orientation-mismatch"
+        "reason": "face-orientation-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
@@ -1852,7 +1918,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "executable-mismatch"
+        "reason": "executable-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
@@ -1891,7 +1958,8 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "case-mismatch"
+        "reason": "case-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
@@ -1930,14 +1998,15 @@
       ],
       "expected": {
         "guarantee": false,
-        "reason": "face-coverage-mismatch"
+        "reason": "face-coverage-mismatch",
+        "exit_code": 2
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096,
       "mutation": "Remove one ordered face row from a stage."
     },
     {
-      "id": "legacy-default",
+      "id": "legacy-default-1d",
       "claims": [
         "F7-CAMPAIGN"
       ],
@@ -1945,7 +2014,7 @@
       "dimension": 1,
       "driver": "bin/fv1d",
       "fixture": "mild-1d",
-      "case": "share/cfdlean/f7/legacy-default.json",
+      "case": "share/cfdlean/f7/legacy-default-1d.json",
       "policy": null,
       "integrator": "ssprk3",
       "path": "periodic first-order Euler Rusanov shared face preparation",
@@ -1953,17 +2022,186 @@
         [
           "bin/fv1d",
           "--case",
-          "share/cfdlean/f7/legacy-default.json",
+          "share/cfdlean/f7/legacy-default-1d.json",
           "--output",
-          "runs/legacy-default"
+          "runs/legacy-default-1d"
         ]
       ],
       "expected": {
         "default_against_baseline": "bitwise numerical output match",
-        "report_present": false
+        "report_present": false,
+        "exit_code": 0
       },
       "wall_seconds_cap": 300,
       "memory_mib": 4096
+    },
+    {
+      "id": "legacy-default-2d",
+      "claims": [
+        "F7-CAMPAIGN"
+      ],
+      "kind": "legacy",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/legacy-default-2d.json",
+      "policy": null,
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/legacy-default-2d.json",
+          "--output",
+          "runs/legacy-default-2d"
+        ]
+      ],
+      "expected": {
+        "default_against_baseline": "bitwise numerical output match",
+        "report_present": false,
+        "exit_code": 0
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096
+    },
+    {
+      "id": "positive-phi-1d",
+      "claims": [
+        "F7-PHI",
+        "F7-THERMO"
+      ],
+      "kind": "face-control",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "positive-phi-1d",
+      "case": "share/cfdlean/f7/positive-phi-1d.json",
+      "policy": null,
+      "integrator": null,
+      "path": "direct face checker shared by Rusanov stage preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f7-face-check",
+          "share/cfdlean/f7/positive-phi-1d.json"
+        ]
+      ],
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "expected": {
+        "status": "refused",
+        "reason": "positive-entropy-defect",
+        "exit_code": 2,
+        "bar_density_lower_positive": true,
+        "bar_pressure_lower_positive": true,
+        "phi_lower_strictly_greater_than": "1"
+      }
+    },
+    {
+      "id": "positive-phi-2d",
+      "claims": [
+        "F7-PHI",
+        "F7-THERMO"
+      ],
+      "kind": "face-control",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "positive-phi-2d",
+      "case": "share/cfdlean/f7/positive-phi-2d.json",
+      "policy": null,
+      "integrator": null,
+      "path": "direct face checker shared by Rusanov stage preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f7-face-check",
+          "share/cfdlean/f7/positive-phi-2d.json"
+        ]
+      ],
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "expected": {
+        "status": "refused",
+        "reason": "positive-entropy-defect",
+        "exit_code": 2,
+        "bar_density_lower_positive": true,
+        "bar_pressure_lower_positive": true,
+        "phi_lower_strictly_greater_than": "1"
+      }
+    },
+    {
+      "id": "inconclusive-positivity",
+      "claims": [
+        "F7-PHI"
+      ],
+      "kind": "face-control",
+      "dimension": 1,
+      "driver": "bin/fv1d",
+      "fixture": "inconclusive-positivity",
+      "case": "share/cfdlean/f7/inconclusive-positivity.json",
+      "policy": null,
+      "integrator": null,
+      "path": "direct face checker shared by Rusanov stage preparation",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f7-face-check",
+          "share/cfdlean/f7/inconclusive-positivity.json"
+        ]
+      ],
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "expected": {
+        "status": "inconclusive",
+        "reason": "ambiguous-admissibility",
+        "exit_code": 3,
+        "attempt_precision_bits": [
+          160,
+          320
+        ],
+        "guarantee": false
+      }
+    },
+    {
+      "id": "report-byte-cap",
+      "claims": [
+        "F7-PHI",
+        "F7-GREEDY",
+        "F7-STAGES"
+      ],
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "bin/fv2d",
+      "fixture": "mild-2d",
+      "case": "share/cfdlean/f7/report-byte-cap.json",
+      "policy": "greedy",
+      "integrator": "ssprk3",
+      "path": "periodic first-order Euler Rusanov shared face preparation",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/report-byte-cap.json",
+          "--output",
+          "runs/report-byte-cap"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f7/report-byte-cap.json",
+          "--f7-verify",
+          "runs/report-byte-cap"
+        ]
+      ],
+      "expected": {
+        "status": "resource-exhausted",
+        "reason": "report-byte-cap",
+        "exit_code": 4,
+        "guarantee": false
+      },
+      "wall_seconds_cap": 300,
+      "memory_mib": 4096,
+      "mutation": "Extend the face report to exactly 67108865 bytes before verification."
     }
   ]
 }
