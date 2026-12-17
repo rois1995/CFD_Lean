@@ -974,6 +974,20 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
       "label": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
       "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -6406,6 +6420,41 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Physics"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "target": "CFDLean.Physics.Euler.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Physics"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",

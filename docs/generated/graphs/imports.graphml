@@ -842,6 +842,18 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.WaveNative</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.WaveNative</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerMinmodTraces">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerMinmodTraces</data>
       <data key="node_layer">Exec</data>
@@ -5192,6 +5204,31 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Physics</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" target="CFDLean.Physics.Euler.Thermodynamics">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Physics</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" target="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" target="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" target="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodTraces" target="CFDLean.Exec.EulerTraces">
       <data key="edge_kind">import</data>

@@ -52,14 +52,14 @@ theorem faceBind_ok {ε α β : Type} {x : Except ε α} {f : α → Except ε �
   | error e => cases h
   | ok a => exact ⟨a, rfl, h⟩
 
-private def positiveBox (x : Eval p) (invalid : FaceRefusal) : Except FaceRefusal E1.Interval.Dyadic := do
+def positiveBox (x : Eval p) (invalid : FaceRefusal) : Except FaceRefusal E1.Interval.Dyadic := do
   let box ← x.result.mapError .interval
   match positive box with
   | .yes => return box
   | .no => throw invalid
   | .undecided => throw .ambiguousAdmissibility
 
-private theorem positiveBox_sound {x : Eval p} {v : ℝ} (fit : x.Fits v)
+theorem positiveBox_sound {x : Eval p} {v : ℝ} (fit : x.Fits v)
     {invalid : FaceRefusal} {box : E1.Interval.Dyadic} (success : positiveBox x invalid = .ok box) :
     box.Contains v ∧ 0 < v := by
   cases h : x.result with
