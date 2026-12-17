@@ -24,34 +24,38 @@ class AuditChecks(unittest.TestCase):
         self.assertNotEqual(active, predecessor)
         self.assertEqual(verify.f6_dyadic_predecessor(path, active), predecessor)
         self.assertEqual(verify.f6_dyadic_predecessor("CFDLean/Exec/E1/IntervalScalar.lean", active), active)
-        for changed in (active + b"\n", predecessor):
+        arithmetic = verify.git_blob(verify.F6_DYADIC_SOURCE, path)
+        for changed in (active + b"\n", predecessor, arithmetic):
             with self.assertRaisesRegex(ValueError, "fixed successor"):
                 verify.f6_dyadic_predecessor(path, changed)
-        with patch.object(verify, "F6_DYADIC_SOURCE", verify.F6_DYADIC_BASE):
-            with self.assertRaisesRegex(ValueError, "fixed successor"):
-                verify.f6_dyadic_predecessor(path, active)
+        for pin in ("F6_DYADIC_SOURCE", "F6_DYADIC_DIVISION_SOURCE"):
+            with patch.object(verify, pin, verify.F6_DYADIC_BASE):
+                with self.assertRaisesRegex(ValueError, "fixed successor"):
+                    verify.f6_dyadic_predecessor(path, active)
 
     def test_f6_dyadic_euler_ledger_rejects_mutated_bindings(self):
         from unittest.mock import patch
 
-        path = verify.F6_DYADIC_EULER_LEDGER
-        read = verify.read_source
         previous = verify.c3_generic_fv1d_archive_record()["euler_executable_closure"]
-        ledger = verify.f6_dyadic_euler_ledger(previous)
+        initial = verify.f6_dyadic_euler_ledger(previous)
+        paths = (
+            (verify.F6_DYADIC_EULER_LEDGER, verify.f6_dyadic_euler_ledger, previous),
+            (verify.F6_DYADIC_DIVISION_EULER_LEDGER, verify.f6_dyadic_division_euler_ledger, initial["successor"]),
+        )
+        read = verify.read_source
         candidates = (("sha256", "0" * 64), ("constant_count", 0), ("observed_revision", verify.F6_DYADIC_BASE),
                       ("observed_tree", "0" * 40))
-        for field, value in candidates:
-            changed = ledger | {"successor": ledger["successor"] | {field: value}}
-            with self.subTest(field=field), patch.object(verify, "read_source", side_effect=lambda f:
-                    json.dumps(changed).encode() if f == path else read(f)):
-                with self.assertRaisesRegex(ValueError, "fixed bytes"):
-                    verify.f6_dyadic_euler_ledger(previous)
-        changed = ledger | {"changes": ledger["changes"] | {"foreign.declaration": {
-            "predecessor": "0" * 64, "successor": "1" * 64}}}
-        with patch.object(verify, "read_source", side_effect=lambda f:
-                json.dumps(changed).encode() if f == path else read(f)):
-            with self.assertRaisesRegex(ValueError, "fixed bytes"):
-                verify.f6_dyadic_euler_ledger(previous)
+        for path, validate, predecessor in paths:
+            ledger = validate(predecessor)
+            changes = {field: ledger | {"successor": ledger["successor"] | {field: value}}
+                       for field, value in candidates}
+            changes["declaration"] = ledger | {"changes": ledger["changes"] | {"foreign.declaration": {
+                "predecessor": "0" * 64, "successor": "1" * 64}}}
+            for field, changed in changes.items():
+                with self.subTest(path=path, field=field), patch.object(verify, "read_source", side_effect=lambda f:
+                        json.dumps(changed).encode() if f == path else read(f)):
+                    with self.assertRaisesRegex(ValueError, "fixed bytes"):
+                        validate(predecessor)
 
     def test_fp3_run_requires_the_exact_merged_scientific_revision_selector(self):
         from unittest.mock import patch
