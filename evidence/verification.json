@@ -699,9 +699,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 16392,
+    "roots": 16432,
     "unsafe_reached": [],
-    "visited": 81356
+    "visited": 81428
   },
   "source_modules": {
     "CFDLean": {
@@ -882,7 +882,7 @@
     },
     "CFDLean.Exec.E1.DyadicInterval": {
       "path": "CFDLean/Exec/E1/DyadicInterval.lean",
-      "sha256": "17741b8c3fb0e8b3f94f5ed80cedee383cfdd806a84ad1d910b2a9f668f9d4b7"
+      "sha256": "150aae6d7682bacf1ebccba6889cee4be70ee6ad9fa98f58a9a353b2c5412194"
     },
     "CFDLean.Exec.E1.DyadicRelation": {
       "path": "CFDLean/Exec/E1/DyadicRelation.lean",
@@ -27486,7 +27486,11 @@
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
         "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.Interval.Dyadic.hi"
@@ -27507,12 +27511,15 @@
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.add",
+        "CFDLean.Exec.E1.Interval.Result",
         "CFDLean.Exec.E1.Interval.round_encloses",
         "CFDLean.Exec.E1.Interval.Dyadic.Contains",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
         "CFDLean.Exec.E1.Interval.Encloses",
+        "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.E1.Interval.Dyadic",
-        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.add_eq_round"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.DyadicInterval",
@@ -31343,7 +31350,6 @@
     "CFDLean.Exec.E1.Interval.instOfNatEval": {
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
@@ -32817,16 +32823,17 @@
     },
     "CFDLean.Exec.E1.Interval.mul": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
-        "CFDLean.Exec.E1.Interval.Dyadic.lo",
-        "CFDLean.Exec.E1.Interval.Dyadic",
-        "CFDLean.Exec.E1.Interval.Dyadic.hi",
-        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners"
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.Dyadic"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.E1.DyadicInterval",
@@ -32836,6 +32843,40 @@
       "type": "\u2115 \u2192 CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Result",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Interval.mul._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "CFDLean.Exec.E1.Interval.mul._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.mul.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.mul",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "CFDLean.Exec.E1.Interval.mul.eq_1",
+      "raw_type": "\u2200 (p : Nat) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  Eq (CFDLean.Exec.E1.Interval.mul p x y)\n    (CFDLean.Exec.E1.Interval.packRounded\u271d p\n      (CFDLean.Exec.E1.Interval.shiftFloor\u271d p (HAdd.hAdd x.precision y.precision)\n        (min (min (HMul.hMul x.lower y.lower) (HMul.hMul x.lower y.upper))\n          (min (HMul.hMul x.upper y.lower) (HMul.hMul x.upper y.upper))))\n      (CFDLean.Exec.E1.Interval.shiftCeil\u271d p (HAdd.hAdd x.precision y.precision)\n        (max (max (HMul.hMul x.lower y.lower) (HMul.hMul x.lower y.upper))\n          (max (HMul.hMul x.upper y.lower) (HMul.hMul x.upper y.upper)))))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  CFDLean.Exec.E1.Interval.mul p x y =\n    CFDLean.Exec.E1.Interval.packRounded\u271d p\n      (CFDLean.Exec.E1.Interval.shiftFloor\u271d p (x.precision + y.precision)\n        (min (min (x.lower * y.lower) (x.lower * y.upper)) (min (x.upper * y.lower) (x.upper * y.upper))))\n      (CFDLean.Exec.E1.Interval.shiftCeil\u271d p (x.precision + y.precision)\n        (max (max (x.lower * y.lower) (x.lower * y.upper)) (max (x.upper * y.lower) (x.upper * y.upper))))",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Interval.mul_encloses": {
       "axioms": [
         "propext",
@@ -32843,6 +32884,8 @@
         "Quot.sound"
       ],
       "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.mul_eq_roundCorners",
+        "CFDLean.Exec.E1.Interval.Result",
         "CFDLean.Exec.E1.Interval.round_encloses",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.mul_corners",
         "CFDLean.Exec.E1.Interval.Dyadic.Contains",
@@ -32850,7 +32893,8 @@
         "CFDLean.Exec.E1.Interval.Encloses",
         "CFDLean.Exec.E1.Interval.mul",
         "CFDLean.Exec.E1.Interval.Dyadic",
-        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.DyadicInterval",
@@ -33701,18 +33745,13 @@
     },
     "CFDLean.Exec.E1.Interval.round": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
-        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
-        "CFDLean.Exec.E1.Interval.Dyadic.mk",
-        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
-        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
-        "CFDLean.Exec.E1.Interval.Failure",
-        "CFDLean.Exec.E1.Interval.Dyadic"
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.E1.DyadicInterval",
@@ -33722,27 +33761,24 @@
       "type": "\u2115 \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Result",
       "unsafe": false
     },
-    "CFDLean.Exec.E1.Interval.round._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
+    "CFDLean.Exec.E1.Interval.round.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.round"
+      ],
+      "kind": "theorem",
       "module": "CFDLean.Exec.E1.DyadicInterval",
-      "name": "CFDLean.Exec.E1.Interval.round._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.E1.Interval.round._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.DyadicInterval",
-      "name": "CFDLean.Exec.E1.Interval.round._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
+      "name": "CFDLean.Exec.E1.Interval.round.eq_1",
+      "raw_type": "\u2200 (p : Nat) (lo hi : Rat),\n  Eq (CFDLean.Exec.E1.Interval.round p lo hi)\n    (CFDLean.Exec.E1.Interval.packRounded\u271d p (CFDLean.Exec.E1.Interval.floorRat\u271d p lo)\n      (CFDLean.Exec.E1.Interval.ceilRat\u271d p hi))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (lo hi : \u211a),\n  CFDLean.Exec.E1.Interval.round p lo hi =\n    CFDLean.Exec.E1.Interval.packRounded\u271d p (CFDLean.Exec.E1.Interval.floorRat\u271d p lo)\n      (CFDLean.Exec.E1.Interval.ceilRat\u271d p hi)",
+      "unsafe": false
     },
     "CFDLean.Exec.E1.Interval.round_encloses": {
       "axioms": [
@@ -33754,14 +33790,18 @@
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_sound",
         "CFDLean.Exec.E1.Interval.Result",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale_pos",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
         "CFDLean.Exec.E1.Interval.Dyadic.mk",
         "CFDLean.Exec.E1.Interval.Encloses",
         "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
         "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_eq",
         "CFDLean.Exec.E1.Interval.round",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_eq_reference",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.Interval.Dyadic.hi"
       ],
@@ -35203,6 +35243,7 @@
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
         "CFDLean.Exec.E1.Interval.Dyadic.mk",
         "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
@@ -35210,6 +35251,7 @@
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointCap",
         "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_eq",
         "CFDLean.Exec.E1.Interval.singleton",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.Interval.Dyadic.hi"
@@ -35328,7 +35370,11 @@
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
         "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.Interval.Dyadic.hi"
@@ -35348,10 +35394,13 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
         "CFDLean.Exec.E1.Interval.round_encloses",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.sub_eq_round",
         "CFDLean.Exec.E1.Interval.Dyadic.Contains",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
         "CFDLean.Exec.E1.Interval.Encloses",
+        "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.E1.Interval.sub",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.Interval.Dyadic.hi"
@@ -52361,17 +52410,6 @@
       "root": true,
       "type": "(p : \u2115) \u2192 \u211a \u2192 CFDLean.Exec.E1.Shadow.Operand p",
       "unsafe": false
-    },
-    "CFDLean.Exec.E1.Shadow.constant._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.ShadowScalar",
-      "name": "CFDLean.Exec.E1.Shadow.constant._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
     },
     "CFDLean.Exec.E1.Shadow.decodePoint": {
       "axioms": [
@@ -125032,7 +125070,6 @@
     "CFDLean.Exec.FV.Contracts.HighOrderBinary64.instOfNatEval": {
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
@@ -138579,17 +138616,6 @@
       "type": "{p : \u2115} \u2192\n  CaseFile.Reconstruction \u2192\n    \u211a \u2192\n      \u211a \u2192\n        \u211a \u2192\n          CFDLean.Exec.FV.Contracts.HighOrderBinary64.Frame \u2192\n            Array (CFDLean.Exec.E1.Interval.Eval p) \u2192\n              Except CFDLean.Exec.FV.Contracts.HighOrderBinary64.StageFailure\n                (CFDLean.Exec.FV.Contracts.HighOrderBinary64.IntervalFrame p)",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineIntervalFrame._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
-      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineIntervalFrame._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineIntervalFrame.eq_1": {
       "axioms": [
         "propext",
@@ -145506,9 +145532,7 @@
     },
     "CFDLean.Exec.FV.Contracts.LongHorizon.linearBox.intervalCoefficient": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Eval.mk",
@@ -145523,22 +145547,9 @@
       "type": "(precision : \u2115) \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Eval precision",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.LongHorizon.linearBox.intervalCoefficient._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.Basis",
-      "name": "CFDLean.Exec.FV.Contracts.LongHorizon.linearBox.intervalCoefficient._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.FV.Contracts.LongHorizon.linearBox.intervalCoefficient.eq_1": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Eval.mk",
@@ -164134,7 +164145,6 @@
     "CFDLean.Exec.FV.Contracts.Multidimensional.checkEulerCartesianControls._proof_4": {
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
@@ -164614,9 +164624,7 @@
     },
     "CFDLean.Exec.FV.Contracts.Multidimensional.constant": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Eval.mk",
@@ -164630,17 +164638,6 @@
       "root": true,
       "type": "(p : \u2115) \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Eval p",
       "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.Multidimensional.constant._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.Multidimensional.Checks",
-      "name": "CFDLean.Exec.FV.Contracts.Multidimensional.constant._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
     },
     "CFDLean.Exec.FV.Contracts.Multidimensional.constant_fits": {
       "axioms": [
@@ -173318,7 +173315,6 @@
     "CFDLean.Exec.FV.Contracts.Multidimensional.evalNat": {
       "axioms": [
         "propext",
-        "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
@@ -403628,23 +403624,23 @@
       "type": "Id.instMonad =\n  { map := fun {\u03b1 \u03b2} f x => f x, pure := fun {\u03b1} x => x,\n    seq := fun {\u03b1 \u03b2} f x => (fun {\u03b1 \u03b2} x f => f x) f fun y => (fun {\u03b1 \u03b2} f x => f x) y (x ()),\n    seqLeft := fun {\u03b1 \u03b2} x y =>\n      (fun {\u03b1 \u03b2} x f => f x) x fun a => (fun {\u03b1 \u03b2} x f => f x) (y ()) fun x => (fun {\u03b1} x => x) a,\n    seqRight := fun {\u03b1 \u03b2} x y => (fun {\u03b1 \u03b2} x f => f x) x fun x => y (), bind := fun {\u03b1 \u03b2} x f => f x }",
       "unsafe": false
     },
-    "Int.ceil._at_.CFDLean.Exec.E1.Interval.round.spec_1": {
+    "Int.ceil._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference.spec_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.DyadicInterval",
-      "name": "Int.ceil._at_.CFDLean.Exec.E1.Interval.round.spec_1",
+      "name": "Int.ceil._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference.spec_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "Int.floor._at_.CFDLean.Exec.E1.Interval.round.spec_0": {
+    "Int.floor._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference.spec_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.DyadicInterval",
-      "name": "Int.floor._at_.CFDLean.Exec.E1.Interval.round.spec_0",
+      "name": "Int.floor._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -415799,7 +415795,220 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.add_eq_round": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.add",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_add",
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_atGrid",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.add_eq_round",
+      "raw_type": "\u2200 (p : Nat) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  Eq (CFDLean.Exec.E1.Interval.add p x y) (CFDLean.Exec.E1.Interval.round p (HAdd.hAdd x.lo y.lo) (HAdd.hAdd x.hi y.hi))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  CFDLean.Exec.E1.Interval.add p x y = CFDLean.Exec.E1.Interval.round p (x.lo + y.lo) (x.hi + y.hi)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u2124 \u2192 \u211a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid.eq_1",
+      "raw_type": "\u2200 (prec : Nat) (n : Int),\n  Eq (CFDLean.Exec.E1.Interval.atGrid\u271d prec n) (HDiv.hDiv n.cast (CFDLean.Exec.E1.Interval.scale\u271d prec))",
+      "root": true,
+      "type": "\u2200 (prec : \u2115) (n : \u2124), CFDLean.Exec.E1.Interval.atGrid\u271d prec n = \u2191n / CFDLean.Exec.E1.Interval.scale\u271d prec",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_add": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_add",
+      "raw_type": "\u2200 (p : Nat) (a b : Int),\n  Eq (CFDLean.Exec.E1.Interval.atGrid\u271d p (HAdd.hAdd a b))\n    (HAdd.hAdd (CFDLean.Exec.E1.Interval.atGrid\u271d p a) (CFDLean.Exec.E1.Interval.atGrid\u271d p b))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (a b : \u2124),\n  CFDLean.Exec.E1.Interval.atGrid\u271d p (a + b) =\n    CFDLean.Exec.E1.Interval.atGrid\u271d p a + CFDLean.Exec.E1.Interval.atGrid\u271d p b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_monotone": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale_pos"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_monotone",
+      "raw_type": "\u2200 (p : Nat), Monotone (CFDLean.Exec.E1.Interval.atGrid\u271d p)",
+      "root": true,
+      "type": "\u2200 (p : \u2115), Monotone (CFDLean.Exec.E1.Interval.atGrid\u271d p)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_mul": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_mul",
+      "raw_type": "\u2200 (p q : Nat) (x y : Int),\n  Eq (HMul.hMul (CFDLean.Exec.E1.Interval.atGrid\u271d p x) (CFDLean.Exec.E1.Interval.atGrid\u271d q y))\n    (CFDLean.Exec.E1.Interval.atGrid\u271d (HAdd.hAdd p q) (HMul.hMul x y))",
+      "root": true,
+      "type": "\u2200 (p q : \u2115) (x y : \u2124),\n  CFDLean.Exec.E1.Interval.atGrid\u271d p x * CFDLean.Exec.E1.Interval.atGrid\u271d q y =\n    CFDLean.Exec.E1.Interval.atGrid\u271d (p + q) (x * y)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_sub": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_sub",
+      "raw_type": "\u2200 (p : Nat) (a b : Int),\n  Eq (CFDLean.Exec.E1.Interval.atGrid\u271d p (HSub.hSub a b))\n    (HSub.hSub (CFDLean.Exec.E1.Interval.atGrid\u271d p a) (CFDLean.Exec.E1.Interval.atGrid\u271d p b))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (a b : \u2124),\n  CFDLean.Exec.E1.Interval.atGrid\u271d p (a - b) =\n    CFDLean.Exec.E1.Interval.atGrid\u271d p a - CFDLean.Exec.E1.Interval.atGrid\u271d p b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u211a \u2192 \u2124",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat_eq",
+      "raw_type": "\u2200 (p : Nat) (q : Rat),\n  Eq (CFDLean.Exec.E1.Interval.ceilRat\u271d p q) (Int.ceil (HMul.hMul q (CFDLean.Exec.E1.Interval.scale\u271d p)))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (q : \u211a), CFDLean.Exec.E1.Interval.ceilRat\u271d p q = \u2308q * CFDLean.Exec.E1.Interval.scale\u271d p\u2309",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.Failure.endpointLimit",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Result",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -415816,22 +416025,51 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.E1.DyadicInterval",
-      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
       "raw_type": null,
       "root": true,
       "type": "CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Result",
       "unsafe": false
     },
-    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked._closed_0": {
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.DyadicInterval",
-      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked._closed_0",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointBound",
+        "CFDLean.Exec.E1.Interval.Failure.endpointLimit",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointCap",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_eq",
+      "raw_type": "\u2200 (i : CFDLean.Exec.E1.Interval.Dyadic),\n  Eq (CFDLean.Exec.E1.Interval.checked\u271d i) (CFDLean.Exec.E1.Interval.checkedReference\u271d i)",
+      "root": true,
+      "type": "\u2200 (i : CFDLean.Exec.E1.Interval.Dyadic),\n  CFDLean.Exec.E1.Interval.checked\u271d i = CFDLean.Exec.E1.Interval.checkedReference\u271d i",
+      "unsafe": false
     },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_sound": {
       "axioms": [
@@ -415841,6 +416079,7 @@
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
         "CFDLean.Exec.E1.Interval.Dyadic.Contains",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
         "CFDLean.Exec.E1.Interval.Encloses",
@@ -415848,6 +416087,7 @@
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
         "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointCap",
         "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_eq",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.Interval.Dyadic.hi"
       ],
@@ -415857,6 +416097,25 @@
       "raw_type": "\u2200 {i : CFDLean.Exec.E1.Interval.Dyadic} {v : Real},\n  i.Contains v \u2192 CFDLean.Exec.E1.Interval.Encloses (CFDLean.Exec.E1.Interval.checked\u271d i) v",
       "root": true,
       "type": "\u2200 {i : CFDLean.Exec.E1.Interval.Dyadic} {v : \u211d},\n  i.Contains v \u2192 CFDLean.Exec.E1.Interval.Encloses (CFDLean.Exec.E1.Interval.checked\u271d i) v",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointBound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale_pos",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointCap"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointBound",
+      "raw_type": "\u2200 (p : Nat) (z : Int),\n  Iff (LE.le (abs z) (HShiftLeft.hShiftLeft (OfNat.ofNat 1) (HAdd.hAdd (OfNat.ofNat 1024) p)))\n    (LE.le (abs (HDiv.hDiv z.cast (CFDLean.Exec.E1.Interval.scale\u271d p))) CFDLean.Exec.E1.Interval.endpointCap\u271d)",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (z : \u2124),\n  |z| \u2264 1 <<< (1024 + p) \u2194 |\u2191z / CFDLean.Exec.E1.Interval.scale\u271d p| \u2264 CFDLean.Exec.E1.Interval.endpointCap\u271d",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.endpointCap": {
@@ -415895,6 +416154,60 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u211a \u2192 \u2124",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat.eq_1": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat.eq_1",
+      "raw_type": "\u2200 (p : Nat) (q : Rat),\n  Eq (CFDLean.Exec.E1.Interval.floorRat\u271d p q) (HDiv.hDiv (HShiftLeft.hShiftLeft q.num p) q.den.cast)",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (q : \u211a), CFDLean.Exec.E1.Interval.floorRat\u271d p q = q.num <<< p / \u2191q.den",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat.eq_1",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat_eq",
+      "raw_type": "\u2200 (p : Nat) (q : Rat),\n  Eq (CFDLean.Exec.E1.Interval.floorRat\u271d p q) (Int.floor (HMul.hMul q (CFDLean.Exec.E1.Interval.scale\u271d p)))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (q : \u211a), CFDLean.Exec.E1.Interval.floorRat\u271d p q = \u230aq * CFDLean.Exec.E1.Interval.scale\u271d p\u230b",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.mul_corners": {
       "axioms": [
         "propext",
@@ -415912,6 +416225,44 @@
       "type": "\u2200 {a b l u v w : \u211d},\n  l \u2264 a \u2227 a \u2264 u \u2192\n    v \u2264 b \u2227 b \u2264 w \u2192\n      min (min (l * v) (l * w)) (min (u * v) (u * w)) \u2264 a * b \u2227 a * b \u2264 max (max (l * v) (l * w)) (max (u * v) (u * w))",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.mul_eq_roundCorners": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_mul",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat",
+        "CFDLean.Exec.E1.Interval.mul",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_monotone",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.mul_eq_roundCorners",
+      "raw_type": "\u2200 (p : Nat) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  Eq (CFDLean.Exec.E1.Interval.mul p x y)\n    (CFDLean.Exec.E1.Interval.roundCorners\u271d p (HMul.hMul x.lo y.lo) (HMul.hMul x.lo y.hi) (HMul.hMul x.hi y.lo)\n      (HMul.hMul x.hi y.hi))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  CFDLean.Exec.E1.Interval.mul p x y =\n    CFDLean.Exec.E1.Interval.roundCorners\u271d p (x.lo * y.lo) (x.lo * y.hi) (x.hi * y.lo) (x.hi * y.hi)",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.mul_segment": {
       "axioms": [
         "propext",
@@ -415927,11 +416278,61 @@
       "type": "\u2200 {a l u c : \u211d}, l \u2264 a \u2192 a \u2264 u \u2192 min (l * c) (u * c) \u2264 a * c \u2227 a * c \u2264 max (l * c) (u * c)",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Dyadic.mk",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u2124 \u2192 \u2124 \u2192 CFDLean.Exec.E1.Interval.Result",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Dyadic.mk",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded.eq_1",
+      "raw_type": "\u2200 (p : Nat) (lower upper : Int),\n  Eq (CFDLean.Exec.E1.Interval.packRounded\u271d p lower upper)\n    (dite (LE.le lower upper)\n      (fun h => CFDLean.Exec.E1.Interval.checked\u271d { precision := p, lower := lower, upper := upper, ordered := h })\n      fun h => Except.error CFDLean.Exec.E1.Interval.Failure.invalidParameters)",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (lower upper : \u2124),\n  CFDLean.Exec.E1.Interval.packRounded\u271d p lower upper =\n    if h : lower \u2264 upper then\n      CFDLean.Exec.E1.Interval.checked\u271d { precision := p, lower := lower, upper := upper, ordered := h }\n    else Except.error CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Result",
@@ -415943,6 +416344,141 @@
       "raw_type": null,
       "root": true,
       "type": "\u2115 \u2192 \u211a \u2192 \u211a \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Result",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.round",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners.eq_1",
+      "raw_type": "\u2200 (p : Nat) (ac ad bc bd : Rat),\n  Eq (CFDLean.Exec.E1.Interval.roundCorners\u271d p ac ad bc bd)\n    (CFDLean.Exec.E1.Interval.round p (min (min ac ad) (min bc bd)) (max (max ac ad) (max bc bd)))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (ac ad bc bd : \u211a),\n  CFDLean.Exec.E1.Interval.roundCorners\u271d p ac ad bc bd =\n    CFDLean.Exec.E1.Interval.round p (min (min ac ad) (min bc bd)) (max (max ac ad) (max bc bd))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
+        "CFDLean.Exec.E1.Interval.Dyadic.mk",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Result",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
+        "CFDLean.Exec.E1.Interval.Dyadic.mk",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference.eq_1",
+      "raw_type": "\u2200 (p : Nat) (lo hi : Rat),\n  Eq (CFDLean.Exec.E1.Interval.roundReference\u271d p lo hi)\n    (dite\n      (LE.le (Int.floor (HMul.hMul lo (CFDLean.Exec.E1.Interval.scale\u271d p)))\n        (Int.ceil (HMul.hMul hi (CFDLean.Exec.E1.Interval.scale\u271d p))))\n      (fun h =>\n        CFDLean.Exec.E1.Interval.checkedReference\u271d\n          { precision := p, lower := Int.floor (HMul.hMul lo (CFDLean.Exec.E1.Interval.scale\u271d p)),\n            upper := Int.ceil (HMul.hMul hi (CFDLean.Exec.E1.Interval.scale\u271d p)), ordered := h })\n      fun h => Except.error CFDLean.Exec.E1.Interval.Failure.invalidParameters)",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (lo hi : \u211a),\n  CFDLean.Exec.E1.Interval.roundReference\u271d p lo hi =\n    if h : \u230alo * CFDLean.Exec.E1.Interval.scale\u271d p\u230b \u2264 \u2308hi * CFDLean.Exec.E1.Interval.scale\u271d p\u2309 then\n      CFDLean.Exec.E1.Interval.checkedReference\u271d\n        { precision := p, lower := \u230alo * CFDLean.Exec.E1.Interval.scale\u271d p\u230b,\n          upper := \u2308hi * CFDLean.Exec.E1.Interval.scale\u271d p\u2309, ordered := h }\n    else Except.error CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_atGrid": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale_pos",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_atGrid",
+      "raw_type": "\u2200 (p : Nat) (lo hi : Int),\n  Eq (CFDLean.Exec.E1.Interval.round p (CFDLean.Exec.E1.Interval.atGrid\u271d p lo) (CFDLean.Exec.E1.Interval.atGrid\u271d p hi))\n    (CFDLean.Exec.E1.Interval.packRounded\u271d p lo hi)",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (lo hi : \u2124),\n  CFDLean.Exec.E1.Interval.round p (CFDLean.Exec.E1.Interval.atGrid\u271d p lo) (CFDLean.Exec.E1.Interval.atGrid\u271d p hi) =\n    CFDLean.Exec.E1.Interval.packRounded\u271d p lo hi",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_eq_reference": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Dyadic.mk.congr_simp",
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checkedReference",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat_eq",
+        "CFDLean.Exec.E1.Interval.Dyadic.mk",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundReference",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.floorRat_eq",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.ceilRat",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked_eq",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_eq_reference",
+      "raw_type": "\u2200 (p : Nat) (lo hi : Rat),\n  Eq (CFDLean.Exec.E1.Interval.round p lo hi) (CFDLean.Exec.E1.Interval.roundReference\u271d p lo hi)",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (lo hi : \u211a), CFDLean.Exec.E1.Interval.round p lo hi = CFDLean.Exec.E1.Interval.roundReference\u271d p lo hi",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale": {
@@ -415982,6 +416518,23 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale.eq_1",
+      "raw_type": "\u2200 (p : Nat), Eq (CFDLean.Exec.E1.Interval.scale\u271d p) (HPow.hPow (OfNat.ofNat 2) p)",
+      "root": true,
+      "type": "\u2200 (p : \u2115), CFDLean.Exec.E1.Interval.scale\u271d p = 2 ^ p",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale_pos": {
       "axioms": [
         "propext",
@@ -415997,6 +416550,244 @@
       "raw_type": "\u2200 (p : Nat), LT.lt (OfNat.ofNat 0) (CFDLean.Exec.E1.Interval.scale\u271d p)",
       "root": true,
       "type": "\u2200 (p : \u2115), 0 < CFDLean.Exec.E1.Interval.scale\u271d p",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u2115 \u2192 \u2124 \u2192 \u2124",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil.eq_1": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil.eq_1",
+      "raw_type": "\u2200 (p origin : Nat) (n : Int),\n  Eq (CFDLean.Exec.E1.Interval.shiftCeil\u271d p origin n)\n    (Neg.neg (CFDLean.Exec.E1.Interval.shiftFloor\u271d p origin (Neg.neg n)))",
+      "root": true,
+      "type": "\u2200 (p origin : \u2115) (n : \u2124),\n  CFDLean.Exec.E1.Interval.shiftCeil\u271d p origin n = -CFDLean.Exec.E1.Interval.shiftFloor\u271d p origin (-n)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftCeil_eq",
+      "raw_type": "\u2200 (p origin : Nat) (n : Int),\n  Eq (CFDLean.Exec.E1.Interval.shiftCeil\u271d p origin n)\n    (Int.ceil (HMul.hMul (CFDLean.Exec.E1.Interval.atGrid\u271d origin n) (CFDLean.Exec.E1.Interval.scale\u271d p)))",
+      "root": true,
+      "type": "\u2200 (p origin : \u2115) (n : \u2124),\n  CFDLean.Exec.E1.Interval.shiftCeil\u271d p origin n =\n    \u2308CFDLean.Exec.E1.Interval.atGrid\u271d origin n * CFDLean.Exec.E1.Interval.scale\u271d p\u2309",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u2115 \u2192 \u2124 \u2192 \u2124",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor.eq_1": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor.eq_1",
+      "raw_type": "\u2200 (p origin : Nat) (n : Int),\n  Eq (CFDLean.Exec.E1.Interval.shiftFloor\u271d p origin n)\n    (ite (LE.le p origin) (HShiftRight.hShiftRight n (HSub.hSub origin p))\n      (HShiftLeft.hShiftLeft n (HSub.hSub p origin)))",
+      "root": true,
+      "type": "\u2200 (p origin : \u2115) (n : \u2124),\n  CFDLean.Exec.E1.Interval.shiftFloor\u271d p origin n = if p \u2264 origin then n >>> (origin - p) else n <<< (p - origin)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor.eq_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq",
+      "raw_type": "\u2200 (p origin : Nat) (n : Int),\n  Eq (CFDLean.Exec.E1.Interval.shiftFloor\u271d p origin n)\n    (Int.floor (HMul.hMul (CFDLean.Exec.E1.Interval.atGrid\u271d origin n) (CFDLean.Exec.E1.Interval.scale\u271d p)))",
+      "root": true,
+      "type": "\u2200 (p origin : \u2115) (n : \u2124),\n  CFDLean.Exec.E1.Interval.shiftFloor\u271d p origin n =\n    \u230aCFDLean.Exec.E1.Interval.atGrid\u271d origin n * CFDLean.Exec.E1.Interval.scale\u271d p\u230b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 (OfNat.ofNat 2)] [NeZero (OfNat.ofNat 2)],\n  Eq (Eq (OfNat.ofNat 2) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 2] [NeZero 2], (2 = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_3",
+      "raw_type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 (OfNat.ofNat 3)] [NeZero (OfNat.ofNat 3)],\n  Eq (Eq (OfNat.ofNat 3) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 3] [NeZero 3], (3 = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_4": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_4",
+      "raw_type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 (OfNat.ofNat 4)] [NeZero (OfNat.ofNat 4)],\n  Eq (Eq (OfNat.ofNat 4) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_2} [inst : Zero \u03b1] [inst_1 : OfNat \u03b1 4] [NeZero 4], (4 = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_5": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_5",
+      "raw_type": "\u2200 {M\u2080 : Type u_1} [inst : Mul M\u2080] [inst_1 : Zero M\u2080] [NoZeroDivisors M\u2080] {a b : M\u2080},\n  Ne a (OfNat.ofNat 0) \u2192 Ne b (OfNat.ofNat 0) \u2192 Eq (Eq (HMul.hMul a b) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {M\u2080 : Type u_1} [inst : Mul M\u2080] [inst_1 : Zero M\u2080] [NoZeroDivisors M\u2080] {a b : M\u2080}, a \u2260 0 \u2192 b \u2260 0 \u2192 (a * b = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_6": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_6",
+      "raw_type": "\u2200 {M\u2080 : Type u_1} [inst : MonoidWithZero M\u2080] {a : M\u2080} [IsReduced M\u2080] (n : Nat),\n  Ne a (OfNat.ofNat 0) \u2192 Eq (Eq (HPow.hPow a n) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {M\u2080 : Type u_1} [inst : MonoidWithZero M\u2080] {a : M\u2080} [IsReduced M\u2080] (n : \u2115), a \u2260 0 \u2192 (a ^ n = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_7": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_7",
+      "raw_type": "\u2200 {G\u2080 : Type u_3} [inst : GroupWithZero G\u2080] {a : G\u2080} (n : Int),\n  Ne a (OfNat.ofNat 0) \u2192 Eq (Eq (HPow.hPow a n) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {G\u2080 : Type u_3} [inst : GroupWithZero G\u2080] {a : G\u2080} (n : \u2124), a \u2260 0 \u2192 (a ^ n = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_8": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftFloor_eq._simp_1_8",
+      "raw_type": "\u2200 {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] (n : Nat),\n  Eq (Eq (HAdd.hAdd n.cast (OfNat.ofNat 1)) (OfNat.ofNat 0)) False",
+      "root": true,
+      "type": "\u2200 {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] (n : \u2115), (\u2191n + 1 = 0) = False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.sub_eq_round": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.scale",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid",
+        "CFDLean.Exec.E1.Interval.Dyadic.lower",
+        "CFDLean.Exec.E1.Interval.Dyadic.precision",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.round_atGrid",
+        "CFDLean.Exec.E1.Interval.Dyadic.upper",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.atGrid_sub",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.packRounded",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.E1.Interval.sub",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.sub_eq_round",
+      "raw_type": "\u2200 (p : Nat) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  Eq (CFDLean.Exec.E1.Interval.sub p x y) (CFDLean.Exec.E1.Interval.round p (HSub.hSub x.lo y.hi) (HSub.hSub x.hi y.lo))",
+      "root": true,
+      "type": "\u2200 (p : \u2115) (x y : CFDLean.Exec.E1.Interval.Dyadic),\n  CFDLean.Exec.E1.Interval.sub p x y = CFDLean.Exec.E1.Interval.round p (x.lo - y.hi) (x.hi - y.lo)",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.DyadicRelation.0.CFDLean.Exec.E1.Interval.mapEval_fits": {
@@ -416306,9 +417097,7 @@
     },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Eval.mk",
@@ -416322,17 +417111,6 @@
       "root": true,
       "type": "(p : \u2115) \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Eval p",
       "unsafe": false
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
     },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant_fits": {
       "axioms": [
@@ -420190,9 +420968,7 @@
     },
     "_private.CFDLean.Exec.E1.IntervalScalar.0.CFDLean.Exec.E1.Interval.constant": {
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.Eval.mk",
@@ -420206,17 +420982,6 @@
       "root": true,
       "type": "(p : \u2115) \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Eval p",
       "unsafe": false
-    },
-    "_private.CFDLean.Exec.E1.IntervalScalar.0.CFDLean.Exec.E1.Interval.constant._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.IntervalScalar",
-      "name": "_private.CFDLean.Exec.E1.IntervalScalar.0.CFDLean.Exec.E1.Interval.constant._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
     },
     "_private.CFDLean.Exec.E1.IntervalScalar.0.CFDLean.Exec.E1.Interval.constant_fits": {
       "axioms": [
@@ -470547,17 +471312,6 @@
       "type": "(p : \u2115) \u2192 \u211a \u2192 CFDLean.Exec.E1.Interval.Eval p",
       "unsafe": false
     },
-    "_private.CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.0.CFDLean.Exec.FV.Contracts.LongHorizon.replayParameter._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay",
-      "name": "_private.CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.0.CFDLean.Exec.FV.Contracts.LongHorizon.replayParameter._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.CFDLean.Exec.FV.Contracts.LongHorizon.BurgersLineReplay.0.CFDLean.Exec.FV.Contracts.LongHorizon.replayParameter.eq_1": {
       "axioms": [
         "propext",
@@ -479819,17 +480573,6 @@
       "root": true,
       "type": "\u2115 \u2192\n  \u211a \u2192\n    Array \u2124 \u2192\n      List CFDLean.Exec.FV.Contracts.Multidimensional.ObservedStep \u2192\n        Except CFDLean.Exec.FV.Contracts.LongHorizon.ArithmeticRefusal\n          (List CFDLean.Exec.FV.Contracts.LongHorizon.ShadowRow\u271d)",
       "unsafe": false
-    },
-    "_private.CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay.0.CFDLean.Exec.FV.Contracts.LongHorizon.shadowWitnesses._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay",
-      "name": "_private.CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay.0.CFDLean.Exec.FV.Contracts.LongHorizon.shadowWitnesses._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
     },
     "_private.CFDLean.Exec.FV.Contracts.LongHorizon.ShadowReplay.0.CFDLean.Exec.FV.Contracts.LongHorizon.shadowWitnesses._closed_0": {
       "axioms": [],
@@ -516879,6 +517622,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.FV1DNonuniformChallenge",
       "name": "abs._at_.CFDLean.Verification.FV1DNonuniformChallenge.rusanovWaveSpeed.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "abs._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "abs._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "abs._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "name": "abs._at_._private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.checked.spec_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
