@@ -65,12 +65,19 @@ theorem classifyLower_sound {bounds : Bounds} {value : ℝ} {limit : ℚ}
 
 /-- Distance from a decoded native number to any state in an enclosure. -/
 def discrepancy (word : ℚ) (box : E1.Interval.Dyadic) : Bounds :=
-  ⟨max 0 (max (box.lo - word) (word - box.hi)), cellBound word box⟩
+  let fromLower := word - box.lo
+  let fromUpper := word - box.hi
+  ⟨max 0 (max (-fromLower) fromUpper), max |fromLower| |fromUpper|⟩
+
+private theorem discrepancy_eq (word : ℚ) (box : E1.Interval.Dyadic) :
+    discrepancy word box = ⟨max 0 (max (box.lo - word) (word - box.hi)), cellBound word box⟩ := by
+  simp [discrepancy, cellBound, neg_sub]
 
 theorem discrepancy_sound {word : ℚ} {box : E1.Interval.Dyadic} {value : ℝ}
     (inside : box.Contains value) : (discrepancy word box).Contains |(word : ℝ) - value| := by
+  rw [discrepancy_eq]
   refine ⟨?_, cell_error_le inside⟩
-  simp only [discrepancy, Rat.cast_max, Rat.cast_zero, Rat.cast_sub, max_le_iff]
+  simp only [Rat.cast_max, Rat.cast_zero, Rat.cast_sub, max_le_iff]
   have left : value - (word : ℝ) ≤ |(word : ℝ) - value| := by
     simpa only [neg_sub] using neg_le_abs ((word : ℝ) - value)
   exact ⟨abs_nonneg _, (sub_le_sub_right inside.1 _).trans left,

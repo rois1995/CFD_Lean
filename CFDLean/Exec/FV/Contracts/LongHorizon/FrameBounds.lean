@@ -46,13 +46,30 @@ private theorem frameWidth_sound (box : Array E1.Interval.Dyadic) (i : Nat) (ins
   apply List.mem_cons_of_mem
   exact List.mem_map.mpr ⟨box[i], List.getElem_mem (by simpa using inside), rfl⟩
 
+/-- Each cell discrepancy contributes to both frame summaries. -/
+private def summarizeDiscrepancies (entries : List (ℚ × E1.Interval.Dyadic)) : Bounds × Bounds :=
+  entries.foldr (fun (word, box) (total, peak) =>
+    let delta := discrepancy word box
+    (⟨delta.lower + total.lower, delta.upper + total.upper⟩, maxBounds delta peak)) (⟨0, 0⟩, ⟨0, 0⟩)
+
+private theorem summarizeDiscrepancies_eq (entries : List (ℚ × E1.Interval.Dyadic)) :
+    summarizeDiscrepancies entries =
+      (⟨(entries.map fun (word, box) => (discrepancy word box).lower).sum,
+        (entries.map fun (word, box) => (discrepancy word box).upper).sum⟩, maximumDiscrepancy entries) := by
+  induction entries with
+  | nil => rfl
+  | cons entry rest ih =>
+    simp only [summarizeDiscrepancies, List.foldr_cons] at ih ⊢
+    rw [ih]
+    rfl
+
 def computeFrameBounds {p : Nat} (volume : ℚ) (native : Array Float)
     (shadow : Array (Eval p)) : Except Failure FrameBounds := do
   let values ← native.mapM decode
   let box ← collect shadow
   unless values.size == box.size do throw .shape
-  let entries := values.toList.zip box.toList
-  return ⟨frameWidth box, weightedDiscrepancy volume entries, maximumDiscrepancy entries⟩
+  let (total, peak) := summarizeDiscrepancies (values.toList.zip box.toList)
+  return ⟨frameWidth box, ⟨volume * total.lower, volume * total.upper⟩, peak⟩
 
 private theorem enclosedEntries {values : Array ℚ} {box : Array E1.Interval.Dyadic}
     {real : Array ℝ} (shape : values.size = box.size) (held : Enclosed box real) :
@@ -85,7 +102,8 @@ theorem computeFrameBounds_sound {p : Nat} {volume : ℚ} {native : Array Float}
     | error problem => simp [computeFrameBounds, hNative, hShadow, bind, Except.bind] at accepted
     | ok box =>
       by_cases shape : values.size = box.size
-      · simp [computeFrameBounds, hNative, hShadow, shape, bind, Except.bind, pure, Except.pure] at accepted
+      · simp [computeFrameBounds, hNative, hShadow, shape, bind, Except.bind, pure, Except.pure,
+          summarizeDiscrepancies_eq] at accepted
         subst out
         have decoded := mapM_sound hNative
         have enclosure := collect_sound held hShadow
