@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1167 promised theorems, grouped by layer.
+1185 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -80,18 +80,18 @@ that this file equals the generated text. Do not edit by hand.
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 97 | 0 | 65 | 4 | 28 |
 | Discrete operators | 144 | 10 | 115 | 19 | 0 |
-| Entropy framework | 47 | 0 | 37 | 0 | 10 |
-| Physics models | 98 | 0 | 5 | 0 | 93 |
-| Schemes | 162 | 7 | 137 | 7 | 11 |
-| Time | 141 | 0 | 114 | 0 | 27 |
-| Execution | 466 | 0 | 444 | 0 | 22 |
-| **Total** | 1167 | 17 | 917 | 30 | 203 |
+| Entropy framework | 50 | 0 | 40 | 0 | 10 |
+| Physics models | 104 | 0 | 5 | 0 | 99 |
+| Schemes | 164 | 7 | 139 | 7 | 11 |
+| Time | 142 | 0 | 115 | 0 | 27 |
+| Execution | 472 | 0 | 450 | 0 | 22 |
+| **Total** | 1185 | 17 | 929 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 947 |
-| method-free | 203 |
+| FVM | 959 |
+| method-free | 209 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -141,6 +141,8 @@ that this file equals the generated text. Do not edit by hand.
 | HO64 | accepted | 6 |
 | C5 | accepted | 10 |
 | MD64 | accepted | 25 |
+| F6 | accepted | 16 |
+| F7 | candidate | 18 |
 
 ## Foundations (12)
 
@@ -410,7 +412,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance` | MD64-B | FVM | accepted | Row-repeated first-order and directional MUSCL advances reduce to the corresponding line update. |
 | `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance` | MD64-B | FVM | accepted | Constant transverse data reduce Cartesian WENO to the shared line transfer with exact face quadrature. |
 
-## Entropy framework (47)
+## Entropy framework (50)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -461,8 +463,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerLineEntropy_convex` | MD64-E-ENT | method-free | accepted | Physical entropy is convex on the admissible conservative Euler line states. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_faceEntropy` | MD64-E-ENT | method-free | accepted | An exact Euler contact satisfies the Rusanov face-entropy inequality under the stated speed bound. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.eulerContact_strict_entropy` | MD64-E-ENT | method-free | accepted | Physical entropy is strictly convex along the positive-density constant-pressure contact family. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.verifyFace_sound` | F7-PHI | FVM | candidate | Verified outward bar and defect bounds imply the Rusanov face condition. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.reciprocalFeasible_prefix` | F7-GREEDY | FVM | candidate | Convexity gives the feasible reciprocal prefix. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.phi_reverse` | F7-GREEDY | FVM | candidate | Exchanging endpoints and reversing the normal preserves the defect. |
 
-## Physics models (98)
+## Physics models (104)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -564,8 +569,14 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers_modelContract` | BLK-INST | FVM | accepted | The one-dimensional Burgers model meets the model contract on a closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.burgers2D_modelContract` | BLK-INST | FVM | accepted | The diagonal Burgers model meets the model contract on a closed interval. |
 | `CFDLean.Exec.FV.Contracts.Blocks.euler2D_modelContract` | BLK-INST | FVM | accepted | The two-dimensional Euler model meets the model contract on the strictly admissible set. |
+| `CFDLean.Primitive.temperature_pos` | F7-THERMO | method-free | candidate | Positive density and pressure imply positive normalized temperature. |
+| `CFDLean.Primitive.soundSpeed_pos` | F7-THERMO | method-free | candidate | The ideal-gas sound speed is positive on admissible primitive states. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.nativeThermodynamics_agree` | F7-THERMO | method-free | candidate | Primitive entropy density agrees with the native Euler entropy in both dimensions. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.normalProjection_pressure` | F7-THERMO | method-free | candidate | Normal reduction with a unit normal preserves pressure, including transverse kinetic energy. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.lineState_admissible` | F7-THERMO | method-free | candidate | The line conservative variables and MD64 line domain have the same positivity conditions. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.planarState_admissible` | F7-THERMO | method-free | candidate | The planar conservative variables and MD64 planar domain have the same positivity conditions. |
 
-## Schemes (162)
+## Schemes (164)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -731,8 +742,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.HLLX.zero_rate_of_coincident` | BLK-HLLX-REFINE | FVM | accepted | Coincident real Davis signals give zero HLL transfer and zero rate. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem` | BLK-HO-LOCAL | FVM | accepted | A nonnegative unit-weight average of admissible subcell states lies in the same convex set. |
 | `CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel` | BLK-HO-LOCAL | FVM | accepted | The signed, equal-multiplier area groups cancel the central physical flux at each positive-weight sample. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.waveBound_sound` | F7-CONE | FVM | candidate | A verified upper pressure residual bounds the physical-root wave radius. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerFE_entropy` | F7-STAGES | FVM | candidate | The chosen real speeds give the conditional FE face balance and admissibility. |
 
-## Time (141)
+## Time (142)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -877,8 +890,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_localEntropy` | MD64-E-ENT | FVM | accepted | First-order Cartesian Euler SSPRK3 obeys the local physical-entropy inequality under its stage conditions. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_globalEntropy` | MD64-E-ENT | FVM | accepted | The Cartesian stage inequalities yield the volume-weighted total physical-entropy bound. |
 | `CFDLean.Exec.FV.Contracts.Multidimensional.exactEulerCartesianSSP_conserved` | MD64-E-ENT | FVM | accepted | Periodic Cartesian Euler SSPRK3 preserves the volume-weighted sum of every conserved component. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerSSP_entropy` | F7-STAGES | FVM | candidate | The FE balances compose with the existing SSPRK3 weights. |
 
-## Execution (466)
+## Execution (472)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1348,3 +1362,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.LongHorizon.eulerCartesianSegmentMargins_sound` | F6-CAMPAIGN | FVM | accepted | Retains the thermodynamic floors at each checked Euler Cartesian stage across segment boundaries. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.nativeResume_append` | F6-RESUME | FVM | accepted | Splitting the fixed scheduled evolution preserves the order of effects and the resulting cursor. |
 | `CFDLean.Exec.FV.Contracts.LongHorizon.burgersLineShadowSegments_sound` | F6-STABILITY | FVM | accepted | Each accepted shadow report has six checked stage bounds on the exact trajectory from decoded genesis. |
+| `CFDLean.Exec.E1.Interval.logInterval_sound` | F7-PHI | FVM | candidate | The dyadic logarithm encloses the ideal real logarithm. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.checkNativeFace_sound` | F7-PHI | FVM | candidate | An accepted binary64 face check proves the real condition and the reported enclosures. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.endpoints_agree` | F7-ENDPOINTS | FVM | candidate | Native endpoint coefficient functions use the historical word computation. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.selectWaveBound_sound` | F7-CONE | FVM | candidate | Native selection binds the outward coefficient and bounds the physical-root wave radius. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.selectGreedy_sound` | F7-GREEDY | FVM | candidate | A selected greedy coefficient retains a direct decoded-face certificate. |
+| `CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound` | F7-STAGES | FVM | candidate | Successful one-step replay supplies verified reference face conditions and the exact normalized CFL bound. |

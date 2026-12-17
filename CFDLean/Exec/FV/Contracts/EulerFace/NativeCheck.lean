@@ -37,6 +37,19 @@ theorem checkNativeFace_sound (data : FaceData) {report : FaceEvidence}
     cases reason <;> simp only [first] at success <;>
       first | exact verifyExactFace_checked 320 128 data success | cases success
 
+structure PreparedNativeFace (base : FaceData) where
+  evaluate : ℚ → NativeCheck
+  agrees : ∀ a, evaluate a = checkNativeFace {base with speed := a}
+
+def prepareNativeFace (base : FaceData) : PreparedNativeFace base :=
+  let check := prepareExactFace 160 64 base
+  let retry := Thunk.mk fun _ => prepareExactFace 320 128 base
+  ⟨fun a => match check a with
+    | .error .ambiguousAdmissibility | .error (.ambiguousDefect _) => ⟨[160, 320], retry.get a⟩
+    | result => ⟨[160], result⟩, by
+      intro a
+      simp only [check, retry, Thunk.get, prepareExactFace_apply, checkNativeFace]⟩
+
 private def rationalWord (word : Json) : Except String ℚ := do
   let x ← rawWord word
   match E1.value x with

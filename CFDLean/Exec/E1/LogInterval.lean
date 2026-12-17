@@ -167,13 +167,12 @@ private theorem cachedLogTwo_eq (p n : Nat) : cachedLogTwo p n = logReduced p n 
       rfl
     · rfl
 
+/-- Enclose the lower endpoint by the full series. Concavity bounds the upper endpoint's increase. -/
 def logInterval (p n : Nat) (x : Dyadic) : Result :=
   if x.lo ≤ 0 then .error .undecidedSign else do
     let logTwo : Eval p := ⟨cachedLogTwo p n⟩
     let lo ← (logPoint p n logTwo x.lo).result
-    if x.lo = x.hi then return lo
-    let hi ← (logPoint p n logTwo x.hi).result
-    round p lo.lo hi.hi
+    round p lo.lo (lo.hi + (x.hi - x.lo) / x.lo)
 
 theorem logInterval_sound (p n : Nat) {x : Dyadic} {q : ℝ} (hq : x.Contains q) :
     Encloses (logInterval p n x) (Real.log q) := by
@@ -181,35 +180,28 @@ theorem logInterval_sound (p n : Nat) {x : Dyadic} {q : ℝ} (hq : x.Contains q)
   by_cases nonpositive : x.lo ≤ 0
   · simp [nonpositive, Encloses]
   have loPositive := lt_of_not_ge nonpositive
-  have hiPositive := loPositive.trans_le x.lo_le_hi
   have loReal : (0 : ℝ) < x.lo := by exact_mod_cast loPositive
   have qPositive := loReal.trans_le hq.1
   simp only [nonpositive, ↓reduceIte]
   let logTwo : Eval p := ⟨cachedLogTwo p n⟩
-  have twoFit : logTwo.Fits (Real.log 2) := by simpa [logTwo, cachedLogTwo_eq, Eval.Fits] using logReduced_encloses p n 2
+  have twoFit : logTwo.Fits (Real.log 2) := by
+    simpa [logTwo, cachedLogTwo_eq, Eval.Fits] using logReduced_encloses p n 2
   have loFit := logPoint_fits p n twoFit loPositive
-  have hiFit := logPoint_fits p n twoFit hiPositive
   change Encloses ((logPoint p n logTwo x.lo).result.bind fun lo =>
-    if x.lo = x.hi then .ok lo else
-      (logPoint p n logTwo x.hi).result.bind fun hi => round p lo.lo hi.hi) (Real.log q)
+    round p lo.lo (lo.hi + (x.hi - x.lo) / x.lo)) (Real.log q)
   cases l : (logPoint p n logTwo x.lo).result with
   | error e => trivial
   | ok lo =>
     have boundsLo : lo.Contains (Real.log x.lo) := by
       simpa [Eval.Fits, l, Encloses] using loFit
-    simp only [Except.bind]
-    split
-    · rename_i same
-      have qeq : q = x.lo := le_antisymm (by simpa only [same] using hq.2) hq.1
-      simpa [qeq, Encloses] using boundsLo
-    · cases h : (logPoint p n logTwo x.hi).result with
-      | error e => trivial
-      | ok hi =>
-        have boundsHi : hi.Contains (Real.log x.hi) := by
-          simpa [Eval.Fits, h, Encloses] using hiFit
-        change Encloses (round p lo.lo hi.hi) (Real.log q)
-        exact round_encloses p (boundsLo.1.trans (Real.log_le_log loReal hq.1))
-          ((Real.log_le_log qPositive hq.2).trans boundsHi.2)
+    refine round_encloses p (boundsLo.1.trans (Real.log_le_log loReal hq.1)) ?_
+    have growth := Real.log_le_sub_one_of_pos (div_pos qPositive loReal)
+    rw [Real.log_div qPositive.ne' loReal.ne'] at growth
+    have slope : q / (x.lo : ℝ) ≤ (x.hi : ℝ) / (x.lo : ℝ) :=
+      div_le_div_of_nonneg_right hq.2 loReal.le
+    push_cast
+    rw [sub_div, div_self loReal.ne']
+    linarith only [growth, boundsLo.2, slope]
 
 def evalLog {p : Nat} (n : Nat) (x : Eval p) : Eval p := ⟨x.result.bind (logInterval p n)⟩
 

@@ -818,6 +818,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Euler</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Euler.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.Driver">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.Driver</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.Driver</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/Driver.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerFace.Entropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.Entropy</data>
       <data key="node_layer">Exec</data>
@@ -842,11 +848,23 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/NativeGreedy.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.Prepared">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.Prepared</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.Prepared</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/Prepared.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/ReciprocalEntropy.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/StageEvidence.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics</data>
@@ -2888,6 +2906,18 @@
       <data key="node_module">CFDLean.Verification.F6Verify</data>
       <data key="node_path">CFDLean/Verification/F6Verify.lean</data>
     </node>
+    <node id="CFDLean.Verification.F7Statements">
+      <data key="node_label">CFDLean.Verification.F7Statements</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.F7Statements</data>
+      <data key="node_path">CFDLean/Verification/F7Statements.lean</data>
+    </node>
+    <node id="CFDLean.Verification.F7Verify">
+      <data key="node_label">CFDLean.Verification.F7Verify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.F7Verify</data>
+      <data key="node_path">CFDLean/Verification/F7Verify.lean</data>
+    </node>
     <node id="CFDLean.Verification.FV1DNonuniformArrayChallenge">
       <data key="node_label">CFDLean.Verification.FV1DNonuniformArrayChallenge</data>
       <data key="node_layer">Verification</data>
@@ -3121,6 +3151,12 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">Challenges.F6</data>
       <data key="node_path">Challenges/F6.lean</data>
+    </node>
+    <node id="Challenges.F7">
+      <data key="node_label">Challenges.F7</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.F7</data>
+      <data key="node_path">Challenges/F7.lean</data>
     </node>
     <node id="Challenges.FV1DNonuniform">
       <data key="node_label">Challenges.FV1DNonuniform</data>
@@ -5172,6 +5208,41 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="CaseFile">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="CaseFile.Indexed">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="CaseFile.Planar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="CaseFile.Sha256">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Driver" target="RunOutput">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Entropy" target="CFDLean.Exec.E1.LogInterval">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -5217,7 +5288,42 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Prepared" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Prepared" target="CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Prepared" target="CFDLean.Exec.FV.EulerCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.Prepared" target="CFDLean.Exec.FV.HighOrderNative">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy" target="CFDLean.Exec.FV.Contracts.EulerFace.Entropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" target="CFDLean.Exec.FV.Contracts.EulerFace.Prepared">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -8807,6 +8913,21 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="CFDLean.Verification.F7Statements" target="CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.F7Statements" target="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.F7Verify" target="CFDLean.Verification.F7Statements">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -10212,6 +10333,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="Challenges.F7" target="CFDLean.Verification.F7Statements">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="Challenges.FV1DNonuniform" target="CFDLean.Verification.FV1DNonuniformChallenge">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -10457,6 +10583,11 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.FV.Contracts.EulerFace.Driver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FV2Main" target="CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -10518,6 +10649,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="FVMain" target="CFDLean.Exec.E1.SharedSSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.EulerFace.Driver">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>

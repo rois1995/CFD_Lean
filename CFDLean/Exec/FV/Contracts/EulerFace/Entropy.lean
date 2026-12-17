@@ -159,19 +159,20 @@ private theorem entropy_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits 
     (Eval.fitsSub (evalLog_fits (eulerCartesianPressure_fits hg hx))
       (Eval.fitsMul hg (evalLog_fits (hx 0))))
 
-private def defect (terms : Nat) (g : Eval p) (normal : Area (Eval p)) (a : Eval p)
-    (l r : State (Eval p)) : Eval p :=
+private def prepareDefect (terms : Nat) (g : Eval p) (normal : Area (Eval p))
+    (l r : State (Eval p)) : Eval p → Eval p :=
   let el := entropy terms g l
   let er := entropy terms g r
   let vn (u : State (Eval p)) := Mesh2D.Euler.normalMomentum u.get normal / u.get 0
-  entropy terms g (bar g normal a l r) - (el + er) / constant p 2 +
-    (er * vn r - el * vn l) / (constant p 2 * a)
+  let mean := (el + er) / constant p 2
+  let jump := er * vn r - el * vn l
+  fun a => entropy terms g (bar g normal a l r) - mean + jump / (constant p 2 * a)
 
 private theorem defect_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
     {normal : Area (Eval p)} {n : Area ℝ} (hn : AreaFits normal n)
     {a : Eval p} {s : ℝ} (ha : a.Fits s) {l r : State (Eval p)} {u v : State ℝ}
     (hl : EulerCartesianFits l u) (hr : EulerCartesianFits r v) :
-    (defect terms g normal a l r).Fits (phi γ n s u.get v.get) := by
+    (prepareDefect terms g normal l r a).Fits (phi γ n s u.get v.get) := by
   have hb := entropy_fits terms hg (bar_fits hg hn ha hl hr)
   rw [unpack_pack] at hb
   have two : (constant p 2).Fits (2 : ℝ) := by simpa using constant_fits p 2
@@ -183,14 +184,22 @@ private theorem defect_fits (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits �
       (Eval.fitsMul two ha))
 
 /-- The arithmetic can finish with an inconclusive or positive signed defect. -/
+def prepareEncloseFace (terms : Nat) (g : Eval p) (normal : Area (Eval p))
+    (l r : State (Eval p)) : Eval p → Except FaceRefusal Bounds :=
+  let evaluate := prepareDefect terms g normal l r
+  let left := admissibleBoxes g l .inadmissibleEndpoint
+  let right := admissibleBoxes g r .inadmissibleEndpoint
+  fun a => do
+    let _ ← positiveBox a .nonpositiveRate
+    let _ ← left
+    let _ ← right
+    let (rho, pr) ← admissibleBoxes g (bar g normal a l r) .inadmissibleBar
+    let entropy ← (evaluate a).result.mapError .interval
+    return ⟨rho, pr, entropy⟩
+
 def encloseFace (terms : Nat) (g : Eval p) (normal : Area (Eval p)) (a : Eval p)
-    (l r : State (Eval p)) : Except FaceRefusal Bounds := do
-  let _ ← positiveBox a .nonpositiveRate
-  let _ ← admissibleBoxes g l .inadmissibleEndpoint
-  let _ ← admissibleBoxes g r .inadmissibleEndpoint
-  let (rho, pr) ← admissibleBoxes g (bar g normal a l r) .inadmissibleBar
-  let entropy ← (defect terms g normal a l r).result.mapError .interval
-  return ⟨rho, pr, entropy⟩
+    (l r : State (Eval p)) : Except FaceRefusal Bounds :=
+  prepareEncloseFace terms g normal l r a
 
 theorem encloseFace_sound (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
     {normal : Area (Eval p)} {n : Area ℝ} (hn : AreaFits normal n)
@@ -209,7 +218,7 @@ theorem encloseFace_sound (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
   have hb := admissibleBoxes_sound hg (bar_fits hg hn ha hl hr) barOk
   rw [unpack_pack] at hb
   have exactDefect := defect_fits terms hg hn ha hl hr
-  cases result : (defect terms g normal a l r).result with
+  cases result : (prepareDefect terms g normal l r a).result with
   | error e => simp [result, Except.mapError] at signedOk
   | ok d =>
     simp only [result, Except.mapError, Except.ok.injEq] at signedOk
@@ -219,12 +228,15 @@ theorem encloseFace_sound (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
       (admissibleBoxes_sound hg hr rightOk).1, hb.1, hb.2.1, hb.2.2,
       by simpa [Eval.Fits, result, Encloses] using exactDefect⟩
 
-def verifyFace (terms : Nat) (g : Eval p) (normal : Area (Eval p)) (a : Eval p)
-    (l r : State (Eval p)) : Except FaceRefusal Bounds := do
-  let bounds ← encloseFace terms g normal a l r
+def acceptEnclosure (calculated : Except FaceRefusal Bounds) : Except FaceRefusal Bounds := do
+  let bounds ← calculated
   if bounds.defect.hi ≤ 0 then return bounds
   if 0 < bounds.defect.lo then throw (.positiveDefect bounds)
   throw (.ambiguousDefect bounds)
+
+def verifyFace (terms : Nat) (g : Eval p) (normal : Area (Eval p)) (a : Eval p)
+    (l r : State (Eval p)) : Except FaceRefusal Bounds :=
+  acceptEnclosure (encloseFace terms g normal a l r)
 
 theorem verifyFace_checked (terms : Nat) {g : Eval p} {γ : ℝ} (hg : g.Fits γ)
     {normal : Area (Eval p)} {n : Area ℝ} (hn : AreaFits normal n)

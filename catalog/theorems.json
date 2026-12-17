@@ -15207,6 +15207,240 @@
       ],
       "summary": "Each accepted shadow report has six checked stage bounds on the exact trajectory from decoded genesis.",
       "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Primitive.temperature_pos",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Physics.Euler.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Positive density and pressure imply positive normalized temperature.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Primitive.soundSpeed_pos",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Physics.Euler.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The ideal-gas sound speed is positive on admissible primitive states.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.nativeThermodynamics_agree",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Primitive entropy density agrees with the native Euler entropy in both dimensions.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.normalProjection_pressure",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Normal reduction with a unit normal preserves pressure, including transverse kinetic energy.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.lineState_admissible",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The line conservative variables and MD64 line domain have the same positivity conditions.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.planarState_admissible",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The planar conservative variables and MD64 planar domain have the same positivity conditions.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.logInterval_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.E1.LogInterval",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The dyadic logarithm encloses the ideal real logarithm.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.verifyFace_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Verified outward bar and defect bounds imply the Rusanov face condition.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.checkNativeFace_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted binary64 face check proves the real condition and the reported enclosures.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.endpoints_agree",
+      "id": "F7-ENDPOINTS",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Native endpoint coefficient functions use the historical word computation.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.waveBound_sound",
+      "id": "F7-CONE",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A verified upper pressure residual bounds the physical-root wave radius.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectWaveBound_sound",
+      "id": "F7-CONE",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Native selection binds the outward coefficient and bounds the physical-root wave radius.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.reciprocalFeasible_prefix",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Convexity gives the feasible reciprocal prefix.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.phi_reverse",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Exchanging endpoints and reversing the normal preserves the defect.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectGreedy_sound",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A selected greedy coefficient retains a direct decoded-face certificate.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerFE_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The chosen real speeds give the conditional FE face balance and admissibility.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerSSP_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The FE balances compose with the existing SSPRK3 weights.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful one-step replay supplies verified reference face conditions and the exact normalized CFL bound.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
     }
   ]
 }

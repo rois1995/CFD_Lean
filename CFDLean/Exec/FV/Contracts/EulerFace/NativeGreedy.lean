@@ -14,7 +14,8 @@ structure CheckedCoefficient (data : FaceData) (length : ℚ) where
   binding : ∃ q, E1.value word = some q ∧ effectiveSpeed = q / length
   checked : (checkNativeFace {data with speed := effectiveSpeed}).result = .ok evidence
 
-def checkCoefficient (data : FaceData) (length : ℚ) (coefficient : Float) :
+private def checkCoefficientUsing (data : FaceData) (checker : PreparedNativeFace data)
+    (length : ℚ) (coefficient : Float) :
     Except FaceRefusal (CheckedCoefficient data length) :=
   if hl : 0 < length then
     match decoded : E1.value coefficient with
@@ -22,12 +23,16 @@ def checkCoefficient (data : FaceData) (length : ℚ) (coefficient : Float) :
     | some q =>
       if hq : 0 < q then
         let s := q / length
-        let report := checkNativeFace {data with speed := s}
+        let report := checker.evaluate s
         match h : report.result with
-        | .ok proof => .ok ⟨coefficient, s, proof, report.precisions, div_pos hq hl, ⟨q, decoded, rfl⟩, h⟩
+        | .ok proof => .ok ⟨coefficient, s, proof, report.precisions, div_pos hq hl, ⟨q, decoded, rfl⟩, by simpa only [report, checker.agrees] using h⟩
         | .error reason => .error reason
       else .error .nonpositiveRate
   else .error (.interval .invalidParameters)
+
+def checkCoefficient (data : FaceData) (length : ℚ) (coefficient : Float) :
+    Except FaceRefusal (CheckedCoefficient data length) :=
+  checkCoefficientUsing data ⟨fun a => checkNativeFace {data with speed := a}, fun _ => rfl⟩ length coefficient
 
 theorem CheckedCoefficient.sound {data : FaceData} {length : ℚ} (result : CheckedCoefficient data length) :
     Multidimensional.RusanovFaceEntropy (FV.Contracts.Blocks.euler2DDomain data.gamma)
@@ -50,13 +55,13 @@ structure Probe where
   coefficient : Option UInt64
   outcome : ProbeOutcome
 
-private def probe (data : FaceData) (length xi : ℚ) (best : CheckedCoefficient data length) :
+private def probe (data : FaceData) (checker : PreparedNativeFace data) (length xi : ℚ) (best : CheckedCoefficient data length) :
     Probe × Option {new : CheckedCoefficient data length // new.effectiveSpeed < best.effectiveSpeed} :=
   match roundUpCoefficient (length / xi) with
   | .error _ => (⟨xi, none, .rounding⟩, none)
   | .ok coefficient =>
     let bits := some coefficient.toBits
-    match checkCoefficient data length coefficient with
+    match checkCoefficientUsing data checker length coefficient with
     | .error .ambiguousAdmissibility | .error (.ambiguousDefect _) | .error (.interval _) =>
       (⟨xi, bits, .inconclusive⟩, none)
     | .error _ => (⟨xi, bits, .refused⟩, none)
@@ -73,17 +78,17 @@ structure GreedyChoice (data : FaceData) (length : ℚ) where
 
 def reciprocal (speed : ℚ) : ℚ := 1 / speed
 
-private def search (data : FaceData) (length : ℚ) (best : CheckedCoefficient data length)
+private def search (data : FaceData) (checker : PreparedNativeFace data) (length : ℚ) (best : CheckedCoefficient data length)
     (hi : ℚ) (probes : Array Probe) : Nat → CheckedCoefficient data length × Array Probe
   | 0 => (best, probes)
   | remaining + 1 =>
     let lo := reciprocal best.effectiveSpeed
     if hi ≤ lo then (best, probes) else
       let xi := (lo + hi) / 2
-      let (record, result) := probe data length xi best
+      let (record, result) := probe data checker length xi best
       match result with
-      | none => search data length best xi (probes.push record) remaining
-      | some improved => search data length improved.val hi (probes.push record) remaining
+      | none => search data checker length best xi (probes.push record) remaining
+      | some improved => search data checker length improved.val hi (probes.push record) remaining
 
 inductive GreedyRefusal where
   | wave (reason : WaveRefusal)
@@ -98,13 +103,14 @@ def waveSeed (data : FaceData) (length : ℚ) : Except WaveRefusal (WaveChoice �
 
 def selectGreedy (data : FaceData) (length : ℚ) : Except GreedyRefusal (GreedyChoice data length) := do
   let (seed, precisions) ← (waveSeed data length).mapError .wave
-  let start ← (checkCoefficient data length seed.coefficient).mapError .seed
+  let checker := prepareNativeFace data
+  let start ← (checkCoefficientUsing data checker length seed.coefficient).mapError .seed
   let hi := 4 * reciprocal start.effectiveSpeed
-  let (edge, candidate) := probe data length hi start
+  let (edge, candidate) := probe data checker length hi start
   match candidate with
   | some improved => return ⟨seed, precisions, improved.val, #[edge]⟩
   | none =>
-    let (selected, records) := search data length start hi #[edge] 24
+    let (selected, records) := search data checker length start hi #[edge] 24
     return ⟨seed, precisions, selected, records⟩
 
 theorem selectGreedy_sound {data : FaceData} {length : ℚ} {choice : GreedyChoice data length}

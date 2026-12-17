@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted", "F7": "candidate"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -367,9 +367,51 @@ def mr_paths():
     return _MR_PATHS
 
 
-def read_source(path):
-    return (ROOT / path).read_bytes()
+F7_NATIVE_BASE = "7a2d615d07cfe7fc27af63d0b5497e696cf0f5b7"
+F7_NATIVE_FREEZE = "2928f678aeb9c54b12457265744c71cf2cee19de"
+F7_NATIVE_SOURCE = "5a66e71af8da2d1f4865375d55eee86ec66ad167"
+F7_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-EULER-FACE-native-pins-proposal.md"
+F7_NATIVE_RECORD = "reviews/CONTRACTS/FV-EULER-FACE-Freeze.md"
+F7_NATIVE_PINS = {
+    "FVMain.lean": ("b66074cb6ca7b7301fdad1c1eb68c0a4d48027b69392219031117467bd8c2a8d",
+                    "d4494b1c25fc36a3cc163a56949d461321218a825f89d0acb42ba5eb63fdd00d"),
+    "FV2Main.lean": ("a3088f1f93ac54869c7b7d0405a4972dec9911119ee5a7321c9f98066876112d",
+                     "98686391e34358d0ecdd865ef8cbccefea7c44211892520b5aa7746a7af71184"),
+}
+F7_RETAINED_SOURCES = (
+    "FV1DUnifiedDriver.lean", "CaseFile.lean", "CaseFile/Schema.lean", "CaseFile/Planar.lean",
+    "CaseFile/Indexed.lean", "lakefile.toml", "lean-toolchain", "lake-manifest.json",
+)
 
+
+def f7_pre_native(path, active):
+    pin = F7_NATIVE_PINS.get(path)
+    if not pin or hashlib.sha256(active).hexdigest() != pin[1] or active != git_blob(F7_NATIVE_SOURCE, path):
+        return active
+    predecessor = git_blob(F7_NATIVE_BASE, path)
+    if hashlib.sha256(predecessor).hexdigest() != pin[0]:
+        raise ValueError(f"F7 predecessor digest differs: {path}")
+    return predecessor
+
+
+def read_source(path):
+    return f7_pre_native(path, (ROOT / path).read_bytes())
+
+
+def check_f7_native_source_pins():
+    if (read_source(F7_NATIVE_AMENDMENT) != git_blob(F7_NATIVE_FREEZE, F7_NATIVE_AMENDMENT)
+            or F7_NATIVE_FREEZE.encode() not in read_source(F7_NATIVE_RECORD)):
+        raise ValueError("F7 native source amendment differs from its independent freeze")
+    for ancestor, descendant in ((F7_NATIVE_BASE, F7_NATIVE_FREEZE), (F7_NATIVE_FREEZE, F7_NATIVE_SOURCE),
+                                 (F7_NATIVE_SOURCE, "HEAD")):
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
+    for path in F7_NATIVE_PINS:
+        active = (ROOT / path).read_bytes()
+        if active == git_blob(F7_NATIVE_BASE, path) or f7_pre_native(path, active) != git_blob(F7_NATIVE_BASE, path):
+            raise ValueError(f"F7 native driver differs from its exact successor pin: {path}")
+    for path in F7_RETAINED_SOURCES:
+        if read_source(path) != git_blob(F7_NATIVE_BASE, path):
+            raise ValueError(f"F7 retained source differs from its exact predecessor pin: {path}")
 
 
 MD64_NATIVE_BASE = "cdb77305a63c9221f4708a3e59f3194253ca7d6a"
@@ -541,6 +583,7 @@ def md64_pre_block_source(path, active):
 
 
 def check_md64_native_source_pins():
+    check_f7_native_source_pins()
     check_f6_native_source_pins()
     if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
             or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
@@ -1882,6 +1925,40 @@ def f6_catalog_index(rows):
         if (alias.rsplit(".", 1)[0] != solution or original not in index
                 or not trusted_theorem(rows[alias]) or original not in rows[alias]["direct"]):
             raise ValueError(f"F6 comparator statement differs from its implementation: {alias}")
+    return index
+
+
+def f7_catalog_index(rows):
+    scope = "specifications/CONTRACTS-FV-EULER-FACE"
+    for suffix in ("-proposal.md", "-matrix.json", "-results.json"):
+        path = scope + suffix
+        if read_source(path) != git_blob(F7_NATIVE_FREEZE, path):
+            raise ValueError(f"F7 frozen requirement differs from the independent freeze: {path}")
+    claims = {r["id"]: r["planned_declarations"] for r in json.loads(read_source(scope + "-results.json"))["results"]}
+    data = json.loads(read_source(scope + "-bindings.json"))
+    index = {}
+    for entry in data["results"]:
+        name, result = entry["theorem"], entry["id"]
+        if name in index or result not in claims or not trusted_theorem(rows[name]):
+            raise ValueError(f"Invalid F7 theorem binding: {name}")
+        index[name] = ("F7", result)
+    for result, planned in claims.items():
+        for declaration in planned:
+            actual = data["planned_bindings"].get(declaration, declaration)
+            if index.get(actual) != ("F7", result):
+                raise ValueError(f"Missing F7 theorem binding: {declaration}")
+    cmp = json.loads(read_source(data["comparator"]))
+    solution = "CFDLean.Verification.F7Verify"
+    if (cmp["challenge_module"] != "Challenges.F7" or cmp["solution_module"] != solution
+            or cmp["definition_names"] or set(cmp["permitted_axioms"]) != ALLOWED
+            or len(cmp["theorem_names"]) != 9 or len(set(cmp["theorem_names"])) != 9):
+        raise ValueError("Invalid F7 comparator")
+    for alias in cmp["theorem_names"]:
+        if not alias.startswith(solution + ".") or not trusted_theorem(rows[alias]):
+            raise ValueError(f"Invalid F7 comparator alias: {alias}")
+        originals = {name for name in index if name.rsplit(".", 1)[1] == alias.rsplit(".", 1)[1]}
+        if len(originals) != 1 or not originals.issubset(rows[alias]["direct"]):
+            raise ValueError(f"Unbound F7 comparator alias: {alias}")
     return index
 
 
@@ -6541,6 +6618,7 @@ def main(record_raw_types=False):
     fv_indices["C5"] = c5_entropy_catalog_index(rows)
     fv_indices["MD64"] = md64_catalog_index(rows)
     fv_indices["F6"] = f6_catalog_index(rows)
+    fv_indices["F7"] = f7_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6771,6 +6849,10 @@ open CFDLean.Exec.FV.Contracts.Certification
         "benchmarks/ReviewCases/f6_qualified_capture.py",
         "docs/guides/qualified-release.md",
         "docs/guides/upgrade-v0.5.md",
+        "reviews/CONTRACTS/FV-EULER-FACE-Freeze.md",
+        ".github/workflows/f7-installed-matrix.yml",
+        "benchmarks/ReviewCases/f7_matrix.py",
+        "docs/guides/f7-euler-face-policies.md",
         F6_ACCEPTANCE_RECORD,
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
         F6_NATIVE_FREEZE_RECORD,
