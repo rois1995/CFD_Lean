@@ -142,13 +142,19 @@ private def prepareFace {S : Type} (route : Route S) (policy : SpeedPolicy) (g :
   let l ← (decodeState left).mapError (fun _ => "nonfinite-word")
   let r ← (decodeState right).mapError (fun _ => "nonfinite-word")
   let data : FaceData := ⟨g, normal, 0, l, r⟩
+  let reversed := normal.1 < 0 || normal.2 < 0
+  let canonical := if reversed then
+    { data with normal := (-normal.1, -normal.2), left := r, right := l }
+    else data
+  let canonicalArea := if reversed then (-area.1, -area.2) else area
+  let (first, last) := if reversed then (right, left) else (left, right)
   let key : FaceKey :=
-    (Array.ofFn fun i : Fin 4 => (left i).toBits, Array.ofFn fun i : Fin 4 => (right i).toBits,
-      area.1.toBits, area.2.toBits)
+    (Array.ofFn fun i : Fin 4 => (first i).toBits, Array.ofFn fun i : Fin 4 => (last i).toBits,
+      canonicalArea.1.toBits, canonicalArea.2.toBits)
   let (selection, cache) ← match cache[key]? with
     | some picked => pure (picked, cache)
     | none => do
-      let picked ← selectSpeed policy data exactLength fun _ => route.endpoint a pair.1 pair.2
+      let picked ← selectSpeed policy canonical exactLength fun _ => route.endpoint a pair.1 pair.2
       pure (picked, cache.insert key picked)
   let model := { route.model with speed := fun _ _ _ => selection.coefficient }
   let transfer := rusanov model Scalar.half a pair.1 pair.2

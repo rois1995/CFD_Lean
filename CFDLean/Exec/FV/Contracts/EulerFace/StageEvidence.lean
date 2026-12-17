@@ -52,10 +52,15 @@ structure NativeStage (S : Type) where
   prepared : PreparedStage S
 
 def replayNativeStep {S : Type} (route : Route S) (policy : SpeedPolicy) (method : Method)
-    (dt : Float) (input : Array S) : Except String (Array S × Array (NativeStage S)) :=
+    (dt : Float) (input : Array S) (first : Option (PreparedStage S) := none) :
+    Except String (Array S × Array (NativeStage S)) :=
   (runTableau (M := StateT (Array (NativeStage S)) (Except String)) (method.tableau (α := Float))
     (T := Unit) (fun _ _ _ => ()) (fun _ _ _ states => do
-      let prepared ← liftM (prepareStage route policy states)
+      let seen ← get
+      let cache := if seen.isEmpty then first else none
+      let prepared ← liftM <| match cache with
+        | some stored => pure stored
+        | none => prepareStage route policy states
       let out := prepared.action.forward dt
       modify fun records => records.push ⟨states, out, prepared⟩
       pure out)
@@ -96,7 +101,7 @@ structure VerifiedReferenceFace where
 
 structure ReferenceStage where
   input : Array RefState
-  output : Array RefState
+  output : Thunk (Array RefState)
   faces : Array VerifiedReferenceFace
   localCfl : Array ℚ
   cflChecked : localCfl.all (· ≤ 1/2) = true
@@ -122,19 +127,22 @@ private def referenceForward {S : Type} (route : Route S) (g dt : ℚ) (volumes 
       let some l := input[f.owner]? | throw "face-orientation-mismatch"
       let some r := input[f.neighbor]? | throw "face-orientation-mismatch"
       let data := {f.data with left := l.get, right := r.get, speed := f.selection.effectiveSpeed}
-      let alpha ← decoded f.selection.coefficient
-      let length ← decoded f.length
-      let physicalArea := (length * f.data.normal.1, length * f.data.normal.2)
-      let faceModel := { model with speed := fun _ _ _ => alpha }
-      let flux := rusanov faceModel (1 / 2) physicalArea l r
       match h : (checkNativeFace data).result with
       | .error reason => throw (faceReason reason)
-      | .ok proof => return ((⟨data, proof, h⟩ : VerifiedReferenceFace), flux)
-    let flux (f : exact.Face) := (evaluated[route.faceSlot f]?.map Prod.snd).getD model.zero
-    let residual := scatter model index flux
-    let operation := fvOperator (m := exact) model 1 (fun _ _ => residual)
-    let output := exact.cells.map (advanceFV model operation 0 dt field)
-    return ⟨input, output, evaluated.map Prod.fst, cfl, hCfl⟩
+      | .ok proof => return (⟨data, proof, h⟩ : VerifiedReferenceFace)
+    let output := Thunk.mk fun _ =>
+      let flux (f : exact.Face) :=
+        match records[route.faceSlot f]?, evaluated[route.faceSlot f]? with
+        | some original, some verified =>
+          let alpha := (E1.value original.selection.coefficient).getD 0
+          let faceModel := { model with speed := fun _ _ _ => alpha }
+          rusanov faceModel (1 / 2) (exact.area f)
+            (CartesianEuler.pack verified.data.left) (CartesianEuler.pack verified.data.right)
+        | _, _ => model.zero
+      let residual := scatter model index flux
+      let operation := fvOperator (m := exact) model 1 (fun _ _ => residual)
+      exact.cells.map (advanceFV model operation 0 dt field)
+    return ⟨input, output, evaluated, cfl, hCfl⟩
   else throw "stage-cfl-mismatch"
 
 def replayReferenceStep {S : Type} (route : Route S) (method : Method) (dt : Float)
@@ -146,15 +154,16 @@ def replayReferenceStep {S : Type} (route : Route S) (method : Method) (dt : Flo
   let volumes ← route.mesh.cells.mapM fun c => decoded (route.mesh.measure c)
   let model := refModel g
   let (_, ledger) ← (runTableau (M := StateT (Array ReferenceStage) (Except String))
-    (method.tableau (α := ℚ)) (T := Unit) (fun _ _ _ => ())
+    (method.tableau (α := ℚ)) (T := Unit) (X := Thunk (Array RefState)) (fun _ _ _ => ())
     (fun _ _ _ state => do
       let done ← get
       let some native := stages[done.size]? | throw "stage-coverage-mismatch"
-      let calculated ← liftM (referenceForward route g time volumes native state)
+      let calculated ← liftM (referenceForward route g time volumes native state.get)
       set (done.push calculated)
       return calculated.output)
-    (fun _ a l b r => pure (Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) l r))
-    () () values).run #[]
+    (fun _ a l b r => pure (Thunk.mk fun _ =>
+      Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) l.get r.get))
+    () () (Thunk.mk fun _ => values)).run #[]
   unless ledger.size == stages.size do throw "stage-coverage-mismatch"
   return ledger
 

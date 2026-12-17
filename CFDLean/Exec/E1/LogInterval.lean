@@ -37,10 +37,100 @@ private theorem logCoefficient_eq (p i : Nat) :
       by_cases hi : i < 128 <;> simp [coefficients320, coefficients, exactValue, hi]
     · rfl
 
+private noncomputable def grid (p : Nat) (x : ℤ) : ℝ := (x : ℝ) / (2 : ℝ) ^ p
+
+private theorem grid_lower (p : Nat) (x y c : ℤ) :
+    grid p (c + ((x * y) >>> p)) ≤ grid p c + grid p x * grid p y := by
+  let scale : ℝ := (2 : ℝ)^p
+  have positive : 0 < scale := by dsimp [scale]; positivity
+  have nonzero : (2 : ℤ)^p ≠ 0 := by positivity
+  have division := Int.ediv_mul_le (x * y) nonzero
+  have shifted : (((x * y) >>> p : ℤ) : ℝ) * scale ≤ (x : ℝ) * (y : ℝ) := by
+    rw [Int.shiftRight_eq_div_pow]
+    have casted := (Int.cast_le (R := ℝ)).mpr division
+    push_cast at casted
+    simpa [scale] using casted
+  have bound : grid p (((x * y) >>> p)) ≤ grid p x * grid p y := by
+    change (((x * y) >>> p : ℤ) : ℝ) / scale ≤ (x : ℝ) / scale * ((y : ℝ) / scale)
+    rw [div_mul_div_comm, div_le_div_iff₀ positive (mul_pos positive positive)]
+    simpa [mul_assoc] using mul_le_mul_of_nonneg_right shifted positive.le
+  have addGrid : grid p (c + ((x * y) >>> p)) = grid p c + grid p ((x * y) >>> p) := by
+    simp [grid, add_div]
+  rw [addGrid]
+  exact add_le_add_right bound _
+
+private theorem grid_upper (p : Nat) (x y c : ℤ) :
+    grid p c + grid p x * grid p y ≤ grid p (c - ((-(x * y)) >>> p)) := by
+  have lower := grid_lower p (-x) y (-c)
+  rw [neg_mul] at lower
+  dsimp [grid] at lower ⊢
+  push_cast at lower ⊢
+  rw [add_div] at lower
+  simp only [neg_div, neg_mul] at lower
+  rw [sub_div]
+  linarith
+
+private theorem grid_bound_eq {x : Dyadic} {p : Nat} (h : x.precision = p) :
+    (x.lo : ℝ) = grid p x.lower ∧ (x.hi : ℝ) = grid p x.upper := by
+  constructor
+  · have eq : x.lo = (x.lower : ℚ) / 2^x.precision := rfl
+    simp [eq, grid, h]
+  · have eq : x.hi = (x.upper : ℚ) / 2^x.precision := rfl
+    simp [eq, grid, h]
+
+private def hornerCombine {p : Nat} (c z r : Eval p) : Eval p :=
+  ⟨match c.result, z.result, r.result with
+   | .ok a, .ok b, .ok d =>
+     if a.precision = p ∧ b.precision = p ∧ d.precision = p ∧ 0 ≤ b.lower ∧ 0 ≤ d.lower then
+       let l := a.lower + ((b.lower * d.lower) >>> p)
+       let h := a.upper - ((-(b.upper * d.upper)) >>> p)
+       let cap : ℤ := (1 : ℤ) <<< (1024 + p)
+       if |l| ≤ cap ∧ |h| ≤ cap then
+         if order : l ≤ h then .ok ⟨p, l, h, order⟩ else .error .shape
+       else .error .endpointLimit
+     else (c + z * r).result
+   | .error e, _, _ | _, .error e, _ | _, _, .error e => .error e⟩
+
+private theorem hornerCombine_fits {p : Nat} {c z r : Eval p} {a b d : ℝ}
+    (hc : c.Fits a) (hz : z.Fits b) (hr : r.Fits d) :
+    (hornerCombine c z r).Fits (a + b * d) := by
+  rcases c with ⟨error | c⟩
+  · trivial
+  rcases z with ⟨error | z⟩
+  · trivial
+  rcases r with ⟨error | r⟩
+  · trivial
+  have fallback := Eval.fitsAdd hc (Eval.fitsMul hz hr)
+  change c.Contains a at hc
+  change z.Contains b at hz
+  change r.Contains d at hr
+  by_cases gate : c.precision = p ∧ z.precision = p ∧ r.precision = p ∧ 0 ≤ z.lower ∧ 0 ≤ r.lower
+  · simp only [Eval.Fits, hornerCombine]
+    rw [ite_eq_left gate]
+    obtain ⟨cp, zp, rp, zpos, rpos⟩ := gate
+    have cb := grid_bound_eq cp
+    have zb := grid_bound_eq zp
+    have rb := grid_bound_eq rp
+    rw [Dyadic.Contains, cb.1, cb.2] at hc
+    rw [Dyadic.Contains, zb.1, zb.2] at hz
+    rw [Dyadic.Contains, rb.1, rb.2] at hr
+    have zNonneg : 0 ≤ grid p z.lower := div_nonneg (by exact_mod_cast zpos) (by positivity)
+    have rNonneg : 0 ≤ grid p r.lower := div_nonneg (by exact_mod_cast rpos) (by positivity)
+    split
+    · split
+      · simp only [Encloses, Dyadic.Contains]
+        rw [(grid_bound_eq rfl).1, (grid_bound_eq rfl).2]
+        refine ⟨(grid_lower p z.lower r.lower c.lower).trans ?_, ?_⟩
+        · exact add_le_add hc.1 (mul_le_mul hz.1 hr.1 rNonneg (zNonneg.trans hz.1))
+        · exact (add_le_add hc.2 (mul_le_mul hz.2 hr.2 (rNonneg.trans hr.1) (zNonneg.trans (hz.1.trans hz.2)))).trans
+            (grid_upper p z.upper r.upper c.upper)
+      · trivial
+    · trivial
+  · simpa [Eval.Fits, hornerCombine, gate] using fallback
+
 private def logPolynomial {p : Nat} (zSquared : Eval p) (index : Nat) : Nat → Eval p
   | 0 => exactValue p 0
-  | n + 1 => logCoefficient p index +
-      zSquared * logPolynomial zSquared (index + 1) n
+  | n + 1 => hornerCombine (logCoefficient p index) zSquared (logPolynomial zSquared (index + 1) n)
 
 private theorem logPolynomial_fits {p : Nat} {zz : Eval p} {z : ℝ} (hz : zz.Fits z)
     (index n : Nat) : (logPolynomial zz index n).Fits
@@ -52,7 +142,7 @@ private theorem logPolynomial_fits {p : Nat} {zz : Eval p} {z : ℝ} (hz : zz.Fi
     have coefficient : (exactValue p (1 / (2 * index + 1 : ℕ))).Fits
         (1 / (2 * index + 1 : ℕ)) := by
       simpa using exactValue_fits p (1 / (2 * index + 1 : ℕ))
-    have fit := Eval.fitsAdd coefficient (Eval.fitsMul hz (ih (index + 1)))
+    have fit := hornerCombine_fits coefficient hz (ih (index + 1))
     convert fit using 1
     rw [Finset.mul_sum, add_comm]
     simp only [pow_zero, add_zero]

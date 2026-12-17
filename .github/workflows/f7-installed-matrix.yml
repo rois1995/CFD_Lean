@@ -86,6 +86,30 @@ jobs:
             ${{ runner.temp }}/f7-product.tar.sha256
           if-no-files-found: error
 
+  comparator:
+    name: Paranoid comparator for the F7 face and stage bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Enable the external-kernel sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Check the trusted F7 statements
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLean.Verification.F7Verify Challenges.F7
+          ~/.elan/bin/lake comparator --paranoid --config Challenges/F7.comparator.json
+
   installed:
     name: Installed F7 / ${{ matrix.row }}
     needs: build
@@ -122,7 +146,7 @@ jobs:
 
   compare:
     name: Compare all installed F7 receipts
-    needs: installed
+    needs: [installed, comparator]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

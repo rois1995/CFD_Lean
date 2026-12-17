@@ -42,13 +42,13 @@ structure PreparedNativeFace (base : FaceData) where
   agrees : ∀ a, evaluate a = checkNativeFace {base with speed := a}
 
 def prepareNativeFace (base : FaceData) : PreparedNativeFace base :=
-  let check := prepareExactFace 160 64 base
-  let retry := Thunk.mk fun _ => prepareExactFace 320 128 base
-  ⟨fun a => match check a with
-    | .error .ambiguousAdmissibility | .error (.ambiguousDefect _) => ⟨[160, 320], retry.get a⟩
+  let endpoints := cacheFaceEndpoints 160 64 base
+  let retry := Thunk.mk fun _ => cacheFaceEndpoints 320 128 base
+  ⟨fun a => match verifyCachedExactFace 160 64 base endpoints a with
+    | .error .ambiguousAdmissibility | .error (.ambiguousDefect _) => ⟨[160, 320], verifyCachedExactFace 320 128 base retry.get a⟩
     | result => ⟨[160], result⟩, by
       intro a
-      simp only [check, retry, Thunk.get, prepareExactFace_apply, checkNativeFace]⟩
+      simp only [endpoints, retry, Thunk.get, verifyCachedExactFace_eq, checkNativeFace]⟩
 
 private def rationalWord (word : Json) : Except String ℚ := do
   let x ← rawWord word

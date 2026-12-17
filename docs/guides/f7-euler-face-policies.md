@@ -39,6 +39,16 @@ A face record binds its orientation, length and adjacent state words to
 the area-weighted speed word, transfer, pressure and density margins
 and signed interval for Φ. Binary64 words are unsigned decimal
 representations of the 64 bits. Exact quantities are rational strings.
+The reference stage input digest visits cells in slot order and components
+in density, x momentum, y momentum and energy order. Each rational adds
+a sign byte (1 for negative), then unsigned numerator magnitude and
+denominator. Each integer has a four-byte little-endian length and the
+shortest little-endian payload with one byte for zero. Each greedy probe
+stores the rounded coefficient word, or null if rounding failed, and
+its outcome in order. The exact proposed reciprocal is reconstructed
+from the seed and outcome history. The first is four times the seed
+reciprocal. Each subsequent probe bisects the accepted-to-upper interval,
+updating the accepted reciprocal only on a verified improvement.
 The real normalized CFL is `dt * sum(area_coefficient)/(2*V)` and
 the real convex CFL is twice that quantity. Replay recomputes both
 the actual native preparation and the associated exact stages initialized

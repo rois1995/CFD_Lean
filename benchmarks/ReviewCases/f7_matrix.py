@@ -179,6 +179,23 @@ def wave_oracle(g, normal, left, right):
     return max(abs(vl - wave(pl, cl)), abs(vr + wave(pr, cr))), gap
 
 
+def check_wave_seed(g, normal, left, right, seed):
+    gamma, p = decimal(g), decimal(Fraction(seed["pressure_upper"]))
+    assert 1 < g <= Fraction(5, 3)
+    v, shock, sounds, residual_terms = [], [], [], []
+    for u in (left, right):
+        d, old = decimal(u[0]), decimal(pressure(g, u))
+        assert p >= old
+        v.append(decimal((u[1]*normal[0] + u[2]*normal[1])/u[0]))
+        sounds.append((gamma*old/d).sqrt())
+        shock.append(sounds[-1] * (1+(gamma+1)/(2*gamma)*(p/old-1)).sqrt())
+        residual_terms.append((p - old) * (2/((gamma+1)*d)/(p+(gamma-1)/(gamma+1)*old)).sqrt())
+    scale = Decimal("1e-68") * (1 + sum(map(abs, v)) + sum(shock) + sum(residual_terms))
+    assert 0 < decimal(Fraction(seed["vacuum_gap_lower"])) <= 2*sum(sounds)/(gamma-1)-(v[1]-v[0])+scale
+    assert 0 <= decimal(Fraction(seed["pressure_residual_lower"])) <= sum(residual_terms)+v[1]-v[0]+scale
+    assert decimal(Fraction(seed["wave_radius_upper"]))+scale >= max(abs(v[0]-shock[0]), abs(v[1]+shock[1]))
+
+
 def transfers(g, area, coefficient, l, r):
     return tuple((fl + fr - coefficient * (y - x)) / 2 for fl, fr, x, y in
                  zip(physical(g, area, l), physical(g, area, r), l, r, strict=True))
@@ -199,7 +216,14 @@ def forward(state, records, dt, volume):
 
 
 def exact_hash(states):
-    contents = json.dumps([[str(q) for q in state] for state in states], separators=(",", ":")).encode()
+    contents = bytearray()
+    for state in states:
+        for q in state:
+            contents.append(q < 0)
+            for k in (abs(q.numerator), q.denominator):
+                size = max(1, (k.bit_length()+7)//8)
+                contents.extend(size.to_bytes(4, "little"))
+                contents.extend(k.to_bytes(size, "little"))
     return hashlib.sha256(contents).hexdigest()
 
 
@@ -218,6 +242,7 @@ def check_report(row, manifest, executable, case_path):
     volume = Fraction(1, cells)
     g = Fraction(json.loads(case_path.read_text())["model"]["gamma"])
     assert manifest["schema_version"] == 1 and manifest["status"] == "accepted"
+    assert manifest["probe_encoding"] == "ordered-coefficient-and-outcome-v1"
     assert manifest["case_sha256"] == digest(case_path) and manifest["executable_sha256"] == digest(executable)
     assert manifest["requested_policy"] == manifest["actual_policy"] == row["policy"]
     assert manifest["guarantee"] == "exact-real-fe-and-ssprk3-face-evidence"
@@ -254,6 +279,7 @@ def check_report(row, manifest, executable, case_path):
             faces = stage["faces"]
             assert len(faces) == len(stage["reference_face_bounds"]) == dimension*cells
             rate_sums = [0] * cells
+            closure = [[0, 0] for _ in range(cells)]
             real_transfers = []
             incidence = set()
             for f, ref_bound in zip(faces, stage["reference_face_bounds"], strict=True):
@@ -265,6 +291,9 @@ def check_report(row, manifest, executable, case_path):
                 assert length == (1 if dimension == 1 else Fraction(1, n))
                 axis = 0 if area[0] else 1
                 assert (i, axis) not in incidence and 0 <= i < cells and 0 <= j < cells and i != j
+                for d in range(2):
+                    closure[i][d] += area[d]
+                    closure[j][d] -= area[d]
                 incidence.add((i, axis))
                 assert f["left_words"] == inputs[i] and f["right_words"] == inputs[j]
                 assert f["precision_bits"] in ([160], [160, 320])
@@ -292,12 +321,27 @@ def check_report(row, manifest, executable, case_path):
                     assert seed_speed >= Fraction(seed["wave_radius_upper"])
                     assert Fraction(seed["vacuum_gap_lower"]) > 0
                     assert Fraction(seed["pressure_upper"]) > 0 and Fraction(seed["pressure_residual_lower"]) >= 0
+                    if number == 1 and stage_i == 0:
+                        check_wave_seed(g, normal, l, r, seed)
                     if row["policy"] == "wave-bound":
                         assert speed == seed_speed and not f["probes"]
                     else:
                         assert speed <= seed_speed and 1 <= len(f["probes"]) <= 25
-                        for reciprocal, _, _ in f["probes"]:
-                            assert 1/seed_speed <= Fraction(reciprocal) <= 4/seed_speed
+                        best, hi = seed_speed, 4/seed_speed
+                        for number_probe, (raw, outcome) in enumerate(f["probes"]):
+                            reciprocal = hi if number_probe == 0 else (1/best + hi)/2
+                            assert 1/seed_speed <= reciprocal <= 4/seed_speed
+                            if raw is not None:
+                                landed = Fraction(decode(raw))/length
+                                assert landed >= 1/reciprocal
+                            if outcome == "feasible":
+                                assert raw is not None and 0 < landed < best
+                                best = landed
+                            else:
+                                assert outcome in {"refused", "inconclusive", "rounding", "no-improvement"}
+                                assert (raw is None) == (outcome == "rounding")
+                                hi = reciprocal
+                        assert speed == best
                 if number == 1 and stage_i == 0:
                     initial_speeds.append([i, j, str(speed), l != r])
                     if l != r and (jump is None or normal[0] * (r[1]/r[0] - l[1]/l[0]) > 0):
@@ -309,6 +353,7 @@ def check_report(row, manifest, executable, case_path):
                 max_speed = max(max_speed, speed)
                 weight = 1 if len(stages) == 1 else (Fraction(1, 6), Fraction(1, 6), Fraction(2, 3))[stage_i]
                 viscosity += weight * dt * coefficient * abs(r[0]-l[0]) / 2
+            assert all(a == b == 0 for a, b in closure)
             cfl = [dt * rate/(2*volume) for rate in rate_sums]
             assert list(map(Fraction, stage["exact_step_normalized_cfl"])) == cfl
             assert max(cfl) <= Fraction(1, 2)
@@ -403,9 +448,16 @@ def run_row(row, install, evidence, baseline):
             remaining = deadline - time.monotonic()
             assert remaining > 0, "row wall-time budget exhausted"
             start = time.monotonic()
-            result = subprocess.run(argv, cwd=work, text=True, capture_output=True,
-                                    env={"PATH": "/usr/bin:/bin", "LEAN_NUM_THREADS": "1", "LC_ALL": "C"},
-                                    timeout=remaining)
+            try:
+                result = subprocess.run(argv, cwd=work, text=True, capture_output=True,
+                                        env={"PATH": "/usr/bin:/bin", "LEAN_NUM_THREADS": "1", "LC_ALL": "C"},
+                                        timeout=remaining)
+            except subprocess.TimeoutExpired as error:
+                (evidence / f"{suffix}.stdout").write_bytes(error.stdout or b"")
+                (evidence / f"{suffix}.stderr").write_bytes(error.stderr or b"")
+                put_json(evidence / "timeout.json", {"row": row_id, "argv": argv, "phase": suffix,
+                                                     "wall_seconds_cap": row["wall_seconds_cap"]})
+                raise
             elapsed = time.monotonic() - start
             (evidence / f"{suffix}.stdout").write_text(result.stdout)
             (evidence / f"{suffix}.stderr").write_text(result.stderr)

@@ -141,7 +141,6 @@ that this file equals the generated text. Do not edit by hand.
 | HO64 | accepted | 6 |
 | C5 | accepted | 10 |
 | MD64 | accepted | 25 |
-| F6 | accepted | 16 |
 | F7 | candidate | 18 |
 
 ## Foundations (12)

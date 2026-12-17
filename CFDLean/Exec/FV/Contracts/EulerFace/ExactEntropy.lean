@@ -164,29 +164,35 @@ def verifyExactFace (p terms : Nat) (data : FaceData) : Except FaceRefusal FaceE
   else if data.speed ≤ 0 then throw .nonpositiveRate
   else throw .inadmissibleEndpoint
 
-/-- Cache the fixed endpoint work across speed probes, at the same requested precision. -/
-@[noinline] def prepareExactFace (p terms : Nat) (base : FaceData) : ℚ → Except FaceRefusal FaceEvidence :=
-  if ∀ k, base.left k = base.right k then
-    fun a => verifyExactFace p terms {base with speed := a}
-  else
-    let enclose := prepareEncloseFace terms (constant p base.gamma)
-      (constant p base.normal.1, constant p base.normal.2) (toIntervals p base.left) (toIntervals p base.right)
-    fun a =>
-      let data := {base with speed := a}
-      if admissibleData data then
-        let box := enclose (constant p a)
-        if contactCondition data then
-          (contactBounds p box).map fun bounds => ⟨bounds, .contact⟩
-        else
-          (acceptEnclosure box).map fun bounds => ⟨bounds, .interval⟩
-      else if a ≤ 0 then .error .nonpositiveRate
-      else .error .inadmissibleEndpoint
+def cacheFaceEndpoints (p terms : Nat) (base : FaceData) : Option (DefectEndpoints p) :=
+  if ∀ k, base.left k = base.right k then none
+  else some (prepareDefect terms (constant p base.gamma)
+    (constant p base.normal.1, constant p base.normal.2) (toIntervals p base.left) (toIntervals p base.right))
 
-theorem prepareExactFace_apply (p terms : Nat) (base : FaceData) (a : ℚ) :
-    prepareExactFace p terms base a = verifyExactFace p terms {base with speed := a} := by
+def verifyCachedExactFace (p terms : Nat) (base : FaceData) (cached : Option (DefectEndpoints p))
+    (a : ℚ) : Except FaceRefusal FaceEvidence :=
+  let data := {base with speed := a}
+  match cached with
+  | none => verifyExactFace p terms data
+  | some endpoints =>
+    if admissibleData data then
+      let box := enclosePreparedFace terms (constant p base.gamma)
+        (constant p base.normal.1, constant p base.normal.2) (constant p a)
+        (toIntervals p base.left) (toIntervals p base.right) endpoints
+      if contactCondition data then
+        (contactBounds p box).map fun bounds => ⟨bounds, .contact⟩
+      else
+        (acceptEnclosure box).map fun bounds => ⟨bounds, .interval⟩
+    else if a ≤ 0 then .error .nonpositiveRate
+    else .error .inadmissibleEndpoint
+
+theorem verifyCachedExactFace_eq (p terms : Nat) (base : FaceData) (a : ℚ) :
+    verifyCachedExactFace p terms base (cacheFaceEndpoints p terms base) a =
+      verifyExactFace p terms {base with speed := a} := by
   by_cases same : ∀ k, base.left k = base.right k
-  · simp [prepareExactFace, same]
-  · simp only [prepareExactFace, same, ↓reduceIte, verifyExactFace, checkedContact, verifyFace, encloseFace]
+  · simp [verifyCachedExactFace, cacheFaceEndpoints, same]
+  · simp only [verifyCachedExactFace, cacheFaceEndpoints, same, ↓reduceIte,
+      verifyExactFace, checkedContact, verifyFace, encloseFace]
     split
     · split <;> rfl
     · split <;> rfl
