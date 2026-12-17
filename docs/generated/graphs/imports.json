@@ -967,6 +967,20 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/NativeCheck.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/NativeGreedy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/ReciprocalEntropy.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
       "label": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
       "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
@@ -6403,6 +6417,27 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
       "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

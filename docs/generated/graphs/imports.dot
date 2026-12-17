@@ -137,6 +137,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.Entropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Entropy", path="CFDLean/Exec/FV/Contracts/EulerFace/Entropy.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy", path="CFDLean/Exec/FV/Contracts/EulerFace/ExactEntropy.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" [label="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck", path="CFDLean/Exec/FV/Contracts/EulerFace/NativeCheck.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy" [label="CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy", path="CFDLean/Exec/FV/Contracts/EulerFace/NativeGreedy.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy", path="CFDLean/Exec/FV/Contracts/EulerFace/ReciprocalEntropy.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [label="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", path="CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"];
@@ -914,6 +916,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" -> "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" -> "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy" -> "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy" -> "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy" -> "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" -> "CFDLean.Physics.Euler.Thermodynamics" [kind="import", source_layer="Exec", target_layer="Physics"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];

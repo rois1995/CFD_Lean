@@ -272,6 +272,14 @@ private theorem ceilingWord_sound {bound : ℚ} {seed : Float} {tries : Nat} {ch
       · simp only [ceilingWord, decoded, good, ↓reduceIte] at success
         exact ih success
 
+def roundUpCoefficient (bound : ℚ) : Except WaveRefusal Float :=
+  let estimate := Nat.toFloat bound.num.natAbs / Nat.toFloat bound.den
+  ceilingWord bound estimate 4
+
+theorem roundUpCoefficient_sound {bound : ℚ} {chosen : Float}
+    (success : roundUpCoefficient bound = .ok chosen) :
+    ∃ q, E1.value chosen = some q ∧ 0 < q ∧ bound ≤ q := ceilingWord_sound success
+
 /-- The selected word scales the face transfer. Decode it again before claiming the bound. -/
 def selectWaveBound (p : Nat) (data : FaceData) (length : ℚ) : Except WaveRefusal WaveChoice := do
   unless 0 < length ∧ data.normal.1 ^ (2 : Nat) + data.normal.2 ^ (2 : Nat) = 1 do throw .geometry
@@ -279,8 +287,7 @@ def selectWaveBound (p : Nat) (data : FaceData) (length : ℚ) : Except WaveRefu
   let r := normalData data.gamma data.normal data.right
   let enclosure ← encloseWave p data.gamma l r
   let bound := enclosure.radiusUpper * length
-  let estimate := Nat.toFloat bound.num.natAbs / Nat.toFloat bound.den
-  let coefficient ← ceilingWord bound estimate 4
+  let coefficient ← roundUpCoefficient bound
   let some q := E1.value coefficient | throw .speedRounding
   return ⟨coefficient, q / length, enclosure⟩
 
@@ -297,7 +304,7 @@ theorem selectWaveBound_sound (p : Nat) (data : FaceData) (length : ℚ) {result
   · simp only [geometry] at success
     obtain ⟨enclosure, boxed, success⟩ := faceBind_ok success
     obtain ⟨coefficient, rounded, success⟩ := faceBind_ok success
-    obtain ⟨q, value, positive, dominates⟩ := ceilingWord_sound rounded
+    obtain ⟨q, value, positive, dominates⟩ := roundUpCoefficient_sound rounded
     simp only [value, pure, Except.pure, Except.ok.injEq] at success
     subst result
     refine ⟨⟨q, value, rfl, positive⟩, ?_⟩
