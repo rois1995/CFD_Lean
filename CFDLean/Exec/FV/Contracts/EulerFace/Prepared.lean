@@ -215,8 +215,8 @@ def prepareStage {S : Type} (route : Route S) (policy : SpeedPolicy) (states : A
   let rates := cellRates (m := m) route.indices 2 coefficient
   unless rates.toArray.all (fun x => x.isFinite && 0 ≤ x) do throw "invalid-cell-rate"
   let (rate, cell) := maximumCellRate rates
-  let residual := scatter model route.indices (fun f => (faces[route.faceSlot f]?.map (·.transfer)).getD model.zero)
-  let operation := fvOperator (m := m) model 1 (fun _ _ => residual)
+  let sums := scatterSlots model route.indices (fun f => (faces[route.faceSlot f]?.map (·.transfer)).getD model.zero)
+  let operation := fvOperator (m := m) model 1 (fun _ _ c => sums[route.indices.slot c])
   let forward := fun dt => materialize route (advanceFV (m := m) model operation 0 dt field)
   return ⟨⟨rate, cell, "Euler face rate", 0, 0, forward⟩, faces, rates.toArray⟩
 

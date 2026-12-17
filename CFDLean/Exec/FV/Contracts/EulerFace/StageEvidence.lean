@@ -176,8 +176,9 @@ private def referenceForward {S : Type} (route : Route S) (g dt : ℚ) (volumes 
           rusanov faceModel (1 / 2) (exact.area f)
             (CartesianEuler.pack verified.data.left) (CartesianEuler.pack verified.data.right)
         | _, _ => model.zero
-      let residual := scatter model index flux
-      let operation := fvOperator (m := exact) model 1 (fun _ _ => residual)
+      -- Share the ordered scatter across cell reads.
+      let sums := scatterSlots model index flux
+      let operation := fvOperator (m := exact) model 1 (fun _ _ c => sums[index.slot c])
       exact.cells.map (advanceFV model operation 0 dt field)
     return ⟨input, output, evaluated, cfl, hCfl⟩
   else throw "stage-cfl-mismatch"

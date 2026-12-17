@@ -10,7 +10,10 @@ precision caps, process counts and the 300-second limits are unchanged.
 The shared ordered finite-volume kernel, native guarded driver, tableaux,
 and historical binary64 arithmetic remain authoritative. F7 keeps its
 finite-support rational replay behind the Euler face interface. Review the
-new arithmetic and trace bindings in the exact F7 candidate.
+new arithmetic and trace bindings in the exact F7 candidate. Each stage
+materializes the existing ordered scatter vector once. Reading that vector
+by cell slot is the definition of the existing scatter field, so the
+arithmetic and face order stay fixed.
 
 ## Logarithm
 
