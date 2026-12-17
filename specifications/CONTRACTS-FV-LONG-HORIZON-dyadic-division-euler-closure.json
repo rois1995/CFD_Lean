@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "predecessor": {
+    "observed_revision": "a196647584af7e52331c71a6f14d121246c9cfc1",
+    "observed_tree": "a9ee61b451e348115e9be42596fc6a2a803bdb5f",
+    "sha256": "c193aaf8aa73fa0f4d47b8c0cdaf9cb13c02305a09967210ab58410073d9a0da",
+    "constant_count": 2048
+  },
+  "successor": {
+    "observed_revision": "b0b92544109a7d0d4ed538aa6a6937012d0e6dc3",
+    "observed_tree": "5781d007f03326f82aec55f6960eb32e6f231a73",
+    "sha256": "db5ff626f8e4d4e05f2eca7507ddff4cda1930fcde29d4c301848d0bc44217c1",
+    "constant_count": 2053
+  },
+  "changes": {
+    "CFDLean.Exec.E1.Interval.div": {
+      "predecessor": "fbfe0d63d57f8ac20c1d948fd93bb4e1d3f86460a48ae518abb618326158a2f2",
+      "successor": "596feefd4fb2b1dac7409d636e1c40eaf2dc041669f8e21c93a8d26dc76282ec"
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.divBoundsPositive": {
+      "predecessor": null,
+      "successor": "81f4998abba64404373a63aea80687a9c754d64611e2558a6d8cbe8572e0a292"
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.divFast": {
+      "predecessor": null,
+      "successor": "310a27378425e7dc29e596c04819c8409e8cf98bbda146bdeb08d5fc5cd0a453"
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.divGridCeil": {
+      "predecessor": null,
+      "successor": "bbaaee0b31c9dd5b0be9d7b3aa86829c95a5860a01336ab7a5e99865bc13c686"
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.divGridFloor": {
+      "predecessor": null,
+      "successor": "b893d97407fe858c27ec85acf027f4b3971fcd4bdaee36c9495e50fc2a83d597"
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.roundCorners": {
+      "predecessor": "4bdb0c1cc5e0e25e96a7ae97fde9bd80a7767a3978e0e6859741a919b2d1fcbe",
+      "successor": null
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftDen": {
+      "predecessor": null,
+      "successor": "0f95138b33cedf5b210899b7d14e41976a8d39f0173c84e35e48068085df7a1e"
+    },
+    "_private.CFDLean.Exec.E1.DyadicInterval.0.CFDLean.Exec.E1.Interval.shiftNum": {
+      "predecessor": null,
+      "successor": "51eb83f1357b2eba6021f10de29892fd56cc77f7d9735f032d417ee59e9cbe28"
+    }
+  }
+}
