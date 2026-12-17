@@ -15,6 +15,44 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_f6_dyadic_source_projection_is_exact(self):
+        from unittest.mock import patch
+
+        path = verify.F6_DYADIC_PATH
+        active = verify.read_source(path)
+        predecessor = verify.git_blob(verify.F6_DYADIC_BASE, path)
+        self.assertNotEqual(active, predecessor)
+        self.assertEqual(verify.f6_dyadic_predecessor(path, active), predecessor)
+        self.assertEqual(verify.f6_dyadic_predecessor("CFDLean/Exec/E1/IntervalScalar.lean", active), active)
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "fixed successor"):
+                verify.f6_dyadic_predecessor(path, changed)
+        with patch.object(verify, "F6_DYADIC_SOURCE", verify.F6_DYADIC_BASE):
+            with self.assertRaisesRegex(ValueError, "fixed successor"):
+                verify.f6_dyadic_predecessor(path, active)
+
+    def test_f6_dyadic_euler_ledger_rejects_mutated_bindings(self):
+        from unittest.mock import patch
+
+        path = verify.F6_DYADIC_EULER_LEDGER
+        read = verify.read_source
+        previous = verify.c3_generic_fv1d_archive_record()["euler_executable_closure"]
+        ledger = verify.f6_dyadic_euler_ledger(previous)
+        candidates = (("sha256", "0" * 64), ("constant_count", 0), ("observed_revision", verify.F6_DYADIC_BASE),
+                      ("observed_tree", "0" * 40))
+        for field, value in candidates:
+            changed = ledger | {"successor": ledger["successor"] | {field: value}}
+            with self.subTest(field=field), patch.object(verify, "read_source", side_effect=lambda f:
+                    json.dumps(changed).encode() if f == path else read(f)):
+                with self.assertRaisesRegex(ValueError, "fixed bytes"):
+                    verify.f6_dyadic_euler_ledger(previous)
+        changed = ledger | {"changes": ledger["changes"] | {"foreign.declaration": {
+            "predecessor": "0" * 64, "successor": "1" * 64}}}
+        with patch.object(verify, "read_source", side_effect=lambda f:
+                json.dumps(changed).encode() if f == path else read(f)):
+            with self.assertRaisesRegex(ValueError, "fixed bytes"):
+                verify.f6_dyadic_euler_ledger(previous)
+
     def test_fp3_run_requires_the_exact_merged_scientific_revision_selector(self):
         from unittest.mock import patch
 

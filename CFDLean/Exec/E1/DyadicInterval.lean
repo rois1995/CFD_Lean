@@ -46,25 +46,101 @@ def Encloses (x : Result) (v : ℝ) : Prop :=
 
 @[irreducible] private def endpointCap : ℚ := ((1 : Nat) <<< 1024 : Nat)
 
-private def checked (i : Dyadic) : Result :=
+private def checkedReference (i : Dyadic) : Result :=
   if |i.lo| ≤ endpointCap ∧ |i.hi| ≤ endpointCap then .ok i else .error .endpointLimit
 
+private def checked (i : Dyadic) : Result :=
+  let cap : ℤ := (1 : ℤ) <<< (1024 + i.precision)
+  if |i.lower| ≤ cap ∧ |i.upper| ≤ cap then .ok i else .error .endpointLimit
+
+private theorem endpointBound (p : Nat) (z : ℤ) :
+    |z| ≤ (1 : ℤ) <<< (1024 + p) ↔ |(z : ℚ) / scale p| ≤ endpointCap := by
+  have cap : ((1 : ℤ) <<< (1024 + p) : ℤ) = ((2 : ℤ) ^ (1024 + p)) := by
+    rw [Int.shiftLeft_eq, one_mul]
+  rw [cap, abs_div, abs_of_pos (scale_pos p), div_le_iff₀ (scale_pos p)]
+  have castShift (k : Nat) : ((1 <<< k : Nat) : ℚ) = (2 : ℚ) ^ k := by
+    simp [Nat.shiftLeft_eq, Nat.cast_pow]
+  have capRat : endpointCap * scale p = (2 : ℚ) ^ (1024 + p) := by
+    rw [pow_add, show endpointCap = (2 : ℚ) ^ 1024 by unfold endpointCap; exact castShift 1024]
+    rfl
+  rw [capRat]
+  exact_mod_cast (Iff.rfl : |z| ≤ (2 : ℤ) ^ (1024 + p) ↔ _)
+
+private theorem checked_eq (i : Dyadic) :
+    checked i = checkedReference i := by
+  exact if_congr (and_congr (endpointBound i.precision i.lower) (endpointBound i.precision i.upper)) rfl rfl
+
 private theorem checked_sound {i : Dyadic} {v : ℝ} (h : i.Contains v) : Encloses (checked i) v := by
-  unfold checked
+  rw [checked_eq]
+  unfold checkedReference
   split <;> simp [Encloses, h]
+
+private def floorRat (p : Nat) (q : ℚ) : ℤ :=
+  (q.num <<< p) / (q.den : ℤ)
+
+private theorem floorRat_eq (p : Nat) (q : ℚ) : floorRat p q = ⌊q * scale p⌋ := by
+  rw [floorRat, ← Rat.floor_intCast_div_natCast]
+  congr 1
+  rw [Int.shiftLeft_eq]
+  push_cast
+  rw [← div_mul_eq_mul_div, Rat.num_div_den]
+  rfl
+
+private def ceilRat (p : Nat) (q : ℚ) : ℤ :=
+  - (((-q.num) <<< p) / (q.den : ℤ))
+
+private theorem ceilRat_eq (p : Nat) (q : ℚ) : ceilRat p q = ⌈q * scale p⌉ := by
+  have eq : ceilRat p q = -floorRat p (-q) := rfl
+  rw [eq, floorRat_eq, neg_mul, Int.floor_neg, neg_neg]
+
+private def atGrid (prec : Nat) (n : ℤ) : ℚ := (n : ℚ) / scale prec
+
+private def shiftFloor (p origin : Nat) (n : ℤ) : ℤ :=
+  if p ≤ origin then n >>> (origin - p) else n <<< (p - origin)
+
+private theorem shiftFloor_eq (p origin : Nat) (n : ℤ) :
+    shiftFloor p origin n = ⌊atGrid origin n * scale p⌋ := by
+  unfold atGrid
+  by_cases h : p ≤ origin
+  · rw [shiftFloor, ite_eq_left h, Int.shiftRight_eq_div_pow, ← Rat.floor_intCast_div_natCast]
+    congr 1
+    push_cast
+    have origin_eq : origin = p + (origin - p) := (Nat.add_sub_of_le h).symm
+    unfold scale
+    conv_rhs => rw [origin_eq, pow_add]
+    field_simp
+  · rw [shiftFloor, ite_eq_right h, Int.shiftLeft_eq,
+      ← Int.floor_intCast (R := ℚ) (n * (2 : ℤ) ^ (p - origin))]
+    congr 1
+    push_cast
+    have p_eq : p = origin + (p - origin) := (Nat.add_sub_of_le (Nat.le_of_not_ge h)).symm
+    unfold scale
+    conv_rhs => rw [p_eq, pow_add]
+    field_simp
+
+private def packRounded (p : Nat) (lower upper : ℤ) : Result :=
+  if h : lower ≤ upper then checked ⟨p, lower, upper, h⟩ else .error .invalidParameters
+
+private def roundReference (p : Nat) (lo hi : ℚ) : Result :=
+  let lower := ⌊lo * scale p⌋
+  let upper := ⌈hi * scale p⌉
+  if h : lower ≤ upper then checkedReference ⟨p, lower, upper, h⟩ else .error .invalidParameters
 
 /-- Outward rounding to grid spacing 2⁻ᵖ. -/
 def round (p : Nat) (lo hi : ℚ) : Result :=
-  let lower := ⌊lo * scale p⌋
-  let upper := ⌈hi * scale p⌉
-  if h : lower ≤ upper then checked ⟨p, lower, upper, h⟩ else .error .invalidParameters
+  packRounded p (floorRat p lo) (ceilRat p hi)
+
+private theorem round_eq_reference (p : Nat) (lo hi : ℚ) : round p lo hi = roundReference p lo hi := by
+  simp only [round, floorRat_eq, ceilRat_eq, packRounded, checked_eq, roundReference]
 
 theorem round_encloses (p : Nat) {lo hi : ℚ} {v : ℝ} (hl : (lo : ℝ) ≤ v) (hh : v ≤ (hi : ℝ)) :
     Encloses (round p lo hi) v := by
-  unfold round
+  rw [round_eq_reference]
+  unfold roundReference
   dsimp only
   split
-  · apply checked_sound
+  · rw [← checked_eq]
+    apply checked_sound
     have low : (↑⌊lo * scale p⌋ : ℚ) / scale p ≤ lo :=
       (div_le_iff₀ (scale_pos p)).2 (Int.floor_le _)
     have high : hi ≤ (↑⌈hi * scale p⌉ : ℚ) / scale p :=
@@ -93,7 +169,8 @@ theorem singleton_endpoints {q : ℚ} {i : Dyadic} (h : singleton q = .ok i) : i
   dsimp only at h
   split at h
   next eq =>
-    unfold checked at h
+    rw [checked_eq] at h
+    unfold checkedReference at h
     split at h
     · injection h with h
       subst i
@@ -104,10 +181,77 @@ theorem singleton_endpoints {q : ℚ} {i : Dyadic} (h : singleton q = .ok i) : i
 private def roundCorners (p : Nat) (ac ad bc bd : ℚ) : Result :=
   round p (min (min ac ad) (min bc bd)) (max (max ac ad) (max bc bd))
 
-def add (p : Nat) (x y : Dyadic) : Result := round p (x.lo + y.lo) (x.hi + y.hi)
-def sub (p : Nat) (x y : Dyadic) : Result := round p (x.lo - y.hi) (x.hi - y.lo)
+private theorem round_atGrid (p : Nat) (lo hi : ℤ) :
+    round p (atGrid p lo) (atGrid p hi) = packRounded p lo hi := by
+  simp [round, floorRat_eq, ceilRat_eq, atGrid, div_mul_cancel₀ _ (scale_pos p).ne']
+
+private theorem atGrid_add (p : Nat) (a b : ℤ) : atGrid p (a + b) = atGrid p a + atGrid p b := by
+  simp [atGrid, add_div]
+
+private theorem atGrid_sub (p : Nat) (a b : ℤ) : atGrid p (a - b) = atGrid p a - atGrid p b := by
+  simp [atGrid, sub_div]
+
+def add (p : Nat) (x y : Dyadic) : Result :=
+  if x.precision = p ∧ y.precision = p then packRounded p (x.lower + y.lower) (x.upper + y.upper)
+  else round p (x.lo + y.lo) (x.hi + y.hi)
+
+private theorem add_eq_round (p : Nat) (x y : Dyadic) :
+    add p x y = round p (x.lo + y.lo) (x.hi + y.hi) := by
+  unfold add
+  split
+  next h =>
+    rw [← round_atGrid, atGrid_add, atGrid_add]
+    simp [Dyadic.lo, Dyadic.hi, atGrid, h.1, h.2]
+  · rfl
+
+def sub (p : Nat) (x y : Dyadic) : Result :=
+  if x.precision = p ∧ y.precision = p then packRounded p (x.lower - y.upper) (x.upper - y.lower)
+  else round p (x.lo - y.hi) (x.hi - y.lo)
+
+private theorem sub_eq_round (p : Nat) (x y : Dyadic) :
+    sub p x y = round p (x.lo - y.hi) (x.hi - y.lo) := by
+  unfold sub
+  split
+  next h =>
+    rw [← round_atGrid, atGrid_sub, atGrid_sub]
+    simp [Dyadic.lo, Dyadic.hi, atGrid, h.1, h.2]
+  · rfl
+
 def neg (p : Nat) (x : Dyadic) : Result := round p (-x.hi) (-x.lo)
-def mul (p : Nat) (x y : Dyadic) : Result := roundCorners p (x.lo*y.lo) (x.lo*y.hi) (x.hi*y.lo) (x.hi*y.hi)
+
+private theorem atGrid_mul (p q : Nat) (x y : ℤ) :
+    atGrid p x * atGrid q y = atGrid (p + q) (x * y) := by
+  simp [atGrid, scale, pow_add, Int.cast_mul, div_mul_div_comm]
+
+private theorem atGrid_monotone (p : Nat) : Monotone (atGrid p) := fun _ _ h =>
+  div_le_div_of_nonneg_right (by exact_mod_cast h) (scale_pos p).le
+
+private def shiftCeil (p origin : Nat) (n : ℤ) : ℤ :=
+  -shiftFloor p origin (-n)
+
+private theorem shiftCeil_eq (p origin : Nat) (n : ℤ) :
+    shiftCeil p origin n = ⌈atGrid origin n * scale p⌉ := by
+  simp only [shiftCeil, shiftFloor_eq, atGrid, Int.cast_neg, neg_div, neg_mul, Int.floor_neg, neg_neg]
+
+/-- Products have a common power-of-two denominator, so their integer numerators
+can be ordered before shifting the selected endpoints outwards. -/
+def mul (p : Nat) (x y : Dyadic) : Result :=
+  let ac := x.lower * y.lower
+  let ad := x.lower * y.upper
+  let bc := x.upper * y.lower
+  let bd := x.upper * y.upper
+  let origin := x.precision + y.precision
+  packRounded p (shiftFloor p origin (min (min ac ad) (min bc bd)))
+    (shiftCeil p origin (max (max ac ad) (max bc bd)))
+
+private theorem mul_eq_roundCorners (p : Nat) (x y : Dyadic) :
+    mul p x y = roundCorners p (x.lo*y.lo) (x.lo*y.hi) (x.hi*y.lo) (x.hi*y.hi) := by
+  have products (a b : ℤ) : (a : ℚ) / scale x.precision * ((b : ℚ) / scale y.precision) =
+      atGrid (x.precision + y.precision) (a * b) := atGrid_mul x.precision y.precision a b
+  simp only [mul, roundCorners, round, Dyadic.lo, Dyadic.hi, products,
+    shiftFloor_eq, shiftCeil_eq, floorRat_eq, ceilRat_eq,
+    (atGrid_monotone _).map_min, (atGrid_monotone _).map_max]
+
 def div (p : Nat) (x y : Dyadic) : Result :=
   if y.hi < 0 ∨ 0 < y.lo then roundCorners p (x.lo/y.lo) (x.lo/y.hi) (x.hi/y.lo) (x.hi/y.hi)
   else .error .undefinedDivision
@@ -119,11 +263,13 @@ def maximum (p : Nat) (x y : Dyadic) : Result := round p (max x.lo y.lo) (max x.
 
 theorem add_encloses (p : Nat) {x y : Dyadic} {a b : ℝ} (ha : x.Contains a) (hb : y.Contains b) :
     Encloses (add p x y) (a + b) := by
+  rw [add_eq_round]
   apply round_encloses <;> simp only [Rat.cast_add]
   exacts [add_le_add ha.1 hb.1, add_le_add ha.2 hb.2]
 
 theorem sub_encloses (p : Nat) {x y : Dyadic} {a b : ℝ} (ha : x.Contains a) (hb : y.Contains b) :
     Encloses (sub p x y) (a - b) := by
+  rw [sub_eq_round]
   apply round_encloses <;> simp only [Rat.cast_sub]
   exacts [sub_le_sub ha.1 hb.2, sub_le_sub ha.2 hb.1]
 
@@ -179,6 +325,7 @@ private theorem mul_corners {a b l u v w : ℝ} (ha : l ≤ a ∧ a ≤ u) (hb :
 theorem mul_encloses (p : Nat) {x y : Dyadic} {a b : ℝ} (ha : x.Contains a) (hb : y.Contains b) :
     Encloses (mul p x y) (a*b) := by
   have h := mul_corners ha hb
+  rw [mul_eq_roundCorners]
   apply round_encloses <;> simp only [Rat.cast_min, Rat.cast_max, Rat.cast_mul]
   exacts [h.1, h.2]
 
