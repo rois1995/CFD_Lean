@@ -70,9 +70,14 @@ for an inconclusive interval and exit 4 when a resource cap is exceeded.
 An incomplete run carries no accepted face report. The installation
 matrix records observed entropy, density variation, dissipation,
 timestep and replay cost with the same physical time in each comparison.
-The independent test recomputes the native-face arithmetic and CFL across
-the run and reconstructs the rational reference at the first, middle
-and last steps. The compiled verifier checks every reference stage.
+The independent test samples the frozen initial data and recomputes the
+native face transfers, ordered scatter, FE words and CFL across the run.
+It reconstructs the rational reference at the first, middle and last
+steps. The compiled verifier checks every reference stage. The study
+comparison artifact gives the same-time density, velocity and pressure
+profiles, pairwise cell-weighted L1 distances, the contact spread in
+cells between 5% and 95% of the initial density jump, and the smooth
+wave’s first density-mode amplitude ratio.
 
 See the [contract](../../specifications/CONTRACTS-FV-EULER-FACE-proposal.md)
 and [installed matrix](../../specifications/CONTRACTS-FV-EULER-FACE-matrix.json).

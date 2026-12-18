@@ -3,6 +3,8 @@
 
 import argparse
 import csv
+from copy import deepcopy
+from itertools import combinations
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from functools import lru_cache
@@ -33,12 +35,15 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def case(row):
-    common = MATRIX["common_fixture"]
+def fixture(row):
     fixtures = MATRIX["fixtures"]
     data = fixtures[row["fixture"]]
-    if "from" in data:
-        data = fixtures[data["from"]] | data
+    return fixtures[data["from"]] | data if "from" in data else data
+
+
+def case(row):
+    common = MATRIX["common_fixture"]
+    data = fixture(row)
     dimension = row["dimension"]
     names = ["density", "vx", "vy", "pressure"] if dimension == 2 else ["density", "vx", "pressure"]
     expr = data.get("primitive")
@@ -236,13 +241,89 @@ def endpoint_bits(g, area, left, right, dimension):
     return word(max(endpoint(left), endpoint(right)))
 
 
+def initial_words(row, gamma, n):
+    """Independently sample the frozen midpoint primitives and convert to conserved words."""
+    data = fixture(row)
+    dimension = row["dimension"]
+    points = [(i+.5)/n for i in range(n)]
+    result = []
+    for y in points if dimension == 2 else [0]:
+        for x in points:
+            if "primitive" in data:
+                assert data["primitive"] == ["1+cos(2*pi*x)/16", "1/8+sin(2*pi*x)/32", "1+cos(2*pi*x)/16"]
+                rho = p = 1 + math.cos(2 * math.pi * x) / 16
+                vx = 1/8 + math.sin(2 * math.pi * x) / 32
+                vy = 0.0
+            else:
+                if dimension == 1:
+                    assert data["selector"] == "x < 1/2"
+                    use_left = x < .5
+                else:
+                    assert data["selector"] == "(x < 1/2 and y < 1/2) or (x >= 1/2 and y >= 1/2)"
+                    use_left = (x < .5) == (y < .5)
+                primitive = list(map(lambda value: float(Fraction(value)), data["left" if use_left else "right"]))
+                rho, vx, *transverse, p = primitive
+                vy = transverse[0] if transverse else 0.0
+            mx, my = rho*vx, rho*vy
+            kinetic = .5*rho*vx*vx if dimension == 1 else (mx*vx + my*vy)/2
+            result.append(list(map(word, (rho, mx, my, p/(gamma-1) + kinetic))))
+    return result
+
+
+def native_transfer(gamma, area, coefficient, left, right, dimension):
+    if dimension == 1:
+        def flux(u):
+            rho, mx, _, energy = u
+            p = (gamma-1)*(energy-mx*mx/(2*rho))
+            vx = mx/rho
+            return mx, mx*vx+p, 0.0, (energy+p)*vx
+    else:
+        def flux(u):
+            return physical(gamma, area, u)
+    return [0.5*(fl+fr) - (coefficient*0.5)*(r-l)
+            for fl, fr, l, r in zip(flux(left), flux(right), left, right, strict=True)]
+
+
+def native_forward(inputs, transfers, factor):
+    residual = [[0.0]*4 for _ in inputs]
+    for owner, neighbor, flux in transfers:
+        residual[owner] = [a+b for a,b in zip(residual[owner], flux, strict=True)]
+        residual[neighbor] = [a-b for a,b in zip(residual[neighbor], flux, strict=True)]
+    return [[word(decode(u) - factor*r) for u,r in zip(state, total, strict=True)]
+            for state,total in zip(inputs, residual, strict=True)]
+
+
+def study_profile(row, gamma, initial, final):
+    # The study fixtures are uniform 1D grids. Profiles are in cell-centre order.
+    x = [(i+.5)/len(final) for i in range(len(final))]
+    field = [[float(u[0]), float(u[1]/u[0]), float(pressure(gamma, u))] for u in final]
+    profile = {"x": x, "rho_velocity_pressure": field}
+    if row["fixture"] == "contact":
+        lo, hi = sorted((initial[0][0], initial[-1][0]))
+        width = hi-lo
+        profile["contact_spread_cells_05_95"] = sum(lo+width/20 < u[0] < hi-width/20 for u in final)
+    if row["fixture"] == "smooth":
+        def first_mode(states):
+            return (2/len(x))*math.hypot(
+                sum(float(u[0])*math.cos(2*math.pi*z) for u,z in zip(states,x,strict=True)),
+                sum(float(u[0])*math.sin(2*math.pi*z) for u,z in zip(states,x,strict=True)))
+        profile["initial_density_first_mode"] = first_mode(initial)
+        profile["final_density_first_mode"] = first_mode(final)
+        profile["density_first_mode_ratio"] = profile["final_density_first_mode"]/profile["initial_density_first_mode"]
+    return profile
+
+
 def check_report(row, manifest, executable, case_path):
     expected = row["expected"]
     dimension = row["dimension"]
     n = MATRIX["common_fixture"]["axis_cells"]
     cells = n ** dimension
     volume = Fraction(1, cells)
-    g = Fraction(json.loads(case_path.read_text())["model"]["gamma"])
+    config = json.loads(case_path.read_text())
+    assert config == case(row), "case-fixture"
+    gamma = config["model"]["gamma"]
+    g = Fraction(gamma)
+    expected_initial = initial_words(row, gamma, n)
     assert manifest["schema_version"] == 1 and manifest["status"] == "accepted"
     assert manifest["probe_encoding"] == "ordered-coefficient-and-outcome-v1"
     assert manifest["case_sha256"] == digest(case_path) and manifest["executable_sha256"] == digest(executable)
@@ -268,7 +349,9 @@ def check_report(row, manifest, executable, case_path):
         initial = [rationals(u) for u in stages[0]["input_words"]]
         reference_sample = number in {1, (len(steps)+1)//2, len(steps)}
         ref, native = initial, None
-        if previous is not None:
+        if previous is None:
+            assert stages[0]["input_words"] == expected_initial, "case-initial-words"
+        else:
             assert stages[0]["input_words"] == previous
         for stage_i, stage in enumerate(stages):
             inputs = stage["input_words"]
@@ -285,8 +368,8 @@ def check_report(row, manifest, executable, case_path):
             rate_sums = [0] * cells
             closure = [[0, 0] for _ in range(cells)]
             real_transfers = []
-            incidence = set()
-            for f, ref_bound in zip(faces, stage["reference_face_bounds"], strict=True):
+            native_transfers = []
+            for slot, (f, ref_bound) in enumerate(zip(faces, stage["reference_face_bounds"], strict=True)):
                 i, j = f["owner"], f["neighbor"]
                 area = rationals(f["area_words"])
                 normal = tuple(map(Fraction, f["normal"]))
@@ -294,11 +377,13 @@ def check_report(row, manifest, executable, case_path):
                 assert normal[0]**2 + normal[1]**2 == 1 and (length*normal[0], length*normal[1]) == area
                 assert length == (1 if dimension == 1 else Fraction(1, n))
                 axis = 0 if area[0] else 1
-                assert (i, axis) not in incidence and 0 <= i < cells and 0 <= j < cells and i != j
+                assert slot == axis*cells+i and 0 <= i < cells and normal[axis] == 1
+                y, x = divmod(i, n)
+                expected_neighbor = y*n+(x+1)%n if axis == 0 else ((y+1)%n)*n+x
+                assert j == expected_neighbor
                 for d in range(2):
                     closure[i][d] += area[d]
                     closure[j][d] -= area[d]
-                incidence.add((i, axis))
                 assert f["left_words"] == inputs[i] and f["right_words"] == inputs[j]
                 assert f["precision_bits"] in ([160], [160, 320])
                 l, r = rationals(inputs[i]), rationals(inputs[j])
@@ -311,6 +396,11 @@ def check_report(row, manifest, executable, case_path):
                 if reference_sample:
                     check_bounds(g, normal, speed, ref[i], ref[j], ref_bound)
                     real_transfers.append((i, j, transfers(g, area, coefficient, ref[i], ref[j])))
+                float_transfer = native_transfer(gamma, tuple(map(decode, f["area_words"])),
+                                                 decode(f["coefficient_word"]), list(map(decode, f["left_words"])),
+                                                 list(map(decode, f["right_words"])), dimension)
+                assert f["transfer_words"] == list(map(word, float_transfer)), "native-face-transfer"
+                native_transfers.append((i, j, float_transfer))
                 oracle = transfers(g, area, coefficient, l, r)
                 for observed, exact in zip(rationals(f["transfer_words"]), oracle, strict=True):
                     assert abs(observed - exact) <= Fraction(1, 2**40) * (1 + abs(exact))
@@ -378,7 +468,8 @@ def check_report(row, manifest, executable, case_path):
                 assert stage["exact_step_forward_sha256"] == exact_hash(ref)
                 if stage_i == 1:
                     ref = blend(initial, ref, Fraction(3, 4), Fraction(1, 4))
-            native = stage["forward_words"]
+            native = native_forward(inputs, native_transfers, dt_float/float(volume))
+            assert stage["forward_words"] == native, "native-fe-output"
         if len(stages) == 3:
             native = [[word((1/3)*decode(x) + (2/3)*decode(y))
                        for x, y in zip(u, v, strict=True)]
@@ -404,7 +495,7 @@ def check_report(row, manifest, executable, case_path):
             assert pressure(g, l) != pressure(g, r) and record["bounds"]["evidence"].endswith(".interval")
     first = [rationals(u) for u in steps[0]["stages"][0]["input_words"]]
     last = [rationals(u) for u in steps[-1]["output_words"]]
-    return {
+    metrics = {
         "maximum_face_speed": float(max_speed), "stage_cfl": float(max_cfl),
         "recorded_time": float(target), "entropy_diagnostic": float(decimal(volume) * (sum(entropy(g, u) for u in last) -
                                                                                       sum(entropy(g, u) for u in first))),
@@ -415,6 +506,9 @@ def check_report(row, manifest, executable, case_path):
         "reference_oracle_steps": sorted({1, (len(steps)+1)//2, len(steps)}),
         "first_stop": None, "timestep_range": [min(decode(s["dt_word"]) for s in steps), max(decode(s["dt_word"]) for s in steps)],
     }
+    if row["id"].startswith("study-"):
+        metrics["profile"] = study_profile(row, g, first, last)
+    return metrics
 
 def mutate(row_id, path):
     if row_id == "report-byte-cap":
@@ -561,6 +655,24 @@ def run_row(row, install, evidence, baseline):
                 assert result["verified"] is True and result["status"] == "accepted"
                 manifest = json.loads(report_path.read_text())
                 receipt["metrics"] = check_report(row, manifest, executable, case_path)
+                if row_id == "mild-1d-fe-endpoints":
+                    initial_swap = deepcopy(manifest)
+                    initial_state = initial_swap["steps"][0]["stages"][0]["input_words"]
+                    initial_state[:] = [initial_state[0][:] for _ in initial_state]
+                    output_swap = deepcopy(manifest)
+                    first_step = output_swap["steps"][0]
+                    for states in (first_step["stages"][0]["forward_words"], first_step["output_words"]):
+                        states[0][0] = word(1.25)
+                    rejected = []
+                    for altered, reason in ((initial_swap, "case-initial-words"), (output_swap, "native-fe-output")):
+                        try:
+                            check_report(row, altered, executable, case_path)
+                        except AssertionError as error:
+                            assert error.args == (reason,), error
+                            rejected.append(reason)
+                        else:
+                            raise AssertionError(f"independent oracle accepted {reason}")
+                    receipt["independent_oracle_refusals"] = rejected
                 if row_id == "mild-2d-fe-greedy":
                     first_faces = manifest["steps"][0]["stages"][0]["faces"]
                     face = next(f for f in first_faces if f["left_words"] != f["right_words"] and f["normal"] == ["1", "0"])
@@ -631,6 +743,25 @@ def check_comparisons(evidence):
             assert left[:2] == right[:2] and left[3] == right[3]
         assert any(l[3] and Fraction(r[2]) < Fraction(l[2])
                    for l, r in zip(wave["initial_face_speeds"], greedy["initial_face_speeds"], strict=True))
+    assert receipts["mild-1d-fe-endpoints"]["independent_oracle_refusals"] == ["case-initial-words", "native-fe-output"]
+    studies = {}
+    for family in ("contact", "shock", "expansion", "smooth"):
+        rows = {policy: receipts[f"study-{family}-{policy}"]["metrics"]
+                for policy in ("endpoints", "wave-bound", "greedy")}
+        times = {row["recorded_time"] for row in rows.values()}
+        assert len(times) == 1
+        profiles = {policy: row["profile"] for policy, row in rows.items()}
+        x = profiles["endpoints"]["x"]
+        assert x and all(p["x"] == x and len(p["rho_velocity_pressure"]) == len(x) for p in profiles.values())
+        distances = {}
+        for (a, pa), (b, pb) in combinations(profiles.items(), 2):
+            distances[f"{a} versus {b}"] = {
+                name: sum(abs(u[k]-v[k]) for u,v in
+                          zip(pa["rho_velocity_pressure"], pb["rho_velocity_pressure"], strict=True))/len(x)
+                for k, name in enumerate(("density", "velocity", "pressure"))
+            }
+        studies[family] = {"time": times.pop(), "profiles": profiles, "pairwise_cell_L1": distances}
+    put_json(evidence / "study-comparisons.json", studies)
     put_json(evidence / "matrix-summary.json", receipts)
 
 
