@@ -6,14 +6,12 @@ indexed cells in a rectangular or sheared Cartesian mesh. Select it
 with `boundary_condition.kind = "euler-physical-v1"`. Use a fixed
 positive timestep, FE or SSPRK3, and `cfl_max` at most one half.
 
-The F8 CI install-test artifact contains `f8-product.tar` and its
-SHA-256 file. From a writable directory outside the checkout, verify
-and unpack the archive, then use its compiled drivers.
+From a writable directory, set `install_dir` to the absolute path of the
+installed package. To use the F8 CI install-test artifact instead, run
+`sha256sum -c f8-product.tar.sha256`, unpack `f8-product.tar` and set
+`install_dir` to the unpacked `f8-product` directory.
 
 ```bash
-sha256sum -c f8-product.tar.sha256
-tar -xf f8-product.tar
-install_dir="$PWD/f8-product"
 case_file="$install_dir/share/cfdlean/f8/channel-2d-ssprk3.json"
 "$install_dir/bin/fv2d" --case "$case_file" --output channel
 "$install_dir/bin/fv2d" --case "$case_file" --f8-verify channel

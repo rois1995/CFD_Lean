@@ -49,6 +49,25 @@ F6_CHECKERS = {
     ("fv2d", "burgers"): "certifyBurgersCartesianSegments_sound",
     ("fv2d", "euler"): "certifyEulerCartesianSegments_sound",
 }
+EULER_SCOPES = {
+    "f7": ("certificate", "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound",
+           "cd62576ff331e0915db8c6bc22b5b219ba505596741bdb8f40ea95d33e5656b5",
+           "08f731818d55730aa9dff28c671b58636f1d46f3594b679d2e1187f7e352baee"),
+    "f8": ("certified", "CFDLean.Exec.FV.Contracts.EulerBoundary.verifyBoundaryRun_sound",
+           "ca52ecd1957fd0072a6ea81d79baae822b1bed98ccfd3a1b0c5de2d9c0b0a102",
+           "ee97c2daf0d90a82e9247982c8b5948ea200672958dcb3a055777f3850ed4eb8"),
+}
+
+EULER_REVIEWS = {
+    "f7": ("e46bfb6d7b3bcc340eaa96f27f84b9fe871f8e76", "848df82a6d45fcc9087effd757c2d63a2cafc143e0db10b33e9a6b5e24cf15f8"),
+    "f8": ("710824e6eb052f691ba274d0ac0df3f9c25d10d9", "8998f8b6b833cd370ad2c818a8db3dbf559b630a5a20ce13bd515e9eb05aef39"),
+}
+
+EULER_PROOF = {
+    "f7": ("f7-euler-face-policies.md", "FACE", "FV-EULER-FACE-Freeze.md"),
+    "f8": ("f8-euler-boundaries.md", "BOUNDARY", "FV-EULER-BOUNDARY-Freeze.md"),
+}
+
 RELEASE_REVIEWS = {
     "composition": ("4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2", "d599a513733d200918081c2cc747b35c2b87ea84e7efe294ee1df1efa0bdcf67"),
     "fp3": ("0e72aed15663f3a4b610f1ebb31bd58fca9519f7", "d88dc350985d9f1f2fdd46f95dca9faa6de95961703a722ee47dc2074989ec6e"),
@@ -267,11 +286,17 @@ def method_bindings(payload, files, source):
         require((payload / "metadata/product-version.txt").read_text().strip() == source["version"],
                 "F6 product version differs from the source identity")
         methods.update(f6_methods(payload, files))
+    if includes_euler_matrices(source):
+        methods.update(euler_methods(payload, files))
     return methods
 
 
 def includes_f6(source):
     return tuple(map(int, source["version"][1:].split("."))) >= (0, 5, 0)
+
+
+def includes_euler_matrices(source):
+    return tuple(map(int, source["version"][1:].split("."))) >= (0, 6, 0)
 
 
 def package_binaries(source):
@@ -280,6 +305,8 @@ def package_binaries(source):
 
 def package_reviews(source):
     reviews = RELEASE_REVIEWS | ({"f6": F6_REVIEW} if includes_f6(source) else {})
+    if includes_euler_matrices(source):
+        reviews.update(EULER_REVIEWS)
     return {key: {"commit": commit, "verdict_sha256": verdict} for key, (commit, verdict) in reviews.items()}
 
 
@@ -291,6 +318,14 @@ def package_required_files(source):
                       "proof/reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md",
                       "proof/specifications/CONTRACTS-FV-LONG-HORIZON-results.json",
                       "proof/specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"})
+    if includes_euler_matrices(source):
+        files.add("share/cfdlean/f8/guides/upgrade-v0.6.md")
+        for family, (guide, scope, freeze) in EULER_PROOF.items():
+            share = f"share/cfdlean/{family}"
+            files.update({f"{share}/acceptance-matrix.json", f"{share}/guides/{guide}",
+                          f"proof/specifications/CONTRACTS-FV-EULER-{scope}-proposal.md",
+                          f"proof/specifications/CONTRACTS-FV-EULER-{scope}-results.json",
+                          f"proof/reviews/CONTRACTS/{freeze}"})
     return files
 
 
@@ -365,6 +400,101 @@ def f6_methods(payload, files):
     return methods
 
 
+def euler_methods(payload, files):
+    methods = {}
+    for family, (kind, theorem, matrix_hash, cases_hash) in EULER_SCOPES.items():
+        share = f"share/cfdlean/{family}"
+        matrix_path = f"{share}/acceptance-matrix.json"
+        require(files[matrix_path]["sha256"] == matrix_hash, f"{family}: matrix differs from the accepted scope")
+        matrix = read_json(payload / matrix_path)
+        cases = {row["case"] for row in matrix["rows"]}
+        installed = {name for name in files if name.startswith(f"{share}/") and name.endswith(".json")}
+        require(installed == cases | {matrix_path}, f"{family}: installed cases differ from the accepted scope")
+        case_digests = {name: files[name]["sha256"] for name in cases}
+        require(hashlib.sha256(canonical_json(case_digests)).hexdigest() == cases_hash,
+                f"{family}: installed case bytes differ from the accepted fixtures")
+        rows = [row for row in matrix["rows"] if row["kind"] == kind]
+        suffixes = (".json",) if family == "f7" else (".json", ".trace.json", ".verified.json")
+        expected = {f"replay/{family}/{row['id']}{suffix}" for row in rows for suffix in suffixes}
+        require(expected == {name for name in files if name.startswith(f"replay/{family}/")},
+                f"{family}: qualification receipts are incomplete or unexpected")
+        for row in rows:
+            row_id = row["id"]
+            stem = f"replay/{family}/{row_id}"
+            replay = f"{stem}.json"
+            receipt = read_json(payload / replay)
+            exe = "bin/" + Path(row["driver"]).name
+            case_path = row["case"]
+            executable_hash = files[exe]["sha256"]
+            case_hash = case_digests[case_path]
+            require(receipt.get("row", receipt.get("id")) == row_id
+                    and receipt["executable_sha256"] == executable_hash
+                    and receipt["case_sha256"] == case_hash,
+                    f"{row_id}: receipt is from a different case or native executable")
+            for command, expected_argv in zip(receipt["commands"][:2], row["commands"], strict=True):
+                argv = command["argv"]
+                if family == "f8" and len(argv) == len(expected_argv):
+                    # Only the executable and case paths are qualified by the installation root.
+                    require(Path(argv[0]).is_absolute() and Path(argv[2]).is_absolute()
+                            and Path(argv[0]).parts[-2:] == Path(exe).parts
+                            and Path(argv[2]).parts[-len(Path(case_path).parts):] == Path(case_path).parts,
+                            f"{row_id}: wrong installed command path")
+                    argv = [exe, argv[1], case_path, *argv[3:]]
+                require(argv == expected_argv and command["exit_code"] == 0,
+                        f"{row_id}: receipt is missing a successful frozen command")
+            if family == "f7":
+                report = receipt["result"]
+                metrics = receipt["metrics"]
+                expected_row = row["expected"]
+                integrator = "forward-euler" if row["integrator"] == "fe" else row["integrator"]
+                require(receipt["kind"] == kind and is_hex(receipt["report_sha256"], 64)
+                        and report["status"] == "accepted" and report["verified"] is True
+                        and report["case_sha256"] == case_hash and report["executable_sha256"] == executable_hash
+                        and report["schema_version"] == 1 and report["dimension"] == row["dimension"]
+                        and report["integrator"] == integrator
+                        and report["requested_policy"] == report["actual_policy"] == row["policy"]
+                        and report["guarantee"] == "exact-real-fe-and-ssprk3-face-evidence"
+                        and report["steps_verified"] >= expected_row.get("minimum_steps", 1)
+                        and metrics["first_stop"] is None
+                        and Fraction(metrics["recorded_time"]) == Fraction(expected_row["target_time"])
+                        and Fraction(metrics["stage_cfl"])
+                            <= Fraction(expected_row.get("maximum_native_normalized_cfl", "1/2")),
+                        f"{row_id}: missing accepted F7 replay at the declared scope")
+                details = {"level": report["guarantee"], "policy": report["actual_policy"],
+                           "integrator": integrator, "covered_steps": report["steps_verified"]}
+            else:
+                trace_file, verified_file = f"{stem}.trace.json", f"{stem}.verified.json"
+                trace = read_json(payload / trace_file)
+                run = trace["run"]
+                run_bytes = json.dumps(run, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                                       separators=(",", ":")).encode()
+                verified = read_json(payload / verified_file)
+                config = row["configuration"]
+                integrator = "forward-euler" if config["integrator"] == "fe" else config["integrator"]
+                require(trace["schema_version"] == verified["schema_version"] == 1
+                        and trace["status"] == "complete" and verified["status"] == "verified"
+                        and run["evidence"] == "per-step-real" and verified["level"] == "per-step-real-and-native-replay"
+                        and run["case_sha256"] == case_hash and run["executable_sha256"] == executable_hash
+                        and run["mesh"]["dimension"] == row["dimension"]
+                        and run["boundary_policy"] == "euler-physical-v1"
+                        and run["method_used"] == run["method_requested"] == integrator
+                        and run["reconstruction_used"] == run["reconstruction_requested"] == "first-order"
+                        and run["flux"] == "rusanov"
+                        and len(run["steps"]) == run["prefix"] == verified["steps_verified"] == config["steps"]
+                        and Fraction(run["time_exact"]) == Fraction(row["expected"]["time"])
+                        and trace["trace_sha256"] == verified["trace_sha256"] == hashlib.sha256(run_bytes).hexdigest()
+                        and receipt["result"]["trace_file_sha256"] == files[trace_file]["sha256"],
+                        f"{row_id}: missing verified F8 replay at the declared scope")
+                details = {"level": verified["level"], "integrator": integrator,
+                           "covered_steps": verified["steps_verified"], "exact_time": run["time_exact"],
+                           "trace": trace_file, "trace_sha256": files[trace_file]["sha256"],
+                           "verified": verified_file, "verified_sha256": files[verified_file]["sha256"]}
+            methods[f"{family}-{row_id}"] = binding(files, exe, replay, theorem, EULER_REVIEWS[family][0], family) | details | {
+                "case": case_path, "case_sha256": case_hash,
+            }
+    return methods
+
+
 def inventory(payload):
     source = source_metadata(payload)
     binaries = package_binaries(source)
@@ -375,6 +505,8 @@ def inventory(payload):
         if path.is_dir():
             continue
         allowed_share = includes_f6(source) and name.startswith(f"{F6_SHARE}/")
+        if includes_euler_matrices(source):
+            allowed_share |= any(name.startswith(f"share/cfdlean/{family}/") for family in EULER_SCOPES)
         require(path.is_file() and (name in binaries or allowed_share or name.split("/", 1)[0] in
                 {"metadata", "logs", "proof", "records", "replay"}), f"unexpected payload member {name}")
         files[name] = {"sha256": sha256(path), "size": path.stat().st_size,

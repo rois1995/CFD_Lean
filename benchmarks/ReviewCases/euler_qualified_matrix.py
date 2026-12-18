@@ -1,0 +1,89 @@
+"""Repeat the frozen F7 and F8 Euler cases on a packaged pair of drivers."""
+
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import f7_matrix
+
+ROOT = f7_matrix.ROOT
+sys.path.insert(0, str(ROOT / "scripts"))
+import check_f8_installed as f8_matrix
+from qualified_release import require, sha256
+
+
+FAMILIES = {
+    "f7": (f7_matrix.MATRIX, Path(f7_matrix.__file__), f7_matrix.stage_cases, "certificate"),
+    "f8": (f8_matrix.MATRIX, Path(f8_matrix.__file__), f8_matrix.stage_cases, "certified"),
+}
+
+
+def stage_cases(payload):
+    for _, _, stage, _ in FAMILIES.values():
+        stage(payload)
+    for family, guide in (("f7", "f7-euler-face-policies.md"), ("f8", "f8-euler-boundaries.md")):
+        target = payload / "share/cfdlean" / family / "guides"
+        target.mkdir()
+        content = (ROOT / "docs/guides" / guide).read_text()
+        if family == "f7":
+            content = content.replace("../../specifications/CONTRACTS-FV-EULER-FACE-matrix.json",
+                                      "../acceptance-matrix.json")
+            content = content.replace("../../specifications/CONTRACTS-FV-EULER-FACE-proposal.md",
+                                      "../../../../proof/specifications/CONTRACTS-FV-EULER-FACE-proposal.md")
+        (target / guide).write_text(content)
+
+    migration = (ROOT / "docs/guides/upgrade-v0.6.md").read_text()
+    migration = migration.replace("(f7-euler-face-policies.md)", "(../../f7/guides/f7-euler-face-policies.md)")
+    (payload / "share/cfdlean/f8/guides/upgrade-v0.6.md").write_text(migration)
+
+
+def run_matrix(installation, evidence, *, workers=1, baselines=None):
+    """Run all rows with baselines, or the positive qualification subset before assembly."""
+    fingerprints = {}
+    for family, (matrix, script, _, certificate_kind) in FAMILIES.items():
+        directory = evidence / family
+        directory.mkdir(parents=True, exist_ok=True)
+        args = ["--install", str(installation)]
+        if baselines is not None:
+            baseline = baselines[family]
+            require(all((baseline / exe).is_file() for exe in ("fv1d", "fv2d")),
+                    f"{family}: historical comparison binaries are missing")
+            args += ["--baseline-binaries", str(baseline)]
+        rows = [row for row in matrix["rows"] if baselines is not None or row["kind"] == certificate_kind]
+
+        def run(row):
+            row_id = row["id"]
+            receipt_dir = directory / row_id
+            receive = receipt_dir if family == "f7" else directory
+            limits = ["--scope", "--quiet", "-p", f"MemoryMax={row['memory_mib']}M", "-p", "MemorySwapMax=0"]
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                scope = ["sudo", "-n", "systemd-run", *limits, "sudo", "-n", "-u", f"#{os.getuid()}"]
+            else:
+                scope = ["systemd-run", "--user", *limits]
+            print(f"{family}: {row_id}", file=sys.stderr, flush=True)
+            subprocess.run([*scope, sys.executable, str(script), "--row", row_id,
+                            "--evidence", str(receive), *args], check=True)
+            return row_id, sha256(receipt_dir / "receipt.json")
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            fingerprints[family] = dict(pool.map(run, rows))
+        if baselines is not None:
+            subprocess.run([sys.executable, str(script), "--compare", "--evidence", str(directory)], check=True)
+    return fingerprints
+
+
+def capture_certificates(payload, evidence, workers):
+    stage_cases(payload)
+    fingerprints = run_matrix(payload, evidence, workers=workers)
+    for family, rows in fingerprints.items():
+        destination = payload / "replay" / family
+        destination.mkdir(parents=True, exist_ok=True)
+        for row_id in rows:
+            source = evidence / family / row_id
+            shutil.copyfile(source / "receipt.json", destination / f"{row_id}.json")
+            if family == "f8":
+                shutil.copyfile(source / "verify.stdout", destination / f"{row_id}.verified.json")
+                shutil.copyfile(source / "f8-trace.json", destination / f"{row_id}.trace.json")

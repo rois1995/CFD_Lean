@@ -136,6 +136,26 @@ python3 benchmarks/ReviewCases/qualified_release_install.py \
   --f6-full --f6-evidence "$PRIVATE_STAGE/f6-install-receipts"
 ```
 
+For the technical v0.6.0 check, supply both historical comparison
+directories. Each directory contains `fv1d` and `fv2d` built from the
+baseline revision specified in its frozen matrix. Name the directories
+`f7` and `f8` inside the path passed to `--euler-baselines`. The harness
+installs the selected bundle first and exercises both Euler matrices
+from temporary writable directories. The F7/F8 digests and row outcomes
+are retained separately from the F6 receipts.
+
+```bash
+python3 benchmarks/ReviewCases/qualified_release_install.py \
+  --native-bundle "$CURRENT_TEST_BUNDLE" \
+  --previous-native-bundle "$PREVIOUS_TEST_BUNDLE" \
+  --f6-full --f6-evidence "$PRIVATE_STAGE/f6-install-receipts" \
+  --euler-baselines "$PRIVATE_STAGE/baselines" \
+  --euler-evidence "$PRIVATE_STAGE/euler-install-receipts"
+```
+
+Installed users can generate and verify their own traces with the commands
+in the [v0.6.0 migration guide](upgrade-v0.6.md).
+
 For authority acceptance, use the actual delivered package with the
 approved trust anchor before exercising its installed `fv1d`. Record
 the installer-reported manifest digest, the saved run's executable
