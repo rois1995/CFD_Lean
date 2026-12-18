@@ -119,8 +119,10 @@ Rollback requires the earlier records to still be present.
 The complete installed-native smoke uses an isolated staging root and
 an ephemeral test signer. It runs actual FP3, HO64 MUSCL and HO64 WENO
 cases, swaps the method records in a test namespace, then tests
-withdrawal. Run it from the source checkout that produced the draft
-bundle.
+withdrawal. Run the command for your bundle version from the source
+checkout that produced it.
+
+Use this command for a draft bundle from a release before v0.6.0.
 
 ```bash
 python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$DRAFT_BUNDLE"
@@ -153,6 +155,16 @@ the replay receipt. Each F8 method record links the native trace and
 replay receipt. Package validation checks the native and reference
 stage schedules against the fixed schedule in the shipped case. Both
 families link each method's theorem to its accepted binding map.
+
+Use this command for a fresh v0.6.0 installation.
+
+```bash
+python3 benchmarks/ReviewCases/qualified_release_install.py \
+  --native-bundle "$CURRENT_TEST_BUNDLE" \
+  --f6-evidence "$PRIVATE_STAGE/f6-install-receipts" \
+  --euler-baselines "$PRIVATE_STAGE/baselines" \
+  --euler-evidence "$PRIVATE_STAGE/euler-install-receipts"
+```
 
 Use a v0.5.0 draft fixture as the predecessor of a v0.6.0 draft fixture.
 Use the previous tagged bundle for a tagged v0.6.0 test. The installer
