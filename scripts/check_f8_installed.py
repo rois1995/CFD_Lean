@@ -392,6 +392,56 @@ def check_native_external(gamma,mesh,stage,specification):
         assert all(abs(x-y) <= Q(1,2**44)*(1+abs(y)) for x,y in zip(actual,flux,strict=True)), "native-boundary-transfer"
 
 
+def native_rates(mesh, stage):
+    rates = [0.0]*len(mesh["volumes"])
+    for edge, face in zip(mesh["inside"],stage["interior"],strict=True):
+        coefficient = decode(face["coefficient_word"])
+        rates[edge["owner"]] += coefficient
+        rates[edge["neighbour"]] += coefficient
+    for edge, face in zip(mesh["outside"],stage["boundary"],strict=True):
+        rates[edge["owner"]] += decode(face["coefficient_word"])
+    return [rate/(2*decode(volume)) for rate,volume in zip(rates,mesh["volumes"],strict=True)]
+
+
+def check_schedule(data, run):
+    time = data["time"]
+    dt = time["dt"]
+    exact_dt = Q(dt)
+    expected_labels = [0] if time["integrator"] == "fe" else [0,1,2,3,4]
+    assert run["method_requested"] == run["method_used"] == ("forward-euler" if time["integrator"] == "fe" else "ssprk3")
+    assert len(run["steps"]) == time["steps"], "schedule-length"
+    for index, step in enumerate(run["steps"]):
+        start = index*exact_dt
+        assert step["step"] == index and Q(step["start_time_exact"]) == start, "schedule-start"
+        assert Q(decode(step["start_time_word"])) == start and step["dt_word"] == word(dt), "native-schedule"
+        stages = step["native"]["stages"]
+        assert [x["label"] for x in stages] == expected_labels
+        for stage in stages:
+            label = stage["label"]
+            if label in {2,4}:
+                assert stage["kind"] == "blend" and "boundary" not in stage
+            else:
+                stage_time = start + {0:0,1:1,3:Q(1,2)}[label]*exact_dt
+                assert Q(decode(stage["time_word"])) == stage_time, "native-stage-time"
+    final = time["steps"]*exact_dt
+    assert Q(run["time_exact"]) == Q(decode(run["time_word"])) == final, "schedule-end"
+
+
+def check_entropy_ledger(ref, dt, weights):
+    stages = [x for x in ref["stages"] if "time_remainder" in x]
+    remainder = sum(w*Q(x["time_remainder"]["upper"]) for w,x in zip(weights,stages,strict=True))
+    dissipation = sum(w*max(0,Q(x["interior_dissipation"]["lower"])) for w,x in zip(weights,stages,strict=True))
+    assert Q(ref["remainder_upper"]) == remainder, "entropy-remainder"
+    assert Q(ref["dissipation_lower"]) == dissipation, "entropy-dissipation"
+    assert Q(ref["certified_entropy_balance_upper"]) == remainder - dt*dissipation, "entropy-certified-upper"
+    for end, other in (("lower","upper"),("upper","lower")):
+        patches = [dt*sum(w*Q(x[end]) for w,x in zip(weights,patch,strict=True))
+                   for patch in zip(*(x["patch_entropy"] for x in stages),strict=True)]
+        assert patches == [Q(x[end]) for x in ref["integrated_patch_entropy"]], "entropy-patch-integral"
+        observed = Q(ref["entropy_at_final"][end])-Q(stages[0]["entropy_before"][other])+sum(patches)
+        assert Q(ref["observed_entropy_balance"][end]) == observed, "entropy-observed-balance"
+
+
 def check_exact_reference(row,run):
     gamma, = exact_words([run["gamma_word"]])
     mesh = run["mesh"]
@@ -430,6 +480,9 @@ def check_exact_reference(row,run):
             assert Q(decode(model_stage["time_word"])) == expected_time, "native-stage-time"
             assert model_stage["input_words"] == native_state
             check_native_external(gamma,mesh,model_stage,specification)
+            actual_rates = native_rates(mesh,model_stage)
+            assert model_stage["local_rate_words"] == list(map(word,actual_rates)), "native-cell-rates"
+            assert float(dt)*max(actual_rates) <= float(limit), "native-cfl"
             native_state = native_forward_words(mesh,model_stage,float(dt))
             assert model_stage["output_words"] == native_state, "native-fe-output"
             if mesh["dimension"] == 1:
@@ -467,7 +520,7 @@ def check_exact_reference(row,run):
             state = [tuple(x-dt*y/volume for x,y in zip(u,residual,strict=True))
                      for u,residual,volume in zip(state,net,volumes,strict=True)]
             assert reference_stage["output_sha256"] == exact_hash(state)
-            assert amounts(state) == list(map(Q,reference_stage["amount_after"]))
+            assert amounts(state) == list(map(Q,reference_stage["amount_after"])), "exact-amount-after"
             assert all(q[0] > 0 and pressure(gamma,q) > 0 for q in state)
         assert ref["output_sha256"] == exact_hash(state)
         previous_output = native[-1]["output_words"]
@@ -518,20 +571,50 @@ def native_patch_integrals(run):
     patch_slots = {name: index for index, name in enumerate(run["patches"])}
     incidence_patches = [patch_slots[face["patch"]] for face in run["mesh"]["outside"]]
     accumulated = [[Q(0) for _ in range(4)] for _ in patch_slots]
+    volumes = exact_words(run["mesh"]["volumes"])
+
+    def amounts(words):
+        return [sum(v*q[k] for v,q in zip(volumes,map(exact_words,words),strict=True)) for k in range(4)]
+
+    before = amounts(run["initial_words"])
+    weights = (Q(1),) if run["method_used"] == "forward-euler" else (Q(1,6),Q(1,6),Q(2,3))
     for step in run["steps"]:
         dt = Q(decode(step["dt_word"]))
-        stages = [stage for stage in step["native"]["stages"] if "boundary" in stage]
-        weights = (Q(1),) if run["method_used"] == "forward-euler" else (Q(1,6),Q(1,6),Q(2,3))
+        native = step["native"]
+        ledger = native["ledger"]
+        stages = [stage for stage in native["stages"] if "boundary" in stage]
         integrated = [[Q(0) for _ in range(4)] for _ in patch_slots]
+        scale = [Q(0)]*4
         for stage, weight in zip(stages, weights, strict=True):
+            exact_patches = [[Q(0) for _ in range(4)] for _ in patch_slots]
+            native_patches = [[0.0]*4 for _ in patch_slots]
             for face, patch_index in zip(stage["boundary"], incidence_patches, strict=True):
-                for k, transfer in enumerate(face["transfer_words"]):
-                    integrated[patch_index][k] += dt * weight * Q(decode(transfer))
-        actual = step["native"]["ledger"]["integrated_transfers_by_patch"]
-        assert integrated == [list(map(Q, record)) for record in actual]
+                for k, transfer in enumerate(map(decode,face["transfer_words"])):
+                    exact_patches[patch_index][k] += Q(transfer)
+                    native_patches[patch_index][k] += transfer
+            assert stage["patch_transfer_words"] == [list(map(word,x)) for x in native_patches], "native-patch-words"
+            for total, patch in zip(integrated,exact_patches,strict=True):
+                for k, value in enumerate(patch):
+                    total[k] += dt*weight*value
+                    scale[k] += dt*weight*abs(value)
+        actual = ledger["integrated_transfers_by_patch"]
+        assert integrated == [list(map(Q, record)) for record in actual], "native-patch-integral"
+        assert before == list(map(Q,ledger["amount_before"])), "native-amount-before"
+        after = list(map(Q,ledger["amount_after"]))
+        if "output_words" in native["stages"][-1]:
+            assert after == amounts(native["stages"][-1]["output_words"]), "native-amount-after"
+        residual = [y-x+sum(p[k] for p in integrated) for k,(x,y) in enumerate(zip(before,after,strict=True))]
+        normalized = [abs(r)/(1+abs(x)+abs(y)+v) for r,x,y,v in zip(residual,before,after,scale,strict=True)]
+        assert residual == list(map(Q,ledger["signed_component_defect"])), "native-signed-defect"
+        assert normalized == list(map(Q,ledger["normalized_component_defect"])), "native-normalized-defect"
+        assert all(x <= Q(1,68719476736) for x in normalized), "native-component-budget"
+        before = after
         for total, row in zip(accumulated, integrated, strict=True):
             for k, value in enumerate(row):
                 total[k] += value
+        if step["reference"] is not None:
+            check_entropy_ledger(step["reference"],dt,weights)
+    assert before == amounts(run["final_words"]), "native-final-amount"
     return {name:list(map(str,accumulated[index])) for name,index in patch_slots.items()}
 
 
@@ -601,6 +684,7 @@ def check_run(row, report):
     assert Q(run["time_exact"]) == Q(row["expected"]["time"])
     assert hashlib.sha256(json_bytes(run)).hexdigest() == report["trace_sha256"]
     assert run["reconstruction_used"] == "first-order" and run["boundary_policy"] == "euler-physical-v1"
+    check_schedule(case(row),run)
     if row["kind"] == "empirical":
         return check_vortex(row,run)
     assert run["evidence"] == "per-step-real"
@@ -659,14 +743,51 @@ def check_independent_mutations(row, original):
     def patch_integral(run):
         run["steps"][0]["native"]["ledger"]["integrated_transfers_by_patch"][1] = ["123"]*4
 
+    def translated_clock(run):
+        for step in run["steps"]:
+            step["start_time_exact"] = str(Q(step["start_time_exact"])+1)
+            step["start_time_word"] = word(decode(step["start_time_word"])+1)
+            for stage in step["native"]["stages"]:
+                if "time_word" in stage:
+                    stage["time_word"] = word(decode(stage["time_word"])+1)
+            for stage in step["reference"]["stages"]:
+                if "time" in stage:
+                    stage["time"] = str(Q(stage["time"])+1)
+
+    def rate(run):
+        run["steps"][0]["native"]["stages"][0]["local_rate_words"][0] = word(10**6)
+
+    def native_amount(run):
+        run["steps"][0]["native"]["ledger"]["amount_after"] = ["0"]*4
+
+    def signed_defect(run):
+        run["steps"][0]["native"]["ledger"]["signed_component_defect"] = ["123"]*4
+
+    def entropy_upper(run):
+        ref = run["steps"][0]["reference"]
+        ref["certified_entropy_balance_upper"] = str(Q(ref["certified_entropy_balance_upper"])+1)
+
+    def crossing_patch(run):
+        stage = next(x for step in run["steps"] for x in step["native"]["stages"] if x.get("time_word") == word(1/4))
+        stage["patch_transfer_words"][run["patches"].index("east")] = [word(123)]*4
+
+    mutations = {
+        "tube-1d-far-field": [(translated_clock,"schedule-start")],
+        "channel-2d-ssprk3": [(time_word,"native-stage-time"), (amount_after,"exact-amount-after"),
+            (patch_integral,"native-patch-integral"), (rate,"native-cell-rates"),
+            (native_amount,"native-amount-after"), (signed_defect,"native-signed-defect"),
+            (entropy_upper,"entropy-certified-upper")],
+        "vortex-16-exact": [(crossing_patch,"native-patch-words")],
+    }
     rejected = []
-    for mutate in (time_word, amount_after, patch_integral):
+    for mutate, reason in mutations[row["id"]]:
         report = deepcopy(original)
         mutate(report["run"])
         report["trace_sha256"] = hashlib.sha256(json_bytes(report["run"])).hexdigest()
         try:
             check_run(row,report)
-        except AssertionError:
+        except AssertionError as error:
+            assert str(error) == reason, (mutate.__name__, error)
             rejected.append(mutate.__name__)
         else:
             raise AssertionError(f"independent oracle accepted {mutate.__name__}")
@@ -848,7 +969,7 @@ def run_row(row, install, evidence, baseline):
                     assert result["trace_sha256"] == original["trace_sha256"]
                 if row["id"] == "tube-1d-far-field":
                     data["supplemental_boundary_refusals"] = check_boundary_refusals(work,run)
-                if row["id"] == "channel-2d-ssprk3":
+                if row["id"] in {"tube-1d-far-field","channel-2d-ssprk3","vortex-16-exact"}:
                     data["independent_mutations_rejected"] = check_independent_mutations(row,original)
             shutil.copyfile(trace,output/"f8-trace.json")
             data["trace_file_sha256"] = digest(output/"f8-trace.json")

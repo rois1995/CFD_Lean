@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/f8-installed-matrix.yml'
       - 'scripts/check_f8_installed.py'
+      - 'scripts/F8ReportLimit.lean'
       - 'benchmarks/ReviewCases/f7_matrix.py'
       - 'CFDLean/Exec/FV/Contracts/EulerBoundary/**'
       - 'CFDLean/Exec/E1/LogInterval.lean'
@@ -68,6 +69,8 @@ jobs:
               sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail fv1d fv2d
           }
           build
+          sudo systemd-run --scope --quiet -p MemoryMax=16G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F8ReportLimit.lean
           python3 scripts/check_f8_installed.py --stage "$RUNNER_TEMP/f8-product"
           git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$RUNNER_TEMP/f8-product/revision.txt"
           git worktree add --detach "$RUNNER_TEMP/f8-base" "$F8_BASE"

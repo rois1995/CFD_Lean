@@ -4446,6 +4446,13 @@
       "path": "benchmarks/U4EulerCost.lean"
     },
     {
+      "id": "scripts.F8ReportLimit",
+      "label": "scripts.F8ReportLimit",
+      "module": "scripts.F8ReportLimit",
+      "layer": "Tooling",
+      "path": "scripts/F8ReportLimit.lean"
+    },
+    {
       "id": "scripts.FV1DSmoke",
       "label": "scripts.FV1DSmoke",
       "module": "scripts.FV1DSmoke",
@@ -15869,6 +15876,13 @@
       "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "kind": "import",
       "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F8ReportLimit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
+      "kind": "import",
+      "source_layer": "Tooling",
       "target_layer": "Exec"
     },
     {

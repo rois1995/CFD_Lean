@@ -156,34 +156,43 @@ private def referenceLedger (c : PhysicalCase) (final : Cells ℚ c.mesh.cells)
 
 def reportCap : Nat := 64 * 1024 * 1024
 
-private def encodeRun (c : PhysicalCase) (caseSha binarySha : String) (geom window : Json)
+private def runPayload (c : PhysicalCase) (caseSha binarySha meshSha : String) (geom window : Json)
     (native : Cells Float c.mesh.cells) (nativeTime : Float) (exactTime : ℚ)
-    (records : Array Json) (status : String) : Json := Id.run do
-  let payload := Json.mkObj [
+    (count : Nat) (records : Array Json) : Json :=
+  Json.mkObj [
     ("case_sha256", toJson caseSha), ("executable_sha256", toJson binarySha),
-    ("mesh_sha256", toJson (CaseFile.Sha256.hash geom.compress.toUTF8)), ("mesh", geom),
+    ("mesh_sha256", toJson meshSha), ("mesh", geom),
     ("gamma_word", toJson (CaseFile.word c.gamma)), ("method_requested", toJson c.method.name),
     ("method_used", toJson c.method.name), ("reconstruction_requested", toJson "first-order"),
     ("reconstruction_used", toJson "first-order"), ("flux", toJson "rusanov"),
     ("boundary_policy", toJson "euler-physical-v1"),
     ("patches", toJson (c.patches.map (·.name))), ("evidence", toJson (if c.empirical then "empirical" else "per-step-real")),
-    ("prefix", toJson records.size), ("time_word", toJson (CaseFile.word nativeTime)),
+    ("prefix", toJson count), ("time_word", toJson (CaseFile.word nativeTime)),
     ("time_exact", toJson (toString exactTime)), ("window", window),
     ("initial_words", statesJson c.initial), ("final_words", statesJson native),
     ("initial_diagnostics", nativeTotals c c.initial), ("final_diagnostics", nativeTotals c native),
     ("steps", .arr records)]
+
+private def envelope (status traceSha : String) (payload : Json) : Json :=
   Json.mkObj [
     ("schema_version", toJson (1 : Nat)), ("status", toJson status),
-    ("trace_sha256", toJson (CaseFile.Sha256.hash payload.compress.toUTF8)), ("run", payload)]
+    ("trace_sha256", toJson traceSha), ("run", payload)]
 
-def runReport (c : PhysicalCase) (caseSha binarySha : String) : Except RunFailure Json := do
+def runReportWithCap (limit : Nat) (c : PhysicalCase) (caseSha binarySha : String) :
+    Except RunFailure Json := do
   let window ← (checkWindow c).mapError (runFail 0)
   let geom := meshJson c
+  let geometryBytes := geom.compress.toUTF8
+  let meshSha := CaseFile.Sha256.hash geometryBytes
+  let payload := runPayload c caseSha binarySha meshSha
+  let encode := fun state t exact (records : Array Json) status =>
+    let run := payload geom window state t exact records.size records
+    envelope status (CaseFile.Sha256.hash run.compress.toUTF8) run
   let mut native := c.initial
   let mut nativeTime := (0 : Float)
   let mut exactTime := (0 : ℚ)
   let mut records := #[]
-  let mut used := geom.compress.utf8ByteSize
+  let mut recordBytes := 0
   for step in [:c.steps] do
     let completed := do
       let input := native
@@ -200,25 +209,35 @@ def runReport (c : PhysicalCase) (caseSha binarySha : String) : Except RunFailur
         ("start_time_exact", toJson (toString exactTime)), ("dt_word", toJson (CaseFile.word c.dt)),
         ("native", Json.mkObj [("stages", .arr (trace.map (nativeVisitJson c))), ("ledger", nativeBalance)]),
         ("reference", reference)]
-      let nextUsed := used + record.compress.utf8ByteSize + 1
-      unless nextUsed ≤ reportCap do throw (runFail step "report-limit")
       let nextTime := nativeTime + c.dt
       let nextExact := exactTime + c.dtExact
       unless E1.value nextTime == some nextExact do throw (runFail step "clock-word-mismatch")
-      return (output, record, nextTime, nextExact, nextUsed)
+      let nextCount := records.size + 1
+      -- The geometry placeholder is four bytes. The two SHA-256 encodings have equal length.
+      let emptyRun := payload Json.null window output nextTime nextExact nextCount #[]
+      let headerSize := (envelope "partial" meshSha emptyRun).compress.utf8ByteSize
+      let nextBytes := recordBytes + record.compress.utf8ByteSize + (if records.isEmpty then 0 else 1)
+      unless headerSize - 4 + geometryBytes.size + nextBytes ≤ limit do
+        throw (runFail step "report-limit")
+      return (output, record, nextTime, nextExact, nextBytes)
     match completed with
     | .error failure =>
       if records.isEmpty then throw failure
-      let report := encodeRun c caseSha binarySha geom window native nativeTime exactTime records "partial"
-      throw { failure with covered := if report.compress.utf8ByteSize ≤ reportCap then some report else none }
-    | .ok (output, record, nextTime, nextExact, nextUsed) =>
+      throw { failure with covered := some (encode native nativeTime exactTime records "partial") }
+    | .ok (output, record, nextTime, nextExact, nextBytes) =>
       records := records.push record
       native := output
       nativeTime := nextTime
       exactTime := nextExact
-      used := nextUsed
-  let report := encodeRun c caseSha binarySha geom window native nativeTime exactTime records "complete"
-  unless report.compress.utf8ByteSize ≤ reportCap do throw (runFail c.steps "report-limit")
+      recordBytes := nextBytes
+  let report := encode native nativeTime exactTime records "complete"
+  unless report.compress.utf8ByteSize ≤ limit do
+    let failure := runFail c.steps "report-limit"
+    throw { failure with covered :=
+      if records.isEmpty then none else some (report.setObjValAs! "status" "partial") }
   return report
+
+def runReport (c : PhysicalCase) (caseSha binarySha : String) : Except RunFailure Json :=
+  runReportWithCap reportCap c caseSha binarySha
 
 end CFDLean.Exec.FV.Contracts.EulerBoundary
