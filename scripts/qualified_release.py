@@ -54,7 +54,7 @@ EULER_SCOPES = {
     "f7": ("certificate", "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound",
            "cd62576ff331e0915db8c6bc22b5b219ba505596741bdb8f40ea95d33e5656b5",
            "08f731818d55730aa9dff28c671b58636f1d46f3594b679d2e1187f7e352baee"),
-    "f8": ("certified", "CFDLean.Exec.FV.Contracts.EulerBoundary.verifyBoundaryRun_sound",
+    "f8": ("certified", "F8Driver.verifyBoundaryRun_sound",
            "ca52ecd1957fd0072a6ea81d79baae822b1bed98ccfd3a1b0c5de2d9c0b0a102",
            "ee97c2daf0d90a82e9247982c8b5948ea200672958dcb3a055777f3850ed4eb8"),
 }
@@ -65,8 +65,10 @@ EULER_REVIEWS = {
 }
 
 EULER_PROOF = {
-    "f7": ("f7-euler-face-policies.md", "FACE", "FV-EULER-FACE-Freeze.md"),
-    "f8": ("f8-euler-boundaries.md", "BOUNDARY", "FV-EULER-BOUNDARY-Freeze.md"),
+    "f7": ("f7-euler-face-policies.md", "FACE", "FV-EULER-FACE-Freeze.md",
+           "cbe201c981e10fec02b13ce120889faeb74fe1f0aeecb1035c9533cabb5aef1e"),
+    "f8": ("f8-euler-boundaries.md", "BOUNDARY", "FV-EULER-BOUNDARY-Freeze.md",
+           "72c196aa05052fa7eaa72e60759d9b1c4c89975660550594c509d20982325cb4"),
 }
 
 RELEASE_REVIEWS = {
@@ -321,11 +323,12 @@ def package_required_files(source):
                       "proof/specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"})
     if includes_euler_matrices(source):
         files.add("share/cfdlean/f8/guides/upgrade-v0.6.md")
-        for family, (guide, scope, freeze) in EULER_PROOF.items():
+        for family, (guide, scope, freeze, _) in EULER_PROOF.items():
             share = f"share/cfdlean/{family}"
             files.update({f"{share}/acceptance-matrix.json", f"{share}/guides/{guide}",
                           f"proof/specifications/CONTRACTS-FV-EULER-{scope}-proposal.md",
                           f"proof/specifications/CONTRACTS-FV-EULER-{scope}-results.json",
+                          f"proof/specifications/CONTRACTS-FV-EULER-{scope}-bindings.json",
                           f"proof/reviews/CONTRACTS/{freeze}"})
     return files
 
@@ -423,15 +426,23 @@ def check_euler_boundary_schedule(case, run, row_id):
         require(all(type(stage["label"]) is int for stage in stages)
                 and [stage["label"] for stage in stages] == labels,
                 f"{row_id}: F8 stage order differs from the packaged case")
-        for stage in stages:
+        reference = step["reference"]
+        reference_stages = reference["stages"]
+        require(reference["level"] == "per-step-real"
+                and all(type(stage["label"]) is int for stage in reference_stages)
+                and [stage["label"] for stage in reference_stages] == labels,
+                f"{row_id}: F8 reference stage order differs from the packaged case")
+        for stage, real in zip(stages, reference_stages, strict=True):
             label = stage["label"]
             if label in {2, 4}:
-                require(stage["kind"] == "blend" and "boundary" not in stage,
+                require(stage["kind"] == "blend" and "boundary" not in stage and "time" not in real,
                         f"{row_id}: F8 invalid SSPRK3 blend stage")
             else:
                 stage_time = start + {0: 0, 1: 1, 3: Fraction(1, 2)}[label] * dt
                 require("kind" not in stage and "boundary" in stage and stage["time_word"] == time_word(stage_time),
                         f"{row_id}: F8 native stage time differs from the packaged case")
+                require(Fraction(real["time"]) == stage_time,
+                        f"{row_id}: F8 reference stage time differs from the packaged case")
     end = time["steps"] * dt
     require(Fraction(run["time_exact"]) == end and run["time_word"] == time_word(end),
             f"{row_id}: F8 final time differs from the packaged case")
@@ -440,6 +451,13 @@ def check_euler_boundary_schedule(case, run, row_id):
 def euler_methods(payload, files):
     methods = {}
     for family, (kind, theorem, matrix_hash, cases_hash) in EULER_SCOPES.items():
+        _, scope, _, bindings_hash = EULER_PROOF[family]
+        bindings_path = f"proof/specifications/CONTRACTS-FV-EULER-{scope}-bindings.json"
+        require(files[bindings_path]["sha256"] == bindings_hash,
+                f"{family}: theorem map differs from the accepted scope")
+        bindings = read_json(payload / bindings_path)
+        require(theorem in {result["theorem"] for result in bindings["results"]},
+                f"{family}: package theorem is absent from the accepted bindings")
         share = f"share/cfdlean/{family}"
         matrix_path = f"{share}/acceptance-matrix.json"
         require(files[matrix_path]["sha256"] == matrix_hash, f"{family}: matrix differs from the accepted scope")
@@ -543,7 +561,7 @@ def euler_methods(payload, files):
                            "trace": trace_file, "trace_sha256": files[trace_file]["sha256"],
                            "verified": verified_file, "verified_sha256": files[verified_file]["sha256"]}
             methods[f"{family}-{row_id}"] = binding(files, exe, replay, theorem, EULER_REVIEWS[family][0], family) | details | {
-                "case": case_path, "case_sha256": case_hash,
+                "case": case_path, "case_sha256": case_hash, "theorem_map": bindings_path,
             }
     return methods
 

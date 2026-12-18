@@ -146,8 +146,9 @@ from temporary writable directories. The F7/F8 digests and row outcomes
 are retained separately from the F6 receipts. Each F7 method record links
 the original native report by digest and checks its step coverage against
 the replay receipt. Each F8 method record links the native trace and
-replay receipt. Package validation checks the trace's step and stage
-times against the fixed schedule in the shipped case.
+replay receipt. Package validation checks the native and reference
+stage schedules against the fixed schedule in the shipped case. Both
+families link each method's theorem to its accepted binding map.
 
 Use a v0.5.0 draft fixture as the predecessor of a v0.6.0 draft fixture.
 Use the previous tagged bundle for a tagged v0.6.0 test. The installer

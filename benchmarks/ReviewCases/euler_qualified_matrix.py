@@ -101,8 +101,6 @@ def capture_certificates(payload, evidence, workers):
                 shutil.copyfile(source / "verify.stdout", destination / f"{row_id}.verified.json")
                 shutil.copyfile(source / "f8-trace.json", destination / f"{row_id}.trace.json")
 
-    check_qualification_refusals(payload)
-
 
 def check_qualification_refusals(payload):
     """Refresh member and replay metadata so negatives probe validation beyond digests."""
@@ -140,11 +138,22 @@ def check_qualification_refusals(payload):
 
     stem = "replay/f8/channel-2d-ssprk3"
     trace_file, replay_file, verified_file = f"{stem}.trace.json", f"{stem}.json", f"{stem}.verified.json"
-    trace, receipt, verified = [read(payload / name) for name in (trace_file, replay_file, verified_file)]
-    trace["run"]["steps"][0]["dt_word"] = "0"
-    run_bytes = json.dumps(trace["run"], sort_keys=True, ensure_ascii=False, allow_nan=False,
-                           separators=(",", ":")).encode()
-    trace["trace_sha256"] = verified["trace_sha256"] = hashlib.sha256(run_bytes).hexdigest()
-    receipt["result"]["trace_file_sha256"] = hashlib.sha256(package.canonical_json(trace)).hexdigest()
-    refuse({trace_file: trace, replay_file: receipt, verified_file: verified},
-           "channel-2d-ssprk3: F8 native step schedule differs from the packaged case")
+    for mutation, reason in (
+        ("native-dt", "native step schedule"),
+        ("reference-order", "reference stage order"),
+        ("reference-time", "reference stage time"),
+    ):
+        trace, receipt, verified = [read(payload / name) for name in (trace_file, replay_file, verified_file)]
+        step = trace["run"]["steps"][0]
+        if mutation == "native-dt":
+            step["dt_word"] = "0"
+        elif mutation == "reference-order":
+            step["reference"]["stages"].reverse()
+        else:
+            step["reference"]["stages"][0]["time"] = "1"
+        run_bytes = json.dumps(trace["run"], sort_keys=True, ensure_ascii=False, allow_nan=False,
+                               separators=(",", ":")).encode()
+        trace["trace_sha256"] = verified["trace_sha256"] = hashlib.sha256(run_bytes).hexdigest()
+        receipt["result"]["trace_file_sha256"] = hashlib.sha256(package.canonical_json(trace)).hexdigest()
+        refuse({trace_file: trace, replay_file: receipt, verified_file: verified},
+               f"channel-2d-ssprk3: F8 {reason} differs from the packaged case")
