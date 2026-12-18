@@ -12,6 +12,8 @@ It covers only the exact byte changes in the preview with SHA-256
 | `FV2Main.lean` | `98686391e34358d0ecdd865ef8cbccefea7c44211892520b5aa7746a7af71184` | `d6c26f750f8f541586e1eac45fb63dbab897cc402215b445132974ce149ed754` |
 | `CaseFile/Indexed.lean` | `a2dd356fdcfeb8c28823b8fa3bd58f5ac8217e34ce475e6142476c0d0f16617f` | `cfbb11b2a3c33ed7c4010c189239c8205a2a30f12696681964dcb8dbbf3270dd` |
 
+## Principles compliance
+
 The two driver successors import the physical boundary entry point,
 route the dedicated F8 verification and face-control flags, and select
 the physical route from the raw case header before F7 and legacy dispatch.
