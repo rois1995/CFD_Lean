@@ -1,0 +1,290 @@
+{
+  "status": "proposed",
+  "baseline": "75d3cce5d4cebe28548b59f3af66fbb49c5c4daf",
+  "results": [
+    {
+      "id": "F8-GEOMETRY",
+      "stage": "8A",
+      "claim": "Oriented geometry and patch partition bind every actual external incidence.",
+      "hypotheses": "Exact decoded edge/volume verification of planar scoped cells or the bounded line with outward end areas. Actual owner and patch partition. Zero transverse momentum and allowed exterior velocity on the line.",
+      "level": "exact-real-and-decoded-geometry",
+      "sources": [
+        "M4b component assembly",
+        "IndexedBalance"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.indexed_observable_balance"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.patchPartition_sound",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.checkedGeometry_incidentEdges",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerTableau_agrees"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        17
+      ]
+    },
+    {
+      "id": "F8-WALL",
+      "stage": "8A",
+      "claim": "Direct and reflected slip walls and symmetry yield zero mass and energy, the stated pressure force and a nonnegative entropy contribution.",
+      "hypotheses": "Ideal gas gamma > 1, admissible state, nonzero area, checked positive effective pressure with reflected rate at least abs(v_n).",
+      "level": "exact-real-and-checked-face",
+      "sources": [
+        "WALL (43)-(46)",
+        "SV21 Proposition 4.1",
+        "SV25 (35)",
+        "M4a pressure transfers"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy_convex"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.pressureWall_components",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.reflectedWall_eq_rusanov",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.wall_entropyPotential"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        11,
+        18
+      ]
+    },
+    {
+      "id": "F8-OPEN",
+      "stage": "8B",
+      "claim": "Four SV25 fluxes are realized in the stated orientations. The standalone far-field policy uses the full-state Rusanov flux.",
+      "hypotheses": "Decoded admissible owner and required data, valid area, strict sub/supersonic classification. Supersonic incoming data is compatible.",
+      "level": "exact-real-and-checked-face",
+      "sources": [
+        "SV25 (18)-(23), case requirements preceding (18)",
+        "SV21 §4.2 (comparison)"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.checkNativeFace_sound"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.classification_sound",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.subInflow_velocityProjections",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.subOutflow_pressureOnly",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.uniformPhysical_consistent"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        5,
+        6,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F8-COMPONENTS",
+      "stage": "8C",
+      "claim": "Exact weighted cell totals change by the reported sum of outward patch transfers at FE and SSPRK3 stage times.",
+      "hypotheses": "Finite positive volumes and actual calculation through the checked stage path. No assumption of zero net open flux.",
+      "level": "exact-real-and-machine-defect",
+      "sources": [
+        "SV25 (18), (24), (26)",
+        "IndexedBalance",
+        "M4b"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance",
+        "CFDLean.Exec.FV.ssprk3Tableau"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFE_component_balance",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_component_balance"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        14
+      ]
+    },
+    {
+      "id": "F8-ENTROPY",
+      "stage": "8C",
+      "claim": "Exact reconstructed steps satisfy the fully discrete signed entropy budget with outward patch contributions and Bregman time remainder.",
+      "hypotheses": "Gamma > 1, checked volumes and closure, independently admissible exact and native stage inputs and outputs, area-vector F7 inequalities with the same decoded prepared coefficients, valid exact-stage branch and shared decoded external samples and fixed times.",
+      "level": "exact-real-on-replayed-steps",
+      "sources": [
+        "SV25 (19), (28)-(30), (35)",
+        "WALL (44)",
+        "F7 real face certificate"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerSSP_localBalance"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.rusanovBar_implies_tadmor",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFE_entropy_budget",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_entropy_budget",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.verifyBoundaryRun_sound"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        14,
+        15,
+        18
+      ]
+    },
+    {
+      "id": "F8-WINDOW",
+      "stage": "8C",
+      "claim": "A positive fixed-schedule ancestor check establishes discrete measurement-window independence of the external data.",
+      "hypotheses": "Two successful first-order runs on the same line mesh, fixed schedule and rules, equal initial words on all ancestors and equal local preparation inputs there, no external read on any backwards FE visit.",
+      "level": "exact-discrete-dependency",
+      "sources": [
+        "F6 moving shock fixture",
+        "PDE research pkg8 measurement coordinate prerequisites"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.runTableau"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.uncontaminatedWindow_sound",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.measurementTime_sound"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        10,
+        14,
+        15
+      ]
+    },
+    {
+      "id": "F8-EXEC",
+      "stage": "8D",
+      "claim": "Native verification binds the exact case, geometry, executable, outward transfers, regime decisions and SSP stage timeline.",
+      "hypotheses": "Supported fixed-schedule physical case, bounded trace, version 1 evidence, explicit success/refusal and separate native and exact identities.",
+      "level": "native-replay",
+      "sources": [
+        "F6 native replay",
+        "F7 stage evidence"
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.replayBoundaryStep_sound"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        6,
+        7,
+        10,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F8-CAMPAIGN",
+      "stage": "8D",
+      "claim": "An active nonconstant 2D channel and line/box/vortex cases exercise the promised boundaries and report signed comparison metrics.",
+      "hypotheses": "Frozen data and fixed horizons. Vortex crossing/reflection comparison is empirical.",
+      "level": "installed-controls-and-empirical",
+      "sources": [
+        "SV25 §4",
+        "SV21 §4.3",
+        "F7 historical comparisons"
+      ],
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "boundary_condition.kind = euler-physical-v1",
+      "acceptance_matrix": "CONTRACTS-FV-EULER-BOUNDARY-matrix.json",
+      "principles": [
+        1,
+        2,
+        6,
+        8,
+        12,
+        14,
+        15,
+        16,
+        18
+      ]
+    }
+  ]
+}

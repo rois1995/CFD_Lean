@@ -85,7 +85,7 @@ private theorem physical_cast (g : ℚ) (a : Area ℚ) (u : Mesh2D.Euler.State �
   fin_cases k <;> simp [Mesh2D.Euler.physical, state_zero, state_one, state_two, state_three,
     Mesh2D.Euler.normalMomentum, Mesh2D.Euler.pressure, castArea, castState]
 
-private theorem transfer_cast (g : ℚ) (d : FaceData) (k : Fin 4) :
+theorem transfer_cast (g : ℚ) (d : FaceData) (k : Fin 4) :
     (rationalTransfer g d k : ℝ) = rusanovTransfer (Mesh2D.Euler.physical g (castArea d.normal))
       d.speed (castState d.left) (castState d.right) k := by
   change ((1/2 * (Mesh2D.Euler.physical g d.normal d.left k + Mesh2D.Euler.physical g d.normal d.right k) -

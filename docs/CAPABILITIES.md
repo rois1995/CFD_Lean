@@ -80,6 +80,7 @@ flowchart TD
 | Shared fixed-mesh execution and refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
 | Indexed scalar face traversal and exact-real refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [MD-scalar-array.md](../references/MD-scalar-array.md) |
 | First-order fixed-mesh Euler and fv2d | ✅ Accepted | [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
+| Physical Euler boundaries and patch replay in both drivers | 🟡 Implemented / awaiting acceptance | [F8](../specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json), [f8-euler-boundaries.md](guides/f8-euler-boundaries.md) |
 | ALE | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | AMR | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | MPI | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |

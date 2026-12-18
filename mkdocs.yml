@@ -63,6 +63,7 @@ nav:
       - Saved solver runs: guides/run-output.md
       - Segmented replay: guides/f6-segmented-replay.md
       - Moving Euler shock: guides/f6-moving-shock.md
+      - Physical Euler boundaries: guides/f8-euler-boundaries.md
       - Qualified release and installation: guides/qualified-release.md
       - Manifest schemas: guides/manifest-schema.md
       - Case files: guides/case-files.md
