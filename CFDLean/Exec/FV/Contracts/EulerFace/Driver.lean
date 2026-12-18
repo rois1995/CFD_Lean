@@ -141,6 +141,7 @@ private def stageJson {S : Type} (route : Route S) (index : Nat) (native : Nativ
     ("local_rate_words", toJson (native.prepared.localRates.map CaseFile.word)),
     ("faces", .arr (native.prepared.faces.map (faceJson route native.input))),
     ("exact_step_input_sha256", toJson (exactStateDigest reference.input)),
+    ("exact_step_forward_sha256", toJson (exactStateDigest reference.output)),
     ("exact_step_normalized_cfl", toJson (reference.localCfl.map toString)),
     ("reference_face_bounds", .arr (reference.faces.map (boundsJson ∘ VerifiedReferenceFace.evidence)))]
 
@@ -164,22 +165,22 @@ private def empirical {S : Type} (route : Route S) (method : Method) (dt : Float
     ("entropy_change_word", toJson (CaseFile.word (entropy₁-entropy₀))),
     ("density_dissipation_transfer_absolute_integral_word", toJson (CaseFile.word diffusion))]
 
-private def checkedLedger {S : Type} (route : Route S) (method : Method) (dt cflMax : Float)
-    (input output : Array S) (stages : Array (NativeStage S)) : Except String (Array Json) := do
-  let exact ← replayReferenceStep route method dt input stages
+private def checkedLedger {S : Type} (route : Route S) (dt cflMax : Float)
+    (output : Array S) (stages : Array (NativeStage S)) (exact : ReferenceResult) : Except String (Array Json) := do
   unless (stages.all fun s => s.input.all route.model.testAdmissible &&
       s.output.all route.model.testAdmissible) && output.all route.model.testAdmissible do
     throw "inadmissible-stage"
   unless stages.all (fun s =>
     let rate := s.prepared.action.rate
     (dt*rate).isFinite && dt ≤ cflMax / rate) do throw "stage-cfl-mismatch"
-  return (Array.zip stages exact).mapIdx fun i (native, ref) => stageJson route i native ref
+  return (Array.zip stages exact.ledger).mapIdx fun i (native, ref) => stageJson route i native ref
 
 private def stepJson {S : Type} (route : Route S) (method : Method)
     (number : Nat) (time dt : Float) (input output : Array S) (stages : Array (NativeStage S))
-    (ledger : Array Json) : Json :=
+    (ledger : Array Json) (reference : ReferenceResult) : Json :=
   Json.mkObj [("step", toJson number), ("time_word", toJson (CaseFile.word time)),
     ("dt_word", toJson (CaseFile.word dt)), ("output_words", toJson (output.map (words route))),
+    ("exact_step_output_sha256", toJson (exactStateDigest reference.output)),
     ("stages", .arr ledger), ("diagnostics", empirical route method dt input output stages)]
 
 private def physics {S : Type} (route : Route S) (policy : SpeedPolicy) : Physics S :=
@@ -235,7 +236,7 @@ private def compareStep (actual expected : Json) : Except String Unit := do
       for key in ["owner", "neighbor", "normal", "area_words", "measure_word"] do
         equalField a b key "face-orientation-mismatch"
       for key in ["left_words", "right_words"] do equalField a b key "face-state-mismatch"
-      equalField a b "coefficient_word" "face-speed-mismatch"
+      for key in ["coefficient_word", "effective_speed"] do equalField a b key "face-speed-mismatch"
   unless actual == expected do throw "face-evidence-mismatch"
 
 private def reportCap : UInt64 := 67108864
@@ -294,8 +295,9 @@ private def replayAgainst {S : Type} (route : Route S) (policy : SpeedPolicy) (m
     if let some target := options.schedule.target then
       unless dt ≤ target - previousTime || plan.dt.isSome do throw "stage-cfl-mismatch"
     let hints ← if policy == .greedy then some <$> greedyHints method reported else pure none
-    let first ← prepareStage route policy input (hints.bind (·[0]?))
-    let dtExpected := adaptiveDt options plan previousTime first.action.rate
+    let replayed ← replayCheckedStep route policy method (fun first =>
+      adaptiveDt options plan previousTime first.action.rate) input hints
+    let dtExpected := replayed.dt
     let remaining := options.schedule.target.getD 0 - previousTime
     let tExpected := match plan.count, options.schedule.target with
       | some k, some target => if i + 1 == k then target else (i+1).toFloat * dtExpected
@@ -303,9 +305,10 @@ private def replayAgainst {S : Type} (route : Route S) (policy : SpeedPolicy) (m
       | none, some target => if dtExpected == remaining then target else min target (previousTime + dtExpected)
       | none, none => previousTime + dtExpected
     unless dtExpected.toBits == dt.toBits && tExpected.toBits == t.toBits do throw "stage-cfl-mismatch"
-    let (output, stages) ← replayNativeStep route policy method dt input (some first) hints
-    let ledger ← checkedLedger route method dt options.cflMax input output stages
-    compareStep reported (stepJson route method (i+1) t dt input output stages ledger)
+    let output := replayed.output
+    let stages := replayed.stages
+    let ledger ← checkedLedger route dt options.cflMax output stages replayed.reference
+    compareStep reported (stepJson route method (i+1) t dt input output stages ledger replayed.reference)
     exactTime := exactTime + (← decoded dt)
     input := output
     previousTime := t
@@ -356,15 +359,17 @@ private def run {S : Type} (route : Route S) (policy : SpeedPolicy) (method : Me
     repeat
       number := number + 1
       if number > maxSteps then throw (IO.userError "step-limit")
-      let first ← IO.ofExcept (prepareStage route policy input)
-      let dt := adaptiveDt options plan time first.action.rate
-      let (native, stages) ← IO.ofExcept (replayNativeStep route policy method dt input (some first))
-      let ledger ← IO.ofExcept (checkedLedger route method dt options.cflMax input native stages)
+      let replayed ← IO.ofExcept (replayCheckedStep route policy method (fun first =>
+        adaptiveDt options plan time first.action.rate) input)
+      let dt := replayed.dt
+      let native := replayed.output
+      let stages := replayed.stages
+      let ledger ← IO.ofExcept (checkedLedger route dt options.cflMax native stages replayed.reference)
       let (step, _) ← IO.ofExcept (← evolveStep (stepPhysics route physics stages) options plan 1 time number input
         (fun _ => pure ()))
       unless step.dt.toBits == dt.toBits && native.map (words route) == step.output.map (words route) do
         throw (IO.userError "stage-output-mismatch")
-      let record := stepJson route method number step.time dt input step.output stages ledger
+      let record := stepJson route method number step.time dt input step.output stages ledger replayed.reference
       size := size + record.compress.utf8ByteSize + 1
       if size > reportCap.toNat then throw (IO.userError "report-byte-cap")
       saved.modify (·.push record)

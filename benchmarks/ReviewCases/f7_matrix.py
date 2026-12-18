@@ -373,8 +373,9 @@ def check_report(row, manifest, executable, case_path):
             max_cfl = max(max_cfl, max(cfl))
             if stage_i == 0:
                 rates_seen.append(max(map(decode, rate_words)))
-            if reference_sample and stage_i+1 < len(stages):
+            if reference_sample:
                 ref = forward(ref, real_transfers, dt, volume)
+                assert stage["exact_step_forward_sha256"] == exact_hash(ref)
                 if stage_i == 1:
                     ref = blend(initial, ref, Fraction(3, 4), Fraction(1, 4))
             native = stage["forward_words"]
@@ -382,6 +383,10 @@ def check_report(row, manifest, executable, case_path):
             native = [[word((1/3)*decode(x) + (2/3)*decode(y))
                        for x, y in zip(u, v, strict=True)]
                       for u, v in zip(stages[0]["input_words"], native, strict=True)]
+        if reference_sample:
+            if len(stages) == 3:
+                ref = blend(initial, ref, Fraction(1, 3), Fraction(2, 3))
+            assert step["exact_step_output_sha256"] == exact_hash(ref)
         assert step["output_words"] == native
         previous = native
     if expected.get("must_recompute_rate_at_second_step"):
@@ -529,6 +534,8 @@ def run_row(row, install, evidence, baseline):
             assert response(first, 0)["status"] == "accepted"
             assert report_path.stat().st_size <= MATRIX["limits"]["maximum_report_bytes"]
             receipt["report_sha256"] = digest(report_path)
+            supplemental = row_id in {"tamper-speed", "missing-face"}
+            original = json.loads(report_path.read_text()) if supplemental else None
             if kind == "mutation":
                 mutate(row_id, report_path)
                 receipt["mutated_report_sha256"] = digest(report_path)
@@ -537,6 +544,19 @@ def run_row(row, install, evidence, baseline):
                 assert result["reason"] == expected["reason"] and result["guarantee"] is False
                 if "status" in expected:
                     assert result["status"] == expected["status"]
+                if row_id == "tamper-speed":
+                    face = original["steps"][0]["stages"][0]["faces"][0]
+                    face["effective_speed"] = str(2 * Fraction(face["effective_speed"]))
+                    put_json(report_path, original)
+                    refusal = response(run(row["commands"][1], "effective-speed-only"), 2)
+                    assert refusal["reason"] == "face-speed-mismatch" and refusal["guarantee"] is False
+                    receipt["effective_speed_control"] = refusal
+                if row_id == "missing-face":
+                    original["steps"][0]["exact_step_output_sha256"] = "0"*64
+                    put_json(report_path, original)
+                    refusal = response(run(row["commands"][1], "reference-output-only"), 2)
+                    assert refusal["reason"] == "face-evidence-mismatch" and refusal["guarantee"] is False
+                    receipt["reference_output_control"] = refusal
             else:
                 assert result["verified"] is True and result["status"] == "accepted"
                 manifest = json.loads(report_path.read_text())

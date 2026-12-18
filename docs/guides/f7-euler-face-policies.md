@@ -42,7 +42,7 @@ A face record binds its orientation, length and adjacent state words to
 the area-weighted speed word, transfer, pressure and density margins
 and signed interval for Φ. Binary64 words are unsigned decimal
 representations of the 64 bits. Exact quantities are rational strings.
-The reference stage input digest visits cells in slot order and components
+The reference stage input, FE output and final one-step output digests visit cells in slot order and components
 in density, x momentum, y momentum and energy order. Each rational adds
 a sign byte (1 for negative), then unsigned numerator magnitude and
 denominator. Each integer has a four-byte little-endian length and the
@@ -57,8 +57,11 @@ updating the accepted reciprocal only on a verified improvement.
 The real normalized CFL is `dt * sum(area_coefficient)/(2*V)` and
 the real convex CFL is twice that quantity. Replay recomputes both
 the actual native preparation and the associated exact stages initialized
-from each recorded native step input. The guarantee covers these
-one-step references. Arithmetic error accumulated over the trajectory
+from each recorded native step input. It checks the coefficient-to-speed
+relation, each ordered incidence and the equality of each rational
+cell update with the corresponding FE output. It binds the final real
+FE/SSPRK3 output to the cell entropy bound with outward transfers.
+The guarantee covers these one-step references. Arithmetic error accumulated over the trajectory
 and error against the PDE require separate estimates.
 
 Outcomes use exit 0 for an accepted run or check, exit 1 for a historical

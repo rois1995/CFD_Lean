@@ -88,14 +88,21 @@ def EndpointTransfers : Prop :=
       rusanov planar Scalar.half area₂ u v
 
 def ReferenceReplaySound (S : Type) : Prop :=
-  ∀ {route : Route S} {method : Contracts.EulerFace.Method} {dt : Float}
-    {input : Array S} {stages : Array (NativeStage S)} {ledger : Array ReferenceStage},
-    replayReferenceStep route method dt input stages = .ok ledger →
-    (∃ (time : ℚ) (volumes : Array ℚ) (decodedInput : Array RefState),
-      decoded dt = .ok time ∧ route.mesh.cells.mapM (fun c => decoded (route.mesh.measure c)) = .ok volumes ∧
+  ∀ {route : Route S} {policy : SpeedPolicy} {method : Contracts.EulerFace.Method}
+    {chooseDt : PreparedStage S → Float} {input : Array S}
+    {hints : Option (Array (Array (Array ProbeHint)))}
+    {step : CheckedStep S},
+    replayCheckedStep route policy method chooseDt input hints = .ok step →
+    (prepareStage route policy input (hints.bind (·[0]?)) = .ok step.first ∧
+      step.dt = chooseDt step.first ∧
+      replayNativeStep route policy method step.dt input (some step.first) hints = .ok (step.output, step.stages)) ∧
+    (∃ (g time : ℚ) (volumes : Array ℚ) (decodedInput : Array RefState),
+      decoded route.gamma = .ok g ∧ decoded step.dt = .ok time ∧
+      route.mesh.cells.mapM (fun c => decoded (route.mesh.measure c)) = .ok volumes ∧
       decodeReferenceInput route input = .ok decodedInput ∧
-      ReferenceBinding route method time volumes decodedInput stages ledger) ∧
-    ∀ stage ∈ ledger, (∀ c ∈ stage.localCfl, c ≤ 1/2) ∧
+      ReferenceBinding route method g time volumes decodedInput step.stages step.reference.ledger step.reference.output ∧
+      referenceEntropyBound g method decodedInput step.reference.output step.reference.ledger) ∧
+    ∀ stage ∈ step.reference.ledger, (∀ c ∈ stage.localCfl, c ≤ 1/2) ∧
       ∀ face ∈ stage.faces, let data := face.data
         RusanovFaceEntropy (Contracts.Blocks.euler2DDomain data.gamma) (physicalEulerEntropy data.gamma)
           (Mesh2D.Euler.physical data.gamma (castArea data.normal))

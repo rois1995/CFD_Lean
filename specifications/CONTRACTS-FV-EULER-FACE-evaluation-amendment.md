@@ -56,3 +56,30 @@ at each position from the seed and this history. Exact reference inputs
 use the signed numerator and positive denominator byte encoding described
 in the installed guide. Empirical binary64 diagnostics use unsigned
 decimal word strings so their identities survive JSON round trips.
+
+## Checked cell updates
+
+Construct the cached first native stage in the shared replay entry point.
+The result binds the native replay to that preparation, the actual
+timestep and all subsequent stages. Require every effective reference
+speed to equal its decoded coefficient divided by the positive decoded
+face length.
+
+For each exact reference cell, bind its ordered outward incidences to the
+replayed faces. Check the centre state, closure of the weighted normals,
+the normalized rate and equality of the rational Rusanov update with the
+reference FE output. The certificate uses the shared Rusanov flux. These
+rational checks establish the hypotheses of the existing real cell
+entropy result. The composition binds the initial admissible state and
+the final FE value or final SSPRK3 blend. The real inequality uses outward
+entropy transfers with weights 1 for FE and 1/6, 1/6 and 2/3 for SSPRK3.
+
+The version-1 candidate report adds the exact FE forward and final
+one-step output digests using the existing rational byte encoding.
+The installation oracle compares them at the first, middle and final
+sampled steps. Supplement the speed mutation with an altered effective
+speed at fixed coefficient and the missing-face mutation with an altered
+output digest. The frozen cases, physical targets, precision,
+enclosure criteria and row limits remain in force. The guarantee
+covers each decoded one-step reference initialized from a native
+input. It does not bound accumulated arithmetic or PDE error.
