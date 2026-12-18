@@ -133,7 +133,7 @@ theorem lineEulerFE_agrees (mesh : Mesh2D.Mesh ℝ n ni nb) (view : Indexed2D.To
   simp only [Mesh2D.advance, Vector.getElem_ofFn, Fin.getElem_fin, Vector.getElem_map, map_sub, map_smul]
   rfl
 
-private noncomputable def blendValues {k : Nat} (a : ℝ) (l : Values (Fin k → ℝ) n)
+noncomputable def blendValues {k : Nat} (a : ℝ) (l : Values (Fin k → ℝ) n)
     (b : ℝ) (r : Values (Fin k → ℝ) n) : Values (Fin k → ℝ) n :=
   Vector.ofFn fun i => a • l[i] + b • r[i]
 

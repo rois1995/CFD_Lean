@@ -72,14 +72,31 @@ theorem ReferenceInterior.tadmor (face : ReferenceInterior) :
   exact rusanovBar_implies_tadmor _ gamma rate left right
     (EulerFace.checkReferenceFace_sound face.proof.data face.proof.checked).1
 
+private def referenceModel (gamma : ℚ) : Model ℚ (Area ℚ) (CartesianEuler.State ℚ) :=
+  CartesianEuler.model gamma abs (fun _ => 0) max (fun u => admissibleQ gamma u.get)
+
+
+def referenceAdvance (mesh : PhysicalMesh) (gamma dt : ℚ) (u : Cells ℚ mesh.cells)
+    (inside : Values ReferenceInterior mesh.inside) (outside : Values ReferenceBoundary mesh.outside) :
+    Cells ℚ mesh.cells :=
+  Fixed2D.advanceFromTransfers mesh.exact mesh.exactTopology (referenceModel gamma) 1 dt u
+    (inside.map (·.transfer)) (outside.map (·.transfer))
+
 structure ReferenceForward (mesh : PhysicalMesh) where
   label : Nat
   time : ℚ
+  gamma : ℚ
+  dt : ℚ
   input : Cells ℚ mesh.cells
   inside : Values ReferenceInterior mesh.inside
   outside : Values ReferenceBoundary mesh.outside
   rates : Values ℚ mesh.cells
   output : Cells ℚ mesh.cells
+  outputSound : output = referenceAdvance mesh gamma dt input inside outside
+
+theorem replayBoundaryStep_sound {mesh : PhysicalMesh} (stage : ReferenceForward mesh) :
+    stage.output = referenceAdvance mesh stage.gamma stage.dt stage.input stage.inside stage.outside :=
+  stage.outputSound
 
 inductive ReferenceVisit (mesh : PhysicalMesh) where
   | forward (stage : ReferenceForward mesh)
@@ -99,8 +116,6 @@ private def selectedRates {α : Type} [Zero α] [OfNat α 2] [Mul α] [Div α] [
 private def nativeModel (gamma : Float) : Model Float (Area Float) (CartesianEuler.State Float) :=
   CartesianEuler.model gamma Float.abs Float.sqrt max (admissibleFloat gamma)
 
-private def referenceModel (gamma : ℚ) : Model ℚ (Area ℚ) (CartesianEuler.State ℚ) :=
-  CartesianEuler.model gamma abs (fun _ => 0) max (fun u => admissibleQ gamma u.get)
 
 private def nativeInterior (model : Model Float (Area Float) (CartesianEuler.State Float))
     (area : Area Float) (left right : CartesianEuler.State Float) : Except FaceFailure NativeInterior := do
@@ -191,10 +206,9 @@ private def referenceForward (c : PhysicalCase) (label : Nat) (time dt : ℚ)
   let rates := selectedRates mesh view (inside.map (·.coeff)) outerRates
   unless dt*(maximumCellRate rates).1 ≤ c.cflExact do
     throw (stageFail label "reference-stage-cfl-mismatch")
-  let output := Fixed2D.advanceFromTransfers mesh view model 1 dt u
-    (inside.map (·.transfer)) (outside.map (·.transfer))
+  let output := referenceAdvance c.mesh c.gammaExact dt u inside outside
   unless output.toArray.all model.testAdmissible do throw (stageFail label "inadmissible-reference-output")
-  return ⟨label, time, u, inside, outside, rates, output⟩
+  return ⟨label, time, c.gammaExact, dt, u, inside, outside, rates, output, rfl⟩
 
 def referenceStep (c : PhysicalCase) (time : ℚ) (u : Cells Float c.mesh.cells)
     (native : Array (NativeVisit c.mesh)) :

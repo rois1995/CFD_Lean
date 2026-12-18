@@ -119,6 +119,7 @@ structure NativeBoundary where
   policy : Policy
   resolved : ResolvedBoundary Float
   coefficient : Float
+  effectivePressure : Option Float
   transfer : CartesianEuler.State Float
 
 def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.State Float))
@@ -131,13 +132,19 @@ def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.Stat
   let rate := boundaryRate model gamma area owner resolved
   let exactRate ← exactWord rate
   unless 0 < exactRate do throw { reason := "nonpositive-face-rate" }
-  if resolved.reflected then
-    checkReflection g a u exactRate
-    let effective := reflectedPressure gamma area rate owner.get
-    unless effective.isFinite && 0 < effective do throw { reason := "nonpositive-wall-pressure" }
-  let transfer := realizedTransfer model gamma area owner rate resolved
+  let effective ← match resolved with
+    | .slipWall .pressure => pure (some (pressure gamma owner.get))
+    | .slipWall .reflectedRusanov | .symmetry => do
+      checkReflection g a u exactRate
+      let p := reflectedPressure gamma area rate owner.get
+      unless p.isFinite && 0 < p do throw { reason := "nonpositive-wall-pressure" }
+      pure (some p)
+    | _ => pure none
+  let transfer := match effective with
+    | some p => pack (pressureWall p area)
+    | none => realizedTransfer model gamma area owner rate resolved
   unless transfer.toArray.all Float.isFinite do throw { reason := "nonfinite-transfer" }
-  return ⟨policy, resolved, rate, transfer⟩
+  return ⟨policy, resolved, rate, effective, transfer⟩
 
 structure ReferenceBoundary where
   resolved : ResolvedBoundary ℚ

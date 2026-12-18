@@ -1,0 +1,125 @@
+{
+  "status": "implementation-candidate",
+  "proposal_revision": "9aaa1ddb9009b46f4528841e75b49036b5154eb4",
+  "results": [
+    {
+      "id": "F8-GEOMETRY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.checkedGeometry_incidentEdges",
+      "comparator": "CFDLean.Verification.F8Verify.checkedGeometry_incidentEdges"
+    },
+    {
+      "id": "F8-GEOMETRY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.patchPartition_sound",
+      "comparator": "CFDLean.Verification.F8Verify.patchPartition_sound"
+    },
+    {
+      "id": "F8-GEOMETRY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees",
+      "comparator": "CFDLean.Verification.F8Verify.lineEulerEmbedding_agrees"
+    },
+    {
+      "id": "F8-GEOMETRY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerFE_agrees",
+      "comparator": "CFDLean.Verification.F8Verify.lineEulerFE_agrees"
+    },
+    {
+      "id": "F8-GEOMETRY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerTableau_agrees",
+      "comparator": "CFDLean.Verification.F8Verify.lineEulerTableau_agrees"
+    },
+    {
+      "id": "F8-WALL",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.pressureWall_components",
+      "comparator": "CFDLean.Verification.F8Verify.pressureWall_components"
+    },
+    {
+      "id": "F8-WALL",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.reflectedWall_eq_rusanov",
+      "comparator": "CFDLean.Verification.F8Verify.reflectedWall_eq_rusanov"
+    },
+    {
+      "id": "F8-WALL",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.wall_entropyPotential",
+      "comparator": "CFDLean.Verification.F8Verify.wall_entropyPotential"
+    },
+    {
+      "id": "F8-WALL",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.reflectedWall_entropy_nonnegative",
+      "comparator": "CFDLean.Verification.F8Verify.reflectedWall_entropy_nonnegative"
+    },
+    {
+      "id": "F8-OPEN",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.classification_sound",
+      "comparator": "CFDLean.Verification.F8Verify.classification_sound"
+    },
+    {
+      "id": "F8-OPEN",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.classification_area_sound",
+      "comparator": "CFDLean.Verification.F8Verify.classification_area_sound"
+    },
+    {
+      "id": "F8-OPEN",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.subInflow_velocityProjections",
+      "comparator": "CFDLean.Verification.F8Verify.subInflow_velocityProjections"
+    },
+    {
+      "id": "F8-OPEN",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.subOutflow_pressureOnly",
+      "comparator": "CFDLean.Verification.F8Verify.subOutflow_pressureOnly"
+    },
+    {
+      "id": "F8-OPEN",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.uniformPhysical_consistent",
+      "comparator": "CFDLean.Verification.F8Verify.uniformPhysical_consistent"
+    },
+    {
+      "id": "F8-COMPONENTS",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFE_component_balance",
+      "comparator": "CFDLean.Verification.F8Verify.physicalFE_component_balance"
+    },
+    {
+      "id": "F8-COMPONENTS",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_component_balance",
+      "comparator": "CFDLean.Verification.F8Verify.physicalSSP_component_balance"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.rusanovBar_implies_tadmor",
+      "comparator": "CFDLean.Verification.F8Verify.rusanovBar_implies_tadmor"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFE_entropy_budget",
+      "comparator": "CFDLean.Verification.F8Verify.physicalFE_entropy_budget"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_entropy_budget",
+      "comparator": "CFDLean.Verification.F8Verify.physicalSSP_entropy_budget"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "F8Driver.verifyBoundaryRun_sound",
+      "comparator": "CFDLean.Verification.F8Verify.verifyBoundaryRun_sound"
+    },
+    {
+      "id": "F8-WINDOW",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.uncontaminatedWindow_sound",
+      "comparator": "CFDLean.Verification.F8Verify.uncontaminatedWindow_sound"
+    },
+    {
+      "id": "F8-WINDOW",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.measurementTime_sound",
+      "comparator": "CFDLean.Verification.F8Verify.measurementTime_sound"
+    },
+    {
+      "id": "F8-EXEC",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.replayBoundaryStep_sound",
+      "comparator": "CFDLean.Verification.F8Verify.replayBoundaryStep_sound"
+    }
+  ],
+  "planned_bindings": {
+    "CFDLean.Exec.FV.Contracts.EulerBoundary.verifyBoundaryRun_sound": "F8Driver.verifyBoundaryRun_sound"
+  },
+  "comparator": "Challenges/F8.comparator.json"
+}

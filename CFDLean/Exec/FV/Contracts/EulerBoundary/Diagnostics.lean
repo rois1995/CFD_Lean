@@ -35,6 +35,58 @@ private def entropyEval (p terms : Nat) (g : ℚ) (u : CartesianEuler.State ℚ)
   let kinetic := (u[1]*u[1] + u[2]*u[2])/(2*rho)
   ⟨C p (-rho) * s, #v[C p (g-c*kinetic) - s, C p (c*u[1]), C p (c*u[2]), C p (-(c*rho))]⟩
 
+theorem entropyEval_sound (p terms : Nat) (g : ℚ) (u : CartesianEuler.State ℚ) :
+    let real := EulerFace.castState u.get
+    (entropyEval p terms g u).eta.Fits (Multidimensional.physicalEulerEntropy g real) ∧
+      ∀ k : Fin 4, ((entropyEval p terms g u).gradient.get k).Fits (entropyVariables g real k) := by
+  let rho : ℚ := u[0]
+  let pr := Mesh2D.Euler.pressure g u.get
+  let c := (g-1)/pr
+  let kinetic := (u[1]*u[1] + u[2]*u[2])/(2*rho)
+  let real := EulerFace.castState u.get
+  have pressureCast : (pr : ℝ) = Mesh2D.Euler.pressure (g : ℝ) real := by
+    simp [pr, real, Mesh2D.Euler.pressure, EulerFace.castState]
+  let entropy := evalLog terms (C p pr) - C p g * evalLog terms (C p rho)
+  have sF := Eval.fitsSub (evalLog_fits (n := terms) (Eval.fitsConstant p pr))
+    (Eval.fitsMul (Eval.fitsConstant p g) (evalLog_fits (n := terms) (Eval.fitsConstant p rho)))
+  change entropy.Fits (Real.log (pr : ℝ) - (g : ℝ) * Real.log (rho : ℝ)) at sF
+  constructor
+  · change (C p (-rho) * entropy).Fits
+      (-(rho : ℝ) * (Real.log (Mesh2D.Euler.pressure (g : ℝ) real) - (g : ℝ)*Real.log (rho : ℝ)))
+    rw [← pressureCast, ← Rat.cast_neg]
+    exact Eval.fitsMul (Eval.fitsConstant p (-rho)) sF
+  · intro k
+    let pressure := Mesh2D.Euler.pressure (g : ℝ) real
+    let specific := Real.log pressure - (g : ℝ) * Real.log (rho : ℝ)
+    have slope : (c : ℝ) = ((g : ℝ)-(1 : ℝ))/pressure := by
+      change _ = _ / Mesh2D.Euler.pressure _ real
+      push_cast [c]
+      rw [pressureCast]
+    have kin : (kinetic : ℝ) = (real 1*real 1 + real 2*real 2)/(2*real 0) := by
+      simp [kinetic, rho, real, EulerFace.castState]
+      rfl
+    fin_cases k
+    · change (C p (g-c*kinetic) - entropy).Fits
+        ((g : ℝ) - specific - ((g : ℝ)-(1 : ℝ))/pressure * ((real 1*real 1 + real 2*real 2)/(2*real 0)))
+      rw [← slope, ← kin]
+      have h : (g : ℝ) - specific - (c : ℝ) * (kinetic : ℝ) =
+          ((g-c*kinetic : ℚ) : ℝ) - (Real.log (pr : ℝ) - (g : ℝ) * Real.log (rho : ℝ)) := by
+        dsimp only [specific, pressure]
+        rw [← pressureCast]
+        push_cast
+        ring
+      rw [h]
+      exact Eval.fitsSub (Eval.fitsConstant p (g-c*kinetic)) sF
+    · change (C p (c*u[1])).Fits (((g : ℝ)-(1 : ℝ))/pressure * (u[1] : ℝ))
+      rw [← slope, ← Rat.cast_mul]
+      exact Eval.fitsConstant p (c*u[1])
+    · change (C p (c*u[2])).Fits (((g : ℝ)-(1 : ℝ))/pressure * (u[2] : ℝ))
+      rw [← slope, ← Rat.cast_mul]
+      exact Eval.fitsConstant p (c*u[2])
+    · change (C p (-(c*rho))).Fits (-(((g : ℝ)-(1 : ℝ))/pressure * (rho : ℝ)))
+      rw [← slope, ← Rat.cast_mul, ← Rat.cast_neg]
+      exact Eval.fitsConstant p (-(c*rho))
+
 private def pairing {p : Nat} (w : CartesianEuler.State (Eval p)) (q : CartesianEuler.State ℚ) : Eval p :=
   w[0]*C p q[0] + w[1]*C p q[1] + w[2]*C p q[2] + w[3]*C p q[3]
 
@@ -129,6 +181,7 @@ def referenceStageJson (c : PhysicalCase) (stage : ReferenceForward c.mesh) (ent
 def nativeBoundaryJson (face : NativeBoundary) : Json :=
   Json.mkObj [
     ("branch", toJson face.resolved.name), ("coefficient_word", toJson (CaseFile.word face.coefficient)),
+    ("effective_pressure_word", toJson (face.effectivePressure.map CaseFile.word)),
     ("transfer_words", toJson (nativeWords face.transfer)),
     ("samples", .arr (face.resolved.samples.map fun (field, word) =>
       Json.mkObj [("field", toJson field.name), ("word", toJson (CaseFile.word word))]))]

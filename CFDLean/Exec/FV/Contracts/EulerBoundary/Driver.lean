@@ -31,10 +31,13 @@ def fail (reason : String) : IO UInt32 := printFailure reason []
 private def failureFields (problem : FaceFailure) : List (String × Json) :=
   [("field", toJson (problem.field.map (·.name))), ("sample_attempts", toJson (problem.attempts.map (·.name)))]
 
-private def runFailure (f : RunFailure) : IO UInt32 :=
+private def runFailure (c : PhysicalCase) (f : RunFailure) : IO UInt32 :=
+  let patch := if f.stage.external then f.stage.face.bind fun index =>
+    if h : index < c.mesh.outside then some (c.patch ⟨index, h⟩).name else none
+    else none
   printFailure f.stage.problem.reason ([
     ("step", toJson f.step), ("fe_label", toJson f.stage.label), ("incidence", toJson f.stage.face),
-    ("external", toJson f.stage.external)] ++ failureFields f.stage.problem)
+    ("external", toJson f.stage.external), ("patch", toJson patch)] ++ failureFields f.stage.problem)
 
 private def decode (dimension : Nat) (bytes : ByteArray) : Except String PhysicalCase := do
   unless bytes.size ≤ reportCap do throw "report-limit"
@@ -50,7 +53,7 @@ def generate (dimension : Nat) (bytes : ByteArray) (options : Option RunOutput.O
   try
     let binarySha ← F7Driver.binaryDigest
     let result ← match runReport c (CaseFile.Sha256.hash bytes) binarySha with
-      | .error e => return ← runFailure e
+      | .error e => return ← runFailure c e
       | .ok report => pure report
     IO.FS.createDirAll options.directory
     let path := captureFile options.directory
@@ -81,10 +84,15 @@ private def compareStages (expected actual : Array Json) : Except String Unit :=
       unless get f "branch" == get g "branch" do throw "boundary-branch-mismatch"
       unless get f "samples" == get g "samples" do throw "boundary-sample-mismatch"
       unless get f "coefficient_word" == get g "coefficient_word" do throw "boundary-rate-mismatch"
+      unless get f "effective_pressure_word" == get g "effective_pressure_word" do
+        throw "boundary-transfer-mismatch"
       unless get f "transfer_words" == get g "transfer_words" do throw "boundary-transfer-mismatch"
     unless e == a do throw "native-stage-mismatch"
 
-private def verifyReport (candidate observed : Json) : Except String Unit := do
+structure ReportMatch (candidate observed : Json) : Type where
+  encoding : observed.compress = candidate.compress
+
+def verifyReport (candidate observed : Json) : Except String (ReportMatch candidate observed) := do
   let original := get candidate "run"
   let data := get observed "run"
   unless get observed "schema_version" == toJson (1 : Nat) do throw "physical-report-schema"
@@ -103,7 +111,17 @@ private def verifyReport (candidate observed : Json) : Except String Unit := do
     unless get e "dt_word" == get a "dt_word" do throw "timestep-mismatch"
     compareStages (← (get (get e "native") "stages").getArr?) (← (get (get a "native") "stages").getArr?)
     unless e == a do throw "stage-ledger-mismatch"
-  unless candidate == observed do throw "run-report-mismatch"
+  if same : observed.compress = candidate.compress then
+    return ⟨same⟩
+  else throw "run-report-mismatch"
+
+theorem verifyBoundaryRun_sound (c : PhysicalCase) (caseSha binarySha : String)
+    {candidate observed : Json} {bound : ReportMatch candidate observed}
+    (replayed : runReport c caseSha binarySha = .ok candidate)
+    (checked : verifyReport candidate observed = .ok bound) :
+    ∃ report, runReport c caseSha binarySha = .ok report ∧ observed.compress = report.compress ∧
+      ∃ witness, verifyReport report observed = .ok witness :=
+  ⟨candidate, replayed, bound.encoding, bound, checked⟩
 
 private def verify (dimension : Nat) (file directory : FilePath) : IO UInt32 := do
   try
@@ -121,11 +139,11 @@ private def verify (dimension : Nat) (file directory : FilePath) : IO UInt32 := 
     unless get (get observed "run") "executable_sha256" == toJson binarySha do
       return ← fail "executable-mismatch"
     let result ← match runReport c (CaseFile.Sha256.hash bytes) binarySha with
-      | .error e => return ← runFailure e
+      | .error e => return ← runFailure c e
       | .ok report => pure report
     match verifyReport result observed with
     | .error reason => fail reason
-    | .ok () =>
+    | .ok _ =>
       IO.println (Json.mkObj [
         ("schema_version", toJson (1 : Nat)), ("status", toJson "verified"),
         ("level", toJson (if c.empirical then "empirical" else "per-step-real-and-native-replay")),

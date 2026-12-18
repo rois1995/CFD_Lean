@@ -16,6 +16,8 @@ lake build fv1d caseCheck
 
 For optional first-order periodic Euler speed checks, see the
 [F7 Rusanov policies and installed replay](f7-euler-face-policies.md).
+For bounded Euler runs with wall and open patches, see the
+[F8 physical boundary format and replay](f8-euler-boundaries.md).
 
 ## Running a case
 

@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenges.F8",
+  "solution_module": "CFDLean.Verification.F8Verify",
+  "theorem_names": [
+    "CFDLean.Verification.F8Verify.checkedGeometry_incidentEdges",
+    "CFDLean.Verification.F8Verify.patchPartition_sound",
+    "CFDLean.Verification.F8Verify.lineEulerEmbedding_agrees",
+    "CFDLean.Verification.F8Verify.lineEulerFE_agrees",
+    "CFDLean.Verification.F8Verify.lineEulerTableau_agrees",
+    "CFDLean.Verification.F8Verify.pressureWall_components",
+    "CFDLean.Verification.F8Verify.reflectedWall_eq_rusanov",
+    "CFDLean.Verification.F8Verify.wall_entropyPotential",
+    "CFDLean.Verification.F8Verify.reflectedWall_entropy_nonnegative",
+    "CFDLean.Verification.F8Verify.classification_sound",
+    "CFDLean.Verification.F8Verify.classification_area_sound",
+    "CFDLean.Verification.F8Verify.subInflow_velocityProjections",
+    "CFDLean.Verification.F8Verify.subOutflow_pressureOnly",
+    "CFDLean.Verification.F8Verify.uniformPhysical_consistent",
+    "CFDLean.Verification.F8Verify.physicalFE_component_balance",
+    "CFDLean.Verification.F8Verify.physicalSSP_component_balance",
+    "CFDLean.Verification.F8Verify.rusanovBar_implies_tadmor",
+    "CFDLean.Verification.F8Verify.physicalFE_entropy_budget",
+    "CFDLean.Verification.F8Verify.physicalSSP_entropy_budget",
+    "CFDLean.Verification.F8Verify.verifyBoundaryRun_sound",
+    "CFDLean.Verification.F8Verify.uncontaminatedWindow_sound",
+    "CFDLean.Verification.F8Verify.measurementTime_sound",
+    "CFDLean.Verification.F8Verify.replayBoundaryStep_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

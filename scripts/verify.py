@@ -398,9 +398,11 @@ def f7_pre_native(path, active):
 F8_NATIVE_BASE = "75d3cce5d4cebe28548b59f3af66fbb49c5c4daf"
 F8_NATIVE_FREEZE = "e57fd499c7203e8503bb7951adff571fbaa191e7"
 F8_NATIVE_SOURCE = "01d24e5981d46e5b6b7379dd2230bb4f70c6ed84"
+F8_NATIVE_FORMAT = "3c1b076d6ef2a131ef029fd0f71518694e49796a"
 F8_NATIVE_PROPOSAL = "9aaa1ddb9009b46f4528841e75b49036b5154eb4"
 F8_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-EULER-BOUNDARY-native-pins-proposal.md"
 F8_NATIVE_RECORD = "reviews/CONTRACTS/FV-EULER-BOUNDARY-Native-Pins-Freeze.md"
+F8_NATIVE_FORMAT_RECORD = "reviews/CONTRACTS/FV-EULER-BOUNDARY-Native-Pins-Format-Freeze.md"
 F8_NATIVE_PINS = {
     "FVMain.lean": ("d4494b1c25fc36a3cc163a56949d461321218a825f89d0acb42ba5eb63fdd00d",
                     "12ef183f8cb92789b35790dac9c55f7f11255a6354ad7dfc2f83890606acacc7"),
@@ -432,13 +434,21 @@ def check_f8_native_record():
         if (ROOT / path).read_bytes() != git_blob(F8_NATIVE_PROPOSAL, path):
             raise ValueError(f"F8 frozen proposal differs from its reviewed source: {path}")
     record = (ROOT / F8_NATIVE_RECORD).read_bytes()
-    if ((ROOT / F8_NATIVE_AMENDMENT).read_bytes() != git_blob(F8_NATIVE_FREEZE, F8_NATIVE_AMENDMENT)
-            or record != git_blob(F8_NATIVE_SOURCE, F8_NATIVE_RECORD)
+    if (record != git_blob(F8_NATIVE_SOURCE, F8_NATIVE_RECORD)
             or F8_NATIVE_FREEZE.encode() not in record):
         raise ValueError("F8 native transition differs from its independent freeze")
+    amendment = (ROOT / F8_NATIVE_AMENDMENT).read_bytes()
+    marker = b"## Principles compliance\n\n"
+    section, separator, instructions = amendment.partition(marker)
+    _, paragraphs, technical = instructions.partition(b"\n\n")
+    if (amendment != git_blob(F8_NATIVE_FORMAT, F8_NATIVE_AMENDMENT)
+            or not separator or not paragraphs
+            or section + technical != git_blob(F8_NATIVE_FREEZE, F8_NATIVE_AMENDMENT)
+            or F8_NATIVE_FORMAT.encode() not in (ROOT / F8_NATIVE_FORMAT_RECORD).read_bytes()):
+        raise ValueError("F8 native transition documentation differs from its independent freeze")
     for ancestor, descendant in zip(
-            (F8_NATIVE_BASE, F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE),
-            (F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE, "HEAD"), strict=True):
+            (F8_NATIVE_BASE, F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE, F8_NATIVE_FORMAT),
+            (F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE, F8_NATIVE_FORMAT, "HEAD"), strict=True):
         subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
 
 
@@ -2014,6 +2024,41 @@ def f7_catalog_index(rows):
         originals = {name for name in index if name.rsplit(".", 1)[1] == alias.rsplit(".", 1)[1]}
         if len(originals) != 1 or not originals.issubset(rows[alias]["direct"]):
             raise ValueError(f"Unbound F7 comparator alias: {alias}")
+    return index
+
+
+def f8_catalog_index(rows):
+    scope = "specifications/CONTRACTS-FV-EULER-BOUNDARY"
+    for suffix in ("-proposal.md", "-matrix.json", "-results.json"):
+        path = scope + suffix
+        if read_source(path) != git_blob(F8_NATIVE_PROPOSAL, path):
+            raise ValueError(f"F8 frozen requirement differs from the independent freeze: {path}")
+    claims = {r["id"]: r["planned_declarations"] for r in json.loads(read_source(scope + "-results.json"))["results"]}
+    data = json.loads(read_source(scope + "-bindings.json"))
+    if data["proposal_revision"] != F8_NATIVE_PROPOSAL:
+        raise ValueError("Invalid F8 proposal identity")
+    index = {}
+    aliases = {}
+    for entry in data["results"]:
+        name, result, alias = entry["theorem"], entry["id"], entry["comparator"]
+        if (name in index or alias in aliases or result not in claims or not trusted_theorem(rows[name])
+                or not trusted_theorem(rows[alias]) or name not in rows[alias]["direct"]):
+            raise ValueError(f"Invalid F8 theorem binding: {name}")
+        index[name] = ("F8", result)
+        aliases[alias] = name
+    for result, planned in claims.items():
+        for declaration in planned:
+            actual = data["planned_bindings"].get(declaration, declaration)
+            if index.get(actual) != ("F8", result):
+                raise ValueError(f"Missing F8 theorem binding: {declaration}")
+    cmp = json.loads(read_source(data["comparator"]))
+    solution = "CFDLean.Verification.F8Verify"
+    if (cmp["challenge_module"] != "Challenges.F8" or cmp["solution_module"] != solution
+            or cmp["definition_names"] or set(cmp["permitted_axioms"]) != ALLOWED
+            or len(cmp["theorem_names"]) != len(aliases) or set(cmp["theorem_names"]) != aliases.keys()):
+        raise ValueError("Invalid F8 comparator")
+    if any(not alias.startswith(solution + ".") for alias in aliases):
+        raise ValueError("Invalid F8 comparator alias")
     return index
 
 
@@ -6674,6 +6719,7 @@ def main(record_raw_types=False):
     fv_indices["MD64"] = md64_catalog_index(rows)
     fv_indices["F6"] = f6_catalog_index(rows)
     fv_indices["F7"] = f7_catalog_index(rows)
+    fv_indices["F8"] = f8_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6908,6 +6954,10 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/workflows/f7-installed-matrix.yml",
         "benchmarks/ReviewCases/f7_matrix.py",
         "docs/guides/f7-euler-face-policies.md",
+        F8_NATIVE_RECORD,
+        F8_NATIVE_FORMAT_RECORD,
+        ".github/workflows/f8-installed-matrix.yml",
+        "docs/guides/f8-euler-boundaries.md",
         F6_ACCEPTANCE_RECORD,
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
         F6_NATIVE_FREEZE_RECORD,

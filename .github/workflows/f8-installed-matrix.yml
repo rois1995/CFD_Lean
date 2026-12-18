@@ -1,0 +1,187 @@
+name: F8 installed Euler boundary matrix
+
+on:
+  pull_request:
+    branches: [develop, 'feat/**', 'proposal/**']
+    paths:
+      - '.github/workflows/f8-installed-matrix.yml'
+      - 'scripts/check_f8_installed.py'
+      - 'CFDLean/Exec/FV/Contracts/EulerBoundary/**'
+      - 'CFDLean/Exec/E1/LogInterval.lean'
+      - 'CFDLean/Physics/Euler/Thermodynamics.lean'
+      - 'CFDLean/Verification/F8*.lean'
+      - 'Challenges/F8*'
+      - 'specifications/CONTRACTS-FV-EULER-BOUNDARY-*.json'
+      - 'CaseFile/Indexed.lean'
+      - 'FVMain.lean'
+      - 'FV2Main.lean'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f8-installed-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+
+jobs:
+  build:
+    name: Build F8 production executables and the comparison baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    outputs:
+      rows: ${{ steps.matrix.outputs.rows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: matrix
+        name: Bind the installed rows and comparison base
+        run: |
+          echo "rows=$(python3 scripts/check_f8_installed.py --identify)" >> "$GITHUB_OUTPUT"
+          echo "base=$(jq -er .baseline specifications/CONTRACTS-FV-EULER-BOUNDARY-matrix.json)" >> "$GITHUB_OUTPUT"
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Restore native dependencies for development
+        if: github.event_name == 'pull_request' && github.base_ref != 'main'
+        uses: ./.github/actions/native-dependency-cache
+      - name: Stage production and baseline binaries
+        env:
+          LEAN_NUM_THREADS: 2
+          F8_BASE: ${{ steps.matrix.outputs.base }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(uname -m)" = x86_64
+          git merge-base --is-ancestor "$CANDIDATE_HEAD" HEAD
+          git merge-base --is-ancestor "$F8_BASE" HEAD
+          build() {
+            timeout --kill-after=5 7200 sudo systemd-run --scope --quiet -p MemoryMax=16G -p MemorySwapMax=0 \
+              sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail fv1d fv2d
+          }
+          build
+          python3 scripts/check_f8_installed.py --stage "$RUNNER_TEMP/f8-product"
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$RUNNER_TEMP/f8-product/revision.txt"
+          git worktree add --detach "$RUNNER_TEMP/f8-base" "$F8_BASE"
+          mkdir "$RUNNER_TEMP/f8-base/.lake"
+          ln -s "$PWD/.lake/packages" "$RUNNER_TEMP/f8-base/.lake/packages"
+          mv .lake/build "$RUNNER_TEMP/f8-base/.lake/build"
+          (cd "$RUNNER_TEMP/f8-base" && build)
+          mkdir "$RUNNER_TEMP/f8-product/baseline"
+          cp "$RUNNER_TEMP/f8-base/.lake/build/bin/"{fv1d,fv2d} "$RUNNER_TEMP/f8-product/baseline/"
+          (cd "$RUNNER_TEMP" && tar -cf f8-product.tar f8-product && sha256sum f8-product.tar > f8-product.tar.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f8-install-test-only
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/f8-product.tar
+            ${{ runner.temp }}/f8-product.tar.sha256
+          if-no-files-found: error
+
+  comparator:
+    name: Paranoid comparator for the F8 face and stage bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Enable the external-kernel sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Check the trusted F8 statements under the Lean memory cap
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          set -o pipefail
+          sudo systemd-run --scope --quiet -p MemoryMax=16G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" bash -euo pipefail <<'SH' | tee "$RUNNER_TEMP/f8-comparator.log"
+          group=$(cut -d: -f3 /proc/self/cgroup)
+          memory=$(cat "/sys/fs/cgroup$group/memory.max")
+          swap=$(cat "/sys/fs/cgroup$group/memory.swap.max")
+          echo "memory.max=$memory memory.swap.max=$swap"
+          test "$memory" = 17179869184
+          test "$swap" = 0
+          "$HOME/.elan/bin/lake" build --wfail CFDLean.Verification.F8Verify Challenges.F8
+          "$HOME/.elan/bin/lake" comparator --paranoid --config Challenges/F8.comparator.json
+          SH
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f8-comparator-receipt
+          path: ${{ runner.temp }}/f8-comparator.log
+          if-no-files-found: warn
+
+  installed:
+    name: Installed F8 / ${{ matrix.row }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        row: ${{ fromJSON(needs.build.outputs.rows) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f8-install-test-only
+          path: ${{ runner.temp }}
+      - name: Run isolated installed row
+        env:
+          ROW: ${{ matrix.row }}
+        run: |
+          (cd "$RUNNER_TEMP" && sha256sum -c f8-product.tar.sha256 && tar -xf f8-product.tar)
+          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f8-product/revision.txt")"
+          sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
+            sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f8_installed.py --row "$ROW" --install "$RUNNER_TEMP/f8-product" \
+            --baseline-binaries "$RUNNER_TEMP/f8-product/baseline" --evidence "$RUNNER_TEMP/f8-receipt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f8-receipt-${{ matrix.row }}
+          path: ${{ runner.temp }}/f8-receipt
+          if-no-files-found: warn
+
+  compare:
+    name: Compare all installed F8 receipts
+    needs: [installed, comparator]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: f8-receipt-*
+          path: ${{ runner.temp }}/f8-evidence
+      - name: Check installed coverage and matching executable identities
+        run: |
+          mkdir "$RUNNER_TEMP/f8-checks"
+          for entry in "$RUNNER_TEMP"/f8-evidence/f8-receipt-*; do
+            mv "$entry"/* "$RUNNER_TEMP/f8-checks/"
+          done
+          python3 scripts/check_f8_installed.py --compare --evidence "$RUNNER_TEMP/f8-checks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f8-full-matrix
+          path: |
+            ${{ runner.temp }}/f8-checks/summary.json
+          if-no-files-found: error
