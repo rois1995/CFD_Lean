@@ -379,6 +379,13 @@
       "path": "CFDLean/Exec/E1/LimiterChecker.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.LogInterval",
+      "label": "CFDLean.Exec.E1.LogInterval",
+      "module": "CFDLean.Exec.E1.LogInterval",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/LogInterval.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.Propagation",
       "label": "CFDLean.Exec.E1.Propagation",
       "module": "CFDLean.Exec.E1.Propagation",
@@ -937,6 +944,90 @@
       "module": "CFDLean.Exec.FV.Contracts.Euler",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/CellReplay.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/Driver.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/Entropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/ExactEntropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/NativeCheck.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/NativeGreedy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/Prepared.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/ReciprocalEntropy.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/StageEvidence.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -2626,6 +2717,13 @@
       "path": "CFDLean/Physics/Euler/State.lean"
     },
     {
+      "id": "CFDLean.Physics.Euler.Thermodynamics",
+      "label": "CFDLean.Physics.Euler.Thermodynamics",
+      "module": "CFDLean.Physics.Euler.Thermodynamics",
+      "layer": "Physics",
+      "path": "CFDLean/Physics/Euler/Thermodynamics.lean"
+    },
+    {
       "id": "CFDLean.Physics.Roe.Averages",
       "label": "CFDLean.Physics.Roe.Averages",
       "module": "CFDLean.Physics.Roe.Averages",
@@ -3291,6 +3389,20 @@
       "path": "CFDLean/Verification/F6Verify.lean"
     },
     {
+      "id": "CFDLean.Verification.F7Statements",
+      "label": "CFDLean.Verification.F7Statements",
+      "module": "CFDLean.Verification.F7Statements",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/F7Statements.lean"
+    },
+    {
+      "id": "CFDLean.Verification.F7Verify",
+      "label": "CFDLean.Verification.F7Verify",
+      "module": "CFDLean.Verification.F7Verify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/F7Verify.lean"
+    },
+    {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "label": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "module": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3562,6 +3674,13 @@
       "module": "Challenges.F6",
       "layer": "Verification",
       "path": "Challenges/F6.lean"
+    },
+    {
+      "id": "Challenges.F7",
+      "label": "Challenges.F7",
+      "module": "Challenges.F7",
+      "layer": "Verification",
+      "path": "Challenges/F7.lean"
     },
     {
       "id": "Challenges.FV1DNonuniform",
@@ -4800,6 +4919,13 @@
     {
       "source": "CFDLean.Exec.E1.LimiterChecker",
       "target": "CFDLean.Exec.E1.Propagation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.LogInterval",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6294,6 +6420,244 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "CaseFile",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "CaseFile.Indexed",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "target": "RunOutput",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "target": "CFDLean.Exec.E1.LogInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianArithmetic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerContactEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "target": "CFDLean.Exec.E1.Binary64",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "target": "CFDLean.Exec.FV.EulerCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "target": "CFDLean.Exec.FV.HighOrderNative",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "target": "CFDLean.Physics.Euler.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Physics"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "target": "CFDLean.Physics.Euler.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Physics"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -10146,6 +10510,13 @@
       "target_layer": "Foundations"
     },
     {
+      "source": "CFDLean.Physics.Euler.Thermodynamics",
+      "target": "CFDLean.Physics.Euler.State",
+      "kind": "import",
+      "source_layer": "Physics",
+      "target_layer": "Physics"
+    },
+    {
       "source": "CFDLean.Physics.Roe.Averages",
       "target": "CFDLean.Physics.Euler.PhysicalJacobian",
       "kind": "import",
@@ -11254,6 +11625,27 @@
     {
       "source": "CFDLean.Verification.F6Verify",
       "target": "CFDLean.Verification.F6Statements",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.F7Statements",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.F7Statements",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.F7Verify",
+      "target": "CFDLean.Verification.F7Statements",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
@@ -13226,6 +13618,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "Challenges.F7",
+      "target": "CFDLean.Verification.F7Statements",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Challenges.FV1DNonuniform",
       "target": "CFDLean.Verification.FV1DNonuniformChallenge",
       "kind": "import",
@@ -13570,6 +13969,13 @@
     },
     {
       "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
       "target": "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun",
       "kind": "import",
       "source_layer": "Entry points",
@@ -13661,6 +14067,13 @@
     },
     {
       "source": "FVMain",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
       "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
       "kind": "import",
       "source_layer": "Entry points",
@@ -13721,6 +14134,13 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
     },
     {
       "source": "KernelAudit",
@@ -14012,6 +14432,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.F6Verify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.F7Verify",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

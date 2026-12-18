@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenges.F7",
+  "solution_module": "CFDLean.Verification.F7Verify",
+  "theorem_names": [
+    "CFDLean.Verification.F7Verify.nativeThermodynamics_agree",
+    "CFDLean.Verification.F7Verify.normalProjection_pressure",
+    "CFDLean.Verification.F7Verify.logInterval_sound",
+    "CFDLean.Verification.F7Verify.checkNativeFace_sound",
+    "CFDLean.Verification.F7Verify.endpoints_agree",
+    "CFDLean.Verification.F7Verify.selectWaveBound_sound",
+    "CFDLean.Verification.F7Verify.selectGreedy_sound",
+    "CFDLean.Verification.F7Verify.selectedEulerFE_entropy",
+    "CFDLean.Verification.F7Verify.selectedEulerSSP_entropy",
+    "CFDLean.Verification.F7Verify.endpointTransfer_agree",
+    "CFDLean.Verification.F7Verify.verifyRun_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

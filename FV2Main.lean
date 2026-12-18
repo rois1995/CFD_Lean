@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import FV2Burgers
 import RunOutput
@@ -860,13 +861,23 @@ private def md64Eligible (c : CaseFile.Planar.Case) (n : Nat) : Bool :=
 
 private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot budgetRequested : Bool)
     (nativeTrace : Option NativeCapture.Request)
-    (f6Command : Option Contracts.LongHorizon.Command) : IO UInt32 := do
+    (f6Command : Option Contracts.LongHorizon.Command) (f7Verify : Option System.FilePath) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do IO.eprintln s!"fv2d: {msg}"; return 1
   let (path, cells, dump) ← match parseCaseArgs args none none false with
     | .ok parsed => pure parsed
     | .error msg => return ← bad msg
   let bytes ← try IO.FS.readBinFile path catch e => return ← bad s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← bad s!"{path} is not valid UTF-8"
+  match F7Driver.selection text with
+  | .error reason => return ← F7Driver.fail reason
+  | .ok (some selected) =>
+    if f6Command.isSome || nativeTrace.isSome || budgetRequested || dump ||
+        (f7Verify.isSome && output.isSome) then
+      return ← F7Driver.fail "unsupported-speed-policy-route"
+    return ← try F7Driver.planarCase selected bytes cells output f7Verify
+      catch e => F7Driver.fail (toString e)
+  | .ok none =>
+    if f7Verify.isSome then return ← F7Driver.fail "unsupported-speed-policy-route"
   let (f6, caseText) ← match f6Command with
     | none => pure (none, text)
     | some command =>
@@ -949,6 +960,12 @@ private def hasInvariantDomainSelection (args : List String) : IO Bool := do
   catch _ => return false
 
 def main (args : List String) : IO UInt32 := do
+  if let ["--f7-face-check", path] := args then
+    return ← CFDLean.Exec.FV.Contracts.EulerFace.runFaceControl 2 ⟨path⟩
+  if args.contains "--f7-face-check" then return ← F7Driver.fail "invalid-f7-face-check-option"
+  let (args, f7Verify) ← match F7Driver.splitVerify args with
+    | .ok result => pure result
+    | .error reason => return ← F7Driver.fail reason
   let (args, f6) ← match Contracts.LongHorizon.parseCommand args with
     | .ok parsed => pure parsed
     | .error msg => return ← Contracts.LongHorizon.rejectNative msg
@@ -984,7 +1001,8 @@ def main (args : List String) : IO UInt32 := do
     | .error e =>
       IO.eprintln s!"fv2d: {e}"
       return if caseRun then 1 else 2
-  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested nativeTrace f6
+  if caseRun then return ← caseMain args output (original.contains "--snapshot-every") budgetRequested nativeTrace f6 f7Verify
+  if f7Verify.isSome then return ← F7Driver.fail "case-required"
   if f6.isSome then return ← Contracts.LongHorizon.rejectNative "case-required"
   if nativeTrace.isSome then
     IO.eprintln "fv2d: MD64 recording requires --case"
