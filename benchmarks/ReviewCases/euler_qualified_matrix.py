@@ -1,6 +1,7 @@
 """Repeat the frozen F7 and F8 Euler cases on a packaged pair of drivers."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import shutil
@@ -49,8 +50,14 @@ def run_matrix(installation, evidence, *, workers=1, baselines=None):
         args = ["--install", str(installation)]
         if baselines is not None:
             baseline = baselines[family]
-            require(all((baseline / exe).is_file() for exe in ("fv1d", "fv2d")),
+            executables = ("fv1d", "fv2d")
+            require(all((baseline / exe).is_file() for exe in executables),
                     f"{family}: historical comparison binaries are missing")
+            revision = (baseline / "revision.txt").read_text().strip()
+            require(revision == matrix["baseline"], f"{family}: wrong historical comparison revision")
+            provenance = {"revision": revision, "executable_sha256": {exe: sha256(baseline / exe)
+                                                                       for exe in executables}}
+            (directory / "baseline.json").write_text(json.dumps(provenance, indent=2) + "\n")
             args += ["--baseline-binaries", str(baseline)]
         rows = [row for row in matrix["rows"] if baselines is not None or row["kind"] == certificate_kind]
 

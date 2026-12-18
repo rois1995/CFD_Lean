@@ -138,16 +138,21 @@ python3 benchmarks/ReviewCases/qualified_release_install.py \
 
 For the technical v0.6.0 check, supply both historical comparison
 directories. Each directory contains `fv1d` and `fv2d` built from the
-baseline revision specified in its frozen matrix. Name the directories
+baseline revision specified in its frozen matrix and its full SHA in
+`revision.txt`. Name the directories
 `f7` and `f8` inside the path passed to `--euler-baselines`. The harness
 installs the selected bundle first and exercises both Euler matrices
 from temporary writable directories. The F7/F8 digests and row outcomes
 are retained separately from the F6 receipts.
 
+Use a v0.5.0 draft fixture as the predecessor of a v0.6.0 draft fixture.
+Use the previous tagged bundle for a tagged v0.6.0 test. The installer
+checks these stage transitions even under the isolated test authority.
+
 ```bash
 python3 benchmarks/ReviewCases/qualified_release_install.py \
   --native-bundle "$CURRENT_TEST_BUNDLE" \
-  --previous-native-bundle "$PREVIOUS_TEST_BUNDLE" \
+  --previous-native-bundle "$SAME_STAGE_PREVIOUS_TEST_BUNDLE" \
   --f6-full --f6-evidence "$PRIVATE_STAGE/f6-install-receipts" \
   --euler-baselines "$PRIVATE_STAGE/baselines" \
   --euler-evidence "$PRIVATE_STAGE/euler-install-receipts"

@@ -418,6 +418,7 @@ def euler_methods(payload, files):
         expected = {f"replay/{family}/{row['id']}{suffix}" for row in rows for suffix in suffixes}
         require(expected == {name for name in files if name.startswith(f"replay/{family}/")},
                 f"{family}: qualification receipts are incomplete or unexpected")
+        capture_root = None
         for row in rows:
             row_id = row["id"]
             stem = f"replay/{family}/{row_id}"
@@ -435,10 +436,13 @@ def euler_methods(payload, files):
                 argv = command["argv"]
                 if family == "f8" and len(argv) == len(expected_argv):
                     # Only the executable and case paths are qualified by the installation root.
-                    require(Path(argv[0]).is_absolute() and Path(argv[2]).is_absolute()
-                            and Path(argv[0]).parts[-2:] == Path(exe).parts
-                            and Path(argv[2]).parts[-len(Path(case_path).parts):] == Path(case_path).parts,
-                            f"{row_id}: wrong installed command path")
+                    observed_root = Path(argv[0]).parent.parent
+                    if capture_root is None:
+                        capture_root = observed_root
+                    require(capture_root.is_absolute() and ".." not in capture_root.parts
+                            and argv[0] == str(capture_root / exe)
+                            and argv[2] == str(capture_root / case_path),
+                            f"{row_id}: command paths do not share the captured installation root")
                     argv = [exe, argv[1], case_path, *argv[3:]]
                 require(argv == expected_argv and command["exit_code"] == 0,
                         f"{row_id}: receipt is missing a successful frozen command")

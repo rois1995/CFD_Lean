@@ -117,6 +117,7 @@ jobs:
                 -u "$(id -un)" ~/.elan/bin/lake build --wfail fv1d fv2d)
               mkdir -p "$baselines/$family"
               cp "$cache/bin/"{fv1d,fv2d} "$baselines/$family/"
+              git -C "$source_path" rev-parse HEAD > "$baselines/$family/revision.txt"
             done
             args+=(--euler-baselines "$baselines" --euler-evidence "$RUNNER_TEMP/qualified-euler-install-test")
           fi
@@ -126,5 +127,14 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: qualified-draft-receipt-not-for-distribution
-          path: ${{ runner.temp }}/qualified-public-receipt/
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/qualified-public-receipt/
+            ${{ runner.temp }}/qualified-f6-install-test/*/receipt.json
+            ${{ runner.temp }}/qualified-f6-install-test/*/*.stdout
+            ${{ runner.temp }}/qualified-f6-install-test/*/*.stderr
+            ${{ runner.temp }}/qualified-euler-install-test/*/baseline.json
+            ${{ runner.temp }}/qualified-euler-install-test/*/*/receipt.json
+            ${{ runner.temp }}/qualified-euler-install-test/*/*/*.stdout
+            ${{ runner.temp }}/qualified-euler-install-test/*/*/*.stderr
           if-no-files-found: error
