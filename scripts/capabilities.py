@@ -87,7 +87,13 @@ def load(root=ROOT):
     controls = {}
     for path in sorted((root / "specifications").rglob("*-results.json")):
         record = read_json(path)
-        if "bindings" in record:
+        if path.name in {"CONTRACTS-FV-EULER-FACE-results.json", "CONTRACTS-FV-EULER-BOUNDARY-results.json"}:
+            binding_path = path.with_name(path.name.replace("-results.json", "-bindings.json"))
+            if not binding_path.is_file():
+                continue
+            path = binding_path
+            bindings = {binding["theorem"]: ("", binding["id"]) for binding in read_json(path)["results"]}
+        elif "bindings" in record:
             bindings = {binding["theorem"]: ("", key) for key, binding in record["bindings"].items()}
         else:
             bindings = catalog_index("", record)

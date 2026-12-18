@@ -1193,6 +1193,26 @@
       ]
     },
     {
+      "id": "euler_physical_boundaries",
+      "label": "Physical Euler boundaries and patch replay in both drivers",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "F8",
+          "type": "milestones",
+          "status": "candidate",
+          "paths": [
+            "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+          ]
+        }
+      ],
+      "docs": [
+        "docs/guides/f8-euler-boundaries.md"
+      ]
+    },
+    {
       "id": "future",
       "label": "Future refinement and backends",
       "parent": "cfd_lean",
@@ -1732,6 +1752,11 @@
     {
       "source": "multidimensional",
       "target": "md_euler_fv2d",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "euler_physical_boundaries",
       "kind": "contains"
     },
     {
