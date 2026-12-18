@@ -26,12 +26,18 @@ The [composability acceptance](../reviews/CONTRACTS/COMPOSABILITY-Acceptance.md)
 [MD64 acceptance](../reviews/CONTRACTS/FV-Multidimensional-Acceptance.md)
 record their scopes and exact revisions.
 
-The F6 segmented replay has [independent acceptance](../reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md).
-Complete the source and isolated installation gates for v0.5.0 before the
-F7 interface work on Euler face speed and entropy conditions. Production
-signing and private delivery are tracked separately under the owner’s
-December 2026 authorization. Preserve the FP3 and HO64 authority lifecycles
-and exact digest pairings. [Qualified release runbook](../docs/guides/qualified-release.md).
+- [x] F6 segmented replay and the v0.5.0 technical delivery gates are complete.
+  [F6 independent acceptance](../reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md)
+- [x] F7 Euler face speed and entropy policies are integrated.
+  [F7 cumulative PR](https://github.com/rois1995/CFD_Lean/pull/410)
+- [x] F8 first-order Euler physical boundaries include native FE and SSPRK3
+  patch ledgers, a numerical-dependency window and installed replay.
+  [F8 cumulative PR](https://github.com/rois1995/CFD_Lean/pull/416)
+- [ ] Complete the v0.6.0 source and isolated installation gates before F9.
+
+Production signing and private delivery follow the owner’s separate December 2026
+authorization. Preserve the FP3 and HO64 authority lifecycles and exact digest
+pairings. [Qualified release runbook](../docs/guides/qualified-release.md).
 
 ## Next multidimensional milestone
 

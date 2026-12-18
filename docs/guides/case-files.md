@@ -14,6 +14,11 @@ lake build fv1d caseCheck
 [Version 2](#periodic-2d-schema-version-2) configures periodic advection, Burgers, Euler and
 [indexed 2D runs](#indexed-2d-schema-version-2) in `fv2d`.
 
+For optional first-order periodic Euler speed checks, see the
+[F7 Rusanov policies and installed replay](f7-euler-face-policies.md).
+For bounded Euler runs with wall and open patches, see the
+[F8 physical boundary format and replay](f8-euler-boundaries.md).
+
 ## Running a case
 
 The CLI requires a JSON case file. [Driver amendment 3](../../specifications/FV1D-driver-amendment-3.md)

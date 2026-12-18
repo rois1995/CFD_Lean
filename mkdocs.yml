@@ -38,6 +38,7 @@ validation:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Upgrade to v0.6: guides/upgrade-v0.6.md
   - Upgrade to v0.5: guides/upgrade-v0.5.md
   - Upgrade to v0.4: guides/upgrade-v0.4.md
   - Upgrade to v0.3: guides/upgrade-v0.3.md
@@ -63,6 +64,8 @@ nav:
       - Saved solver runs: guides/run-output.md
       - Segmented replay: guides/f6-segmented-replay.md
       - Moving Euler shock: guides/f6-moving-shock.md
+      - Checked Rusanov face policies: guides/f7-euler-face-policies.md
+      - Physical Euler boundaries: guides/f8-euler-boundaries.md
       - Qualified release and installation: guides/qualified-release.md
       - Manifest schemas: guides/manifest-schema.md
       - Case files: guides/case-files.md

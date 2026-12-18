@@ -1,6 +1,7 @@
 """Build, inventory elaborated mathematical declarations, and verify the frozen contracts."""
 from fractions import Fraction
 import difflib
+from functools import lru_cache
 import hashlib
 import importlib.util
 import json
@@ -91,7 +92,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted", "F7": "candidate", "F8": "candidate"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -276,7 +277,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "029e5252344af44c5ca55e65d351f34a35e8d07b068756e84c2f9bb2a5e97579"
+RAW_TYPES_SHA256 = "93cb065865eeda691a1138dc935e1f3095afd37e39ebc92d7a0bc026e988a817"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -367,9 +368,114 @@ def mr_paths():
     return _MR_PATHS
 
 
-def read_source(path):
-    return (ROOT / path).read_bytes()
+F7_NATIVE_BASE = "7a2d615d07cfe7fc27af63d0b5497e696cf0f5b7"
+F7_NATIVE_FREEZE = "2928f678aeb9c54b12457265744c71cf2cee19de"
+F7_NATIVE_SOURCE = "5a66e71af8da2d1f4865375d55eee86ec66ad167"
+F7_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-EULER-FACE-native-pins-proposal.md"
+F7_NATIVE_RECORD = "reviews/CONTRACTS/FV-EULER-FACE-Freeze.md"
+F7_NATIVE_PINS = {
+    "FVMain.lean": ("b66074cb6ca7b7301fdad1c1eb68c0a4d48027b69392219031117467bd8c2a8d",
+                    "d4494b1c25fc36a3cc163a56949d461321218a825f89d0acb42ba5eb63fdd00d"),
+    "FV2Main.lean": ("a3088f1f93ac54869c7b7d0405a4972dec9911119ee5a7321c9f98066876112d",
+                     "98686391e34358d0ecdd865ef8cbccefea7c44211892520b5aa7746a7af71184"),
+}
+F7_RETAINED_SOURCES = (
+    "FV1DUnifiedDriver.lean", "CaseFile.lean", "CaseFile/Schema.lean", "CaseFile/Planar.lean",
+    "CaseFile/Indexed.lean", "lakefile.toml", "lean-toolchain", "lake-manifest.json",
+)
 
+
+def f7_pre_native(path, active):
+    pin = F7_NATIVE_PINS.get(path)
+    if not pin or hashlib.sha256(active).hexdigest() != pin[1] or active != git_blob(F7_NATIVE_SOURCE, path):
+        return active
+    predecessor = git_blob(F7_NATIVE_BASE, path)
+    if hashlib.sha256(predecessor).hexdigest() != pin[0]:
+        raise ValueError(f"F7 predecessor digest differs: {path}")
+    return predecessor
+
+
+F8_NATIVE_BASE = "75d3cce5d4cebe28548b59f3af66fbb49c5c4daf"
+F8_NATIVE_FREEZE = "e57fd499c7203e8503bb7951adff571fbaa191e7"
+F8_NATIVE_SOURCE = "01d24e5981d46e5b6b7379dd2230bb4f70c6ed84"
+F8_NATIVE_FORMAT = "3c1b076d6ef2a131ef029fd0f71518694e49796a"
+F8_NATIVE_PROPOSAL = "9aaa1ddb9009b46f4528841e75b49036b5154eb4"
+F8_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-EULER-BOUNDARY-native-pins-proposal.md"
+F8_NATIVE_RECORD = "reviews/CONTRACTS/FV-EULER-BOUNDARY-Native-Pins-Freeze.md"
+F8_NATIVE_FORMAT_RECORD = "reviews/CONTRACTS/FV-EULER-BOUNDARY-Native-Pins-Format-Freeze.md"
+F8_NATIVE_PINS = {
+    "FVMain.lean": ("d4494b1c25fc36a3cc163a56949d461321218a825f89d0acb42ba5eb63fdd00d",
+                    "12ef183f8cb92789b35790dac9c55f7f11255a6354ad7dfc2f83890606acacc7"),
+    "FV2Main.lean": ("98686391e34358d0ecdd865ef8cbccefea7c44211892520b5aa7746a7af71184",
+                     "d6c26f750f8f541586e1eac45fb63dbab897cc402215b445132974ce149ed754"),
+    "CaseFile/Indexed.lean": ("a2dd356fdcfeb8c28823b8fa3bd58f5ac8217e34ce475e6142476c0d0f16617f",
+                              "cfbb11b2a3c33ed7c4010c189239c8205a2a30f12696681964dcb8dbbf3270dd"),
+}
+
+
+def f8_pre_native(path, active):
+    pin = F8_NATIVE_PINS.get(path)
+    if not pin:
+        return active
+    check_f8_native_record()
+    if hashlib.sha256(active).hexdigest() != pin[1] or active != git_blob(F8_NATIVE_SOURCE, path):
+        raise ValueError(f"F8 active source differs from its reviewed successor: {path}")
+    prior = git_blob(F8_NATIVE_BASE, path)
+    if hashlib.sha256(prior).hexdigest() != pin[0]:
+        raise ValueError(f"F8 predecessor differs from its reviewed SHA-256: {path}")
+    return prior
+
+
+@lru_cache(maxsize=1)
+def check_f8_native_record():
+    proposal_prefix = "specifications/CONTRACTS-FV-EULER-BOUNDARY-"
+    for suffix in ("proposal.md", "matrix.json", "results.json"):
+        path = proposal_prefix + suffix
+        if (ROOT / path).read_bytes() != git_blob(F8_NATIVE_PROPOSAL, path):
+            raise ValueError(f"F8 frozen proposal differs from its reviewed source: {path}")
+    record = (ROOT / F8_NATIVE_RECORD).read_bytes()
+    if (record != git_blob(F8_NATIVE_SOURCE, F8_NATIVE_RECORD)
+            or F8_NATIVE_FREEZE.encode() not in record):
+        raise ValueError("F8 native transition differs from its independent freeze")
+    amendment = (ROOT / F8_NATIVE_AMENDMENT).read_bytes()
+    marker = b"## Principles compliance\n\n"
+    section, separator, instructions = amendment.partition(marker)
+    _, paragraphs, technical = instructions.partition(b"\n\n")
+    if (amendment != git_blob(F8_NATIVE_FORMAT, F8_NATIVE_AMENDMENT)
+            or not separator or not paragraphs
+            or section + technical != git_blob(F8_NATIVE_FREEZE, F8_NATIVE_AMENDMENT)
+            or F8_NATIVE_FORMAT.encode() not in (ROOT / F8_NATIVE_FORMAT_RECORD).read_bytes()):
+        raise ValueError("F8 native transition documentation differs from its independent freeze")
+    for ancestor, descendant in zip(
+            (F8_NATIVE_BASE, F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE, F8_NATIVE_FORMAT),
+            (F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE, F8_NATIVE_FORMAT, "HEAD"), strict=True):
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
+
+
+def check_f8_native_source_pins():
+    check_f8_native_record()
+    for path in F8_NATIVE_PINS:
+        f8_pre_native(path, (ROOT / path).read_bytes())
+
+
+def read_source(path):
+    return f7_pre_native(path, f8_pre_native(path, (ROOT / path).read_bytes()))
+
+
+def check_f7_native_source_pins():
+    if (read_source(F7_NATIVE_AMENDMENT) != git_blob(F7_NATIVE_FREEZE, F7_NATIVE_AMENDMENT)
+            or F7_NATIVE_FREEZE.encode() not in read_source(F7_NATIVE_RECORD)):
+        raise ValueError("F7 native source amendment differs from its independent freeze")
+    for ancestor, descendant in ((F7_NATIVE_BASE, F7_NATIVE_FREEZE), (F7_NATIVE_FREEZE, F7_NATIVE_SOURCE),
+                                 (F7_NATIVE_SOURCE, "HEAD")):
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
+    for path in F7_NATIVE_PINS:
+        active = f8_pre_native(path, (ROOT / path).read_bytes())
+        if active == git_blob(F7_NATIVE_BASE, path) or f7_pre_native(path, active) != git_blob(F7_NATIVE_BASE, path):
+            raise ValueError(f"F7 native driver differs from its exact successor pin: {path}")
+    for path in F7_RETAINED_SOURCES:
+        if read_source(path) != git_blob(F7_NATIVE_BASE, path):
+            raise ValueError(f"F7 retained source differs from its exact predecessor pin: {path}")
 
 
 MD64_NATIVE_BASE = "cdb77305a63c9221f4708a3e59f3194253ca7d6a"
@@ -541,6 +647,8 @@ def md64_pre_block_source(path, active):
 
 
 def check_md64_native_source_pins():
+    check_f8_native_source_pins()
+    check_f7_native_source_pins()
     check_f6_native_source_pins()
     if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
             or MD64_NATIVE_AMENDMENT_FREEZE.encode() not in read_source(MD64_NATIVE_FREEZE_RECORD)):
@@ -1882,6 +1990,75 @@ def f6_catalog_index(rows):
         if (alias.rsplit(".", 1)[0] != solution or original not in index
                 or not trusted_theorem(rows[alias]) or original not in rows[alias]["direct"]):
             raise ValueError(f"F6 comparator statement differs from its implementation: {alias}")
+    return index
+
+
+def f7_catalog_index(rows):
+    scope = "specifications/CONTRACTS-FV-EULER-FACE"
+    for suffix in ("-proposal.md", "-matrix.json", "-results.json"):
+        path = scope + suffix
+        if read_source(path) != git_blob(F7_NATIVE_FREEZE, path):
+            raise ValueError(f"F7 frozen requirement differs from the independent freeze: {path}")
+    claims = {r["id"]: r["planned_declarations"] for r in json.loads(read_source(scope + "-results.json"))["results"]}
+    data = json.loads(read_source(scope + "-bindings.json"))
+    index = {}
+    for entry in data["results"]:
+        name, result = entry["theorem"], entry["id"]
+        if name in index or result not in claims or not trusted_theorem(rows[name]):
+            raise ValueError(f"Invalid F7 theorem binding: {name}")
+        index[name] = ("F7", result)
+    for result, planned in claims.items():
+        for declaration in planned:
+            actual = data["planned_bindings"].get(declaration, declaration)
+            if index.get(actual) != ("F7", result):
+                raise ValueError(f"Missing F7 theorem binding: {declaration}")
+    cmp = json.loads(read_source(data["comparator"]))
+    solution = "CFDLean.Verification.F7Verify"
+    if (cmp["challenge_module"] != "Challenges.F7" or cmp["solution_module"] != solution
+            or cmp["definition_names"] or set(cmp["permitted_axioms"]) != ALLOWED
+            or len(cmp["theorem_names"]) != 11 or len(set(cmp["theorem_names"])) != 11):
+        raise ValueError("Invalid F7 comparator")
+    for alias in cmp["theorem_names"]:
+        if not alias.startswith(solution + ".") or not trusted_theorem(rows[alias]):
+            raise ValueError(f"Invalid F7 comparator alias: {alias}")
+        originals = {name for name in index if name.rsplit(".", 1)[1] == alias.rsplit(".", 1)[1]}
+        if len(originals) != 1 or not originals.issubset(rows[alias]["direct"]):
+            raise ValueError(f"Unbound F7 comparator alias: {alias}")
+    return index
+
+
+def f8_catalog_index(rows):
+    scope = "specifications/CONTRACTS-FV-EULER-BOUNDARY"
+    for suffix in ("-proposal.md", "-matrix.json", "-results.json"):
+        path = scope + suffix
+        if read_source(path) != git_blob(F8_NATIVE_PROPOSAL, path):
+            raise ValueError(f"F8 frozen requirement differs from the independent freeze: {path}")
+    claims = {r["id"]: r["planned_declarations"] for r in json.loads(read_source(scope + "-results.json"))["results"]}
+    data = json.loads(read_source(scope + "-bindings.json"))
+    if data["proposal_revision"] != F8_NATIVE_PROPOSAL:
+        raise ValueError("Invalid F8 proposal identity")
+    index = {}
+    aliases = {}
+    for entry in data["results"]:
+        name, result, alias = entry["theorem"], entry["id"], entry["comparator"]
+        if (name in index or alias in aliases or result not in claims or not trusted_theorem(rows[name])
+                or not trusted_theorem(rows[alias]) or name not in rows[alias]["direct"]):
+            raise ValueError(f"Invalid F8 theorem binding: {name}")
+        index[name] = ("F8", result)
+        aliases[alias] = name
+    for result, planned in claims.items():
+        for declaration in planned:
+            actual = data["planned_bindings"].get(declaration, declaration)
+            if index.get(actual) != ("F8", result):
+                raise ValueError(f"Missing F8 theorem binding: {declaration}")
+    cmp = json.loads(read_source(data["comparator"]))
+    solution = "CFDLean.Verification.F8Verify"
+    if (cmp["challenge_module"] != "Challenges.F8" or cmp["solution_module"] != solution
+            or cmp["definition_names"] or set(cmp["permitted_axioms"]) != ALLOWED
+            or len(cmp["theorem_names"]) != len(aliases) or set(cmp["theorem_names"]) != aliases.keys()):
+        raise ValueError("Invalid F8 comparator")
+    if any(not alias.startswith(solution + ".") for alias in aliases):
+        raise ValueError("Invalid F8 comparator alias")
     return index
 
 
@@ -6541,6 +6718,8 @@ def main(record_raw_types=False):
     fv_indices["C5"] = c5_entropy_catalog_index(rows)
     fv_indices["MD64"] = md64_catalog_index(rows)
     fv_indices["F6"] = f6_catalog_index(rows)
+    fv_indices["F7"] = f7_catalog_index(rows)
+    fv_indices["F8"] = f8_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -6769,8 +6948,18 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/workflows/release.yml",
         "benchmarks/ReviewCases/qualified_release_install.py",
         "benchmarks/ReviewCases/f6_qualified_capture.py",
+        "benchmarks/ReviewCases/euler_qualified_matrix.py",
         "docs/guides/qualified-release.md",
         "docs/guides/upgrade-v0.5.md",
+        "docs/guides/upgrade-v0.6.md",
+        "reviews/CONTRACTS/FV-EULER-FACE-Freeze.md",
+        ".github/workflows/f7-installed-matrix.yml",
+        "benchmarks/ReviewCases/f7_matrix.py",
+        "docs/guides/f7-euler-face-policies.md",
+        F8_NATIVE_RECORD,
+        F8_NATIVE_FORMAT_RECORD,
+        ".github/workflows/f8-installed-matrix.yml",
+        "docs/guides/f8-euler-boundaries.md",
         F6_ACCEPTANCE_RECORD,
         "reviews/CONTRACTS/FV-LONG-HORIZON-Contract-Freeze.md",
         F6_NATIVE_FREEZE_RECORD,

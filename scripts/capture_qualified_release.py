@@ -12,8 +12,8 @@ import sys
 import tempfile
 
 from qualified_release import (
-    F6_REVISION, FLAGS, FP3, FP3_PIN, HO64_PIN, MD64_ROUTES, MUSCL, TARGET, TOOLCHAIN, WENO,
-    QualificationError, canonical_json, includes_f6, package_binaries, package_required_files,
+    EULER_REVIEWS, F6_REVISION, FLAGS, FP3, FP3_PIN, HO64_PIN, MD64_ROUTES, MUSCL, TARGET, TOOLCHAIN, WENO,
+    QualificationError, canonical_json, includes_euler_matrices, includes_f6, package_binaries, package_required_files,
     read_json, record_paths, require,
     sha256, source_metadata,
 )
@@ -195,12 +195,21 @@ def capture(payload, version, tag, f6_workers=1):
             capture_stdout(staging / "logs/f6-installed-replays.log", sys.executable,
                            BENCH / "f6_qualified_capture.py", staging, "--workers", str(f6_workers))
 
+        if includes_euler_matrices(source):
+            for revision, _ in EULER_REVIEWS.values():
+                run("git", "merge-base", "--is-ancestor", revision, source["commit"])
+            sys.path.insert(0, str(BENCH))
+            from euler_qualified_matrix import capture_certificates, check_qualification_refusals
+            capture_certificates(staging, Path(temp) / "euler-receipts", f6_workers)
+
         proof = sorted(name.removeprefix("proof/") for name in package_required_files(source)
                        if name.startswith("proof/"))
         for name in (*proof, *EXTRA_PROOF):
             path = staging / "proof" / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, path)
+        if includes_euler_matrices(source):
+            check_qualification_refusals(staging)
         require(not git("status", "--porcelain", "--untracked-files=no"), "tracked sources changed during capture")
         require(git("rev-parse", "HEAD") == source["commit"], "source revision changed during capture")
         staging.rename(payload)

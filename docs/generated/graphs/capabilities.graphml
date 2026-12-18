@@ -412,6 +412,14 @@
       <data key="node_parent">multidimensional</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="euler_physical_boundaries">
+      <data key="node_docs">["docs/guides/f8-euler-boundaries.md"]</data>
+      <data key="node_evidence">[{"id": "F8", "paths": ["specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"], "status": "candidate", "type": "milestones"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Physical Euler boundaries and patch replay in both drivers</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">implemented</data>
+    </node>
     <node id="future">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -642,6 +650,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="md_euler_fv2d">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="euler_physical_boundaries">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="future">

@@ -45,8 +45,12 @@ directory. Supply the agreed UTC dates in `YYYY-MM-DDTHH:MM:SSZ` form.
 Using the same captured bytes and dates produces the same
 `payload.tar.gz` and `manifest.json`. Build logs from separate
 recompilations and native timings are measurements for their own build
-environment. The reviewer checks the final tagged package, its replays
-and digests before the authority signs it.
+environment. Run capture and assembly as an unprivileged user. From
+v0.6.0 the assembler reruns the native Euler verifiers against the exact
+report and trace bytes before writing the manifest. The installer checks
+the signed member identities and does not execute the bundled verifiers.
+The reviewer checks the final tagged package, its replays and digests
+before the authority signs it.
 
 The authority signs the unchanged manifest in the namespace
 `cfdlean-qualified-release-v1`. Its pre-provisioned allowed-signers
@@ -115,8 +119,10 @@ Rollback requires the earlier records to still be present.
 The complete installed-native smoke uses an isolated staging root and
 an ephemeral test signer. It runs actual FP3, HO64 MUSCL and HO64 WENO
 cases, swaps the method records in a test namespace, then tests
-withdrawal. Run it from the source checkout that produced the draft
-bundle.
+withdrawal. Run the command for your bundle version from the source
+checkout that produced it.
+
+Use this command for a draft bundle from a release before v0.6.0.
 
 ```bash
 python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$DRAFT_BUNDLE"
@@ -135,6 +141,46 @@ python3 benchmarks/ReviewCases/qualified_release_install.py \
   --previous-native-bundle "$PREVIOUS_TEST_BUNDLE" \
   --f6-full --f6-evidence "$PRIVATE_STAGE/f6-install-receipts"
 ```
+
+For the technical v0.6.0 check, supply both historical comparison
+directories. Each directory contains `fv1d` and `fv2d` built from the
+baseline revision specified in its frozen matrix and its full SHA in
+`revision.txt`. Name the directories
+`f7` and `f8` inside the path passed to `--euler-baselines`. The harness
+installs the selected bundle first and exercises both Euler matrices
+from temporary writable directories. The F7/F8 digests and row outcomes
+are retained separately from the F6 receipts. Each F7 method record links
+the original native report by digest and checks its step coverage against
+the replay receipt. Each F8 method record links the native trace and
+replay receipt. Package validation checks the native and reference
+stage schedules against the fixed schedule in the shipped case. Both
+families link each method's theorem to its accepted binding map.
+
+Use this command for a fresh v0.6.0 installation.
+
+```bash
+python3 benchmarks/ReviewCases/qualified_release_install.py \
+  --native-bundle "$CURRENT_TEST_BUNDLE" \
+  --f6-evidence "$PRIVATE_STAGE/f6-install-receipts" \
+  --euler-baselines "$PRIVATE_STAGE/baselines" \
+  --euler-evidence "$PRIVATE_STAGE/euler-install-receipts"
+```
+
+Use a v0.5.0 draft fixture as the predecessor of a v0.6.0 draft fixture.
+Use the previous tagged bundle for a tagged v0.6.0 test. The installer
+checks these stage transitions even under the isolated test authority.
+
+```bash
+python3 benchmarks/ReviewCases/qualified_release_install.py \
+  --native-bundle "$CURRENT_TEST_BUNDLE" \
+  --previous-native-bundle "$SAME_STAGE_PREVIOUS_TEST_BUNDLE" \
+  --f6-full --f6-evidence "$PRIVATE_STAGE/f6-install-receipts" \
+  --euler-baselines "$PRIVATE_STAGE/baselines" \
+  --euler-evidence "$PRIVATE_STAGE/euler-install-receipts"
+```
+
+Installed users can generate and verify their own traces with the commands
+in the [v0.6.0 migration guide](upgrade-v0.6.md).
 
 For authority acceptance, use the actual delivered package with the
 approved trust anchor before exercising its installed `fv1d`. Record

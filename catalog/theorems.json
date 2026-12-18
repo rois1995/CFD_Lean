@@ -15207,6 +15207,734 @@
       ],
       "summary": "Each accepted shadow report has six checked stage bounds on the exact trajectory from decoded genesis.",
       "source": "specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json and F6 contract"
+    },
+    {
+      "name": "CFDLean.Primitive.temperature_pos",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Physics.Euler.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Positive density and pressure imply positive normalized temperature.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Primitive.soundSpeed_pos",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Physics.Euler.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The ideal-gas sound speed is positive on admissible primitive states.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.nativeThermodynamics_agree",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Primitive entropy density agrees with the native Euler entropy in both dimensions.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.normalProjection_pressure",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Normal reduction with a unit normal preserves pressure, including transverse kinetic energy.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.lineState_admissible",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The line conservative variables and MD64 line domain have the same positivity conditions.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.planarState_admissible",
+      "id": "F7-THERMO",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics",
+      "status": "candidate",
+      "layer": "Physics models",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The planar conservative variables and MD64 planar domain have the same positivity conditions.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.logInterval_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.E1.LogInterval",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The dyadic logarithm encloses the ideal real logarithm.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.verifyFace_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Entropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Verified outward bar and defect bounds imply the Rusanov face condition.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.checkNativeFace_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted binary64 face check proves the real condition and the reported enclosures.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.endpoints_agree",
+      "id": "F7-ENDPOINTS",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Native endpoint coefficient functions use the historical word computation.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.waveBound_sound",
+      "id": "F7-CONE",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A verified upper pressure residual bounds the physical-root wave radius.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectWaveBound_sound",
+      "id": "F7-CONE",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Native selection binds the outward coefficient and bounds the physical-root wave radius.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.reciprocalFeasible_prefix",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Convexity gives the feasible reciprocal prefix.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.phi_reverse",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Exchanging endpoints and reversing the normal preserves the defect.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectGreedy_sound",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A selected greedy coefficient retains a direct decoded-face certificate.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerFE_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The chosen real speeds give the conditional FE face balance and admissibility.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.selectedEulerSSP_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The FE balances compose with the existing SSPRK3 weights.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful one-step replay supplies verified reference face conditions and the exact normalized CFL bound.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.endpointTransfer_agree",
+      "id": "F7-ENDPOINTS",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.Prepared",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The fixed speed used by the checked endpoint policy realizes the historical Rusanov transfer in both drivers.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.positiveDefectCheck_sound",
+      "id": "F7-PHI",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A positive outward lower bound refutes the real Rusanov face condition.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.replayGreedy_prefixChecked",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked selected coefficient proves feasibility of earlier accepted reciprocals.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.positiveDefect_slowerRate_refused",
+      "id": "F7-GREEDY",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A rigorously positive defect refutes slower candidate speeds by convex feasibility of the reciprocal prefix.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellFE_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A verified reference stage supplies the oriented face premises and its normalized CFL entry supplies the convex cap.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerFace.replayReferenceCellSSP_entropy",
+      "id": "F7-STAGES",
+      "milestone": "F7",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The three reference FE balances compose in the existing SSPRK3 tableau order.",
+      "source": "specifications/CONTRACTS-FV-EULER-FACE-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.checkedGeometry_incidentEdges",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Checked external incidences carry their geometric outward vector and edge midpoint.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.patchPartition_sound",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Summing the patch partition recovers each external transfer exactly once.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Line",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A coordinate-aligned planar physical flux equals the embedded Euler line flux.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerFE_agrees",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Line",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The planar transfer update commutes with the Euler line embedding.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerTableau_agrees",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Line",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Compatible embedded FE actions give the same result under the shared tableau.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.pressureWall_components",
+      "id": "F8-WALL",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Wall",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A pressure wall has zero mass and energy transfers and pressure momentum in the area direction.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.reflectedWall_eq_rusanov",
+      "id": "F8-WALL",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Wall",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The reflected wall transfer equals Rusanov applied to the reflected state.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.wall_entropyPotential",
+      "id": "F8-WALL",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Wall",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed wall entropy contribution is given by the effective pressure ratio.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.reflectedWall_entropy_nonnegative",
+      "id": "F8-WALL",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Wall",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An admissible reflected wall has nonnegative outward entropy contribution at a dominating coefficient.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.classification_sound",
+      "id": "F8-OPEN",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Open",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Open acoustic classification is equivalent to the exact squared-speed comparisons.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.classification_area_sound",
+      "id": "F8-OPEN",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Open",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The squared-speed area test equals the subsonic, sonic and supersonic magnitude tests.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.subInflow_velocityProjections",
+      "id": "F8-OPEN",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Open",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Subsonic inlet sampling fixes the intended normal and tangential projections.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.subOutflow_pressureOnly",
+      "id": "F8-OPEN",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Open",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Subsonic outlet pressure changes only the momentum transfer.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.uniformPhysical_consistent",
+      "id": "F8-OPEN",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Open",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "All four open regimes return the physical transfer for matching uniform data.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFE_component_balance",
+      "id": "F8-COMPONENTS",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageLedger",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The FE change of each conserved total equals the negative outward patch sum scaled by the timestep.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_component_balance",
+      "id": "F8-COMPONENTS",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "SSPRK3 weights its three outward component transfers by one sixth, one sixth and two thirds.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.rusanovBar_implies_tadmor",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.EntropyBalance",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Rusanov bar-state entropy condition implies the area-vector Tadmor inequality.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFE_entropy_budget",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageLedger",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed FE entropy change equals the Bregman time remainder minus the timestep-scaled interior dissipation.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_entropy_budget",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The SSPRK3 entropy bound composes three signed FE budgets through convexity.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "F8Driver.verifyBoundaryRun_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Driver",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A replay match binds the encoding to the complete regenerated report.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.uncontaminatedWindow_sound",
+      "id": "F8-WINDOW",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Window",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An initial dependency cone with equal data gives equal window states for local FE updates.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.measurementTime_sound",
+      "id": "F8-WINDOW",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Window",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact unit-speed shock remains between the selected endpoints throughout the accepted time interval.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.replayBoundaryStep_sound",
+      "id": "F8-EXEC",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each reference stage records the output of the shared transfer update.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_FE_local",
+      "id": "F8-WINDOW",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Line",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The ordered first-order line update at an interior cell uses only its three neighboring inputs.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_window",
+      "id": "F8-WINDOW",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Window",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two bounded-line FE evolutions with matching ancestor inputs agree on the measured window.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalLineTransfer_transverse",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The physical boundary transfer preserves zero transverse momentum for line data.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceAdvance_cast",
+      "id": "F8-COMPONENTS",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual rational transfer update casts to the real forward Euler operator.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceForward_entropy",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked stage geometry, face witnesses and states instantiate the real FE entropy balance.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_entropy",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked three-stage and blend links instantiate the SSPRK3 entropy bound.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.exactEntropy_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The final outward interval encloses total Euler entropy on the decoded geometry and state.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceFE_budgetUpper_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The specific rational upper bound emitted for the checked FE stage dominates its signed entropy balance.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_budgetUpper_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The specific rational upper bound emitted for the checked SSPRK3 step dominates its signed entropy balance.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
     }
   ]
 }

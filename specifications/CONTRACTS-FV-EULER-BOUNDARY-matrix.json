@@ -1,0 +1,2853 @@
+{
+  "schema": 1,
+  "baseline": "75d3cce5d4cebe28548b59f3af66fbb49c5c4daf",
+  "platform": "Linux x86_64",
+  "limits": {
+    "row_memory_mib": 4096,
+    "row_workers": 1,
+    "build_memory_mib": 16384,
+    "swap_mib": 0,
+    "maximum_cells": 256,
+    "maximum_steps": 256,
+    "maximum_report_bytes": 67108864,
+    "precision_bits": [
+      160,
+      320
+    ],
+    "native_component_relative_budget": "1/68719476736",
+    "maximum_configured_cfl": "1/2",
+    "row_deadline_covers": [
+      "generation",
+      "requested replay",
+      "negative fixture or trace mutation",
+      "independent oracle",
+      "receipt"
+    ],
+    "resource_refusal": "resource-exhausted is distinct from invalid and inconclusive; required positive rows fail",
+    "time_policy": "new physical selector fixed only; use cfl_max=1/2",
+    "face_numerical_oracle": "compare every native transfer component to independent reference with absolute error <= 2^-44*(1+abs(reference)); exact zeros mass/energy in each wall variant",
+    "wrong_update_control": "independent flux identity on both valid and deliberately self-consistent wrong stage"
+  },
+  "fixtures": {
+    "face_common": {
+      "gamma": "3/2",
+      "rho": "1",
+      "p": "1",
+      "area": {
+        "1": [
+          "1"
+        ],
+        "2": [
+          "3/8",
+          "1/2"
+        ]
+      },
+      "data": {
+        "rho": "5/4",
+        "v": {
+          "1": [
+            "-2"
+          ],
+          "2": [
+            "-2",
+            "-1"
+          ]
+        },
+        "p": "9/8"
+      },
+      "velocity": {
+        "wall-nontangent": "1/4",
+        "open-sub-in": "-1/4",
+        "open-sup-in": "-2",
+        "open-sub-out": "1/4",
+        "open-sup-out": "2",
+        "far-field-jump": "1/4"
+      },
+      "velocity_2d_rule": "Both Cartesian components equal the scalar in the velocity table.",
+      "outlet_data": "At subsonic outflow, only pressure 9/8; at supersonic outflow, no data.",
+      "face_exceptions": {
+        "sonic": {
+          "rho": "3/2",
+          "v": "1",
+          "p": "1"
+        },
+        "stagnant": {
+          "v": "0"
+        },
+        "incompatible-sup-in": {
+          "owner_v": "-2",
+          "exterior_v": "2"
+        },
+        "missing-inflow": {
+          "owner_v": "-1/4",
+          "exterior": "pressure-only"
+        },
+        "zero-area": {
+          "area": [
+            "0",
+            "0"
+          ],
+          "owner_v": [
+            "1/4",
+            "1/4"
+          ]
+        },
+        "invalid-pressure": {
+          "p": "0",
+          "owner_v": [
+            "1/4",
+            "1/4"
+          ]
+        },
+        "reverse-sub-out": {
+          "owner_v": [
+            "1/4",
+            "1/4"
+          ],
+          "area": [
+            "-3/8",
+            "-1/2"
+          ]
+        },
+        "incompatible-sup-in-subsonic-data": {
+          "owner_v": "-2",
+          "exterior_v": "-1/4"
+        },
+        "wall-inward": {
+          "area": [
+            "-3/8",
+            "-1/2"
+          ],
+          "owner_v": [
+            "1/4",
+            "1/4"
+          ]
+        }
+      }
+    },
+    "channel": {
+      "cells": [
+        16,
+        4
+      ],
+      "domain": [
+        [
+          "0",
+          "2"
+        ],
+        [
+          "0",
+          "1/2"
+        ]
+      ],
+      "gamma": "3/2",
+      "initial": {
+        "rho": "9/8 on 7/8 <= x < 9/8, else 1",
+        "velocity": [
+          "1/2",
+          "0"
+        ],
+        "pressure": "1"
+      },
+      "patches": {
+        "west": {
+          "kind": "open",
+          "rho": "9/8",
+          "velocity": [
+            "1/2",
+            "0"
+          ],
+          "p": "1"
+        },
+        "east": {
+          "kind": "open",
+          "p": "1+t/32"
+        },
+        "south": {
+          "kind": "slip-wall",
+          "realization": "pressure"
+        },
+        "north": {
+          "kind": "slip-wall",
+          "realization": "reflected-rusanov"
+        }
+      },
+      "geometry_order": "fixtures.traversal",
+      "compatibility_control": "Replace the density profile and all prescribed density and pressure by 1. Keep u=(1/2,0).",
+      "switch_control": {
+        "initial": {
+          "rho": "1",
+          "p": "1",
+          "velocity": [
+            "1/64",
+            "0"
+          ]
+        },
+        "west": {
+          "kind": "open",
+          "rho": "1",
+          "velocity": [
+            "1/64",
+            "0"
+          ],
+          "p": "1"
+        },
+        "east": {
+          "kind": "open",
+          "rho": "1",
+          "velocity": [
+            "-1/8",
+            "0"
+          ],
+          "p": "3/2"
+        },
+        "oracle": {
+          "times": [
+            "0",
+            "1/128",
+            "1/256"
+          ],
+          "east_FE_branches": [
+            "subsonic-outflow",
+            "subsonic-inflow",
+            "subsonic-outflow"
+          ],
+          "first_east_output_rho": "1",
+          "first_east_output_x_momentum": "-1/64",
+          "first_east_output_pressure": "1",
+          "first_FE_east_time_weighted_b_per_face": "1/262144",
+          "first_FE_east_time_weighted_b_sum": "1/65536",
+          "first_FE_R_per_east_cell": "1/262144",
+          "first_FE_R_sum": "1/65536",
+          "first_FE_other_patch_b_sums": "0"
+        }
+      }
+    },
+    "oblique": {
+      "cells": [
+        8,
+        4
+      ],
+      "base_domain": [
+        [
+          "0",
+          "1"
+        ],
+        [
+          "0",
+          "1/2"
+        ]
+      ],
+      "shear": "3/4",
+      "gamma": "3/2",
+      "pressure_velocity": [
+        "0",
+        "0"
+      ],
+      "reflected_or_symmetry_velocity": [
+        "1/8",
+        "0"
+      ],
+      "initial_rho": "1",
+      "initial_p": "1",
+      "patches": "same wall realization on all four sides"
+    },
+    "moving_shock_window": {
+      "cells": 128,
+      "domain": [
+        "-4",
+        "4"
+      ],
+      "gamma": "7/5",
+      "initial_interface": "0",
+      "left": [
+        "1",
+        "3",
+        "5/7"
+      ],
+      "right": [
+        "8/3",
+        "7/4",
+        "45/14"
+      ],
+      "speed": "1",
+      "window": [
+        "-1",
+        "1"
+      ],
+      "large_window": [
+        "-15/4",
+        "15/4"
+      ],
+      "patches": "full prescribed left state at west open; no data at east open",
+      "reference_left_conservative": [
+        "1",
+        "3",
+        "44/7"
+      ],
+      "reference_right_conservative": [
+        "8/3",
+        "14/3",
+        "509/42"
+      ],
+      "initialization": "nearest binary64 words of exact total conserved components and gamma, independently of reference values; reuse F6 shock data",
+      "window_face_slots": [
+        48,
+        80
+      ],
+      "window_cells_half_open": [
+        48,
+        80
+      ],
+      "window_ancestors_half_open": [
+        32,
+        96
+      ],
+      "wide_window_face_slots": [
+        4,
+        124
+      ],
+      "wide_window_cells_half_open": [
+        4,
+        124
+      ],
+      "first_wide_exterior_visit": 5,
+      "initial_front_face": 64,
+      "final_front_face": 65,
+      "front": "x(t)=t; strict containment checked at time 0 and exact decoded final time 1/16"
+    },
+    "sod_tube": {
+      "cells": 64,
+      "domain": [
+        "-2",
+        "2"
+      ],
+      "gamma": "7/5",
+      "initial_interface": "0",
+      "left": [
+        "1",
+        "0",
+        "1"
+      ],
+      "right": [
+        "1/8",
+        "0",
+        "1/10"
+      ],
+      "patches": "each far-field exterior preserves its initial side"
+    },
+    "vortex": {
+      "cells": [
+        "8x8",
+        "16x16"
+      ],
+      "domain": [
+        [
+          "0",
+          "2"
+        ],
+        [
+          "-1",
+          "1"
+        ]
+      ],
+      "gamma": "7/5",
+      "ambient_velocity": [
+        "1",
+        "0"
+      ],
+      "centre_at_zero": [
+        "7/4",
+        "0"
+      ],
+      "strength": "1/10",
+      "ambient_primitive": [
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      "r_squared": "(x-7/4-t)^2+y^2",
+      "temperature": "1 - (gamma-1)*strength^2/(8*gamma*pi^2)*exp(1-r_squared)",
+      "density": "temperature^(1/(gamma-1))",
+      "pressure": "density^gamma",
+      "velocity": [
+        "1-y*strength/(2*pi)*exp((1-r_squared)/2)",
+        "(x-7/4-t)*strength/(2*pi)*exp((1-r_squared)/2)"
+      ],
+      "patches": "far-field on all four sides, exact analytic samples or constant ambient samples",
+      "reference_metrics": "volume-weighted final density L1, pressure L1 on x<7/4, integrated patch diagnostics at t=1/2",
+      "pi_word": "0x400921fb54442d18",
+      "init_and_reference": "point value at cell centroid, at 0 and 1/2 respectively",
+      "boundary_sampling": "exact analytic point values at stored edge midpoint at FE labels or the stated ambient values",
+      "metric_density": "sum_i V_i abs(rho_i - rho_ref_i) / sum_i V_i",
+      "metric_upstream_pressure": "sum_{x_i<7/4} V_i abs(p_i - p_ref_i) / sum_{x_i<7/4} V_i",
+      "reflected_amplitude": "max_{x_i<7/4} abs(p_i - p_ref_i)",
+      "trace_scope": "empirical FE times, patch aggregates, and states for profiles; branch data remains visible",
+      "crossing_receipt": {
+        "reference_centre_x": "7/4+t",
+        "patch": "east",
+        "analytic_time": "1/4",
+        "verify": "record matched eastern patch FE-label diagnostics at exact time 1/4 and both numerical final metrics and final profile at t=1/2"
+      }
+    },
+    "traversal": {
+      "cells": "slot i+j*nx with x fastest; per-cell vertices SW SE NE NW; shear x'=x+3*y/4 only on oblique box",
+      "interior": "all east neighbours in ascending owner slot, then all north neighbours in ascending owner slot",
+      "external": "west, east, south, north in that fixed order, each ascending owner slot; line has west then east",
+      "scatter": "shared owner-add neighbour-subtract, one ordered pass, interior then external; fresh zeroed accumulators for every FE",
+      "patches": "partition in external incidence order, then report and reduce in first appearance order west/east/south/north; sum FE budgets in increasing tableau instruction label",
+      "cells_reduction": "ascending slot; component order rho, x-momentum, y-momentum, energy (line omits y-momentum)",
+      "stages": "FE [0]; SSPRK3 FE [0,1,3], blends [2,4]",
+      "ties": "rate maximum keeps the smallest cell slot"
+    },
+    "aliases": {
+      "channel-compatible": "channel with compatibility_control",
+      "channel-switch": "channel with switch_control replacing initial, west and east only",
+      "channel-duplicate-boundary": "channel with an exact copy of boundary record 0 appended",
+      "channel-reversed-areas": "channel with both components of every recorded interior and boundary area negated; all vertices and owners stay fixed",
+      "channel-inadmissible-fe": "channel-switch with east pressure 64, FE at dt=1/128, one step",
+      "oblique-pressure": "oblique with pressure_velocity and slip-wall pressure",
+      "oblique-reflected-rusanov": "oblique with reflected_or_symmetry_velocity and slip-wall reflected-rusanov",
+      "oblique-symmetry": "oblique with reflected_or_symmetry_velocity and the symmetry tag",
+      "moving-shock-large-window": "moving-shock-window with the wide window (4,124)",
+      "vortex-8-exact": "vortex with 8x8, exact boundary primitive evaluated at each sample",
+      "vortex-8-ambient": "vortex with 8x8, ambient boundary primitive",
+      "vortex-16-exact": "vortex with 16x16, exact boundary primitive evaluated at each sample",
+      "vortex-16-ambient": "vortex with 16x16, ambient boundary primitive",
+      "channel-unused-sub-out": "channel-compatible, with east rho and both velocity expressions sqrt(-1), and p=1",
+      "channel-unused-sup-out": "channel-compatible, with uniform interior and west inlet x-velocity 2, and east rho, p and both velocity expressions sqrt(-1)",
+      "channel-required-outlet-pressure-nonfinite": "channel-unused-sub-out with east pressure expression sqrt(-1), all other fields and initial state unchanged",
+      "channel-inlet-first-field-nonfinite": "channel-compatible with west rho, p and both velocity expressions sqrt(-1), all other fields and initial state unchanged"
+    },
+    "word_oracle": {
+      "case": "box-2d-reflected",
+      "step": 0,
+      "fe_label": 0,
+      "patch": "east",
+      "incidence": 4,
+      "area": [
+        "1/8",
+        "-3/32"
+      ],
+      "rho": "1",
+      "velocity": [
+        "1/8",
+        "0"
+      ],
+      "p": "1",
+      "gamma": "3/2",
+      "formula": "proposal native area-coordinate reflected pressure and literal zero transfers",
+      "pressure_hex": "0x1.2479353ec6ed6p+0",
+      "momentum_hex": [
+        "0x1.2479353ec6ed6p-3",
+        "-0x1.b6b5cfde2a641p-4"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "face-1d-wall-nontangent-slip-wall-pressure",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "slip-wall-pressure",
+      "fixture": "wall-nontangent",
+      "case": "share/cfdlean/f8/face-1d-wall-nontangent-slip-wall-pressure.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-wall-nontangent-slip-wall-pressure.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "slip-wall-pressure",
+        "checks": [
+          "mass and energy exact zero",
+          "momentum p*A",
+          "entropy contribution exact zero"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "1",
+            "0"
+          ],
+          "exact_entropy_contribution": "0"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-wall-nontangent-slip-wall-reflected",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "slip-wall-reflected",
+      "fixture": "wall-nontangent",
+      "case": "share/cfdlean/f8/face-1d-wall-nontangent-slip-wall-reflected.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-wall-nontangent-slip-wall-reflected.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "slip-wall-reflected",
+        "checks": [
+          "mass and energy exact zero",
+          "shared reflection pressure force",
+          "nonnegative entropy contribution"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "(1)*(1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4))",
+            "0"
+          ],
+          "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
+          "effective_pressure": "1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4)"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-wall-nontangent-symmetry",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "symmetry",
+      "fixture": "wall-nontangent",
+      "case": "share/cfdlean/f8/face-1d-wall-nontangent-symmetry.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-wall-nontangent-symmetry.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "symmetry",
+        "checks": [
+          "distinct physical tag",
+          "same reflected realization"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "(1)*(1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4))",
+            "0"
+          ],
+          "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
+          "effective_pressure": "1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4)"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-open-sub-in-open",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "open-sub-in",
+      "case": "share/cfdlean/f8/face-1d-open-sub-in-open.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-open-sub-in-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "subsonic-inflow",
+        "checks": [
+          "retain owner normal velocity",
+          "prescribe density pressure and tangent"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "-5/16",
+            "77/64",
+            "-437/512"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-open-sup-in-open",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "open-sup-in",
+      "case": "share/cfdlean/f8/face-1d-open-sup-in-open.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-open-sup-in-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "supersonic-inflow",
+        "checks": [
+          "full data physical flux",
+          "compatible incoming prescribed speed"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "-5/2",
+            "49/8",
+            "-47/4"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-open-sub-out-open",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "open-sub-out",
+      "case": "share/cfdlean/f8/face-1d-open-sub-out-open.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-open-sub-out-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "subsonic-outflow",
+        "checks": [
+          "pressure change in momentum only",
+          "owner energy flux unchanged"
+        ],
+        "outward_transfer": [
+          "1/4",
+          "19/16",
+          "97/128"
+        ],
+        "wrong_energy_delta": "1/32",
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "1/4",
+            "19/16",
+            "97/128"
+          ],
+          "wrong_energy_delta": "1/32"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-open-sup-out-open",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "open-sup-out",
+      "case": "share/cfdlean/f8/face-1d-open-sup-out-open.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-open-sup-out-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "supersonic-outflow",
+        "checks": [
+          "owner physical flux",
+          "no prescribed outlet data consumed"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "2",
+            "5",
+            "10"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-1d-far-field-jump-far-field",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "far-field",
+      "fixture": "far-field-jump",
+      "case": "share/cfdlean/f8/face-1d-far-field-jump-far-field.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-1d-far-field-jump-far-field.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "far-field",
+        "checks": [
+          "shared Rusanov flux",
+          "full exterior state and coefficient recorded"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "rule": "componentwise (FL+FR)/2 - max(|v dot A|+|A|sqrt(g*p/rho), |vb dot A|+|A|sqrt(g*pb/rb))*(UR-UL)/2",
+          "left_transfer": [
+            "1/4",
+            "17/16",
+            "97/128"
+          ],
+          "right_transfer": [
+            "-5/2",
+            "49/8",
+            "-47/4"
+          ],
+          "left_conserved": [
+            "1",
+            "1/4",
+            "65/32"
+          ],
+          "right_conserved": [
+            "5/4",
+            "-5/2",
+            "19/4"
+          ],
+          "length": "1"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-wall-nontangent-slip-wall-pressure",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "slip-wall-pressure",
+      "fixture": "wall-nontangent",
+      "case": "share/cfdlean/f8/face-2d-wall-nontangent-slip-wall-pressure.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-wall-nontangent-slip-wall-pressure.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "slip-wall-pressure",
+        "checks": [
+          "mass and energy exact zero",
+          "momentum p*A",
+          "entropy contribution exact zero"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "3/8",
+            "1/2",
+            "0"
+          ],
+          "exact_entropy_contribution": "0"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-wall-nontangent-slip-wall-reflected",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "slip-wall-reflected",
+      "fixture": "wall-nontangent",
+      "case": "share/cfdlean/f8/face-2d-wall-nontangent-slip-wall-reflected.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-wall-nontangent-slip-wall-reflected.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "slip-wall-reflected",
+        "checks": [
+          "mass and energy exact zero",
+          "shared reflection pressure force",
+          "nonnegative entropy contribution"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "(3/8)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
+            "(1/2)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
+            "0"
+          ],
+          "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
+          "effective_pressure": "1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20)"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-wall-nontangent-symmetry",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "symmetry",
+      "fixture": "wall-nontangent",
+      "case": "share/cfdlean/f8/face-2d-wall-nontangent-symmetry.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-wall-nontangent-symmetry.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "symmetry",
+        "checks": [
+          "distinct physical tag",
+          "same reflected realization"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "(3/8)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
+            "(1/2)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
+            "0"
+          ],
+          "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
+          "effective_pressure": "1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20)"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-open-sub-in-open",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "open-sub-in",
+      "case": "share/cfdlean/f8/face-2d-open-sub-in-open.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-open-sub-in-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "subsonic-inflow",
+        "checks": [
+          "retain owner normal velocity",
+          "prescribe density pressure and tangent"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "-35/128",
+            "1787/2560",
+            "19/40",
+            "-18263/20480"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-open-sup-in-open",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "open-sup-in",
+      "case": "share/cfdlean/f8/face-2d-open-sup-in-open.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-open-sup-in-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "supersonic-inflow",
+        "checks": [
+          "full data physical flux",
+          "compatible incoming prescribed speed"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "-25/16",
+            "227/64",
+            "17/8",
+            "-65/8"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-open-sub-out-open",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "open-sub-out",
+      "case": "share/cfdlean/f8/face-2d-open-sub-out-open.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-open-sub-out-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "subsonic-outflow",
+        "checks": [
+          "pressure change in momentum only",
+          "owner energy flux unchanged"
+        ],
+        "outward_transfer": [
+          "7/32",
+          "61/128",
+          "79/128",
+          "343/512"
+        ],
+        "wrong_energy_delta": "7/256",
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "7/32",
+            "61/128",
+            "79/128",
+            "343/512"
+          ],
+          "wrong_energy_delta": "7/256"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-open-sup-out-open",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "open-sup-out",
+      "case": "share/cfdlean/f8/face-2d-open-sup-out-open.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-open-sup-out-open.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "supersonic-outflow",
+        "checks": [
+          "owner physical flux",
+          "no prescribed outlet data consumed"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "7/4",
+            "31/8",
+            "4",
+            "49/4"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-far-field-jump-far-field",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "far-field",
+      "fixture": "far-field-jump",
+      "case": "share/cfdlean/f8/face-2d-far-field-jump-far-field.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-far-field-jump-far-field.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "far-field",
+        "checks": [
+          "shared Rusanov flux",
+          "full exterior state and coefficient recorded"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "rule": "componentwise (FL+FR)/2 - max(|v dot A|+|A|sqrt(g*p/rho), |vb dot A|+|A|sqrt(g*pb/rb))*(UR-UL)/2",
+          "left_transfer": [
+            "7/32",
+            "55/128",
+            "71/128",
+            "343/512"
+          ],
+          "right_transfer": [
+            "-25/16",
+            "227/64",
+            "17/8",
+            "-65/8"
+          ],
+          "left_conserved": [
+            "1",
+            "1/4",
+            "1/4",
+            "33/16"
+          ],
+          "right_conserved": [
+            "5/4",
+            "-5/2",
+            "-5/4",
+            "43/8"
+          ],
+          "length": "5/8"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-sonic",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "sonic",
+      "case": "share/cfdlean/f8/face-sonic.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-sonic.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "sonic-open",
+        "checks": [
+          "exact decoded sonic equality"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-stagnant",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "stagnant",
+      "case": "share/cfdlean/f8/face-stagnant.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-stagnant.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "stagnant-open",
+        "checks": [
+          "exact zero normal velocity"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-incompatible-sup-in",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "incompatible-sup-in",
+      "case": "share/cfdlean/f8/face-incompatible-sup-in.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-incompatible-sup-in.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "incompatible-supersonic-inflow",
+        "checks": [
+          "reject prescribed outgoing velocity +2"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-missing-inflow",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "missing-inflow",
+      "case": "share/cfdlean/f8/face-missing-inflow.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-missing-inflow.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "missing-inflow-data",
+        "checks": [
+          "changing sign requires inflow data"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-zero-area",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "zero-area",
+      "case": "share/cfdlean/f8/face-zero-area.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-zero-area.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "invalid-boundary-geometry",
+        "checks": [
+          "zero oriented area refused"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-invalid-pressure",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "invalid-pressure",
+      "case": "share/cfdlean/f8/face-invalid-pressure.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-invalid-pressure.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "invalid-boundary-state",
+        "checks": [
+          "pressure zero refused before a sound-speed calculation"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-reverse-sub-out",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "open",
+      "fixture": "reverse-sub-out",
+      "case": "share/cfdlean/f8/face-reverse-sub-out.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-reverse-sub-out.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "subsonic-inflow",
+        "checks": [
+          "reverse area selects true backflow, recompute using inflow data"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "-35/128",
+            "-667/2560",
+            "-257/320",
+            "-18263/20480"
+          ]
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-2d-fe",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel",
+      "case": "share/cfdlean/f8/channel-2d-fe.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-fe.json",
+          "--output",
+          "runs/channel-2d-fe"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-fe.json",
+          "--f8-verify",
+          "runs/channel-2d-fe"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "nonconstant owner states",
+          "active subsonic inlet and outlet",
+          "exact FE component and entropy budget by patch"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-2d-ssprk3",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel",
+      "case": "share/cfdlean/f8/channel-2d-ssprk3.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-ssprk3.json",
+          "--output",
+          "runs/channel-2d-ssprk3"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-ssprk3.json",
+          "--f8-verify",
+          "runs/channel-2d-ssprk3"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "24 successful FE stages",
+          "three stage times and weights per step",
+          "stage-varying external pressure",
+          "nonzero net mass transfer",
+          "admissibility and signed entropy budget across every stage"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-2d-uniform",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-compatible",
+      "case": "share/cfdlean/f8/channel-2d-uniform.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-uniform.json",
+          "--output",
+          "runs/channel-2d-uniform"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-uniform.json",
+          "--f8-verify",
+          "runs/channel-2d-uniform"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "compatible corner data",
+          "all conservative words remain spatially uniform",
+          "zero summed transfer"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "box-2d-pressure",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "oblique-pressure",
+      "case": "share/cfdlean/f8/box-2d-pressure.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/box-2d-pressure.json",
+          "--output",
+          "runs/box-2d-pressure"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/box-2d-pressure.json",
+          "--f8-verify",
+          "runs/box-2d-pressure"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "oblique outward normals and corner incidences",
+          "nonzero pressure force and exact zero wall mass and energy"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "box-2d-reflected",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "oblique-reflected-rusanov",
+      "case": "share/cfdlean/f8/box-2d-reflected.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/box-2d-reflected.json",
+          "--output",
+          "runs/box-2d-reflected"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/box-2d-reflected.json",
+          "--f8-verify",
+          "runs/box-2d-reflected"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "oblique outward normals and corner incidences",
+          "nonzero pressure force and exact zero wall mass and energy",
+          "step 0 label 0 first east pressure and momentum transfer match fixtures.word_oracle exactly in binary64"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "box-2d-symmetry",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "oblique-symmetry",
+      "case": "share/cfdlean/f8/box-2d-symmetry.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/box-2d-symmetry.json",
+          "--output",
+          "runs/box-2d-symmetry"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/box-2d-symmetry.json",
+          "--f8-verify",
+          "runs/box-2d-symmetry"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "oblique outward normals and corner incidences",
+          "nonzero pressure force and exact zero wall mass and energy"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "mobile-shock-1d",
+      "kind": "certified",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": {
+        "geometry": "bounded-1d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/256",
+        "steps": 16
+      },
+      "fixture": "moving-shock-window",
+      "case": "share/cfdlean/f8/mobile-shock-1d.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f8/mobile-shock-1d.json",
+          "--output",
+          "runs/mobile-shock-1d"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f8/mobile-shock-1d.json",
+          "--f8-verify",
+          "runs/mobile-shock-1d"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-WINDOW",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "nonconstant exact F6 initial sides and active supersonic inlet/outlet",
+          "aligned window ancestors do not reach physical boundary",
+          "replay exact sum of step words",
+          "pressure, speed, transfer, scatter and FE/SSPRK line embedding through actual routes"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "tube-1d-far-field",
+      "kind": "certified",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": {
+        "geometry": "bounded-1d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/256",
+        "steps": 8
+      },
+      "fixture": "sod-tube",
+      "case": "share/cfdlean/f8/tube-1d-far-field.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f8/tube-1d-far-field.json",
+          "--output",
+          "runs/tube-1d-far-field"
+        ],
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f8/tube-1d-far-field.json",
+          "--f8-verify",
+          "runs/tube-1d-far-field"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/32",
+        "checks": [
+          "far-field flux active selection",
+          "1D SSPRK3 patch balance",
+          "trace retains both named sides"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "mobile-shock-window-refused",
+      "kind": "generation-negative",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": {
+        "geometry": "bounded-1d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/256",
+        "steps": 16
+      },
+      "fixture": "moving-shock-large-window",
+      "case": "share/cfdlean/f8/mobile-shock-window-refused.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f8/mobile-shock-window-refused.json",
+          "--output",
+          "runs/mobile-shock-window-refused"
+        ]
+      ],
+      "claims": [
+        "F8-WINDOW",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "time": "1/16",
+        "checks": [
+          "dependency cone reaches boundary at fixed step schedule"
+        ],
+        "reason": "window-boundary-influence"
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "tamper-pressure-energy",
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel",
+      "case": "share/cfdlean/f8/tamper-pressure-energy.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-pressure-energy.json",
+          "--output",
+          "runs/tamper-pressure-energy"
+        ],
+        [
+          "python3",
+          "{source}/scripts/check_f8_installed.py",
+          "mutate",
+          "tamper-pressure-energy",
+          "runs/tamper-pressure-energy"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-pressure-energy.json",
+          "--f8-verify",
+          "runs/tamper-pressure-energy"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-WALL",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "time": "1/16",
+        "checks": [
+          "refuse changed saved trace"
+        ],
+        "reason": "boundary-transfer-mismatch"
+      },
+      "mutation": {
+        "step": 0,
+        "fe_label": 1,
+        "patch": "east",
+        "incidence": 4,
+        "field": "native boundary energy transfer word",
+        "replacement": "encode native binary64 (E_owner+p_b)*(normalMomentum/rho), with the recorded owner, area and p_b of this label (p_b=4097/4096)",
+        "digests": "regenerate enclosing trace/content hashes only; retain binary, case, mesh and traversal identities and all other original words; require semantic refusal at the requested field"
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "tamper-wall-force",
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel",
+      "case": "share/cfdlean/f8/tamper-wall-force.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-wall-force.json",
+          "--output",
+          "runs/tamper-wall-force"
+        ],
+        [
+          "python3",
+          "{source}/scripts/check_f8_installed.py",
+          "mutate",
+          "tamper-wall-force",
+          "runs/tamper-wall-force"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-wall-force.json",
+          "--f8-verify",
+          "runs/tamper-wall-force"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-WALL",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "time": "1/16",
+        "checks": [
+          "refuse changed saved trace"
+        ],
+        "reason": "boundary-transfer-mismatch"
+      },
+      "mutation": {
+        "step": 0,
+        "fe_label": 0,
+        "patch": "south",
+        "incidence": 8,
+        "field": "native boundary x-momentum transfer word",
+        "replacement": "1/64 (before mutation, positive zero)",
+        "digests": "regenerate enclosing trace/content hashes only; retain binary, case, mesh and traversal identities and all other original words; require semantic refusal at the requested field"
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "tamper-stage-time",
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel",
+      "case": "share/cfdlean/f8/tamper-stage-time.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-stage-time.json",
+          "--output",
+          "runs/tamper-stage-time"
+        ],
+        [
+          "python3",
+          "{source}/scripts/check_f8_installed.py",
+          "mutate",
+          "tamper-stage-time",
+          "runs/tamper-stage-time"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-stage-time.json",
+          "--f8-verify",
+          "runs/tamper-stage-time"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-WALL",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "time": "1/16",
+        "checks": [
+          "refuse changed saved trace"
+        ],
+        "reason": "boundary-time-mismatch"
+      },
+      "mutation": {
+        "step": 0,
+        "fe_label": 1,
+        "patch": null,
+        "incidence": null,
+        "field": "native FE time word",
+        "replacement": "1/256 (before mutation, 1/128)",
+        "digests": "regenerate enclosing trace/content hashes only; retain binary, case, mesh and traversal identities and all other original words; require semantic refusal at the requested field"
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "tamper-branch",
+      "kind": "mutation",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel",
+      "case": "share/cfdlean/f8/tamper-branch.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-branch.json",
+          "--output",
+          "runs/tamper-branch"
+        ],
+        [
+          "python3",
+          "{source}/scripts/check_f8_installed.py",
+          "mutate",
+          "tamper-branch",
+          "runs/tamper-branch"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/tamper-branch.json",
+          "--f8-verify",
+          "runs/tamper-branch"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-WALL",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "time": "1/16",
+        "checks": [
+          "refuse changed saved trace"
+        ],
+        "reason": "boundary-branch-mismatch"
+      },
+      "mutation": {
+        "step": 0,
+        "fe_label": 0,
+        "patch": "east",
+        "incidence": 4,
+        "field": "recorded open branch",
+        "replacement": "subsonic-inflow (before mutation, subsonic-outflow)",
+        "digests": "regenerate enclosing trace/content hashes only; retain binary, case, mesh and traversal identities and all other original words; require semantic refusal at the requested field"
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "vortex-8-exact",
+      "kind": "empirical",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/256",
+        "steps": 128
+      },
+      "fixture": "vortex-8-exact",
+      "case": "share/cfdlean/f8/vortex-8-exact.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/vortex-8-exact.json",
+          "--output",
+          "runs/vortex-8-exact"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/2",
+        "checks": [
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
+          "compare density L1 and upstream pressure deviations at common time",
+          "report reflected amplitude and integrated boundary diagnostics",
+          "evaluate analytic data at every boundary midpoint and actual FE stage time"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 1800
+    },
+    {
+      "id": "vortex-8-ambient",
+      "kind": "empirical",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/256",
+        "steps": 128
+      },
+      "fixture": "vortex-8-ambient",
+      "case": "share/cfdlean/f8/vortex-8-ambient.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/vortex-8-ambient.json",
+          "--output",
+          "runs/vortex-8-ambient"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/2",
+        "checks": [
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
+          "compare density L1 and upstream pressure deviations at common time",
+          "report reflected amplitude and integrated boundary diagnostics"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 1800
+    },
+    {
+      "id": "vortex-16-exact",
+      "kind": "empirical",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/256",
+        "steps": 128
+      },
+      "fixture": "vortex-16-exact",
+      "case": "share/cfdlean/f8/vortex-16-exact.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/vortex-16-exact.json",
+          "--output",
+          "runs/vortex-16-exact"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/2",
+        "checks": [
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
+          "compare density L1 and upstream pressure deviations at common time",
+          "report reflected amplitude and integrated boundary diagnostics",
+          "evaluate analytic data at every boundary midpoint and actual FE stage time"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 1800
+    },
+    {
+      "id": "vortex-16-ambient",
+      "kind": "empirical",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/256",
+        "steps": 128
+      },
+      "fixture": "vortex-16-ambient",
+      "case": "share/cfdlean/f8/vortex-16-ambient.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/vortex-16-ambient.json",
+          "--output",
+          "runs/vortex-16-ambient"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/2",
+        "checks": [
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
+          "compare density L1 and upstream pressure deviations at common time",
+          "report reflected amplitude and integrated boundary diagnostics"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 1800
+    },
+    {
+      "id": "legacy-1d-periodic",
+      "kind": "legacy",
+      "dimension": 1,
+      "driver": "fv1d",
+      "fixture": "cases/euler-density-wave.json",
+      "case": "share/cfdlean/f8/legacy-1d-periodic.json",
+      "claims": [
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "commands": [
+        [
+          "bin/fv1d",
+          "--case",
+          "share/cfdlean/f8/legacy-1d-periodic.json",
+          "--output",
+          "runs/legacy-1d-periodic"
+        ]
+      ],
+      "expected": {
+        "exit_code": 0,
+        "checks": [
+          "same numerical bytes and stage dispatch as pinned origin/develop B generation from the identical distributed input; executable identity recorded separately"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "legacy-2d-periodic",
+      "kind": "legacy",
+      "dimension": 2,
+      "driver": "fv2d",
+      "fixture": "cases/euler2d-density-wave.json",
+      "case": "share/cfdlean/f8/legacy-2d-periodic.json",
+      "claims": [
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/legacy-2d-periodic.json",
+          "--output",
+          "runs/legacy-2d-periodic"
+        ]
+      ],
+      "expected": {
+        "exit_code": 0,
+        "checks": [
+          "same numerical bytes and stage dispatch as pinned origin/develop B generation from the identical distributed input; executable identity recorded separately"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "legacy-2d-copy-owner",
+      "kind": "legacy",
+      "dimension": 2,
+      "driver": "fv2d",
+      "fixture": "cases/fixed-euler-patch.json",
+      "case": "share/cfdlean/f8/legacy-2d-copy-owner.json",
+      "claims": [
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/legacy-2d-copy-owner.json",
+          "--output",
+          "runs/legacy-2d-copy-owner"
+        ]
+      ],
+      "expected": {
+        "exit_code": 0,
+        "checks": [
+          "same numerical bytes and stage dispatch as pinned origin/develop B generation from the identical distributed input; executable identity recorded separately"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-2d-switch",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 1
+      },
+      "fixture": "channel-switch",
+      "case": "share/cfdlean/f8/channel-2d-switch.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-switch.json",
+          "--output",
+          "runs/channel-2d-switch"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-2d-switch.json",
+          "--f8-verify",
+          "runs/channel-2d-switch"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/128",
+        "checks": [
+          "first east incidence is subsonic outlet at stage 0",
+          "the same incidence is subsonic inlet at the next FE evaluation",
+          "record every branch and reuse the actual stage time",
+          "east branch returns to subsonic outlet at FE label 3",
+          "first FE nonzero R and signed east b enclose independent rational values in fixtures.channel.switch_control.oracle",
+          "accepted full weighted stage balance"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "duplicate-boundary-face",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-duplicate-boundary",
+      "case": "share/cfdlean/f8/duplicate-boundary-face.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/duplicate-boundary-face.json",
+          "--output",
+          "runs/duplicate-boundary-face"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "duplicate-boundary-incidence",
+        "checks": [
+          "duplicate the first west incidence exactly"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-incompatible-sup-in-subsonic-data",
+      "kind": "face",
+      "dimension": 1,
+      "driver": "fv1d",
+      "configuration": "open",
+      "fixture": "incompatible-sup-in-subsonic-data",
+      "case": "share/cfdlean/f8/face-incompatible-sup-in-subsonic-data.json",
+      "commands": [
+        [
+          "bin/fv1d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-incompatible-sup-in-subsonic-data.json"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "classification": "incompatible-supersonic-inflow",
+        "checks": [
+          "reject inward prescribed velocity -1/4 below its sound speed"
+        ]
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "face-2d-wall-inward-reflected",
+      "kind": "face",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": "slip-wall-reflected",
+      "fixture": "wall-inward",
+      "case": "share/cfdlean/f8/face-2d-wall-inward-reflected.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--f8-face-check",
+          "share/cfdlean/f8/face-2d-wall-inward-reflected.json"
+        ]
+      ],
+      "claims": [
+        "F8-WALL",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "classification": "slip-wall-reflected",
+        "checks": [
+          "mass and energy exact zero",
+          "shared reflection pressure force",
+          "nonnegative entropy contribution",
+          "strictly negative pressure correction",
+          "strictly positive entropy contribution"
+        ],
+        "independent_oracle": {
+          "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
+          "exact_transfer": [
+            "0",
+            "(-3/8)*(1+(49/400)+(abs(-7/20)+sqrt(3/2))*(-7/20))",
+            "(-1/2)*(1+(49/400)+(abs(-7/20)+sqrt(3/2))*(-7/20))",
+            "0"
+          ],
+          "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
+          "effective_pressure": "1+(49/400)+(abs(-7/20)+sqrt(3/2))*(-7/20)"
+        }
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "reversed-mesh-orientation",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-reversed-areas",
+      "case": "share/cfdlean/f8/reversed-mesh-orientation.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/reversed-mesh-orientation.json",
+          "--output",
+          "runs/reversed-mesh-orientation"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "boundary-orientation-mismatch",
+        "checks": [
+          "reject at geometry validation even though every cell's area sum remains zero"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "inadmissible-fe-output",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "fe",
+        "fixed_dt": "1/128",
+        "steps": 1
+      },
+      "fixture": "channel-inadmissible-fe",
+      "case": "share/cfdlean/f8/inadmissible-fe-output.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/inadmissible-fe-output.json",
+          "--output",
+          "runs/inadmissible-fe-output"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "inadmissible-fe-output",
+        "checks": [
+          "accept input and CFL",
+          "first east output pressure strictly negative",
+          "reject step 0 FE label 0 before its accepted report"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "wrong-consistent-energy-update",
+      "kind": "independent-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 1
+      },
+      "fixture": "channel-switch",
+      "case": "share/cfdlean/f8/wrong-consistent-energy-update.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/wrong-consistent-energy-update.json",
+          "--output",
+          "runs/wrong-consistent-energy-update"
+        ],
+        [
+          "python3",
+          "{source}/scripts/check_f8_installed.py",
+          "wrong-update",
+          "wrong-consistent-energy-update",
+          "runs/wrong-consistent-energy-update"
+        ]
+      ],
+      "claims": [
+        "F8-OPEN",
+        "F8-WALL",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "independent-boundary-energy-mismatch",
+        "checks": [
+          "recompute first FE stage with wrong eastern outlet energy and consistently update stored state and amount ledger",
+          "verify the real component residual remains zero",
+          "independent full-vector oracle still rejects the east energy and the owner FE output"
+        ]
+      },
+      "mutation": {
+        "step": 0,
+        "fe_label": 0,
+        "patch": "east",
+        "incidences": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "field": "energy transfer, FE output and corresponding component totals",
+        "replacement": "add (p_b-p_owner)*(v dot A)=1/1024 to each of four east energy transfers; subtract (dt/V)*1/1024=1/2048 from each corresponding east cell E",
+        "scope": "independent exact FE arithmetic negative; canonical native generation is a separate successful control, no runtime solver mutant"
+      },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-unused-sub-out",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-unused-sub-out",
+      "case": "share/cfdlean/f8/channel-unused-sub-out.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sub-out.json",
+          "--output",
+          "runs/channel-unused-sub-out"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sub-out.json",
+          "--f8-verify",
+          "runs/channel-unused-sub-out"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "compatible corner data",
+          "all conservative words remain spatially uniform",
+          "zero summed transfer",
+          "all east labels use subsonic outflow and skip unused expressions that would evaluate to nonfinite",
+          "east requested fields are [p]"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-unused-sup-out",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-unused-sup-out",
+      "case": "share/cfdlean/f8/channel-unused-sup-out.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sup-out.json",
+          "--output",
+          "runs/channel-unused-sup-out"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sup-out.json",
+          "--f8-verify",
+          "runs/channel-unused-sup-out"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "compatible corner data",
+          "all conservative words remain spatially uniform",
+          "zero summed transfer",
+          "all east labels use supersonic outflow and skip unused expressions that would evaluate to nonfinite",
+          "east requested fields are []"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-required-outlet-pressure-nonfinite",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-required-outlet-pressure-nonfinite",
+      "case": "share/cfdlean/f8/channel-required-outlet-pressure-nonfinite.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-required-outlet-pressure-nonfinite.json",
+          "--output",
+          "runs/channel-required-outlet-pressure-nonfinite"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "nonfinite-required-boundary-sample",
+        "step": 0,
+        "fe_label": 0,
+        "patch": "east",
+        "incidence": 4,
+        "field": "p",
+        "sample_attempts": [
+          "p"
+        ],
+        "checks": [
+          "refuse at FE preparation before a transfer is assembled for that incidence; record only attempts on the failing incidence"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-inlet-first-field-nonfinite",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-inlet-first-field-nonfinite",
+      "case": "share/cfdlean/f8/channel-inlet-first-field-nonfinite.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-inlet-first-field-nonfinite.json",
+          "--output",
+          "runs/channel-inlet-first-field-nonfinite"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "nonfinite-required-boundary-sample",
+        "step": 0,
+        "fe_label": 0,
+        "patch": "west",
+        "incidence": 0,
+        "field": "rho",
+        "sample_attempts": [
+          "rho"
+        ],
+        "checks": [
+          "refuse at FE preparation before a transfer is assembled for that incidence; record only attempts on the failing incidence"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    }
+  ]
+}

@@ -47,13 +47,19 @@ jobs:
   f6_baselines:
     name: F6 historical baselines
     uses: ./.github/workflows/f6-historical-baselines.yml
+  f7:
+    name: F7 Euler face policies and installed acceptance matrix
+    uses: ./.github/workflows/f7-installed-matrix.yml
+  f8:
+    name: F8 physical Euler boundaries and installed acceptance matrix
+    uses: ./.github/workflows/f8-installed-matrix.yml
   gate:
     name: Release checks / Lean verification
-    needs: [release, comparator, fp, certificates, materialization, c5, md64, qualified, f6, f6_baselines]
+    needs: [release, comparator, fp, certificates, materialization, c5, md64, qualified, f6, f6_baselines, f7, f8]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Require all release jobs to pass
         env:
-          ALL_PASSED: ${{ needs.release.result == 'success' && needs.comparator.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' && needs.c5.result == 'success' && needs.md64.result == 'success' && needs.qualified.result == 'success' && needs.f6.result == 'success' && needs.f6_baselines.result == 'success' }}
+          ALL_PASSED: ${{ needs.release.result == 'success' && needs.comparator.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' && needs.c5.result == 'success' && needs.md64.result == 'success' && needs.qualified.result == 'success' && needs.f6.result == 'success' && needs.f6_baselines.result == 'success' && needs.f7.result == 'success' && needs.f8.result == 'success' }}
         run: test "$ALL_PASSED" = true

@@ -12,6 +12,8 @@ on:
       - 'benchmarks/ReviewCases/high_order_binary64_native_replay.py'
       - 'benchmarks/ReviewCases/qualified_release_*.py'
       - 'benchmarks/ReviewCases/f6_qualified_capture.py'
+      - 'benchmarks/ReviewCases/f7_matrix.py'
+      - 'benchmarks/ReviewCases/euler_qualified_matrix.py'
   workflow_call:
 
 permissions:
@@ -77,9 +79,18 @@ jobs:
           done
           cmp "$first/manifest.json" "$second/manifest.json"
           cmp "$first/payload.tar.gz" "$second/payload.tar.gz"
+          euler_methods='[]'
+          if [[ -d "$payload/share/cfdlean/f7" ]]; then
+            euler_methods=$(jq -cs '[.[0].rows[] | select(.kind=="certificate") | "f7-"+.id] +
+              [.[1].rows[] | select(.kind=="certified") | "f8-"+.id] | sort' \
+              "$payload/share/cfdlean/f7/acceptance-matrix.json" "$payload/share/cfdlean/f8/acceptance-matrix.json")
+          fi
           jq -e --arg head "$(git rev-parse HEAD)" --arg tree "$(git rev-parse 'HEAD^{tree}')" \
+            --argjson euler_methods "$euler_methods" \
             '.source.commit == $head and .source.tree == $tree and .source.stage == "draft" and
-             .publication == "not for distribution" and (.methods | length) == 22' "$first/manifest.json"
+             .publication == "not for distribution" and
+             (.methods | keys | map(select(startswith("f7-") or startswith("f8-")))) == $euler_methods and
+             (.methods | length) == (22 + ($euler_methods | length))' "$first/manifest.json"
           mkdir -p "$RUNNER_TEMP/qualified-public-receipt"
           cp "$first/manifest.json" "$RUNNER_TEMP/qualified-public-receipt/manifest-not-for-distribution.json"
       - name: Test authenticated staged installation and exact solver refusals
@@ -87,12 +98,44 @@ jobs:
           F6_WORKERS: ${{ steps.capture.outputs.workers }}
         run: |
           set -euo pipefail
-          python3 benchmarks/ReviewCases/qualified_release_install.py --native-bundle "$RUNNER_TEMP/bundle-first" \
-            --f6-evidence "$RUNNER_TEMP/qualified-f6-install-test" --f6-workers "$F6_WORKERS" \
+          args=(--native-bundle "$RUNNER_TEMP/bundle-first"
+                --f6-evidence "$RUNNER_TEMP/qualified-f6-install-test" --f6-workers "$F6_WORKERS")
+          payload="$RUNNER_TEMP/qualified-payload"
+          if [[ -d "$payload/share/cfdlean/f7" ]]; then
+            baselines="$RUNNER_TEMP/qualified-euler-baselines"
+            cache="$PWD/.lake/build"
+            for family in f7 f8; do
+              base=$(jq -er .baseline "$payload/share/cfdlean/$family/acceptance-matrix.json")
+              git merge-base --is-ancestor "$base" HEAD
+              source_path="$RUNNER_TEMP/qualified-$family-source"
+              git worktree add --detach "$source_path" "$base"
+              mkdir "$source_path/.lake"
+              ln -s "$PWD/.lake/packages" "$source_path/.lake/packages"
+              mv "$cache" "$source_path/.lake/build"
+              cache="$source_path/.lake/build"
+              (cd "$source_path" && timeout --kill-after=5 7200 sudo systemd-run --scope --quiet \
+                -p MemoryMax=16G -p MemorySwapMax=0 sudo --preserve-env=LEAN_NUM_THREADS \
+                -u "$(id -un)" ~/.elan/bin/lake build --wfail fv1d fv2d)
+              mkdir -p "$baselines/$family"
+              cp "$cache/bin/"{fv1d,fv2d} "$baselines/$family/"
+              git -C "$source_path" rev-parse HEAD > "$baselines/$family/revision.txt"
+            done
+            args+=(--euler-baselines "$baselines" --euler-evidence "$RUNNER_TEMP/qualified-euler-install-test")
+          fi
+          python3 benchmarks/ReviewCases/qualified_release_install.py "${args[@]}" \
             | tee "$RUNNER_TEMP/qualified-public-receipt/install-test-not-for-distribution.json"
       - name: Upload the unsigned draft receipt marked not for distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: qualified-draft-receipt-not-for-distribution
-          path: ${{ runner.temp }}/qualified-public-receipt/
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/qualified-public-receipt/
+            ${{ runner.temp }}/qualified-f6-install-test/*/receipt.json
+            ${{ runner.temp }}/qualified-f6-install-test/*/*.stdout
+            ${{ runner.temp }}/qualified-f6-install-test/*/*.stderr
+            ${{ runner.temp }}/qualified-euler-install-test/*/baseline.json
+            ${{ runner.temp }}/qualified-euler-install-test/*/*/receipt.json
+            ${{ runner.temp }}/qualified-euler-install-test/*/*/*.stdout
+            ${{ runner.temp }}/qualified-euler-install-test/*/*/*.stderr
           if-no-files-found: error
