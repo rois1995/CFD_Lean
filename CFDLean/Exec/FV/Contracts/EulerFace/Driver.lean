@@ -60,7 +60,7 @@ private def invalid (driver message : String) : IO UInt32 := do
   IO.eprintln s!"{driver}: {message}"
   return 1
 
-private def binaryDigest : IO String := do
+def binaryDigest : IO String := do
   let path ← IO.appPath
   let info ← IO.Process.output {cmd := "sha256sum", args := #["--", path.toString]}
   let hash := (info.stdout.splitOn " ").headD ""
@@ -124,7 +124,7 @@ private def appendNat (bytes : ByteArray) (value : Nat) : ByteArray := Id.run do
     remaining := remaining >>> 64
   return output
 
-private def exactStateDigest (states : Array RefState) : String := Id.run do
+def exactStateDigest (states : Array RefState) : String := Id.run do
   let mut bytes := ByteArray.empty
   for q in states do
     for k in List.finRange 4 do

@@ -1,0 +1,167 @@
+import CFDLean.Exec.FV.Contracts.EulerBoundary.Open
+import CFDLean.Exec.FV.Contracts.EulerFace.CellReplay
+import CFDLean.Exec.E1.ExactStep
+
+/-! Resolve one physical boundary incidence, retaining its demanded samples. -/
+
+namespace CFDLean.Exec.FV.Contracts.EulerBoundary
+
+open Mesh2D (Area)
+open Mesh2D.Euler (State normalMomentum pressure)
+open CartesianEuler (pack)
+open scoped E1
+
+structure FaceFailure where
+  reason : String
+  field : Option ExteriorField := none
+  attempts : Array ExteriorField := #[]
+  deriving Repr
+
+private def sampleReason : SampleRefusal → String
+  | .missingInflow => "missing-inflow-data"
+  | .missingOutflow => "missing-outflow-pressure"
+  | .missingFarField => "missing-far-field-data"
+  | .nonfinite => "nonfinite-required-boundary-sample"
+  | .nonpositive => "nonpositive-required-boundary-sample"
+  | .stagnant => "stagnant-open"
+  | .sonic => "sonic-open"
+  | .incompatibleInflow => "incompatible-supersonic-inflow"
+
+inductive ResolvedBoundary (α : Type) where
+  | slipWall (realization : WallRealization)
+  | symmetry
+  | openBoundary (data : OpenData α)
+  | farField (data : BoundaryPrimitive α)
+
+def ResolvedBoundary.name {α : Type} : ResolvedBoundary α → String
+  | .slipWall .pressure => "slip-wall-pressure"
+  | .slipWall .reflectedRusanov => "slip-wall-reflected"
+  | .symmetry => "symmetry"
+  | .openBoundary data => data.name
+  | .farField _ => "far-field"
+
+def ResolvedBoundary.reflected {α : Type} : ResolvedBoundary α → Bool
+  | .slipWall .reflectedRusanov | .symmetry => true
+  | _ => false
+
+private def primitiveSamples {α : Type} (w : BoundaryPrimitive α) : Array (ExteriorField × α) :=
+  #[(.rho, w.density), (.p, w.pressure), (.vx, w.velocity.1), (.vy, w.velocity.2)]
+
+def ResolvedBoundary.samples {α : Type} : ResolvedBoundary α → Array (ExteriorField × α)
+  | .openBoundary (.subsonicInflow w) | .openBoundary (.supersonicInflow w) | .farField w =>
+    primitiveSamples w
+  | .openBoundary (.subsonicOutflow p) => #[(.p, p)]
+  | _ => #[]
+
+def admissibleQ (gamma : ℚ) (u : State ℚ) : Bool :=
+  1 < gamma && 0 < u 0 && 0 < pressure gamma u
+
+def admissibleFloat (gamma : Float) (u : CartesianEuler.State Float) : Bool :=
+  let p := pressure gamma u.get
+  u.toArray.all Float.isFinite && (0 : Float) < u[0] && p.isFinite && (0 : Float) < p
+
+def resolveBoundary {α : Type} (gamma : ℚ) (area : Area ℚ) (owner : State ℚ)
+    (policy : Policy) (sample : ExteriorField → Option α) (decode : α → Option ℚ) :
+    Except FaceFailure (ResolvedBoundary α) := do
+  unless 0 < areaSquare area do throw { reason := "invalid-boundary-geometry" }
+  unless admissibleQ gamma owner do throw { reason := "invalid-boundary-state" }
+  let resolved : Sampling (ResolvedBoundary α) := match policy with
+    | .slipWall realization => pure (.slipWall realization)
+    | .symmetry => pure .symmetry
+    | .openBoundary => ResolvedBoundary.openBoundary <$> prepareOpen gamma area owner sample decode
+    | .farField => ResolvedBoundary.farField <$> prepareFarField sample decode
+  let (result, attempts) := resolved.run.run #[]
+  result.mapError fun error => ⟨sampleReason error.reason, error.field, attempts⟩
+
+def exactWord (value : Float) : Except FaceFailure ℚ :=
+  (E1.value value).elim (.error { reason := "nonfinite-word" }) Except.ok
+
+def exactArea (area : Area Float) : Except FaceFailure (Area ℚ) := do
+  return (← exactWord area.1, ← exactWord area.2)
+
+def exactState (u : CartesianEuler.State Float) : Except FaceFailure (State ℚ) :=
+  (EulerFace.decodeState u.get).mapError fun _ => { reason := "nonfinite-word" }
+
+variable {α : Type} [Scalar α] [∀ k, OfNat α k]
+
+def fixedRusanov (model : Model α (Area α) (CartesianEuler.State α)) (rate : α)
+    (area : Area α) (left right : CartesianEuler.State α) : CartesianEuler.State α :=
+  rusanov { model with speed := fun _ _ _ => rate } (1/2) area left right
+
+def realizedTransfer (model : Model α (Area α) (CartesianEuler.State α))
+    (gamma : α) (area : Area α) (owner : CartesianEuler.State α) (rate : α)
+    (resolved : ResolvedBoundary α) : CartesianEuler.State α :=
+  match resolved with
+  | .slipWall .pressure => pack (pressureWall (pressure gamma owner.get) area)
+  | .slipWall .reflectedRusanov | .symmetry => pack (reflectedWall gamma area rate owner.get)
+  | .openBoundary data => pack (openTransfer gamma area owner.get data)
+  | .farField w => fixedRusanov model rate area owner (pack (w.conserved gamma))
+
+def boundaryRate (model : Model α (Area α) (CartesianEuler.State α))
+    (gamma : α) (area : Area α) (owner : CartesianEuler.State α)
+    (resolved : ResolvedBoundary α) : α :=
+  let opposite := match resolved with
+    | .openBoundary (.subsonicInflow w) =>
+      let v := incomingVelocity area (normalMomentum owner.get area / owner[0]) w.velocity
+      pack ({w with velocity := v}.conserved gamma)
+    | .openBoundary (.supersonicInflow w) | .farField w => pack (w.conserved gamma)
+    | _ => owner
+  model.speed area owner opposite
+
+def checkReflection (gamma : ℚ) (area : Area ℚ) (owner : State ℚ) (rate : ℚ) :
+    Except FaceFailure Unit := do
+  unless |normalMomentum owner area / owner 0| ≤ rate do
+    throw { reason := "wall-speed-too-small" }
+  unless 0 < reflectedPressure gamma area rate owner do
+    throw { reason := "nonpositive-wall-pressure" }
+
+structure NativeBoundary where
+  policy : Policy
+  resolved : ResolvedBoundary Float
+  coefficient : Float
+  transfer : CartesianEuler.State Float
+
+def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (gamma : Float) (area : Area Float) (owner : CartesianEuler.State Float)
+    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure NativeBoundary := do
+  let g ← exactWord gamma
+  let a ← exactArea area
+  let u ← exactState owner
+  let resolved ← resolveBoundary g a u policy sample E1.value
+  let rate := boundaryRate model gamma area owner resolved
+  let exactRate ← exactWord rate
+  unless 0 < exactRate do throw { reason := "nonpositive-face-rate" }
+  if resolved.reflected then
+    checkReflection g a u exactRate
+    let effective := reflectedPressure gamma area rate owner.get
+    unless effective.isFinite && 0 < effective do throw { reason := "nonpositive-wall-pressure" }
+  let transfer := realizedTransfer model gamma area owner rate resolved
+  unless transfer.toArray.all Float.isFinite do throw { reason := "nonfinite-transfer" }
+  return ⟨policy, resolved, rate, transfer⟩
+
+structure ReferenceBoundary where
+  resolved : ResolvedBoundary ℚ
+  transfer : CartesianEuler.State ℚ
+  faceEvidence : Option EulerFace.FaceEvidence
+
+def prepareReferenceBoundary (model : Model ℚ (Area ℚ) (CartesianEuler.State ℚ))
+    (gamma : ℚ) (area : Area ℚ) (owner : CartesianEuler.State ℚ)
+    (hint : NativeBoundary) : Except FaceFailure ReferenceBoundary := do
+  let rate ← exactWord hint.coefficient
+  let samples ← hint.resolved.samples.mapM fun (field, word) => do
+    return (field, ← exactWord word)
+  let resolved ← (resolveBoundary gamma area owner.get hint.policy
+    (fun field => (samples.find? fun entry => entry.1 == field).map Prod.snd) some).mapError fun e =>
+      if e.reason == "invalid-boundary-state" || e.reason == "invalid-boundary-geometry"
+      then e else { e with reason := "reference-branch-mismatch" }
+  unless resolved.name == hint.resolved.name && resolved.samples.map Prod.fst == samples.map Prod.fst do
+    throw { reason := "reference-branch-mismatch" }
+  if resolved.reflected then checkReflection gamma area owner.get rate
+  let ev ← match resolved with
+    | .farField w => do
+      let data : EulerFace.FaceData := ⟨gamma, area, rate, owner.get, w.conserved gamma⟩
+      some <$> ((EulerFace.checkReferenceFace data).result.mapError fun _ => { reason := "far-field-entropy-refused" })
+    | _ => pure none
+  return ⟨resolved, realizedTransfer model gamma area owner rate resolved, ev⟩
+
+end CFDLean.Exec.FV.Contracts.EulerBoundary

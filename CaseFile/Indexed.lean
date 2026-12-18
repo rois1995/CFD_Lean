@@ -78,15 +78,15 @@ structure Case where
   snapshotEvery : Option Nat
   flux : Option BurgersFlux := none
 
-private def array (path : String) (j : Json) (read : String → Json → D α) : D (Array α) := do
+def array (path : String) (j : Json) (read : String → Json → D α) : D (Array α) := do
   let .arr xs := j | throw s!"{path}: expected an array"
   xs.mapIdxM fun i x => read s!"{path}[{i}]" x
 
-private def point (path : String) (j : Json) : D (Area Float) := do
+def point (path : String) (j : Json) : D (Area Float) := do
   let .arr #[x, y] := j | throw s!"{path}: expected two finite numbers"
   return (← number s!"{path}[0]" x, ← number s!"{path}[1]" y)
 
-private def readRecords (mesh : Obj) : D Records := do
+def readRecords (mesh : Obj) (sampleCentres : Bool := false) : D Records := do
   let cells ← array (mesh.at "cells") (← mesh.req "cells") fun path j => do
     let c ← obj path j ["volume", "vertices"]
     return ⟨← number (c.at "volume") (← c.req "volume"),
@@ -96,7 +96,8 @@ private def readRecords (mesh : Obj) : D Records := do
     return (← natAtLeast (f.at "owner") 0 (← f.req "owner"),
       ← natAtLeast (f.at "neighbour") 0 (← f.req "neighbour"), ← point (f.at "area") (← f.req "area"))
   let boundaries ← array (mesh.at "boundaries") (← mesh.req "boundaries") fun path j => do
-    let b ← obj path j ["owner", "area", "name"]
+    let allowed := if sampleCentres then ["owner", "area", "name", "center"] else ["owner", "area", "name"]
+    let b ← obj path j allowed
     return ⟨← natAtLeast (b.at "owner") 0 (← b.req "owner"), ← point (b.at "area") (← b.req "area"),
       ← (b.get? "name").mapM (str (b.at "name"))⟩
   return ⟨cells, faces, boundaries⟩
@@ -111,7 +112,7 @@ def admissible (gamma : Float) (u : Euler.State Float) : Bool :=
   let p := Euler.pressure gamma u
   [u 0, u 1, u 2, u 3].all (·.isFinite) && u 0 > 0 && p.isFinite && p > 0
 
-private def primitive (gamma : Float) (path : String) (j : Json) : D (Euler.State Float) := do
+def primitive (gamma : Float) (path : String) (j : Json) : D (Euler.State Float) := do
   let o ← obj path j ["density", "velocity", "pressure"]
   let density ← positive (o.at "density") (← o.req "density")
   let (vx, vy) ← point (o.at "velocity") (← o.req "velocity")

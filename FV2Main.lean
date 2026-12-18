@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
+import CFDLean.Exec.FV.Contracts.EulerBoundary.Driver
 import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import FV2Burgers
 import RunOutput
@@ -868,6 +869,11 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
     | .error msg => return ← bad msg
   let bytes ← try IO.FS.readBinFile path catch e => return ← bad s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← bad s!"{path} is not valid UTF-8"
+  if F8Driver.selected text then
+    if cells.isSome || dump || budgetRequested || snapshot || nativeTrace.isSome ||
+        f6Command.isSome || f7Verify.isSome then
+      return ← F8Driver.fail "incompatible-options"
+    return ← F8Driver.generate 2 bytes output
   match F7Driver.selection text with
   | .error reason => return ← F7Driver.fail reason
   | .ok (some selected) =>
@@ -960,6 +966,8 @@ private def hasInvariantDomainSelection (args : List String) : IO Bool := do
   catch _ => return false
 
 def main (args : List String) : IO UInt32 := do
+  if args.contains "--f8-face-check" || args.contains "--f8-verify" then
+    return ← F8Driver.command 2 args
   if let ["--f7-face-check", path] := args then
     return ← CFDLean.Exec.FV.Contracts.EulerFace.runFaceControl 2 ⟨path⟩
   if args.contains "--f7-face-check" then return ← F7Driver.fail "invalid-f7-face-check-option"
