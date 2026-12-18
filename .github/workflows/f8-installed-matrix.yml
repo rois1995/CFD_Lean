@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/f8-installed-matrix.yml'
       - 'scripts/check_f8_installed.py'
+      - 'benchmarks/ReviewCases/f7_matrix.py'
       - 'CFDLean/Exec/FV/Contracts/EulerBoundary/**'
       - 'CFDLean/Exec/E1/LogInterval.lean'
       - 'CFDLean/Physics/Euler/Thermodynamics.lean'

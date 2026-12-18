@@ -116,6 +116,51 @@
       "id": "F8-EXEC",
       "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.replayBoundaryStep_sound",
       "comparator": "CFDLean.Verification.F8Verify.replayBoundaryStep_sound"
+    },
+    {
+      "id": "F8-WINDOW",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_FE_local",
+      "comparator": "CFDLean.Verification.F8Verify.boundedLine_FE_local"
+    },
+    {
+      "id": "F8-WINDOW",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_window",
+      "comparator": "CFDLean.Verification.F8Verify.boundedLine_window"
+    },
+    {
+      "id": "F8-GEOMETRY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalLineTransfer_transverse",
+      "comparator": "CFDLean.Verification.F8Verify.physicalLineTransfer_transverse"
+    },
+    {
+      "id": "F8-COMPONENTS",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceAdvance_cast",
+      "comparator": "CFDLean.Verification.F8Verify.referenceAdvance_cast"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceForward_entropy",
+      "comparator": "CFDLean.Verification.F8Verify.referenceForward_entropy"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_entropy",
+      "comparator": "CFDLean.Verification.F8Verify.referenceSSP_entropy"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.exactEntropy_sound",
+      "comparator": "CFDLean.Verification.F8Verify.exactEntropy_sound"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceFE_budgetUpper_sound",
+      "comparator": "CFDLean.Verification.F8Verify.referenceFE_budgetUpper_sound"
+    },
+    {
+      "id": "F8-ENTROPY",
+      "theorem": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_budgetUpper_sound",
+      "comparator": "CFDLean.Verification.F8Verify.referenceSSP_budgetUpper_sound"
     }
   ],
   "planned_bindings": {

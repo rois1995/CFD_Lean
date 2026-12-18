@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution
+import CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 
 /-! Conservative and outward logarithmic ledgers evaluated on the saved stage data. -/
@@ -8,6 +9,7 @@ namespace CFDLean.Exec.FV.Contracts.EulerBoundary
 open Lean
 open Mesh2D (Values Area)
 open E1.Interval
+open scoped BigOperators
 
 def nativeWords (q : CartesianEuler.State Float) : Array String := q.toArray.map CaseFile.word
 
@@ -90,11 +92,65 @@ theorem entropyEval_sound (p terms : Nat) (g : ℚ) (u : CartesianEuler.State �
 private def pairing {p : Nat} (w : CartesianEuler.State (Eval p)) (q : CartesianEuler.State ℚ) : Eval p :=
   w[0]*C p q[0] + w[1]*C p q[1] + w[2]*C p q[2] + w[3]*C p q[3]
 
+private theorem pairing_fits {p : Nat} {w : CartesianEuler.State (Eval p)}
+    {values : Mesh2D.Euler.State ℝ} (q : CartesianEuler.State ℚ)
+    (fit : ∀ i : Fin 4, (w.get i).Fits (values i)) :
+    (pairing w q).Fits (statePairing values (EulerFace.castState q.get)) := by
+  exact Eval.fitsAdd (Eval.fitsAdd (Eval.fitsAdd
+    (Eval.fitsMul (fit 0) (Eval.fitsConstant p q[0]))
+    (Eval.fitsMul (fit 1) (Eval.fitsConstant p q[1])))
+    (Eval.fitsMul (fit 2) (Eval.fitsConstant p q[2])))
+    (Eval.fitsMul (fit 3) (Eval.fitsConstant p q[3]))
+
+private def remainderEval {p : Nat} (before after : EntropyEval p) (u v : CartesianEuler.State ℚ) : Eval p :=
+  let delta := Vector.zipWith (· - ·) v u
+  after.eta - before.eta - pairing before.gradient delta
+
+private theorem remainderEval_fits (p terms : Nat) (g : ℚ) (u v : CartesianEuler.State ℚ) :
+    let l := EulerFace.castState u.get
+    let r := EulerFace.castState v.get
+    (remainderEval (entropyEval p terms g u) (entropyEval p terms g v) u v).Fits
+      (Multidimensional.physicalEulerEntropy g r - Multidimensional.physicalEulerEntropy g l -
+        statePairing (entropyVariables g l) (r-l)) := by
+  have lu := entropyEval_sound p terms g u
+  have rv := entropyEval_sound p terms g v
+  have delta : EulerFace.castState (Vector.zipWith (· - ·) v u).get =
+      EulerFace.castState v.get - EulerFace.castState u.get := by
+    funext k
+    change (((_root_.Vector.zipWith (· - ·) v u)[k.val] : ℚ) : ℝ) = _
+    rw [_root_.Vector.getElem_zipWith, Rat.cast_sub]
+    rfl
+  have fit := pairing_fits (Vector.zipWith (· - ·) v u) lu.2
+  rw [delta] at fit
+  exact Eval.fitsSub (Eval.fitsSub rv.1 lu.1) fit
+
 private def potential (g : ℚ) (area : Area ℚ) (u : CartesianEuler.State ℚ) : ℚ :=
   (g-1) * Mesh2D.Euler.normalMomentum u.get area
 
+private theorem sumEval_fits_aux {I : Type} {p : Nat} (xs : List I) (f : I → Eval p)
+    (value : I → ℝ) (fit : ∀ i, (f i).Fits (value i))
+    {z : Eval p} {a : ℝ} (acc : z.Fits a) :
+    (xs.foldl (fun x i => x+f i) z).Fits (a+(xs.map value).sum) := by
+  induction xs generalizing z a with
+  | nil => simpa using acc
+  | cons i xs ih =>
+    simpa [add_assoc] using ih (Eval.fitsAdd acc (fit i))
+
+private theorem sumEval_fits {n p : Nat} (f : Fin n → Eval p) (value : Fin n → ℝ)
+    (fit : ∀ i, (f i).Fits (value i)) :
+    ((List.finRange n).foldl (fun x i => x+f i) 0).Fits (∑ i, value i) := by
+  have zero : (0 : Eval p).Fits (0 : ℝ) := by
+    change (C p 0).Fits (0 : ℝ)
+    simpa only [C, Rat.cast_zero] using Eval.fitsConstant p 0
+  simpa [← List.ofFn_eq_map, List.sum_ofFn] using sumEval_fits_aux (List.finRange n) f value fit zero
+
 private def integrate {p : Nat} {n : Nat} (mesh : Values ℚ n) (values : Values (Eval p) n) : Eval p :=
   (List.finRange n).foldl (fun acc i => acc + C p mesh[i] * values[i]) 0
+
+private theorem integrate_fits {p n : Nat} (mesh : Values ℚ n) (values : Values (Eval p) n)
+    (value : Fin n → ℝ) (fit : ∀ i : Fin n, values.get i |>.Fits (value i)) :
+    (integrate mesh values).Fits (∑ i : Fin n, (mesh[i.val] : ℝ) * value i) :=
+  sumEval_fits _ _ (fun i => Eval.fitsMul (Eval.fitsConstant p mesh[i]) (fit i))
 
 def patchTransfers {α : Type} [Zero α] [Add α] (c : PhysicalCase)
     (faces : Values (CartesianEuler.State α) c.mesh.outside) : Array (CartesianEuler.State α) :=
@@ -109,54 +165,408 @@ def amounts {n : Nat} (volume : Values ℚ n) (u : Cells ℚ n) : CartesianEuler
 def decodedCells {n : Nat} (u : Cells Float n) : Except FaceFailure (Cells ℚ n) :=
   u.mapM fun x => CartesianEuler.pack <$> exactState x
 
-structure StageEntropies where
-  before : E1.Interval.Dyadic
-  after : E1.Interval.Dyadic
-  boundary : Array E1.Interval.Dyadic
-  remainder : E1.Interval.Dyadic
-  interior : E1.Interval.Dyadic
+structure EntropyEnclosure (value : ℝ) where
+  box : E1.Interval.Dyadic
+  contains : box.Contains value
+
+
+noncomputable def patchEntropyValue (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (k : Fin c.patches.size) : ℝ :=
+  ∑ f : Fin c.mesh.outside, if c.patchIndex.get f = k then
+    let record := (castMesh c.mesh.exact).boundary[f]
+    boundaryEntropy stage.gamma record.2 (castCells stage.input)[record.1]
+      (castCells (stage.outside.map (·.transfer)))[f]
+  else 0
+
+theorem patchEntropy_total (c : PhysicalCase) (stage : ReferenceForward c.mesh) :
+    (∑ k : Fin c.patches.size, patchEntropyValue c stage k) = stage.boundaryEntropyTotal := by
+  let mesh := castMesh c.mesh.exact
+  let u := castCells stage.input
+  let outside := castCells (stage.outside.map (·.transfer))
+  let b (f : Fin c.mesh.outside) :=
+    boundaryEntropy stage.gamma mesh.boundary[f].2 u[mesh.boundary[f].1] outside[f]
+  change (∑ k : Fin c.patches.size, ∑ f : Fin c.mesh.outside, if c.patchIndex.get f = k then b f else 0) = ∑ f, b f
+  simpa [Finset.sum_filter] using patchPartition_sound c.patchIndex.get b
+
+structure StageEntropies (c : PhysicalCase) (stage : ReferenceForward c.mesh) where
+  before : EntropyEnclosure (totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.input))
+  after : EntropyEnclosure (totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.output))
+  boundary : Array (Σ k : Fin c.patches.size, EntropyEnclosure (patchEntropyValue c stage k))
+  remainder : EntropyEnclosure
+    (timeRemainder (castMesh c.mesh.exact) stage.gamma (castCells stage.input) (castCells stage.output))
+  interior : EntropyEnclosure (interiorDissipation (castMesh c.mesh.exact) stage.gamma (castCells stage.input)
+    (castCells (stage.inside.map (·.transfer))))
   precision : Nat
 
-private def referenceEntropyAt (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh) :
-    Except Failure StageEntropies := do
-  let volume := c.mesh.exact.volume
-  let g := c.gammaExact
-  let before := stage.input.map (entropyEval p terms g)
-  let after := stage.output.map (entropyEval p terms g)
-  let remainder := Vector.ofFn fun i : Fin c.mesh.cells =>
-    let delta := Vector.zipWith (· - ·) stage.output[i] stage.input[i]
-    after[i].eta - before[i].eta - pairing before[i].gradient delta
-  let b := Vector.ofFn fun f : Fin c.mesh.outside =>
-    let (owner, area) := c.mesh.exact.boundary[f]
+private theorem etaIntegral_fits (p terms : Nat) (c : PhysicalCase) (g : ℚ) (u : Cells ℚ c.mesh.cells) :
+    (integrate c.mesh.exact.volume ((u.map (entropyEval p terms g)).map EntropyEval.eta)).Fits
+      (totalEntropy (castMesh c.mesh.exact) g (castCells u)) := by
+  have fit (i : Fin c.mesh.cells) :
+      (((u.map (entropyEval p terms g)).map EntropyEval.eta).get i).Fits
+        (Multidimensional.physicalEulerEntropy (g : ℝ) (EulerFace.castState u[i.val].get)) := by
+    change ((u.map (entropyEval p terms g)).map EntropyEval.eta)[i.val].Fits _
+    simp only [_root_.Vector.getElem_map]
+    exact (entropyEval_sound p terms g (u.get i)).1
+  simpa [totalEntropy, castMesh, castCells] using
+    integrate_fits c.mesh.exact.volume _ _ fit
+
+private def etaEnclosure (p terms : Nat) (c : PhysicalCase) (g : ℚ) (u : Cells ℚ c.mesh.cells)
+    (evals : Values (EntropyEval p) c.mesh.cells) (same : evals = u.map (entropyEval p terms g)) :
+    Except Failure (EntropyEnclosure (totalEntropy (castMesh c.mesh.exact) g (castCells u))) := do
+  let eval := integrate c.mesh.exact.volume (evals.map EntropyEval.eta)
+  have fitted : eval.Fits (totalEntropy (castMesh c.mesh.exact) g (castCells u)) := by
+    simpa [eval,same] using etaIntegral_fits p terms c g u
+  match found : eval.result with
+  | .error problem => throw problem
+  | .ok bound => return ⟨bound, by simpa only [Eval.Fits, found, Encloses] using fitted⟩
+
+private theorem potential_cast (g : ℚ) (area : Area ℚ) (u : CartesianEuler.State ℚ)
+    (valid : admissibleQ g u.get = true) :
+    (potential g area u : ℝ) = entropyPotential g (EulerFace.castArea area) (EulerFace.castState u.get) := by
+  have admissible := admissibleQ_real valid
+  rw [entropyPotential_eq _ _ _ admissible.1.ne' admissible.2.ne']
+  simp [potential, Mesh2D.Euler.normalMomentum, EulerFace.castArea, EulerFace.castState]
+
+private theorem boundaryPoint_fits (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (f : Fin c.mesh.outside) :
+    let geometry := c.mesh.exact.boundary[f]
+    let owner := geometry.1
+    let area := geometry.2
+    let face := stage.outside[f]
+    let before := entropyEval p terms stage.gamma stage.input[owner]
+    let estimate := if face.resolved.name == "slip-wall-pressure" then C p 0
+      else pairing before.gradient face.transfer - C p (potential stage.gamma area stage.input[owner])
+    estimate.Fits (boundaryEntropy stage.gamma (EulerFace.castArea area)
+      (EulerFace.castState stage.input[owner].get) (EulerFace.castState face.transfer.get)) := by
+  dsimp only
+  let record := c.mesh.exact.boundary[f]
+  let face := stage.outside[f]
+  let input := stage.input[record.1]
+  let area := record.2
+  have valid : admissibleQ stage.gamma input.get = true := stage.inputSound record.1
+  have fit := (entropyEval_sound p terms stage.gamma input).2
+  have castPot := potential_cast stage.gamma area input valid
+  change (if face.resolved.name == "slip-wall-pressure" then C p 0
+    else pairing (entropyEval p terms stage.gamma input).gradient face.transfer -
+      C p (potential stage.gamma area input)).Fits
+    (boundaryEntropy stage.gamma (EulerFace.castArea area) (EulerFace.castState input.get)
+      (EulerFace.castState face.transfer.get))
+  by_cases direct : face.resolved.name = "slip-wall-pressure"
+  · have wall := stage.wallSound f
+    change face.resolved.name = "slip-wall-pressure" →
+      face.transfer = CartesianEuler.pack (pressureWall (Mesh2D.Euler.pressure stage.gamma input.get) area) at wall
+    have hc : EulerFace.castState face.transfer.get =
+      pressureWall (Mesh2D.Euler.pressure (stage.gamma : ℝ) (EulerFace.castState input.get))
+        (EulerFace.castArea area) := by
+      rw [wall direct, CartesianEuler.unpack_pack]
+      have hp : ((Mesh2D.Euler.pressure stage.gamma input.get : ℚ) : ℝ) =
+          Mesh2D.Euler.pressure (stage.gamma : ℝ) (EulerFace.castState input.get) := by
+        simp [Mesh2D.Euler.pressure, EulerFace.castState]
+      funext k
+      fin_cases k
+      · change ((0 : ℚ) : ℝ) = 0
+        norm_num
+      · change (((Mesh2D.Euler.pressure stage.gamma input.get * area.1) : ℚ) : ℝ) =
+          Mesh2D.Euler.pressure (stage.gamma : ℝ) (EulerFace.castState input.get) * (area.1 : ℝ)
+        rw [Rat.cast_mul, hp]
+      · change (((Mesh2D.Euler.pressure stage.gamma input.get * area.2) : ℚ) : ℝ) =
+          Mesh2D.Euler.pressure (stage.gamma : ℝ) (EulerFace.castState input.get) * (area.2 : ℝ)
+        rw [Rat.cast_mul, hp]
+      · change ((0 : ℚ) : ℝ) = 0
+        norm_num
+
+    have adm := admissibleQ_real valid
+    simp only [direct, beq_self_eq_true, ↓reduceIte, boundaryEntropy]
+    rw [hc, wall_entropyPotential _ _ _ _ adm.1.ne' adm.2.ne', div_self adm.2.ne', sub_self, mul_zero]
+    simpa only [C, Rat.cast_zero] using Eval.fitsConstant p 0
+  · have enclosed := Eval.fitsSub (pairing_fits face.transfer fit)
+      (Eval.fitsConstant p (potential stage.gamma area input))
+    rw [castPot] at enclosed
+    simpa [C, direct, boundaryEntropy] using enclosed
+
+private theorem interiorPoint_fits (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (f : Fin c.mesh.inside) :
+    let record := c.mesh.exact.interior[f]
+    let l := stage.input[record.owner]
+    let r := stage.input[record.neighbor]
+    let w := fun q => (entropyEval p terms stage.gamma q).gradient
+    let transfer := stage.inside[f].transfer
+    (C p (potential stage.gamma record.area r - potential stage.gamma record.area l)).Fits
+      (entropyPotential stage.gamma (EulerFace.castArea record.area) (EulerFace.castState r.get) -
+       entropyPotential stage.gamma (EulerFace.castArea record.area) (EulerFace.castState l.get)) ∧
+    (pairing (Vector.zipWith (· - ·) (w r) (w l)) transfer).Fits
+      (statePairing (entropyVariables stage.gamma (EulerFace.castState r.get) -
+        entropyVariables stage.gamma (EulerFace.castState l.get)) (EulerFace.castState transfer.get)) := by
+  dsimp only
+  let record := c.mesh.exact.interior[f]
+  let l := stage.input[record.owner]
+  let r := stage.input[record.neighbor]
+  have lr := potential_cast stage.gamma record.area l (stage.inputSound record.owner)
+  have rr := potential_cast stage.gamma record.area r (stage.inputSound record.neighbor)
+  constructor
+  · have fit := Eval.fitsConstant p (potential stage.gamma record.area r - potential stage.gamma record.area l)
+    rw [Rat.cast_sub, rr, lr] at fit
+    exact fit
+  · apply pairing_fits
+    intro k
+    change ((_root_.Vector.zipWith (· - ·) (entropyEval p terms stage.gamma r).gradient
+      (entropyEval p terms stage.gamma l).gradient)[k.val]).Fits _
+    rw [_root_.Vector.getElem_zipWith]
+    exact Eval.fitsSub ((entropyEval_sound p terms stage.gamma r).2 k)
+      ((entropyEval_sound p terms stage.gamma l).2 k)
+
+private theorem sumEvalDifference_fits_aux {I : Type} {p : Nat} (xs : List I) (f g : I → Eval p)
+    (a b : I → ℝ) (hf : ∀ i, (f i).Fits (a i)) (hg : ∀ i, (g i).Fits (b i))
+    {z : Eval p} {v : ℝ} (initial : z.Fits v) :
+    (xs.foldl (fun x i => x+f i-g i) z).Fits (v+(xs.map fun i => a i-b i).sum) := by
+  induction xs generalizing z v with
+  | nil => simpa using initial
+  | cons i xs ih =>
+    simpa [sub_eq_add_neg, add_assoc] using ih (Eval.fitsSub (Eval.fitsAdd initial (hf i)) (hg i))
+
+private theorem patchSum_fits_aux {I : Type} {p : Nat} (xs : List I) (picked : I → Bool)
+    (f : I → Eval p) (a : I → ℝ) (fit : ∀ i, (f i).Fits (a i))
+    {z : Eval p} {v : ℝ} (initial : z.Fits v) :
+    (xs.foldl (fun x i => if picked i then x+f i else x) z).Fits
+      (v+(xs.map fun i => if picked i then a i else 0).sum) := by
+  induction xs generalizing z v with
+  | nil => simpa using initial
+  | cons i xs ih =>
+    cases h : picked i
+    · simpa [h] using ih initial
+    · simpa [h, add_assoc] using ih (Eval.fitsAdd initial (fit i))
+
+private theorem zeroEval_fits (p : Nat) : (0 : Eval p).Fits (0 : ℝ) := by
+  change (C p 0).Fits (0 : ℝ)
+  simpa only [C, Rat.cast_zero] using Eval.fitsConstant p 0
+
+set_option maxHeartbeats 650000 in
+private def patchEnclosures (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (before : Values (EntropyEval p) c.mesh.cells)
+    (before_eq : before = stage.input.map (entropyEval p terms stage.gamma)) :
+    Except Failure (Array (Σ k : Fin c.patches.size, EntropyEnclosure (patchEntropyValue c stage k))) := do
+  let g := stage.gamma
+  let boundary (f : Fin c.mesh.outside) : Eval p :=
+    let geometry := c.mesh.exact.boundary[f]
+    let owner := geometry.1
+    let area := geometry.2
     let face := stage.outside[f]
     if face.resolved.name == "slip-wall-pressure" then C p 0
     else pairing before[owner].gradient face.transfer - C p (potential g area stage.input[owner])
-  let dissipation := (List.finRange c.mesh.inside).foldl (fun acc f =>
+  Array.ofFnM fun k : Fin c.patches.size => do
+    let picked (f : Fin c.mesh.outside) := c.patchIndex.get f == k
+    let evaluate := (List.finRange c.mesh.outside).foldl
+      (fun acc f => if picked f then acc + boundary f else acc) (0 : Eval p)
+    have fitted : evaluate.Fits (patchEntropyValue c stage k) := by
+      let realBoundary (f : Fin c.mesh.outside) :=
+        let record := c.mesh.exact.boundary[f]
+        boundaryEntropy g (EulerFace.castArea record.2) (EulerFace.castState stage.input[record.1].get)
+          (EulerFace.castState stage.outside[f].transfer.get)
+      have bound (f : Fin c.mesh.outside) : (boundary f).Fits (realBoundary f) := by
+        simpa [boundary, realBoundary, before_eq, g] using boundaryPoint_fits p terms c stage f
+      have aggregate := patchSum_fits_aux (List.finRange c.mesh.outside) picked
+        boundary realBoundary bound (zeroEval_fits p)
+      simpa [evaluate, picked, patchEntropyValue, realBoundary, castCells, castMesh,
+        ← List.ofFn_eq_map, List.sum_ofFn] using aggregate
+    match found : evaluate.result with
+    | .error problem => throw problem
+    | .ok box => return ⟨k, ⟨box, by simpa only [Eval.Fits, found, Encloses] using fitted⟩⟩
+
+set_option maxHeartbeats 650000 in
+private def remainderEnclosure (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (before after : Values (EntropyEval p) c.mesh.cells)
+    (before_eq : before = stage.input.map (entropyEval p terms stage.gamma))
+    (after_eq : after = stage.output.map (entropyEval p terms stage.gamma)) :
+    Except Failure (EntropyEnclosure
+      (timeRemainder (castMesh c.mesh.exact) stage.gamma (castCells stage.input) (castCells stage.output))) := do
+  let g := stage.gamma
+  let remainder := Vector.ofFn fun i : Fin c.mesh.cells =>
+    remainderEval before[i] after[i] stage.input[i] stage.output[i]
+  let evaluate := integrate c.mesh.exact.volume remainder
+  have fitted : evaluate.Fits
+      (timeRemainder (castMesh c.mesh.exact) stage.gamma (castCells stage.input) (castCells stage.output)) := by
+    let value (i : Fin c.mesh.cells) :=
+      let l := EulerFace.castState stage.input[i].get
+      let r := EulerFace.castState stage.output[i].get
+      Multidimensional.physicalEulerEntropy g r - Multidimensional.physicalEulerEntropy g l -
+        statePairing (entropyVariables g l) (r-l)
+    have fit (i : Fin c.mesh.cells) : (remainder.get i).Fits (value i) := by
+      change remainder[i.val].Fits _
+      simpa [remainder, before_eq, after_eq, value] using
+        remainderEval_fits p terms g stage.input[i.val] stage.output[i.val]
+    simpa [evaluate, value, timeRemainder, castMesh, castCells] using integrate_fits c.mesh.exact.volume remainder value fit
+  match found : evaluate.result with
+  | .error problem => throw problem
+  | .ok box => return ⟨box, by simpa only [Eval.Fits, found, Encloses] using fitted⟩
+
+set_option maxHeartbeats 650000 in
+private def dissipationEnclosure (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (before : Values (EntropyEval p) c.mesh.cells)
+    (before_eq : before = stage.input.map (entropyEval p terms stage.gamma)) :
+    Except Failure (EntropyEnclosure (interiorDissipation (castMesh c.mesh.exact) stage.gamma
+      (castCells stage.input) (castCells (stage.inside.map (·.transfer))))) := do
+  let g := stage.gamma
+  let potentialDiff (f : Fin c.mesh.inside) :=
+    let record := c.mesh.exact.interior[f]
+    C p (potential g record.area stage.input[record.neighbor] -
+      potential g record.area stage.input[record.owner])
+  let pairingDiff (f : Fin c.mesh.inside) :=
     let record := c.mesh.exact.interior[f]
     let wl := before[record.owner].gradient
     let wr := before[record.neighbor].gradient
-    let delta := Vector.zipWith (· - ·) wr wl
-    acc + C p (potential g record.area stage.input[record.neighbor] -
-      potential g record.area stage.input[record.owner]) - pairing delta stage.inside[f].transfer) 0
-  let patchEta ← c.patches.mapIdxM fun k _ =>
-    ((List.finRange c.mesh.outside).foldl (fun acc f =>
-      if (c.patchIndex.get f).val == k then acc+b[f] else acc) (0 : Eval p)).result
-  return ⟨← (integrate volume (before.map (·.eta))).result,
-    ← (integrate volume (after.map (·.eta))).result, patchEta, ← (integrate volume remainder).result,
-    ← dissipation.result, p⟩
+    pairing (Vector.zipWith (· - ·) wr wl) stage.inside[f].transfer
+  let dissipation := (List.finRange c.mesh.inside).foldl
+    (fun acc f => acc + potentialDiff f - pairingDiff f) (0 : Eval p)
+  have fitted : dissipation.Fits (interiorDissipation (castMesh c.mesh.exact) stage.gamma
+      (castCells stage.input) (castCells (stage.inside.map (·.transfer)))) := by
+    let realPot (f : Fin c.mesh.inside) :=
+      let record := c.mesh.exact.interior[f]
+      entropyPotential g (EulerFace.castArea record.area) (EulerFace.castState stage.input[record.neighbor].get) -
+        entropyPotential g (EulerFace.castArea record.area) (EulerFace.castState stage.input[record.owner].get)
+    let realPair (f : Fin c.mesh.inside) :=
+      let record := c.mesh.exact.interior[f]
+      let wl := entropyVariables g (EulerFace.castState stage.input[record.owner].get)
+      let wr := entropyVariables g (EulerFace.castState stage.input[record.neighbor].get)
+      statePairing (wr-wl) (EulerFace.castState stage.inside[f].transfer.get)
+    have hPot (i : Fin c.mesh.inside) : (potentialDiff i).Fits (realPot i) :=
+      (interiorPoint_fits p terms c stage i).1
+    have hPair (i : Fin c.mesh.inside) : (pairingDiff i).Fits (realPair i) := by
+      simpa [pairingDiff, before_eq, realPair] using (interiorPoint_fits p terms c stage i).2
+    have aggregate := sumEvalDifference_fits_aux (List.finRange c.mesh.inside)
+      potentialDiff pairingDiff realPot realPair hPot hPair (zeroEval_fits p)
+    simpa [dissipation, interiorDissipation, realPot, realPair, castCells, castMesh,
+      ← List.ofFn_eq_map, List.sum_ofFn] using aggregate
+  match found : dissipation.result with
+  | .error problem => throw problem
+  | .ok box => return ⟨box, by simpa only [Eval.Fits, found, Encloses] using fitted⟩
+
+private def referenceEntropyAt (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh) :
+    Except Failure (StageEntropies c stage) := do
+  let g := stage.gamma
+  let before := stage.input.map (entropyEval p terms g)
+  let after := stage.output.map (entropyEval p terms g)
+  let patchEta ← patchEnclosures p terms c stage before rfl
+  let first ← etaEnclosure p terms c g stage.input before rfl
+  let last ← etaEnclosure p terms c g stage.output after rfl
+  let rest ← remainderEnclosure p terms c stage before after rfl rfl
+  let inside ← dissipationEnclosure p terms c stage before rfl
+  return StageEntropies.mk first last patchEta rest inside p
 
 def referenceEntropies (c : PhysicalCase) (stage : ReferenceForward c.mesh) :
-    Except StageFailure StageEntropies :=
-  let result : Except Failure StageEntropies := match referenceEntropyAt 160 64 c stage with
+    Except StageFailure (StageEntropies c stage) :=
+  let result : Except Failure (StageEntropies c stage) := match referenceEntropyAt 160 64 c stage with
     | .ok bound => .ok bound
     | .error _ => referenceEntropyAt 320 128 c stage
   result.mapError fun reason => ⟨{ reason := s!"interval-inconclusive-{reprStr reason}" }, stage.label, none, false⟩
-
 def exactEntropy (p terms : Nat) (c : PhysicalCase) (u : Cells ℚ c.mesh.cells) :
     Result :=
   (integrate c.mesh.exact.volume (u.map fun q => (entropyEval p terms c.gammaExact q).eta)).result
 
-def referenceStageJson (c : PhysicalCase) (stage : ReferenceForward c.mesh) (entropy : StageEntropies) :
+theorem exactEntropy_sound (p terms : Nat) (c : PhysicalCase) (u : Cells ℚ c.mesh.cells) :
+    Encloses (exactEntropy p terms c u)
+      (∑ i : Fin c.mesh.cells, (c.mesh.exact.volume[i.val] : ℝ) *
+        Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState (u.get i).get)) := by
+  apply integrate_fits
+  intro i
+  change (u.map fun q => (entropyEval p terms c.gammaExact q).eta)[i.val].Fits _
+  rw [_root_.Vector.getElem_map]
+  exact (entropyEval_sound p terms c.gammaExact (u.get i)).1
+
+structure EntropyBudgetUpper (dt : ℚ) (balance : ℝ) where
+  remainder : ℚ
+  dissipation : ℚ
+  sound : balance ≤ ((remainder - dt*dissipation : ℚ) : ℝ)
+
+private theorem checkedDissipationLower (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (bounds : StageEntropies c stage)
+    (view : Indexed2D.Topology ℝ c.mesh.cells c.mesh.inside c.mesh.outside) :
+    ((max 0 bounds.interior.box.lo : ℚ) : ℝ) ≤ stage.dissipationTotal := by
+  rw [Rat.cast_max, Rat.cast_zero, max_le_iff]
+  exact ⟨(referenceForward_entropy c.mesh view stage).2.1, bounds.interior.contains.1⟩
+
+def referenceFE_budgetUpper (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (bounds : StageEntropies c stage) :
+    EntropyBudgetUpper stage.dt
+      (totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.output) -
+        totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.input) +
+        (stage.dt : ℝ)*stage.boundaryEntropyTotal) := by
+  refine ⟨bounds.remainder.box.hi, max 0 bounds.interior.box.lo, ?_⟩
+  let view := c.mesh.realTopology
+  have dt : (0 : ℝ) ≤ (stage.dt : ℝ) := by exact_mod_cast stage.dtSound.le
+  have balance :
+      totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.output) -
+        totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.input) +
+        (stage.dt : ℝ)*stage.boundaryEntropyTotal =
+      stage.timeRemainderTotal - (stage.dt : ℝ)*stage.dissipationTotal :=
+    (referenceForward_entropy c.mesh view stage).2.2
+  rw [balance, Rat.cast_sub, Rat.cast_mul]
+  exact sub_le_sub bounds.remainder.contains.2
+    (mul_le_mul_of_nonneg_left (checkedDissipationLower c stage bounds view) dt)
+
+def referenceSSP_budgetUpper (c : PhysicalCase)
+    {first second third : ReferenceForward c.mesh} {final : Cells ℚ c.mesh.cells}
+    (chain : SSPStageChain c.mesh c.gammaExact c.dtExact first second third final)
+    (b₀ : StageEntropies c first) (b₁ : StageEntropies c second) (b₃ : StageEntropies c third) :
+    EntropyBudgetUpper c.dtExact
+      (totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells final) -
+        totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells first.input) +
+        (c.dtExact : ℝ)*((first.boundaryEntropyTotal+second.boundaryEntropyTotal)/6 +
+          (2/3)*third.boundaryEntropyTotal)) := by
+  refine ⟨(b₀.remainder.box.hi + b₁.remainder.box.hi)/6 + (2/3)*b₃.remainder.box.hi,
+    (max 0 b₀.interior.box.lo + max 0 b₁.interior.box.lo)/6 + (2/3)*max 0 b₃.interior.box.lo, ?_⟩
+  let view := c.mesh.realTopology
+  have dt : (0 : ℝ) ≤ c.dtExact := by
+    rw [← chain.timestep.1]
+    exact_mod_cast first.dtSound.le
+  have mode := referenceSSP_entropy view chain
+  have r₀ : first.timeRemainderTotal ≤ (b₀.remainder.box.hi : ℝ) := b₀.remainder.contains.2
+  have r₁ : second.timeRemainderTotal ≤ (b₁.remainder.box.hi : ℝ) := b₁.remainder.contains.2
+  have r₃ : third.timeRemainderTotal ≤ (b₃.remainder.box.hi : ℝ) := b₃.remainder.contains.2
+  have d₀ := checkedDissipationLower c first b₀ view
+  have d₁ := checkedDissipationLower c second b₁ view
+  have d₃ := checkedDissipationLower c third b₃ view
+  have r :
+      (first.timeRemainderTotal + second.timeRemainderTotal)/6 + (2/3)*third.timeRemainderTotal ≤
+      (((b₀.remainder.box.hi + b₁.remainder.box.hi)/6 + (2/3)*b₃.remainder.box.hi : ℚ) : ℝ) := by
+    push_cast
+    linarith only [r₀,r₁,r₃]
+  have d : ((((max 0 b₀.interior.box.lo + max 0 b₁.interior.box.lo)/6 +
+       (2/3)*max 0 b₃.interior.box.lo) : ℚ) : ℝ) ≤
+      (first.dissipationTotal+second.dissipationTotal)/6 + (2/3)*third.dissipationTotal := by
+    simp only [Rat.cast_add, Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat]
+    linarith only [d₀,d₁,d₃]
+  exact mode.trans (by
+    simp only [Rat.cast_sub, Rat.cast_mul]
+    exact sub_le_sub r (mul_le_mul_of_nonneg_left d dt))
+
+
+theorem referenceFE_budgetUpper_sound (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (bounds : StageEntropies c stage) :
+    let budget := referenceFE_budgetUpper c stage bounds
+    totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.output) -
+      totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.input) +
+      (stage.dt : ℝ)*(∑ k : Fin c.patches.size, patchEntropyValue c stage k) ≤
+      ((budget.remainder - stage.dt*budget.dissipation : ℚ) : ℝ) := by
+  dsimp only
+  rw [patchEntropy_total]
+  exact (referenceFE_budgetUpper c stage bounds).sound
+
+theorem referenceSSP_budgetUpper_sound (c : PhysicalCase)
+    {first second third : ReferenceForward c.mesh} {final : Cells ℚ c.mesh.cells}
+    (chain : SSPStageChain c.mesh c.gammaExact c.dtExact first second third final)
+    (b₀ : StageEntropies c first) (b₁ : StageEntropies c second) (b₃ : StageEntropies c third) :
+    let budget := referenceSSP_budgetUpper c chain b₀ b₁ b₃
+    totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells final) -
+      totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells first.input) +
+      (c.dtExact : ℝ)*(((∑ k : Fin c.patches.size, patchEntropyValue c first k) +
+        (∑ k : Fin c.patches.size, patchEntropyValue c second k))/6 +
+        (2/3)*(∑ k : Fin c.patches.size, patchEntropyValue c third k)) ≤
+      ((budget.remainder - c.dtExact*budget.dissipation : ℚ) : ℝ) := by
+  dsimp only
+  rw [patchEntropy_total c first, patchEntropy_total c second, patchEntropy_total c third]
+  exact (referenceSSP_budgetUpper c chain b₀ b₁ b₃).sound
+
+def referenceStageJson (c : PhysicalCase) (stage : ReferenceForward c.mesh) (entropy : StageEntropies c stage) :
     Except StageFailure Json := do
   let before := amounts c.mesh.exact.volume stage.input
   let after := amounts c.mesh.exact.volume stage.output
@@ -171,9 +581,9 @@ def referenceStageJson (c : PhysicalCase) (stage : ReferenceForward c.mesh) (ent
     ("local_rate", toJson (stage.rates.toArray.map toString)),
     ("patch_transfers", .arr (patches.map exactValues)),
     ("amount_before", exactValues before), ("amount_after", exactValues after),
-    ("entropy_before", boundsJson entropy.before), ("entropy_after", boundsJson entropy.after),
-    ("patch_entropy", .arr (entropy.boundary.map boundsJson)),
-    ("time_remainder", boundsJson entropy.remainder), ("interior_dissipation", boundsJson entropy.interior),
+    ("entropy_before", boundsJson entropy.before.box), ("entropy_after", boundsJson entropy.after.box),
+    ("patch_entropy", .arr (entropy.boundary.map (fun entry => boundsJson entry.2.box))),
+    ("time_remainder", boundsJson entropy.remainder.box), ("interior_dissipation", boundsJson entropy.interior.box),
     ("precision_bits", toJson entropy.precision),
     ("interior_precision_bits", toJson (stage.inside.toArray.map (·.precision))),
     ("reference_boundary_transfers", .arr (stage.outside.toArray.map (exactValues ∘ ReferenceBoundary.transfer)))]

@@ -23,6 +23,8 @@ structure PhysicalMesh where
   outside : Nat
   native : Mesh2D.Mesh Float cells inside outside
   exact : Mesh2D.Mesh ℚ cells inside outside
+  positiveVolumes : ∀ i : Fin cells, 0 < exact.volume[i]
+  closedCells : ∀ i : Fin cells, incidenceAreaSum exact i = (0, 0)
   vertices : Option (Values (Values (Area Float) 4) cells)
   exactVertices : Option (Values (Values (Area ℚ) 4) cells)
   centres : Values (Area Float) cells
@@ -110,12 +112,13 @@ private def indexedMesh (geometry : Obj) : D PhysicalMesh := do
   let exactSamples ← samples.mapM areaWords
   let tags ← Vector.ofFnM fun i : Fin records.boundaries.size =>
     records.boundaries[i].name.elim (.error "missing-boundary-patch") Except.ok
-  let _ ← (checkGeometry exact (fun i j => rational[i][j]) exactSamples.get).mapError fun
+  let checked ← (checkGeometry exact (fun i j => rational[i][j]) exactSamples.get).mapError fun
     | .invalidCell => "invalid-boundary-cell"
     | .duplicateIncidence => "duplicate-boundary-incidence"
     | .interiorOrientation | .boundaryOrientation => "boundary-orientation-mismatch"
     | .incompleteIncidences => "incomplete-boundary-incidences"
   return ⟨records.cells.size, records.faces.size, records.boundaries.size, mesh, exact,
+    (fun i => (checked.volumes i).2.1), checked.closure,
     some vertices, some rational, centres, samples, tags, #[], #[]⟩
 
 private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
@@ -128,14 +131,19 @@ private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
   let loQ ← decodeWord lo
   let dxQ ← decodeWord dx
   let hiQ ← decodeWord hi
-  unless dxQ > 0 && loQ + (count : ℚ)*dxQ == hiQ do throw "invalid-line-cells"
+  let Decidable.isTrue positive := (inferInstance : Decidable (0 < dxQ)) | throw "invalid-line-cells"
+  unless loQ + (count : ℚ)*dxQ == hiQ do throw "invalid-line-cells"
+  let exact := lineRecords n dxQ
+  let Decidable.isTrue closed := (inferInstance :
+    Decidable (∀ i : Fin (n+1), incidenceAreaSum exact i = (0, 0))) | throw "invalid-line-closure"
   let edges := Vector.ofFn fun i : Fin (n+2) => lo + i.val.toFloat*dx
   let exactEdges ← edges.mapM decodeWord
   for i in List.finRange (n+2) do
     unless exactEdges[i] == loQ + (i.val : ℚ)*dxQ do throw "invalid-line-cells"
   let centres := Vector.ofFn fun i : Fin (n+1) => (lo + (i.val.toFloat+1/2)*dx, 0)
   let tags ← fitSize 2 (← array (geometry.at "patches") (← geometry.req "patches") str)
-  return ⟨n+1, n, 2, lineRecords n dx, lineRecords n dxQ, none, none,
+  return ⟨n+1, n, 2, lineRecords n dx, exact,
+    (fun i => by simpa [exact, lineRecords] using positive), closed, none, none,
     centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray⟩
 
 private def readField (scope : Expr.Scope) (path : String) (value : Json) : D Expr.Expr :=

@@ -6,12 +6,14 @@ indexed cells in a rectangular or sheared Cartesian mesh. Select it
 with `boundary_condition.kind = "euler-physical-v1"`. Use a fixed
 positive timestep, FE or SSPRK3, and `cfl_max` at most one half.
 
-The example files are installed under `share/cfdlean/f8`. From a
-writable working directory outside the installation, run the channel
-and check its saved trace.
+The F8 CI install-test artifact contains `f8-product.tar` and its
+SHA-256 file. From a writable directory outside the checkout, verify
+and unpack the archive, then use its compiled drivers.
 
 ```bash
-install_dir=/usr/local/lib/cfdlean/qualified/current
+sha256sum -c f8-product.tar.sha256
+tar -xf f8-product.tar
+install_dir="$PWD/f8-product"
 case_file="$install_dir/share/cfdlean/f8/channel-2d-ssprk3.json"
 "$install_dir/bin/fv2d" --case "$case_file" --output channel
 "$install_dir/bin/fv2d" --case "$case_file" --f8-verify channel
@@ -86,7 +88,10 @@ change the result by `7/256`.
 
 Exit status 0 denotes an accepted operation, 2 a refusal, 3 an
 inconclusive enclosure and 4 a report resource limit. A refusal
-during a step includes the step number and FE label. A required
+during a step includes the step number and FE label. After a later
+refusal, the trace has status `partial` and contains the completed steps.
+Replay checks that prefix and reproduces the first refusal. The receipt
+then includes `prefix_verified` and the covered step count. A required
 exterior sample failure also identifies the incidence, patch,
 field and attempted field sequence.
 

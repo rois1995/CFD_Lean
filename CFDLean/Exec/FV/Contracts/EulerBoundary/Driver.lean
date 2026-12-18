@@ -31,19 +31,32 @@ def fail (reason : String) : IO UInt32 := printFailure reason []
 private def failureFields (problem : FaceFailure) : List (String × Json) :=
   [("field", toJson (problem.field.map (·.name))), ("sample_attempts", toJson (problem.attempts.map (·.name)))]
 
-private def runFailure (c : PhysicalCase) (f : RunFailure) : IO UInt32 :=
+private def runFailure (c : PhysicalCase) (f : RunFailure)
+    (extra : List (String × Json) := []) : IO UInt32 :=
   let patch := if f.stage.external then f.stage.face.bind fun index =>
     if h : index < c.mesh.outside then some (c.patch ⟨index, h⟩).name else none
     else none
   printFailure f.stage.problem.reason ([
     ("step", toJson f.step), ("fe_label", toJson f.stage.label), ("incidence", toJson f.stage.face),
-    ("external", toJson f.stage.external), ("patch", toJson patch)] ++ failureFields f.stage.problem)
+    ("external", toJson f.stage.external), ("patch", toJson patch),
+    ("covered_prefix", toJson (if f.covered.isSome then f.step else 0))] ++ failureFields f.stage.problem ++ extra)
 
 private def decode (dimension : Nat) (bytes : ByteArray) : Except String PhysicalCase := do
   unless bytes.size ≤ reportCap do throw "report-limit"
   decodePhysical dimension (← asJson bytes)
 
 private def captureFile (directory : FilePath) : FilePath := directory / "f8-trace.json"
+
+private def readBounded (path : FilePath) (limit : Nat) : IO ByteArray :=
+  IO.FS.withFile path .read fun handle => handle.read (limit+1).toUSize
+
+private def writeCapture (directory : FilePath) (result : Json) : IO FilePath := do
+  IO.FS.createDirAll directory
+  let path := captureFile directory
+  let temporary := directory / "f8-trace.json.part"
+  IO.FS.writeFile temporary (result.compress ++ "\n")
+  IO.FS.rename temporary path
+  return path
 
 def generate (dimension : Nat) (bytes : ByteArray) (options : Option RunOutput.Options) : IO UInt32 := do
   let some options := options | return ← fail "output-required"
@@ -53,13 +66,12 @@ def generate (dimension : Nat) (bytes : ByteArray) (options : Option RunOutput.O
   try
     let binarySha ← F7Driver.binaryDigest
     let result ← match runReport c (CaseFile.Sha256.hash bytes) binarySha with
-      | .error e => return ← runFailure c e
+      | .error e =>
+        let some covered := e.covered | return ← runFailure c e
+        let path ← writeCapture options.directory covered
+        return ← runFailure c e [("trace", toJson path.toString)]
       | .ok report => pure report
-    IO.FS.createDirAll options.directory
-    let path := captureFile options.directory
-    let temporary := options.directory / "f8-trace.json.part"
-    IO.FS.writeFile temporary (result.compress ++ "\n")
-    IO.FS.rename temporary path
+    let path ← writeCapture options.directory result
     IO.println (Json.mkObj [("schema_version", toJson (1 : Nat)), ("status", toJson "complete"),
       ("steps", toJson c.steps), ("trace", toJson path.toString)]).compress
     return 0
@@ -125,12 +137,12 @@ theorem verifyBoundaryRun_sound (c : PhysicalCase) (caseSha binarySha : String)
 
 private def verify (dimension : Nat) (file directory : FilePath) : IO UInt32 := do
   try
-    let bytes ← IO.FS.readBinFile file
+    let bytes ← readBounded file reportCap
     let c ← match decode dimension bytes with
       | .error reason => return ← fail reason
       | .ok c => pure c
     let path := captureFile directory
-    let content ← IO.FS.readBinFile path
+    let content ← readBounded path (reportCap+1)
     unless content.size ≤ reportCap+1 do return ← fail "report-limit"
     let observed ← match asJson content with
       | .error reason => return ← printFailure "invalid-trace" [("detail", toJson reason)]
@@ -139,7 +151,12 @@ private def verify (dimension : Nat) (file directory : FilePath) : IO UInt32 := 
     unless get (get observed "run") "executable_sha256" == toJson binarySha do
       return ← fail "executable-mismatch"
     let result ← match runReport c (CaseFile.Sha256.hash bytes) binarySha with
-      | .error e => return ← runFailure c e
+      | .error e =>
+        let some covered := e.covered | return ← runFailure c e
+        match verifyReport covered observed with
+        | .error reason => return ← fail reason
+        | .ok _ => return ← runFailure c e [
+            ("prefix_verified", toJson true), ("trace_sha256", get covered "trace_sha256")]
       | .ok report => pure report
     match verifyReport result observed with
     | .error reason => fail reason
@@ -189,7 +206,7 @@ private def faceInput (dimension : Nat) (json : Json) :
 
 private def faceControl (dimension : Nat) (file : FilePath) : IO UInt32 := do
   try
-    let input ← IO.FS.readBinFile file
+    let input ← readBounded file reportCap
     unless input.size ≤ reportCap do return ← fail "report-limit"
     let (gamma, area, u, policy, fields) ← match (asJson input).bind (faceInput dimension) with
       | .error reason => return ← fail reason

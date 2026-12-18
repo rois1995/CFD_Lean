@@ -27,6 +27,76 @@ def lineTopology {α : Type} [Zero α] {n : Nat} (point : Fin (n + 2) → α) :
     | .inl i => #[i.succ.castSucc]
     | .inr i => #[if i = 0 then 0 else Fin.last (n + 1)]
 
+private theorem lineScatter_local {α S : Type} [Zero α] [OfNat α 1] [Neg α]
+    [Zero S] [Add S] [Sub S] {n : Nat} (dx : α) (i : Fin (n+1))
+    (left : 0 < i.val) (right : i.val < n)
+    (fa fb : Values S n) (ba bb : Values S 2)
+    (agree : ∀ f : Fin n, f.val = i.val ∨ f.val+1 = i.val → fa[f] = fb[f]) :
+    (Mesh2D.scatter (lineRecords n dx) fa ba)[i] =
+      (Mesh2D.scatter (lineRecords n dx) fb bb)[i] := by
+  unfold Mesh2D.scatter
+  simp only [Fin.foldl_eq_finRange_foldl]
+  apply List.foldl_rel (r := fun a b : Values S (n+1) => a[i] = b[i])
+  · apply List.foldl_rel (r := fun a b : Values S (n+1) => a[i] = b[i])
+    · rfl
+    · intro f _ a b same
+      simp only [lineRecords, Vector.getElem_ofFn, Fin.getElem_fin] at *
+      change a[i.val] = b[i.val] at same
+      by_cases h₁ : f.val = i.val <;> by_cases h₂ : f.val+1 = i.val
+      · omega
+      · have equal : fa[f.val] = fb[f.val] := agree f (.inl h₁)
+        simp_all
+      · have equal : fa[f.val] = fb[f.val] := agree f (.inr h₂)
+        simp_all
+      · simp_all
+  · intro f _ a b same
+    have h₀ : 0 ≠ i.val := by omega
+    have hn : n ≠ i.val := by omega
+    change a[i.val] = b[i.val] at same
+    fin_cases f <;> simp_all [lineRecords]
+
+theorem boundedLine_FE_local {α S : Type} [Zero α] [OfNat α 1] [Neg α] [Div α]
+    [Zero S] [Add S] [Sub S] {n : Nat} (dx dt : α) (scale : α → S → S)
+    (flux : Area α → S → S → S) (u v : Values S (n+1)) (ba bb : Values S 2)
+    (i : Fin (n+1)) (left : 0 < i.val) (right : i.val < n)
+    (same : ∀ j : Fin (n+1), (j.val+1 = i.val ∨ j.val = i.val ∨ j.val = i.val+1) → u[j] = v[j]) :
+    let mesh := lineRecords n dx
+    let a := (Mesh2D.transfers mesh flux u ba).1
+    let b := (Mesh2D.transfers mesh flux v bb).1
+    (Mesh2D.advance mesh scale dt u (Mesh2D.scatter mesh a ba))[i] =
+      (Mesh2D.advance mesh scale dt v (Mesh2D.scatter mesh b bb))[i] := by
+  dsimp only
+  have residual : (Mesh2D.scatter (lineRecords n dx) (Mesh2D.transfers (lineRecords n dx) flux u ba).1 ba)[i] =
+      (Mesh2D.scatter (lineRecords n dx) (Mesh2D.transfers (lineRecords n dx) flux v bb).1 bb)[i] := by
+    apply lineScatter_local _ _ left right
+    intro f hf
+    have a := same f.castSucc (by simp only [Fin.val_castSucc]; omega)
+    have b := same f.succ (by simp only [Fin.val_succ]; omega)
+    change u[f.val] = v[f.val] at a
+    change u[f.val+1] = v[f.val+1] at b
+    simp [Mesh2D.transfers, lineRecords, a, b]
+  have equal := same i (by omega)
+  simp only [Fin.getElem_fin] at residual equal
+  simp [Mesh2D.advance, equal, residual]
+
+
+theorem boundedLine_indexedFE_local {α S : Type} [Zero α] [OfNat α 1] [Neg α] [Div α]
+    [Zero S] [Add S] [Sub S] {n : Nat} (dx dt : α)
+    (view : Indexed2D.Topology α (n+1) n 2) (model : Model α (Area α) S)
+    (zero : model.zero = 0) (add : model.add = (· + ·)) (sub : model.sub = (· - ·))
+    (flux : Area α → S → S → S) (u v : Values S (n+1)) (ba bb : Values S 2)
+    (i : Fin (n+1)) (left : 0 < i.val) (right : i.val < n)
+    (same : ∀ j : Fin (n+1), (j.val+1 = i.val ∨ j.val = i.val ∨ j.val = i.val+1) → u[j] = v[j]) :
+    let mesh := lineRecords n dx
+    let a := (Mesh2D.transfers mesh flux u ba).1
+    let b := (Mesh2D.transfers mesh flux v bb).1
+    (Fixed2D.advanceFromTransfers mesh view model 1 dt u a ba)[i] =
+      (Fixed2D.advanceFromTransfers mesh view model 1 dt v b bb)[i] := by
+  dsimp only
+  rw [Fixed2D.advance_eqGeneric _ _ _ zero add sub, Fixed2D.advance_eqGeneric _ _ _ zero add sub]
+  exact boundedLine_FE_local dx dt model.scale flux u v ba bb i left right same
+
+
 def liftLineState {α : Type} [Zero α] (u : FV1D.EulerState α) : Mesh2D.Euler.State α :=
   Mesh2D.Euler.state (u 0) (u 1) 0 (u 2)
 

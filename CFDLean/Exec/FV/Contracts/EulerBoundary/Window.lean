@@ -31,6 +31,47 @@ theorem uncontaminatedWindow_sound {S : Type} (cells first last : Nat)
       · omega
       · omega
 
+theorem boundedLine_window {α S : Type} [Zero α] [OfNat α 1] [Neg α] [Div α]
+    [Zero S] [Add S] [Sub S] {n : Nat} (dx : α) (dt : Nat → α) (scale : α → S → S)
+    (flux : Nat → Mesh2D.Area α → S → S → S)
+    (u v : Nat → Mesh2D.Values S (n+1)) (bu bv : Nat → Mesh2D.Values S 2)
+    (stepU : ∀ t,
+      let mesh := lineRecords n dx
+      let inside := (Mesh2D.transfers mesh (flux t) (u t) (bu t)).1
+      u (t+1) = Mesh2D.advance mesh scale (dt t) (u t) (Mesh2D.scatter mesh inside (bu t)))
+    (stepV : ∀ t,
+      let mesh := lineRecords n dx
+      let inside := (Mesh2D.transfers mesh (flux t) (v t) (bv t)).1
+      v (t+1) = Mesh2D.advance mesh scale (dt t) (v t) (Mesh2D.scatter mesh inside (bv t)))
+    (first last visits : Nat) (leftScope : visits ≤ first) (rightScope : last+visits ≤ n+1)
+    (initial : ∀ i : Fin (n+1), first-visits ≤ i.val → i.val < last+visits → (u 0)[i] = (v 0)[i])
+    (i : Fin (n+1)) (left : first ≤ i.val) (right : i.val < last) : (u visits)[i] = (v visits)[i] := by
+  let extend (x : Nat → Mesh2D.Values S (n+1)) (t j : Nat) := (x t)[j]?.getD 0
+  have within (x : Nat → Mesh2D.Values S (n+1)) (t j : Nat) (h : j < n+1) :
+      extend x t j = (x t)[j] := by simp [extend, getElem?_pos, h]
+  change (u visits)[i.val] = (v visits)[i.val]
+  rw [← within u visits i.val i.isLt, ← within v visits i.val i.isLt]
+  apply uncontaminatedWindow_sound (n+1) first last (extend u) (extend v) _ visits leftScope rightScope _ i.val left right
+  · intro t j hj hz hl hc hr
+    let atCell : Fin (n+1) := ⟨j, by omega⟩
+    rw [within u _ _ atCell.isLt, within v _ _ atCell.isLt, stepU t, stepV t]
+    have interior : atCell.val < n := by change j < n; omega
+    apply boundedLine_FE_local dx (dt t) scale (flux t) (u t) (v t) (bu t) (bv t) atCell hj interior
+    intro k near
+    change (u t)[k.val] = (v t)[k.val]
+    rw [← within u t _ k.isLt, ← within v t _ k.isLt]
+    rcases near with before | here | after
+    · have eq : k.val = j-1 := by dsimp [atCell] at before; omega
+      rwa [eq]
+    · have eq : k.val = j := here
+      rwa [eq]
+    · have eq : k.val = j+1 := after
+      rwa [eq]
+  · intro j low high
+    have h : j < n+1 := by omega
+    rw [within u _ _ h, within v _ _ h]
+    exact initial ⟨j,h⟩ low high
+
 theorem measurementTime_sound {lo hi horizon : ℚ} (_h : 0 ≤ horizon)
     (left : lo < 0) (right : horizon < hi) :
     ∀ t : ℚ, 0 ≤ t → t ≤ horizon → lo < t ∧ t < hi :=

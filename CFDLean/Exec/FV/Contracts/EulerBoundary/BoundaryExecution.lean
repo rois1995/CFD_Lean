@@ -97,16 +97,15 @@ def realizedTransfer (model : Model α (Area α) (CartesianEuler.State α))
   | .openBoundary data => pack (openTransfer gamma area owner.get data)
   | .farField w => fixedRusanov model rate area owner (pack (w.conserved gamma))
 
-def boundaryRate (model : Model α (Area α) (CartesianEuler.State α))
-    (gamma : α) (area : Area α) (owner : CartesianEuler.State α)
-    (resolved : ResolvedBoundary α) : α :=
-  let opposite := match resolved with
-    | .openBoundary (.subsonicInflow w) =>
-      let v := incomingVelocity area (normalMomentum owner.get area / owner[0]) w.velocity
-      pack ({w with velocity := v}.conserved gamma)
-    | .openBoundary (.supersonicInflow w) | .farField w => pack (w.conserved gamma)
-    | _ => owner
-  model.speed area owner opposite
+private def boundaryEndpoint (gamma : α) (area : Area α)
+    (owner : CartesianEuler.State α) (resolved : ResolvedBoundary α) :
+    CartesianEuler.State α :=
+  match resolved with
+  | .openBoundary (.subsonicInflow w) =>
+    let v := incomingVelocity area (normalMomentum owner.get area / owner[0]) w.velocity
+    pack ({w with velocity := v}.conserved gamma)
+  | .openBoundary (.supersonicInflow w) | .farField w => pack (w.conserved gamma)
+  | _ => owner
 
 def checkReflection (gamma : ℚ) (area : Area ℚ) (owner : State ℚ) (rate : ℚ) :
     Except FaceFailure Unit := do
@@ -129,7 +128,12 @@ def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.Stat
   let a ← exactArea area
   let u ← exactState owner
   let resolved ← resolveBoundary g a u policy sample E1.value
-  let rate := boundaryRate model gamma area owner resolved
+  let opposite := boundaryEndpoint gamma area owner resolved
+  unless admissibleFloat gamma owner do throw { reason := "inadmissible-native-boundary-owner" }
+  let oppositeExact ← exactState opposite
+  unless admissibleFloat gamma opposite && admissibleQ g oppositeExact do
+    throw { reason := "inadmissible-native-boundary-exterior", attempts := resolved.samples.map Prod.fst }
+  let rate := model.speed area owner opposite
   let exactRate ← exactWord rate
   unless 0 < exactRate do throw { reason := "nonpositive-face-rate" }
   let effective ← match resolved with

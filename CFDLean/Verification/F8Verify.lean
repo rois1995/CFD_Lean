@@ -73,4 +73,31 @@ theorem measurementTime_sound : MeasurementTime_sound :=
 theorem replayBoundaryStep_sound : ReplayBoundaryStep_sound :=
   @CFDLean.Exec.FV.Contracts.EulerBoundary.replayBoundaryStep_sound
 
+theorem boundedLine_FE_local : BoundedLine_FE_local :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_FE_local
+
+theorem boundedLine_window : BoundedLine_window :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_window
+
+theorem physicalLineTransfer_transverse : PhysicalLineTransfer_transverse :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.physicalLineTransfer_transverse
+
+theorem referenceAdvance_cast : ReferenceAdvance_cast :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.referenceAdvance_cast
+
+theorem referenceForward_entropy : ReferenceForward_entropy :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.referenceForward_entropy
+
+theorem referenceSSP_entropy : ReferenceSSP_entropy :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_entropy
+
+theorem exactEntropy_sound : ExactEntropy_sound :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.exactEntropy_sound
+
+theorem referenceFE_budgetUpper_sound : ReferenceFE_budgetUpper_sound :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.referenceFE_budgetUpper_sound
+
+theorem referenceSSP_budgetUpper_sound : ReferenceSSP_budgetUpper_sound :=
+  @CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_budgetUpper_sound
+
 end CFDLean.Verification.F8Verify

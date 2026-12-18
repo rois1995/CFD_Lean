@@ -72,7 +72,7 @@ theorem ReferenceInterior.tadmor (face : ReferenceInterior) :
   exact rusanovBar_implies_tadmor _ gamma rate left right
     (EulerFace.checkReferenceFace_sound face.proof.data face.proof.checked).1
 
-private def referenceModel (gamma : ℚ) : Model ℚ (Area ℚ) (CartesianEuler.State ℚ) :=
+def referenceModel (gamma : ℚ) : Model ℚ (Area ℚ) (CartesianEuler.State ℚ) :=
   CartesianEuler.model gamma abs (fun _ => 0) max (fun u => admissibleQ gamma u.get)
 
 
@@ -81,6 +81,34 @@ def referenceAdvance (mesh : PhysicalMesh) (gamma dt : ℚ) (u : Cells ℚ mesh.
     Cells ℚ mesh.cells :=
   Fixed2D.advanceFromTransfers mesh.exact mesh.exactTopology (referenceModel gamma) 1 dt u
     (inside.map (·.transfer)) (outside.map (·.transfer))
+
+def ReferenceInterior.matches (face : ReferenceInterior) (g : ℚ) (area : Area ℚ)
+    (left right : CartesianEuler.State ℚ) : Prop :=
+  let d := face.proof.data
+  d.gamma = g ∧ d.normal = area ∧ 0 < d.speed ∧
+    (∀ k : Fin 4, d.left k = left.get k) ∧ (∀ k : Fin 4, d.right k = right.get k)
+
+instance (face : ReferenceInterior) (g : ℚ) (area : Area ℚ) (left right : CartesianEuler.State ℚ) :
+    Decidable (face.matches g area left right) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ (∀ _ : Fin 4, _) ∧ (∀ _ : Fin 4, _)))
+
+private def CheckedCells {n : Nat} (gamma : ℚ) (u : Cells ℚ n) : Prop :=
+  ∀ i : Fin n, admissibleQ gamma (u.get i).get = true
+
+private instance {n : Nat} (gamma : ℚ) (u : Cells ℚ n) : Decidable (CheckedCells gamma u) :=
+  inferInstanceAs (Decidable (∀ _ : Fin n, _))
+
+def DirectWallTransfer {mesh : PhysicalMesh} (g : ℚ) (u : Cells ℚ mesh.cells)
+    (out : Values ReferenceBoundary mesh.outside) (f : Fin mesh.outside) : Prop :=
+  let geometry := mesh.exact.boundary[f]
+  out[f].resolved.name = "slip-wall-pressure" →
+    out[f].transfer = pack (pressureWall (Mesh2D.Euler.pressure g (u.get geometry.1).get) geometry.2)
+
+instance {mesh : PhysicalMesh} (g : ℚ) (u : Cells ℚ mesh.cells)
+    (out : Values ReferenceBoundary mesh.outside) (f : Fin mesh.outside) :
+    Decidable (DirectWallTransfer g u out f) :=
+  inferInstanceAs (Decidable ((_ : String) = _ → (_ : CartesianEuler.State ℚ) = _))
+
 
 structure ReferenceForward (mesh : PhysicalMesh) where
   label : Nat
@@ -93,6 +121,15 @@ structure ReferenceForward (mesh : PhysicalMesh) where
   rates : Values ℚ mesh.cells
   output : Cells ℚ mesh.cells
   outputSound : output = referenceAdvance mesh gamma dt input inside outside
+  gammaSound : 1 < gamma
+  dtSound : 0 < dt
+  inputSound : CheckedCells gamma input
+  outputAdmissible : CheckedCells gamma output
+  insideSound : ∀ f : Fin mesh.inside,
+    let record := mesh.exact.interior[f]
+    inside[f].matches gamma record.area (input.get record.owner) (input.get record.neighbor)
+  wallSound : ∀ f : Fin mesh.outside, DirectWallTransfer gamma input outside f
+
 
 theorem replayBoundaryStep_sound {mesh : PhysicalMesh} (stage : ReferenceForward mesh) :
     stage.output = referenceAdvance mesh stage.gamma stage.dt stage.input stage.inside stage.outside :=
@@ -102,7 +139,7 @@ inductive ReferenceVisit (mesh : PhysicalMesh) where
   | forward (stage : ReferenceForward mesh)
   | blend (label : Nat) (output : Cells ℚ mesh.cells)
 
-private def blendPacked {α : Type} {n : Nat} {A : Type}
+def blendPacked {α : Type} {n : Nat} {A : Type}
     (model : Model α A (CartesianEuler.State α))
     (a : α) (left : Cells α n) (b : α) (right : Cells α n) : Cells α n :=
   Vector.ofFn fun i => model.add (model.scale a left[i]) (model.scale b right[i])
@@ -143,6 +180,11 @@ private def nativeForward (c : PhysicalCase) (label : Nat) (time dt : Float)
   let outside ← Vector.ofFnM fun f : Fin c.mesh.outside => do
     (prepareNativeBoundary model c.gamma mesh.boundary[f].2 (traces (.inr f))
       (c.patch f).policy (c.sample f time)).mapError fun problem => ⟨problem, label, some f.val, true⟩
+  if c.dimension == 1 then
+    unless u.toArray.all (fun value => value[2] == 0) &&
+      inside.toArray.all (fun face => face.transfer[2] == 0) &&
+      outside.toArray.all (fun face => face.transfer[2] == 0) do
+      throw (stageFail label "native-line-transverse-transfer")
   let rates := selectedRates mesh view (inside.map (·.rate)) (outside.map (·.coefficient))
   let maximum := (maximumCellRate rates).1
   unless rates.toArray.all Float.isFinite && dt*maximum ≤ c.cflMax do
@@ -151,6 +193,8 @@ private def nativeForward (c : PhysicalCase) (label : Nat) (time dt : Float)
     (inside.map (·.transfer)) (outside.map (·.transfer))
   unless output.toArray.all (fun cell => model.testAdmissible cell && admissibleWords c.gammaExact cell) do
     throw (stageFail label "inadmissible-fe-output")
+  if c.dimension == 1 && !output.toArray.all (fun value => value[2] == 0) then
+    throw (stageFail label "native-line-transverse-output")
   return ⟨label, time, u, inside, outside, rates, output⟩
 
 def nativeStep (c : PhysicalCase) (time : Float) (u : Cells Float c.mesh.cells) :
@@ -192,7 +236,12 @@ private def referenceForward (c : PhysicalCase) (label : Nat) (time dt : ℚ)
   let view := c.mesh.exactTopology
   let model := referenceModel c.gammaExact
   unless E1.value hint.time == some time do throw (stageFail label "reference-stage-time-mismatch")
-  unless u.toArray.all model.testAdmissible do throw (stageFail label "inadmissible-reference-input")
+  let Decidable.isTrue hgamma := (inferInstance : Decidable (1 < c.gammaExact)) |
+    throw (stageFail label "inadmissible-reference-gamma")
+  let Decidable.isTrue hdt := (inferInstance : Decidable (0 < dt)) |
+    throw (stageFail label "inadmissible-reference-timestep")
+  let Decidable.isTrue inputSound := (inferInstance : Decidable (CheckedCells c.gammaExact u)) |
+    throw (stageFail label "inadmissible-reference-input")
   let traces := Fixed2D.firstTraces mesh view model (CartesianEuler.components ℚ) u
   let inside ← Vector.ofFnM fun f : Fin c.mesh.inside =>
     (referenceInterior c.gammaExact mesh.interior[f].area
@@ -207,8 +256,23 @@ private def referenceForward (c : PhysicalCase) (label : Nat) (time dt : ℚ)
   unless dt*(maximumCellRate rates).1 ≤ c.cflExact do
     throw (stageFail label "reference-stage-cfl-mismatch")
   let output := referenceAdvance c.mesh c.gammaExact dt u inside outside
-  unless output.toArray.all model.testAdmissible do throw (stageFail label "inadmissible-reference-output")
-  return ⟨label, time, c.gammaExact, dt, u, inside, outside, rates, output, rfl⟩
+  if c.dimension == 1 then
+    unless u.toArray.all (fun value => value[2] == 0) &&
+      inside.toArray.all (fun face => face.transfer[2] == 0) &&
+      outside.toArray.all (fun face => face.transfer[2] == 0) &&
+      output.toArray.all (fun value => value[2] == 0) do
+      throw (stageFail label "reference-line-transverse-invariant")
+  let Decidable.isTrue outputSound := (inferInstance : Decidable (CheckedCells c.gammaExact output)) |
+    throw (stageFail label "inadmissible-reference-output")
+  let Decidable.isTrue insideSound :=
+    (inferInstance : Decidable (∀ f : Fin c.mesh.inside, let record := mesh.interior[f]
+      inside[f].matches c.gammaExact record.area (u.get record.owner) (u.get record.neighbor))) |
+    throw (stageFail label "reference-interior-binding")
+  let Decidable.isTrue wallSound :=
+    (inferInstance : Decidable (∀ f : Fin c.mesh.outside, DirectWallTransfer c.gammaExact u outside f)) |
+    throw (stageFail label "reference-wall-binding")
+  return ⟨label, time, c.gammaExact, dt, u, inside, outside, rates, output, rfl,
+    hgamma, hdt, inputSound, outputSound, insideSound, wallSound⟩
 
 def referenceStep (c : PhysicalCase) (time : ℚ) (u : Cells Float c.mesh.cells)
     (native : Array (NativeVisit c.mesh)) :

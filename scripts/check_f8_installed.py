@@ -11,10 +11,13 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"benchmarks/ReviewCases"))
+from f7_matrix import exact_hash
 MATRIX_FILE = ROOT / "specifications/CONTRACTS-FV-EULER-BOUNDARY-matrix.json"
 MATRIX = json.loads(MATRIX_FILE.read_text())
 FIXTURES = MATRIX["fixtures"]
@@ -290,15 +293,17 @@ def physical(g, area, u, p_override=None):
     return (m, *(x*q+pp*y for x,y in zip(momenta,area)), (energy+p)*q)
 
 
-def flux_oracle(g, area, u, branch, exterior):
+def flux_oracle(g, area, u, branch, exterior, coefficient=None):
     rho, *momenta, _ = u
     p = pressure(g,u)
     vel = tuple(m/rho for m in momenta)
     q = sum(x*y for x,y in zip(vel,area))
     if branch in {"slip-wall-reflected","symmetry","slip-wall-pressure"}:
         if branch != "slip-wall-pressure":
-            vn = float(q)/math.sqrt(float(sum(x*x for x in area)))
-            p = float(p)+float(rho)*(vn*vn+(abs(vn)+math.sqrt(float(g*p/rho)))*vn)
+            area_squared = sum(x*x for x in area)
+            if coefficient is None:
+                coefficient = abs(float(q)) + math.sqrt(float(area_squared*g*p/rho))
+            p += rho * q * (q+coefficient)/area_squared
         return (0, *(p*x for x in area), 0)
     if branch == "supersonic-outflow":
         return physical(g,area,u)
@@ -310,13 +315,163 @@ def flux_oracle(g, area, u, branch, exterior):
         v = tuple(x+d*y for x,y in zip(v,area))
     out = conserved(exterior["rho"],v,exterior["p"],g)
     if branch == "far-field":
-        f, h = physical(g,area,u),physical(g,area,out)
-        norm = math.sqrt(float(sum(x*x for x in area)))
-        speed = max(abs(float(q))+norm*math.sqrt(float(g*p/rho)),
-                    abs(float(sum(x*y for x,y in zip(v,area))))+
-                    norm*math.sqrt(float(g*exterior["p"]/exterior["rho"])))
-        return tuple((float(a)+float(b))/2-speed*float(z-x)/2 for a,b,x,z in zip(f,h,u,out))
+        if coefficient is None:
+            norm = math.sqrt(float(sum(x*x for x in area)))
+            coefficient = max(abs(float(q))+norm*math.sqrt(float(g*p/rho)),
+                abs(float(sum(x*y for x,y in zip(v,area))))+norm*math.sqrt(float(g*exterior["p"]/exterior["rho"])))
+        return rusanov_flux(g,area,u,out,coefficient)
     return physical(g,area,out)
+
+
+def rusanov_flux(g,area,left,right,coefficient):
+    return tuple((a+b-coefficient*(r-l))/2
+                 for a,b,l,r in zip(physical(g,area,left),physical(g,area,right),left,right,strict=True))
+
+
+def exact_words(bits):
+    return tuple(Q(decode(x)) for x in bits)
+
+
+def native_forward_words(mesh, model_stage, dt):
+    states = model_stage["input_words"]
+    net = [[0.0]*4 for _ in states]
+    for geometry, face in zip(mesh["inside"],model_stage["interior"],strict=True):
+        owner, neighbour = geometry["owner"], geometry["neighbour"]
+        for k, transfer in enumerate(map(decode,face["transfer_words"])):
+            net[owner][k] += transfer
+            net[neighbour][k] -= transfer
+    for geometry,face in zip(mesh["outside"],model_stage["boundary"],strict=True):
+        for k,transfer in enumerate(map(decode,face["transfer_words"])):
+            net[geometry["owner"]][k] += transfer
+    return [[word(decode(x) - (dt/decode(volume))*flux) for x,flux in zip(u,residual,strict=True)]
+            for u,volume,residual in zip(states,mesh["volumes"],net,strict=True)]
+
+
+def check_branch(gamma,area,owner,policy,samples,reported):
+    kind = policy["kind"]
+    if kind == "open":
+        normal = sum(q*a for q,a in zip(owner[1:-1],area,strict=True))/owner[0]
+        area2 = sum(a*a for a in area)
+        assert normal
+        incoming = normal < 0
+        rho, p = (samples["rho"],samples["p"]) if incoming else (owner[0],pressure(gamma,owner))
+        acoustic2 = area2*gamma*p/rho
+        assert normal*normal != acoustic2
+        expected = ("subsonic" if normal*normal < acoustic2 else "supersonic") + ("-inflow" if incoming else "-outflow")
+        if expected == "supersonic-inflow":
+            prescribed = samples["vx"]*area[0]+samples["vy"]*area[1]
+            assert prescribed < 0 and prescribed*prescribed > acoustic2
+    elif kind == "slip-wall":
+        expected = "slip-wall-pressure" if policy["realization"] == "pressure" else "slip-wall-reflected"
+    else:
+        expected = kind
+    assert reported == expected, "boundary-regime"
+
+
+def check_native_external(gamma,mesh,stage,specification):
+    time = decode(stage["time_word"])
+    for geometry,face in zip(mesh["outside"],stage["boundary"],strict=True):
+        branch = face["branch"]
+        fields = specification[geometry["patch"]].get("fields",{})
+        required = (["rho","p","vx","vy"] if branch in {"subsonic-inflow","supersonic-inflow","far-field"} else
+                    ["p"] if branch == "subsonic-outflow" else [])
+        assert [x["field"] for x in face["samples"]] == required
+        samples = {}
+        for sample in face["samples"]:
+            name = sample["field"]
+            expression = fields.get(name,0) if name == "vy" and mesh["dimension"] == 1 else fields[name]
+            expected = 1+time/32 if expression == "1+t/32" else number(expression)
+            samples[name] = Q(decode(sample["word"]))
+            assert float(samples[name]) == expected, "native-boundary-sample"
+        owner = exact_words(stage["input_words"][geometry["owner"]])
+        area = exact_words(geometry["area_words"])
+        coefficient, = exact_words([face["coefficient_word"]])
+        check_branch(gamma,area,owner,specification[geometry["patch"]],samples,branch)
+        flux = flux_oracle(gamma,area,owner,branch,samples,coefficient)
+        actual = exact_words(face["transfer_words"])
+        assert all(abs(x-y) <= Q(1,2**44)*(1+abs(y)) for x,y in zip(actual,flux,strict=True)), "native-boundary-transfer"
+
+
+def check_exact_reference(row,run):
+    gamma, = exact_words([run["gamma_word"]])
+    mesh = run["mesh"]
+    volumes = exact_words(mesh["volumes"])
+    interior = [(f["owner"],f["neighbour"],exact_words(f["area_words"])) for f in mesh["inside"]]
+    exterior = [(f["owner"],run["patches"].index(f["patch"]),exact_words(f["area_words"])) for f in mesh["outside"]]
+    limit = Q(MATRIX["limits"]["maximum_configured_cfl"])
+    specification = {p["name"]:p for p in case(row)["boundary_condition"]["patches"]}
+    previous_output = run["initial_words"]
+    for step in run["steps"]:
+        dt, = exact_words([step["dt_word"]])
+        t = Q(step["start_time_exact"])
+        native = step["native"]["stages"]
+        ref = step["reference"]
+        assert native[0]["input_words"] == previous_output
+        initial = [exact_words(bits) for bits in native[0]["input_words"]]
+        state = initial
+        native_state = native[0]["input_words"]
+        def amounts(data):
+            return [sum(v*q[k] for v,q in zip(volumes,data,strict=True)) for k in range(4)]
+        for model_stage, reference_stage in zip(native,ref["stages"],strict=True):
+            label = model_stage["label"]
+            assert reference_stage["label"] == label
+            if label in {2,4}:
+                weight = Q(1,4) if label == 2 else Q(2,3)
+                state = [tuple((1-weight)*x+weight*y for x,y in zip(u,v,strict=True))
+                         for u,v in zip(initial,state,strict=True)]
+                assert reference_stage["output_sha256"] == exact_hash(state)
+                a, b = (3/4,1/4) if label == 2 else (1/3,2/3)
+                native_state = [[word(a*decode(x)+b*decode(y)) for x,y in zip(u,v,strict=True)]
+                                for u,v in zip(native[0]["input_words"],native_state,strict=True)]
+                assert model_stage["output_words"] == native_state, "native-ssp-blend"
+                continue
+            expected_time = t + ({0:0,1:1,3:Q(1,2)}[label])*dt
+            assert Q(reference_stage["time"]) == expected_time
+            assert Q(decode(model_stage["time_word"])) == expected_time, "native-stage-time"
+            assert model_stage["input_words"] == native_state
+            check_native_external(gamma,mesh,model_stage,specification)
+            native_state = native_forward_words(mesh,model_stage,float(dt))
+            assert model_stage["output_words"] == native_state, "native-fe-output"
+            if mesh["dimension"] == 1:
+                assert all(decode(q[2]) == 0 for q in native_state)
+                assert all(decode(f["transfer_words"][2]) == 0 for f in model_stage["boundary"])
+            assert amounts(state) == list(map(Q,reference_stage["amount_before"]))
+            assert reference_stage["input_sha256"] == exact_hash(state)
+            assert all(q[0] > 0 and pressure(gamma,q) > 0 for q in state)
+            net = [[Q(0) for _ in range(4)] for _ in volumes]
+            rates = [Q(0) for _ in volumes]
+            patches = [[Q(0) for _ in range(4)] for _ in run["patches"]]
+            for (owner, neighbour, area), face in zip(interior,model_stage["interior"],strict=True):
+                coefficient, = exact_words([face["coefficient_word"]])
+                flux = rusanov_flux(gamma,area,state[owner],state[neighbour],coefficient)
+                for k, value in enumerate(flux):
+                    net[owner][k] += value
+                    net[neighbour][k] -= value
+                rates[owner] += coefficient
+                rates[neighbour] += coefficient
+            exact_boundary = []
+            for (owner, patch_index, area),face in zip(exterior,model_stage["boundary"],strict=True):
+                coefficient, = exact_words([face["coefficient_word"]])
+                samples = {sample["field"]:Q(decode(sample["word"])) for sample in face["samples"]}
+                check_branch(gamma,area,state[owner],specification[run["patches"][patch_index]],samples,face["branch"])
+                flux = flux_oracle(gamma,area,state[owner],face["branch"],samples,coefficient)
+                exact_boundary.append(list(flux))
+                for k,value in enumerate(flux):
+                    net[owner][k] += value
+                    patches[patch_index][k] += value
+                rates[owner] += coefficient
+            assert exact_boundary == [list(map(Q,flux)) for flux in reference_stage["reference_boundary_transfers"]]
+            assert patches == [list(map(Q,flux)) for flux in reference_stage["patch_transfers"]]
+            rates = [rate/(2*volume) for rate,volume in zip(rates,volumes,strict=True)]
+            assert rates == list(map(Q,reference_stage["local_rate"])) and dt*max(rates) <= limit
+            state = [tuple(x-dt*y/volume for x,y in zip(u,residual,strict=True))
+                     for u,residual,volume in zip(state,net,volumes,strict=True)]
+            assert reference_stage["output_sha256"] == exact_hash(state)
+            assert amounts(state) == list(map(Q,reference_stage["amount_after"]))
+            assert all(q[0] > 0 and pressure(gamma,q) > 0 for q in state)
+        assert ref["output_sha256"] == exact_hash(state)
+        previous_output = native[-1]["output_words"]
+    assert run["final_words"] == previous_output
 
 
 def check_face(row, payload):
@@ -359,6 +514,36 @@ def check_channel_switch(run):
     assert state[0] == 1 and state[1] == Q(-1,64) and pressure(Q(3,2),state) == 1
 
 
+def native_patch_integrals(run):
+    patch_slots = {name: index for index, name in enumerate(run["patches"])}
+    incidence_patches = [patch_slots[face["patch"]] for face in run["mesh"]["outside"]]
+    accumulated = [[Q(0) for _ in range(4)] for _ in patch_slots]
+    for step in run["steps"]:
+        dt = Q(decode(step["dt_word"]))
+        stages = [stage for stage in step["native"]["stages"] if "boundary" in stage]
+        weights = (Q(1),) if run["method_used"] == "forward-euler" else (Q(1,6),Q(1,6),Q(2,3))
+        integrated = [[Q(0) for _ in range(4)] for _ in patch_slots]
+        for stage, weight in zip(stages, weights, strict=True):
+            for face, patch_index in zip(stage["boundary"], incidence_patches, strict=True):
+                for k, transfer in enumerate(face["transfer_words"]):
+                    integrated[patch_index][k] += dt * weight * Q(decode(transfer))
+        actual = step["native"]["ledger"]["integrated_transfers_by_patch"]
+        assert integrated == [list(map(Q, record)) for record in actual]
+        for total, row in zip(accumulated, integrated, strict=True):
+            for k, value in enumerate(row):
+                total[k] += value
+    return {name:list(map(str,accumulated[index])) for name,index in patch_slots.items()}
+
+
+def vortex_primitive(g, strength, x, y, t):
+    offset = x - 7/4 - t
+    radius2 = offset**2 + y**2
+    temp = 1 - (g-1)*strength**2/(8*g*math.pi**2)*math.exp(1-radius2)
+    rho = temp**(1/(g-1))
+    swirl = strength/(2*math.pi)*math.exp((1-radius2)/2)
+    return (rho, rho**g, 1-y*swirl, offset*swirl)
+
+
 def check_vortex(row, run):
     variant = FIXTURES["vortex"]
     g = number(variant["gamma"])
@@ -368,22 +553,46 @@ def check_vortex(row, run):
     west = []
     density = []
     volumes = list(map(decode,run["mesh"]["volumes"]))
-    for v,(x,y),words in zip(volumes,run["mesh"]["centres"],run["final_words"],strict=True):
+    for v,(x,y),initial,words in zip(volumes,run["mesh"]["centres"],run["initial_words"],run["final_words"],strict=True):
         x,y = decode(x),decode(y)
-        r2 = (x-7/4-t)**2+y*y
-        temp = 1-(g-1)*strength**2/(8*g*math.pi**2)*math.exp(1-r2)
-        ref = temp**(1/(g-1))
+        rho, p, vx, vy = vortex_primitive(g,strength,x,y,0)
+        expected = conserved(rho,(vx,vy),p,g)
+        assert all(abs(decode(bits)-value) <= 2**-44*(1+abs(value))
+                   for bits,value in zip(initial,expected,strict=True))
+        rho_ref, p_ref, _, _ = vortex_primitive(g, strength, x, y, t)
         u = tuple(map(decode,words))
-        density.append(v*abs(u[0]-ref))
+        density.append(v*abs(u[0]-rho_ref))
         if x < 7/4:
-            west.append((v,abs(pressure(g,u)-ref**g)))
-    crossing = [stage for step in run["steps"] for stage in step["native"]["stages"]
-                if "time_word" in stage and decode(stage["time_word"]) == 0.25]
-    assert len(crossing) == 2 and all(len(stage["patch_transfer_words"]) == 4 for stage in crossing)
+            west.append((v,abs(pressure(g,u)-p_ref)))
+    crossing = []
+    sample_count = 0
+    exact_data = row["id"].endswith("-exact")
+    for step in run["steps"]:
+        for stage in step["native"]["stages"]:
+            if "boundary" not in stage:
+                continue
+            stage_time = decode(stage["time_word"])
+            east = []
+            for slot, (face, geometry) in enumerate(zip(stage["boundary"],run["mesh"]["outside"],strict=True)):
+                x, y = map(decode,geometry["sample_words"])
+                expected = vortex_primitive(g,strength,x,y,stage_time) if exact_data else (1,1,1,0)
+                assert face["branch"] == "far-field"
+                assert [sample["field"] for sample in face["samples"]] == ["rho","p","vx","vy"]
+                for sample, value in zip(face["samples"],expected,strict=True):
+                    assert abs(decode(sample["word"])-value) <= 2**-44*(1+abs(value))
+                    sample_count += 1
+                if geometry["patch"] == "east" and stage_time == 0.25:
+                    assert x == 2
+                    east.append({"incidence":slot,"samples":face["samples"]})
+            if east:
+                crossing.append({"step":step["step"],"label":stage["label"],"samples":east,
+                                 "patch_transfer_words":stage["patch_transfer_words"][run["patches"].index("east")]})
+    east_count = int(row["id"].split("-")[1])
+    assert len(crossing) == 2 and all(len(item["samples"]) == east_count for item in crossing)
     assert run["evidence"] == "empirical" and all(step["reference"] is None for step in run["steps"])
-    return {"analytic_crossing": "1/4", "density_l1":sum(density)/sum(volumes),
-            "upstream_pressure_l1":sum(v*p for v,p in west)/sum(v for v,_ in west),
-            "reflected_amplitude":max(p for _,p in west)}
+    return {"analytic_crossing":"1/4","east_crossing_stages":crossing,"primitive_samples_checked":sample_count,
+            "density_l1":sum(density)/sum(volumes), "upstream_pressure_l1":sum(v*p for v,p in west)/sum(v for v,_ in west),
+            "reflected_amplitude":max(p for _,p in west), "integrated_transfers_by_patch":native_patch_integrals(run)}
 
 
 def check_run(row, report):
@@ -395,14 +604,14 @@ def check_run(row, report):
     if row["kind"] == "empirical":
         return check_vortex(row,run)
     assert run["evidence"] == "per-step-real"
-    min_cfl = math.inf
+    stage_cfls = []
     for step in run["steps"]:
         native, ref = step["native"], step["reference"]
         stages = [stage for stage in native["stages"] if "boundary" in stage]
         assert [x["label"] for x in stages] == ([0] if row["configuration"]["integrator"] == "fe" else [0,1,3])
         assert all(abs(Q(x)) <= Q(1,68719476736) for x in native["ledger"]["normalized_component_defect"])
         for x in stages:
-            min_cfl = min(min_cfl,decode(step["dt_word"])*max(map(decode,x["local_rate_words"])))
+            stage_cfls.append(decode(step["dt_word"])*max(map(decode,x["local_rate_words"])))
             for f in x["boundary"]:
                 if f["branch"].startswith("slip-wall") or f["branch"] == "symmetry":
                     assert f["transfer_words"][0] == f["transfer_words"][-1] == "0"
@@ -435,7 +644,33 @@ def check_run(row, report):
         first = run["steps"][0]["native"]["stages"][0]["boundary"]
         assert {f["branch"] for f in first} == {"subsonic-inflow","subsonic-outflow","slip-wall-pressure","slip-wall-reflected"}
         assert any(Q(x) != 0 for x in run["steps"][-1]["native"]["ledger"]["integrated_transfers_by_patch"][1])
-    return {"minimum_stage_cfl":min_cfl,"time_exact":run["time_exact"]}
+    check_exact_reference(row,run)
+    return {"minimum_stage_cfl":min(stage_cfls),"maximum_stage_cfl":max(stage_cfls),"time_exact":run["time_exact"],
+            "integrated_transfers_by_patch":native_patch_integrals(run)}
+
+
+def check_independent_mutations(row, original):
+    def time_word(run):
+        run["steps"][0]["native"]["stages"][1]["time_word"] = word(0)
+
+    def amount_after(run):
+        run["steps"][0]["reference"]["stages"][0]["amount_after"] = ["0"]*4
+
+    def patch_integral(run):
+        run["steps"][0]["native"]["ledger"]["integrated_transfers_by_patch"][1] = ["123"]*4
+
+    rejected = []
+    for mutate in (time_word, amount_after, patch_integral):
+        report = deepcopy(original)
+        mutate(report["run"])
+        report["trace_sha256"] = hashlib.sha256(json_bytes(report["run"])).hexdigest()
+        try:
+            check_run(row,report)
+        except AssertionError:
+            rejected.append(mutate.__name__)
+        else:
+            raise AssertionError(f"independent oracle accepted {mutate.__name__}")
+    return rejected
 
 
 def mutate(row, directory):
@@ -468,25 +703,83 @@ def mutate(row, directory):
 def wrong_update(row, directory):
     report = json.loads((directory/"f8-trace.json").read_text())
     run = report["run"]
+    mesh = run["mesh"]
     stage = run["steps"][0]["native"]["stages"][0]
     dt = Q(1,128)
-    old = [Q(decode(x[3])) for x in stage["input_words"]]
-    new = [Q(decode(x[3])) for x in stage["output_words"]]
-    vol = list(map(lambda x: Q(decode(x)),run["mesh"]["volumes"]))
-    transfers = [Q(decode(x["transfer_words"][3])) for x in stage["boundary"]]
-    mutated = False
-    for f in row["mutation"]["incidences"]:
-        i = run["mesh"]["outside"][f]["owner"]
-        u = tuple(Q(decode(x)) for x in stage["input_words"][i])
-        area = tuple(Q(decode(x)) for x in run["mesh"]["outside"][f]["area_words"])
-        oracle = physical(Q(3,2),area,u,Q(3,2))[-1]
-        assert transfers[f] == oracle
-        transfers[f] += Q(1,1024)
-        new[i] -= dt/vol[i]*Q(1,1024)
-        mutated |= transfers[f] != oracle
-    assert sum(v*(b-a) for v,a,b in zip(vol,old,new,strict=True)) + dt*sum(transfers) == 0
-    assert mutated
-    return {"status":"refused","reason":"independent-boundary-energy-mismatch"}
+    gamma = Q(3,2)
+    specification = {p["name"]:p for p in case(row)["boundary_condition"]["patches"]}
+    check_native_external(gamma,mesh,stage,specification)
+    expected = native_forward_words(mesh,stage,float(dt))
+    assert stage["output_words"] == expected
+    for incidence in row["mutation"]["incidences"]:
+        face = stage["boundary"][incidence]
+        face["transfer_words"][3] = word(decode(face["transfer_words"][3])+1/1024)
+    wrong = native_forward_words(mesh,stage,float(dt))
+    stage["output_words"] = wrong
+    old = [exact_words(bits) for bits in stage["input_words"]]
+    new = [exact_words(bits) for bits in wrong]
+    volumes = exact_words(mesh["volumes"])
+    boundary = [exact_words(f["transfer_words"]) for f in stage["boundary"]]
+    before = [sum(v*q[k] for v,q in zip(volumes,old,strict=True)) for k in range(4)]
+    after = [sum(v*q[k] for v,q in zip(volumes,new,strict=True)) for k in range(4)]
+    transfers = [sum(f[k] for f in boundary) for k in range(4)]
+    assert all(b-a+dt*f == 0 for a,b,f in zip(before,after,transfers,strict=True))
+    assert wrong != expected
+    try:
+        check_native_external(gamma,mesh,stage,specification)
+    except AssertionError as error:
+        assert str(error) == "native-boundary-transfer"
+    else:
+        raise AssertionError("independent oracle accepted the contaminated FE update")
+    return {"status":"refused","reason":"independent-boundary-energy-mismatch",
+            "computed_amount_before":list(map(str,before)), "mutated_amount_after":list(map(str,after)),
+            "mutated_boundary_transfer":list(map(str,transfers)),
+            "mutated_full_state_sha256":hashlib.sha256(json_bytes(wrong)).hexdigest()}
+
+
+def check_boundary_refusals(work, run):
+    data = case(ROWS["tube-1d-far-field"])
+    data["model"]["gamma"] = 1.5
+    data["mesh"].update(left=-1,right=1,cells=2)
+    data["initial_condition"]["fields"] = fields(1,1,[0])
+    data["time"].update(integrator="fe",steps=1)
+    for p in data["boundary_condition"]["patches"]:
+        p["fields"] = fields(1,"1/1152921504606846976",[1])
+    target = work/"near-vacuum.json"
+    put_json(target,data)
+    argv = ["bin/fv1d","--case",str(target),"--output","near-vacuum"]
+    refusal = json.loads(run(argv,"native-exterior-far-field",2))
+    assert refusal["reason"] == "inadmissible-native-boundary-exterior" and refusal["covered_prefix"] == 0
+    face = face_case(ROWS["face-2d-open-sub-in-open"])
+    face["gamma_word"] = word(1.5)
+    face["area_words"] = [word(-1),word(0)]
+    face["fields"] = {name:word(value) for name,value in zip(("rho","p","vx","vy"),(1,2**-60,4,1),strict=True)}
+    for regime,owner_vx in (("sub-in",1/4),("sup-in",4)):
+        face["owner_words"] = [word(x) for x in conserved(1.,(owner_vx,0),1.,1.5)]
+        put_json(target,face)
+        refusal = json.loads(run(["bin/fv2d","--f8-face-check",str(target)],"native-exterior-"+regime,2))
+        assert refusal["reason"] == "inadmissible-native-boundary-exterior"
+        assert refusal["sample_attempts"] == ["rho","p","vx","vy"]
+
+    data["time"]["steps"] = 2
+    west,east = data["boundary_condition"]["patches"]
+    west["fields"] = fields("if t < 1/256 then 1 else 1/0",1,[0])
+    east["fields"] = fields(1,1,[0])
+    put_json(target,data)
+    generate = ["bin/fv1d","--case",str(target),"--output","later-refusal"]
+    verify = ["bin/fv1d","--case",str(target),"--f8-verify","later-refusal"]
+    refusal = json.loads(run(generate,"later-refusal",2))
+    assert refusal["step"] == 1 and refusal["fe_label"] == 0 and refusal["covered_prefix"] == 1
+    path = work/"later-refusal/f8-trace.json"
+    saved = json.loads(path.read_bytes())
+    assert saved["status"] == "partial" and saved["run"]["prefix"] == 1
+    verification = json.loads(run(verify,"verify-covered-prefix",2))
+    assert verification["prefix_verified"] and verification["trace_sha256"] == saved["trace_sha256"]
+    with path.open("wb") as stream:
+        stream.truncate(MATRIX["limits"]["maximum_report_bytes"]+2)
+    oversized = json.loads(run(verify,"oversized-trace",4))
+    assert oversized["reason"] == "report-limit"
+    return {"covered_prefix":1,"verified_prefix_sha256":saved["trace_sha256"]}
 
 
 def run_row(row, install, evidence, baseline):
@@ -553,6 +846,10 @@ def run_row(row, install, evidence, baseline):
                     result = json.loads(run(command,"verify",0))
                     assert result["steps_verified"] == original["run"]["prefix"]
                     assert result["trace_sha256"] == original["trace_sha256"]
+                if row["id"] == "tube-1d-far-field":
+                    data["supplemental_boundary_refusals"] = check_boundary_refusals(work,run)
+                if row["id"] == "channel-2d-ssprk3":
+                    data["independent_mutations_rejected"] = check_independent_mutations(row,original)
             shutil.copyfile(trace,output/"f8-trace.json")
             data["trace_file_sha256"] = digest(output/"f8-trace.json")
         duration = time.monotonic() - start

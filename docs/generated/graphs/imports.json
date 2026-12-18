@@ -1002,6 +1002,13 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/PhysicalCase.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "label": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/ReferenceSemantics.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
       "label": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
       "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
@@ -6563,6 +6570,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution",
       "kind": "import",
       "source_layer": "Exec",
@@ -6651,6 +6665,20 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",

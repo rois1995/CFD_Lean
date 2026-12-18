@@ -15818,6 +15818,123 @@
       ],
       "summary": "Each reference stage records the output of the shared transfer update.",
       "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_FE_local",
+      "id": "F8-WINDOW",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Line",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The ordered first-order line update at an interior cell uses only its three neighboring inputs.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_window",
+      "id": "F8-WINDOW",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Window",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two bounded-line FE evolutions with matching ancestor inputs agree on the measured window.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.physicalLineTransfer_transverse",
+      "id": "F8-GEOMETRY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The physical boundary transfer preserves zero transverse momentum for line data.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceAdvance_cast",
+      "id": "F8-COMPONENTS",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual rational transfer update casts to the real forward Euler operator.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceForward_entropy",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked stage geometry, face witnesses and states instantiate the real FE entropy balance.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_entropy",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked three-stage and blend links instantiate the SSPRK3 entropy bound.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.exactEntropy_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The final outward interval encloses total Euler entropy on the decoded geometry and state.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceFE_budgetUpper_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The specific rational upper bound emitted for the checked FE stage dominates its signed entropy balance.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_budgetUpper_sound",
+      "id": "F8-ENTROPY",
+      "milestone": "F8",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The specific rational upper bound emitted for the checked SSPRK3 step dominates its signed entropy balance.",
+      "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
     }
   ]
 }

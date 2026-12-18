@@ -142,6 +142,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerBoundary.Line" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.Line", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.Line", path="CFDLean/Exec/FV/Contracts/EulerBoundary/Line.lean"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.Open" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.Open", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.Open", path="CFDLean/Exec/FV/Contracts/EulerBoundary/Open.lean"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase", path="CFDLean/Exec/FV/Contracts/EulerBoundary/PhysicalCase.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics", path="CFDLean/Exec/FV/Contracts/EulerBoundary/ReferenceSemantics.lean"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport", path="CFDLean/Exec/FV/Contracts/EulerBoundary/RunReport.lean"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition", path="CFDLean/Exec/FV/Contracts/EulerBoundary/StageComposition.lean"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution" [label="CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution", path="CFDLean/Exec/FV/Contracts/EulerBoundary/StageExecution.lean"];
@@ -936,6 +937,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Open" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" -> "CFDLean.Exec.FV.Contracts.EulerFace.Driver" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.Driver" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -949,6 +951,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Line" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CaseFile.Indexed" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Window" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageLedger" [kind="import", source_layer="Exec", target_layer="Exec"];

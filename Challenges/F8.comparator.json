@@ -24,7 +24,16 @@
     "CFDLean.Verification.F8Verify.verifyBoundaryRun_sound",
     "CFDLean.Verification.F8Verify.uncontaminatedWindow_sound",
     "CFDLean.Verification.F8Verify.measurementTime_sound",
-    "CFDLean.Verification.F8Verify.replayBoundaryStep_sound"
+    "CFDLean.Verification.F8Verify.replayBoundaryStep_sound",
+    "CFDLean.Verification.F8Verify.boundedLine_FE_local",
+    "CFDLean.Verification.F8Verify.boundedLine_window",
+    "CFDLean.Verification.F8Verify.physicalLineTransfer_transverse",
+    "CFDLean.Verification.F8Verify.referenceAdvance_cast",
+    "CFDLean.Verification.F8Verify.referenceForward_entropy",
+    "CFDLean.Verification.F8Verify.referenceSSP_entropy",
+    "CFDLean.Verification.F8Verify.exactEntropy_sound",
+    "CFDLean.Verification.F8Verify.referenceFE_budgetUpper_sound",
+    "CFDLean.Verification.F8Verify.referenceSSP_budgetUpper_sound"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -10,7 +10,8 @@ open CFDLean.Exec CFDLean.Exec.FV CFDLean.Exec.FV.Contracts
 open EulerBoundary Multidimensional F8Driver
 open Mesh2D (Area Values)
 open Mesh2D.Euler (State normalMomentum physical pressure)
-open scoped BigOperators
+open E1.Interval
+open scoped BigOperators E1
 
 def CheckedGeometry_incidentEdges : Prop :=
   ∀ {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) (quad : Fin n → Quad)
@@ -203,5 +204,104 @@ def MeasurementTime_sound : Prop :=
 def ReplayBoundaryStep_sound : Prop :=
   ∀ {mesh : PhysicalMesh} (stage : ReferenceForward mesh),
     stage.output = referenceAdvance mesh stage.gamma stage.dt stage.input stage.inside stage.outside
+
+def BoundedLine_FE_local : Prop :=
+  ∀ {α S : Type} [Zero α] [OfNat α 1] [Neg α] [Div α]
+    [Zero S] [Add S] [Sub S] {n : Nat} (dx dt : α) (scale : α → S → S)
+    (flux : Area α → S → S → S) (u v : Values S (n+1)) (ba bb : Values S 2)
+    (i : Fin (n+1)) (_left : 0 < i.val) (_right : i.val < n)
+    (_same : ∀ j : Fin (n+1), (j.val+1 = i.val ∨ j.val = i.val ∨ j.val = i.val+1) → u[j] = v[j]),
+    let mesh := lineRecords n dx
+    let a := (Mesh2D.transfers mesh flux u ba).1
+    let b := (Mesh2D.transfers mesh flux v bb).1
+    (Mesh2D.advance mesh scale dt u (Mesh2D.scatter mesh a ba))[i] =
+      (Mesh2D.advance mesh scale dt v (Mesh2D.scatter mesh b bb))[i]
+
+def BoundedLine_window : Prop :=
+  ∀ {α S : Type} [Zero α] [OfNat α 1] [Neg α] [Div α]
+    [Zero S] [Add S] [Sub S] {n : Nat} (dx : α) (dt : Nat → α) (scale : α → S → S)
+    (flux : Nat → Mesh2D.Area α → S → S → S)
+    (u v : Nat → Mesh2D.Values S (n+1)) (bu bv : Nat → Mesh2D.Values S 2)
+    (_stepU : ∀ t,
+      let mesh := lineRecords n dx
+      let inside := (Mesh2D.transfers mesh (flux t) (u t) (bu t)).1
+      u (t+1) = Mesh2D.advance mesh scale (dt t) (u t) (Mesh2D.scatter mesh inside (bu t)))
+    (_stepV : ∀ t,
+      let mesh := lineRecords n dx
+      let inside := (Mesh2D.transfers mesh (flux t) (v t) (bv t)).1
+      v (t+1) = Mesh2D.advance mesh scale (dt t) (v t) (Mesh2D.scatter mesh inside (bv t)))
+    (first last visits : Nat) (_leftScope : visits ≤ first) (_rightScope : last+visits ≤ n+1)
+    (_initial : ∀ i : Fin (n+1), first-visits ≤ i.val → i.val < last+visits → (u 0)[i] = (v 0)[i])
+    (i : Fin (n+1)) (_left : first ≤ i.val) (_right : i.val < last),
+    (u visits)[i] = (v visits)[i]
+
+def PhysicalLineTransfer_transverse : Prop :=
+  ∀ (g a rate : ℚ) (u : CartesianEuler.State ℚ)
+    (resolved : ResolvedBoundary ℚ) (_state : u.get 2 = 0) (_sample : LineBoundaryData resolved),
+    (realizedTransfer (referenceModel g) g (a, 0) u rate resolved).get 2 = 0
+
+def ReferenceAdvance_cast : Prop :=
+  ∀ (mesh : PhysicalMesh)
+    (view : Indexed2D.Topology ℝ mesh.cells mesh.inside mesh.outside)
+    (stage : ReferenceForward mesh),
+    castCells stage.output = realFE (castMesh mesh.exact) view stage.gamma stage.dt
+      (castCells stage.input) (castCells (stage.inside.map (·.transfer)))
+      (castCells (stage.outside.map (·.transfer)))
+
+def ReferenceForward_entropy : Prop :=
+  ∀ (mesh : PhysicalMesh)
+    (_view : Indexed2D.Topology ℝ mesh.cells mesh.inside mesh.outside)
+    (stage : ReferenceForward mesh),
+    let geometry := castMesh mesh.exact
+    let u := castCells stage.input
+    let next := castCells stage.output
+    let inside := castCells (stage.inside.map (·.transfer))
+    let outside := castCells (stage.outside.map (·.transfer))
+    let r := timeRemainder geometry stage.gamma u next
+    let d := interiorDissipation geometry stage.gamma u inside
+    let b := entropyBoundarySum geometry stage.gamma u outside
+    0 ≤ r ∧ 0 ≤ d ∧
+      totalEntropy geometry stage.gamma next - totalEntropy geometry stage.gamma u + stage.dt*b =
+        r - stage.dt*d
+
+def ReferenceSSP_entropy : Prop :=
+  ∀ {mesh : PhysicalMesh} {g dt : ℚ}
+    (_view : Indexed2D.Topology ℝ mesh.cells mesh.inside mesh.outside)
+    {first second third : ReferenceForward mesh} {out : Cells ℚ mesh.cells}
+    (_chain : SSPStageChain mesh g dt first second third out),
+    let geometry := castMesh mesh.exact
+    totalEntropy geometry g (castCells out) - totalEntropy geometry g (castCells first.input) +
+      (dt : ℝ) * ((first.boundaryEntropyTotal+second.boundaryEntropyTotal)/6 +
+        (2/3)*third.boundaryEntropyTotal) ≤
+      (first.timeRemainderTotal+second.timeRemainderTotal)/6 + (2/3)*third.timeRemainderTotal -
+      (dt : ℝ)*((first.dissipationTotal+second.dissipationTotal)/6 + (2/3)*third.dissipationTotal)
+
+def ExactEntropy_sound : Prop :=
+  ∀ (p terms : Nat) (c : PhysicalCase) (u : Cells ℚ c.mesh.cells),
+    Encloses (exactEntropy p terms c u)
+      (∑ i : Fin c.mesh.cells, (c.mesh.exact.volume[i.val] : ℝ) *
+        Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState (u.get i).get))
+
+def ReferenceFE_budgetUpper_sound : Prop :=
+  ∀ (c : PhysicalCase) (stage : ReferenceForward c.mesh)
+    (bounds : StageEntropies c stage),
+    let budget := referenceFE_budgetUpper c stage bounds
+    totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.output) -
+      totalEntropy (castMesh c.mesh.exact) stage.gamma (castCells stage.input) +
+      (stage.dt : ℝ)*(∑ k : Fin c.patches.size, patchEntropyValue c stage k) ≤
+      ((budget.remainder - stage.dt*budget.dissipation : ℚ) : ℝ)
+
+def ReferenceSSP_budgetUpper_sound : Prop :=
+  ∀ (c : PhysicalCase)
+    {first second third : ReferenceForward c.mesh} {final : Cells ℚ c.mesh.cells}
+    (chain : SSPStageChain c.mesh c.gammaExact c.dtExact first second third final)
+    (b₀ : StageEntropies c first) (b₁ : StageEntropies c second) (b₃ : StageEntropies c third),
+    let budget := referenceSSP_budgetUpper c chain b₀ b₁ b₃
+    totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells final) -
+      totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells first.input) +
+      (c.dtExact : ℝ)*(((∑ k : Fin c.patches.size, patchEntropyValue c first k) +
+        (∑ k : Fin c.patches.size, patchEntropyValue c second k))/6 +
+        (2/3)*(∑ k : Fin c.patches.size, patchEntropyValue c third k)) ≤
+      ((budget.remainder - c.dtExact*budget.dissipation : ℚ) : ℝ)
 
 end CFDLean.Verification.F8Statements

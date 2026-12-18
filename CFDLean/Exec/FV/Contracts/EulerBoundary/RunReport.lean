@@ -11,10 +11,10 @@ open Mesh2D (Values Area)
 structure RunFailure where
   step : Nat
   stage : StageFailure
-  deriving Repr
+  covered : Option Json := none
 
 private def runFail (step : Nat) (reason : String) : RunFailure :=
-  ⟨step, { problem := { reason }, label := 0 }⟩
+  { step, stage := { problem := { reason }, label := 0 } }
 
 private def weight (method : EulerFace.Method) (label : Nat) : ℚ :=
   if method == .fe then 1 else if label == 3 then 2/3 else 1/6
@@ -81,31 +81,62 @@ private def nativeVisitJson (c : PhysicalCase) : NativeVisit c.mesh → Json
 private def rangeJson (lo hi : ℚ) : Json :=
   Json.mkObj [("lower", toJson (toString lo)), ("upper", toJson (toString hi))]
 
+private abbrev CheckedEntropyStage (c : PhysicalCase) :=
+  Σ stage : ReferenceForward c.mesh, StageEntropies c stage
+
+private def certifiedUpper (c : PhysicalCase) (final : Cells ℚ c.mesh.cells)
+    (stages : Array (CheckedEntropyStage c)) : Except StageFailure (ℚ × ℚ) := do
+  let invalid : StageFailure := ⟨{ reason := "reference-entropy-chain-mismatch" }, 0, none, false⟩
+  match c.method with
+  | .fe =>
+    let some entry := stages[0]? | throw invalid
+    let stage := entry.1
+    let bounds := entry.2
+    unless stages.size == 1 && stage.label == 0 && stage.gamma == c.gammaExact &&
+      stage.dt == c.dtExact && stage.output == final do throw invalid
+    let report := referenceFE_budgetUpper c stage bounds
+    return (report.remainder, report.dissipation)
+  | .ssprk3 =>
+    let some a := stages[0]? | throw invalid
+    let some b := stages[1]? | throw invalid
+    let some d := stages[2]? | throw invalid
+    let first := a.1
+    let second := b.1
+    let third := d.1
+    unless stages.size == 3 && first.label == 0 && second.label == 1 && third.label == 3 do
+      throw invalid
+    let some checked := checkSSPStageChain c.mesh c.gammaExact c.dtExact first second third final |
+      throw invalid
+    let report := referenceSSP_budgetUpper c checked.down a.2 b.2 d.2
+    return (report.remainder, report.dissipation)
+
 private def referenceLedger (c : PhysicalCase) (final : Cells ℚ c.mesh.cells)
     (visits : Array (ReferenceVisit c.mesh)) : Except StageFailure Json := do
   let mut stages := #[]
   let mut initialEntropy := none
   let mut lower := c.patches.map fun _ => (0 : ℚ)
   let mut upper := c.patches.map fun _ => (0 : ℚ)
-  let mut remainder := (0 : ℚ)
-  let mut dissipation := (0 : ℚ)
+  let mut checked : Array (CheckedEntropyStage c) := #[]
   for visit in visits do
     match visit with
     | .blend label state => stages := stages.push (Json.mkObj [
         ("label", toJson label), ("output_sha256", toJson (exactDigest state))])
     | .forward stage =>
       let evidence ← referenceEntropies c stage
-      if stage.label == 0 then initialEntropy := some evidence.before
+      if stage.label == 0 then initialEntropy := some evidence.before.box
       let w := weight c.method stage.label
       for p in List.finRange evidence.boundary.size do
-        let box := evidence.boundary[p]
+        let box := evidence.boundary[p].2.box
         lower := lower.modify p.val (· + c.dtExact*w*box.lo)
         upper := upper.modify p.val (· + c.dtExact*w*box.hi)
-      remainder := remainder + w*evidence.remainder.hi
-      dissipation := dissipation + w*(max 0 evidence.interior.lo)
+      unless evidence.boundary.size == c.patches.size &&
+        evidence.boundary.map (fun entry => entry.1.val) == Array.range c.patches.size do
+        throw ⟨{ reason := "reference-patch-order-mismatch" }, stage.label, none, false⟩
+      checked := checked.push ⟨stage, evidence⟩
       let record ← referenceStageJson c stage evidence
       stages := stages.push record
   let some before := initialEntropy | throw ⟨{ reason := "missing-reference-stage" }, 0, none, false⟩
+  let (remainder, dissipation) ← certifiedUpper c final checked
   let computed : Except E1.Interval.Failure (Nat × E1.Interval.Dyadic) := match exactEntropy 160 64 c final with
     | .ok q => .ok (160, q)
     | .error _ => (exactEntropy 320 128 c final).map (fun q => (320, q))
@@ -125,6 +156,26 @@ private def referenceLedger (c : PhysicalCase) (final : Cells ℚ c.mesh.cells)
 
 def reportCap : Nat := 64 * 1024 * 1024
 
+private def encodeRun (c : PhysicalCase) (caseSha binarySha : String) (geom window : Json)
+    (native : Cells Float c.mesh.cells) (nativeTime : Float) (exactTime : ℚ)
+    (records : Array Json) (status : String) : Json := Id.run do
+  let payload := Json.mkObj [
+    ("case_sha256", toJson caseSha), ("executable_sha256", toJson binarySha),
+    ("mesh_sha256", toJson (CaseFile.Sha256.hash geom.compress.toUTF8)), ("mesh", geom),
+    ("gamma_word", toJson (CaseFile.word c.gamma)), ("method_requested", toJson c.method.name),
+    ("method_used", toJson c.method.name), ("reconstruction_requested", toJson "first-order"),
+    ("reconstruction_used", toJson "first-order"), ("flux", toJson "rusanov"),
+    ("boundary_policy", toJson "euler-physical-v1"),
+    ("patches", toJson (c.patches.map (·.name))), ("evidence", toJson (if c.empirical then "empirical" else "per-step-real")),
+    ("prefix", toJson records.size), ("time_word", toJson (CaseFile.word nativeTime)),
+    ("time_exact", toJson (toString exactTime)), ("window", window),
+    ("initial_words", statesJson c.initial), ("final_words", statesJson native),
+    ("initial_diagnostics", nativeTotals c c.initial), ("final_diagnostics", nativeTotals c native),
+    ("steps", .arr records)]
+  Json.mkObj [
+    ("schema_version", toJson (1 : Nat)), ("status", toJson status),
+    ("trace_sha256", toJson (CaseFile.Sha256.hash payload.compress.toUTF8)), ("run", payload)]
+
 def runReport (c : PhysicalCase) (caseSha binarySha : String) : Except RunFailure Json := do
   let window ← (checkWindow c).mapError (runFail 0)
   let geom := meshJson c
@@ -134,41 +185,39 @@ def runReport (c : PhysicalCase) (caseSha binarySha : String) : Except RunFailur
   let mut records := #[]
   let mut used := geom.compress.utf8ByteSize
   for step in [:c.steps] do
-    let input := native
-    let (output, trace) ← (nativeStep c nativeTime input).mapError (RunFailure.mk step)
-    let reference ← if c.empirical then pure Json.null else do
-      let (final, referenceTrace) ← (referenceStep c exactTime input trace).mapError (RunFailure.mk step)
-      (referenceLedger c final referenceTrace).mapError (RunFailure.mk step)
-    let nativeBalance ← (nativeLedger c input output trace).mapError fun error =>
-      ⟨step, ⟨error, 0, none, false⟩⟩
-    let record := Json.mkObj [
-      ("step", toJson step), ("start_time_word", toJson (CaseFile.word nativeTime)),
-      ("start_time_exact", toJson (toString exactTime)), ("dt_word", toJson (CaseFile.word c.dt)),
-      ("native", Json.mkObj [("stages", .arr (trace.map (nativeVisitJson c))), ("ledger", nativeBalance)]),
-      ("reference", reference)]
-    used := used + record.compress.utf8ByteSize + 1
-    unless used ≤ reportCap do throw (runFail step "report-limit")
-    records := records.push record
-    native := output
-    nativeTime := nativeTime + c.dt
-    exactTime := exactTime + c.dtExact
-    unless E1.value nativeTime == some exactTime do throw (runFail step "clock-word-mismatch")
-  let payload := Json.mkObj [
-    ("case_sha256", toJson caseSha), ("executable_sha256", toJson binarySha),
-    ("mesh_sha256", toJson (CaseFile.Sha256.hash geom.compress.toUTF8)), ("mesh", geom),
-    ("gamma_word", toJson (CaseFile.word c.gamma)), ("method_requested", toJson c.method.name),
-    ("method_used", toJson c.method.name), ("reconstruction_requested", toJson "first-order"),
-    ("reconstruction_used", toJson "first-order"), ("flux", toJson "rusanov"),
-    ("boundary_policy", toJson "euler-physical-v1"),
-    ("patches", toJson (c.patches.map (·.name))), ("evidence", toJson (if c.empirical then "empirical" else "per-step-real")),
-    ("prefix", toJson c.steps), ("time_word", toJson (CaseFile.word nativeTime)),
-    ("time_exact", toJson (toString exactTime)), ("window", window),
-    ("initial_words", statesJson c.initial), ("final_words", statesJson native),
-    ("initial_diagnostics", nativeTotals c c.initial), ("final_diagnostics", nativeTotals c native),
-    ("steps", .arr records)]
-  let report := Json.mkObj [
-    ("schema_version", toJson (1 : Nat)), ("status", toJson "complete"),
-    ("trace_sha256", toJson (CaseFile.Sha256.hash payload.compress.toUTF8)), ("run", payload)]
+    let completed := do
+      let input := native
+      let (output, trace) ← (nativeStep c nativeTime input).mapError fun stage =>
+        ({ step, stage } : RunFailure)
+      let reference ← if c.empirical then pure Json.null else do
+        let (final, referenceTrace) ← (referenceStep c exactTime input trace).mapError fun stage =>
+          { step, stage }
+        (referenceLedger c final referenceTrace).mapError fun stage => { step, stage }
+      let nativeBalance ← (nativeLedger c input output trace).mapError fun error =>
+        { step, stage := ⟨error, 0, none, false⟩ }
+      let record := Json.mkObj [
+        ("step", toJson step), ("start_time_word", toJson (CaseFile.word nativeTime)),
+        ("start_time_exact", toJson (toString exactTime)), ("dt_word", toJson (CaseFile.word c.dt)),
+        ("native", Json.mkObj [("stages", .arr (trace.map (nativeVisitJson c))), ("ledger", nativeBalance)]),
+        ("reference", reference)]
+      let nextUsed := used + record.compress.utf8ByteSize + 1
+      unless nextUsed ≤ reportCap do throw (runFail step "report-limit")
+      let nextTime := nativeTime + c.dt
+      let nextExact := exactTime + c.dtExact
+      unless E1.value nextTime == some nextExact do throw (runFail step "clock-word-mismatch")
+      return (output, record, nextTime, nextExact, nextUsed)
+    match completed with
+    | .error failure =>
+      if records.isEmpty then throw failure
+      let report := encodeRun c caseSha binarySha geom window native nativeTime exactTime records "partial"
+      throw { failure with covered := if report.compress.utf8ByteSize ≤ reportCap then some report else none }
+    | .ok (output, record, nextTime, nextExact, nextUsed) =>
+      records := records.push record
+      native := output
+      nativeTime := nextTime
+      exactTime := nextExact
+      used := nextUsed
+  let report := encodeRun c caseSha binarySha geom window native nativeTime exactTime records "complete"
   unless report.compress.utf8ByteSize ≤ reportCap do throw (runFail c.steps "report-limit")
   return report
 
