@@ -78,7 +78,8 @@ def run_matrix(installation, evidence, *, workers=1, baselines=None):
         with ThreadPoolExecutor(max_workers=workers) as pool:
             fingerprints[family] = dict(pool.map(run, rows))
         if baselines is not None:
-            subprocess.run([sys.executable, str(script), "--compare", "--evidence", str(directory)], check=True)
+            subprocess.run([sys.executable, str(script), "--compare", "--evidence", str(directory)],
+                           stdout=sys.stderr, check=True)
     return fingerprints
 
 
