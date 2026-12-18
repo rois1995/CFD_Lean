@@ -86,10 +86,20 @@
           "area": [
             "0",
             "0"
-          ]
+          ],
+          "owner_v": [
+            "1/4",
+            "1/4"
+          ],
+          "configuration": "slip-wall-pressure"
         },
         "invalid-pressure": {
-          "p": "0"
+          "p": "0",
+          "owner_v": [
+            "1/4",
+            "1/4"
+          ],
+          "configuration": "slip-wall-pressure"
         },
         "reverse-sub-out": {
           "owner_v": [
@@ -375,7 +385,13 @@
       "metric_density": "sum_i V_i abs(rho_i - rho_ref_i) / sum_i V_i",
       "metric_upstream_pressure": "sum_{x_i<7/4} V_i abs(p_i - p_ref_i) / sum_{x_i<7/4} V_i",
       "reflected_amplitude": "max_{x_i<7/4} abs(p_i - p_ref_i)",
-      "trace_scope": "empirical FE times, patch aggregates, and states for profiles; branch data remains visible"
+      "trace_scope": "empirical FE times, patch aggregates, and states for profiles; branch data remains visible",
+      "crossing_receipt": {
+        "reference_centre_x": "7/4+t",
+        "patch": "east",
+        "analytic_time": "1/4",
+        "verify": "record matched eastern patch FE-label diagnostics at exact time 1/4 and both numerical final metrics and final profile at t=1/2"
+      }
     },
     "traversal": {
       "cells": "slot i+j*nx with x fastest; per-cell vertices SW SE NE NW; shear x'=x+3*y/4 only on oblique box",
@@ -400,7 +416,33 @@
       "vortex-8-exact": "vortex with 8x8, exact boundary primitive evaluated at each sample",
       "vortex-8-ambient": "vortex with 8x8, ambient boundary primitive",
       "vortex-16-exact": "vortex with 16x16, exact boundary primitive evaluated at each sample",
-      "vortex-16-ambient": "vortex with 16x16, ambient boundary primitive"
+      "vortex-16-ambient": "vortex with 16x16, ambient boundary primitive",
+      "channel-unused-sub-out": "channel-compatible, with east rho and both velocity expressions sqrt(-1), and p=1",
+      "channel-unused-sup-out": "channel-compatible, with uniform interior and west inlet x-velocity 2, and east rho, p and both velocity expressions sqrt(-1)"
+    },
+    "word_oracle": {
+      "case": "box-2d-reflected",
+      "step": 0,
+      "fe_label": 0,
+      "patch": "east",
+      "incidence": 4,
+      "area": [
+        "1/8",
+        "-3/32"
+      ],
+      "rho": "1",
+      "velocity": [
+        "1/8",
+        "0"
+      ],
+      "p": "1",
+      "gamma": "3/2",
+      "formula": "proposal native area-coordinate reflected pressure and literal zero transfers",
+      "pressure_hex": "0x1.2479353ec6ed6p+0",
+      "momentum_hex": [
+        "0x1.2479353ec6ed6p-3",
+        "-0x1.b6b5cfde2a641p-4"
+      ]
     }
   },
   "rows": [
@@ -475,11 +517,11 @@
           "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
           "exact_transfer": [
             "0",
-            "(1)*(1+(1/4)*sqrt(3/2))",
+            "(1)*(1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4))",
             "0"
           ],
           "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
-          "effective_pressure": "1+(1/4)*sqrt(3/2)"
+          "effective_pressure": "1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4)"
         }
       },
       "memory_mib": 4096,
@@ -515,11 +557,11 @@
           "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
           "exact_transfer": [
             "0",
-            "(1)*(1+(1/4)*sqrt(3/2))",
+            "(1)*(1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4))",
             "0"
           ],
           "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
-          "effective_pressure": "1+(1/4)*sqrt(3/2)"
+          "effective_pressure": "1+(1/16)+(abs(1/4)+sqrt(3/2))*(1/4)"
         }
       },
       "memory_mib": 4096,
@@ -811,12 +853,12 @@
           "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
           "exact_transfer": [
             "0",
-            "(3/8)*(1+(7/20)*sqrt(3/2))",
-            "(1/2)*(1+(7/20)*sqrt(3/2))",
+            "(3/8)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
+            "(1/2)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
             "0"
           ],
           "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
-          "effective_pressure": "1+(7/20)*sqrt(3/2)"
+          "effective_pressure": "1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20)"
         }
       },
       "memory_mib": 4096,
@@ -852,12 +894,12 @@
           "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
           "exact_transfer": [
             "0",
-            "(3/8)*(1+(7/20)*sqrt(3/2))",
-            "(1/2)*(1+(7/20)*sqrt(3/2))",
+            "(3/8)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
+            "(1/2)*(1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20))",
             "0"
           ],
           "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
-          "effective_pressure": "1+(7/20)*sqrt(3/2)"
+          "effective_pressure": "1+(49/400)+(abs(7/20)+sqrt(3/2))*(7/20)"
         }
       },
       "memory_mib": 4096,
@@ -1555,7 +1597,8 @@
         "time": "1/16",
         "checks": [
           "oblique outward normals and corner incidences",
-          "nonzero pressure force and exact zero wall mass and energy"
+          "nonzero pressure force and exact zero wall mass and energy",
+          "step 0 label 0 first east pressure and momentum transfer match fixtures.word_oracle exactly in binary64"
         ],
         "reason": null
       },
@@ -2047,7 +2090,7 @@
         "exit_code": 0,
         "time": "1/2",
         "checks": [
-          "observed vortex crossing",
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
           "compare density L1 and upstream pressure deviations at common time",
           "report reflected amplitude and integrated boundary diagnostics",
           "evaluate analytic data at every boundary midpoint and actual FE stage time"
@@ -2090,7 +2133,7 @@
         "exit_code": 0,
         "time": "1/2",
         "checks": [
-          "observed vortex crossing",
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
           "compare density L1 and upstream pressure deviations at common time",
           "report reflected amplitude and integrated boundary diagnostics"
         ],
@@ -2132,7 +2175,7 @@
         "exit_code": 0,
         "time": "1/2",
         "checks": [
-          "observed vortex crossing",
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
           "compare density L1 and upstream pressure deviations at common time",
           "report reflected amplitude and integrated boundary diagnostics",
           "evaluate analytic data at every boundary midpoint and actual FE stage time"
@@ -2175,7 +2218,7 @@
         "exit_code": 0,
         "time": "1/2",
         "checks": [
-          "observed vortex crossing",
+          "analytic crossing x=2 at t=1/4; require east stage samples/patch sums there and final diagnostics at t=1/2",
           "compare density L1 and upstream pressure deviations at common time",
           "report reflected amplitude and integrated boundary diagnostics"
         ],
@@ -2432,12 +2475,12 @@
           "comparison": "full vector, scaled tolerance in limits.face_numerical_oracle",
           "exact_transfer": [
             "0",
-            "(-3/8)*(1+(-7/20)*sqrt(3/2))",
-            "(-1/2)*(1+(-7/20)*sqrt(3/2))",
+            "(-3/8)*(1+(49/400)+(abs(-7/20)+sqrt(3/2))*(-7/20))",
+            "(-1/2)*(1+(49/400)+(abs(-7/20)+sqrt(3/2))*(-7/20))",
             "0"
           ],
           "wall_entropy": "rho*(gamma-1)*(v dot A)*(effective_pressure/p-1) > 0",
-          "effective_pressure": "1+(-7/20)*sqrt(3/2)"
+          "effective_pressure": "1+(49/400)+(abs(-7/20)+sqrt(3/2))*(-7/20)"
         }
       },
       "memory_mib": 4096,
@@ -2591,6 +2634,116 @@
         "replacement": "add (p_b-p_owner)*(v dot A)=1/1024 to each of four east energy transfers; subtract (dt/V)*1/1024=1/2048 from each corresponding east cell E",
         "scope": "independent exact FE arithmetic negative; canonical native generation is a separate successful control, no runtime solver mutant"
       },
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-unused-sub-out",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-unused-sub-out",
+      "case": "share/cfdlean/f8/channel-unused-sub-out.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sub-out.json",
+          "--output",
+          "runs/channel-unused-sub-out"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sub-out.json",
+          "--f8-verify",
+          "runs/channel-unused-sub-out"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "compatible corner data",
+          "all conservative words remain spatially uniform",
+          "zero summed transfer",
+          "all east labels use subsonic outflow and skip unused expressions that would evaluate to nonfinite",
+          "east requested fields are [p]"
+        ],
+        "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-unused-sup-out",
+      "kind": "certified",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-unused-sup-out",
+      "case": "share/cfdlean/f8/channel-unused-sup-out.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sup-out.json",
+          "--output",
+          "runs/channel-unused-sup-out"
+        ],
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-unused-sup-out.json",
+          "--f8-verify",
+          "runs/channel-unused-sup-out"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "time": "1/16",
+        "checks": [
+          "compatible corner data",
+          "all conservative words remain spatially uniform",
+          "zero summed transfer",
+          "all east labels use supersonic outflow and skip unused expressions that would evaluate to nonfinite",
+          "east requested fields are []"
+        ],
+        "reason": null
+      },
+      "mutation": null,
       "memory_mib": 4096,
       "wall_seconds_cap": 600
     }

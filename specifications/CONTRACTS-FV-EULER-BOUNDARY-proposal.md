@@ -120,10 +120,12 @@ density ρ and normal velocity vₙ, direct pressure realizes (0, pA, 0).
 A reflected wall keeps density, pressure and energy with normal momentum
 reversed. The real Rusanov realization has effective pressure
 p* = p + ρ vₙ² + ρ a vₙ and integrated transfer (0, p*A, 0), where
-a ≥ |vₙ|. Select the speed using the existing endpoint coefficient.
-The implementation may use the pressure formula in area coordinates
-after proving exact real equality with the state-pair transfer.
-This also gives exactly zero mass and energy words. Require p* > 0 in
+a ≥ |vₙ|. Use the existing area-scaled endpoint coefficient at the owner
+with both endpoints set to the owner. Its exact-real value equals
+the coefficient on the owner and reflected pair. The native
+wall path uses the area-coordinate pressure formula described below
+and emits literal positive zero words for both mass and energy.
+The exact-real equality concerns the reflected state-pair transfer. Require p* > 0 in
 the checked reflected route. Symmetry has its own physical tag and
 uses the reflected realization.
 
@@ -165,6 +167,23 @@ the owner flux has only the momentum component (p_b−p)A. Prove uniform
 compatible-state consistency, and verify the actual energy flux when
 p_b differs from p. Check outgoing prescribed velocity and inward subsonic prescribed
 velocity as two independent incompatible supersonic-inflow inputs.
+Parse every provided expression for syntax. During execution, check
+geometry and the owner state before branching on the exact decoded
+owner normal sign. Exact zero refuses before any open data sampling.
+For incoming flow demand density then pressure and check each
+for finiteness and positivity, then decide the sonic comparison
+using those data. For an accepted incoming regime demand velocity
+components in axis order and check their finiteness before enforcing
+the prescribed supersonic inlet condition or constructing the mixed
+state. For outgoing flow classify using the owner alone. A sonic
+comparison equality refuses before sampling any other field. For
+subsonic outflow demand pressure only and check it. For supersonic
+outflow demand no sample. A far-field patch demands density,
+pressure and then velocity, in that order. A wall demands none.
+A missing or invalid required field refuses at the first failing
+field. An unused field has no runtime value and its expression is
+not evaluated. Check unused nonfinite values in both outlet regimes
+with separate installed positive runs.
 Keep characteristic interpretation and the realized transfer scoped
 to these explicitly validated branch conditions.
 
@@ -204,12 +223,14 @@ input. Use the same decoded timestep and the FE labels of the native
 tableau. Native stage times use the existing time arithmetic, and the
 reference uses t, t+Δt and t+Δt/2 in exact arithmetic. The certified
 fixed schedules require equality to the respective decoded native
-stage words. Sample each exterior expression once at its actual
-native stage time and face midpoint. Use the decoded *primitive
-sample words* as the exact reference data at that same label.
-For required fields, verify the sample came from the case expression
-and reconstruct conservative exterior values separately in each
-arithmetic. Each exact FE stage uses its own exact state for pressure,
+stage words. Sample each branch-demanded exterior expression once at its actual
+native stage time and face midpoint. Record the demanded field
+identities and their primitive sample words. Use the decoded samples
+as the exact reference data at that label in the same demand order.
+Recompute the required sample words from the case during native replay.
+If an exact-stage check would select a different branch or need a
+different sample set, refuse branch agreement. Reconstruct the
+conservative exterior state independently in each arithmetic. Each exact FE stage uses its own exact state for pressure,
 reflected wall pressure, open flow signs and the sonic comparisons.
 For certified replay the recorded native branch must agree with the
 exact-stage branch and each must satisfy the required domain and
@@ -231,6 +252,36 @@ evaluated on the exact FE state in the reference. Explicitly require
 α_A ≥ |v·A| and p* > 0 there and on the decoded native FE inputs.
 A failed or ambiguous domain, branch, coefficient, or entropy check
 cannot certify that stage.
+
+The binary64 operation order for the new boundary arithmetic is frozen
+below. Each arithmetic operator rounds as in the existing scalar
+backend. Parentheses are evaluation order, and multiplications and
+adds use the existing separate operations. Here mx,my,E,ρ are conserved
+owner coordinates and A_x,A_y are integrated area coordinates. Use
+`Mesh2D.Euler.pressure` for owner pressure p and
+`Mesh2D.Euler.normalMomentum` for m_A = (mx*A_x)+(my*A_y).
+Set q=m_A/ρ and d=(A_x*A_x)+(A_y*A_y). The shared endpoint routine
+computes α=abs(q)+(sqrt((γ*p)/ρ)*sqrt(d)).
+For reflected traction compute
+p* = p + (ρ * (((q*q)+(α*q))/d)).
+Form the native vector with literal +0, then p* multiplied by
+A_x and A_y, then literal +0. The direct pressure wall uses p in
+the same final assembly. Symmetry takes the reflected realization.
+
+For subsonic inflow let (v_bx,v_by) be the declared velocity words.
+Compute b_A=(v_bx*A_x)+(v_by*A_y), h=(q−b_A)/d and
+(v_bx+(h*A_x), v_by+(h*A_y)). Convert the selected primitive
+(ρ_b,v_x,v_y,p_b) to m_xb=ρ_b*v_x, m_yb=ρ_b*v_y and
+E_b=(p_b/(γ−1))+(((m_xb*v_x)+(m_yb*v_y))/2), in that order.
+Use the same conversion for the full prescribed incoming and
+far-field states. Then use shared physical or Rusanov flux as
+specified by the branch. For the subsonic outlet assemble
+(m_A, (mx*q)+(p_b*A_x), (my*q)+(p_b*A_y), (E+p)*q) directly.
+The superscript or unit-normal real derivation does not prescribe
+binary64 wall evaluation. The standalone face oracle uses
+the mathematical formula and the boxed scaled tolerance. The
+word oracle for selected stage data independently uses the order
+specified here.
 
 Use one coefficient per actual incidence for the controller. Interior,
 far-field and reflection use the actual prepared Rusanov coefficient.
@@ -336,8 +387,14 @@ legacy decoding entry and accepted input field sets unchanged.
 Read the opt-in flag from the raw case header before invoking the
 legacy parser. Keep `CaseFile.lean`, `CaseFile/Planar.lean`,
 `CaseFile/Schema.lean` and `FV1DUnifiedDriver.lean` byte-pinned.
-One exact source-successor projection removes the F8 dispatch
-to recover the F7 source bytes before all historical pin checks.
+Project all three checked live successor files
+(`FVMain.lean`, `FV2Main.lean`, `CaseFile/Indexed.lean`) to their
+exact B predecessor bytes before the historical pin checks. For
+each mapping verify the reviewed successor commit ancestry and
+exact Git blob and SHA-256 of both sides. Archive the one
+independently reviewed transition with permitted edits before
+the live source switches. Verify the F8 successor separately
+even though the F7 checks receive the archived B bytes.
 Include all F7 policy selectors and their face and run verifier
 paths in preservation checks. Maintain frozen theorem types,
 comparator bindings and archive checks. Cover every opt-in with both native
@@ -389,7 +446,13 @@ The density metric is Σ V|ρ−ρ_ref| / Σ V. On centres x<7/4,
 measure Σ V|p−p_ref| / Σ V on that subset and reflected
 amplitude max|p−p_ref| there. Record native stage patch
 integrals and final profiles for both data choices at both
-resolutions. Keep the four vortex cases at empirical level
+resolutions. The analytic centre meets the eastern boundary at
+t=1/4, after starting at x=7/4. The receipt binds that analytic
+time, eastern patch records at that time, and the final t=1/2
+numerical diagnostics. This is a timed crossing experiment with
+the numerical response measured by the stated metrics. It does
+not require a recovered numerical vortex position. Keep the four
+vortex cases at empirical level
 and impose no PDE accuracy threshold.
 
 Use Linux x86_64, one installed verifier worker, 4 GiB no swap
