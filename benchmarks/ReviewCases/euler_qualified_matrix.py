@@ -1,18 +1,21 @@
 """Repeat the frozen F7 and F8 Euler cases on a packaged pair of drivers."""
 
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+from unittest.mock import patch
 
 import f7_matrix
 
 ROOT = f7_matrix.ROOT
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_f8_installed as f8_matrix
+import qualified_release as package
 from qualified_release import require, sha256
 
 
@@ -92,6 +95,56 @@ def capture_certificates(payload, evidence, workers):
         for row_id in rows:
             source = evidence / family / row_id
             shutil.copyfile(source / "receipt.json", destination / f"{row_id}.json")
-            if family == "f8":
+            if family == "f7":
+                shutil.copyfile(source / "f7-face-report.json", destination / f"{row_id}.report.json")
+            else:
                 shutil.copyfile(source / "verify.stdout", destination / f"{row_id}.verified.json")
                 shutil.copyfile(source / "f8-trace.json", destination / f"{row_id}.trace.json")
+
+    check_qualification_refusals(payload)
+
+
+def check_qualification_refusals(payload):
+    """Refresh member and replay metadata so negatives probe validation beyond digests."""
+    files = package.inventory(payload)
+    package.euler_methods(payload, files)
+    read = package.read_json
+
+    def refuse(mutations, expected):
+        changed = {}
+        for name, value in mutations.items():
+            raw = package.canonical_json(value)
+            changed[name] = files[name] | {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
+
+        def read_mutated(path):
+            name = path.relative_to(payload).as_posix()
+            return mutations[name] if name in mutations else read(path)
+
+        with patch.object(package, "read_json", side_effect=read_mutated):
+            try:
+                package.euler_methods(payload, files | changed)
+            except package.QualificationError as failure:
+                require(str(failure) == expected, str(failure))
+            else:
+                raise AssertionError(f"qualified package accepted altered {expected}")
+
+    f7 = "replay/f7/near-vacuum.json"
+    f7_error = "near-vacuum: missing accepted F7 replay at the declared scope"
+    for field, malformed in (("schema_version", True), ("steps_verified", 1.5)):
+        receipt = read(payload / f7)
+        receipt["result"][field] = malformed
+        refuse({f7: receipt}, f7_error)
+    receipt = read(payload / f7)
+    receipt["report_sha256"] = "0" * 64
+    refuse({f7: receipt}, f7_error)
+
+    stem = "replay/f8/channel-2d-ssprk3"
+    trace_file, replay_file, verified_file = f"{stem}.trace.json", f"{stem}.json", f"{stem}.verified.json"
+    trace, receipt, verified = [read(payload / name) for name in (trace_file, replay_file, verified_file)]
+    trace["run"]["steps"][0]["dt_word"] = "0"
+    run_bytes = json.dumps(trace["run"], sort_keys=True, ensure_ascii=False, allow_nan=False,
+                           separators=(",", ":")).encode()
+    trace["trace_sha256"] = verified["trace_sha256"] = hashlib.sha256(run_bytes).hexdigest()
+    receipt["result"]["trace_file_sha256"] = hashlib.sha256(package.canonical_json(trace)).hexdigest()
+    refuse({trace_file: trace, replay_file: receipt, verified_file: verified},
+           "channel-2d-ssprk3: F8 native step schedule differs from the packaged case")

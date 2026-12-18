@@ -143,7 +143,11 @@ baseline revision specified in its frozen matrix and its full SHA in
 `f7` and `f8` inside the path passed to `--euler-baselines`. The harness
 installs the selected bundle first and exercises both Euler matrices
 from temporary writable directories. The F7/F8 digests and row outcomes
-are retained separately from the F6 receipts.
+are retained separately from the F6 receipts. Each F7 method record links
+the original native report by digest and checks its step coverage against
+the replay receipt. Each F8 method record links the native trace and
+replay receipt. Package validation checks the trace's step and stage
+times against the fixed schedule in the shipped case.
 
 Use a v0.5.0 draft fixture as the predecessor of a v0.6.0 draft fixture.
 Use the previous tagged bundle for a tagged v0.6.0 test. The installer

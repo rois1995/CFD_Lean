@@ -12,6 +12,7 @@ on:
       - 'benchmarks/ReviewCases/high_order_binary64_native_replay.py'
       - 'benchmarks/ReviewCases/qualified_release_*.py'
       - 'benchmarks/ReviewCases/f6_qualified_capture.py'
+      - 'benchmarks/ReviewCases/f7_matrix.py'
       - 'benchmarks/ReviewCases/euler_qualified_matrix.py'
   workflow_call:
 

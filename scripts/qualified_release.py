@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import struct
 import sys
 import tarfile
 import tempfile
@@ -400,6 +401,42 @@ def f6_methods(payload, files):
     return methods
 
 
+def time_word(time):
+    return str(int.from_bytes(struct.pack(">d", float(time)), "big"))
+
+
+def check_euler_boundary_schedule(case, run, row_id):
+    time = case["time"]
+    dt = Fraction(time["dt"])
+    steps = run["steps"]
+    integrator = time["integrator"]
+    labels = [0] if integrator == "fe" else [0, 1, 2, 3, 4]
+    require(time["policy"] == "fixed" and dt > 0 and len(steps) == time["steps"],
+            f"{row_id}: F8 fixed schedule differs from the packaged case")
+    for index, step in enumerate(steps):
+        start = index * dt
+        require(type(step["step"]) is int and step["step"] == index
+                and Fraction(step["start_time_exact"]) == start
+                and step["start_time_word"] == time_word(start) and step["dt_word"] == time_word(dt),
+                f"{row_id}: F8 native step schedule differs from the packaged case")
+        stages = step["native"]["stages"]
+        require(all(type(stage["label"]) is int for stage in stages)
+                and [stage["label"] for stage in stages] == labels,
+                f"{row_id}: F8 stage order differs from the packaged case")
+        for stage in stages:
+            label = stage["label"]
+            if label in {2, 4}:
+                require(stage["kind"] == "blend" and "boundary" not in stage,
+                        f"{row_id}: F8 invalid SSPRK3 blend stage")
+            else:
+                stage_time = start + {0: 0, 1: 1, 3: Fraction(1, 2)}[label] * dt
+                require("kind" not in stage and "boundary" in stage and stage["time_word"] == time_word(stage_time),
+                        f"{row_id}: F8 native stage time differs from the packaged case")
+    end = time["steps"] * dt
+    require(Fraction(run["time_exact"]) == end and run["time_word"] == time_word(end),
+            f"{row_id}: F8 final time differs from the packaged case")
+
+
 def euler_methods(payload, files):
     methods = {}
     for family, (kind, theorem, matrix_hash, cases_hash) in EULER_SCOPES.items():
@@ -414,7 +451,7 @@ def euler_methods(payload, files):
         require(hashlib.sha256(canonical_json(case_digests)).hexdigest() == cases_hash,
                 f"{family}: installed case bytes differ from the accepted fixtures")
         rows = [row for row in matrix["rows"] if row["kind"] == kind]
-        suffixes = (".json",) if family == "f7" else (".json", ".trace.json", ".verified.json")
+        suffixes = (".json", ".report.json") if family == "f7" else (".json", ".trace.json", ".verified.json")
         expected = {f"replay/{family}/{row['id']}{suffix}" for row in rows for suffix in suffixes}
         require(expected == {name for name in files if name.startswith(f"replay/{family}/")},
                 f"{family}: qualification receipts are incomplete or unexpected")
@@ -447,25 +484,34 @@ def euler_methods(payload, files):
                 require(argv == expected_argv and command["exit_code"] == 0,
                         f"{row_id}: receipt is missing a successful frozen command")
             if family == "f7":
-                report = receipt["result"]
+                verified = receipt["result"]
+                report_path = f"{stem}.report.json"
+                report = read_json(payload / report_path)
                 metrics = receipt["metrics"]
                 expected_row = row["expected"]
                 integrator = "forward-euler" if row["integrator"] == "fe" else row["integrator"]
-                require(receipt["kind"] == kind and is_hex(receipt["report_sha256"], 64)
-                        and report["status"] == "accepted" and report["verified"] is True
-                        and report["case_sha256"] == case_hash and report["executable_sha256"] == executable_hash
-                        and report["schema_version"] == 1 and report["dimension"] == row["dimension"]
-                        and report["integrator"] == integrator
-                        and report["requested_policy"] == report["actual_policy"] == row["policy"]
-                        and report["guarantee"] == "exact-real-fe-and-ssprk3-face-evidence"
-                        and report["steps_verified"] >= expected_row.get("minimum_steps", 1)
+                fields = {
+                    "status": "accepted", "case_sha256": case_hash, "executable_sha256": executable_hash,
+                    "schema_version": 1, "dimension": row["dimension"], "integrator": integrator,
+                    "requested_policy": row["policy"], "actual_policy": row["policy"],
+                    "probe_encoding": "ordered-coefficient-and-outcome-v1",
+                    "guarantee": "exact-real-fe-and-ssprk3-face-evidence",
+                    "steps_verified": len(report["steps"]),
+                }
+                require(receipt["kind"] == kind and receipt["report_sha256"] == files[report_path]["sha256"]
+                        and verified["verified"] is True
+                        and all(type(record[key]) is type(value) and record[key] == value
+                                for record in (report, verified) for key, value in fields.items())
+                        and fields["steps_verified"] >= expected_row.get("minimum_steps", 1)
                         and metrics["first_stop"] is None
                         and Fraction(metrics["recorded_time"]) == Fraction(expected_row["target_time"])
+                        and report["steps"][-1]["time_word"] == time_word(Fraction(expected_row["target_time"]))
                         and Fraction(metrics["stage_cfl"])
                             <= Fraction(expected_row.get("maximum_native_normalized_cfl", "1/2")),
                         f"{row_id}: missing accepted F7 replay at the declared scope")
-                details = {"level": report["guarantee"], "policy": report["actual_policy"],
-                           "integrator": integrator, "covered_steps": report["steps_verified"]}
+                details = {"level": verified["guarantee"], "policy": verified["actual_policy"],
+                           "integrator": integrator, "covered_steps": verified["steps_verified"],
+                           "report": report_path, "report_sha256": files[report_path]["sha256"]}
             else:
                 trace_file, verified_file = f"{stem}.trace.json", f"{stem}.verified.json"
                 trace = read_json(payload / trace_file)
@@ -475,7 +521,9 @@ def euler_methods(payload, files):
                 verified = read_json(payload / verified_file)
                 config = row["configuration"]
                 integrator = "forward-euler" if config["integrator"] == "fe" else config["integrator"]
-                require(trace["schema_version"] == verified["schema_version"] == 1
+                require(type(trace["schema_version"]) is type(verified["schema_version"]) is int
+                        and trace["schema_version"] == verified["schema_version"] == 1
+                        and type(run["prefix"]) is type(verified["steps_verified"]) is int
                         and trace["status"] == "complete" and verified["status"] == "verified"
                         and run["evidence"] == "per-step-real" and verified["level"] == "per-step-real-and-native-replay"
                         and run["case_sha256"] == case_hash and run["executable_sha256"] == executable_hash
@@ -489,6 +537,7 @@ def euler_methods(payload, files):
                         and trace["trace_sha256"] == verified["trace_sha256"] == hashlib.sha256(run_bytes).hexdigest()
                         and receipt["result"]["trace_file_sha256"] == files[trace_file]["sha256"],
                         f"{row_id}: missing verified F8 replay at the declared scope")
+                check_euler_boundary_schedule(read_json(payload / case_path), run, row_id)
                 details = {"level": verified["level"], "integrator": integrator,
                            "covered_steps": verified["steps_verified"], "exact_time": run["time_exact"],
                            "trace": trace_file, "trace_sha256": files[trace_file]["sha256"],
