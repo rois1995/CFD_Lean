@@ -3,7 +3,9 @@
 
 import argparse
 from copy import deepcopy
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -421,14 +423,76 @@ def check_schedule(data, run):
             if label in {2,4}:
                 assert stage["kind"] == "blend" and "boundary" not in stage
             else:
+                assert "kind" not in stage and "boundary" in stage, "native-fe-kind"
                 stage_time = start + {0:0,1:1,3:Q(1,2)}[label]*exact_dt
                 assert Q(decode(stage["time_word"])) == stage_time, "native-stage-time"
     final = time["steps"]*exact_dt
     assert Q(run["time_exact"]) == Q(decode(run["time_word"])) == final, "schedule-end"
 
 
+# Independently rounded to a finer grid than the driver's maximum of 320 bits.
+AUDIT_GRID = 2**400
+
+
+def audit_sum(terms, offset=0):
+    lo = math.floor(offset*AUDIT_GRID)
+    hi = math.ceil(offset*AUDIT_GRID)
+    for coefficient, (left,right) in terms:
+        if coefficient < 0:
+            left, right = right, left
+        lo += math.floor(coefficient*left*AUDIT_GRID)
+        hi += math.ceil(coefficient*right*AUDIT_GRID)
+    return Q(lo,AUDIT_GRID), Q(hi,AUDIT_GRID)
+
+
+@lru_cache(maxsize=4096)
+def audit_log(value):
+    assert value > 0
+    with localcontext() as ctx:
+        ctx.prec = 140
+        ctx.rounding = ROUND_FLOOR
+        low = Decimal(value.numerator)/Decimal(value.denominator)
+        ctx.rounding = ROUND_CEILING
+        high = Decimal(value.numerator)/Decimal(value.denominator)
+        # Decimal.ln rounds to nearest. Monotonicity and the adjacent decimals bound the result.
+        lo = Q(low.ln().next_minus()) if low != 1 else Q(0)
+        hi = Q(high.ln().next_plus()) if high != 1 else Q(0)
+    return Q(math.floor(lo*AUDIT_GRID),AUDIT_GRID), Q(math.ceil(hi*AUDIT_GRID),AUDIT_GRID)
+
+
+@lru_cache(maxsize=4096)
+def audit_thermo(gamma, u):
+    rho, mx, my, _ = u
+    p = pressure(gamma,u)
+    s = audit_sum(((1,audit_log(p)),(-gamma,audit_log(rho))))
+    pressure_factor = (gamma-1)/p
+    kinetic = (mx*mx+my*my)/(2*rho)
+    constant = (gamma-pressure_factor*kinetic,pressure_factor*mx,pressure_factor*my,-pressure_factor*rho)
+    return s, constant
+
+
+def audit_pair(gamma, u, vector):
+    s, constant = audit_thermo(gamma,u)
+    return audit_sum(((-vector[0],s),),sum(a*b for a,b in zip(constant,vector,strict=True)))
+
+
+def audit_eta(gamma, volumes, states):
+    return audit_sum((-volume*state[0],audit_thermo(gamma,state)[0])
+                     for volume,state in zip(volumes,states,strict=True))
+
+
+def check_box(box, name, witness=None):
+    lo, hi = Q(box["lower"]), Q(box["upper"])
+    assert lo <= hi, f"entropy-interval-order:{name}"
+    if witness is not None:
+        assert lo <= witness[1] and witness[0] <= hi, f"entropy-interval-state:{name}"
+
+
 def check_entropy_ledger(ref, dt, weights):
     stages = [x for x in ref["stages"] if "time_remainder" in x]
+    check_box(ref["observed_entropy_balance"],"observed-balance")
+    for box in ref["integrated_patch_entropy"]:
+        check_box(box,"integrated-patch")
     remainder = sum(w*Q(x["time_remainder"]["upper"]) for w,x in zip(weights,stages,strict=True))
     dissipation = sum(w*max(0,Q(x["interior_dissipation"]["lower"])) for w,x in zip(weights,stages,strict=True))
     assert Q(ref["remainder_upper"]) == remainder, "entropy-remainder"
@@ -491,24 +555,33 @@ def check_exact_reference(row,run):
             assert amounts(state) == list(map(Q,reference_stage["amount_before"]))
             assert reference_stage["input_sha256"] == exact_hash(state)
             assert all(q[0] > 0 and pressure(gamma,q) > 0 for q in state)
+            entropy_before = audit_eta(gamma,volumes,state)
+            check_box(reference_stage["entropy_before"],"stage-before",entropy_before)
             net = [[Q(0) for _ in range(4)] for _ in volumes]
+            dissipation = []
             rates = [Q(0) for _ in volumes]
             patches = [[Q(0) for _ in range(4)] for _ in run["patches"]]
             for (owner, neighbour, area), face in zip(interior,model_stage["interior"],strict=True):
                 coefficient, = exact_words([face["coefficient_word"]])
-                flux = rusanov_flux(gamma,area,state[owner],state[neighbour],coefficient)
+                l, r = state[owner], state[neighbour]
+                flux = rusanov_flux(gamma,area,l,r,coefficient)
+                jump = (gamma-1)*sum(a*(y-x) for a,x,y in zip(area,l[1:-1],r[1:-1],strict=True))
+                dissipation.append((1,audit_sum(((1,audit_pair(gamma,l,flux)),(-1,audit_pair(gamma,r,flux))),jump)))
                 for k, value in enumerate(flux):
                     net[owner][k] += value
                     net[neighbour][k] -= value
                 rates[owner] += coefficient
                 rates[neighbour] += coefficient
             exact_boundary = []
+            patch_entropy = [[] for _ in run["patches"]]
             for (owner, patch_index, area),face in zip(exterior,model_stage["boundary"],strict=True):
                 coefficient, = exact_words([face["coefficient_word"]])
                 samples = {sample["field"]:Q(decode(sample["word"])) for sample in face["samples"]}
                 check_branch(gamma,area,state[owner],specification[run["patches"][patch_index]],samples,face["branch"])
                 flux = flux_oracle(gamma,area,state[owner],face["branch"],samples,coefficient)
                 exact_boundary.append(list(flux))
+                potential = (gamma-1)*sum(a*m for a,m in zip(area,state[owner][1:-1],strict=True))
+                patch_entropy[patch_index].append((1,audit_sum(((1,audit_pair(gamma,state[owner],flux)),),-potential)))
                 for k,value in enumerate(flux):
                     net[owner][k] += value
                     patches[patch_index][k] += value
@@ -517,12 +590,26 @@ def check_exact_reference(row,run):
             assert patches == [list(map(Q,flux)) for flux in reference_stage["patch_transfers"]]
             rates = [rate/(2*volume) for rate,volume in zip(rates,volumes,strict=True)]
             assert rates == list(map(Q,reference_stage["local_rate"])) and dt*max(rates) <= limit
+            before = state
             state = [tuple(x-dt*y/volume for x,y in zip(u,residual,strict=True))
-                     for u,residual,volume in zip(state,net,volumes,strict=True)]
+                     for u,residual,volume in zip(before,net,volumes,strict=True)]
+            entropy_after = audit_eta(gamma,volumes,state)
+            check_box(reference_stage["entropy_after"],"stage-after",entropy_after)
+            check_box(reference_stage["interior_dissipation"],"interior-dissipation",audit_sum(dissipation))
+            for box, terms in zip(reference_stage["patch_entropy"],patch_entropy,strict=True):
+                check_box(box,"patch",audit_sum(terms))
+            # The Bregman remainder uses the gradient at the before state.
+            remainder_terms = [(1,entropy_after),(-1,entropy_before)]
+            for volume,u,v in zip(volumes,before,state,strict=True):
+                delta = tuple(y-x for x,y in zip(u,v,strict=True))
+                remainder_terms.append((-volume,audit_pair(gamma,u,delta)))
+            remainder = audit_sum(remainder_terms)
+            check_box(reference_stage["time_remainder"],"time-remainder",remainder)
             assert reference_stage["output_sha256"] == exact_hash(state)
             assert amounts(state) == list(map(Q,reference_stage["amount_after"])), "exact-amount-after"
             assert all(q[0] > 0 and pressure(gamma,q) > 0 for q in state)
         assert ref["output_sha256"] == exact_hash(state)
+        check_box(ref["entropy_at_final"],"step-final",audit_eta(gamma,volumes,state))
         previous_output = native[-1]["output_words"]
     assert run["final_words"] == previous_output
 
@@ -767,6 +854,23 @@ def check_independent_mutations(row, original):
         ref = run["steps"][0]["reference"]
         ref["certified_entropy_balance_upper"] = str(Q(ref["certified_entropy_balance_upper"])+1)
 
+    def wrong_fe_kind(run):
+        run["steps"][0]["native"]["stages"][0]["kind"] = "blend"
+
+    def inverted_stage_entropy(run):
+        run["steps"][0]["reference"]["stages"][1]["entropy_before"] = {"lower":"123","upper":"-123"}
+
+    def inverted_step_entropy(run):
+        ref = run["steps"][0]["reference"]
+        for bounds in (ref["entropy_at_final"],ref["observed_entropy_balance"]):
+            bounds["lower"], bounds["upper"] = "-123", "-124"
+
+    def shifted_entropy(run):
+        ref = run["steps"][0]["reference"]
+        for bounds in (ref["stages"][0]["entropy_before"],ref["entropy_at_final"]):
+            for end in ("lower","upper"):
+                bounds[end] = str(Q(bounds[end])+100)
+
     def crossing_patch(run):
         stage = next(x for step in run["steps"] for x in step["native"]["stages"] if x.get("time_word") == word(1/4))
         stage["patch_transfer_words"][run["patches"].index("east")] = [word(123)]*4
@@ -776,7 +880,10 @@ def check_independent_mutations(row, original):
         "channel-2d-ssprk3": [(time_word,"native-stage-time"), (amount_after,"exact-amount-after"),
             (patch_integral,"native-patch-integral"), (rate,"native-cell-rates"),
             (native_amount,"native-amount-after"), (signed_defect,"native-signed-defect"),
-            (entropy_upper,"entropy-certified-upper")],
+            (entropy_upper,"entropy-certified-upper"), (wrong_fe_kind,"native-fe-kind"),
+            (inverted_stage_entropy,"entropy-interval-order:stage-before"),
+            (inverted_step_entropy,"entropy-interval-order:step-final"),
+            (shifted_entropy,"entropy-interval-state:stage-before")],
         "vortex-16-exact": [(crossing_patch,"native-patch-words")],
     }
     rejected = []
