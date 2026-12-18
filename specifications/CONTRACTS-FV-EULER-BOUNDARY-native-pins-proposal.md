@@ -15,7 +15,7 @@ It covers only the exact byte changes in the preview with SHA-256
 ## Principles compliance
 
 This transition follows [Principles 1–3 and 6](../roadmap/PRINCIPLES.md)
-and the [contract-first sequencing](../roadmap/SEQUENCING.md).
+and [Sequencing §6, Boundary-condition framework](../roadmap/SEQUENCING.md#6-boundary-condition-framework).
 Its scope is driver dispatch and parser reuse. The generic reconstruction,
 lift, transfer, scatter, limiter and time layers retain their existing code.
 
