@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell
+import CFDLean.Schemes.Boundary.Stationary
 
 /-! Integrated wall transfers in the conserved Euler coordinates. -/
 
@@ -84,6 +85,28 @@ private theorem reflect_pressure (gamma : ℝ) (area : Area ℝ) (u : State ℝ)
     (u 2 - q * area.2) * (u 2 - q * area.2)) / (2 * u 0)) = pressure gamma u
   rw [squared]
   rfl
+
+theorem reflectedState_involutive (area : Area ℝ) (u : State ℝ)
+    (hA : areaSquare area ≠ 0) : reflectedState area (reflectedState area u) = u := by
+  let ghost := reflectedState area u
+  change state (ghost 0)
+    (ghost 1 - (2 * normalMomentum ghost area / areaSquare area) * area.1)
+    (ghost 2 - (2 * normalMomentum ghost area / areaSquare area) * area.2) (ghost 3) = u
+  rw [show normalMomentum ghost area = -normalMomentum u area from reflect_normal _ _ hA]
+  funext k
+  fin_cases k
+  · rfl
+  · change (u 1 - (2 * normalMomentum u area / areaSquare area)*area.1) -
+      (2 * (-normalMomentum u area) / areaSquare area)*area.1 = u 1
+    ring
+  · change (u 2 - (2 * normalMomentum u area / areaSquare area)*area.2) -
+      (2 * (-normalMomentum u area) / areaSquare area)*area.2 = u 2
+    ring
+  · rfl
+
+theorem pressureWall_agrees_M4 (p : ℝ) (area : Area ℝ) :
+    let traction := CFDLean.Boundary.pressureTransfer p ![area.1, area.2, 0]
+    pressureWall p area = state (traction 0) (traction 1) (traction 2) (traction 4) := rfl
 
 theorem pressureWall_reverse (p : ℝ) (area : Area ℝ) :
     pressureWall p (-area.1, -area.2) = -pressureWall p area := by
