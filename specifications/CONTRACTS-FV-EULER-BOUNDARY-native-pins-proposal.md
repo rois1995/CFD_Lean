@@ -14,6 +14,11 @@ It covers only the exact byte changes in the preview with SHA-256
 
 ## Principles compliance
 
+This transition follows [Principles 1–3 and 6](../roadmap/PRINCIPLES.md)
+and the [contract-first sequencing](../roadmap/SEQUENCING.md).
+Its scope is driver dispatch and parser reuse. The generic reconstruction,
+lift, transfer, scatter, limiter and time layers retain their existing code.
+
 The two driver successors import the physical boundary entry point,
 route the dedicated F8 verification and face-control flags, and select
 the physical route from the raw case header before F7 and legacy dispatch.
