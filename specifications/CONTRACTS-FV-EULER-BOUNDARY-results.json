@@ -6,7 +6,7 @@
       "id": "F8-GEOMETRY",
       "stage": "8A",
       "claim": "Oriented geometry and patch partition bind every actual external incidence.",
-      "hypotheses": "Validated closed fixed-volume strip or indexed cell field. Every boundary incidence has one owner and patch.",
+      "hypotheses": "Exact decoded edge/volume verification of planar scoped cells or the bounded line with outward end areas. Actual owner and patch partition. Zero transverse momentum and allowed exterior velocity on the line.",
       "level": "exact-real-and-decoded-geometry",
       "sources": [
         "M4b component assembly",
@@ -17,7 +17,9 @@
       ],
       "planned_declarations": [
         "CFDLean.Exec.FV.Contracts.EulerBoundary.patchPartition_sound",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees"
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.checkedGeometry_incidentEdges",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerTableau_agrees"
       ],
       "route": [
         "fv1d",
@@ -149,7 +151,7 @@
       "id": "F8-ENTROPY",
       "stage": "8C",
       "claim": "Exact reconstructed steps satisfy the fully discrete signed entropy budget with outward patch contributions and Bregman time remainder.",
-      "hypotheses": "Gamma > 1, positive decoded volumes, closed metric, admissible exact inputs and FE/blended outputs, F7-conditioned interior face inequalities. External samples and dt are decoded from native words.",
+      "hypotheses": "Gamma > 1, checked volumes and closure, independently admissible exact and native stage inputs and outputs, area-vector F7 inequalities with the same decoded prepared coefficients, valid exact-stage branch and shared decoded external samples and fixed times.",
       "level": "exact-real-on-replayed-steps",
       "sources": [
         "SV25 (19), (28)-(30), (35)",
@@ -190,7 +192,7 @@
       "id": "F8-WINDOW",
       "stage": "8C",
       "claim": "A positive fixed-schedule ancestor check establishes discrete measurement-window independence of the external data.",
-      "hypotheses": "First-order FV, fixed common dt and effective stencil, equal initial words on all ancestors and no touched external incidence at any relevant stage.",
+      "hypotheses": "Two successful first-order runs on the same line mesh, fixed schedule and rules, equal initial words on all ancestors and equal local preparation inputs there, no external read on any backwards FE visit.",
       "level": "exact-discrete-dependency",
       "sources": [
         "F6 moving shock fixture",
@@ -224,7 +226,7 @@
       "id": "F8-EXEC",
       "stage": "8D",
       "claim": "Native verification binds the exact case, geometry, executable, outward transfers, regime decisions and SSP stage timeline.",
-      "hypotheses": "Supported physical case, bounded trace, version 1 evidence, no silent fallback. Native component and reference quantities are distinct.",
+      "hypotheses": "Supported fixed-schedule physical case, bounded trace, version 1 evidence, explicit success/refusal and separate native and exact identities.",
       "level": "native-replay",
       "sources": [
         "F6 native replay",

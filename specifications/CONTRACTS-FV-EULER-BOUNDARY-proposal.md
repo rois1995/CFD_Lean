@@ -28,7 +28,7 @@ transfer in addition to the existing state-pair realization. Preserve
 the old state-pair dispatch by proving the specialization. The
 line is a bounded Euler mesh view, with the three conserved coordinates
 embedded into the common planar formulas with zero transverse momentum.
-Prove the coordinate correspondence to the existing Euler 1D model.
+Prove the coordinate correspondence to the existing Euler 1D model through the complete update.
 The indexed route provides volumes, incidences and named patches. Keep
 the existing copy-owner and periodic dispatch defaults.
 
@@ -91,8 +91,27 @@ exactly one existing patch name and one finite sample coordinate. Require
 agreement with the face midpoint in the scoped strip, box and channel
 geometry. Two different patch incidences at a corner remain separate.
 An aggregate over each patch partitions the outward sum exactly.
-Validation applies to the decoded words. Refuse inconsistent or
-duplicated incidences.
+Validate the decoded words against the geometric edges themselves.
+For indexed cells, require counterclockwise nondegenerate quadrilaterals
+in the declared rectangle or shear view. The edge from vertex P to Q
+has outward area (Q_y−P_y, P_x−Q_x). Check volume by the signed polygon
+area, each shared edge against the two oppositely ordered cell edges,
+and each unpaired edge against exactly one external record with its
+actual owner, area, and midpoint. Check that the supplied edge sets
+exhaust the cell edges. Refuse wrong orientation, a missing or
+duplicated incidence, and a non-closed cell. Include a mutation that
+negates every interior and boundary area, preserving cell closure but
+violating the geometric orientation.
+
+The bounded line has faces x_j = lo + j dx, positive cell measure dx,
+interior faces oriented to the right, and left/right exterior areas
+(−1,0) and (1,0). Its source mesh is a line with area-vector coordinates,
+independent of any auxiliary top/bottom edges. Bind the embedding
+J(ρ,m,E)=(ρ,m,0,E) to pressure, area-scaled endpoint coefficients,
+physical and Rusanov flux, boundary transfers, ordered scatter, FE
+advance and the SSPRK3 blends. Inward and far-field data on this route
+must have zero transverse velocity. Prove that the successive
+transverse momentum coordinates remain zero.
 
 ### F8-WALL
 
@@ -113,8 +132,9 @@ For the boundary transfer F̂_A prove that w·F̂_A − ψ_A equals
 (γ−1)ρ(v·A)(p*/p−1). The direct contribution vanishes and the
 reflected contribution is nonnegative under the stated speed
 condition. Demonstrate tangential consistency and the sign reversal
-under orientation for the pressure transfer. Check a wall with a
-nonzero applied momentum transfer.
+under orientation for the pressure transfer. Check walls with nonzero applied momentum and both signs of vₙ.
+For inward reflection the pressure correction is strictly negative
+in the frozen control and the entropy contribution is positive.
 
 ### F8-OPEN
 
@@ -143,8 +163,10 @@ For the mixed velocity use v_b + ((v−v_b)·A)A/(A·A). Prove its normal
 and tangential identities. For subsonic outflow the difference from
 the owner flux has only the momentum component (p_b−p)A. Prove uniform
 compatible-state consistency, and verify the actual energy flux when
-p_b differs from p. Keep the boundary transfer and characteristic
-or reference-state interpretations separate.
+p_b differs from p. Check outgoing prescribed velocity and inward subsonic prescribed
+velocity as two independent incompatible supersonic-inflow inputs.
+Keep characteristic interpretation and the realized transfer scoped
+to these explicitly validated branch conditions.
 
 ### F8-COMPONENTS and F8-ENTROPY
 
@@ -177,28 +199,97 @@ can transport entropy into the domain. A positive upper budget
 certifies a bound of that size. The paper's stronger a priori
 estimates over arbitrary open-boundary runs remain conditional.
 
-Replay the exact real stencil from each decoded native step input and
-the recorded native timestep. Bind every stage and resolved external
-state, transfer, regime, area and patch. Verify the input and output
-digests with the same byte-order conventions as F7. The native
-checker also recomputes the original binary64 update and compares
-words. Decoded arithmetic defects and empirical vortex measurements
-have separate results from the per-step real certificate. An
-inconclusive enclosure yields no accepted entropy interval.
+Replay one exact real tableau from each decoded native whole-step
+input. Use the same decoded timestep and the FE labels of the native
+tableau. Native stage times use the existing time arithmetic, and the
+reference uses t, t+Δt and t+Δt/2 in exact arithmetic. The certified
+fixed schedules require equality to the respective decoded native
+stage words. Sample each exterior expression once at its actual
+native stage time and face midpoint. Use the decoded *primitive
+sample words* as the exact reference data at that same label.
+For required fields, verify the sample came from the case expression
+and reconstruct conservative exterior values separately in each
+arithmetic. Each exact FE stage uses its own exact state for pressure,
+reflected wall pressure, open flow signs and the sonic comparisons.
+For certified replay the recorded native branch must agree with the
+exact-stage branch and each must satisfy the required domain and
+branch predicates. The third exact Euler stage uses the preceding
+exact blends. Every native FE or blend uses its own native predecessor
+and is replayed with the original operation order.
+
+Interior and far-field Rusanov transfers use frozen binary64 area
+coefficients α_A from preparation on the native FE state. Decode each
+coefficient to the exact reference, pair it with the exact states and
+the actual integrated area A, and check the same bar-state inequality
+using (A,α_A) directly. This equals the unit-normal inequality under
+positive rescaling by |A| and needs no normalization or square root
+in the rational check. The checked coefficient word and area identify
+the scalar multiplying the conserved jump in the transfer scattered
+by the kernel. For reflected walls and symmetry use the decoded
+native reflected coefficient in p* = p + ρ((v·A)²+α_A(v·A))/(A·A),
+evaluated on the exact FE state in the reference. Explicitly require
+α_A ≥ |v·A| and p* > 0 there and on the decoded native FE inputs.
+A failed or ambiguous domain, branch, coefficient, or entropy check
+cannot certify that stage.
+
+Use one coefficient per actual incidence for the controller. Interior,
+far-field and reflection use the actual prepared Rusanov coefficient.
+Direct-pressure walls and both outflow regimes use the owner endpoint
+area coefficient |v·A|+|A|√(γp/ρ). For subsonic inflow use the maximum
+of owner and mixed-state endpoint coefficients, and for supersonic
+inflow the maximum of owner and full-state endpoint coefficients.
+These direct-transfer rates are diagnostic CFL restrictions. Output
+admissibility is separately checked after each FE update and blend on
+both routes. The normalization is Δt times the maximum over cells of
+the sum of incident α_A divided by 2V, with one contribution per side.
+Test the native and exact inequalities with the decoded chosen rates
+and the stage cap; neither grants positivity by itself.
+
+Bind the two input and output identities separately, including the
+exact FE and final tableau output hashes over the signed reduced
+rational coordinates and the exact quantities entering the signed
+certified budgets. For native stages bind the binary64 FE/blend inputs
+and outputs leaf for leaf in the existing F7 byte order and recompute
+the native transfer and update words. The logged boundary branch,
+sample words, coefficient, transfer, patch and orientation refer to
+the same incidence, label and timestep as the update. Exact rational
+state hashes use the existing F7 binary rational encoding in cell
+order over all four coordinates. Each rational has a sign byte then
+length-prefixed little-endian absolute numerator and positive
+denominator, with four-byte little-endian length and one zero byte
+for zero. The line's transverse coordinate in this digest is zero.
+Decoded arithmetic defects and empirical vortex measurements are
+separate from the per-step real certificate. An inconclusive enclosure
+yields no accepted entropy interval.
 
 ### F8-WINDOW
 
 For a fixed step schedule, iteratively take the backwards dependencies
 of the measured cells, one owner/neighbor incidence per FE stage.
-Blends take the union of their operands' dependencies. If the set
-touches neither external incidence at any relevant stage, equal
-initial words on the ancestor cells imply equal computed window
-values for any changed exterior data. Use the same step times and
-preparations in the compared executions. Adaptive global rates may
-change the schedule, so this independence certificate is conditional
-on a fixed shared schedule. Bind the measurement faces, stored
-physical time (exact sum of step words), and overlap with the explicit
-moving-shock location. Expose both admitted and refused windows.
+Blends take the union of their operands' dependencies. Start at the
+requested final cells. At each backward FE visit, refuse if the
+*output cells being visited* include an owner of a boundary incidence.
+Otherwise add both endpoints of every interior incidence used to
+update those cells. In the final initial ancestor set a boundary
+owner on its own does not indicate a boundary read. If both executions
+produce the measured state with the same mesh, fixed timestep words,
+stage rules and locally computed interior coefficients, and the
+guard passes, then equality of initial words on all ancestors
+implies equality of the final measurement words. If a local rule
+consults any additional preparation, require equality of that input
+in the cone at its actual FE label. A global refusal can still end
+either execution. The conclusion compares successful executions.
+
+Use zero-based faces and cells, with the time exact sum of step words.
+For the 128-cell fixture, cells [48,80) bounded by faces (48,80)
+have initial ancestors [32,96) after 16 FE steps and no boundary
+read. The wide control uses cells [4,124) and faces (4,124);
+its backward traversal reads exterior on the fifth visit. Require
+the F6 rational front x=t to stay strictly between the two recorded
+faces for the entire [0, t_final] interval, checked at both endpoints
+for the affine trajectory. At t_final=1/16 the front is at face 65.
+Record the F6 rational reference gamma and conservative states apart
+from the actual decoded initialization words. Expose both admitted and refused windows.
 The claim concerns discrete boundary influence and the validity
 metadata for a later PDE comparison. It does not assert an exact
 PDE solution class, uniqueness or an error estimate.
@@ -208,11 +299,11 @@ PDE solution class, uniqueness or an error estimate.
 The opt-in selector is `boundary_condition.kind = "euler-physical-v1"`.
 Use `mesh.kind = "bounded-1d"` with uniform faces and named ends in
 schema 1, and `indexed-2d` with named boundary incidences and
-sample coordinates in schema 2. First-order Euler uses existing
-time controls with FE or SSPRK3. The opted-in fixed schedule takes
-explicit dyadic `dt` and `steps` as in the indexed benchmark, with
-a checked `cfl_max` on all stages. Adaptive time uses the existing
-controller and excludes the independence check without a fixed schedule.
+sample coordinates in schema 2. First-order Euler uses FE or SSPRK3 with an opted-in fixed schedule
+of explicit dyadic `dt` and `steps` as in the indexed benchmark, with
+a checked `cfl_max` on all FE stages. The F8 physical selector rejects
+adaptive time. Existing adaptive configurations on historical routes
+remain part of preservation checks.
 Physical tags are `slip-wall`,
 `symmetry`, `open`, `far-field`; the wall realization is
 `pressure` or `reflected-rusanov`. For open patches supply
@@ -236,10 +327,20 @@ wave-bound and greedy routes. F8's opt-in physical route uses
 endpoint coefficients on interior Rusanov faces. Existing F6 and
 MD64 traces keep their owners and limits.
 
-Pin the source successors of `FVMain.lean`, `FV2Main.lean` and the
-affected case readers before changing dispatch. Maintain exact
-historical source projection, frozen theorem types, comparator
-bindings and archive checks. Cover every opt-in with both native
+Pin the source successors before changing dispatch. Expected pinned
+entry edits are the new import and opt-in main/case dispatch in
+`FVMain.lean` and `FV2Main.lean`, and exposure of unchanged read
+functions plus optional sample-coordinate decoding in
+`CaseFile/Indexed.lean`. The latter extension must leave the
+legacy decoding entry and accepted input field sets unchanged.
+Read the opt-in flag from the raw case header before invoking the
+legacy parser. Keep `CaseFile.lean`, `CaseFile/Planar.lean`,
+`CaseFile/Schema.lean` and `FV1DUnifiedDriver.lean` byte-pinned.
+One exact source-successor projection removes the F8 dispatch
+to recover the F7 source bytes before all historical pin checks.
+Include all F7 policy selectors and their face and run verifier
+paths in preservation checks. Maintain frozen theorem types,
+comparator bindings and archive checks. Cover every opt-in with both native
 dispatch and independent release tests. The docs describe the
 migration with defaults preserved. A source build and an isolated
 installation are distinct from production qualification.
@@ -263,22 +364,42 @@ identity on the real reference. The empirical allowance for a
 native component residual is 2⁻³⁶ times
 1 + |M_old| + |M_new| + Δt Σₚ,ⱼ ωⱼ |Bₚ,ⱼ| for each conservative
 component. It reserves margin for the bounded reduction and SSP
-sum levels on the fixture sizes, while rejecting the specified
-pressure and energy mutations. Independent recomputation of selected
+sum levels on the fixture sizes. Independently validate the
+flux and updates to catch a self-consistent wrong transfer; the
+balance defect alone would accept that update. Independent recomputation of selected
 binary64 words uses exact equality with the documented operation
 order. Outward closed-form logarithm enclosures use F7 precision
 160 then 320; zero checks use proven identities. Open interval bounds
 and the Bregman remainder are reported independently. An interval
 overlap that prevents the required conclusion is `inconclusive`.
-The time identity is exact for fixed dyadic certified cases. Report
-scaled L1 comparison to vortex reference at the same time and
-refinements as measurements. The vortex campaign has no PDE
-accuracy acceptance threshold.
+The time identity is exact for fixed dyadic certified cases.
+Require a nonzero FE time remainder and an outward signed patch
+budget in the switch run: in its first east FE evaluation each
+east cell gives R_i = Δt b_i = 1/262144. The total is 1/65536.
+Check these rational values are enclosed by the independently
+computed global and east-patch intervals. The west and wall
+contributions there are zero. Freeze the face, state, and
+transfer oracle and each negative target in the matrix.
+
+For the vortex sample the analytic primitive at each cell
+centroid for initialization (t=0) and final comparison (t=1/2),
+and evaluate exact boundary data at edge midpoints and actual
+FE times. Use standard binary64 π = 0x400921fb54442d18.
+The density metric is Σ V|ρ−ρ_ref| / Σ V. On centres x<7/4,
+measure Σ V|p−p_ref| / Σ V on that subset and reflected
+amplitude max|p−p_ref| there. Record native stage patch
+integrals and final profiles for both data choices at both
+resolutions. Keep the four vortex cases at empirical level
+and impose no PDE accuracy threshold.
 
 Use Linux x86_64, one installed verifier worker, 4 GiB no swap
 per matrix row, and 16 GiB no swap for Lean build and comparator.
 Freeze row deadlines at 600 s for certified short runs and 1800 s
-for the vortex observation. The common 256-cell, 256-step and
+for the vortex observation, inclusive of generation, requested replay,
+mutation setup, independent oracle and receipt write for that row.
+Resource exhaustion and unresolved intervals are separate failed
+outcomes for required certified rows. Neither counts as a passed
+negative unless that exact classified outcome was explicitly required. The common 256-cell, 256-step and
 64 MiB report caps bound replay and IO cost. Alternate failed
 experimental routes keep classified first rejection and any covered
 prefix. All new native controls run in an isolated installation from
