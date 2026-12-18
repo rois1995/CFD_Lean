@@ -1,6 +1,7 @@
 """Build, inventory elaborated mathematical declarations, and verify the frozen contracts."""
 from fractions import Fraction
 import difflib
+from functools import lru_cache
 import hashlib
 import importlib.util
 import json
@@ -394,8 +395,61 @@ def f7_pre_native(path, active):
     return predecessor
 
 
+F8_NATIVE_BASE = "75d3cce5d4cebe28548b59f3af66fbb49c5c4daf"
+F8_NATIVE_FREEZE = "e57fd499c7203e8503bb7951adff571fbaa191e7"
+F8_NATIVE_SOURCE = "01d24e5981d46e5b6b7379dd2230bb4f70c6ed84"
+F8_NATIVE_PROPOSAL = "9aaa1ddb9009b46f4528841e75b49036b5154eb4"
+F8_NATIVE_AMENDMENT = "specifications/CONTRACTS-FV-EULER-BOUNDARY-native-pins-proposal.md"
+F8_NATIVE_RECORD = "reviews/CONTRACTS/FV-EULER-BOUNDARY-Native-Pins-Freeze.md"
+F8_NATIVE_PINS = {
+    "FVMain.lean": ("d4494b1c25fc36a3cc163a56949d461321218a825f89d0acb42ba5eb63fdd00d",
+                    "12ef183f8cb92789b35790dac9c55f7f11255a6354ad7dfc2f83890606acacc7"),
+    "FV2Main.lean": ("98686391e34358d0ecdd865ef8cbccefea7c44211892520b5aa7746a7af71184",
+                     "d6c26f750f8f541586e1eac45fb63dbab897cc402215b445132974ce149ed754"),
+    "CaseFile/Indexed.lean": ("a2dd356fdcfeb8c28823b8fa3bd58f5ac8217e34ce475e6142476c0d0f16617f",
+                              "cfbb11b2a3c33ed7c4010c189239c8205a2a30f12696681964dcb8dbbf3270dd"),
+}
+
+
+def f8_pre_native(path, active):
+    pin = F8_NATIVE_PINS.get(path)
+    if not pin:
+        return active
+    check_f8_native_record()
+    if hashlib.sha256(active).hexdigest() != pin[1] or active != git_blob(F8_NATIVE_SOURCE, path):
+        raise ValueError(f"F8 active source differs from its reviewed successor: {path}")
+    prior = git_blob(F8_NATIVE_BASE, path)
+    if hashlib.sha256(prior).hexdigest() != pin[0]:
+        raise ValueError(f"F8 predecessor differs from its reviewed SHA-256: {path}")
+    return prior
+
+
+@lru_cache(maxsize=1)
+def check_f8_native_record():
+    proposal_prefix = "specifications/CONTRACTS-FV-EULER-BOUNDARY-"
+    for suffix in ("proposal.md", "matrix.json", "results.json"):
+        path = proposal_prefix + suffix
+        if (ROOT / path).read_bytes() != git_blob(F8_NATIVE_PROPOSAL, path):
+            raise ValueError(f"F8 frozen proposal differs from its reviewed source: {path}")
+    record = (ROOT / F8_NATIVE_RECORD).read_bytes()
+    if ((ROOT / F8_NATIVE_AMENDMENT).read_bytes() != git_blob(F8_NATIVE_FREEZE, F8_NATIVE_AMENDMENT)
+            or record != git_blob(F8_NATIVE_SOURCE, F8_NATIVE_RECORD)
+            or F8_NATIVE_FREEZE.encode() not in record):
+        raise ValueError("F8 native transition differs from its independent freeze")
+    for ancestor, descendant in zip(
+            (F8_NATIVE_BASE, F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE),
+            (F8_NATIVE_PROPOSAL, F8_NATIVE_FREEZE, F8_NATIVE_SOURCE, "HEAD"), strict=True):
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
+
+
+def check_f8_native_source_pins():
+    check_f8_native_record()
+    for path in F8_NATIVE_PINS:
+        f8_pre_native(path, (ROOT / path).read_bytes())
+
+
 def read_source(path):
-    return f7_pre_native(path, (ROOT / path).read_bytes())
+    return f7_pre_native(path, f8_pre_native(path, (ROOT / path).read_bytes()))
 
 
 def check_f7_native_source_pins():
@@ -406,7 +460,7 @@ def check_f7_native_source_pins():
                                  (F7_NATIVE_SOURCE, "HEAD")):
         subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
     for path in F7_NATIVE_PINS:
-        active = (ROOT / path).read_bytes()
+        active = f8_pre_native(path, (ROOT / path).read_bytes())
         if active == git_blob(F7_NATIVE_BASE, path) or f7_pre_native(path, active) != git_blob(F7_NATIVE_BASE, path):
             raise ValueError(f"F7 native driver differs from its exact successor pin: {path}")
     for path in F7_RETAINED_SOURCES:
@@ -583,6 +637,7 @@ def md64_pre_block_source(path, active):
 
 
 def check_md64_native_source_pins():
+    check_f8_native_source_pins()
     check_f7_native_source_pins()
     check_f6_native_source_pins()
     if (read_source(MD64_NATIVE_AMENDMENT) != git_blob(MD64_NATIVE_AMENDMENT_FREEZE, MD64_NATIVE_AMENDMENT)
