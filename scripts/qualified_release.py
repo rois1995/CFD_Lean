@@ -6,8 +6,12 @@ from fractions import Fraction
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
+import struct
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -49,6 +53,29 @@ F6_CHECKERS = {
     ("fv2d", "burgers"): "certifyBurgersCartesianSegments_sound",
     ("fv2d", "euler"): "certifyEulerCartesianSegments_sound",
 }
+EULER_SCOPES = {
+    "f7": ("certificate", "CFDLean.Exec.FV.Contracts.EulerFace.verifyRun_sound",
+           "cd62576ff331e0915db8c6bc22b5b219ba505596741bdb8f40ea95d33e5656b5",
+           "08f731818d55730aa9dff28c671b58636f1d46f3594b679d2e1187f7e352baee"),
+    "f8": ("certified", "F8Driver.verifyBoundaryRun_sound",
+           "ca52ecd1957fd0072a6ea81d79baae822b1bed98ccfd3a1b0c5de2d9c0b0a102",
+           "ee97c2daf0d90a82e9247982c8b5948ea200672958dcb3a055777f3850ed4eb8"),
+}
+
+EULER_REVIEWS = {
+    "f7": ("e46bfb6d7b3bcc340eaa96f27f84b9fe871f8e76", "848df82a6d45fcc9087effd757c2d63a2cafc143e0db10b33e9a6b5e24cf15f8"),
+    "f8": ("710824e6eb052f691ba274d0ac0df3f9c25d10d9", "8998f8b6b833cd370ad2c818a8db3dbf559b630a5a20ce13bd515e9eb05aef39"),
+}
+
+EULER_PROOF = {
+    "f7": ("f7-euler-face-policies.md", "FACE", "FV-EULER-FACE-Freeze.md",
+           "cbe201c981e10fec02b13ce120889faeb74fe1f0aeecb1035c9533cabb5aef1e",
+           "d56446f983e5d35e7954f993c51b569acbaa35c25b73d564325ca6bdbd5c524b"),
+    "f8": ("f8-euler-boundaries.md", "BOUNDARY", "FV-EULER-BOUNDARY-Freeze.md",
+           "72c196aa05052fa7eaa72e60759d9b1c4c89975660550594c509d20982325cb4",
+           "82cab8b89aef4cb2f307fd73b5fce90b16c14ebe37e4196e1160a3c2a9b6c5c1"),
+}
+
 RELEASE_REVIEWS = {
     "composition": ("4f9b0391bd5a4ec30bbd7c8da9cc2fbe4c0dbcf2", "d599a513733d200918081c2cc747b35c2b87ea84e7efe294ee1df1efa0bdcf67"),
     "fp3": ("0e72aed15663f3a4b610f1ebb31bd58fca9519f7", "d88dc350985d9f1f2fdd46f95dca9faa6de95961703a722ee47dc2074989ec6e"),
@@ -267,11 +294,17 @@ def method_bindings(payload, files, source):
         require((payload / "metadata/product-version.txt").read_text().strip() == source["version"],
                 "F6 product version differs from the source identity")
         methods.update(f6_methods(payload, files))
+    if includes_euler_matrices(source):
+        methods.update(euler_methods(payload, files))
     return methods
 
 
 def includes_f6(source):
     return tuple(map(int, source["version"][1:].split("."))) >= (0, 5, 0)
+
+
+def includes_euler_matrices(source):
+    return tuple(map(int, source["version"][1:].split("."))) >= (0, 6, 0)
 
 
 def package_binaries(source):
@@ -280,6 +313,8 @@ def package_binaries(source):
 
 def package_reviews(source):
     reviews = RELEASE_REVIEWS | ({"f6": F6_REVIEW} if includes_f6(source) else {})
+    if includes_euler_matrices(source):
+        reviews.update(EULER_REVIEWS)
     return {key: {"commit": commit, "verdict_sha256": verdict} for key, (commit, verdict) in reviews.items()}
 
 
@@ -291,6 +326,15 @@ def package_required_files(source):
                       "proof/reviews/CONTRACTS/FV-LONG-HORIZON-Acceptance.md",
                       "proof/specifications/CONTRACTS-FV-LONG-HORIZON-results.json",
                       "proof/specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"})
+    if includes_euler_matrices(source):
+        files.add("share/cfdlean/f8/guides/upgrade-v0.6.md")
+        for family, (guide, scope, freeze, _, _) in EULER_PROOF.items():
+            share = f"share/cfdlean/{family}"
+            files.update({f"{share}/acceptance-matrix.json", f"{share}/guides/{guide}",
+                          f"proof/specifications/CONTRACTS-FV-EULER-{scope}-proposal.md",
+                          f"proof/specifications/CONTRACTS-FV-EULER-{scope}-results.json",
+                          f"proof/specifications/CONTRACTS-FV-EULER-{scope}-bindings.json",
+                          f"proof/reviews/CONTRACTS/{freeze}"})
     return files
 
 
@@ -365,6 +409,190 @@ def f6_methods(payload, files):
     return methods
 
 
+def time_word(time):
+    return str(int.from_bytes(struct.pack(">d", float(time)), "big"))
+
+
+def decode_time_word(word):
+    require(isinstance(word, str) and re.fullmatch(r"[0-9]{1,20}", word), "invalid Euler time word")
+    bits = int(word)
+    require(bits < 2**64 and (bits >> 52) & 0x7ff != 0x7ff, "non-finite Euler time word")
+    return Fraction(struct.unpack(">d", bits.to_bytes(8, "big"))[0])
+
+
+def check_euler_face_schedule(report, expected, row_id):
+    steps = report["steps"]
+    target = Fraction(expected["target_time"])
+    increments = [decode_time_word(step["dt_word"]) for step in steps]
+    total = sum(increments)
+    require(all(dt > 0 for dt in increments) and Fraction(report["decoded_final_time"]) == total
+            and abs(total - target) <= Fraction(1, 2**50)
+            and steps[-1]["time_word"] == time_word(target),
+            f"{row_id}: F7 advance differs from the packaged case")
+
+
+def check_euler_boundary_schedule(case, run, row_id):
+    time = case["time"]
+    dt = Fraction(time["dt"])
+    steps = run["steps"]
+    integrator = time["integrator"]
+    labels = [0] if integrator == "fe" else [0, 1, 2, 3, 4]
+    require(time["policy"] == "fixed" and dt > 0 and len(steps) == time["steps"],
+            f"{row_id}: F8 fixed schedule differs from the packaged case")
+    for index, step in enumerate(steps):
+        start = index * dt
+        require(type(step["step"]) is int and step["step"] == index
+                and Fraction(step["start_time_exact"]) == start
+                and step["start_time_word"] == time_word(start) and step["dt_word"] == time_word(dt),
+                f"{row_id}: F8 native step schedule differs from the packaged case")
+        stages = step["native"]["stages"]
+        require(all(type(stage["label"]) is int for stage in stages)
+                and [stage["label"] for stage in stages] == labels,
+                f"{row_id}: F8 stage order differs from the packaged case")
+        reference = step["reference"]
+        reference_stages = reference["stages"]
+        require(reference["level"] == "per-step-real"
+                and all(type(stage["label"]) is int for stage in reference_stages)
+                and [stage["label"] for stage in reference_stages] == labels,
+                f"{row_id}: F8 reference stage order differs from the packaged case")
+        for stage, real in zip(stages, reference_stages, strict=True):
+            label = stage["label"]
+            if label in {2, 4}:
+                require(stage["kind"] == "blend" and "boundary" not in stage and "time" not in real,
+                        f"{row_id}: F8 invalid SSPRK3 blend stage")
+            else:
+                stage_time = start + {0: 0, 1: 1, 3: Fraction(1, 2)}[label] * dt
+                require("kind" not in stage and "boundary" in stage and stage["time_word"] == time_word(stage_time),
+                        f"{row_id}: F8 native stage time differs from the packaged case")
+                require(Fraction(real["time"]) == stage_time,
+                        f"{row_id}: F8 reference stage time differs from the packaged case")
+    end = time["steps"] * dt
+    require(Fraction(run["time_exact"]) == end and run["time_word"] == time_word(end),
+            f"{row_id}: F8 final time differs from the packaged case")
+
+
+def euler_methods(payload, files):
+    methods = {}
+    for family, (kind, theorem, matrix_hash, cases_hash) in EULER_SCOPES.items():
+        _, scope, _, bindings_hash, results_hash = EULER_PROOF[family]
+        bindings_path = f"proof/specifications/CONTRACTS-FV-EULER-{scope}-bindings.json"
+        results_path = f"proof/specifications/CONTRACTS-FV-EULER-{scope}-results.json"
+        require(files[bindings_path]["sha256"] == bindings_hash,
+                f"{family}: theorem map differs from the accepted scope")
+        require(files[results_path]["sha256"] == results_hash,
+                f"{family}: result map differs from the accepted scope")
+        bindings = read_json(payload / bindings_path)
+        require(theorem in {result["theorem"] for result in bindings["results"]},
+                f"{family}: package theorem is absent from the accepted bindings")
+        share = f"share/cfdlean/{family}"
+        matrix_path = f"{share}/acceptance-matrix.json"
+        require(files[matrix_path]["sha256"] == matrix_hash, f"{family}: matrix differs from the accepted scope")
+        matrix = read_json(payload / matrix_path)
+        cases = {row["case"] for row in matrix["rows"]}
+        installed = {name for name in files if name.startswith(f"{share}/") and name.endswith(".json")}
+        require(installed == cases | {matrix_path}, f"{family}: installed cases differ from the accepted scope")
+        case_digests = {name: files[name]["sha256"] for name in cases}
+        require(hashlib.sha256(canonical_json(case_digests)).hexdigest() == cases_hash,
+                f"{family}: installed case bytes differ from the accepted fixtures")
+        rows = [row for row in matrix["rows"] if row["kind"] == kind]
+        suffixes = (".json", ".report.json") if family == "f7" else (".json", ".trace.json", ".verified.json")
+        expected = {f"replay/{family}/{row['id']}{suffix}" for row in rows for suffix in suffixes}
+        require(expected == {name for name in files if name.startswith(f"replay/{family}/")},
+                f"{family}: qualification receipts are incomplete or unexpected")
+        capture_root = None
+        for row in rows:
+            row_id = row["id"]
+            stem = f"replay/{family}/{row_id}"
+            replay = f"{stem}.json"
+            receipt = read_json(payload / replay)
+            exe = "bin/" + Path(row["driver"]).name
+            case_path = row["case"]
+            executable_hash = files[exe]["sha256"]
+            case_hash = case_digests[case_path]
+            require(receipt.get("row", receipt.get("id")) == row_id
+                    and receipt["executable_sha256"] == executable_hash
+                    and receipt["case_sha256"] == case_hash,
+                    f"{row_id}: receipt is from a different case or native executable")
+            for command, expected_argv in zip(receipt["commands"][:2], row["commands"], strict=True):
+                argv = command["argv"]
+                if family == "f8" and len(argv) == len(expected_argv):
+                    # Only the executable and case paths are qualified by the installation root.
+                    observed_root = Path(argv[0]).parent.parent
+                    if capture_root is None:
+                        capture_root = observed_root
+                    require(capture_root.is_absolute() and ".." not in capture_root.parts
+                            and argv[0] == str(capture_root / exe)
+                            and argv[2] == str(capture_root / case_path),
+                            f"{row_id}: command paths do not share the captured installation root")
+                    argv = [exe, argv[1], case_path, *argv[3:]]
+                require(argv == expected_argv and command["exit_code"] == 0,
+                        f"{row_id}: receipt is missing a successful frozen command")
+            if family == "f7":
+                verified = receipt["result"]
+                report_path = f"{stem}.report.json"
+                report = read_json(payload / report_path)
+                metrics = receipt["metrics"]
+                expected_row = row["expected"]
+                integrator = "forward-euler" if row["integrator"] == "fe" else row["integrator"]
+                fields = {
+                    "status": "accepted", "case_sha256": case_hash, "executable_sha256": executable_hash,
+                    "schema_version": 1, "dimension": row["dimension"], "integrator": integrator,
+                    "requested_policy": row["policy"], "actual_policy": row["policy"],
+                    "probe_encoding": "ordered-coefficient-and-outcome-v1",
+                    "guarantee": "exact-real-fe-and-ssprk3-face-evidence",
+                    "steps_verified": len(report["steps"]),
+                }
+                require(receipt["kind"] == kind and receipt["report_sha256"] == files[report_path]["sha256"]
+                        and verified["verified"] is True
+                        and all(type(record[key]) is type(value) and record[key] == value
+                                for record in (report, verified) for key, value in fields.items())
+                        and fields["steps_verified"] >= expected_row.get("minimum_steps", 1)
+                        and metrics["first_stop"] is None
+                        and Fraction(metrics["recorded_time"]) == Fraction(expected_row["target_time"])
+                        and Fraction(metrics["stage_cfl"])
+                            <= Fraction(expected_row.get("maximum_native_normalized_cfl", "1/2")),
+                        f"{row_id}: missing accepted F7 replay at the declared scope")
+                check_euler_face_schedule(report, expected_row, row_id)
+                details = {"level": verified["guarantee"], "policy": verified["actual_policy"],
+                           "integrator": integrator, "covered_steps": verified["steps_verified"],
+                           "report": report_path, "report_sha256": files[report_path]["sha256"]}
+            else:
+                trace_file, verified_file = f"{stem}.trace.json", f"{stem}.verified.json"
+                trace = read_json(payload / trace_file)
+                run = trace["run"]
+                run_bytes = json.dumps(run, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                                       separators=(",", ":")).encode()
+                verified = read_json(payload / verified_file)
+                config = row["configuration"]
+                integrator = "forward-euler" if config["integrator"] == "fe" else config["integrator"]
+                require(type(trace["schema_version"]) is type(verified["schema_version"]) is int
+                        and trace["schema_version"] == verified["schema_version"] == 1
+                        and type(run["prefix"]) is type(verified["steps_verified"]) is int
+                        and trace["status"] == "complete" and verified["status"] == "verified"
+                        and run["evidence"] == "per-step-real" and verified["level"] == "per-step-real-and-native-replay"
+                        and run["case_sha256"] == case_hash and run["executable_sha256"] == executable_hash
+                        and run["mesh"]["dimension"] == row["dimension"]
+                        and run["boundary_policy"] == "euler-physical-v1"
+                        and run["method_used"] == run["method_requested"] == integrator
+                        and run["reconstruction_used"] == run["reconstruction_requested"] == "first-order"
+                        and run["flux"] == "rusanov"
+                        and len(run["steps"]) == run["prefix"] == verified["steps_verified"] == config["steps"]
+                        and Fraction(run["time_exact"]) == Fraction(row["expected"]["time"])
+                        and trace["trace_sha256"] == verified["trace_sha256"] == hashlib.sha256(run_bytes).hexdigest()
+                        and receipt["result"]["trace_file_sha256"] == files[trace_file]["sha256"],
+                        f"{row_id}: missing verified F8 replay at the declared scope")
+                check_euler_boundary_schedule(read_json(payload / case_path), run, row_id)
+                details = {"level": verified["level"], "integrator": integrator,
+                           "covered_steps": verified["steps_verified"], "exact_time": run["time_exact"],
+                           "trace": trace_file, "trace_sha256": files[trace_file]["sha256"],
+                           "verified": verified_file, "verified_sha256": files[verified_file]["sha256"]}
+            methods[f"{family}-{row_id}"] = binding(files, exe, replay, theorem, EULER_REVIEWS[family][0], family) | details | {
+                "case": case_path, "case_sha256": case_hash, "theorem_map": bindings_path,
+                "result_map": results_path, "replay_wall_seconds": row["wall_seconds_cap"],
+            }
+    return methods
+
+
 def inventory(payload):
     source = source_metadata(payload)
     binaries = package_binaries(source)
@@ -375,6 +603,8 @@ def inventory(payload):
         if path.is_dir():
             continue
         allowed_share = includes_f6(source) and name.startswith(f"{F6_SHARE}/")
+        if includes_euler_matrices(source):
+            allowed_share |= any(name.startswith(f"share/cfdlean/{family}/") for family in EULER_SCOPES)
         require(path.is_file() and (name in binaries or allowed_share or name.split("/", 1)[0] in
                 {"metadata", "logs", "proof", "records", "replay"}), f"unexpected payload member {name}")
         files[name] = {"sha256": sha256(path), "size": path.stat().st_size,
@@ -392,6 +622,43 @@ def write_archive(output, payload, files):
                     archive.addfile(entry, member)
 
 
+def verify_euler_replay(payload, method, wall_seconds):
+    """Check exact staged evidence before signing, without running code in the installer."""
+    require(os.geteuid() != 0, "Euler package replay requires an unprivileged packer")
+    family = method["review"]
+    evidence = "report" if family == "f7" else "trace"
+    name = "f7-face-report.json" if family == "f7" else "f8-trace.json"
+    receipt = "replay" if family == "f7" else "verified"
+    receipt_bytes = (payload / method[receipt]).read_bytes()
+    require(hashlib.sha256(receipt_bytes).hexdigest() == method[f"{receipt}_sha256"],
+            "Euler replay receipt changed during assembly")
+    expected = decode_json(receipt_bytes)
+    if family == "f7":
+        expected = expected["result"]
+
+    with tempfile.TemporaryDirectory(prefix=f"cfdlean-pack-{family}-") as folder:
+        work = Path(folder)
+        for key, local in (("executable", "driver"), ("case", "case.json"), (evidence, name)):
+            dest = work / local
+            shutil.copyfile(payload / method[key], dest)
+            require(sha256(dest) == method[f"{key}_sha256"], f"Euler replay {key} changed during assembly")
+        executable = work / "driver"
+        executable.chmod(0o500)
+        command = ["bwrap", "--die-with-parent", "--unshare-net", "--ro-bind", "/", "/",
+                   "--proc", "/proc", "--dev", "/dev", "--chdir", str(work),
+                   str(executable), "--case", "case.json", f"--{family}-verify", "."]
+        try:
+            result = subprocess.run(command, capture_output=True, timeout=wall_seconds,
+                                    env={"PATH": "/usr/bin:/bin", "LEAN_NUM_THREADS": "1", "LC_ALL": "C"})
+        except subprocess.TimeoutExpired as failure:
+            raise QualificationError(f"{method['replay']}: native replay exceeded its frozen wall limit") from failure
+        require(result.returncode == 0,
+                f"{method['replay']}: native replay refused: {result.stdout.decode(errors='replace').strip()}"
+                f" {result.stderr.decode(errors='replace').strip()}")
+        require(canonical_json(decode_json(result.stdout)) == canonical_json(expected),
+                f"{method['replay']}: native replay differs from the captured receipt")
+
+
 def pack(payload, output, valid_from, expires):
     require(payload.is_dir() and not output.exists(), "use an existing payload and a new output directory")
     require(utc_time(valid_from) < utc_time(expires), "invalid signed validity interval")
@@ -400,6 +667,9 @@ def pack(payload, output, valid_from, expires):
     missing = package_required_files(source) - files.keys()
     require(not missing, "missing required payload members: " + ", ".join(sorted(missing)))
     methods = method_bindings(payload, files, source)
+    for method in methods.values():
+        if method["review"] in EULER_SCOPES:
+            verify_euler_replay(payload, method, method["replay_wall_seconds"])
     recorded = {data["qualification"]["path"] for data in methods.values() if "qualification" in data}
     require(recorded == {name for name in files if name.startswith("records/")}, "unexpected runtime records")
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -655,6 +655,8 @@ def run_row(row, install, evidence, baseline):
                 assert result["verified"] is True and result["status"] == "accepted"
                 manifest = json.loads(report_path.read_text())
                 receipt["metrics"] = check_report(row, manifest, executable, case_path)
+                if kind == "certificate":
+                    shutil.copyfile(report_path, evidence / "f7-face-report.json")
                 if row_id == "mild-1d-fe-endpoints":
                     initial_swap = deepcopy(manifest)
                     initial_state = initial_swap["steps"][0]["stages"][0]["input_words"]

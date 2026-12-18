@@ -20,14 +20,17 @@ F6 and MD64 capture combinations are outside this interface. Set snapshot freque
 digest covers the original file, including the policy key. The wave-domain
 range applies to the exactly decoded binary64 value of gamma.
 
-From the root of an isolated installation, with `runs` created:
+Set `install_dir` to the installed generation and use a writable directory.
 
 ```sh
-bin/fv1d --case share/cfdlean/f7/mild-1d-ssprk3-greedy.json --output runs/line
-bin/fv1d --case share/cfdlean/f7/mild-1d-ssprk3-greedy.json --f7-verify runs/line
-bin/fv2d --case share/cfdlean/f7/mild-2d-fe-wave-bound.json --output runs/plane
-bin/fv2d --case share/cfdlean/f7/mild-2d-fe-wave-bound.json --f7-verify runs/plane
-bin/fv2d --f7-face-check share/cfdlean/f7/positive-phi-2d.json
+mkdir -p runs
+line="$install_dir/share/cfdlean/f7/mild-1d-ssprk3-greedy.json"
+plane="$install_dir/share/cfdlean/f7/mild-2d-fe-wave-bound.json"
+"$install_dir/bin/fv1d" --case "$line" --output runs/line
+"$install_dir/bin/fv1d" --case "$line" --f7-verify runs/line
+"$install_dir/bin/fv2d" --case "$plane" --output runs/plane
+"$install_dir/bin/fv2d" --case "$plane" --f7-verify runs/plane
+"$install_dir/bin/fv2d" --f7-face-check "$install_dir/share/cfdlean/f7/positive-phi-2d.json"
 ```
 
 The positive run prints a version-1 JSON status with

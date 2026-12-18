@@ -335,7 +335,8 @@ def check_installed_f6(installation, evidence, full, workers=1):
     return {row["id"]: package.sha256(evidence / row["id"] / "receipt.json") for row in rows}
 
 
-def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None, f6_workers=1):
+def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None, f6_workers=1,
+                 euler_baselines=None, euler_evidence=None):
     from fp3_run_native_replay import DT, DX, INITIAL, STEPS, Q, fixture, stage_majorants, word
     from high_order_binary64_native_replay import KEY, REQUEST, case
 
@@ -402,6 +403,13 @@ def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None, f6_work
         if package.includes_f6(manifest["source"]):
             f6 = check_installed_f6(installation.resolve(), f6_evidence or work / "f6-acceptance",
                                     f6_full, f6_workers)
+        euler = None
+        if package.includes_euler_matrices(manifest["source"]):
+            from euler_qualified_matrix import FAMILIES, run_matrix
+            package.require(euler_baselines is not None, "installed Euler checks require both historical baselines")
+            baselines = {family: (euler_baselines / family).resolve() for family in FAMILIES}
+            euler = run_matrix(installation.resolve(), euler_evidence or work / "euler-acceptance",
+                               workers=f6_workers, baselines=baselines)
         assert len(installer.withdraw(root, binary)) == 3
         for name, spec, key, request in fixtures:
             refused = invoke(spec, key, request, records)
@@ -410,6 +418,8 @@ def native_smoke(bundle, previous=None, f6_full=False, f6_evidence=None, f6_work
         receipt = {"generation": digest, "methods": results, "scope": "isolated test authority"}
         if f6 is not None:
             receipt["f6_receipts"] = f6
+        if euler is not None:
+            receipt["euler_receipts"] = euler
         if previous_digest is not None:
             assert installer.rollback(root, previous_digest, signer) == previous_digest
             assert installer.active_digest(root / installer.STORE) == previous_digest
@@ -425,10 +435,13 @@ if __name__ == "__main__":
     parser.add_argument("--f6-full", action="store_true", help="repeat the entire matrix on the installed package")
     parser.add_argument("--f6-evidence", type=Path)
     parser.add_argument("--f6-workers", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--euler-baselines", type=Path, help="directory containing the f7 and f8 historical binaries")
+    parser.add_argument("--euler-evidence", type=Path, help="destination for the isolated installed Euler receipts")
     arguments = parser.parse_args()
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(PolicyTests)
     if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
         sys.exit(1)
     if arguments.native_bundle:
         native_smoke(arguments.native_bundle, arguments.previous_native_bundle,
-                     arguments.f6_full, arguments.f6_evidence, arguments.f6_workers)
+                     arguments.f6_full, arguments.f6_evidence, arguments.f6_workers,
+                     arguments.euler_baselines, arguments.euler_evidence)
