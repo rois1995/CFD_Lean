@@ -485,7 +485,7 @@ def check_box(box, name, witness=None):
     lo, hi = Q(box["lower"]), Q(box["upper"])
     assert lo <= hi, f"entropy-interval-order:{name}"
     if witness is not None:
-        assert lo <= witness[1] and witness[0] <= hi, f"entropy-interval-state:{name}"
+        assert lo <= witness[0] <= witness[1] <= hi, f"entropy-interval-state:{name}"
 
 
 def check_entropy_ledger(ref, dt, weights):
@@ -871,6 +871,18 @@ def check_independent_mutations(row, original):
             for end in ("lower","upper"):
                 bounds[end] = str(Q(bounds[end])+100)
 
+    def overlapping_entropy(run):
+        gamma, = exact_words([run["gamma_word"]])
+        volumes = exact_words(run["mesh"]["volumes"])
+        states = [exact_words(bits) for bits in run["initial_words"]]
+        point = audit_eta(gamma,volumes,states)[0]
+        ref = run["steps"][0]["reference"]
+        bounds = ref["stages"][0]["entropy_before"]
+        for end, other in (("lower","upper"),("upper","lower")):
+            balance = ref["observed_entropy_balance"]
+            balance[end] = str(Q(balance[end])+Q(bounds[other])-point)
+        bounds["lower"] = bounds["upper"] = str(point)
+
     def crossing_patch(run):
         stage = next(x for step in run["steps"] for x in step["native"]["stages"] if x.get("time_word") == word(1/4))
         stage["patch_transfer_words"][run["patches"].index("east")] = [word(123)]*4
@@ -883,7 +895,8 @@ def check_independent_mutations(row, original):
             (entropy_upper,"entropy-certified-upper"), (wrong_fe_kind,"native-fe-kind"),
             (inverted_stage_entropy,"entropy-interval-order:stage-before"),
             (inverted_step_entropy,"entropy-interval-order:step-final"),
-            (shifted_entropy,"entropy-interval-state:stage-before")],
+            (shifted_entropy,"entropy-interval-state:stage-before"),
+            (overlapping_entropy,"entropy-interval-state:stage-before")],
         "vortex-16-exact": [(crossing_patch,"native-patch-words")],
     }
     rejected = []
