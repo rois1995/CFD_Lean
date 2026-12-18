@@ -134,6 +134,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Entropy.SSP" [label="CFDLean.Exec.FV.Contracts.Entropy.SSP", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.SSP", path="CFDLean/Exec/FV/Contracts/Entropy/SSP.lean"];
   "CFDLean.Exec.FV.Contracts.Entropy.SharedFaces" [label="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Entropy.SharedFaces", path="CFDLean/Exec/FV/Contracts/Entropy/SharedFaces.lean"];
   "CFDLean.Exec.FV.Contracts.Euler" [label="CFDLean.Exec.FV.Contracts.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Euler", path="CFDLean/Exec/FV/Contracts/Euler.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay" [label="CFDLean.Exec.FV.Contracts.EulerFace.CellReplay", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.CellReplay", path="CFDLean/Exec/FV/Contracts/EulerFace/CellReplay.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Driver" [label="CFDLean.Exec.FV.Contracts.EulerFace.Driver", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Driver", path="CFDLean/Exec/FV/Contracts/EulerFace/Driver.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.Entropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Entropy", path="CFDLean/Exec/FV/Contracts/EulerFace/Entropy.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy" [label="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.ExactEntropy", path="CFDLean/Exec/FV/Contracts/EulerFace/ExactEntropy.lean"];
@@ -915,6 +916,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.Contracts.PeriodicBindings" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Schemes.Euler.FV1DPositivity" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay" -> "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Driver" -> "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Driver" -> "CaseFile" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Driver" -> "CaseFile.Indexed" [kind="import", source_layer="Exec", target_layer="Entry points"];
@@ -937,6 +940,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.Prepared" -> "CFDLean.Exec.FV.HighOrderNative" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy" -> "CFDLean.Exec.FV.Contracts.EulerFace.Entropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" -> "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" -> "CFDLean.Exec.FV.Contracts.EulerFace.Prepared" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerLineEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];

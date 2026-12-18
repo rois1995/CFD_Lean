@@ -946,6 +946,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "label": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "module": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerFace/CellReplay.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
       "label": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
       "module": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
@@ -6415,6 +6422,20 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerSSPEntropy",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
       "target": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
       "kind": "import",
@@ -6564,6 +6585,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
       "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
