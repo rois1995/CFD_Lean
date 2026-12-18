@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 from unittest.mock import patch
 
 import f7_matrix
@@ -105,7 +106,7 @@ def capture_certificates(payload, evidence, workers):
 def check_qualification_refusals(payload):
     """Refresh member and replay metadata so negatives probe validation beyond digests."""
     files = package.inventory(payload)
-    package.euler_methods(payload, files)
+    methods = package.euler_methods(payload, files)
     read = package.read_json
 
     def refuse(mutations, expected):
@@ -135,6 +136,16 @@ def check_qualification_refusals(payload):
     receipt = read(payload / f7)
     receipt["report_sha256"] = "0" * 64
     refuse({f7: receipt}, f7_error)
+    report_path = "replay/f7/near-vacuum.report.json"
+    report = read(payload / report_path)
+    report["steps"][0]["dt_word"] = "0"
+    receipt = read(payload / f7)
+    receipt["report_sha256"] = hashlib.sha256(package.canonical_json(report)).hexdigest()
+    refuse({f7: receipt, report_path: report}, "near-vacuum: F7 advance differs from the packaged case")
+
+    for family, scope in (("f7", "FACE"), ("f8", "BOUNDARY")):
+        result_map = f"proof/specifications/CONTRACTS-FV-EULER-{scope}-results.json"
+        refuse({result_map: {"results": []}}, f"{family}: result map differs from the accepted scope")
 
     stem = "replay/f8/channel-2d-ssprk3"
     trace_file, replay_file, verified_file = f"{stem}.trace.json", f"{stem}.json", f"{stem}.verified.json"
@@ -142,6 +153,7 @@ def check_qualification_refusals(payload):
         ("native-dt", "native step schedule"),
         ("reference-order", "reference stage order"),
         ("reference-time", "reference stage time"),
+        ("reference-ledger", None),
     ):
         trace, receipt, verified = [read(payload / name) for name in (trace_file, replay_file, verified_file)]
         step = trace["run"]["steps"][0]
@@ -149,11 +161,34 @@ def check_qualification_refusals(payload):
             step["dt_word"] = "0"
         elif mutation == "reference-order":
             step["reference"]["stages"].reverse()
-        else:
+        elif mutation == "reference-time":
             step["reference"]["stages"][0]["time"] = "1"
+        else:
+            step["reference"]["stages"][0]["amount_after"] = ["0"] * 4
         run_bytes = json.dumps(trace["run"], sort_keys=True, ensure_ascii=False, allow_nan=False,
                                separators=(",", ":")).encode()
         trace["trace_sha256"] = verified["trace_sha256"] = hashlib.sha256(run_bytes).hexdigest()
         receipt["result"]["trace_file_sha256"] = hashlib.sha256(package.canonical_json(trace)).hexdigest()
-        refuse({trace_file: trace, replay_file: receipt, verified_file: verified},
-               f"channel-2d-ssprk3: F8 {reason} differs from the packaged case")
+        if reason is not None:
+            refuse({trace_file: trace, replay_file: receipt, verified_file: verified},
+                   f"channel-2d-ssprk3: F8 {reason} differs from the packaged case")
+            continue
+
+        method = methods["f8-channel-2d-ssprk3"].copy()
+        with tempfile.TemporaryDirectory(prefix="cfdlean-altered-ledger-") as directory:
+            altered = Path(directory)
+            for key in ("executable", "case"):
+                name = method[key]
+                (altered / name).parent.mkdir(parents=True, exist_ok=True)
+                (altered / name).symlink_to(payload / name)
+            for key, value in (("trace", trace), ("replay", receipt), ("verified", verified)):
+                path = altered / method[key]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(package.canonical_json(value))
+                method[f"{key}_sha256"] = sha256(path)
+            try:
+                package.verify_euler_replay(altered, method, f8_matrix.ROWS["channel-2d-ssprk3"]["wall_seconds_cap"])
+            except package.QualificationError as failure:
+                require('"reason":"stage-ledger-mismatch"' in str(failure), str(failure))
+            else:
+                raise AssertionError("native package replay accepted a false exact-real ledger")

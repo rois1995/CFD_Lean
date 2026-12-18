@@ -45,8 +45,12 @@ directory. Supply the agreed UTC dates in `YYYY-MM-DDTHH:MM:SSZ` form.
 Using the same captured bytes and dates produces the same
 `payload.tar.gz` and `manifest.json`. Build logs from separate
 recompilations and native timings are measurements for their own build
-environment. The reviewer checks the final tagged package, its replays
-and digests before the authority signs it.
+environment. Run capture and assembly as an unprivileged user. From
+v0.6.0 the assembler reruns the native Euler verifiers against the exact
+report and trace bytes before writing the manifest. The installer checks
+the signed member identities and does not execute the bundled verifiers.
+The reviewer checks the final tagged package, its replays and digests
+before the authority signs it.
 
 The authority signs the unchanged manifest in the namespace
 `cfdlean-qualified-release-v1`. Its pre-provisioned allowed-signers

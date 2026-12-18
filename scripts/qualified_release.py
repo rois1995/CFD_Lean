@@ -6,9 +6,12 @@ from fractions import Fraction
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import struct
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -66,9 +69,11 @@ EULER_REVIEWS = {
 
 EULER_PROOF = {
     "f7": ("f7-euler-face-policies.md", "FACE", "FV-EULER-FACE-Freeze.md",
-           "cbe201c981e10fec02b13ce120889faeb74fe1f0aeecb1035c9533cabb5aef1e"),
+           "cbe201c981e10fec02b13ce120889faeb74fe1f0aeecb1035c9533cabb5aef1e",
+           "d56446f983e5d35e7954f993c51b569acbaa35c25b73d564325ca6bdbd5c524b"),
     "f8": ("f8-euler-boundaries.md", "BOUNDARY", "FV-EULER-BOUNDARY-Freeze.md",
-           "72c196aa05052fa7eaa72e60759d9b1c4c89975660550594c509d20982325cb4"),
+           "72c196aa05052fa7eaa72e60759d9b1c4c89975660550594c509d20982325cb4",
+           "82cab8b89aef4cb2f307fd73b5fce90b16c14ebe37e4196e1160a3c2a9b6c5c1"),
 }
 
 RELEASE_REVIEWS = {
@@ -323,7 +328,7 @@ def package_required_files(source):
                       "proof/specifications/CONTRACTS-FV-LONG-HORIZON-bindings.json"})
     if includes_euler_matrices(source):
         files.add("share/cfdlean/f8/guides/upgrade-v0.6.md")
-        for family, (guide, scope, freeze, _) in EULER_PROOF.items():
+        for family, (guide, scope, freeze, _, _) in EULER_PROOF.items():
             share = f"share/cfdlean/{family}"
             files.update({f"{share}/acceptance-matrix.json", f"{share}/guides/{guide}",
                           f"proof/specifications/CONTRACTS-FV-EULER-{scope}-proposal.md",
@@ -408,6 +413,24 @@ def time_word(time):
     return str(int.from_bytes(struct.pack(">d", float(time)), "big"))
 
 
+def decode_time_word(word):
+    require(isinstance(word, str) and re.fullmatch(r"[0-9]{1,20}", word), "invalid Euler time word")
+    bits = int(word)
+    require(bits < 2**64 and (bits >> 52) & 0x7ff != 0x7ff, "non-finite Euler time word")
+    return Fraction(struct.unpack(">d", bits.to_bytes(8, "big"))[0])
+
+
+def check_euler_face_schedule(report, expected, row_id):
+    steps = report["steps"]
+    target = Fraction(expected["target_time"])
+    increments = [decode_time_word(step["dt_word"]) for step in steps]
+    total = sum(increments)
+    require(all(dt > 0 for dt in increments) and Fraction(report["decoded_final_time"]) == total
+            and abs(total - target) <= Fraction(1, 2**50)
+            and steps[-1]["time_word"] == time_word(target),
+            f"{row_id}: F7 advance differs from the packaged case")
+
+
 def check_euler_boundary_schedule(case, run, row_id):
     time = case["time"]
     dt = Fraction(time["dt"])
@@ -451,10 +474,13 @@ def check_euler_boundary_schedule(case, run, row_id):
 def euler_methods(payload, files):
     methods = {}
     for family, (kind, theorem, matrix_hash, cases_hash) in EULER_SCOPES.items():
-        _, scope, _, bindings_hash = EULER_PROOF[family]
+        _, scope, _, bindings_hash, results_hash = EULER_PROOF[family]
         bindings_path = f"proof/specifications/CONTRACTS-FV-EULER-{scope}-bindings.json"
+        results_path = f"proof/specifications/CONTRACTS-FV-EULER-{scope}-results.json"
         require(files[bindings_path]["sha256"] == bindings_hash,
                 f"{family}: theorem map differs from the accepted scope")
+        require(files[results_path]["sha256"] == results_hash,
+                f"{family}: result map differs from the accepted scope")
         bindings = read_json(payload / bindings_path)
         require(theorem in {result["theorem"] for result in bindings["results"]},
                 f"{family}: package theorem is absent from the accepted bindings")
@@ -523,10 +549,10 @@ def euler_methods(payload, files):
                         and fields["steps_verified"] >= expected_row.get("minimum_steps", 1)
                         and metrics["first_stop"] is None
                         and Fraction(metrics["recorded_time"]) == Fraction(expected_row["target_time"])
-                        and report["steps"][-1]["time_word"] == time_word(Fraction(expected_row["target_time"]))
                         and Fraction(metrics["stage_cfl"])
                             <= Fraction(expected_row.get("maximum_native_normalized_cfl", "1/2")),
                         f"{row_id}: missing accepted F7 replay at the declared scope")
+                check_euler_face_schedule(report, expected_row, row_id)
                 details = {"level": verified["guarantee"], "policy": verified["actual_policy"],
                            "integrator": integrator, "covered_steps": verified["steps_verified"],
                            "report": report_path, "report_sha256": files[report_path]["sha256"]}
@@ -562,6 +588,7 @@ def euler_methods(payload, files):
                            "verified": verified_file, "verified_sha256": files[verified_file]["sha256"]}
             methods[f"{family}-{row_id}"] = binding(files, exe, replay, theorem, EULER_REVIEWS[family][0], family) | details | {
                 "case": case_path, "case_sha256": case_hash, "theorem_map": bindings_path,
+                "result_map": results_path, "replay_wall_seconds": row["wall_seconds_cap"],
             }
     return methods
 
@@ -595,6 +622,43 @@ def write_archive(output, payload, files):
                     archive.addfile(entry, member)
 
 
+def verify_euler_replay(payload, method, wall_seconds):
+    """Check exact staged evidence before signing, without running code in the installer."""
+    require(os.geteuid() != 0, "Euler package replay requires an unprivileged packer")
+    family = method["review"]
+    evidence = "report" if family == "f7" else "trace"
+    name = "f7-face-report.json" if family == "f7" else "f8-trace.json"
+    receipt = "replay" if family == "f7" else "verified"
+    receipt_bytes = (payload / method[receipt]).read_bytes()
+    require(hashlib.sha256(receipt_bytes).hexdigest() == method[f"{receipt}_sha256"],
+            "Euler replay receipt changed during assembly")
+    expected = decode_json(receipt_bytes)
+    if family == "f7":
+        expected = expected["result"]
+
+    with tempfile.TemporaryDirectory(prefix=f"cfdlean-pack-{family}-") as folder:
+        work = Path(folder)
+        for key, local in (("executable", "driver"), ("case", "case.json"), (evidence, name)):
+            dest = work / local
+            shutil.copyfile(payload / method[key], dest)
+            require(sha256(dest) == method[f"{key}_sha256"], f"Euler replay {key} changed during assembly")
+        executable = work / "driver"
+        executable.chmod(0o500)
+        command = ["bwrap", "--die-with-parent", "--unshare-net", "--ro-bind", "/", "/",
+                   "--proc", "/proc", "--dev", "/dev", "--chdir", str(work),
+                   str(executable), "--case", "case.json", f"--{family}-verify", "."]
+        try:
+            result = subprocess.run(command, capture_output=True, timeout=wall_seconds,
+                                    env={"PATH": "/usr/bin:/bin", "LEAN_NUM_THREADS": "1", "LC_ALL": "C"})
+        except subprocess.TimeoutExpired as failure:
+            raise QualificationError(f"{method['replay']}: native replay exceeded its frozen wall limit") from failure
+        require(result.returncode == 0,
+                f"{method['replay']}: native replay refused: {result.stdout.decode(errors='replace').strip()}"
+                f" {result.stderr.decode(errors='replace').strip()}")
+        require(canonical_json(decode_json(result.stdout)) == canonical_json(expected),
+                f"{method['replay']}: native replay differs from the captured receipt")
+
+
 def pack(payload, output, valid_from, expires):
     require(payload.is_dir() and not output.exists(), "use an existing payload and a new output directory")
     require(utc_time(valid_from) < utc_time(expires), "invalid signed validity interval")
@@ -603,6 +667,9 @@ def pack(payload, output, valid_from, expires):
     missing = package_required_files(source) - files.keys()
     require(not missing, "missing required payload members: " + ", ".join(sorted(missing)))
     methods = method_bindings(payload, files, source)
+    for method in methods.values():
+        if method["review"] in EULER_SCOPES:
+            verify_euler_replay(payload, method, method["replay_wall_seconds"])
     recorded = {data["qualification"]["path"] for data in methods.values() if "qualification" in data}
     require(recorded == {name for name in files if name.startswith("records/")}, "unexpected runtime records")
     output.parent.mkdir(parents=True, exist_ok=True)
