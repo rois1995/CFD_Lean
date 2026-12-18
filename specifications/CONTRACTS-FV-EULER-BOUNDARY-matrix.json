@@ -90,16 +90,14 @@
           "owner_v": [
             "1/4",
             "1/4"
-          ],
-          "configuration": "slip-wall-pressure"
+          ]
         },
         "invalid-pressure": {
           "p": "0",
           "owner_v": [
             "1/4",
             "1/4"
-          ],
-          "configuration": "slip-wall-pressure"
+          ]
         },
         "reverse-sub-out": {
           "owner_v": [
@@ -418,7 +416,9 @@
       "vortex-16-exact": "vortex with 16x16, exact boundary primitive evaluated at each sample",
       "vortex-16-ambient": "vortex with 16x16, ambient boundary primitive",
       "channel-unused-sub-out": "channel-compatible, with east rho and both velocity expressions sqrt(-1), and p=1",
-      "channel-unused-sup-out": "channel-compatible, with uniform interior and west inlet x-velocity 2, and east rho, p and both velocity expressions sqrt(-1)"
+      "channel-unused-sup-out": "channel-compatible, with uniform interior and west inlet x-velocity 2, and east rho, p and both velocity expressions sqrt(-1)",
+      "channel-required-outlet-pressure-nonfinite": "channel-unused-sub-out with east pressure expression sqrt(-1), all other fields and initial state unchanged",
+      "channel-inlet-first-field-nonfinite": "channel-compatible with west rho, p and both velocity expressions sqrt(-1), all other fields and initial state unchanged"
     },
     "word_oracle": {
       "case": "box-2d-reflected",
@@ -2742,6 +2742,108 @@
           "east requested fields are []"
         ],
         "reason": null
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-required-outlet-pressure-nonfinite",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-required-outlet-pressure-nonfinite",
+      "case": "share/cfdlean/f8/channel-required-outlet-pressure-nonfinite.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-required-outlet-pressure-nonfinite.json",
+          "--output",
+          "runs/channel-required-outlet-pressure-nonfinite"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "nonfinite-required-boundary-sample",
+        "step": 0,
+        "fe_label": 0,
+        "patch": "east",
+        "incidence": 4,
+        "field": "p",
+        "sample_attempts": [
+          "p"
+        ],
+        "checks": [
+          "refuse at FE preparation before a transfer is assembled for that incidence; record only attempts on the failing incidence"
+        ]
+      },
+      "mutation": null,
+      "memory_mib": 4096,
+      "wall_seconds_cap": 600
+    },
+    {
+      "id": "channel-inlet-first-field-nonfinite",
+      "kind": "generation-negative",
+      "dimension": 2,
+      "driver": "fv2d",
+      "configuration": {
+        "geometry": "indexed-2d",
+        "boundary_condition": "euler-physical-v1",
+        "integrator": "ssprk3",
+        "fixed_dt": "1/128",
+        "steps": 8
+      },
+      "fixture": "channel-inlet-first-field-nonfinite",
+      "case": "share/cfdlean/f8/channel-inlet-first-field-nonfinite.json",
+      "commands": [
+        [
+          "bin/fv2d",
+          "--case",
+          "share/cfdlean/f8/channel-inlet-first-field-nonfinite.json",
+          "--output",
+          "runs/channel-inlet-first-field-nonfinite"
+        ]
+      ],
+      "claims": [
+        "F8-GEOMETRY",
+        "F8-WALL",
+        "F8-OPEN",
+        "F8-COMPONENTS",
+        "F8-ENTROPY",
+        "F8-EXEC",
+        "F8-CAMPAIGN"
+      ],
+      "expected": {
+        "exit_code": 2,
+        "reason": "nonfinite-required-boundary-sample",
+        "step": 0,
+        "fe_label": 0,
+        "patch": "west",
+        "incidence": 0,
+        "field": "rho",
+        "sample_attempts": [
+          "rho"
+        ],
+        "checks": [
+          "refuse at FE preparation before a transfer is assembled for that incidence; record only attempts on the failing incidence"
+        ]
       },
       "mutation": null,
       "memory_mib": 4096,

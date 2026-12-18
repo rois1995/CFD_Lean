@@ -183,7 +183,14 @@ pressure and then velocity, in that order. A wall demands none.
 A missing or invalid required field refuses at the first failing
 field. An unused field has no runtime value and its expression is
 not evaluated. Check unused nonfinite values in both outlet regimes
-with separate installed positive runs.
+with separate installed positive runs. Pair the subsonic outlet control
+with a demanded nonfinite pressure. Give an incoming control
+nonfinite density, pressure and both velocity expressions. For each
+negative report `nonfinite-required-boundary-sample` at FE label 0
+of step 0, with eastern incidence 4 and field `p` or western
+incidence 0 and field `rho`, respectively. The receipt gives the
+attempted fields for the failing incidence in order, and neither
+control accepts an update on that FE label.
 Keep characteristic interpretation and the realized transfer scoped
 to these explicitly validated branch conditions.
 
