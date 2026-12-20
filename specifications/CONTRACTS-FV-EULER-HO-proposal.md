@@ -4,8 +4,8 @@ Draft for discussion and inventory completion. Base
 `613ff99af464d836fc80233e1d79e3c9beba3ca9`. This draft is not ready for
 FREEZE. The [baseline audit](CONTRACTS-FV-EULER-HO-coverage-audit.md)
 records the concrete routes and release-level refusal probes. Complete
-the detailed inventory, scientific result map, experiments, tolerances
-and resource budgets before submitting it for independent review.
+the detailed inventory, [draft result map](CONTRACTS-FV-EULER-HO-results.json),
+experiments, tolerances and resource budgets before submitting it for independent review.
 
 ## Principles compliance
 

@@ -1,0 +1,168 @@
+{
+  "status": "draft-obligations",
+  "baseline": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
+  "results": [
+    {
+      "id": "F9-QUADRATURE",
+      "stage": "9A",
+      "level": "exact-real",
+      "claim": "Nonnegative weights with sum one reproduce the actual cell mean and agree with every used oriented sample. On admissible states their entropy average bounds the entropy of the mean.",
+      "source": "EPO \u00a7\u00a73, 5 and CAD",
+      "reuses": "ReconstructionContract; chain_reconstructionContract",
+      "open_obligation": "Verify the moment identities and sample equality for actual uniform, graded and boundary closures.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-STENCIL",
+      "stage": "9A",
+      "level": "exact-real refinement",
+      "claim": "On valid geometry and sufficient nonperiodic stencil data each selected trace is the reconstruction at its physical quadrature node.",
+      "source": "BLK-HO and F8 geometry",
+      "reuses": "FaceQuadrature; CheckedGeometry",
+      "open_obligation": "Prove admissible stencil incidences and owner-only sampling, preserving periodic arithmetic.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-FACE",
+      "stage": "9A",
+      "level": "checked exact-real reference stage",
+      "claim": "The realized transfer and rate use the same coefficient and oriented geometry. A prescribed boundary transfer contributes once to the owning cell.",
+      "source": "EPO Theorem 3.3; F7-PHI; F8-OPEN",
+      "reuses": "FluxContract; ReferenceForward",
+      "open_obligation": "Supply a rate-specific partition or update witness and bind the actual final transfers to the ledger.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-TIME",
+      "stage": "9B",
+      "level": "exact-real",
+      "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
+      "source": "EPO \u00a77; F8-COMPONENTS; F8-ENTROPY",
+      "reuses": "runTableau; ssprk2Tableau; StageSafety",
+      "open_obligation": "Bind SSPRK2 as well as FE/SSPRK3 and give the admissible schedule and retry semantics.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-RADIAL",
+      "stage": "9B",
+      "level": "exact-real",
+      "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
+      "source": "EPO \u00a7\u00a75\u20137",
+      "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
+      "open_obligation": "Separate nodal entropy from the mean-level budget and bind positivity, factor selection and all sample checks.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-BLEND",
+      "stage": "9C",
+      "level": "exact-real",
+      "claim": "A common face factor applied to low and high transfers preserves oriented balance. Admissibility and the claimed entropy budget follow from the complete accepted cell update.",
+      "source": "F8-COMPONENTS; C5",
+      "reuses": "advanceFromTransfers; oriented scatter",
+      "open_obligation": "Prove the simultaneous correction contract; add final admissibility and signed entropy checks.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-REPLAY",
+      "stage": "9D",
+      "level": "executable refinement and checked reference",
+      "claim": "Replay identifies the actual reconstructed samples, polynomial or its regenerating data, active corrections, and the applied stage transfers.",
+      "source": "F6-RESUME; F7-STAGES; F8-EXEC",
+      "reuses": "Segments; F8Driver.verifyBoundaryRun_sound",
+      "open_obligation": "Bind word decoding, fallback, evidence provenance and historic version handling.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-ORDER",
+      "stage": "9D",
+      "level": "measured",
+      "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
+      "source": "LIU Table 2; EPO \u00a77",
+      "reuses": "Installed acceptance harnesses",
+      "open_obligation": "Freeze case data and thresholds, and verify that the high-order operation is active in the smooth run.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "F9-REFUSE-LIMITER",
+      "stage": "9D",
+      "level": "executable refusal",
+      "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight.",
+      "source": "Schema.decodeScheme",
+      "reuses": "decodeScheme",
+      "open_obligation": "Show refusal before stage execution and preserve the historical spelling and MC alias.",
+      "declarations": [],
+      "principles": [
+        6,
+        7,
+        8,
+        11,
+        14,
+        18
+      ]
+    }
+  ]
+}
