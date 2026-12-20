@@ -59,5 +59,14 @@ def derive(root):
     }
 
 
+def unaccounted(expected, declared, checked):
+    """Report gaps against independent expectations even when the two lists agree."""
+    return {
+        label: sorted(expected - ids)
+        for label, ids in (("coverage", declared), ("checks", checked))
+        if expected - ids
+    }
+
+
 if __name__ == "__main__":
     print(json.dumps(derive(Path(sys.argv[1])), indent=2))

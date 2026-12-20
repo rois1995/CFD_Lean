@@ -106,3 +106,24 @@ eight resolved branches. The indexed route includes rectangular and
 sheared cells under the same geometry checker. This count describes
 selector tuples. It does not count independently exercised whole runs
 or estimate the size of the joint F9 inventory.
+
+The integration workflow already runs tests in `.github/scripts`.
+The F8-slice unit test removes a subsonic outlet tuple from both supplied
+lists and verifies that the check detects both gaps against the
+source-derived inventory. The proposal must still bind the joint F9
+inventory to the actual catalog and run receipts.
+
+## Scientific boundaries for the proposal
+
+- [EPO v1](https://arxiv.org/abs/2604.00301v1), §3.2 and Theorem 3.3,
+  supplies the Lax–Friedrichs two-point budget under an upper Riemann
+  speed. F7 direct checks and the F8 signed boundary calculation can
+  supply separate face obligations. Post-update scaling about an
+  unchanged mean cannot repair a budget already exceeded by that mean.
+- [Liu et al. v2](https://arxiv.org/abs/2603.27478v2) gives an explicit
+  DG reference for separating mean and quadrature constraints. An FV
+  replay needs its own reconstruction, quadrature and time hypotheses.
+- [Cui, Ding and Wu](https://doi.org/10.1137/23M1549365) treats the
+  Cartesian decomposition by polynomial space. Before selecting a rule
+  prove the moments for the actual executed FV data, including
+  substitutions, and establish the geometry mapping on every adapter.
