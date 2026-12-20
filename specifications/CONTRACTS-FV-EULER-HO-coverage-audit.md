@@ -1,0 +1,99 @@
+# F9 · Baseline architectural audit
+
+Baseline `613ff99af464d836fc80233e1d79e3c9beba3ca9`. This is the initial
+source and dispatch census for the proposal. The complete configuration
+inventory, result map and experimental thresholds are freeze deliverables.
+
+## Reproduce the baseline inspection
+
+Run from the root of the clean baseline worktree.
+
+```sh
+git rev-parse HEAD
+rg -n 'decodeScheme|decodeBurgersFlux|decodeInvariantDomain|integrators|limiters' CaseFile
+rg -n 'F8Driver.selected|F7Driver.selection|decodeCaseSettings|runCase|runPeriodicModel' FVMain.lean FV2Main.lean
+rg -n 'def |structure |inductive ' CFDLean/Exec/FV/Contracts/{LongHorizon,EulerFace,EulerBoundary}
+rg -n 'ExteriorTrace|ReconstructionContract|reconstructedTransfer|runTableau|advanceFromTransfers' CFDLean/Exec/FV
+rg --files specifications | rg '(LONG-HORIZON|EULER-FACE|EULER-BOUNDARY|BLK-HO|HLLX|MD64|HO64)'
+```
+
+Check the outcome through the driver, executable stage, reference stage and
+result binding. The decoder is evidence of current exposure. The contracts,
+instances and geometry determine whether the options can compose.
+
+## Executable and proof coverage at the base
+
+| Family | Actual route and evidence | Composition gaps |
+| --- | --- | --- |
+| Periodic line | `CaseFile.Schema` and `FVMain.runCase` dispatch cell-average Burgers and Euler with Rusanov, first order, MUSCL and WENO-JS5. The line supports uniform and fixed graded widths and FE/SSPRK2/SSPRK3. The `barth-jespersen` spelling is the existing MC alias on implicit uniform geometry. | The periodic reconstruction wraps stencils. Adapting the view for a bounded line requires one-sided closure with sufficient samples and a verified reconstruction mean. Preserve the alias and record the limiter actually used. |
+| Periodic planar | `CaseFile.Planar` and `FV2Main.periodicRun` dispatch advection, Burgers and Euler into their shared Cartesian model routes. Cartesian Euler supports all three reconstruction families. Sheared periodic paths have different model, limiter and stencil capabilities. | The existing directional Cartesian WENO and quadrature may not be applied directly to an arbitrary indexed quadrilateral. Investigate structured affine adapters with a metric check separately from arbitrary cell geometry. |
+| Indexed legacy | `CaseFile.Indexed` selects first order and FE. Native Euler uses a copy-owner exterior and the existing oriented-face assembly. Explicit Euler HLL selection is absent. Burgers HLL is backed by `Instances/BurgersHLL` and its own contracts. | Reuse indexed incidence and transfer assembly for physical data. A scalar HLL or HLLX proof cannot supply Euler intermediate-state hypotheses. Nodal Roe operates on a different state space and is not an existing cell-average drop-in. |
+| F6 | `LongHorizon/NativeOptions` and the two driver dispatches select a fixed plan and SSPRK3. The installed journal replay binds dimension, model, method, stages and inherited enclosures. The checked high-order MUSCL member uses van Leer. | Existing replay assumptions and arithmetic bindings do not cover a new limiter, F7 policy, F8 boundary, arbitrary plan or different tableau automatically. A physical trajectory needs stage boundary inputs and transfers in the recurrence. F13 owns the cumulative combined report. Do not equate base support for a run with replay coverage. |
+| F7 | `EulerFace/Driver.lineCase` and `planarCase` select first-order Euler on uniform periodic geometry, FE or SSPRK3. Per-face preparation uses endpoints, wave bound or greedy. `StageEvidence` checks the realized coefficient, CFL and reference entropy inequality. | Use the face policy on the actual pair at each quadrature node on compatible Rusanov paths, including reconstructed traces and exterior-state boundaries. At prescribed transfers the speed policy applies to interior faces and does not replace the prescribed boundary formula. The theorem on a pair needs a new chain to an updated mean. Verify speed, measure, sign and face ownership. |
+| F8 | `PhysicalCase.decodePhysical` selects a bounded uniform line or oriented indexed quadrilateral cells, first-order Rusanov, fixed FE or SSPRK3. `StageExecution.nativeForward` uses `Fixed2D.firstTraces` and `advanceFromTransfers`. Native and reference paths share tableau traversal. Reference interior builds its Rusanov witness. | Replace the first-order trace choice with the common reconstruction and correction capabilities. Separate the boundary realization from the selected interior flux. Generalize the existing stage evidence through the shared tableau, including SSPRK2 where the spatial stage contract applies. The open-boundary ledger is a signed balance with transport and temporal remainder. Preserve the historical arithmetic and replay. |
+| BLK and BLK-HO | `Kernel.ExteriorTrace`, `Blocks/FirstOrder`, `Blocks/HO/{Interfaces,ExecutedTransfers,Step,Tableau}` establish shared point or Gauss transfer and compositional real-valued results. | Current exterior input can supply a state. F8 additionally needs an output that prescribes a transfer, plus owner-dependent classification at the final quadrature trace. Use an adapter at the transfer owner and one scatter. Establish positive quadrature weights, conservation of reconstructed means and post-correction admissibility with actual boundary samples. |
+
+## Physical realization to audit in both directions
+
+- `slip-wall-pressure` inserts the pressure transfer at the final inside
+  trace. Recheck mass and energy zero and the outward momentum sign.
+- `slip-wall-reflected` and `symmetry` build a mirror relation. Preserve
+  the frozen meaning of `reflected-rusanov` and discriminate any new
+  realization explicitly. A policy or flux is usable here only with
+  the required normal/tangential transformation and impermeability.
+- The four open branches come from `OpenData`, with strict regime tests
+  on the final trace. SV25 prescribes the realized transfer. The
+  subsonic outlet uses prescribed pressure in momentum only.
+- Far-field data supplies an exterior state. This is the direct test
+  of substituting a flux or its face-speed policy without replacing the
+  boundary policy.
+- Refuse a periodic stencil at a physical patch, a MUSCL slope limiter
+  with WENO, insufficient samples, exchanged face policies, ambiguous
+  regimes and use of the outlet pressure in the energy transfer.
+
+The independent checker must derive expectations from providers and
+consumers and then compare against the proposal inventory and executed
+test IDs separately. A check of only their mutual agreement would accept
+deletion from both. The #420 proposal-format checker covers declared
+rows. The additional F9 check must expand compatible tuples with joint
+constraints and reject a fixture with a row absent in both places.
+
+## Research inputs and future consumers
+
+The three sibling repositories were inspected in read-only mode. All
+report Lean v4.36.0. No repository-wide licence was identified in their
+tracked filenames at these pins. Establish provenance and permission
+before copying any implementation.
+
+| Source | Required product data and first gap | Responsible milestone and control |
+| --- | --- | --- |
+| P1 `131e11ce89786871c2de5a9fcd4cf2c049536c56`, `docs/HANDOFF_P1_FINAL.md` | Physical time and coordinates, exact initial fields, front trajectory and separate side traces, reconstructed states, signed residual and boundary terms. The F6 shock journal has one FV field, so it cannot supply the two traces or front path. | F9 spatial reconstruction, F11 time slabs, F13 provenance, F15 side reconstruction and defect verifier. Refuse an inconsistent side trace. |
+| P2 `b1f80a48cf5913cabcc534e010955f1888df2fa3`, `collab/ballistic_rates/HANDOFF_P2_FINAL.md` | Density, absolute velocity, pressure and matching temperature convention, physical fan endpoints, regular reconstructed field, entropy, residual and signed boundary flux. F8 has stage transfers, which do not by themselves establish the continuum boundary integral. | F9/F11 reconstruction and clocks, F13 quantities and units, F15 interval bounds on fan geometry and boundary terms. Refuse altered endpoint or orientation. |
+| P3 `954de2062f55edc0eb44ce88afd66639ec25ca44`, `HANDOFF_P3_FINAL.md`, `c6/RELEASE.md` | Side-specific reconstructed states, gradients, trace data, initial position and front speed, characteristic quantity bounds and same-side windows. SolClass4 and continuous interval inclusions are separate from compiled AB9q inequalities. | F9/F11 reconstruction, F13 scope, F15 bridge and seven-component controls. Refuse windows crossing the jump. |
+| P5 `954de2062f55edc0eb44ce88afd66639ec25ca44` | Persistence of a solution class is a research question. | No release dependency. |
+
+For the real `e1-moving-shock-trace` case, use the stored binary64 words,
+window indices and the two clocks from the F6 fixture and contract. The
+physical terminal time is 1/4 and the unit terminal time is 1/128. The
+stencil window controls dependence for the fixed numerical schedule.
+The current record does not furnish a continuous space-time
+reconstruction or a conversion from a reconstructed PDE bound to a bound
+on cell means. Check exact equivalences for conservative states, gas,
+temperature and entropy normalization before connecting the estimators.
+
+## Baseline executable probe
+
+Use the tagged v0.6.0 `bin/fv2d` and
+`share/cfdlean/f8/channel-2d-ssprk3.json` from the technical test
+bundle, in a writable directory outside the checkout. The driver
+digest is `40998d39340d9337209ca4fd49e468fbed02f892e03f572964d99b679143cf81`.
+Run the existing channel with `--output baseline`, then
+`--f8-verify baseline` with the same case. Replay returned `verified`.
+
+Change one field in each copy and rerun generation.
+
+| Change | Actual result |
+| --- | --- |
+| `time.integrator = "ssprk2"` | Exit 2, physical decoder permits only FE and SSPRK3. The generic `ssprk2Tableau` already exists. |
+| `scheme.reconstruction = "muscl"` | Exit 2, physical decoder permits only first order. Changing the decoder alone would leave `Fixed2D.firstTraces` in use. |
+| `scheme.rusanov_speed = "greedy"` | Exit 2, physical decoder rejects the key. Setting a policy must change the coefficient used by flux, CFL and reference checks together. |
