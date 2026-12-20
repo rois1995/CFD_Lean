@@ -75,6 +75,16 @@ CFDLEAN_DOCS_RELEASE="$(git describe --exact-match HEAD)" CFDLEAN_DOCS_REVISION=
 The curated site includes contributor documentation and graph exports. Its relative links support retaining older
 release builds under versioned paths. Artifact links can require repository access.
 
+## Architecture check for every change
+
+Follow the [block composition rule](roadmap/PRINCIPLES.md#block-composition-and-conflicts) before
+assigning, implementing or reviewing work. A conflicting instruction requires a stop and an explicit
+report to the owner, including for urgent fixes. Carry the rule into handoffs and automated tasks.
+In the PR, identify the shared block, the preserved callers and the checks for compatible substitution
+and incompatible input. Explain briefly when the change has no effect on numerical architecture.
+At proposal freeze and again on the final diff, verify the actual dispatch, contracts and evidence.
+Withhold approval for unresolved conflicts even if CI passes.
+
 ## Milestone workflow
 
 Every milestone proposal must include a **Principles compliance** section. Name the generic layers it
@@ -90,7 +100,8 @@ Before recording any independent freeze, the reviewer must complete these checkl
   affected principles, justifies any exceptions, and records the disposition of each proposed design change.
 - [ ] Every new model is a capability instance and every new mesh is a mesh instance. Check for per-model,
   per-mesh or per-dimension copies of any generic limiter, reconstruction, lift, transfer, residual/scatter or
-  time layer. List and approve each exception before freeze.
+  time layer. Check combinations of flux, boundary, limiter, reconstruction and backend as well.
+  Record the owner's resolution and independent design review for any deviation before freeze.
 
 1. Read the current contract, result map, traceability and review record. For a new milestone or a change in scientific
    scope, record the proposed claims, hypotheses and exclusions, then freeze the approved scope and review checkpoint.
