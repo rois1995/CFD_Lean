@@ -1,7 +1,8 @@
+import json
 import unittest
 from pathlib import Path
 
-from f9_baseline_inventory import derive, proposed_keys, unaccounted
+from f9_baseline_inventory import classified, derive, proposed_keys, unaccounted
 
 
 class PhysicalSelectorInventory(unittest.TestCase):
@@ -21,7 +22,6 @@ class PhysicalSelectorInventory(unittest.TestCase):
             "subsonic-inflow", "supersonic-inflow", "subsonic-outflow", "supersonic-outflow",
         })
 
-
     def test_joint_proposal_inventory_detects_double_omission(self):
         expected = proposed_keys(Path(__file__).resolve().parents[2])
         omitted = (
@@ -34,6 +34,24 @@ class PhysicalSelectorInventory(unittest.TestCase):
             "coverage": [omitted],
             "checks": [omitted],
         })
+
+    def test_all_joint_keys_have_bound_checks_and_results(self):
+        root = Path(__file__).resolve().parents[2]
+        prefix = root / "specifications/CONTRACTS-FV-EULER-HO"
+        matrix = json.loads(prefix.with_name(prefix.name + "-matrix.json").read_text())
+        results = json.loads(prefix.with_name(prefix.name + "-results.json").read_text())
+        ids = {row["id"] for row in results["results"]}
+        rows = list(classified(root, matrix))
+        self.assertEqual(len(rows), len({row["id"] for row in rows}))
+        self.assertEqual({row["id"] for row in rows}, proposed_keys(root))
+        self.assertEqual(set(matrix["boundary_contracts"]), {row["id"].split(".")[2] for row in rows})
+        for row in rows:
+            self.assertTrue(row["controls"] and row["claims"])
+            self.assertLessEqual(set(row["claims"]), ids)
+        self.assertLessEqual(set(matrix["refusals"]), ids)
+        pressure_cases = [row for row in rows if ".subsonic-outflow." in row["id"]]
+        self.assertTrue(pressure_cases)
+        self.assertTrue(all(row["boundary"] == "direct-open-momentum-pressure" for row in pressure_cases))
 
     def test_removal_from_both_lists_is_detected(self):
         expected = {row["id"] for row in self.rows}

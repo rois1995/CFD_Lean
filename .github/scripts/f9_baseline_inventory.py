@@ -125,7 +125,33 @@ def unaccounted(expected, declared, checked):
     }
 
 
+def classified(root, matrix):
+    """Expand group obligations using the audited axes, not a declared ID list."""
+    fields = matrix["key_fields"]
+    required = matrix["required"]
+    branches = matrix["boundary_contracts"]
+    seen_tags = {"always"}
+    for key in sorted(proposed_keys(root)):
+        configuration = dict(zip(fields, key.split("."), strict=True))
+        boundary = branches[configuration["branch"]]
+        tags = {"always", *(f"{dimension}:{value}" for dimension, value in configuration.items())}
+        selected = sorted(tags & required.keys())
+        seen_tags.update(selected)
+        claims = sorted({claim for tag in selected for claim in required[tag]["claims"]})
+        controls = sorted({control for tag in selected for control in required[tag]["controls"]})
+        yield {"id": key, "disposition": matrix["default_disposition"], "boundary": boundary,
+               "claims": claims, "controls": controls}
+    if set(required) - seen_tags:
+        raise ValueError(f"unmatched coverage rules: {set(required) - seen_tags}")
+
+
 if __name__ == "__main__":
     root = Path(sys.argv[1])
-    payload = sorted(proposed_keys(root)) if sys.argv[2:] == ["--proposal-keys"] else derive(root)
+    if sys.argv[2:] == ["--proposal-keys"]:
+        payload = sorted(proposed_keys(root))
+    elif sys.argv[2:] == ["--classify"]:
+        path = root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
+        payload = list(classified(root, json.loads(path.read_text())))
+    else:
+        payload = derive(root)
     print(json.dumps(payload, indent=2))

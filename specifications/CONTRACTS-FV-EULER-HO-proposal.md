@@ -1,11 +1,12 @@
 # F9 · Composable high-order Euler
 
-Draft for discussion and inventory completion. Base
-`613ff99af464d836fc80233e1d79e3c9beba3ca9`. This draft is not ready for
-FREEZE. The [baseline audit](CONTRACTS-FV-EULER-HO-coverage-audit.md)
-records the concrete routes and release-level refusal probes. Complete
-the detailed inventory, [draft result map](CONTRACTS-FV-EULER-HO-results.json),
-experiments, tolerances and resource budgets before submitting it for independent review.
+Proposed scope on base `613ff99af464d836fc80233e1d79e3c9beba3ca9`.
+See the [baseline audit](CONTRACTS-FV-EULER-HO-coverage-audit.md), the
+[result map](CONTRACTS-FV-EULER-HO-results.json), the
+[joint acceptance matrix](CONTRACTS-FV-EULER-HO-matrix.json) and the
+[experimental protocol](CONTRACTS-FV-EULER-HO-experiments.md).
+The proposal requests an independent FREEZE. Statements and bindings
+become accepted only through the prescribed independent gates.
 
 ## Principles compliance
 
@@ -23,8 +24,12 @@ order of existing selections and historical replay formats.
 
 ## Block coverage
 
-The records below describe groups to expand. They do not designate
-individual combinations as accepted.
+The following IDs identify theorem and evidence groups. The
+machine-readable matrix assigns the groups to each independently enumerated
+joint configuration. Every enumerated configuration is an implementation
+obligation under the applicable guards. The groups share claims and
+acceptance expectations; any compatible combination still needs an
+executed receipt.
 
 - Inventory: 613ff99af464d836fc80233e1d79e3c9beba3ca9, baseline audit and python3 .github/scripts/f9_baseline_inventory.py .
 - Cases: F9-QUADRATURE, F9-STENCIL, F9-FACE, F9-TIME, F9-RADIAL, F9-BLEND, F9-REPLAY, F9-ORDER, F9-REFUSE-LIMITER
@@ -38,7 +43,7 @@ individual combinations as accepted.
 - Cover: F9-ORDER | shared solver on smooth and discontinuous initial data | four refinements, interior and boundary-adjacent errors, isolate space and time contributions
 - Exclude: F9-REFUSE-LIMITER | a MUSCL slope limiter requires a MUSCL slope and cannot select a WENO nonlinear weight | reject the pair at decode
 
-The detailed inventory must enumerate model, dimension, geometry,
+The generated inventory enumerates model, dimension through its geometry,
 boundary branch, selected numerical transfer and speed policy,
 reconstruction and limiter, correction, tableau and applicable evidence.
 Obligations must survive removing the same case from the declared catalog
@@ -113,12 +118,111 @@ The initial joint census is reproducible with
 `python3 .github/scripts/f9_baseline_inventory.py . --proposal-keys`.
 It expands the audited geometry/branch families with the Lean scheme,
 limiter, policy and tableau selectors and the four schedule forms.
-Its 33,600 keys are cases to classify, including combinations for which
-a geometry or stage witness is pending. The count is neither a list of
-implemented combinations nor a proof that each geometry supports each
-stencil. The omission regression removes one joint key from both lists
-and expects the independent expansion to identify both gaps. Before
-FREEZE complete the per-key dispositions and evidence assignments,
-including refusal keys for violated joint constraints. Before ACCEPT
-derive the inventory again from the candidate and compare with
-actual dispatch and receipts.
+Its 33,600 keys are joint baseline-provider combinations to implement
+under the listed guards. The count excludes duplicate first-order
+identity corrections. It is not a count of existing executions.
+Use `--classify` to attach the shared proof and acceptance obligations
+from the matrix. The omission regression removes one joint key from both
+lists and expects the independent expansion to identify both gaps.
+The CI test validates the expansion, even while the installed commands
+for F9 remain to be built. In the cumulative candidate compare each
+positive expectation against executed receipts. A receipt must bind the
+actual selector, cases and all relevant stage occurrences. Compare the
+refusal obligations separately. Before ACCEPT derive the inventory
+again from the candidate and investigate any additional or disappeared
+provider or consumer.
+
+### Joint guards and disposition rules
+
+- First order has no independent MUSCL slope, WENO weight or nontrivial
+  correction. Refuse an inappropriate slope selector. Verify that
+  identity correction on a first-order stage preserves its scope in
+  a run with higher-order stages. Pair a correction selector with
+  both MUSCL and WENO and with every admitted geometry and tableau.
+- Uniform and graded line MUSCL require oriented neighbor or one-sided
+  samples and nonzero geometric differences. Keep the implicit uniform
+  Barth–Jespersen spelling and MC alias on that legacy path. Use the
+  actual geometric Barth–Jespersen factor on a new path only with an
+  explicit selection and witness. Indexed sheared MUSCL must use its
+  physical distances and offset vectors; a rectangular factor formula
+  does not establish a geometric slope. Require rank for affine
+  recovery. Refuse degenerate stencils. Record a requested compatible
+  limiter as open if the necessary adapter is absent at the base.
+- WENO requires the appropriate width-aware normal and transverse
+  moment systems and positive mean reproduction after boundary closure.
+  For structured indexed geometries recover and verify the actual
+  matching coordinate charts and shared incidences. Use affine metrics
+  for a sheared chart where the required moments hold. A cell layout
+  without the required chart or a uniquely determined admissible
+  stencil must be refused for that reconstruction. Keep general
+  indexed geometry on its valid first-order or geometric MUSCL route.
+  A new general nonstructured WENO method needs its own F12
+  specification. No automatic WENO-to-first fallback is permitted on
+  missing stencil inputs.
+- Direct wall and open branches do not consume a two-state Euler face
+  selector. An interior or state-based boundary face uses the requested
+  compatible speed. For fixed historical reflected Rusanov the boundary
+  effective pressure and coefficient are wall-specific. Require positive
+  effective pressure and enforce impermeability. In the mixed physical
+  case do not relabel an unchanged direct transfer as a proof of speed
+  policy dispatch. A test of such a combination must activate a
+  two-state face as well, unless the case explicitly documents an empty
+  selector domain. In a far-field pair require the F7 hypotheses on the
+  actually sampled states and normal, including the wave-domain gamma
+  and no-vacuum conditions when that proof is requested.
+- For CFL schedules, apply the effective rate of the first visit to
+  the common planner and verify each later visit with its realized
+  rate. A fixed-step plan refuses a failing later visit. For the F9
+  adaptive schedule use the existing planning rule and refuse the
+  attempted step on a failing later visit without silently clipping or
+  advancing the clock. A later proposal can add verified retry. An
+  adaptive step-count request is outside the schedule contract.
+- Other Euler flux families, new integrators, geometry views, cumulative
+  arithmetic reports and PDE bounds remain separate providers identified
+  in the matrix. That list does not remove a compatible combination of
+  existing blocks. Burgers and advection retain the applicable generic
+  layers and historic checks; Euler-only thermodynamics and open laws
+  are refused for scalar states.
+
+## Public case and replay interface
+
+Use the existing compiled `fv1d` and `fv2d` case readers, geometry
+selection and `--output DIR`. Select the new path with
+`scheme.correction = "epo"` or `"blend"`, or request
+`evidence.kind = "f9-stage-v1"` for its uncorrected comparison.
+Keep an omitted correction and omitted F9 evidence on the existing
+accepted dispatch. In a physical case use
+`boundary_condition.kind = "euler-physical-v2"` for the extended
+trace semantics. Preserve the v1 meanings and commands. Version the
+saved output because v1 has neither quadrature occurrences nor raw and
+applied transfers. Reuse patch laws and all shared execution layers
+across both versions.
+
+Reuse the existing reconstruction, limiter and speed option spellings.
+For the extended route `scheme.flux` may explicitly select
+`"rusanov"`. Time with both `dt` and `steps` is prescribed fixed
+spacing in time; otherwise the existing CFL-fixed and CFL-adaptive
+forms apply. Giving competing time specifications is invalid. The
+same geometry must supply cell volume, oriented face areas and sample
+points. New records have option IDs, effective dispatch at each stage,
+correction factor and cause, realized stage time and trace ownership.
+Include effective polynomial information or its regenerating inputs,
+initial and step-state words, and the applied component and entropy
+ledger. Bind the report to both input bytes and actual binary digest.
+Emit explicit refused, inconclusive and resource-limited outcomes.
+
+The proposed installed command pair for each positive row is
+
+```sh
+"$install_dir/bin/fv1d" --case "$case_file" --output "$run_dir"
+"$install_dir/bin/fv1d" --case "$case_file" --f9-verify "$run_dir"
+```
+
+Use `fv2d` for the planar and indexed cases. Bind each row to the
+certificate and to separate categorical refusal tests before accepting
+the implementation. The verifier may invoke an installed helper for
+interval work through the same command. It must not depend on Lean,
+source files or the research repositories at installation time. The
+positive status must match the row's guarantee. An unsupported
+certificate request may fail explicitly and does not stand in for
+executing a required applicable route.
