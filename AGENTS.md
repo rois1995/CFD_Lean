@@ -8,6 +8,12 @@ Apply it to every task, including amendments, fixes, experiments and requests fr
 Identify the shared path and the smallest capability or adapter needed before editing. Include this
 rule in every delegated brief and give the recipient the relevant paths and base revision.
 
+Proposal authors own coverage before code exists. Follow the
+[coverage rules](roadmap/PRINCIPLES.md#coverage-before-freeze) and
+[proposal template](specifications/PROPOSAL-TEMPLATE.md) for proposals and amendments.
+Reviewers must reconstruct the affected set from the code independently before freeze and again
+before acceptance. A working example with one scheme cannot establish coverage of its siblings.
+
 If an instruction or discovery would require a solver fork, a copied generic layer, a hidden fallback
 or a bypass of a block contract, **stop the affected work immediately**. Tell the owner what conflicts,
 what could break and which composable alternative you recommend. Wait for explicit resolution before

@@ -22,6 +22,36 @@ a transfer directly. A new reconstruction may need a boundary stencil. Neither c
 the face loop. Test a compatible substitution while holding the other blocks fixed. Reject unsupported
 combinations explicitly. Preserve existing arithmetic order, accepted statements and evidence.
 
+### Coverage before freeze
+
+The unit of design is a capability and every compatible consumer, in both directions. A new boundary
+must reach existing compatible fluxes. A new flux must reach existing compatible boundaries. Apply the
+same rule across reconstructions, limiters, meshes, integrators, backends, drivers, proofs and replay.
+Inspect both the current base and changes planned together. Include paths excluded by today's parser
+when their mathematical contracts fit. A missing adapter, test or proof is work to schedule.
+
+1. The proposal author derives an inventory from the contracts, registered instances and real dispatch
+   paths, including callers outside the requested example. Cite the base revision, sources and a
+   reproducible query or enumeration. Include joint constraints. Pairwise compatibility alone cannot
+   prove a whole configuration valid. Group interchangeable instances only with an explicit argument
+   covering the entire group and a test enumerating its members.
+2. For each compatible configuration, bind the shared implementation, evidence for each claimed guarantee,
+   positive execution and negative control to the proposal. Plan missing adapters and proofs in scope.
+   Exclude a configuration only for a specific violated precondition with an explicit refusal check.
+   Time pressure, a missing implementation or a benchmark limited to Rusanov are not incompatibilities.
+3. Before freeze, the reviewer independently derives the inventory and compares both sets. Record
+   discrepancies and the resolved matrix in the review. Withhold freeze for a missing consumer,
+   unjustified exclusion or implementation that specializes a generic path to one example.
+4. Before merge, compare the frozen set to the candidate's actual capabilities and executed evidence.
+   Test that changing only a compatible block reaches its real implementation. Reject silent substitution.
+   A newly discovered consumer requires an amendment before acceptance. A staged delivery must keep
+   every open row visible and cannot claim full coverage or close the milestone with a compatible row missing.
+
+For example, F8's first-order Rusanov driver establishes that specific route. To generalize it, inspect
+the physical boundary policies separately from interior fluxes, limiter stencils and verification paths.
+A scalar-only HLL implementation does not prove Euler compatibility. A parser whitelist alone does not
+prove incompatibility. If the assignment forces partial coverage, follow the stop procedure below.
+
 ### Stop and report
 
 If the requested approach conflicts with this rule, or compliance becomes uncertain for a concrete reason,

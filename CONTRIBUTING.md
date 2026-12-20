@@ -91,13 +91,19 @@ Every milestone proposal must include a **Principles compliance** section. Name 
 instantiates or extends, cite each affected [principle](roadmap/PRINCIPLES.md) and relevant
 [sequencing section](roadmap/SEQUENCING.md), and explain how the milestone complies or identify the design
 change submitted for review. Where no generic layer is affected, record why.
-Use the [proposal template](specifications/PROPOSAL-TEMPLATE.md). Integration CI checks the heading in
-new proposals and the non-empty `principles` list on every entry in new result maps.
+Use the [proposal template](specifications/PROPOSAL-TEMPLATE.md) and follow
+[coverage before freeze](roadmap/PRINCIPLES.md#coverage-before-freeze). Under `specifications/`,
+use `*-proposal.md` or `*-amendment[-N].md`. Integration CI checks coverage records on added
+or edited proposals and amendments and a non-empty `principles` list on each new result-map entry.
+It checks declared sets only. The reviewer must independently verify completeness and applicability.
 
 Before recording any independent freeze, the reviewer must complete these checklist items in the freeze record.
 
 - [ ] Principles compliance checked against the exact proposal head. The proposal identifies the layers and
   affected principles, justifies any exceptions, and records the disposition of each proposed design change.
+- [ ] Record the independent inventory query, base revision, differences from the proposal and disposition
+  of each exclusion. Check both new producers and new consumers. At acceptance repeat on the candidate
+  and link the actual dispatch, proof obligations and test results for each compatible row.
 - [ ] Every new model is a capability instance and every new mesh is a mesh instance. Check for per-model,
   per-mesh or per-dimension copies of any generic limiter, reconstruction, lift, transfer, residual/scatter or
   time layer. Check combinations of flux, boundary, limiter, reconstruction and backend as well.
