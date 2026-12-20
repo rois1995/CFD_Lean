@@ -133,8 +133,8 @@ slope of at least 1.75 for MUSCL and 3.5 for WENO. These thresholds
 discriminate first-order degradation and leave margin below nominal
 second and fifth order at these mesh sizes. Also require an effective
 transfer different from first order at more than 90 percent of interior
-faces on that witness, counting only faces where a change is detectable
-at the face-comparison tolerance. This avoids winning the slope test
+faces on that witness, using all interior faces as the denominator
+and the face-comparison tolerance to count a changed transfer. This avoids winning the slope test
 with mostly first-order updates. Report the boundary-adjacent rates
 independently. Any loss on an applicable boundary case requires a
 documented first failing stage and justification in the acceptance
@@ -149,3 +149,30 @@ matrix worker. Report failures caused by limits, and obtain an amendment
 before changing them. Geometry study runs above the historic F8 size cap
 are separate versioned cases and need their own checked limits and work
 allocation. Keep the historical 256-cell cap on the historical path.
+
+## Matrix execution cost
+
+Use short discriminating witnesses on an 8-cell line or an 8 by 8 planar
+grid where the construction and stencil permit it. Use one accepted
+visit sequence for the short dispatch probes, and run independent
+refinement and active-correction suites with their full schedules.
+Every admitted selector tuple must appear in real executed receipts.
+Several receipts may reuse one run only when its stages or faces
+demonstrate all the corresponding branches and option domains. Code
+equality, validated parameter independence and arithmetic order are
+reviewed before using such reuse. Retain the individual receipt keys.
+Use deterministic partitioning of the sorted keys for CI and collect
+cost per row, run, replay and report. Report the first failing group.
+Pin the final shard count and replay cost bound using a production
+pilot before accepting the implemented matrix. Never remove a tuple
+or reduce a scientific threshold to meet a queue or budget.
+
+The 58,212 keys specify conditional obligations and are not an execution
+time estimate. The audited baseline has 32 physical selectors across
+its two public mesh routes. Product cost estimates must include setup,
+stage/quadrature counts and crossover with run grouping. The large
+difference between these counts makes scaling F8 wall time by the
+ratio alone unsuitable. The independently reviewed proposal should
+use the short cases to separate dispatch cost, and the long runs to
+measure replay costs. Report any resource ceiling as a blocked
+acceptance obligation.

@@ -118,7 +118,7 @@ The initial joint census is reproducible with
 `python3 .github/scripts/f9_baseline_inventory.py . --proposal-keys`.
 It expands the audited geometry/branch families with the Lean scheme,
 limiter, policy and tableau selectors and the four schedule forms.
-Its 33,600 keys are joint baseline-provider combinations to implement
+Its 58,212 keys are joint baseline-provider combinations to implement
 under the listed guards. The count excludes duplicate first-order
 identity corrections. It is not a count of existing executions.
 Use `--classify` to attach the shared proof and acceptance obligations
@@ -139,6 +139,15 @@ provider or consumer.
   identity correction on a first-order stage preserves its scope in
   a run with higher-order stages. Pair a correction selector with
   both MUSCL and WENO and with every admitted geometry and tableau.
+  The existing raw Euler `check` remains distinct from radial scaling,
+  blending and legacy fallback. An explicit `check` must check the
+  actual selected raw samples and refuse an inadmissible one. Refuse a
+  case requesting incompatible correction modes simultaneously.
+- Periodic sheared and graded bounded views are included for assessment
+  through the available geometric capabilities. Their current model or
+  decoder restrictions are not exclusions. Use paired equal-width and
+  graded cases to identify actual metrics and stencil moments before
+  certifying dispatch.
 - Uniform and graded line MUSCL require oriented neighbor or one-sided
   samples and nonzero geometric differences. Keep the implicit uniform
   Barth–Jespersen spelling and MC alias on that legacy path. Use the

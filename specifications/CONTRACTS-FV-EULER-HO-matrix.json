@@ -21,6 +21,10 @@
       "claims": ["F9-RADIAL"],
       "controls": ["active-radial-factor", "mean-over-budget"]
     },
+    "correction:check": {
+      "claims": ["F9-QUADRATURE", "F9-REPLAY"],
+      "controls": ["raw-euler-check-refuses", "historic-check-word-parity"]
+    },
     "correction:blend": {
       "claims": ["F9-BLEND"],
       "controls": ["shared-face-factor", "simultaneous-cell-budget"]

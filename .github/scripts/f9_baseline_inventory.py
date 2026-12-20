@@ -92,8 +92,12 @@ def proposed_keys(root):
         "periodic-line-equal-widths": ("periodic",),
         "periodic-line-graded": ("periodic",),
         "periodic-cartesian": ("periodic",),
+        # Planar.decode2 exposes shear for other models; that route supplies
+        # geometry to audit for Euler independently of its current gate.
+        "periodic-sheared": ("periodic",),
         "indexed-copy-owner": ("copy-owner",),
         "bounded-1d": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "bounded-1d"})),
+        "bounded-1d-graded": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "bounded-1d"})),
         "indexed-rectangular": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"})),
         "indexed-sheared": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"})),
     }
@@ -109,7 +113,7 @@ def proposed_keys(root):
             choices = limiters if scheme == "muscl" else ("na",)
             # With first-order traces radial scaling is the identity and
             # blending has no high-order transfer. Count the baseline once.
-            corrections = ("legacy",) if scheme == "first-order" else ("epo", "blend", "legacy")
+            corrections = ("legacy",) if scheme == "first-order" else ("epo", "blend", "check", "legacy")
             for limiter, correction in product(choices, corrections):
                 keys.add(".".join(("euler", geometry, branch, "rusanov", scheme,
                                   limiter, correction, policy, method, schedule)))
