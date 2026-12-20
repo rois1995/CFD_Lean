@@ -97,3 +97,12 @@ Change one field in each copy and rerun generation.
 | `time.integrator = "ssprk2"` | Exit 2, physical decoder permits only FE and SSPRK3. The generic `ssprk2Tableau` already exists. |
 | `scheme.reconstruction = "muscl"` | Exit 2, physical decoder permits only first order. Changing the decoder alone would leave `Fixed2D.firstTraces` in use. |
 | `scheme.rusanov_speed = "greedy"` | Exit 2, physical decoder rejects the key. Setting a policy must change the coefficient used by flux, CFL and reference checks together. |
+
+## Initial machine-readable slice
+
+Run `python3 .github/scripts/f9_baseline_inventory.py .` to enumerate the
+32 F8 selector tuples from two public mesh routes, two integrators and
+eight resolved branches. The indexed route includes rectangular and
+sheared cells under the same geometry checker. This count describes
+selector tuples. It does not count independently exercised whole runs
+or estimate the size of the joint F9 inventory.
