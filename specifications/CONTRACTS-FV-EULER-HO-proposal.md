@@ -5,6 +5,7 @@ See the [baseline audit](CONTRACTS-FV-EULER-HO-coverage-audit.md), the
 [result map](CONTRACTS-FV-EULER-HO-results.json), the
 [joint acceptance matrix](CONTRACTS-FV-EULER-HO-matrix.json) and the
 [experimental protocol](CONTRACTS-FV-EULER-HO-experiments.md).
+The [planning update](CONTRACTS-FV-EULER-HO-schedule.md) records the historical and forecast times.
 The proposal requests an independent FREEZE. Statements and bindings
 become accepted only through the prescribed independent gates.
 
