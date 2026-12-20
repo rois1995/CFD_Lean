@@ -131,16 +131,16 @@ inventory to the actual catalog and run receipts.
 ## Independent baseline enumeration
 
 The initial read-only enumeration on the clean base completed
-with report SHA-256 . This was a baseline inventory,
+with report SHA-256 `2c9761dac00d1d12c0a731a846e7d2c26310d892e2024215072c8b8e80e9734e`. This was a baseline inventory,
 before access to the proposal and distinct from FREEZE.
 
 The reviewer identified these additional scope checks.
 
--  currently requires an interior neighbor. Extend
+- `HighOrderNative.Face` currently requires an interior neighbor. Extend
   shared preparation to represent the owner-only occurrence and its
   physical quadrature point. An exterior state and a prescribed transfer
   require separate evidence.
--  provides a scaling seam for Burgers.
+- `HighOrderNative.Policy.scale` provides a scaling seam for Burgers.
   There is no Euler EPO instance. Apply one cell factor to the complete
   mean-reproducing sample set only after checking that identity, including
   interior samples. Audit the explicit-width MUSCL and graded WENO
@@ -149,7 +149,7 @@ The reviewer identified these additional scope checks.
   one-sided split states of BLK-HO. For each admitted rate use the
   applicable split theorem or a new checked update theorem. Match the
   coefficient, area and quadrature weight used by transfer and CFL.
--  binds F8 transfers to stage means.
+- `ReferenceForward.insideSound` binds F8 transfers to stage means.
   Reconstructed traces require a new binding. In particular the
   cell-mean entropy budget must use the final applied transfer, including
   corrections on all incident faces and the direct boundary contribution.
