@@ -12,6 +12,11 @@ import subprocess
 import sys
 
 
+def names(source, start, end):
+    body = source.split(f"def {start} ", 1)[1].split(f"\n{end} ", 1)[0]
+    return re.findall(r'^  \| .* => "([^"]+)"$', body, re.M)
+
+
 def derive(root):
     boundary = root / "CFDLean/Exec/FV/Contracts/EulerBoundary"
     physical_case = (boundary / "PhysicalCase.lean").read_text()
@@ -26,13 +31,9 @@ def derive(root):
             raise ValueError(f"cannot identify unique physical selector {key}")
         return re.findall(r'"([^"]+)"', matches[0])
 
-    def names(source, start, end):
-        body = source.split(f"def {start} ", 1)[1].split(f"def {end} ", 1)[0]
-        return re.findall(r'^  \| .* => "([^"]+)"$', body, re.M)
-
     branch_names = (
-        names(resolved, "ResolvedBoundary.name", "ResolvedBoundary.reflected")
-        + names(open_boundary, "OpenData.name", "dotArea")
+        names(resolved, "ResolvedBoundary.name", "def ResolvedBoundary.reflected")
+        + names(open_boundary, "OpenData.name", "def dotArea")
     )
     mesh = re.search(
         r'\[if dimension == 1 then "([^"]+)" else "([^"]+)"\]', physical_case
@@ -59,6 +60,62 @@ def derive(root):
     }
 
 
+def proposed_keys(root):
+    """Expand the baseline provider axes for F9 disposition, including adapter gaps.
+
+    These are obligations to assess. Inclusion does not assert that a
+    geometry has a particular stencil or that a run will be admissible.
+    """
+    schema = (root / "CaseFile/Schema.lean").read_text()
+    speed = (root / "CFDLean/Exec/FV/Contracts/EulerFace/Prepared.lean").read_text()
+    historical = derive(root)["f8_selector_cases"]
+
+    def schema_list(decl):
+        line, = re.findall(rf"^def {decl} : List String := \[([^]]+)\]", schema, re.M)
+        return re.findall(r'"([^"]+)"', line)
+
+    methods = schema_list("integrators")
+    limiters = schema_list("limiters")
+    reconstructions = set(re.findall(
+        r'choice [^\n]+\.reconstruction" \[([^]]+)\]', schema
+    ))
+    if len(reconstructions) != 1:
+        raise ValueError("unrecognized reconstruction selector")
+    schemes = re.findall(r'"([^"]+)"', reconstructions.pop())
+    if "muscl" not in schemes or "first-order" not in schemes:
+        raise ValueError("re-audit correction prerequisites")
+    speeds = ["legacy", *names(speed, "SpeedPolicy.name", "structure Route")]
+    if len(speeds) != len(set(speeds)) or len(speeds) < 2:
+        raise ValueError("unrecognized speed selector")
+    geometries = {
+        "periodic-line": ("periodic",),
+        "periodic-line-equal-widths": ("periodic",),
+        "periodic-line-graded": ("periodic",),
+        "periodic-cartesian": ("periodic",),
+        "indexed-copy-owner": ("copy-owner",),
+        "bounded-1d": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "bounded-1d"})),
+        "indexed-rectangular": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"})),
+        "indexed-sheared": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"})),
+    }
+    # Schema.decodeTime supports the three CFL schedules. decodePhysical
+    # additionally supplies its prescribed step, also present in indexed.
+    times = ("cfl-fixed-steps", "cfl-fixed-final", "cfl-adaptive-final")
+    keys = set()
+    for geometry, branches in geometries.items():
+        fixed_dt = geometry.startswith(("bounded", "indexed"))
+        for branch, scheme, policy, method, schedule in product(
+            branches, schemes, speeds, methods, (*times, "fixed-dt") if fixed_dt else times
+        ):
+            choices = limiters if scheme == "muscl" else ("na",)
+            # With first-order traces radial scaling is the identity and
+            # blending has no high-order transfer. Count the baseline once.
+            corrections = ("legacy",) if scheme == "first-order" else ("epo", "blend", "legacy")
+            for limiter, correction in product(choices, corrections):
+                keys.add(".".join(("euler", geometry, branch, "rusanov", scheme,
+                                  limiter, correction, policy, method, schedule)))
+    return keys
+
+
 def unaccounted(expected, declared, checked):
     """Report gaps against independent expectations even when the two lists agree."""
     return {
@@ -69,4 +126,6 @@ def unaccounted(expected, declared, checked):
 
 
 if __name__ == "__main__":
-    print(json.dumps(derive(Path(sys.argv[1])), indent=2))
+    root = Path(sys.argv[1])
+    payload = sorted(proposed_keys(root)) if sys.argv[2:] == ["--proposal-keys"] else derive(root)
+    print(json.dumps(payload, indent=2))

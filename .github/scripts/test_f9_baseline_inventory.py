@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from f9_baseline_inventory import derive, unaccounted
+from f9_baseline_inventory import derive, proposed_keys, unaccounted
 
 
 class PhysicalSelectorInventory(unittest.TestCase):
@@ -21,6 +21,19 @@ class PhysicalSelectorInventory(unittest.TestCase):
             "subsonic-inflow", "supersonic-inflow", "subsonic-outflow", "supersonic-outflow",
         })
 
+
+    def test_joint_proposal_inventory_detects_double_omission(self):
+        expected = proposed_keys(Path(__file__).resolve().parents[2])
+        omitted = (
+            "euler.indexed-sheared.subsonic-outflow.rusanov.muscl."
+            "vanleer.blend.greedy.ssprk2.cfl-adaptive-final"
+        )
+        self.assertIn(omitted, expected)
+        retained = expected - {omitted}
+        self.assertEqual(unaccounted(expected, retained, retained), {
+            "coverage": [omitted],
+            "checks": [omitted],
+        })
 
     def test_removal_from_both_lists_is_detected(self):
         expected = {row["id"] for row in self.rows}

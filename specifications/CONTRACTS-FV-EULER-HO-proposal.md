@@ -95,3 +95,30 @@ Use the bounded smooth tests to discriminate stencil closure and order.
 Freeze the four refinements, time schedules, error quantities,
 thresholds, upper verification precision and time and memory limits in
 the completed proposal, before collecting final measurements.
+
+## Disposition of the five independent findings
+
+Each row names an obligation that must appear in both the final scope and the
+executed evidence. The checks are prospective.
+
+| Finding | Required change and witness | Discriminating acceptance control |
+| --- | --- | --- |
+| Owner-only occurrence | F9-STENCIL and F9-FACE extend shared preparation at `HighOrderNative.Face` and the existing HO transfer contract. Each quadrature occurrence carries owner, optional neighbor, location, orientation and measure. A boundary callback has separate state and prescribed-transfer results. It evaluates the realized branch on the final owner trace at the actual stage time. The ledger consumes the applied transfer from the same scatter input. | Compare an interior face, far-field exterior state and direct pressure wall at oblique normals. Refuse wrong owner, missing quadrature occurrence, periodic seam at a physical patch, and a direct law reported as an exterior-state transfer. |
+| Mean-reproducing samples | F9-QUADRATURE and F9-RADIAL use `HighOrderNative.Policy.scale` with a common cell factor after a verified mean identity. Make interior nodes part of the checked sample group. Check endpoint moments for graded MUSCL and the executed nonuniform WENO traces against their own weights, including one-sided closure. Scaling about an inadmissible mean cannot repair it. A mean outside budget must be conservatively corrected under a separate witness or refused. | Verify weighted moments before and after scaling in uniform, explicit-equal and graded cases. Include WENO with a failure at only an interior node and a negative coefficient mutation. |
+| Selected rate and split witnesses | F9-FACE keeps the F7 face evidence distinct from the BLK-HO split obligations. At every used pair, bind the actual coefficient, orientation, full area and quadrature factor to the Rusanov transfer and rate contribution. Apply a valid one-sided split contract to the used coefficient or prove/check the concrete update with its stated guarantee. Report what is certified at direct laws, where a F7 two-state proof alone does not apply. | Distinguish legacy, checked endpoints, wave-bound and greedy on nonconstant data. Include a split obligation with a valid face record but insufficient stage evidence. Refuse exchanged coefficients and an altered quadrature factor. |
+| Final entropy and transfer binding | F9-BLEND and F9-REPLAY replace no F8 binding. Add a binding for the result of reconstruction, branch evaluation and correction. Accumulate all incident corrections in the cell budget. A shared face has one applied flux and factor. Check balance, admissibility and the claimed entropy statement on updated means, including outward boundary transport and the temporal remainder. | Use asymmetrically constrained neighbors plus several active faces on one cell. Refuse a self-consistent patch ledger with a wrong mean update and a move of SV25 pressure into the energy term. |
+| Schedules, legacy behavior and dependency windows | F9-TIME binds FE, SSPRK2 and SSPRK3 to their actual stage clocks and weights. Include prescribed fixed steps, CFL-fixed steps, CFL-fixed final time and CFL-adaptive final time where their stage contracts apply. Plan from the realized stage input where required. Preserve accepted native operation order, legacy fallback and the historical verification scope. Re-evaluate window dependency for each changed stencil, tableau or time schedule. | Replay a time-dependent boundary across a branch change, including the SSPRK3 half-step. Check exact legacy-word parity, distinguish checked endpoints from the default, and refuse a stage sample or old window with the wrong schedule or dependency radius. |
+
+The initial joint census is reproducible with
+`python3 .github/scripts/f9_baseline_inventory.py . --proposal-keys`.
+It expands the audited geometry/branch families with the Lean scheme,
+limiter, policy and tableau selectors and the four schedule forms.
+Its 33,600 keys are cases to classify, including combinations for which
+a geometry or stage witness is pending. The count is neither a list of
+implemented combinations nor a proof that each geometry supports each
+stencil. The omission regression removes one joint key from both lists
+and expects the independent expansion to identify both gaps. Before
+FREEZE complete the per-key dispositions and evidence assignments,
+including refusal keys for violated joint constraints. Before ACCEPT
+derive the inventory again from the candidate and compare with
+actual dispatch and receipts.
