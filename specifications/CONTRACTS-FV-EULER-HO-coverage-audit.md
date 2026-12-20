@@ -127,3 +127,38 @@ inventory to the actual catalog and run receipts.
   Cartesian decomposition by polynomial space. Before selecting a rule
   prove the moments for the actual executed FV data, including
   substitutions, and establish the geometry mapping on every adapter.
+
+## Independent baseline enumeration
+
+The initial read-only enumeration on the clean base completed
+with report SHA-256 . This was a baseline inventory,
+before access to the proposal and distinct from FREEZE.
+
+The reviewer identified these additional scope checks.
+
+-  currently requires an interior neighbor. Extend
+  shared preparation to represent the owner-only occurrence and its
+  physical quadrature point. An exterior state and a prescribed transfer
+  require separate evidence.
+-  provides a scaling seam for Burgers.
+  There is no Euler EPO instance. Apply one cell factor to the complete
+  mean-reproducing sample set only after checking that identity, including
+  interior samples. Audit the explicit-width MUSCL and graded WENO
+  witnesses independently.
+- F7's checked bar state and face entropy bound do not supply the
+  one-sided split states of BLK-HO. For each admitted rate use the
+  applicable split theorem or a new checked update theorem. Match the
+  coefficient, area and quadrature weight used by transfer and CFL.
+-  binds F8 transfers to stage means.
+  Reconstructed traces require a new binding. In particular the
+  cell-mean entropy budget must use the final applied transfer, including
+  corrections on all incident faces and the direct boundary contribution.
+- Treat legacy endpoint selection and explicitly checked endpoints as
+  separate behaviors. Include fixed, CFL-fixed and adaptive schedules
+  in the applicability census. Classify them only after tracing stage
+  refusal and retry behavior. An old F8 window cannot be reused with
+  different stencil reach, stage count or time schedule.
+
+These findings refine the open proposal obligations. Full positive and
+refusal keys must still be derived independently of the submitted
+catalog and compared with execution receipts before acceptance.
