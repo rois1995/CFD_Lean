@@ -1,10 +1,15 @@
 """Check the frozen installed assignment and retry accounting."""
 
-import unittest
+import json
 from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
 
-from f9_batch_indices import verified
-from f9_batch_plan import initial, retry
+from f9_batch_indices import reconcile, records, verified
+from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
+from f9_batch_plan import initial, retry, signed
 
 
 class BatchPlan(unittest.TestCase):
@@ -47,3 +52,71 @@ class BatchPlan(unittest.TestCase):
             retry(manifest,committed,committed)
         with self.assertRaises(ValueError):
             retry(manifest,{"unassigned"},terminal)
+
+
+class ArtifactMetadata(unittest.TestCase):
+    def test_metadata_completeness_and_stabilization(self):
+        def read(*items, total=None):
+            return json.dumps([{"artifacts": list(items),
+                                "total_count": len(items) if total is None else total}]).encode()
+
+        item = {"id": 1, "name": "ordinary", "expired": False}
+        first, stable = read(), read(item)
+        trials = iter((first, read(item, total=2), stable, stable))
+        self.assertEqual(stable_pages(lambda: next(trials), lambda: None)[0], stable)
+        with self.assertRaises(ValueError):
+            stable_pages(lambda: read(item, total=2), lambda: None)
+        with self.assertRaises(ValueError):
+            artifacts_by_id(json.loads(read(item, item)))
+        with self.assertRaises(ValueError):
+            artifacts_by_id([])
+        with self.assertRaises(ValueError):
+            artifacts_by_id([{"artifacts": [item], "total_count": 1},
+                             {"artifacts": [], "total_count": 2}])
+
+    def test_audit_scope_matches_javascript_and_retains_prior_attempts(self):
+        path = Path(__file__).resolve().parents[1] / "actions/f9-batch-checkpoints/audit.mjs"
+        sources = re.findall(r"/(\^f9-batch-[^/]+\$)/\.exec\(artifact\.name\)", path.read_text())
+        self.assertEqual(len(sources), 2)
+        identity = "a" * 64
+        names = [f"f9-batch-plan-{identity}-a1", f"f9-batch-plan-{identity}-a2",
+                 f"f9-batch-{identity}-0-a1", f"f9-batch-{identity}-0-a2",
+                 f"f9-batch-{identity}-١-a1", f"f9-batch-plan-{identity}-a١",
+                 f"f9-batch-audited-{identity}-0-a1"]
+        records = {i: {"name": name, "expired": False} for i, name in enumerate(names, 1)}
+        expected = {i for i, row in records.items()
+                    if any(re.fullmatch(expr, row["name"], re.ASCII) for expr in sources)}
+        self.assertEqual(set(audit_scope(records)), expected)
+        self.assertEqual(expected, {1, 2, 3, 4})
+        self.assertEqual(published_checkpoints(records), {3, 4})
+        records[3]["expired"] = True
+        self.assertEqual(published_checkpoints(records), {4})
+        self.assertNotEqual(audit_scope({}), audit_scope({1: records[1]}))
+
+    def test_empty_audit_keeps_retries_and_marker_only_singleton_stops(self):
+        groups = [{"id": name, "selectors": [name]} for name in ("left", "right")]
+        parent = signed({"family": "nominal", "groups": groups})
+        first, second = retry(parent, set(), set())
+        singleton, = retry(first, set(), set())
+        with TemporaryDirectory() as work, patch("f9_batch_indices.roots", return_value=[parent]):
+            root = Path(work)
+            outputs = [root / name for name in ("empty", "roots-only", "attempted")]
+            for folder in outputs:
+                folder.mkdir()
+            rows = records(root / "absent", {})
+            (root / "index.json").write_text(json.dumps([{"manifest_sha256": parent["sha256"],
+                                                          "uploads": []}]))
+            initial = reconcile(root, (), rows, outputs[0])
+            self.assertEqual(initial["open_groups"], {"nominal": 2})
+            self.assertEqual(initial["covered"], {"nominal": 0})
+            self.assertEqual(initial, reconcile(root, (), records(root, {}), outputs[1]))
+            self.assertEqual({p.name: p.read_bytes() for p in outputs[0].iterdir()},
+                             {p.name: p.read_bytes() for p in outputs[1].iterdir()})
+            # These index entries are written by audit.mjs for attempted plan markers.
+            attempted = {first["sha256"]: {}, singleton["sha256"]: {}}
+            self.assertEqual(initial, reconcile(root, (), attempted, outputs[2]))
+            self.assertEqual([p.stem for p in outputs[2].iterdir()], [second["sha256"]])
+            with self.assertRaisesRegex(ValueError, "lack independent recheck"):
+                records(root, {1: {"name": f"f9-batch-{'a' * 64}-0-a1", "expired": False}})
+            with self.assertRaisesRegex(ValueError, "does not descend"):
+                reconcile(root, (), {"a"*64: {}}, outputs[2])

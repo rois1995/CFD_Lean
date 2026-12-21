@@ -556,16 +556,21 @@ jobs:
     needs: [samples, batch]
     outputs:
       artifact: ${{ steps.list.outputs.artifact }}
+      presence: ${{ steps.list.outputs.presence }}
     permissions:
       contents: read
       actions: read
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Record actual artifact IDs after the shard jobs
         id: list
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/f9-batch-artifacts.json"
+          presence=$(python3 .github/scripts/f9_batch_metadata.py pin "$RUNNER_TEMP/f9-batch-artifacts.json")
+          echo "presence=$presence" >> "$GITHUB_OUTPUT"
           echo "artifact=f9-batch-artifacts-a$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -576,7 +581,7 @@ jobs:
 
   batch-audit:
     name: Audit compact batch / ${{ matrix.family }} / ${{ matrix.variant }} / ${{ matrix.slot }}
-    if: always() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success'
+    if: always() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success' && needs.batch-artifacts.outputs.presence != 'empty'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     needs: [samples, batch-plan, batch-artifacts]
@@ -642,7 +647,7 @@ jobs:
   coverage:
     name: F9 installed composition coverage
     runs-on: ubuntu-latest
-    needs: [samples, installed-core, geometry, affine, nominal, science, batch, batch-audit]
+    needs: [samples, installed-core, geometry, affine, nominal, science, batch, batch-artifacts, batch-audit]
     if: always()
     timeout-minutes: 30
     permissions:
@@ -661,9 +666,60 @@ jobs:
           [[ "$SAMPLES_RESULT" == success && "$CORE_RESULT" == success && "$GEOMETRY_RESULT" == success ]]
           [[ "$CANDIDATE_BRANCH" != feat/f09-integrate || "$AUDIT_RESULT" == success ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        id: checkout
+        if: >-
+          !cancelled() && (success() || (github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success' && (needs.batch-audit.result == 'success' || (needs.batch-audit.result == 'skipped' && needs.batch-artifacts.outputs.presence == 'empty'))))
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        id: batch-pin
+        if: >-
+          !cancelled() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success' && (needs.batch-audit.result == 'success' || (needs.batch-audit.result == 'skipped' && needs.batch-artifacts.outputs.presence == 'empty')) && steps.checkout.outcome == 'success'
+        with:
+          name: ${{ needs.batch-artifacts.outputs.artifact }}
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        id: batch-indices
+        if: >-
+          !cancelled() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success' && (needs.batch-audit.result == 'success' || (needs.batch-audit.result == 'skipped' && needs.batch-artifacts.outputs.presence == 'empty')) && steps.checkout.outcome == 'success'
+        with:
+          pattern: f9-batch-audited-*
+          path: ${{ runner.temp }}/f9-batch-index
+      - name: Reconcile verified full compact visits against all assigned selectors
+        id: reconcile
+        if: >-
+          !cancelled() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success' && (needs.batch-audit.result == 'success' || (needs.batch-audit.result == 'skipped' && needs.batch-artifacts.outputs.presence == 'empty')) && steps.checkout.outcome == 'success' &&
+          steps.batch-pin.outcome == 'success' && steps.batch-indices.outcome == 'success'
+        continue-on-error: true
+        env:
+          CANDIDATE_BASE: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha }}
+          PYTHONPATH: .github/scripts:scripts
+        run: |
+          tree=$(git rev-parse "$CANDIDATE_HEAD^{tree}")
+          git merge-base --is-ancestor "$CANDIDATE_BASE" "$CANDIDATE_HEAD"
+          [[ $(git rev-parse HEAD^{tree}) == "$tree" ]]
+          mkdir -p "$RUNNER_TEMP/f9-batch-index"
+          python3 .github/scripts/f9_batch_indices.py --indices "$RUNNER_TEMP/f9-batch-index" \
+            --artifact-metadata "$RUNNER_TEMP/f9-batch-artifacts.json" --retries "$RUNNER_TEMP/f9-batch-retries" \
+            --base "$CANDIDATE_BASE" --head "$CANDIDATE_HEAD" --tree "$tree" > "$RUNNER_TEMP/f9-batch-coverage.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && github.head_ref == 'feat/f09-integrate'
+        with:
+          name: f9-batch-coverage-and-retries-a${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/f9-batch-coverage.json
+            ${{ runner.temp }}/f9-batch-retries/
+          if-no-files-found: warn
+      - name: Check for late checkpoint and plan artifacts
+        id: live
+        if: >-
+          !cancelled() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success' && (needs.batch-audit.result == 'success' || (needs.batch-audit.result == 'skipped' && needs.batch-artifacts.outputs.presence == 'empty')) && steps.reconcile.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/f9_batch_metadata.py live "$RUNNER_TEMP/f9-batch-artifacts.json"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: f9-ci-test-package-not-for-distribution
@@ -685,34 +741,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: github.head_ref == 'feat/f09-integrate'
         with:
-          pattern: f9-batch-audited-*
-          path: ${{ runner.temp }}/f9-batch-index
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: github.head_ref == 'feat/f09-integrate'
-        with:
           pattern: f9-science-time-*-blend-reconstruction
           path: ${{ runner.temp }}/f9-batch-science
-      - name: Reconcile verified full compact visits against all assigned selectors
-        if: github.head_ref == 'feat/f09-integrate'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_BASE: ${{ github.event.pull_request.base.sha }}
-          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha }}
-          PYTHONPATH: .github/scripts:scripts
-        run: |
-          tree=$(git rev-parse "$CANDIDATE_HEAD^{tree}")
-          gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/f9-batch-artifacts.json"
-          python3 .github/scripts/f9_batch_indices.py --indices "$RUNNER_TEMP/f9-batch-index" \
-            --artifact-metadata "$RUNNER_TEMP/f9-batch-artifacts.json" --retries "$RUNNER_TEMP/f9-batch-retries" \
-            --base "$CANDIDATE_BASE" --head "$CANDIDATE_HEAD" --tree "$tree" > "$RUNNER_TEMP/f9-batch-coverage.json"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && github.head_ref == 'feat/f09-integrate'
-        with:
-          name: f9-batch-coverage-and-retries-a${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/f9-batch-coverage.json
-            ${{ runner.temp }}/f9-batch-retries/
-          if-no-files-found: warn
       - name: Check tuple and refusal coverage against the compiled routes
         if: always() && steps.preconditions.outcome == 'success'
         env:
@@ -742,6 +772,12 @@ jobs:
                       --nominal-shards "$RUNNER_TEMP/f9-nominal-results")
           fi
           PYTHONPATH=scripts python3 .github/scripts/f9_native_inventory.py . "$receipts" --install "$product" "${options[@]}" > "$receipts/selector-coverage.json"
+      - name: Require complete compact batch coverage and stable artifact metadata
+        if: always() && github.head_ref == 'feat/f09-integrate'
+        env:
+          RECONCILE_RESULT: ${{ steps.reconcile.outcome }}
+          LIVE_RESULT: ${{ steps.live.outcome }}
+        run: '[[ "$RECONCILE_RESULT" == success && "$LIVE_RESULT" == success ]]'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

@@ -8,6 +8,7 @@ import re
 import sys
 
 from f9_amendment_inventory import variant_classes
+from f9_batch_metadata import artifacts_by_id, published_checkpoints
 from f9_batch_plan import SHARDS, canonical, initial, retry
 
 
@@ -42,8 +43,7 @@ def records(directory, artifacts):
                 prior = uploads[identity].setdefault(checkpoint,entry["result"])
                 if prior!=entry["result"]:
                     raise ValueError(f"{path}: conflicting results from repeated checkpoint")
-    published = {identity for identity,artifact in artifacts.items()
-                 if not artifact["expired"] and re.fullmatch(r"f9-batch-[0-9a-f]{64}-\d+-a\d+",artifact["name"])}
+    published = published_checkpoints(artifacts)
     if published != seen.keys():
         raise ValueError(f"{len(published-seen.keys())} published checkpoints lack independent recheck evidence")
     return uploads
@@ -113,7 +113,7 @@ if __name__=="__main__":
     args=parser.parse_args()
     args.retries.mkdir(parents=True)
     pages=json.loads(args.artifact_metadata.read_bytes())
-    artifacts={artifact["id"]:artifact for page in pages for artifact in page["artifacts"]}
+    artifacts=artifacts_by_id(pages)
     result=reconcile(Path(__file__).resolve().parents[2],(args.base,args.head,args.tree),
                      records(args.indices,artifacts),args.retries)
     print(canonical(result).decode())
