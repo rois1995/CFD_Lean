@@ -47,8 +47,8 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
     stage.prepared.applied stage.inside stage.outside step).mapError fun (cell, problem) =>
       ⟨problem, stage.label, cell, false⟩
   let data ← (prepareWeakBudget c native).mapError fail
-  let ceilings := weakBudgetCeilings data step weights
-  let accepted ← (checkWeakMeans data ceilings).mapError fun (cell, problem) =>
+  let cache := weakBudgetCache data step weights
+  let accepted ← (checkWeakMeans data cache.ceiling).mapError fun (cell, problem) =>
     ⟨problem, stage.label, some cell.val, false⟩
   let rows := (guard.zip accepted.toArray).map fun (cell, precision, bound) =>
     let occurrences := cell.occurrences.map fun row =>
@@ -64,7 +64,7 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
     | .exterior state => toJson (nativeWords state)
     | .prescribed _ => .null
   let receipt := Json.mkObj [("cells", .arr rows), ("exterior_words", toJson exterior)]
-  return ⟨some ceilings, previous.visits.push (stage.label, receipt)⟩
+  return ⟨some cache.ceiling, previous.visits.push (stage.label, receipt)⟩
 
 def blendEpoLedger (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
     (label : Nat) (_a : Float) (left : Cells Float c.mesh.cells × EpoLedger c.mesh.cells)

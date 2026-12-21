@@ -270,18 +270,27 @@ private def budgetCell {p n : Nat} (get : Thunk (Except FaceFailure (Values (Eva
   | .ok row => row[i]
   | .error _ => ⟨.error .shape⟩
 
-/-- Cache the actual decoded budget once per precision and stage. -/
-def weakBudgetCeilings {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
-    (dt : ℚ) (weights : Array ℚ) : Fin c.mesh.cells → EntropyCeiling :=
-  let cache160 := Thunk.mk fun _ => weakBudgetAt data dt weights 160
-  let cache320 := Thunk.mk fun _ => weakBudgetAt data dt weights 320
-  let cache640 := Thunk.mk fun _ => weakBudgetAt data dt weights 640
-  let cache1024 := Thunk.mk fun _ => weakBudgetAt data dt weights 1024
-  fun i => ⟨fun p =>
-    if h : 160 = p then h ▸ budgetCell cache160 i
-    else if h : 320 = p then h ▸ budgetCell cache320 i
-    else if h : 640 = p then h ▸ budgetCell cache640 i
-    else if h : 1024 = p then h ▸ budgetCell cache1024 i
+structure WeakBudgetCache (n : Nat) where
+  at160 : Thunk (Except FaceFailure (Values (Eval 160) n))
+  at320 : Thunk (Except FaceFailure (Values (Eval 320) n))
+  at640 : Thunk (Except FaceFailure (Values (Eval 640) n))
+  at1024 : Thunk (Except FaceFailure (Values (Eval 1024) n))
+
+/-- Keep the thunks in a stage value. Returning a curried cell function lets
+native arity raising recreate the thunks at each cell lookup. -/
+@[noinline] def weakBudgetCache {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) : WeakBudgetCache c.mesh.cells :=
+  ⟨Thunk.mk (fun _ => weakBudgetAt data dt weights 160),
+    Thunk.mk (fun _ => weakBudgetAt data dt weights 320),
+    Thunk.mk (fun _ => weakBudgetAt data dt weights 640),
+    Thunk.mk (fun _ => weakBudgetAt data dt weights 1024)⟩
+
+def WeakBudgetCache.ceiling {n : Nat} (cache : WeakBudgetCache n) (i : Fin n) : EntropyCeiling :=
+  ⟨fun p =>
+    if h : 160 = p then h ▸ budgetCell cache.at160 i
+    else if h : 320 = p then h ▸ budgetCell cache.at320 i
+    else if h : 640 = p then h ▸ budgetCell cache.at640 i
+    else if h : 1024 = p then h ▸ budgetCell cache.at1024 i
     else ⟨.error .invalidParameters⟩⟩
 
 private theorem cachedBudget_sound {q p : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
@@ -298,8 +307,8 @@ private theorem cachedBudget_sound {q p : Nat} {c : PhysicalConfig} (data : Weak
 theorem weakBudgetCeilings_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
     (valid : ∀ j : Fin c.mesh.cells, admissibleQ c.gammaExact data.input[j].get = true) (p : Nat) :
-    ((weakBudgetCeilings data dt weights i).evaluate p).Fits (weakBudgetValue data dt weights i) := by
-  unfold weakBudgetCeilings
+    (((weakBudgetCache data dt weights).ceiling i).evaluate p).Fits (weakBudgetValue data dt weights i) := by
+  unfold WeakBudgetCache.ceiling weakBudgetCache
   dsimp only
   split
   · subst p
@@ -321,7 +330,7 @@ def weakMeanResidual (gamma : ℚ) (mean : ExactState) (ceiling : EntropyCeiling
 theorem checkedWeakMean_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
     (valid : ∀ j : Fin c.mesh.cells, admissibleQ c.gammaExact data.input[j].get = true)
-    (checked : Nonpositive (weakMeanResidual c.gammaExact data.output[i] (weakBudgetCeilings data dt weights i))) :
+    (checked : Nonpositive (weakMeanResidual c.gammaExact data.output[i] ((weakBudgetCache data dt weights).ceiling i))) :
     Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState data.output[i].get) ≤
       weakBudgetValue data dt weights i := by
   apply sub_nonpos.mp
