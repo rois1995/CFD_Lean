@@ -172,7 +172,7 @@ abbrev integratePoints {A : Type} {q : Nat} (model : Model α A S)
   Fin.foldl q (fun total j => model.add total (model.scale (weight j) (transfer j))) model.zero
 
 /-- Integrate one oriented transfer, using the full face area at each quadrature point. -/
-def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
+abbrev integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
     (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
   integratePoints model (fun j => quadrature[j].2) (fun j => flux area left[j] right[j])
 

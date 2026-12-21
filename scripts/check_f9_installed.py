@@ -185,7 +185,7 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
 
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
-    from check_f9_epo import stage_cases
+    from check_f9_epo import EPO_CASES, stage_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
     cases.mkdir(parents=True, exist_ok=True)
@@ -193,9 +193,12 @@ def stage(destination, binaries):
         binary = destination / "bin" / f"fv{dimension}d"
         binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binaries / binary.name, binary)
-    for _, key in ROWS:
-        shutil.copy2(ROOT / "cases" / f"{key}.json", cases)
-    shutil.copy2(ROOT / "cases/f9/f9-epo-outlet-equality.json", cases)
+    fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
+    expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None}
+    if set(fixtures) != expected:
+        raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
+    for path in fixtures.values():
+        shutil.copy2(path, cases)
     stage_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])

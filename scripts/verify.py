@@ -605,7 +605,8 @@ def f9_pre_native(path, active):
 
 
 def live_source_for_history(path):
-    active = f9a_pre_fold(path, (ROOT / path).read_bytes())
+    live = f9a_pre_fold_transparency(path, (ROOT / path).read_bytes())
+    active = f9a_pre_fold(path, live)
     return f9_pre_native(path, f9a_pre_transverse(path, active))
 
 
@@ -702,6 +703,40 @@ def f9a_pre_fold(path, active):
     predecessor, successor = f9a_fold_source_pair()
     if active != successor:
         raise ValueError("F9A quadrature active source differs from the exact successor")
+    return predecessor
+
+
+F9A_TRANSPARENCY_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-quadrature-transparency.md"
+F9A_TRANSPARENCY_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Quadrature-Transparency-Freeze.md"
+F9A_TRANSPARENCY_SCOPE_SHA = "04a2f402410bc38cc4bf762d652eaf1e85245501dbef1693081ff57c022375bd"
+F9A_TRANSPARENCY_RECORD_SHA = "7b7907ed3a40a42ca242cc84ae04560e5abf839f27d1196db93983ea8bf9ba7e"
+F9A_TRANSPARENCY_FREEZE = "a79b4bef0ffa6f590688cfbbac80d1064436bf03"
+F9A_TRANSPARENCY_SOURCE = "dda8e14b5cbb5a96f2a5d42dcf6f75771483f0ee"
+F9A_TRANSPARENCY_PINS = (
+    F9A_FOLD_PINS[1],
+    ("b4d5756c9bb5f89441cc953d22666cf7b2a725c6", "f616634ac5d52202fde02b0b228160f7e636050636874d7272a78accf89e2bcb"),
+)
+
+
+@lru_cache(maxsize=1)
+def f9a_fold_transparency_pair():
+    f9_native_transition(F9A_TRANSPARENCY_SCOPE, F9A_TRANSPARENCY_SCOPE_SHA, F9A_TRANSPARENCY_RECORD,
+                         F9A_TRANSPARENCY_RECORD_SHA, F9A_TRANSPARENCY_SOURCE, F9A_TRANSPARENCY_FREEZE)
+    if subprocess.run(["git", "merge-base", "--is-ancestor", F9A_FOLD_SOURCE, F9A_TRANSPARENCY_FREEZE]).returncode != 0:
+        raise ValueError("F9A quadrature transparency scope must follow the ordered fold source")
+    predecessor, successor = f9_native_source_pair(F9A_TRANSVERSE, F9A_TRANSPARENCY_SOURCE,
+                                                   F9A_TRANSPARENCY_PINS, base=F9A_FOLD_SOURCE)
+    if imported_modules(successor) != imported_modules(predecessor):
+        raise ValueError("F9A quadrature transparency changed frozen imports")
+    return predecessor, successor
+
+
+def f9a_pre_fold_transparency(path, active):
+    if path != F9A_TRANSVERSE:
+        return active
+    predecessor, successor = f9a_fold_transparency_pair()
+    if active != successor:
+        raise ValueError("F9A quadrature transparency active source differs from the exact successor")
     return predecessor
 
 
@@ -7105,7 +7140,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "benchmarks/fv1d/burgers-uniform-case.txt",
                                      "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
                                      "CaseFile.lean", RAW_TYPES]]
-    files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9A_FOLD_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD,
+    files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9A_FOLD_RECORD, F9A_TRANSPARENCY_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD,
         F9_DRIVER_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
         ".github/scripts/test_f9_baseline_inventory.py", "docs/guides/f9-euler-stages.md"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
