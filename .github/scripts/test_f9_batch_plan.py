@@ -7,9 +7,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
 from f9_batch_plan import initial, retry, signed
+from f9_native_inventory import affine_batch_keys, observed_affine_shards
 
 
 class BatchPlan(unittest.TestCase):
@@ -120,3 +122,45 @@ class ArtifactMetadata(unittest.TestCase):
                 records(root, {1: {"name": f"f9-batch-{'a' * 64}-0-a1", "expired": False}})
             with self.assertRaisesRegex(ValueError, "does not descend"):
                 reconcile(root, (), {"a"*64: {}}, outputs[2])
+
+
+class SharedAffineProducer(unittest.TestCase):
+    def test_complete_source_partition(self):
+        check_affine_compact_partition(Path(__file__).resolve().parents[2])
+
+    def test_batch_coverage_rejects_missing_or_foreign_credit(self):
+        identity = ("a"*40, "b"*40, "c"*40)
+        symmetry = "symmetry.f9-stage-compact-v1"
+        pressure = {"id": "p", "selectors": ["pressure.f9-stage-compact-v1", symmetry]}
+        reflected = {"id": "r", "selectors": ["reflected.f9-stage-compact-v1"]}
+        roots = [{"sha256": "manifest", "groups": [pressure, reflected]}]
+        valid = {"schema_version": 1, "candidate": identity, "checked": {"manifest": ["p","r"]}}
+        self.assertEqual(affine_batch_keys(valid, identity, roots),
+                         {symmetry, pressure["selectors"][0], reflected["selectors"][0]})
+        for row in (valid | {"candidate": ("d"*40, *identity[1:])},
+                    valid | {"checked": {}},
+                    valid | {"checked": {"manifest": ["p","foreign"]}},
+                    valid | {"checked": {"manifest": ["p","p"]}}):
+            with self.assertRaises(ValueError):
+                affine_batch_keys(row, identity, roots)
+        self.assertEqual(affine_batch_keys(valid | {"checked": {"manifest": []}}, identity, roots), set())
+        wrong = {"committed": {"p": pressure["selectors"][:-1],
+                               "r": [*reflected["selectors"], symmetry]}, "terminal": []}
+        with self.assertRaisesRegex(ValueError, "different selector"):
+            verified(roots[0], {0: wrong})
+
+    def test_ordinary_shard_cannot_credit_shared_compact_keys(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            product = folder/"product"
+            (product/"bin").mkdir(parents=True)
+            (product/"bin/fv2d").write_bytes(b"test")
+            (product/"revision.txt").write_text("revision")
+            (folder/"revision.txt").write_text("revision")
+            row = {"configuration": ["variant","muscl","vanleer","legacy","endpoints",
+                                     "fe","fixed-dt","f9-stage-compact-v1","pressure"],
+                   "declared": ["pressure.f9-stage-compact-v1"], "selectors": []}
+            (folder/"coverage.jsonl").write_text(json.dumps(row)+"\n")
+            with patch("f9_native_inventory.check_shard_artifact_digests"):
+                with self.assertRaisesRegex(ValueError, "duplicated"):
+                    observed_affine_shards(folder, product, batch_owns_compact=True)

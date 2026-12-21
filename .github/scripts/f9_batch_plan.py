@@ -26,18 +26,26 @@ def signed(body):
 
 
 @cache
+def census_rows(root):
+    sys.path.insert(0,str(root/"specifications/fixtures/f09/compact-batch"))
+    try:
+        from census import census
+        return tuple(census(root))
+    finally:
+        sys.path.pop(0)
+
+
+@cache
 def obligations(root, family, variant):
-    fixtures = root/"specifications/fixtures/f09/compact-batch"
-    sys.path.insert(0,str(fixtures))
+    sys.path.insert(0,str(root/"specifications/fixtures/f09/compact-batch"))
     try:
         from assignments import recipe
-        from census import census
     finally:
         sys.path.pop(0)
     if family.startswith("affine") != bool(variant):
         raise ValueError("the affine family requires exactly one variant")
     kinds = defaultdict(list)
-    for name,key in census(root):
+    for name,key in census_rows(root):
         if name == family and (not variant or key.startswith(variant+"|")):
             kinds[recipe(family,key)].append(key)
     if not kinds:

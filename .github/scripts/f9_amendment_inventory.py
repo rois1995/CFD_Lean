@@ -77,6 +77,22 @@ def campaign_keys(root,family):
             or family=="installed" and key.endswith(".f9-stage-v1") and
               key.split(".")[5]!="first-order" and not key.split(".")[1].startswith("periodic-")}
 
+def check_affine_compact_partition(root):
+    from f9_affine_campaign import rows_from_keys
+    from f9_batch_plan import obligations
+
+    ordinary = {key for key in campaign_keys(root, "affine") if key.endswith("."+PROFILES[1])}
+    blocks = [row for _, variant in variant_classes() for row in obligations(root, "affine", variant)]
+    keys = [key for _, group in blocks for key in group]
+    if set(keys) != ordinary or len(keys) != len(ordinary):
+        raise ValueError("compact batch does not assign every ordinary affine key exactly once")
+    recipes = [tuple(recipe[1:]) for recipe, _ in blocks]
+    ordinary_rows = list(rows_from_keys(ordinary))
+    if (len(recipes) != len(set(recipes)) or len(ordinary_rows) != len(set(ordinary_rows))
+            or set(recipes) != set(ordinary_rows)):
+        raise ValueError("compact batch and ordinary affine recipes differ")
+
+
 def members():
     spellings = {
         "periodic-line": ("uniform",),

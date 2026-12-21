@@ -351,3 +351,21 @@ the attempt. A retry derived from a stale remainder cannot earn
 credit for a foreign descendant and must use a clean run if its
 remainder has been invalidated. When any checkpoint or plan marker
 is available, the existing independent audit applies.
+
+### One installed producer for compact affine assignments
+
+The ordinary affine inventory and the compact batch inventory share
+345,600 compact affine selector keys in 230,400 groups. The plan
+checks that the keyed partition and the ordinary case argument
+tuples coincide. The batch runs the compact cases with the same
+case builder and comparator and the affine producer's 4 GiB limit.
+The affine ordinary shards continue to run stage and spatial cases.
+The affine first-order producer and the independent post-download
+audit keep their existing limits.
+
+After verification, the aggregate binds the checked compact groups
+to the exact base, head, tree and assignments. The affine campaign
+credit uses that binding only when the compact affine partition is
+complete. The core affine receipts retain their own controls. An
+observed symmetry branch is credited only to the assigned pressure
+group, while the other groups that require the branch still check it.

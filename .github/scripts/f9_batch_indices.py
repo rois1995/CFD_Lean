@@ -69,7 +69,7 @@ def verified(manifest, uploads):
     return checked,terminal
 
 
-def reconcile(root, identity, uploads, retries):
+def reconcile(root, identity, uploads, retries, affine_coverage=None):
     seen = set()
     counts = defaultdict(int)
     open_count = defaultdict(int)
@@ -94,6 +94,8 @@ def reconcile(root, identity, uploads, retries):
     for manifest in roots(root,identity):
         checked,terminal = visit(manifest)
         family = manifest["family"]
+        if affine_coverage is not None and family == "affine":
+            affine_coverage[manifest["sha256"]] = sorted(checked)
         open_count[family] += len(manifest["groups"]) - len(checked)
         terminal_count[family] += len(terminal)
         counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
@@ -107,6 +109,7 @@ if __name__=="__main__":
     parser.add_argument("--indices",required=True,type=Path)
     parser.add_argument("--artifact-metadata",required=True,type=Path)
     parser.add_argument("--retries",required=True,type=Path)
+    parser.add_argument("--affine-coverage",type=Path)
     parser.add_argument("--base",required=True)
     parser.add_argument("--head",required=True)
     parser.add_argument("--tree",required=True)
@@ -114,7 +117,11 @@ if __name__=="__main__":
     args.retries.mkdir(parents=True)
     pages=json.loads(args.artifact_metadata.read_bytes())
     artifacts=artifacts_by_id(pages)
-    result=reconcile(Path(__file__).resolve().parents[2],(args.base,args.head,args.tree),
-                     records(args.indices,artifacts),args.retries)
+    identity = (args.base,args.head,args.tree)
+    affine = {} if args.affine_coverage is not None else None
+    result=reconcile(Path(__file__).resolve().parents[2],identity,
+                     records(args.indices,artifacts),args.retries,affine)
+    if args.affine_coverage is not None:
+        args.affine_coverage.write_bytes(canonical({"schema_version": 1, "candidate": identity, "checked": affine}) + b"\n")
     print(canonical(result).decode())
     sys.exit(int(any(result["open_groups"].values())))

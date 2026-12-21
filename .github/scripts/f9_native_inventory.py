@@ -392,7 +392,7 @@ def check_batch_fingerprints(row, path):
         raise ValueError(f"{path}: noncompact case claims compact batch evidence")
 
 
-def observed_affine_shards(directory, product):
+def observed_affine_shards(directory, product, *, batch_owns_compact=False):
     expected_revision = (product/"revision.txt").read_bytes()
     binary = hashlib.sha256((product/"bin/fv2d").read_bytes()).hexdigest()
     declared, checked = set(), set()
@@ -405,6 +405,9 @@ def observed_affine_shards(directory, product):
             for line in file:
                 record = json.loads(line)
                 config = tuple(record["configuration"])
+                if batch_owns_compact and (config[7] == "f9-stage-compact-v1" or any(
+                        key.endswith(".f9-stage-compact-v1") for key in record["declared"] + record["selectors"])):
+                    raise ValueError(f"{path}: ordinary affine shard duplicated a compact assignment")
                 if config in seen:
                     raise ValueError(f"{path}: duplicate affine shard case {config}")
                 seen.add(config)
@@ -420,6 +423,29 @@ def observed_affine_shards(directory, product):
                 check_batch_fingerprints(record,path)
                 checked.update(record["selectors"])
     return declared,checked
+
+
+
+def affine_batch_keys(evidence, identity, manifests):
+    if evidence["schema_version"] != 1 or tuple(evidence["candidate"]) != identity:
+        raise ValueError("compact affine coverage came from a different candidate")
+    checked = evidence["checked"]
+    if set(checked) != {manifest["sha256"] for manifest in manifests}:
+        raise ValueError("compact affine coverage omitted or added a root assignment")
+    complete = True
+    keys = set()
+    for manifest in manifests:
+        saved = checked[manifest["sha256"]]
+        groups = {group["id"]: group["selectors"] for group in manifest["groups"]}
+        if len(saved) != len(set(saved)) or not set(saved) <= groups.keys():
+            raise ValueError("compact affine coverage repeated or added a group")
+        complete &= len(saved) == len(groups)
+        for group in saved:
+            for key in groups[group]:
+                if not key.endswith(".f9-stage-compact-v1") or key in keys:
+                    raise ValueError("compact affine coverage repeated a selector or used the wrong profile")
+                keys.add(key)
+    return keys if complete else set()
 
 
 
@@ -519,6 +545,8 @@ if __name__ == "__main__":
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     parser.add_argument("--affine-shards",type=Path)
+    parser.add_argument("--batch-affine-coverage",type=Path)
+    parser.add_argument("--candidate-base")
     parser.add_argument("--nominal-shards",type=Path)
     args = parser.parse_args()
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
@@ -553,9 +581,25 @@ if __name__ == "__main__":
     from f9_amendment_inventory import amendment_coverage
     affine_declared, affine_verified = observed_affine_open(args.receipts, args.install)
     if args.affine_shards is not None:
-        declared_shards,verified_shards = observed_affine_shards(args.affine_shards,args.install)
+        declared_shards,verified_shards = observed_affine_shards(
+            args.affine_shards, args.install, batch_owns_compact=args.batch_affine_coverage is not None)
         affine_declared.update(declared_shards)
         affine_verified.update(verified_shards)
+    if args.batch_affine_coverage is not None:
+        from f9_amendment_inventory import check_affine_compact_partition, variant_classes
+        from f9_batch_plan import SHARDS, initial
+
+        if args.candidate_base is None:
+            parser.error("--batch-affine-coverage requires --candidate-base")
+        check_affine_compact_partition(args.root)
+        _, _, head, tree = (args.install/"revision.txt").read_text().splitlines()
+        identity = (args.candidate_base, head, tree)
+        manifests = [initial(args.root, *identity, "affine", variant, slot)
+                     for _, variant in variant_classes() for slot in range(SHARDS["affine"])]
+        if args.batch_affine_coverage.exists():
+            batch = affine_batch_keys(json.loads(args.batch_affine_coverage.read_bytes()), identity, manifests)
+            affine_declared.update(batch)
+            affine_verified.update(batch)
     amendments = amendment_coverage(args.root, {"affine":affine_declared,"blend":blend_declared},
                                     {"affine":affine_verified,"blend":blend_verified})
     from f9_amendment_inventory import members
