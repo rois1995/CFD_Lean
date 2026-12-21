@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Driver
+import CFDLean.Exec.FV.Contracts.EulerHO.Driver
 import RunOutput
 import CFDLean.Exec.FV.Contracts.RunManifest
 import CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native
@@ -704,13 +705,14 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
     | .error e => return ← bad e
   let bytes ← try IO.FS.readBinFile path catch e => return ← invalid s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← invalid s!"{path} is not valid UTF-8"
-  if F8Driver.selected text then
+  let f9 := F9Driver.selected text
+  if f9 || F8Driver.selected text then
     let budget := output.any fun o =>
       o.e1Budget.isSome || o.e1sBudget.isSome || o.interval.isSome || o.eulerInterval.isSome
     if cells.isSome || dump || request.isSome || nativeTrace.isSome || f6Command.isSome ||
         f7Verify.isSome || rawArgs.contains "--snapshot-every" || budget then
-      return ← F8Driver.fail "incompatible-options"
-    return ← F8Driver.generate 1 bytes output
+      return ← if f9 then F9Driver.fail "incompatible-options" else F8Driver.fail "incompatible-options"
+    return ← if f9 then F9Driver.generate 1 bytes output else F8Driver.generate 1 bytes output
   match F7Driver.selection text with
   | .error reason => return ← F7Driver.fail reason
   | .ok (some selected) =>
@@ -765,6 +767,8 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   runCase path bytes content res cells snapshotOverride dump output args request nativeTrace f6
 
 def main (args : List String) : IO UInt32 := do
+  if args.contains "--f9-verify" then
+    return ← F9Driver.command 1 args
   if args.contains "--f8-face-check" || args.contains "--f8-verify" then
     return ← F8Driver.command 1 args
   if let ["--f7-face-check", path] := args then
