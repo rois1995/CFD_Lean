@@ -70,21 +70,21 @@ def binaryDigest : IO String := do
 private def words {S : Type} (route : Route S) (state : S) : Array String :=
   Array.ofFn fun i : Fin 4 => CaseFile.word (route.asEuler state i)
 
-private def boundsJson (evidence : FaceEvidence) : Json :=
+def boundsJson (evidence : FaceEvidence) : Json :=
   Json.mkObj [("density_lower", toJson (toString evidence.bounds.density.lo)),
     ("pressure_lower", toJson (toString evidence.bounds.pressure.lo)),
     ("phi_lower", toJson (toString evidence.bounds.defect.lo)),
     ("phi_upper", toJson (toString evidence.bounds.defect.hi)),
     ("evidence", toJson (reprStr evidence.kind))]
 
-private def seedJson (seed : WaveChoice) : Json :=
+def seedJson (seed : WaveChoice) : Json :=
   Json.mkObj [("coefficient_word", toJson (CaseFile.word seed.coefficient)),
     ("pressure_upper", toJson (toString seed.enclosure.trialPressure)),
     ("pressure_residual_lower", toJson (toString seed.enclosure.pressureResidualLower)),
     ("vacuum_gap_lower", toJson (toString seed.enclosure.vacuumGapLower)),
     ("wave_radius_upper", toJson (toString seed.enclosure.radiusUpper))]
 
-private def probeJson (probe : Probe) : Json :=
+def probeJson (probe : Probe) : Json :=
   let outcome := match probe.outcome with
     | .feasible => "feasible"
     | .refused => "refused"
@@ -195,7 +195,7 @@ private def physics {S : Type} (route : Route S) (policy : SpeedPolicy) : Physic
     blend := blendStates route
     guarded := some prepare }
 
-private def adaptiveDt (options : NumericalOptions) (plan : Plan) (previousTime rate : Float) : Float :=
+def adaptiveDt (options : NumericalOptions) (plan : Plan) (previousTime rate : Float) : Float :=
   let remaining := options.schedule.target.getD 0 - previousTime
   plan.dt.getD (if rate == 0 then remaining else min (options.cfl * 1 / rate) remaining)
 

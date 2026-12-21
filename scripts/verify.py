@@ -11,6 +11,7 @@ import struct
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 import check_c3_euler_profile_closure as euler_profile_closure
 from compare_c3_periodic_rate_archive import check_statement as check_periodic_rate_statement
@@ -455,7 +456,130 @@ def check_f8_native_record():
 def check_f8_native_source_pins():
     check_f8_native_record()
     for path in F8_NATIVE_PINS:
-        f8_pre_native(path, (ROOT / path).read_bytes())
+        f8_pre_native(path, live_source_for_history(path))
+
+
+F9_NATIVE_BASE = "613ff99af464d836fc80233e1d79e3c9beba3ca9"
+F9_NATIVE_FREEZE = "926fd70ec6eafc1d15e18641500340bb7fa04790"
+F9_PLANNER_PATH = "FV1DUnifiedDriver.lean"
+F9_PLANNER_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-planner-pin.md"
+F9_PLANNER_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Planner-Pin-Freeze.md"
+F9_PLANNER_SOURCE = "fa178cf2d8ae422ed8dc3e6ae635a470b8d26620"
+F9_PLANNER_FIXTURE = "scripts/F9PlannerPin.lean"
+F9_PLANNER_SCOPE_SHA = "5384e203f2e17957c28ec3145ba0b6c73088c63c6eae6bce755fed0742b9cc50"
+F9_PLANNER_RECORD_SHA = "017b6f694b12bb37b9b8a586724efb6df2544fa3bbaaf25bcd532a8feb22496f"
+F9_PLANNER_PINS = (
+    ("405d23e5469c7979afa6fe7d2a31c1528145b1c0", "5493147b8f2928a1b0950cf5fdd7044dfbe354af9f719a656c8bc1f6d4b119a1"),
+    ("8f56366e5e9c0100026eb219241176c24f9a20df", "6ebd8623c42e57cfd43f8e6d06a966a7b9a8c9b57cb5442615cf6ef181ec3ac6"),
+)
+
+
+def f9_native_transition(scope_path, scope_digest, record_path, record_digest, source,
+                         freeze=F9_NATIVE_FREEZE):
+    scope = (ROOT / scope_path).read_bytes()
+    record = (ROOT / record_path).read_bytes()
+    if (hashlib.sha256(scope).hexdigest() != scope_digest
+            or scope != git_blob(freeze, scope_path)
+            or hashlib.sha256(record).hexdigest() != record_digest
+            or freeze.encode() not in record):
+        raise ValueError(f"F9 source scope differs from its independent freeze: {scope_path}")
+    ancestry = (F9_NATIVE_BASE, "f271122ae9506fe69ee49ac2a81943f84a1570d7",
+                freeze, source, "HEAD")
+    for ancestor, descendant in zip(ancestry, ancestry[1:]):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant]).returncode != 0:
+            raise ValueError(f"F9 source ancestry differs from the frozen transition: {scope_path}")
+
+
+def f9_native_source_pair(path, source, pins):
+    result = []
+    for revision, (expected_blob, expected_sha) in zip((F9_NATIVE_BASE, source), pins, strict=True):
+        data = git_blob(revision, path)
+        blob = subprocess.check_output(["git", "rev-parse", f"{revision}:{path}"], text=True).strip()
+        if blob != expected_blob or hashlib.sha256(data).hexdigest() != expected_sha:
+            raise ValueError(f"F9 committed source differs from the frozen transition: {path}")
+        result.append(data)
+    if git_blob(source + "^", path) != result[0]:
+        raise ValueError(f"F9 source immediate predecessor changed: {path}")
+    return tuple(result)
+
+
+@lru_cache(maxsize=1)
+def f9_planner_source_pair():
+    f9_native_transition(F9_PLANNER_SCOPE, F9_PLANNER_SCOPE_SHA, F9_PLANNER_RECORD, F9_PLANNER_RECORD_SHA,
+                         F9_PLANNER_SOURCE)
+    return f9_native_source_pair(F9_PLANNER_PATH, F9_PLANNER_SOURCE, F9_PLANNER_PINS)
+
+
+def check_f9_planner_fixture():
+    path = F9_PLANNER_PATH
+    source = read_source(path)
+    start = source.index(b"private def stepCount")
+    end = source.index(b"\n/-- Largest number", start)
+    steps = source[start:end].replace(b"private def stepCount", b"private def archivedStepCount", 1)
+    start = source.index(b"private def stepCapMessage")
+    end = source.index(b"\nstructure Plan", start)
+    cap = source[start:end].replace(b"private def stepCapMessage", b"private def archivedStepCapMessage", 1)
+    start = source.index(b"  let limit := options.cfl * h", source.index(b"def planRun"))
+    end = source.index(b"\nstructure StageCfl", start)
+    body = source[start:end].replace(b"stepCount", b"archivedStepCount").replace(
+        b"stepCapMessage", b"archivedStepCapMessage")
+    fixture = (ROOT / F9_PLANNER_FIXTURE).read_bytes()
+    archived_body = fixture[fixture.index(b"  let limit"):fixture.index(b"\ntheorem planFromRate_eq_archived")]
+    if steps not in fixture or cap not in fixture or archived_body.rstrip() != body.rstrip():
+        raise ValueError("F9 planner equality fixture differs from the archived body")
+
+
+F9_AFFINE_PATH = "CaseFile/Planar.lean"
+F9_AFFINE_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-affine-decoder-pin.md"
+F9_AFFINE_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Affine-Decoder-Pin-Freeze.md"
+F9_AFFINE_SCOPE_SHA = "c62929e1d3c5a33120f92b01efb36e3c548163f66e4e2185519c46c8d94f6d7f"
+F9_AFFINE_RECORD_SHA = "cafbe736aa3f4f61d6bdcbfbce2701f79eb0b55c35599b9c6bd986b400577014"
+F9_AFFINE_FREEZE = "ac7fe69804d3368b1622aa7b5c8906e503d75393"
+F9_AFFINE_SOURCE = "80e06d64b45bf7101dcf1c6eb241e0356373aa6b"
+F9_AFFINE_PINS = (
+    ("881bf34268f75b40aeb1b640823bb4e17af5e5e4", "759913581b5d3b71d5a38e9b8f743a2b601c3cde8bed5f8bc34fbd69809b1058"),
+    ("2a5a5324de076b044f59ce69cfc062df1f02e75f", "694877fdb5d651801eba85e2cbbe48f943603135a45589273ce28ec0704a54ea"),
+)
+
+
+@lru_cache(maxsize=1)
+def f9_affine_source_pair():
+    f9_native_transition(F9_AFFINE_SCOPE, F9_AFFINE_SCOPE_SHA, F9_AFFINE_RECORD, F9_AFFINE_RECORD_SHA,
+                         F9_AFFINE_SOURCE, F9_AFFINE_FREEZE)
+    return f9_native_source_pair(F9_AFFINE_PATH, F9_AFFINE_SOURCE, F9_AFFINE_PINS)
+
+
+def check_f9_affine_fixture(env=None, log=None):
+    with tempfile.TemporaryDirectory(prefix="cfdlean-f9-affine-") as directory:
+        path = Path(directory) / "F9ArchivedPlanar.lean"
+        predecessor, successor = f9_affine_source_pair()
+        if (ROOT / F9_AFFINE_PATH).read_bytes() != successor:
+            raise ValueError("F9 active affine decoder differs from its exact successor")
+        start = predecessor.index(b"def decode2 (")
+        finish = predecessor.index(b"\ndef decode (", start)
+        archived = predecessor[start:finish].replace(b"def decode2 (", b"private def archivedDecode2 (", 1)
+        end = successor.rindex(b"\nend CaseFile.Planar")
+        proof = (b"\nprivate theorem decode2_eq_archived (o : Obj) : decode2 o = archivedDecode2 o := by\n"
+                 b"  simp [decode2, decode2With, archivedDecode2]\n")
+        path.write_bytes(successor[:end] + b"\n" + archived + proof + successor[end:])
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", str(path)], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+
+
+def f9_pre_native(path, active):
+    if path == F9_PLANNER_PATH:
+        predecessor, successor = f9_planner_source_pair()
+    elif path == F9_AFFINE_PATH:
+        predecessor, successor = f9_affine_source_pair()
+    else:
+        return active
+    if active != successor:
+        raise ValueError(f"F9 active source differs from its exact successor: {path}")
+    return predecessor
+
+
+def live_source_for_history(path):
+    return f9_pre_native(path, f9a_pre_transverse(path, (ROOT / path).read_bytes()))
 
 
 F9A_TRANSVERSE = "CFDLean/Exec/FV/CartesianWeno.lean"
@@ -520,8 +644,7 @@ def check_f9a_transverse_fixture():
 
 
 def read_source(path):
-    active = f9a_pre_transverse(path, (ROOT / path).read_bytes())
-    return f7_pre_native(path, f8_pre_native(path, active))
+    return f7_pre_native(path, f8_pre_native(path, live_source_for_history(path)))
 
 
 def check_f7_native_source_pins():
@@ -532,7 +655,7 @@ def check_f7_native_source_pins():
                                  (F7_NATIVE_SOURCE, "HEAD")):
         subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
     for path in F7_NATIVE_PINS:
-        active = f8_pre_native(path, (ROOT / path).read_bytes())
+        active = f8_pre_native(path, live_source_for_history(path))
         if active == git_blob(F7_NATIVE_BASE, path) or f7_pre_native(path, active) != git_blob(F7_NATIVE_BASE, path):
             raise ValueError(f"F7 native driver differs from its exact successor pin: {path}")
     for path in F7_RETAINED_SOURCES:
@@ -6087,6 +6210,7 @@ def check_fp3_run_acceptance(ledger, acceptance):
 
 def main(record_raw_types=False):
     check_f9a_transverse_fixture()
+    check_f9_planner_fixture()
     check_md64_native_source_pins()
     check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
@@ -6162,10 +6286,15 @@ def main(record_raw_types=False):
         subprocess.run(["lake", "build"], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS if m != "E0"] + [JST1_SOLUTION]
-        subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        # Audit-only imports need object files even when the default targets do not reach them.
+        audit_imports = re.findall(r"^import (CFDLean\.[\w.]+)$", (ROOT / "KernelAudit.lean").read_text(),
+                                   re.MULTILINE)
+        subprocess.run(["lake", "build", *bridges, *("+" + module for module in audit_imports)],
+                       env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        check_f9_affine_fixture(env, log)
         c4_fixture = subprocess.check_output(
             ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
             cwd=ROOT, env=env, stderr=log)
@@ -6901,7 +7030,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "benchmarks/fv1d/burgers-uniform-case.txt",
                                      "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
                                      "CaseFile.lean", RAW_TYPES]]
-    files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, ".github/workflows/f9-samples.yml"))
+    files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD, ".github/workflows/f9-samples.yml"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,

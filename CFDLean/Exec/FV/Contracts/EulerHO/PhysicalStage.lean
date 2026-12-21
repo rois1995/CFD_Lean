@@ -40,7 +40,7 @@ abbrev FaceIntegration (q : Nat) :=
 def integratePoint : FaceIntegration 1 :=
   fun _ _ transfers => transfers[0]
 
-private def assembleFace {n q : Nat} {Node : Type}
+def assembleFace {n q : Nat} {Node : Type}
     (model : FaceModel) (integrate : FaceIntegration q) (geometry : FaceNodes n q)
     (access : NativeFaceAccess Node) (evaluate : Fin q → Except FaceFailure Node) :
     Except FaceFailure (IntegratedFace n q Node) := do
@@ -50,9 +50,25 @@ private def assembleFace {n q : Nat} {Node : Type}
   unless transfer.toArray.all Float.isFinite do throw { reason := "nonfinite-integrated-transfer" }
   return ⟨geometry, nodes, rate, transfer⟩
 
+/-- The aggregate rate and transfer are projections of the same actually evaluated nodes. -/
+theorem applied_transfer_refines {n q : Nat} {Node : Type}
+    (model : FaceModel) (integrate : FaceIntegration q) (geometry : FaceNodes n q)
+    (access : NativeFaceAccess Node) (evaluate : Fin q → Except FaceFailure Node)
+    (face : IntegratedFace n q Node) (checked : assembleFace model integrate geometry access evaluate = .ok face) :
+    face.geometry = geometry ∧
+      face.transfer = integrate model geometry.weights (face.nodes.map access.transfer) ∧
+      face.rate = Fin.foldl q (fun best j => max best (access.rate face.nodes[j])) 0 := by
+  unfold assembleFace at checked
+  obtain ⟨nodes, _, accepted⟩ := EulerFace.faceBind_ok checked
+  dsimp only at accepted
+  split at accepted
+  · cases accepted
+    exact ⟨rfl, rfl, rfl⟩
+  · cases accepted
+
 /-- Read the final owner and neighbor traces once per face. The boundary law
 is evaluated on each actual owner trace, at that node and the stage visit time. -/
-def preparePhysicalFaces {e : Type} {q : Nat} (c : PhysicalCase) (sites : PhysicalSites c.mesh q)
+def preparePhysicalFaces {e : Type} {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.mesh q)
     (lift : Cells Float c.mesh.cells → Except String (PhysicalSamples NativeState q))
     (select : FaceModel → FaceSelector e) (integrate : FaceIntegration q) :
     NativeFacePreparation c (IntegratedFace c.mesh.cells q (InteriorNode e))

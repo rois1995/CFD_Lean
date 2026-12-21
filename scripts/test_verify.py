@@ -51,6 +51,43 @@ class AuditChecks(unittest.TestCase):
         finally:
             verify.f9a_transverse_record.cache_clear()
 
+    def test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9_AFFINE_PATH
+        active = (verify.ROOT / path).read_bytes()
+        archived = verify.git_blob(verify.F9_NATIVE_BASE, path)
+        self.assertEqual(verify.read_source(path), archived)
+        for changed in (active + b"\n", archived):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9_pre_native(path, changed)
+        verify.f9_affine_source_pair.cache_clear()
+        try:
+            with patch.object(verify, "F9_AFFINE_SOURCE", verify.F9_NATIVE_BASE):
+                with self.assertRaisesRegex(ValueError, "source ancestry"):
+                    verify.f9_pre_native(path, active)
+        finally:
+            verify.f9_affine_source_pair.cache_clear()
+
+    def test_f9_planner_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9_PLANNER_PATH
+        active = (verify.ROOT / path).read_bytes()
+        predecessor = verify.git_blob(verify.F9_NATIVE_BASE, path)
+        self.assertEqual(verify.read_source(path), predecessor)
+        verify.check_f9_planner_fixture()
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9_pre_native(path, changed)
+        verify.f9_planner_source_pair.cache_clear()
+        try:
+            with patch.object(verify, "F9_PLANNER_SOURCE", verify.F9_NATIVE_BASE):
+                with self.assertRaisesRegex(ValueError, "source ancestry"):
+                    verify.f9_pre_native(path, active)
+        finally:
+            verify.f9_planner_source_pair.cache_clear()
+
     def test_f6_dyadic_source_projection_is_exact(self):
         from unittest.mock import patch
 

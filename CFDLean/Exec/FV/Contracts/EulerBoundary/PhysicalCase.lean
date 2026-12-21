@@ -1,4 +1,5 @@
 import CaseFile.Indexed
+import CaseFile.Mesh
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Line
 import CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution
 import CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence
@@ -146,6 +147,48 @@ private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
     (fun i => by simpa [exact, lineRecords] using positive), closed, none, none,
     centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray⟩
 
+def physicalFloat (q : Rat) : Float :=
+  let magnitude := CaseFile.ofRatio q.num.natAbs q.den
+  if q.num < 0 then -magnitude else magnitude
+
+/-- The selected grading defines the exact physical edges, and each native
+location and width is rounded from that geometry. -/
+private def gradedBoundedMesh (geometry : Obj) (grading : Grading)
+    (constants : Array Float) : D PhysicalMesh := do
+  let count ← natAtLeast (geometry.at "cells") 1 (← geometry.req "cells")
+  let .succ n := count | throw "physical-mesh-scope"
+  unless count ≤ 256 do throw "physical-mesh-scope"
+  let lo ← number (geometry.at "left") (← geometry.req "left")
+  let hi ← number (geometry.at "right") (← geometry.req "right")
+  let loQ ← decodeWord lo
+  let hiQ ← decodeWord hi
+  unless loQ < hiQ do throw "invalid-line-cells"
+  let sample ← CaseFile.resolveMesh count constants grading
+  let nominal ← (← fitSize count sample.widths).mapM decodeWord
+  let total := nominal.toArray.foldl (· + ·) 0
+  unless 0 < total do throw "invalid-line-cells"
+  let physical : Values Rat (n+2) := Vector.ofFn fun i : Fin (n+2) =>
+    let length := (nominal.toArray.take i.val).foldl (· + ·) 0
+    loQ + (hiQ-loQ)*(length/total)
+  let edges := physical.map physicalFloat
+  unless edges.toArray.all Float.isFinite &&
+      (List.finRange (n+1)).all (fun i => edges[i.castSucc] < edges[i.succ]) do
+    throw "invalid-line-cells"
+  let widths := Vector.ofFn fun i : Fin (n+1) => physical[i.succ] - physical[i.castSucc]
+  let Decidable.isTrue positive := (inferInstance : Decidable (∀ i : Fin (n+1), 0 < widths[i]))
+    | throw "invalid-line-cells"
+  let nativeWidths := widths.map physicalFloat
+  unless nativeWidths.toArray.all (fun width => width.isFinite && 0 < width) do throw "invalid-line-cells"
+  let exact := { lineRecords n (1 : Rat) with volume := widths }
+  let native := { lineRecords n (1 : Float) with volume := nativeWidths }
+  let Decidable.isTrue closed := (inferInstance :
+    Decidable (∀ i : Fin (n+1), incidenceAreaSum exact i = (0, 0))) | throw "invalid-line-closure"
+  let centres := Vector.ofFn fun i : Fin (n+1) =>
+    (physicalFloat ((physical[i.castSucc] + physical[i.succ])/2), 0)
+  let tags ← fitSize 2 (← array (geometry.at "patches") (← geometry.req "patches") str)
+  return ⟨n+1, n, 2, native, exact, positive, closed, none, none, centres, #v[(lo, 0), (hi, 0)],
+    tags, edges.toArray, physical.toArray⟩
+
 private def readField (scope : Expr.Scope) (path : String) (value : Json) : D Expr.Expr :=
   match value with
   | .num _ => Expr.Expr.num <$> number path value
@@ -213,8 +256,8 @@ private def readInitial (dimension : Nat) (scope : Expr.Scope) (constants : Arra
   unless values.toArray.all (admissibleFloat gamma) do throw "inadmissible-initial-state"
   return values
 
-/-- Validated inputs common to the historical and quadrature case versions. -/
-structure PhysicalHeader where
+/-- Spatial inputs shared by native stage preparation across case versions. -/
+structure PhysicalConfig where
   dimension : Nat
   mesh : PhysicalMesh
   patches : Array Patch
@@ -222,6 +265,12 @@ structure PhysicalHeader where
   constants : Array Float
   gamma : Float
   gammaExact : ℚ
+
+def PhysicalCase.config (c : PhysicalCase) : PhysicalConfig :=
+  ⟨c.dimension, c.mesh, c.patches, c.patchIndex, c.constants, c.gamma, c.gammaExact⟩
+
+/-- Validated inputs common to the historical and quadrature case versions. -/
+structure PhysicalHeader extends PhysicalConfig where
   initialScope : Expr.Scope
 
 def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) : D PhysicalHeader := do
@@ -237,12 +286,18 @@ def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) 
   let gamma ← number (model.at "gamma") (← model.req "gamma")
   let g ← decodeWord gamma
   unless 1 < g do throw "physical-gamma"
-  let geometricFields := if dimension == 1 then ["kind", "left", "right", "cells", "patches"]
+  let geometricFields := if dimension == 1 then
+    ["kind", "left", "right", "cells", "patches"] ++ if boundaryKind == "euler-physical-v2" then ["grading"] else []
     else ["kind", "name", "cells", "faces", "boundaries"]
   let geometry ← obj "$.mesh" (← root.req "mesh") geometricFields
   let _ ← choice (geometry.at "kind") [if dimension == 1 then "bounded-1d" else "indexed-2d"] (← geometry.req "kind")
   let _ ← (geometry.get? "name").mapM (str (geometry.at "name"))
-  let mesh ← if dimension == 1 then boundedMesh geometry else indexedMesh geometry
+  let mesh ← if dimension == 1 then
+    if boundaryKind == "euler-physical-v2" then do
+      let grading ← (geometry.get? "grading").elim (pure Grading.uniform) (decodeGrading names)
+      gradedBoundedMesh geometry grading (constants.map (·.value))
+    else boundedMesh geometry
+    else indexedMesh geometry
   let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") ["kind", "patches"]
   let _ ← choice (boundary.at "kind") [boundaryKind] (← boundary.req "kind")
   let patches ← array (boundary.at "patches") (← boundary.req "patches") (readPatch dimension boundaryScope)
@@ -252,7 +307,7 @@ def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) 
   let ids : Values (Fin patches.size) mesh.outside ← mesh.patchNames.mapM fun name => do
     let some i := patchNames.findIdx? (· == name) | throw "unknown-boundary-patch"
     if h : i < patches.size then pure (⟨i, h⟩ : Fin patches.size) else throw "unknown-boundary-patch"
-  return ⟨dimension, mesh, patches, ids, constants.map (·.value), gamma, g, initialScope⟩
+  return ⟨⟨dimension, mesh, patches, ids, constants.map (·.value), gamma, g⟩, initialScope⟩
 
 def PhysicalHeader.decodeInitial (h : PhysicalHeader) (root : Obj) :
     D (Values (CartesianEuler.State Float) h.mesh.cells) := do
@@ -287,12 +342,19 @@ def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
   return ⟨dimension, h.mesh, h.patches, h.patchIndex, h.constants, h.gamma, h.gammaExact,
     (if method == "fe" then .fe else .ssprk3), dt, dtExact, steps, cflMax, cfl, initial, evidence == "empirical", window⟩
 
-def PhysicalCase.patch (c : PhysicalCase) (face : Fin c.mesh.outside) : Patch :=
+def PhysicalConfig.patch (c : PhysicalConfig) (face : Fin c.mesh.outside) : Patch :=
   c.patches[c.patchIndex[face]]
+
+def PhysicalConfig.sampleAt (c : PhysicalConfig) (face : Fin c.mesh.outside)
+    (point : Area Float) (time : Float) (field : ExteriorField) : Option Float :=
+  ((c.patch face).fields field).map (Expr.eval ⟨point.1, point.2, time, 0, c.constants⟩)
+
+def PhysicalCase.patch (c : PhysicalCase) (face : Fin c.mesh.outside) : Patch :=
+  c.config.patch face
 
 def PhysicalCase.sampleAt (c : PhysicalCase) (face : Fin c.mesh.outside)
     (point : Area Float) (time : Float) (field : ExteriorField) : Option Float :=
-  ((c.patch face).fields field).map (Expr.eval ⟨point.1, point.2, time, 0, c.constants⟩)
+  c.config.sampleAt face point time field
 
 def PhysicalCase.sample (c : PhysicalCase) (face : Fin c.mesh.outside) (time : Float)
     (field : ExteriorField) : Option Float :=

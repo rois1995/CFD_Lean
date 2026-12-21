@@ -1,0 +1,231 @@
+"""Run and independently inspect the bounded-stage F9 cases from an isolated install."""
+
+import argparse
+import copy
+import hashlib
+import json
+import math
+import shutil
+import struct
+import subprocess
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
+        (1, "f9-periodic-line"), (2, "f9-periodic-affine"))
+TOL = 2 ** -40
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def digest_path(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def decoded(word):
+    return struct.unpack(">d", int(word).to_bytes(8, "big"))[0]
+
+
+def state(words):
+    return list(map(decoded, words))
+
+
+def close(observed, expected, message):
+    if not math.isfinite(observed) or abs(observed - expected) > TOL * max(1, abs(observed), abs(expected)):
+        raise ValueError(f"{message}: {observed!r} differs from {expected!r}")
+
+
+def physical(u, area, gamma):
+    rho, mx, my, energy = u
+    pressure = (gamma - 1) * (energy - (mx * mx + my * my) / (2 * rho))
+    vn = (mx * area[0] + my * area[1]) / rho
+    return (rho * vn, mx * vn + pressure * area[0], my * vn + pressure * area[1], (energy + pressure) * vn)
+
+
+def inspect(report, case, case_file, binary):
+    result = report["run"]
+    assert report["trace_sha256"] == hashlib.sha256(canonical(result)).hexdigest()
+    assert result["case_sha256"] == digest_path(case_file)
+    assert result["executable_sha256"] == digest_path(binary)
+    assert result["reconstruction"] == case["scheme"]["reconstruction"]
+    assert result["correction"] == "none"
+    assert result["mesh_sha256"] == hashlib.sha256(canonical(result["mesh"])).hexdigest()
+    volume = list(map(decoded, result["mesh"]["volumes"]))
+    gamma = case["model"]["gamma"]
+    periodic = "boundary_condition" not in case
+    if "exact_solution" in case:
+        ref = result["sampled_reference"]
+        assert ref["time_word"] == result["t_final_word"]
+        assert len(ref["state_words"]) == len(volume)
+    max_advance_defect = 0.0
+    nonconstant_trace = False
+    direct = set()
+    time = 0.0
+    for step in result["steps"]:
+        dt = decoded(step["dt_word"])
+        assert decoded(step["time_word"]) == time
+        expected_times = {0: time, 1: time + dt, 3: time + dt / 2}
+        stage_labels = []
+        for stage in step["stages"]:
+            if stage["kind"] == "blend":
+                continue
+            stage_labels.append(stage["label"])
+            assert decoded(stage["time_word"]) == expected_times[stage["label"]]
+            input_states = [state(words) for words in stage["input_words"]]
+            residual = [[0.0] * 4 for _ in volume]
+            if periodic:
+                assert not stage["boundary"]
+            for kind in ("interior", "boundary"):
+                for entry in stage[kind]:
+                    owner = entry["owner"]["cell"]
+                    transfer = state(entry["transfer_words"])
+                    integrated = [0.0] * 4
+                    area = state(entry["area_words"])
+                    for i, node in enumerate(entry["nodes"]):
+                        assert node["index"] == i
+                        if kind == "interior":
+                            at_node = state(node["left_words"])
+                            realized = state(node["transfer_words"])
+                            right = state(node["right_words"])
+                            rate = decoded(node["coefficient_word"])
+                            for k, (fl, fr) in enumerate(zip(physical(at_node, area, gamma),
+                                                             physical(right, area, gamma), strict=True)):
+                                close(realized[k], (fl + fr - rate * (right[k] - at_node[k])) / 2,
+                                      "interior Rusanov transfer")
+                        else:
+                            at_node = state(node["owner_words"])
+                            details = node["realized"]
+                            realized = state(details["transfer_words"])
+                            branch = details["branch"]
+                            if branch == "slip-wall-pressure":
+                                direct.add(branch)
+                                assert node["selection"] is None
+                                rho, mx, my, energy = at_node
+                                pressure = (gamma - 1) * (energy - (mx * mx + my * my) / (2 * rho))
+                                assert realized[0] == realized[3] == 0
+                                close(realized[1], pressure * area[0], "pressure force x")
+                                close(realized[2], pressure * area[1], "pressure force y")
+                        nonconstant_trace |= at_node != input_states[owner]
+                        weight = decoded(node["weight_word"])
+                        for j in range(4):
+                            integrated[j] += weight * realized[j]
+                    for j, observed in enumerate(transfer):
+                        close(observed, integrated[j], "integrated face transfer")
+                        residual[owner][j] += observed
+                        if kind == "interior":
+                            residual[entry["neighbor"]][j] -= observed
+            for i, words in enumerate(stage["output_words"]):
+                for observed, before, flow in zip(state(words), input_states[i], residual[i], strict=True):
+                    expected = before - (dt / volume[i]) * flow
+                    close(observed, expected, "forward update")
+                    max_advance_defect = max(max_advance_defect, abs(observed - expected))
+            assert "mean_entropy_ledger" in stage
+        expected_labels = {"fe": [0], "ssprk2": [0, 1], "ssprk3": [0, 1, 3]}
+        assert stage_labels == expected_labels[case["time"]["integrator"]]
+        time += dt
+        assert decoded(step["next_time_word"]) == time
+    assert nonconstant_trace
+    if not periodic:
+        assert "slip-wall-pressure" in direct
+    return {"time": time, "max_independent_advance_defect": max_advance_defect}
+
+
+def invoke(binary, directory, case, *args, status=0):
+    completed = subprocess.run(
+        [str(binary), "--case", str(case), *map(str, args)],
+        cwd=directory, text=True, capture_output=True, timeout=300, check=False,
+    )
+    if completed.returncode != status:
+        raise ValueError(f"{case.name}: exit {completed.returncode}: {completed.stdout}{completed.stderr}")
+    return json.loads(completed.stdout)
+
+
+def stage(destination, binaries):
+    for dimension, key in ROWS:
+        binary = destination / "bin" / f"fv{dimension}d"
+        binary.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(binaries / binary.name, binary)
+        cases = destination / "share" / "cfdlean" / "f9"
+        cases.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "cases" / f"{key}.json", cases)
+
+
+def check_install(install, target):
+    for dimension, key in ROWS:
+        case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
+        binary = install / "bin" / f"fv{dimension}d"
+        work = target / key
+        work.mkdir(parents=True, exist_ok=False)
+        good = work / "run"
+        config = json.loads(case.read_bytes())
+        assert invoke(binary, work, case, "--output", good)["status"] == "complete"
+        trace = good / "f9-trace.json"
+        report = json.loads(trace.read_bytes())
+        receipt = inspect(report, config, case, binary)
+        assert invoke(binary, work, case, "--f9-verify", good)["status"] == "verified"
+
+        broken = copy.deepcopy(report)
+        broken["run"]["executable_sha256"] = "0" * 64
+        broken["trace_sha256"] = hashlib.sha256(canonical(broken["run"])).hexdigest()
+        trace.write_bytes(canonical(broken))
+        assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "executable-mismatch"
+
+        broken = copy.deepcopy(report)
+        visit = broken["run"]["steps"][0]["stages"][0]
+        if "boundary_condition" not in config:
+            entry = visit["interior"][0]
+            component = 0
+            assert decoded(entry["transfer_words"][component]) != 0
+        else:
+            entry = next(entry for entry in visit["boundary"]
+                         if entry["nodes"][0]["realized"]["branch"] == "slip-wall-pressure")
+            component = max((1, 2), key=lambda k: abs(decoded(entry["transfer_words"][k])))
+            assert decoded(entry["transfer_words"][component]) != 0
+        entry["transfer_words"][component] = "0"
+        broken["trace_sha256"] = hashlib.sha256(canonical(broken["run"])).hexdigest()
+        trace.write_bytes(canonical(broken))
+        assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
+        trace.write_bytes(canonical(report))
+
+        if "boundary_condition" in config:
+            invalid = work / "missing-evidence.json"
+            missing = {k: v for k, v in config.items() if k != "evidence"}
+            invalid.write_bytes(canonical(missing))
+            assert invoke(binary, work, invalid, "--output", work / "missing", status=2)["reason"] == "f9-stage-evidence-required"
+
+            legacy = copy.deepcopy(config)
+            legacy["scheme"] = {"reconstruction": "first-order", "flux": "rusanov"}
+            legacy["boundary_condition"]["kind"] = "euler-physical-v1"
+            legacy["mesh"].pop("grading", None)
+            legacy["evidence"] = "empirical"
+            legacy["time"]["integrator"] = "ssprk3"
+            legacy_file = work / "historical.json"
+            legacy_file.write_bytes(canonical(legacy))
+            assert invoke(binary, work, legacy_file, "--output", work / "historical")["status"] == "complete"
+            assert (work / "historical" / "f8-trace.json").is_file()
+            legacy["evidence"] = {"kind": "f9-stage-v1"}
+            legacy_file.write_bytes(canonical(legacy))
+            assert invoke(binary, work, legacy_file, "--output", work / "v1-f9", status=2)["reason"] == "f9-physical-schema"
+
+        receipt.update({"trace_sha256": digest_path(trace), "case_sha256": digest_path(case),
+                        "executable_sha256": digest_path(binary), "case": key})
+        (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
+        print(json.dumps(receipt))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=Path)
+    parser.add_argument("--binaries", type=Path, default=ROOT / ".lake/build/bin")
+    parser.add_argument("--install", type=Path)
+    parser.add_argument("--evidence", type=Path)
+    args = parser.parse_args()
+    if args.stage:
+        stage(args.stage.resolve(), args.binaries.resolve())
+    elif args.install and args.evidence:
+        check_install(args.install.resolve(), args.evidence.resolve())
+    else:
+        parser.error("select either --stage or --install with --evidence")

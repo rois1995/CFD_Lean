@@ -59,7 +59,7 @@ private def methodOf : String → D FV1D.TimeIntegrator
   | "ssprk3" => pure .ssprk3
   | _ => throw "invalid-f9-integrator"
 
-def stageTableau : FV1D.TimeIntegrator → ShuOsherTableau Float
+def stageTableau {α : Type} [Scalar α] [OfNat α 1] : FV1D.TimeIntegrator → ShuOsherTableau α
   | .forwardEuler => feTableau
   | .ssprk2 => ssprk2Tableau 1
   | .ssprk3 => ssprk3Tableau 1
@@ -91,5 +91,22 @@ def requirePhysicalStage (root : Obj) : D Unit := do
   let evidence ← obj (root.at "evidence") evidence ["kind"]
   let _ ← choice (evidence.at "kind") ["f9-stage-v1"] (← evidence.req "kind")
   if (root.get? "measurement").isSome then throw "f9-measurement-window"
+
+structure PhysicalOptions where
+  config : EulerBoundary.PhysicalConfig
+  initial : Mesh2D.Values (CartesianEuler.State Float) config.mesh.cells
+  scheme : Scheme
+  method : FV1D.TimeIntegrator
+  schedule : Schedule
+
+def decodePhysicalStage (dimension : Nat) (json : Json) : D PhysicalOptions := do
+  let root ← obj "$" json ["schema_version", "description", "constants", "model", "mesh",
+    "initial_condition", "boundary_condition", "scheme", "time", "evidence", "measurement"]
+  requirePhysicalStage root
+  let header ← EulerBoundary.decodePhysicalHeader dimension root "euler-physical-v2"
+  let scheme ← decodeSchemeOptions (← root.req "scheme")
+  let (method, schedule) ← decodeSchedule (← root.req "time")
+  let initial ← header.decodeInitial root
+  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule⟩
 
 end CFDLean.Exec.FV.Contracts.EulerHO

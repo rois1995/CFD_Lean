@@ -17,7 +17,11 @@ import CFDLean.Verification.F6Verify
 import CFDLean.Verification.F7Verify
 import CFDLean.Verification.F8Verify
 import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage
+import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicLift
+import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun
+import CFDLean.Exec.FV.Contracts.EulerHO.Driver
 import CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy
+import CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver

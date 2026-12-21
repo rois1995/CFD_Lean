@@ -1,4 +1,4 @@
-import CFDLean.Exec.FV.BoundedTensorLift
+import CFDLean.Exec.FV.BoundedGeometricMUSCL
 import CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase
 import CaseFile.Sample
 
@@ -9,10 +9,6 @@ namespace CFDLean.Exec.FV.Contracts.EulerHO
 
 open Mesh2D (Area Values)
 open EulerBoundary BoundedReconstruction
-
-private def roundedRatio (q : Rat) : Float :=
-  let x := CaseFile.ofRatio q.num.natAbs q.den
-  if q.num < 0 then -x else x
 
 structure Side (cells : Nat) where
   cell : Fin cells
@@ -45,7 +41,7 @@ private def chartFace {n q : Nat} (chart : AffineChart) (rule : Values (Float ×
     (cell : Fin n) (axis : ChartAxis) (upper : Bool) (area : Area Float) :
     Except String (FaceNodes n q) := do
   let locations ← rule.mapM fun node =>
-    (chart.facePoint roundedRatio cell.val axis upper node.1).elim (.error "missing-face-node") Except.ok
+    (chart.facePoint physicalFloat cell.val axis upper node.1).elim (.error "missing-face-node") Except.ok
   unless locations.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
   return ⟨⟨cell, axis, upper⟩, area, locations, rule.map Prod.snd⟩
 
@@ -80,6 +76,28 @@ def PhysicalSites.line (mesh : PhysicalMesh) : Except String (PhysicalSites mesh
     return ⟨⟨owner, .alongColumns, upper⟩, mesh.native.boundary[f].2, #v[mesh.sampling[f]], #v[1]⟩
   return ⟨interior, boundary⟩
 
+/-- The first-order point rule accepts the checked indexed geometry without
+requiring a tensor reconstruction chart. -/
+def PhysicalSites.indexedMidpoint (mesh : PhysicalMesh) : Except String (PhysicalSites mesh 1) := do
+  let some vertices := mesh.exactVertices | throw "missing-physical-vertices"
+  let samples ← mesh.sampling.mapM fun point => (exactArea point).mapError (·.reason)
+  let geometry ← (checkGeometry mesh.exact (fun i j => vertices[i][j]) samples.get)
+    |>.mapError (fun e => reprStr e)
+  let asSide (cell : Fin mesh.cells) (edge : Fin 4) : Side mesh.cells :=
+    if edge.val % 2 == 0 then ⟨cell, .alongRows, edge.val == 2⟩
+    else ⟨cell, .alongColumns, edge.val == 1⟩
+  let interior := Vector.ofFn fun f : Fin mesh.inside =>
+    let record := mesh.exact.interior[f]
+    let edge := edgeOf (vertices[record.owner].get) (geometry.ownerSide f)
+    let point := (physicalFloat edge.midpoint.1, physicalFloat edge.midpoint.2)
+    let nodes : FaceNodes mesh.cells 1 :=
+      ⟨asSide record.owner (geometry.ownerSide f), mesh.native.interior[f].area, #v[point], #v[1]⟩
+    (nodes, asSide record.neighbor (geometry.neighborSide f))
+  let boundary : Values (FaceNodes mesh.cells 1) mesh.outside := Vector.ofFn fun f =>
+    let (owner, area) := mesh.native.boundary[f]
+    ⟨asSide owner (geometry.outsideSide f), area, #v[mesh.sampling[f]], #v[1]⟩
+  return ⟨interior, boundary⟩
+
 structure PhysicalSamples (S : Type) (q : Nat) where
   columns : Array (Values (HighOrderNative.Samples S) q)
   rows : Array (Values (HighOrderNative.Samples S) q)
@@ -91,6 +109,21 @@ def PhysicalSamples.trace {S : Type} {q n : Nat} (samples : PhysicalSamples S q)
     | .alongRows => samples.rows
   let some group := groups[side.cell.val]? | throw "missing-owner-samples"
   return group.map fun s => if side.upper then s.right else s.left
+
+/-- The selected trace is the requested endpoint of the stored quadrature group. -/
+theorem selected_trace_refines {S : Type} {q n : Nat} (samples : PhysicalSamples S q)
+    (side : Side n) (group : Values (HighOrderNative.Samples S) q)
+    (bound : (match side.axis with
+      | .alongColumns => samples.columns[side.cell.val]?
+      | .alongRows => samples.rows[side.cell.val]?) = some group)
+    (actual : Values S q) (success : samples.trace side = .ok actual) (j : Fin q) :
+    actual[j] = if side.upper then group[j].right else group[j].left := by
+  cases h : side.axis <;> simp [PhysicalSamples.trace, h] at bound success
+  all_goals
+    rw [bound] at success
+    simp only [pure, Except.pure, Except.ok.injEq] at success
+    rw [← success]
+    simp only [Fin.getElem_fin, _root_.Vector.getElem_map]
 
 /-- Use the same group guard as periodic preparation, including interior nodes. -/
 def PhysicalSamples.check {S : Type} [Inhabited S] {q : Nat}
@@ -104,10 +137,16 @@ def PhysicalSamples.check {S : Type} [Inhabited S] {q : Nat}
       let some group := groups[cell]? | throw "missing-physical-sample-group"
       HighOrderNative.checkedSamples accept cell group.toArray s!"inadmissible-{axis}-sample"
 
+/-- At first order each sample in an admitted dimension is its cell mean. -/
+def liftFirstSamples {n : Nat} (dimension : Nat) (u : Cells Float n) :
+    PhysicalSamples (CartesianEuler.State Float) 1 :=
+  let groups := u.toArray.map fun mean => #v[⟨mean, none, mean⟩]
+  ⟨groups, if dimension == 2 then groups else #[]⟩
+
 def liftTensorSamples (lift : TensorLift) {q n : Nat}
     (rule : Values (Float × Float) q) (limit : Float → Float → Float) (epsilon : Float)
     (u : Cells Float n) : Except String (PhysicalSamples (CartesianEuler.State Float) q) :=
-  let evaluate axis := lift.samples axis (CartesianEuler.components Float) roundedRatio limit epsilon
+  let evaluate axis := lift.samples axis (CartesianEuler.components Float) physicalFloat limit epsilon
     (rule.map Prod.fst) u.toArray
   return ⟨← evaluate .alongColumns, ← evaluate .alongRows⟩
 
@@ -119,9 +158,28 @@ def liftLineSamples (line : NormalLine) (limit : Float → Float → Float)
     | .weno _ => true
     | .muscl _ => false
   let columns ← (Array.range n).mapM fun i => do
-    let (left, right) ← line.endpoints components Float.isFinite roundedRatio limit epsilon u.toArray i
+    let (left, right) ← line.endpoints components Float.isFinite physicalFloat limit epsilon u.toArray i
     let some center := u.toArray[i]? | throw "missing-line-mean"
     return #v[HighOrderNative.lineSamples components weno left right (fun () => center)]
   return ⟨columns, #[]⟩
+
+def liftGeometricLineSamples (line : LineStencil 2 1) {n : Nat} (u : Cells Float n) :
+    Except String (PhysicalSamples (CartesianEuler.State Float) 1) := do
+  let coordinates := CartesianEuler.components Float
+  let fields := Vector.ofFn fun k : Fin coordinates.count => u.toArray.map (fun x => coordinates.unpack x k)
+  let groups ← (Array.range n).mapM fun cell => do
+    let traces ← fields.mapM fun values => do
+      let sample ← GeometricLineSample.read line Float.isFinite physicalFloat values cell
+      let (left, right) := sample.endpoints
+      unless left.isFinite && right.isFinite do throw "nonfinite-geometric-trace"
+      return (left, right)
+    return #v[⟨coordinates.pack (fun k => (traces.get k).1), none,
+      coordinates.pack (fun k => (traces.get k).2)⟩]
+  return ⟨groups, #[]⟩
+
+def liftGeometricTensorSamples (lift : TensorLift) {n : Nat} (u : Cells Float n) :
+    Except String (PhysicalSamples (CartesianEuler.State Float) 1) := do
+  let points ← lift.geometricSamples (CartesianEuler.components Float) physicalFloat u.toArray
+  return ⟨points.map (fun p => #v[⟨p[0], none, p[1]⟩]), points.map (fun p => #v[⟨p[2], none, p[3]⟩])⟩
 
 end CFDLean.Exec.FV.Contracts.EulerHO

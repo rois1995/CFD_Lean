@@ -19,7 +19,7 @@ private def runFail (step : Nat) (reason : String) : RunFailure :=
 private def weight (method : EulerFace.Method) (label : Nat) : ℚ :=
   if method == .fe then 1 else if label == 3 then 2/3 else 1/6
 
-def meshJson (c : PhysicalCase) : Json :=
+def meshConfigJson (c : PhysicalConfig) : Json :=
   let mesh := c.mesh.native
   let pair := fun (a : Area Float) => [CaseFile.word a.1, CaseFile.word a.2]
   Json.mkObj [
@@ -35,19 +35,20 @@ def meshJson (c : PhysicalCase) : Json :=
       Json.mkObj [("owner", toJson owner.val), ("patch", toJson (c.patch f).name),
         ("area_words", toJson (pair area)), ("sample_words", toJson (pair c.mesh.sampling[f]))]))]
 
-private def nativeLedger (c : PhysicalCase) (input output : Cells Float c.mesh.cells)
-    (visits : Array (NativeVisit c.mesh)) : Except FaceFailure Json := do
+def meshJson (c : PhysicalCase) : Json := meshConfigJson c.config
+
+def nativeComponentLedger (c : PhysicalConfig) (input output : Cells Float c.mesh.cells)
+    (step : Rat) (visits : Array (Rat × Values (CartesianEuler.State Float) c.mesh.outside)) : Except FaceFailure Json := do
   let before := amounts c.mesh.exact.volume (← decodedCells input)
   let after := amounts c.mesh.exact.volume (← decodedCells output)
   let zero := Vector.replicate 4 (0 : ℚ)
   let mut total := zero
   let mut scale := zero
   let mut integrated := c.patches.map (fun _ => zero)
-  for visit in visits do
-    let .forward stage := visit | continue
-    let transfer ← decodedCells (stage.outside.map (·.transfer))
-    let coefficient := c.dtExact * weight c.method stage.label
-    let patches := patchTransfers c transfer
+  for (weight, words) in visits do
+    let transfer ← decodedCells words
+    let coefficient := step * weight
+    let patches := patchTransfersFor c transfer
     for p in List.finRange patches.size do
       let flux := patches[p]
       total := Vector.zipWith (· + ·) total (flux.map (coefficient * ·))
@@ -63,6 +64,12 @@ private def nativeLedger (c : PhysicalCase) (input output : Cells Float c.mesh.c
     ("amount_before", exactValues before), ("amount_after", exactValues after),
     ("signed_component_defect", exactValues defect), ("normalized_component_defect", exactValues normalized),
     ("integrated_transfers_by_patch", .arr (integrated.map exactValues))]
+
+private def nativeLedger (c : PhysicalCase) (input output : Cells Float c.mesh.cells)
+    (visits : Array (NativeVisit c.mesh)) : Except FaceFailure Json :=
+  nativeComponentLedger c.config input output c.dtExact (visits.filterMap fun
+    | .forward stage => some (weight c.method stage.label, stage.outside.map (·.transfer))
+    | .blend _ _ => none)
 
 private def nativeTotals (c : PhysicalCase) (u : Cells Float c.mesh.cells) : Json :=
   let sums := (List.finRange c.mesh.cells).foldl (fun (mass, eta) i =>

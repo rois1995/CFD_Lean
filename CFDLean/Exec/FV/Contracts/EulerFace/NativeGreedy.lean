@@ -111,8 +111,10 @@ def waveSeed (data : FaceData) (length : ℚ) : Except WaveRefusal (WaveChoice �
     (selectWaveBound 320 data length).map fun picked => (picked, [160, 320])
   | .error error => .error error
 
-def selectGreedy (data : FaceData) (length : ℚ) : Except GreedyRefusal (GreedyChoice data length) := do
-  let (seed, precisions) ← (waveSeed data length).mapError .wave
+def selectGreedyUsing (data : FaceData) (length : ℚ)
+    (seedResult : Except WaveRefusal (WaveChoice × List Nat)) :
+    Except GreedyRefusal (GreedyChoice data length) := do
+  let (seed, precisions) ← seedResult.mapError .wave
   let checker := prepareNativeFace data
   let start ← (checkCoefficientUsing data checker length seed.coefficient).mapError .seed
   let hi := 4 * reciprocal start.effectiveSpeed
@@ -123,12 +125,16 @@ def selectGreedy (data : FaceData) (length : ℚ) : Except GreedyRefusal (Greedy
     let (selected, records) := search data checker length start hi #[edge] 24
     return ⟨seed, precisions, selected, records⟩
 
+def selectGreedy (data : FaceData) (length : ℚ) : Except GreedyRefusal (GreedyChoice data length) :=
+  selectGreedyUsing data length (waveSeed data length)
+
 /-- The final selected word checks the feasible prefix. A positive defect at the fastest
 refused word checks the refused suffix. Inconclusive probes are checked individually. -/
-def replayGreedy (data : FaceData) (length : ℚ) (hints : Array ProbeHint) :
+def replayGreedyUsing (data : FaceData) (length : ℚ) (hints : Array ProbeHint)
+    (seedResult : Except WaveRefusal (WaveChoice × List Nat)) :
     Except GreedyRefusal (GreedyChoice data length) := do
   unless 0 < hints.size && hints.size ≤ 25 do throw .trace
-  let (seed, precisions) ← (waveSeed data length).mapError .wave
+  let (seed, precisions) ← seedResult.mapError .wave
   let checker := prepareNativeFace data
   let start ← (checkCoefficientUsing data checker length seed.coefficient).mapError .seed
   let mut best := start.effectiveSpeed
@@ -177,6 +183,10 @@ def replayGreedy (data : FaceData) (length : ℚ) (hints : Array ProbeHint) :
         | .error reason => unless probeError reason == .refused do throw .trace
         | .ok _ => throw .trace
   return ⟨seed, precisions, chosen, probes⟩
+
+def replayGreedy (data : FaceData) (length : ℚ) (hints : Array ProbeHint) :
+    Except GreedyRefusal (GreedyChoice data length) :=
+  replayGreedyUsing data length hints (waveSeed data length)
 
 theorem selectGreedy_sound {data : FaceData} {length : ℚ} {choice : GreedyChoice data length}
     (_success : selectGreedy data length = .ok choice) :

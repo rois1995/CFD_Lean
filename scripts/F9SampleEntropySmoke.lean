@@ -243,9 +243,9 @@ def main : IO Unit := do
   let select (model : Contracts.EulerHO.FaceModel) :
       Contracts.EulerHO.FaceSelector Bool :=
     fun area left right => .ok (model.speed area left right, true)
-  let prepare := Contracts.EulerHO.preparePhysicalFaces c sites lift select Contracts.EulerHO.integratePoint
-  let (out, visits) ← expect ((nativeStepWith c prepare Contracts.EulerHO.IntegratedFace.access
-    Contracts.EulerHO.IntegratedFace.access 0 u).mapError (·.problem.reason))
+  let prepare := Contracts.EulerHO.preparePhysicalFaces c.config sites lift select Contracts.EulerHO.integratePoint
+  let (out, visits) ← expect ((nativeStepWith c.config prepare Contracts.EulerHO.IntegratedFace.access
+    Contracts.EulerHO.IntegratedFace.access 0 c.dt c.cflMax c.method.tableau u).mapError (·.problem.reason))
   unless out.toArray.map (·.toArray) != u.toArray.map (·.toArray) do
     throw (IO.userError "physical high-order stage did not update the nonconstant input")
   let mut forwards := 0
@@ -264,10 +264,10 @@ def main : IO Unit := do
     let tamper := traces.columns.modify 0 (·.map (fun line =>
       { line with middle := some #v[1, 0, 0, 0] }))
     return { traces with columns := tamper }
-  let invalidPrepare := Contracts.EulerHO.preparePhysicalFaces c sites invalidLift select
+  let invalidPrepare := Contracts.EulerHO.preparePhysicalFaces c.config sites invalidLift select
     Contracts.EulerHO.integratePoint
-  match nativeStepWith c invalidPrepare Contracts.EulerHO.IntegratedFace.access
-      Contracts.EulerHO.IntegratedFace.access 0 u with
+  match nativeStepWith c.config invalidPrepare Contracts.EulerHO.IntegratedFace.access
+      Contracts.EulerHO.IntegratedFace.access 0 c.dt c.cflMax c.method.tableau u with
   | .error e => unless e.label == 0 && (e.problem.reason.splitOn "interior node").length > 1 do
       throw (IO.userError e.problem.reason)
   | .ok _ => throw (IO.userError "the physical stage accepted an invalid interior Lobatto node")
