@@ -85,7 +85,10 @@ def projected_steps(run):
     previous = run["initial_words"]
     steps = []
     for step in run["steps"]:
-        assert set(step) == {"step", "time_word", "dt_word", "next_time_word", "components", "stages"}
+        keys = {"step", "time_word", "dt_word", "next_time_word", "components", "stages"}
+        if run["correction"] == "blend-reconstruction":
+            keys.add("reconstruction_blend_total")
+        assert set(step) == keys
         visits = []
         for row in step["stages"]:
             keys = ("label", "kind", "output_words")

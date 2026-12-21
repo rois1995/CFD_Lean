@@ -94,11 +94,24 @@ def full_receipt(binary, target, case, run):
     trace = json.loads((run/"f9-trace.json").read_bytes())
     if trace["kind"] != "f9-stage-compact-v1":
         return trace,dict(trace,kind="f9-stage-v1")
-    folder = target/(case.stem+"-expanded")
-    assert invoke(binary,target,case,"--f9-verify",run,"--f9-expand-step","0","--output",folder)["status"]=="verified"
-    expanded = json.loads((folder/"f9-expanded-step.json").read_bytes())
-    assert expanded["step_sha256"] and expanded["trace_sha256"] == trace["trace_sha256"]
-    return trace, dict(trace, kind="f9-stage-v1",run=dict(trace["run"],steps=[expanded["step"]]))
+    from check_f9_compact import digest, projected_steps
+    body = trace["run"]
+    assert trace["trace_sha256"] == digest(body)
+    steps = []
+    for index in range(len(body["steps"])):
+        suffix = "-expanded" if index == 0 else f"-expanded-{index}"
+        folder = target/(case.stem+suffix)
+        assert invoke(binary,target,case,"--f9-verify",run,"--f9-expand-step",str(index),
+                      "--output",folder)["status"]=="verified"
+        expanded = json.loads((folder/"f9-expanded-step.json").read_bytes())
+        assert (expanded["trace_sha256"],expanded["case_sha256"],expanded["executable_sha256"],
+                expanded["step_index"],expanded["step_sha256"]) == (
+                    trace["trace_sha256"],body["case_sha256"],body["executable_sha256"],
+                    index,digest(expanded["step"]))
+        steps.append(expanded["step"])
+    full = dict(body,steps=steps)
+    assert projected_steps(full) == body["steps"]
+    return trace, dict(trace, kind="f9-stage-v1",run=full,trace_sha256=digest(full))
 
 
 def check_install(install, target):
