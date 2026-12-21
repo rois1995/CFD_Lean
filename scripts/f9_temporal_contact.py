@@ -1,4 +1,4 @@
-"""Compare the F9 one-dimensional moving contact at the frozen physical clock."""
+"""Compare F9 moving contacts at the frozen physical clock."""
 
 import argparse
 import hashlib
@@ -20,7 +20,7 @@ def read_run(case_file, report):
     assert run["case_sha256"] == hashlib.sha256(case_file.read_bytes()).hexdigest()
     assert run["t_final_word"] == run["steps"][-1]["next_time_word"]
     assert decoded(run["t_final_word"]) == 1/8
-    assert run["integrator"] == "ssprk3" and run["dimension"] == 1
+    assert run["integrator"] == "ssprk3" and run["dimension"] == source["schema_version"]
     assert run["correction"] == source["scheme"]["correction"]
     assert run["reconstruction"] == source["scheme"]["reconstruction"]
     assert len(run["steps"]) == source["time"]["steps"]
@@ -33,9 +33,9 @@ def weighted_l1(left, right, volume):
     return math.fsum(v * abs(a - b) for a, b, v in zip(left, right, volume, strict=True)) / math.fsum(volume)
 
 
-def summarize(suite, correction, method, spatial):
+def summarize(suite, correction, method, spatial, first_denominator=256):
     generations = []
-    for denominator in (256, 512, 1024):
+    for denominator in (first_denominator, 2 * first_denominator, 4 * first_denominator):
         name = f"{correction}-{method}-{denominator}"
         case = suite / f"{name}.json"
         report = suite / name / "f9-trace.json"
@@ -49,8 +49,10 @@ def summarize(suite, correction, method, spatial):
     first = generations[0][1]
     volume = [float(Fraction(v)) for v in first["reference_volumes"]]
     initial = first["initial_words"]
-    size = len(initial)
-    exact = [analytic_density(1, size, i, 1/8)[0] for i in range(size)]
+    dimension = first["dimension"]
+    size = len(initial) if dimension == 1 else math.isqrt(len(initial))
+    assert size ** dimension == len(initial)
+    exact = [analytic_density(dimension, size, i, 1/8)[0] for i in range(len(initial))]
     records = []
     for dt, run in generations:
         assert run["initial_words"] == initial
@@ -74,5 +76,9 @@ if __name__ == "__main__":
     parser.add_argument("correction", choices=("epo", "blend"))
     parser.add_argument("method", choices=("muscl", "weno-js5"))
     parser.add_argument("--spatial-error", type=float)
+    parser.add_argument("--first-denominator", type=int, default=256)
     args = parser.parse_args()
-    print(json.dumps(summarize(args.suite, args.correction, args.method, args.spatial_error), sort_keys=True))
+    if args.first_denominator < 8 or args.first_denominator & (args.first_denominator - 1):
+        parser.error("--first-denominator must be a power of two of at least eight")
+    result = summarize(args.suite, args.correction, args.method, args.spatial_error, args.first_denominator)
+    print(json.dumps(result, sort_keys=True))

@@ -1,0 +1,164 @@
+"""Check the realized physical branches on short installed F9 correction routes."""
+
+import hashlib
+import json
+import re
+from fractions import Fraction
+from functools import partial
+from itertools import product
+from pathlib import Path
+from time import monotonic
+
+from check_f8_installed import check_branch, exact_words, fields, flux_oracle, indexed_mesh, line_mesh, patch, pressure, word
+from check_f9_installed import canonical, decoded, digest_path, invoke
+from f9_executed_keys import executed_keys
+
+
+REGIMES = {
+    "pressure": (0, {"slip-wall-pressure", "symmetry"}),
+    "reflected": (0, {"slip-wall-reflected", "symmetry"}),
+    "subsonic": (1/4, {"subsonic-inflow", "subsonic-outflow"}),
+    "supersonic": (2, {"supersonic-inflow", "supersonic-outflow"}),
+}
+ROWS = tuple(product((1, 2), REGIMES, ("check", "epo", "blend")))
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_refused_selectors(install, target):
+    schema = (ROOT / "CaseFile/Schema.lean").read_text()
+    limiters, = re.findall(r'^def limiters : List String := \[([^]]+)\]', schema, re.M)
+    cases = [(f"{order}-with-muscl-limiter", limiter, {"reconstruction": order, "limiter": limiter},
+              "$.scheme.limiter: limiter is only used with muscl reconstruction")
+             for order, limiter in product(("first-order", "weno-js5"), re.findall(r'"([^"]+)"', limiters))]
+    cases += [("first-order-with-correction", correction,
+               {"reconstruction": "first-order", "correction": correction}, "first-order-correction")
+              for correction in ("check", "epo", "blend")]
+    target.mkdir(parents=True)
+    observed = {}
+    for dimension in (1, 2):
+        binary = install / "bin" / f"fv{dimension}d"
+        for family, choice, scheme, reason in cases:
+            key = f"f9-stage-v1.{family}.{choice}"
+            case = target / f"{dimension}d.{family}.{choice}.json"
+            config = case_for(dimension, "pressure", "check")
+            config["scheme"] = scheme
+            config["initial_condition"] = {"fields": {"rho": "sqrt(-1)"}}
+            case.write_bytes(canonical(config))
+            output = target / f"{case.stem}-output"
+            refusal = invoke(binary, target, case, "--output", output, status=2)
+            assert reason in refusal["reason"]
+            assert not output.exists()
+            observed.setdefault(key, []).append({"dimension": dimension, "case_sha256": digest_path(case),
+                                                 "executable_sha256": digest_path(binary), "reason": refusal["reason"]})
+    (target / "receipt.json").write_bytes(canonical({"refused_selectors": observed}))
+
+
+def fixture_name(dimension, regime, correction):
+    return f"f9-bc-{dimension}d-{regime}-{correction}"
+
+
+def case_for(dimension, regime, correction):
+    velocity = [REGIMES[regime][0]] + [0] * (dimension - 1)
+    if regime in {"subsonic", "supersonic"}:
+        outlet_pressure = 9/8 if regime == "subsonic" and correction == "check" else 1
+        patches = [patch("west", "open", fields(1, 1, velocity)),
+                   patch("east", "open", fields(None, outlet_pressure, None))]
+    else:
+        realization = "reflected-rusanov" if regime == "reflected" else "pressure"
+        patches = [patch("west", "slip-wall", realization=realization), patch("east", "symmetry")]
+    if dimension == 2:
+        patches += [patch("south", "symmetry"), patch("north", "symmetry")]
+    mesh = (line_mesh({"domain": ("0", "1"), "cells": 8}) if dimension == 1 else
+            indexed_mesh((8, 8), (("0", "1"), ("0", "1"))))
+    return {
+        "schema_version": dimension, "model": {"name": "euler", "gamma": 1.5},
+        "mesh": mesh,
+        "initial_condition": {"fields": fields("if x >= 3/8 and x < 5/8 then 9/8 else 1", 1, velocity)},
+        "boundary_condition": {"kind": "euler-physical-v2", "patches": patches},
+        "scheme": {"reconstruction": "muscl", "limiter": "vanleer", "correction": correction,
+                   "rusanov_speed": "endpoints"},
+        "time": {"policy": "fixed", "integrator": "fe", "dt": 1/4096, "steps": 1, "cfl_max": 1/8},
+        "evidence": {"kind": "f9-stage-v1"},
+    }
+
+
+def stage_cases(cases):
+    for row in ROWS:
+        case = cases / f"{fixture_name(*row)}.json"
+        case.write_bytes(canonical(case_for(*row)))
+
+
+def check_transfers(config, stage):
+    gamma = Fraction(config["model"]["gamma"])
+    policies = {item["name"]: item for item in config["boundary_condition"]["patches"]}
+    observed = set()
+    for face in stage["boundary"]:
+        area = exact_words(face["area_words"])
+        policy = policies[face["patch"]]
+        for node in face["nodes"]:
+            realization = node["realized"]
+            branch = realization["branch"]
+            owner = exact_words(node["owner_words"])
+            samples = {sample["field"]: exact_words((sample["word"],))[0]
+                       for sample in realization["samples"]}
+            for name, value in samples.items():
+                prescribed = policy.get("fields", {}).get(name, 0)
+                assert value == Fraction(prescribed)
+            check_branch(gamma, area, owner, policy, samples, branch)
+            rate, = exact_words((realization["coefficient_word"],))
+            expected = flux_oracle(gamma, area, owner, branch, samples, rate)
+            actual = exact_words(realization["transfer_words"])
+            assert all(abs(x-y) <= Fraction(1, 2**44)*(1+abs(y))
+                       for x, y in zip(actual, expected, strict=True))
+            observed.add(branch)
+    return observed
+
+
+def check_install(install, target):
+    for dimension, regime, correction in ROWS:
+        name = fixture_name(dimension, regime, correction)
+        work = target / name
+        work.mkdir(parents=True)
+        binary = install / "bin" / f"fv{dimension}d"
+        case = install / "share/cfdlean/f9" / f"{name}.json"
+        command = partial(invoke, binary, work, deadline=monotonic() + 600)
+        output = work / "run"
+        config = json.loads(case.read_bytes())
+        assert command(case, "--output", output)["status"] == "complete"
+        assert command(case, "--f9-verify", output)["status"] == "verified"
+        trace_file = output / "f9-trace.json"
+        original = trace_file.read_bytes()
+        trace = json.loads(original)
+        run = trace["run"]
+        assert trace["trace_sha256"] == hashlib.sha256(canonical(run)).hexdigest()
+        assert run["case_sha256"] == digest_path(case)
+        assert run["executable_sha256"] == digest_path(binary)
+        stage, = run["steps"][0]["stages"]
+        expected = REGIMES[regime][1]
+        if dimension == 2:
+            expected = expected | {"symmetry"}
+        assert check_transfers(config, stage) == expected
+        if regime == "subsonic" and correction == "check":
+            face = next(face for face in stage["boundary"] if face["patch"] == "east")
+            node, = face["nodes"]
+            realized = node["realized"]
+            owner = exact_words(node["owner_words"])
+            area = exact_words(face["area_words"])
+            normal = sum(a*m for a, m in zip(area, owner[1:-1], strict=True)) / owner[0]
+            pressure_difference = Fraction(9, 8) - pressure(Fraction(3, 2), owner)
+            wrong_energy = decoded(realized["transfer_words"][-1]) + float(pressure_difference * normal)
+            assert wrong_energy != decoded(realized["transfer_words"][-1])
+            realized["transfer_words"][-1] = word(wrong_energy)
+            face["transfer_words"][-1] = word(wrong_energy)
+            trace["trace_sha256"] = hashlib.sha256(canonical(run)).hexdigest()
+            trace_file.write_bytes(canonical(trace))
+            try:
+                refused = command(case, "--f9-verify", output, status=2)
+                assert refused["reason"] == "f9-stage-ledger-mismatch"
+            finally:
+                trace_file.write_bytes(original)
+            trace = json.loads(original)
+        receipt = {"case": name, "executable_sha256": run["executable_sha256"],
+                   "case_sha256": run["case_sha256"], "trace_sha256": trace["trace_sha256"],
+                   "executed_selectors": executed_keys(config, trace, decoded)}
+        (work / "receipt.json").write_bytes(canonical(receipt))

@@ -1,0 +1,100 @@
+# F9 campaign evidence
+
+The proposal is #421 at `f271122ae9506fe69ee49ac2a81943f84a1570d7`.
+The published drafts are #422 for reconstruction, #423 for EPO, #424
+for conservative blending, and #425 for the campaign. These results
+describe executed controls on the draft chain. Cumulative acceptance
+depends on the exact integration candidate.
+
+## Smooth line
+
+The manufactured density is the analytic cell average of
+`1 + sin(2*pi*(x-t/4))/8` with velocity `1/4`, pressure `1`
+and time-dependent exact far-field states. The four FE refinements
+use 16, 32, 64 and 128 cells. The residual metric compares oriented
+density transfers with the exact cell-average time derivative.
+The interior metric excludes the first two layers next to each
+boundary. The slope uses the finest three resolved levels.
+
+| Correction | Reconstruction | Interior slope | Boundary slope | Changed interior transfers at 128 cells |
+| --- | --- | ---: | ---: | ---: |
+| EPO | MUSCL van Leer | 2.020543 | 1.964383 | 125 / 127 |
+| EPO | WENO-JS5 | 5.038638 | 3.994766 | 127 / 127 |
+| Strict blend | MUSCL van Leer | 1.04732 | 0.05066 | 0 / 127 |
+| Strict blend | WENO-JS5 | 1.04732 | 0.05066 | 2 / 127 |
+
+The blend fails the frozen interior and boundary order criteria and
+the requirement to change more than 90 percent of interior transfers.
+The independent tangent calculation and the replayable counterexample
+are recorded in [the strict budget obstruction](FV-Euler-HO-Blend-Obstruction.md).
+
+The separate SSPRK3 controls reached physical time `1/8` on 16
+cells with 32, 64 and 128 prescribed dyadic steps for each correction
+and reconstruction. The comparison uses the weighted density
+difference between decoded final states. To compare it with a
+spatial residual in the same units, multiply the volume-weighted
+initial residual by the elapsed physical time. This is a scale for
+the measurement.
+
+| Correction | Reconstruction | Difference upon first halving | Difference upon second halving |
+| --- | --- | ---: | ---: |
+| EPO | MUSCL van Leer | 2.655e-6 | 2.150e-6 |
+| EPO | WENO-JS5 | 3.272e-6 | 1.208e-6 |
+| Strict blend | MUSCL van Leer | 6.473e-8 | 1.485e-8 |
+| Strict blend | WENO-JS5 | 2.734e-7 | 4.450e-9 |
+
+The trajectory comparison is reproducible with
+`scripts/f9_temporal_contact.py`. The two halvings are below one
+tenth of the reported spatial scale on every line control.
+The spatial thresholds remain separate.
+
+## Spatial 2D resource calibration
+
+The positive profile controls used the isolated `fv2d` with digest
+`84ba05eff89e32c0b7cc7d503aa9370896243bc7d44663f9c5841f51750b4b45`.
+Each capture and replay ran in its own 8 GiB no-swap scope and hard
+3600-second timeout. At 16×16, the one-step capture and replay payloads
+agree between ordinary and study profiles for first order, EPO MUSCL
+and EPO WENO, after removing their case digests.
+
+| Grid | Reconstruction | Capture seconds | Replay seconds | Replay cgroup peak bytes | Trace bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 32² | First order | 5.77 | 5.99 | 96141312 | 4046125 |
+| 32² | MUSCL | 15.25 | 15.54 | 139022336 | 6657887 |
+| 32² | WENO-JS5 | 53.38 | 53.76 | 268931072 | 16588285 |
+| 64² | First order | 22.50 | 23.47 | 250576896 | 16100564 |
+| 64² | MUSCL | 61.82 | 63.58 | 387805184 | 26523636 |
+| 64² | WENO-JS5 | 219.25 | 217.93 | 907931648 | 66005400 |
+
+The 32² and 64² calibration use `dt = 1/2048`. The WENO forecast at
+128² is 900.54 seconds for capture and 883.44 seconds for replay,
+with replay cgroup peak 3,631,726,592 bytes. Each predicted metric
+passes the independently frozen 90 percent allocation rule.
+The 128² study uses `dt = 1/8192`.
+A throughput forecast leaves the finest-grid order result open.
+
+## Physical branches and refusal controls
+
+The installed tests cover both dimensions with MUSCL, the checked
+endpoints policy and FE. Pressure and reflected walls, symmetry and
+both pairs of open regimes are exercised with each of `check`,
+`epo` and `blend`. The oracle derives the branch from the actual
+owner trace, checks every used exterior sample, and recalculates
+the physical flux. The subsonic outlet control requires pressure
+`9/8` in the momentum term while energy retains the owner pressure.
+Replacing that energy transfer invalidates replay.
+
+Short selector receipts provide the exercised geometry, method,
+correction, realized boundary branch and time controls. The CI
+inventory expands expected obligations from the source separately.
+The cumulative branch requires complete receipt coverage. The
+15 original staged cases exercised 32 of 61,872 conditional adapter
+obligations. Adding the physical branch controls does not fill the
+full matrix.
+
+The tagged moving-shock inputs and the near-vacuum pressure jump
+are retained as attempted runs. They can refuse a mean entropy
+budget or a subcell CFL guard at the initial stage. On the unchanged
+F8 vortex inputs at 8×8 the F9 EPO MUSCL trajectory reached the
+ordinary trace limit at step 50 with exact exterior data and step
+51 with ambient data. These are resource exhaustion outcomes.

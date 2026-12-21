@@ -1,5 +1,5 @@
 {
-  "status": "proposed",
+  "status": "candidate",
   "baseline": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
   "results": [
     {
@@ -9,8 +9,15 @@
       "claim": "Nonnegative weights with sum one reproduce the actual cell mean and agree with every used oriented sample. On admissible states their entropy average bounds the entropy of the mean.",
       "source": "EPO Prop. 3.5, Assumptions 3.7\u20133.8, Thm. 8.4; BLK-HO CartesianSamples",
       "reuses": "ReconstructionContract; chain_reconstructionContract",
-      "open_obligation": "Verify the moment identities and sample equality for actual uniform, graded and boundary closures.",
-      "declarations": [],
+      "open_obligation": "The generic mean and entropy results are bound below. Actual ordered sample and moment checks across the complete applicable inventory remain open.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.quadrature_mean",
+        "CFDLean.Exec.FV.Contracts.EulerHO.line_quadrature_entropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.planar_quadrature_entropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.graded_muscl_midpoint",
+        "CFDLean.Exec.FV.Contracts.EulerHO.transverse_lobatto_mean",
+        "CFDLean.Exec.FV.Contracts.EulerHO.tensor_lobatto_mean"
+      ],
       "principles": [
         6,
         7,
@@ -39,8 +46,10 @@
       "claim": "On valid geometry and sufficient nonperiodic stencil data each selected trace is the reconstruction at its physical quadrature node.",
       "source": "BLK-HO ExecutedTransfers; F8-GEOMETRY",
       "reuses": "FaceQuadrature; CheckedGeometry",
-      "open_obligation": "Prove admissible stencil incidences and owner-only sampling, preserving periodic arithmetic.",
-      "declarations": [],
+      "open_obligation": "Installed graded, sheared and periodic traces passed selected checks. The remaining admitted geometry and stencil combinations need installed receipts.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.selected_trace_refines"
+      ],
       "principles": [
         6,
         7,
@@ -69,8 +78,11 @@
       "claim": "The realized transfer and rate use the same coefficient and oriented geometry. A prescribed boundary transfer contributes once to the owning cell.",
       "source": "EPO Thm. 3.3 only for a valid two-state pair; F8-WALL and F8-OPEN for direct laws",
       "reuses": "FluxContract; ReferenceForward",
-      "open_obligation": "Supply a rate-specific partition or update witness and bind the actual final transfers to the ledger.",
-      "declarations": [],
+      "open_obligation": "Selected rates and physical branches passed the independent signed transfer oracle. The full Cartesian product of applicable selectors remains open.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.applied_transfer_refines",
+        "CFDLean.Exec.FV.Contracts.EulerHO.CheckedSubcellRate.sound"
+      ],
       "principles": [
         6,
         7,
@@ -99,8 +111,11 @@
       "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
       "source": "EPO Thm. 7.2; F8-COMPONENTS and F8-ENTROPY",
       "reuses": "runTableau; ssprk2Tableau; StageSafety",
-      "open_obligation": "Bind SSPRK2 as well as FE/SSPRK3 and give the admissible schedule and retry semantics.",
-      "declarations": [],
+      "open_obligation": "Installed FE, SSPRK2 and SSPRK3 controls have native clocks. Retry and adaptive schedule coverage across applicable physical selectors remains open.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedTableau_state",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ssprk_signed_balance"
+      ],
       "principles": [
         6,
         7,
@@ -129,8 +144,15 @@
       "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
       "source": "EPO Thm. 3.3, equations (3.10)\u2013(3.11) and (8.19)\u2013(8.20), Assumption 3.7 and Props. 5.4\u20135.5",
       "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
-      "open_obligation": "Separate nodal entropy from the mean-level budget and bind positivity, factor selection and all sample checks.",
-      "declarations": [],
+      "open_obligation": "Selected installed cases exercise both dimensions and methods. Check the remaining conditional pair, CFL and stage budgets in the joint inventory.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radial_feasible_prefix",
+        "CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetAt_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound"
+      ],
       "principles": [
         6,
         7,
@@ -159,8 +181,15 @@
       "claim": "A common face factor applied to low and high transfers preserves oriented balance. Admissibility and the claimed entropy budget follow from the complete accepted cell update.",
       "source": "F8-COMPONENTS; C5 comparison only",
       "reuses": "advanceFromTransfers; oriented scatter",
-      "open_obligation": "Prove the simultaneous correction contract; add final admissibility and signed entropy checks.",
-      "declarations": [],
+      "open_obligation": "The strict signed bound is demonstrated on selected installed cases. The smooth strict-blend order requirement fails and remains open under F9-ORDER.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.blended_advance_signed_balance",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blended_entropy_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendTransfers_owner_neighbor_shared",
+        "CFDLean.Exec.FV.Contracts.EulerHO.localState_refines",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blend_face_positive_tangent",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blend_global_positive_tangent"
+      ],
       "principles": [
         6,
         7,
@@ -189,8 +218,10 @@
       "claim": "Replay identifies the actual reconstructed samples, polynomial or its regenerating data, active corrections, and the applied stage transfers.",
       "source": "F6-RESUME; F7-STAGES; F8-EXEC",
       "reuses": "Segments; F8Driver.verifyBoundaryRun_sound",
-      "open_obligation": "Bind word decoding, fallback, evidence provenance and historic version handling.",
-      "declarations": [],
+      "open_obligation": "Successful final comparison identifies the complete regenerated canonical report. The exact candidate still needs cumulative receipts, replay coverage and review.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
+      ],
       "principles": [
         6,
         7,
@@ -219,7 +250,7 @@
       "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
       "source": "LIU observation 3.25 and Table 2; EPO Thm. 7.2",
       "reuses": "Installed acceptance harnesses",
-      "open_obligation": "Freeze case data and thresholds, and verify that the high-order operation is active in the smooth run.",
+      "open_obligation": "The 1D EPO witnesses passed. The strict 1D blend witnesses failed. The complete 2D smooth and equal-time campaign remains open.",
       "declarations": [],
       "principles": [
         6,
@@ -247,7 +278,7 @@
       "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight. First order also refuses an explicit epo, blend or check.",
       "source": "CaseFile.Schema.decodeScheme",
       "reuses": "decodeScheme",
-      "open_obligation": "Show refusal before stage execution and preserve the historical spelling and MC alias.",
+      "open_obligation": "The decoder guards the invalid pair. Installed denial and preserved alias cases remain to be reconciled with all independently enumerated refusal keys.",
       "declarations": [],
       "principles": [
         6,
@@ -273,7 +304,7 @@
       "stage": "9D",
       "claim": "Historical window scope is preserved and refused on F9.",
       "level": "executable refusal",
-      "open_obligation": "Regress the F8 window and refuse it on the versioned F9 route.",
+      "open_obligation": "The installed historical F8 window replay and explicit F9 window refusal passed selected checks. Full cumulative historical integration is pending.",
       "declarations": [],
       "principles": [
         6,

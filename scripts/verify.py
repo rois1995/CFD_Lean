@@ -7185,7 +7185,9 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "CaseFile.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9A_FOLD_RECORD, F9A_TRANSPARENCY_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD,
         F9_DRIVER_RECORD, F9D_ENTRY_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
-        ".github/scripts/test_f9_baseline_inventory.py", "docs/guides/f9-euler-stages.md"))
+        ".github/scripts/test_f9_baseline_inventory.py", ".github/scripts/f9_native_inventory.py",
+        ".github/scripts/test_f9_native_inventory.py", "scripts/f9_executed_keys.py",
+        "scripts/f9_spatial_allocation.py", "docs/guides/f9-euler-stages.md"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,

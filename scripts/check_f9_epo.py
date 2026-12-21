@@ -10,6 +10,8 @@ from time import monotonic
 from check_f8_installed import audit_eta, audit_pair, audit_sum, exact_words
 from check_f9_installed import canonical, close, decoded, digest_path, invoke
 
+from f9_executed_keys import executed_keys
+
 
 EPO_CASES = (
     (1, "f9-epo-outlet-equality", None),
@@ -208,5 +210,6 @@ def check_install(install, target):
             trace.write_bytes(canonical(report))
         (work / "receipt.json").write_bytes(canonical({
             "case": name, "trace_sha256": report["trace_sha256"], "case_sha256": digest_path(case),
+            "executed_selectors": executed_keys(config, report, decoded),
             "executable_sha256": digest_path(binary), "radial_factors": len(factors),
         }))

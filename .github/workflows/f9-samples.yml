@@ -8,7 +8,9 @@ on:
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
-      - 'scripts/f9_smooth_contact.py'
+      - 'scripts/f9_*.py'
+      - '.github/scripts/*f9*'
+      - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'FVMain.lean'
@@ -23,7 +25,9 @@ on:
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
-      - 'scripts/f9_smooth_contact.py'
+      - 'scripts/f9_*.py'
+      - '.github/scripts/*f9*'
+      - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'FVMain.lean'
@@ -91,6 +95,7 @@ jobs:
         env:
           LEAN_NUM_THREADS: 2
           CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CANDIDATE_BRANCH: ${{ github.head_ref }}
         run: |
           git merge-base --is-ancestor "$CANDIDATE_HEAD" HEAD
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
@@ -104,6 +109,9 @@ jobs:
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts"
           sudo systemd-run --scope --quiet -p MemoryMax=8192M -p MemorySwapMax=0 \
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_spatial.py --install "$product" --evidence "$receipts/spatial"
+          options=()
+          if [[ "$CANDIDATE_BRANCH" == feat/f09-integrate ]]; then options+=(--require-complete); fi
+          python3 .github/scripts/f9_native_inventory.py . "$receipts" "${options[@]}" > "$receipts/selector-coverage.json"
       - name: Upload the installed stage receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -111,6 +119,7 @@ jobs:
           name: f9-installed-stage-receipts
           path: |
             ${{ runner.temp }}/f9-receipts/revision.txt
+            ${{ runner.temp }}/f9-receipts/selector-coverage.json
             ${{ runner.temp }}/f9-receipts/**/receipt.json
             ${{ runner.temp }}/f9-receipts/spatial/overlap-*.json
             ${{ runner.temp }}/f9-receipts/**/f9-trace.json

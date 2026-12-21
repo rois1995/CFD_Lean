@@ -145,6 +145,17 @@ refinement as candidate. The 2D Burgers SSP refinement includes archived
 MD-BURGERS-2D bindings and their [shared successors](../specifications/CONTRACTS-C3-periodic-stage-dispositions.json).
 
 
+## F9 integration candidate
+
+These entries describe capabilities exercised in the F9 draft chain.
+Cumulative acceptance and release are pending.
+
+| Candidate route | Installed evidence and remaining coverage |
+| --- | --- |
+| `fv1d` Euler line and `fv2d` affine quadrilaterals | `f9-stage-v1` captures and replays performed MUSCL and WENO-JS5 stages on selected periodic and physical cases. The reports include stage clocks, sample data, applied transfers and signed boundary accounting. The integrated tuple checker derives exercised routes from native receipts. Complete applicable tuple coverage remains open. |
+| EPO and conservative face blend | Installed controls exercise both corrections in 1D and 2D. EPO met the frozen 1D smooth-contact thresholds for MUSCL and WENO-JS5. The strict low-order entropy comparison failed the required transfer activity for blending on the frozen 1D smooth contact. |
+| `fv2d --f9-spatial` | One prescribed Forward Euler visit on a validated affine chart with separate input and report limits. A packaged MUSCL/EPO case replays from an isolated installation. [Commands and scope](../docs/guides/f9-euler-stages.md). |
+
 ## Verification infrastructure
 
 The repository currently uses:

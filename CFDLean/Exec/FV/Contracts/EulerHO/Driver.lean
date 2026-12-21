@@ -95,6 +95,20 @@ def generateWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     IO UInt32 :=
   generateProfile readPlanar gauss dimension .stage bytes options
 
+/-- Compare the complete canonical report regenerated from the executed stage body. -/
+def verifyEulerHOReport (profile : StageProfile) (body observed : Json) (caseSha binarySha : String) :
+    Except String Unit :=
+  if (report profile body caseSha binarySha).compress == observed.compress then .ok ()
+  else .error "f9-stage-ledger-mismatch"
+
+theorem _root_.CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound
+    (profile : StageProfile) (body observed : Json) (caseSha binarySha : String)
+    (accepted : verifyEulerHOReport profile body observed caseSha binarySha = .ok ()) :
+    (report profile body caseSha binarySha).compress = observed.compress := by
+  by_cases same : (report profile body caseSha binarySha).compress = observed.compress
+  · exact same
+  · simp [verifyEulerHOReport, same] at accepted
+
 private def verifyWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     (gauss : FaceIntegration 3) (dimension : Nat) (file directory : FilePath) : IO UInt32 := do
   let bytes ← try F8Driver.readBounded file caseLimit catch error =>
@@ -129,8 +143,8 @@ private def verifyWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar
     let body ← match execute readPlanar gauss dimension profile config with
       | .error error => return ← runFailure profile error
       | .ok body => pure body
-    unless (report profile body caseSha binarySha).compress == observed.compress do
-      return ← refuse "f9-stage-ledger-mismatch"
+    if let .error reason := verifyEulerHOReport profile body observed caseSha binarySha then
+      return ← refuse reason
     IO.println (Json.mkObj [
       ("schema_version", toJson (1 : Nat)), ("kind", toJson profile.evidence), ("status", toJson "verified"),
       ("guarantee", toJson false), ("level", toJson "binary64-replay")]).compress

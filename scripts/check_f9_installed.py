@@ -13,6 +13,8 @@ from functools import partial
 from pathlib import Path
 from time import monotonic
 
+from f9_executed_keys import executed_keys
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
@@ -187,6 +189,7 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
     from check_f9_blend import stage_cases as stage_blend_cases
+    from check_f9_boundary_routes import stage_cases as stage_boundary_cases
     from check_f9_epo import EPO_CASES, stage_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
@@ -203,6 +206,7 @@ def stage(destination, binaries):
         shutil.copy2(path, cases)
     stage_cases(cases)
     stage_blend_cases(cases)
+    stage_boundary_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
@@ -224,11 +228,14 @@ def check_f8_selectors(install, target):
 
 def check_install(install, target):
     from check_f9_blend import check_install as check_blend
+    from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
     from check_f9_epo import check_install as check_epo
 
     check_f8_selectors(install, target)
     check_epo(install, target)
     check_blend(install, target)
+    check_boundaries(install, target)
+    check_refused_selectors(install, target / "selector-refusals")
     window = target / "mobile-shock-1d"
     legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
     changed = json.loads(legacy_case.read_bytes())
@@ -325,6 +332,7 @@ def check_install(install, target):
             assert rejected["reason"] == "duplicate-boundary-incidence"
 
         receipt.update({"wall_seconds": monotonic() - start,
+                        "executed_selectors": executed_keys(config, report, decoded),
                         "trace_sha256": digest_path(trace), "case_sha256": digest_path(case),
                         "executable_sha256": digest_path(binary), "case": key})
         (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
