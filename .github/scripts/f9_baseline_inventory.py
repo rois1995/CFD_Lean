@@ -256,7 +256,42 @@ REFUSALS = {
 }
 
 
+def periodic_line_provider_groups(root):
+    schema = (root / "CaseFile/Schema.lean").read_text()
+    mesh = (root / "CaseFile/Mesh.lean").read_text()
+    driver = (root / "FVMain.lean").read_text()
+    grading = schema.split("inductive Grading\n", 1)[1].split("\ninductive ", 1)[0]
+    constructors = set(re.findall(r"^  \| (\w+)", grading, re.M))
+    decoder = schema.split("def decodeGrading ", 1)[1].split("\ndef ", 1)[0]
+    choices, = re.findall(r'choice [^\n]*\.kind" \[([^]]+)\]', decoder)
+    spellings = set(re.findall(r'"([^"]+)"', choices))
+    resolution = mesh.split("def resolveMesh ", 1)[1].split("\nend ", 1)[0]
+    providers = set(re.findall(r"^  \| \.(\w+)", resolution, re.M))
+    dispatch = driver.split("match c.grading with", 1)[1].split("\n  let meshKind", 1)[0]
+    routes = dict(re.findall(r'^    \| \.(\w+)[^\n]*=> \(\.(\w+) [^,]+, "\1"\)$', dispatch, re.M))
+    if not constructors == spellings == providers == routes.keys():
+        raise ValueError("grading decoder, resolver and driver differ from the independent obligations")
+    explicit = sorted(name for name, route in routes.items() if route == "explicit")
+    if routes.get("uniform") != "uniform" or explicit != ["geometric", "map", "widths"]:
+        raise ValueError("re-audit equal-width and graded producer capabilities")
+    return {"periodic-line": ["uniform"], "periodic-line-equal-widths": explicit, "periodic-line-graded": explicit}
+
+
+def periodic_line_provider_keys(root):
+    groups = periodic_line_provider_groups(root)
+    method_groups = {(parts[1], parts[5], parts[-1]) for key in proposed_keys(root)
+                     for parts in (key.split("."),) if parts[1] in groups}
+    return {f"{geometry}.{provider}.{method}.{profile}" for geometry, method, profile in method_groups
+            for provider in groups[geometry]}
+
+
+def periodic_line_provider_gaps(root, declared, observed):
+    return unaccounted(periodic_line_provider_keys(root), declared, observed)
+
+
 def validate_catalog(root, matrix):
+    if matrix.get("periodic_line_provider_groups") != periodic_line_provider_groups(root):
+        raise ValueError("periodic-line provider groups differ from the independent obligations")
     required = {tag: set(row["controls"]) for tag, row in matrix["required"].items()}
     claims = {tag: set(row["claims"]) for tag, row in matrix["required"].items()}
     refused = {claim: set(controls) for claim, controls in matrix["refusals"].items()}
@@ -331,7 +366,9 @@ def coverage_gaps(root, positive_checks, refusal_checks, declared):
 
 if __name__ == "__main__":
     root = Path(sys.argv[1])
-    if sys.argv[2:] == ["--proposal-keys"]:
+    if sys.argv[2:] == ["--periodic-line-provider-keys"]:
+        payload = sorted(periodic_line_provider_keys(root))
+    elif sys.argv[2:] == ["--proposal-keys"]:
         payload = sorted(proposed_keys(root))
     elif sys.argv[2:] == ["--classify"]:
         path = root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
