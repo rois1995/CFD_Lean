@@ -61,6 +61,7 @@ jobs:
             test_verify.AuditChecks.test_kernel_audit_imports_all_library_modules \
             test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9a_quadrature_projection_requires_exact_bytes_blob_imports_and_ancestry \
+            test_verify.AuditChecks.test_f9a_transparency_requires_reviewed_blob_and_ancestry \
             test_verify.AuditChecks.test_f9_compiled_entry_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_planner_projection_requires_exact_bytes_and_ancestry

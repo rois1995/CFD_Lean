@@ -36,7 +36,8 @@ class AuditChecks(unittest.TestCase):
         from unittest.mock import patch
 
         path = verify.F9A_TRANSVERSE
-        active = verify.f9a_pre_fold(path, (verify.ROOT / path).read_bytes())
+        live = verify.f9a_pre_fold_transparency(path, (verify.ROOT / path).read_bytes())
+        active = verify.f9a_pre_fold(path, live)
         predecessor = verify.git_blob(verify.F9A_TRANSVERSE_BASE, path)
         self.assertEqual(verify.read_source(path), predecessor)
         verify.check_f9a_transverse_fixture()
@@ -55,7 +56,7 @@ class AuditChecks(unittest.TestCase):
         from unittest.mock import patch
 
         path = verify.F9A_TRANSVERSE
-        active = (verify.ROOT / path).read_bytes()
+        active = verify.f9a_pre_fold_transparency(path, (verify.ROOT / path).read_bytes())
         predecessor = verify.git_blob(verify.F9A_TRANSVERSE_SOURCE, path)
         self.assertEqual(verify.f9a_pre_fold(path, active), predecessor)
         verify.check_f9a_fold_fixture()
@@ -73,6 +74,28 @@ class AuditChecks(unittest.TestCase):
             with mutation, self.assertRaisesRegex(ValueError, reason):
                 verify.f9a_pre_fold(path, active)
         verify.f9a_fold_source_pair.cache_clear()
+
+    def test_f9a_transparency_requires_reviewed_blob_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9A_TRANSVERSE
+        active = (verify.ROOT / path).read_bytes()
+        predecessor = verify.git_blob(verify.F9A_FOLD_SOURCE, path)
+        self.assertEqual(verify.f9a_pre_fold_transparency(path, active), predecessor)
+        self.assertEqual(verify.read_source(path), verify.git_blob(verify.F9A_TRANSVERSE_BASE, path))
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9a_pre_fold_transparency(path, changed)
+        old, (_, digest) = verify.F9A_TRANSPARENCY_PINS
+        cases = (
+            (patch.object(verify, "F9A_TRANSPARENCY_SOURCE", verify.F9A_FOLD_SOURCE), "source ancestry"),
+            (patch.object(verify, "F9A_TRANSPARENCY_PINS", (old, ("0" * 40, digest))), "committed source"),
+        )
+        for mutation, reason in cases:
+            verify.f9a_fold_transparency_pair.cache_clear()
+            with mutation, self.assertRaisesRegex(ValueError, reason):
+                verify.f9a_pre_fold_transparency(path, active)
+        verify.f9a_fold_transparency_pair.cache_clear()
 
     def test_f9_compiled_entry_projection_requires_exact_bytes_and_ancestry(self):
         from unittest.mock import patch
