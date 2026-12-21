@@ -168,10 +168,13 @@ def inspect(report, case, case_file, binary):
     return {"time": time, "max_independent_advance_defect": max_advance_defect}
 
 
-def invoke(binary, directory, case, *args, status=0):
+def invoke(binary, directory, case, *args, status=0, deadline=None):
+    remaining = 600 if deadline is None else deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError(f"{case.name}: the installed case exceeded its 600-second budget")
     completed = subprocess.run(
         [str(binary), "--case", str(case), *map(str, args)],
-        cwd=directory, text=True, capture_output=True, timeout=300, check=False,
+        cwd=directory, text=True, capture_output=True, timeout=remaining, check=False,
     )
     if completed.returncode != status:
         raise ValueError(f"{case.name}: exit {completed.returncode}: {completed.stdout}{completed.stderr}")
@@ -202,9 +205,10 @@ def check_f8_selectors(install, target):
         work = target / key
         work.mkdir(parents=True)
         out = work / "run"
-        assert invoke(binary, work, case, "--output", out)["status"] == "complete"
+        run = partial(invoke, binary, work, deadline=monotonic() + 600)
+        assert run(case, "--output", out)["status"] == "complete"
         assert (out / "f8-trace.json").is_file()
-        assert invoke(binary, work, case, "--f8-verify", out)["status"] == "verified"
+        assert run(case, "--f8-verify", out)["status"] == "verified"
 
 
 def check_install(install, target):
@@ -225,30 +229,32 @@ def check_install(install, target):
         work.mkdir(parents=True, exist_ok=False)
         good = work / "run"
         config = json.loads(case.read_bytes())
-        assert invoke(binary, work, case, "--output", good)["status"] == "complete"
+        start = monotonic()
+        run = partial(invoke, binary, work, deadline=start + 600)
+        assert run(case, "--output", good)["status"] == "complete"
         trace = good / "f9-trace.json"
         report = json.loads(trace.read_bytes())
         receipt = inspect(report, config, case, binary)
-        assert invoke(binary, work, case, "--f9-verify", good)["status"] == "verified"
-        assert invoke(binary, work, case, "--f9-verify", good, "--dump-case", status=2)["reason"] == "incompatible-options"
+        assert run(case, "--f9-verify", good)["status"] == "verified"
+        assert run(case, "--f9-verify", good, "--dump-case", status=2)["reason"] == "incompatible-options"
 
         invalid = work / "invalid-selector.json"
         invalid_config = copy.deepcopy(config)
         invalid_config["evidence"] = {"kind": "invalid"}
         invalid.write_bytes(canonical(invalid_config))
-        assert "evidence.kind" in invoke(binary, work, invalid, "--output", work / "invalid", status=2)["reason"]
+        assert "evidence.kind" in run(invalid, "--output", work / "invalid", status=2)["reason"]
         invalid_config.pop("evidence")
         invalid_config["scheme"]["correction"] = None
         invalid.write_bytes(canonical(invalid_config))
         physical = config.get("boundary_condition", {}).get("kind") == "euler-physical-v2"
         expected = "f9-stage-evidence-required" if physical else "scheme.correction"
-        assert expected in invoke(binary, work, invalid, "--output", work / "invalid", status=2)["reason"]
+        assert expected in run(invalid, "--output", work / "invalid", status=2)["reason"]
 
         broken = copy.deepcopy(report)
         broken["run"]["executable_sha256"] = "0" * 64
         broken["trace_sha256"] = hashlib.sha256(canonical(broken["run"])).hexdigest()
         trace.write_bytes(canonical(broken))
-        assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "executable-mismatch"
+        assert run(case, "--f9-verify", good, status=2)["reason"] == "executable-mismatch"
 
         broken = copy.deepcopy(report)
         visit = broken["run"]["steps"][0]["stages"][0]
@@ -263,7 +269,7 @@ def check_install(install, target):
         entry["transfer_words"][component] = "0"
         broken["trace_sha256"] = hashlib.sha256(canonical(broken["run"])).hexdigest()
         trace.write_bytes(canonical(broken))
-        assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
+        assert run(case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
         altered_sample = copy.deepcopy(report)
         group = altered_sample["run"]["steps"][0]["stages"][0]["column_samples"][0][0]
         if group["middle_words"] is not None:
@@ -271,14 +277,14 @@ def check_install(install, target):
             group["middle_words"][0] = str(word ^ 1)
             altered_sample["trace_sha256"] = hashlib.sha256(canonical(altered_sample["run"])).hexdigest()
             trace.write_bytes(canonical(altered_sample))
-            assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
+            assert run(case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
         trace.write_bytes(canonical(report))
 
         if physical:
             invalid = work / "missing-evidence.json"
             missing = {k: v for k, v in config.items() if k != "evidence"}
             invalid.write_bytes(canonical(missing))
-            assert invoke(binary, work, invalid, "--output", work / "missing", status=2)["reason"] == "f9-stage-evidence-required"
+            assert run(invalid, "--output", work / "missing", status=2)["reason"] == "f9-stage-evidence-required"
 
             legacy = copy.deepcopy(config)
             legacy["scheme"] = {"reconstruction": "first-order", "flux": "rusanov"}
@@ -288,13 +294,22 @@ def check_install(install, target):
             legacy["time"]["integrator"] = "ssprk3"
             legacy_file = work / "historical.json"
             legacy_file.write_bytes(canonical(legacy))
-            assert invoke(binary, work, legacy_file, "--output", work / "historical")["status"] == "complete"
+            assert run(legacy_file, "--output", work / "historical")["status"] == "complete"
             assert (work / "historical" / "f8-trace.json").is_file()
             legacy["evidence"] = {"kind": "f9-stage-v1"}
             legacy_file.write_bytes(canonical(legacy))
-            assert invoke(binary, work, legacy_file, "--output", work / "v1-f9", status=2)["reason"] == "f9-physical-schema"
+            assert run(legacy_file, "--output", work / "v1-f9", status=2)["reason"] == "f9-physical-schema"
 
-        receipt.update({"trace_sha256": digest_path(trace), "case_sha256": digest_path(case),
+        if dimension == 2 and physical:
+            doubled = copy.deepcopy(config)
+            doubled["mesh"]["faces"].append(doubled["mesh"]["faces"][0])
+            invalid = work / "duplicate-face.json"
+            invalid.write_bytes(canonical(doubled))
+            rejected = run(invalid, "--output", work / "duplicate", status=2)
+            assert rejected["reason"] == "duplicate-boundary-incidence"
+
+        receipt.update({"wall_seconds": monotonic() - start,
+                        "trace_sha256": digest_path(trace), "case_sha256": digest_path(case),
                         "executable_sha256": digest_path(binary), "case": key})
         (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
         print(json.dumps(receipt))
