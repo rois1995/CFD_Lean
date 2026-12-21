@@ -4,6 +4,70 @@ These are the architectural objectives that should survive individual milestones
 feature exists today. Changing one of these principles should be an explicit design decision, not an incidental
 consequence of implementing a new scheme.
 
+## Block composition and conflicts
+
+This rule governs all milestones, including work outside a milestone. Extend the shared path through
+explicit capabilities and contracts. Keep physics, geometry, reconstruction, limiting, boundary data,
+numerical transfer, assembly, time evolution, arithmetic and verification independently replaceable
+where their hypotheses hold. Apply the rule to executable paths, mathematical specifications and proofs.
+
+Before changing behavior, identify the block that owns the change, its inputs, outputs and assumptions,
+the existing callers to preserve, and how to check both reuse and rejection of incompatible combinations.
+If a shared path lacks a capability, extend it first. Keep scheme-specific mathematics in its own block.
+A different valid formula, backend adapter or independent reference check can be necessary. Duplicating
+a solver or a proof chain for each combination defeats the design.
+
+For example, a physical boundary may supply an exterior state to a compatible numerical flux or prescribe
+a transfer directly. A new reconstruction may need a boundary stencil. Neither change warrants copying
+the face loop. Test a compatible substitution while holding the other blocks fixed. Reject unsupported
+combinations explicitly. Preserve existing arithmetic order, accepted statements and evidence.
+
+### Coverage before freeze
+
+The unit of design is a capability and every compatible consumer, in both directions. A new boundary
+must reach existing compatible fluxes. A new flux must reach existing compatible boundaries. Apply the
+same rule across reconstructions, limiters, meshes, integrators, backends, drivers, proofs and replay.
+Inspect both the current base and changes planned together. Include paths excluded by today's parser
+when their mathematical contracts fit. A missing adapter, test or proof is work to schedule.
+
+1. The proposal author derives an inventory from the contracts, registered instances and real dispatch
+   paths, including callers outside the requested example. Cite the base revision, sources and a
+   reproducible query or enumeration. Include joint constraints. Pairwise compatibility alone cannot
+   prove a whole configuration valid. Group interchangeable instances only with an explicit argument
+   covering the entire group and a test enumerating its members.
+2. For each compatible configuration, bind the shared implementation, evidence for each claimed guarantee,
+   positive execution and negative control to the proposal. Plan missing adapters and proofs in scope.
+   Exclude a configuration only for a specific violated precondition with an explicit refusal check.
+   Time pressure, a missing implementation or a benchmark limited to Rusanov are not incompatibilities.
+3. Before freeze, the reviewer independently derives the inventory and compares both sets. Record
+   discrepancies and the resolved matrix in the review. Withhold freeze for a missing consumer,
+   unjustified exclusion or implementation that specializes a generic path to one example.
+4. Before merge, compare the frozen set to the candidate's actual capabilities and executed evidence.
+   Test that changing only a compatible block reaches its real implementation. Reject silent substitution.
+   A newly discovered consumer requires an amendment before acceptance. A staged delivery must keep
+   every open row visible and cannot claim full coverage or close the milestone with a compatible row missing.
+
+For example, F8's first-order Rusanov driver establishes that specific route. To generalize it, inspect
+the physical boundary policies separately from interior fluxes, limiter stencils and verification paths.
+A scalar-only HLL implementation does not prove Euler compatibility. A parser whitelist alone does not
+prove incompatibility. If the assignment forces partial coverage, follow the stop procedure below.
+
+### Stop and report
+
+If the requested approach conflicts with this rule, or compliance becomes uncertain for a concrete reason,
+pause the affected work before implementing or approving the deviation. Report to the owner, even when
+the instruction came from the owner or an approved plan. Use this short format.
+
+- **Request** — identify the instruction and the affected files or contracts.
+- **Conflict** — explain which shared layer would be copied, bypassed or coupled and the impact on users or proofs.
+- **Alternative** — propose the smallest composable change and a discriminating check.
+- **Decision** — state what is paused and what decision is needed. If a change already exists, preserve the diff for review.
+
+Resume only after the owner explicitly resolves the conflict. A proposed change to this principle needs a
+documented architectural decision and independent review before implementation. Amend affected frozen
+contracts through the existing process. Blanket approval, an earlier exception, silence or a successful
+build grants no exception. Ordinary compatible work proceeds under the standing authorization.
+
 ## 1. The trusted object is the formal statement and checked proof
 
 The intended trust chain is:
