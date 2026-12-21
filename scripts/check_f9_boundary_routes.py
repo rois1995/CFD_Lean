@@ -42,19 +42,109 @@ def check_refused_selectors(install, target):
     observed = {}
     for dimension in (1, 2):
         binary = install / "bin" / f"fv{dimension}d"
-        for family, choice, scheme, reason in cases:
+        binary_sha = digest_path(binary)
+
+        def record(family, choice, case, refusal, **evidence):
             key = f"f9-stage-v1.{family}.{choice}"
+            observed.setdefault(key, []).append({
+                "dimension": dimension, "case_sha256": digest_path(case), "executable_sha256": binary_sha,
+                "reason": refusal["reason"], **evidence,
+            })
+
+        def verify_refusal(family, choice, config, reason, *, first_visit=False):
             case = target / f"{dimension}d.{family}.{choice}.json"
-            config = case_for(dimension, "pressure", "check")
-            config["scheme"] = scheme
-            config["initial_condition"] = {"fields": {"rho": "sqrt(-1)"}}
             case.write_bytes(canonical(config))
             output = target / f"{case.stem}-output"
             refusal = invoke(binary, target, case, "--output", output, status=2)
-            assert reason in refusal["reason"]
+            assert reason in refusal["reason"], refusal
+            if first_visit:
+                assert (refusal["step"], refusal["fe_label"]) == (0, 0)
             assert not output.exists()
-            observed.setdefault(key, []).append({"dimension": dimension, "case_sha256": digest_path(case),
-                                                 "executable_sha256": digest_path(binary), "reason": refusal["reason"]})
+            record(family, choice, case, refusal)
+
+        for family, choice, scheme, reason in cases:
+            config = case_for(dimension, "pressure", "check")
+            config["scheme"] = scheme
+            config["initial_condition"] = {"fields": {"rho": "sqrt(-1)"}}
+            verify_refusal(family, choice, config, reason)
+
+        for order in ("first-order", "muscl", "weno-js5"):
+            config = case_for(dimension, "pressure", "check", order)
+            del config["evidence"]
+            del config["scheme"]["correction"]
+            verify_refusal("physical-v2-without-stage-evidence", order, config, "f9-stage-evidence-required")
+
+        config = case_for(dimension, "pressure", "check")
+        config["boundary_condition"]["kind"] = "euler-physical-v1"
+        verify_refusal("historical-v1-with-f9-selection", "na", config, "f9-physical-schema")
+
+        config = case_for(dimension, "pressure", "undeclared-fallback")
+        verify_refusal("unknown-fallback", "na", config, "$.scheme.correction")
+
+        config = case_for(dimension, "pressure", "check")
+        config["time"] = {"integrator": "fe", "policy": "adaptive", "steps": 1, "cfl": 1/256}
+        verify_refusal("adaptive-step-count", "na", config, "steps is only allowed with the fixed policy")
+
+        config = case_for(dimension, "pressure", "check")
+        config["time"]["cfl_max"] = 1/2**30
+        verify_refusal("stage-cfl-exceeded", "na", config, "stage-cfl-mismatch", first_visit=True)
+
+        config = case_for(dimension, "subsonic", "check")
+        config["initial_condition"]["fields"] = fields(1, 1, [0] * dimension)
+        verify_refusal("sonic-or-stagnant-open", "na", config, "stagnant-open", first_visit=True)
+
+        config = case_for(dimension, "subsonic", "check")
+        config["model"]["gamma"] = 7/4
+        config["scheme"]["rusanov_speed"] = "wave-bound"
+        verify_refusal("invalid-wave-domain", "na", config, "wave-bound-gamma", first_visit=True)
+
+        config = case_for(dimension, "pressure", "epo", "weno-js5")
+        verify_refusal("mean-over-budget", "na", config, "entropy-budget-exceeded", first_visit=True)
+
+        config = case_for(dimension, "subsonic", "check", "weno-js5")
+        case = target / f"{dimension}d-replay-mutations.json"
+        case.write_bytes(canonical(config))
+        output = target / f"{dimension}d-replay-mutations"
+        assert invoke(binary, target, case, "--output", output)["status"] == "complete"
+        assert invoke(binary, target, case, "--f9-verify", output)["status"] == "verified"
+        native = output / "f9-trace.json"
+        original = native.read_bytes()
+        for control in ("wrong-branch", "wrong-binary", "wrong-mesh", "changed-stage-time",
+                        "changed-coefficient", "altered-interior-sample"):
+            trace = json.loads(original)
+            body = trace["run"]
+            stage = body["steps"][0]["stages"][0]
+            reason = "f9-stage-ledger-mismatch"
+            if control == "wrong-branch":
+                outlet = next(face for face in stage["boundary"] if face["patch"] == "east")
+                realized = outlet["nodes"][0]["realized"]
+                assert realized["branch"] == "subsonic-outflow"
+                realized["branch"] = "supersonic-outflow"
+            elif control == "wrong-binary":
+                body["executable_sha256"] = "0"*64
+                reason = "executable-mismatch"
+            elif control == "wrong-mesh":
+                volumes = body["mesh"]["volumes"]
+                volumes[0] = str(int(volumes[0]) ^ 1)
+                body["mesh_sha256"] = hashlib.sha256(canonical(body["mesh"])).hexdigest()
+            elif control == "changed-stage-time":
+                stage["time_word"] = word(1/8)
+            elif control == "changed-coefficient":
+                node = stage["interior"][0]["nodes"][0]
+                node["coefficient_word"] = str(int(node["coefficient_word"]) ^ 1)
+            else:
+                middle = stage["column_samples"][0][0]["middle_words"]
+                middle[0] = str(int(middle[0]) ^ 1)
+            trace["trace_sha256"] = hashlib.sha256(canonical(body)).hexdigest()
+            mutation = canonical(trace)
+            try:
+                native.write_bytes(mutation)
+                refusal = invoke(binary, target, case, "--f9-verify", output, status=2)
+                assert refusal["reason"] == reason, refusal
+            finally:
+                native.write_bytes(original)
+            (target / f"{dimension}d-{control}.json").write_bytes(mutation)
+            record(control, "na", case, refusal, trace_sha256=trace["trace_sha256"])
     (target / "receipt.json").write_bytes(canonical({"refused_selectors": observed}))
 
 
@@ -221,8 +311,8 @@ def check_install(install, target):
             trace["trace_sha256"] = hashlib.sha256(canonical(run)).hexdigest()
             trace_file.write_bytes(canonical(trace))
             try:
-                refused = command(case, "--f9-verify", output, status=2)
-                assert refused["reason"] == "f9-stage-ledger-mismatch"
+                rejection = command(case, "--f9-verify", output, status=2)
+                assert rejection["reason"] == "f9-stage-ledger-mismatch"
             finally:
                 trace_file.write_bytes(original)
             trace = json.loads(original)

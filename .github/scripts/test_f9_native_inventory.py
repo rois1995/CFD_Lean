@@ -3,10 +3,19 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys, report
+from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
+from f9_native_inventory import periodic_first_order_gaps, report
 
 
 class NativeInventory(unittest.TestCase):
+    def test_completed_periodic_family_rejects_missing_case_or_control(self):
+        used = "euler.periodic-line.segment.periodic.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
+        graded = used.replace("periodic-line", "periodic-line-graded")
+        controls = {"stage-clock", "changed-trace-word"}
+        expected = {used: controls, graded: controls}
+        self.assertEqual(periodic_first_order_gaps(expected, {used: {"stage-clock"}}), [graded, used])
+        self.assertEqual(periodic_first_order_gaps(expected, {used: controls, graded: controls}), [])
+
     def test_new_compiled_correction_cannot_disappear_from_both_lists(self):
         root = Path(__file__).resolve().parents[2]
         source = (root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()

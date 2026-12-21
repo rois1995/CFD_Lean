@@ -65,7 +65,8 @@ def check_clocks(config, run):
         assert decoded(step["next_time_word"]) == current
         if "dt" in time:
             assert dt == time["dt"]
-    assert boundary_count and decoded(run["t_final_word"]) == current
+    assert bool(boundary_count) == ("boundary_condition" in config)
+    assert decoded(run["t_final_word"]) == current
     if "steps" in time:
         assert len(run["steps"]) == time["steps"]
     else:

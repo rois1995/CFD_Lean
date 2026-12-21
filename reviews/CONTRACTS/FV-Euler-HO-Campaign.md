@@ -108,11 +108,15 @@ replayed, with a final-state pair difference of 1.418e-5 against
 one tenth of the measured spatial scale, 0.0034899.
 The supplementary result cannot discharge the old-chart obligation.
 
-The older strict 2D MUSCL blend profile captured and replayed at
-32² and 64². Its 128² execution was excluded by the frozen
-allocation rule. Projected capture and replay were 3324.50 and
-3533.37 seconds, respectively, above the 3240-second allocation
-threshold. The failed forecast is a resource result.
+The original strict 2D blend profiles captured and replayed at
+16², 32² and 64². Both changed zero interior transfers at the
+comparison tolerance on every completed grid. At 64² the interior
+mean absolute residual error was 0.072332 for both, and the boundary
+errors were 0.151356 for MUSCL and 0.152020 for WENO-JS5.
+The frozen 3240-second allocation threshold excluded both 128²
+runs. Projected capture and replay were 3324.50 and 3533.37 seconds
+for MUSCL and 3396.33 and 3316.92 seconds for WENO-JS5.
+The four-grid order criterion remains open for both schemes.
 
 ## Physical branches and refusal controls
 
@@ -145,10 +149,17 @@ speed policies are distinct on non-contact reconstructed pairs in each
 dimension. The independent face oracle recalculates the integrated
 transfer, the cell CFL contribution and the signed bound using the
 speed actually used. It checks refusal at gamma 7/4 on the
-wave-bound and greedy routes. The legacy speed is included for each
-geometry and reconstruction. The installed limiter and
-first-order correction guards cover 17 of the 43 explicit F9
-refusal keys on both drivers. Neither set fills the full matrix.
+wave-bound and greedy routes. The consolidated suite and the
+periodic first-order line matrix exercise 395 of 61,872 positive
+keys with a common installation. All 144 first-order line keys
+pass their transfer, clock and altered-trace controls. Cases use
+eight cells with implicit uniform, explicit equal or graded widths,
+all four speed routes, all three tableaux and all four time schedules.
+The installed sizing pilot took 240 seconds in total, including
+capture, positive replay and the refused clock mutation.
+The two drivers exercised 33 of the 43 explicit refusal keys.
+The 251 remaining executed positive keys still lack one or more
+required controls. The cumulative gate refuses the incomplete matrix.
 
 The historical indexed first-order triangle is bitwise identical to
 the archived mesh, diagnostics and solution snapshots. The single

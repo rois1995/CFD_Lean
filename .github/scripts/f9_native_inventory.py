@@ -106,6 +106,12 @@ def missing_controls(expected, observed):
             for key in sorted(expected.keys() & observed.keys()) if expected[key] - observed[key]}
 
 
+def periodic_first_order_gaps(expected, observed):
+    family = (key for key in expected if key.startswith("euler.periodic-line") and
+              ".rusanov.first-order." in key)
+    return sorted(key for key in family if expected[key] - observed.get(key, set()))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -121,6 +127,7 @@ if __name__ == "__main__":
     observed = native_coverage(args.receipts, args.install)
     coverage = report(set(obligation), set(observed))
     coverage["missing_controls"] = missing_controls(obligation, observed)
+    coverage["missing_periodic_first_order"] = periodic_first_order_gaps(obligation, observed)
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"
     refused = json.loads(refused_path.read_bytes())["refused_selectors"]
@@ -131,4 +138,5 @@ if __name__ == "__main__":
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
     missing = coverage["missing"] or coverage["refusals"]["missing"] or coverage["missing_controls"]
-    raise SystemExit(1 if unexpected or (args.require_complete and missing) else 0)
+    raise SystemExit(1 if unexpected or coverage["missing_periodic_first_order"] or
+                     (args.require_complete and missing) else 0)

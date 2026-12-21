@@ -192,6 +192,7 @@ def stage(destination, binaries):
     from check_f9_boundary_routes import stage_cases as stage_boundary_cases
     from check_f9_epo import EPO_CASES, stage_cases
     from check_f9_muscl_closure import stage_cases as stage_closure_cases
+    from check_f9_periodic_first_order import stage_cases as stage_periodic_first_order_cases
     from check_f9_schedule_routes import stage_cases as stage_clock_cases
     from check_f9_speed_routes import stage_cases as stage_speed_cases
 
@@ -211,6 +212,7 @@ def stage(destination, binaries):
     stage_blend_cases(cases)
     stage_boundary_cases(cases)
     stage_closure_cases(cases)
+    stage_periodic_first_order_cases(cases)
     stage_clock_cases(cases)
     stage_speed_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
@@ -238,6 +240,7 @@ def check_install(install, target):
     from check_f9_boundary_routes import check_legacy_shapes
     from check_f9_epo import check_install as check_epo
     from check_f9_muscl_closure import check_install as check_closure
+    from check_f9_periodic_first_order import check_install as check_periodic_first_order
     from check_f9_schedule_routes import check_install as check_clocks
     from check_f9_speed_routes import check_install as check_speeds
 
@@ -250,6 +253,7 @@ def check_install(install, target):
     check_closure(install, target)
     check_clocks(install, target)
     check_speeds(install, target)
+    check_periodic_first_order(install, target)
     window = target / "mobile-shock-1d"
     legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
     changed = json.loads(legacy_case.read_bytes())
