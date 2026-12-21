@@ -1,0 +1,41 @@
+import CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics
+import CFDLean.Exec.FV.BoundedReconstruction
+
+open CFDLean CFDLean.Exec.FV
+open CFDLean.Exec.FV.Contracts.EulerBoundary
+
+def main : IO Unit := do
+  let mean : CartesianEuler.State Float := #v[1.5, 0, 0, 2]
+  let samples : Vector (CartesianEuler.State Float) 2 := #v[#v[1, 0, 0, 2], #v[2, 0, 0, 2]]
+  let weights : Vector ℚ 2 := #v[1/2, 1/2]
+  match nativeSampleEntropy 160 24 1.5 mean weights samples with
+  | .error e => throw (IO.userError e.reason)
+  | .ok observation =>
+    match observation.deficit.result with
+    | .error e => throw (IO.userError (reprStr e))
+    | .ok interval => unless interval.lo > 0 do throw (IO.userError "expected positive Jensen deficit")
+  let badWeights : Vector ℚ 2 := #v[1/2, 1/4]
+  match nativeSampleEntropy 160 24 1.5 mean badWeights samples with
+  | .error e => unless e.reason == "invalid-entropy-sample-weights" do throw (IO.userError e.reason)
+  | .ok _ => throw (IO.userError "invalid weights accepted")
+  let badSamples : Vector (CartesianEuler.State Float) 2 := #v[#v[1, 0, 0, 2], #v[2, 0, 0, 0]]
+  match nativeSampleEntropy 160 24 1.5 mean weights badSamples with
+  | .error e => unless e.reason == "inadmissible-entropy-sample" do throw (IO.userError e.reason)
+  | .ok _ => throw (IO.userError "invalid sample accepted")
+  let flux₁ : NumericalTransfer Nat Nat := fun _ l r => l + r
+  let flux₂ : NumericalTransfer Nat Nat := fun _ l r => l * r
+  let state : BoundaryTransfer Nat := .exterior 3
+  let direct : BoundaryTransfer Nat := .prescribed 19
+  unless state.evaluate flux₁ 1 4 == 7 && state.evaluate flux₂ 1 4 == 12 &&
+      direct.evaluate flux₁ 1 4 == 19 && direct.evaluate flux₂ 1 4 == 19 do
+    throw (IO.userError "boundary flux substitution changed the wrong transfer")
+  let values := #[10, 20, 30, 40, 50]
+  match BoundedReconstruction.wenoStencil (BoundedReconstruction.sample values (fun _ => none)) 0 with
+  | .error i => unless i == -2 do throw (IO.userError "wrong missing bounded stencil index")
+  | .ok _ => throw (IO.userError "bounded stencil silently wrapped")
+  let auxiliary (i : Int) : Option Nat := if i == -2 then some 2 else if i == -1 then some 4 else none
+  match BoundedReconstruction.wenoStencil (BoundedReconstruction.sample values auxiliary) 0 with
+  | .ok s => unless s.farLeft == 2 && s.left == 4 && s.center == 10 && s.right == 20 && s.farRight == 30 do
+      throw (IO.userError "bounded stencil read the wrong cells")
+  | .error _ => throw (IO.userError "explicit boundary stencil refused")
+  IO.println "positive sample entropy, malformed weights, inadmissible state, and boundary substitution passed"

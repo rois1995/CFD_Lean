@@ -554,6 +554,13 @@
       "path": "CFDLean/Exec/FV/BoundaryTransfer.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.BoundedReconstruction",
+      "label": "CFDLean.Exec.FV.BoundedReconstruction",
+      "module": "CFDLean.Exec.FV.BoundedReconstruction",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/BoundedReconstruction.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.CartesianBurgers",
       "label": "CFDLean.Exec.FV.CartesianBurgers",
       "module": "CFDLean.Exec.FV.CartesianBurgers",
@@ -4467,6 +4474,13 @@
       "path": "scripts/F8ReportLimit.lean"
     },
     {
+      "id": "scripts.F9SampleEntropySmoke",
+      "label": "scripts.F9SampleEntropySmoke",
+      "module": "scripts.F9SampleEntropySmoke",
+      "layer": "Tooling",
+      "path": "scripts/F9SampleEntropySmoke.lean"
+    },
+    {
       "id": "scripts.FV1DSmoke",
       "label": "scripts.FV1DSmoke",
       "module": "scripts.FV1DSmoke",
@@ -5475,6 +5489,13 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.BoundedReconstruction",
+      "target": "CFDLean.Discrete.Periodic.WenoStencil",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Discrete"
     },
     {
       "source": "CFDLean.Exec.FV.CartesianBurgers",
@@ -13101,6 +13122,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.BoundedReconstruction",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.CartesianWeno",
       "kind": "import",
       "source_layer": "Library",
@@ -15930,6 +15958,20 @@
     {
       "source": "scripts.F8ReportLimit",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SampleEntropySmoke",
+      "target": "CFDLean.Exec.FV.BoundedReconstruction",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SampleEntropySmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
       "kind": "import",
       "source_layer": "Tooling",
       "target_layer": "Exec"

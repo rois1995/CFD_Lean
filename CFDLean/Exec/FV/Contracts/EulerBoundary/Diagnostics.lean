@@ -152,6 +152,56 @@ private theorem integrate_fits {p n : Nat} (mesh : Values ℚ n) (values : Value
     (integrate mesh values).Fits (∑ i : Fin n, (mesh[i.val] : ℝ) * value i) :=
   sumEval_fits _ _ (fun i => Eval.fitsMul (Eval.fitsConstant p mesh[i]) (fit i))
 
+/-- Entropy observations for one decoded cell and its weighted reconstruction samples. -/
+structure SampleEntropyEvaluation (p : Nat) where
+  meanEntropy : Eval p
+  averagedEntropy : Eval p
+  deficit : Eval p
+
+/-- Use the same outward logarithm and accumulation as the boundary ledger.
+This evaluates the supplied weights; mean reproduction is a separate reconstruction obligation. -/
+def evaluateSampleEntropy (p terms : Nat) (g : ℚ) {n : Nat}
+    (mean : CartesianEuler.State ℚ) (weights : Values ℚ n)
+    (samples : Values (CartesianEuler.State ℚ) n) : SampleEntropyEvaluation p :=
+  let center := (entropyEval p terms g mean).eta
+  let average := integrate weights (samples.map fun u => (entropyEval p terms g u).eta)
+  ⟨center, average, average - center⟩
+
+theorem evaluateSampleEntropy_sound (p terms : Nat) (g : ℚ) {n : Nat}
+    (mean : CartesianEuler.State ℚ) (weights : Values ℚ n)
+    (samples : Values (CartesianEuler.State ℚ) n) :
+    let observed := evaluateSampleEntropy p terms g mean weights samples
+    let entropy := fun u : CartesianEuler.State ℚ =>
+      Multidimensional.physicalEulerEntropy (g : ℝ) (EulerFace.castState u.get)
+    let average := ∑ i : Fin n, (weights[i.val] : ℝ) * entropy samples[i]
+    observed.meanEntropy.Fits (entropy mean) ∧ observed.averagedEntropy.Fits average ∧
+      observed.deficit.Fits (average - entropy mean) := by
+  dsimp only [evaluateSampleEntropy]
+  have center := (entropyEval_sound p terms g mean).1
+  have average := integrate_fits weights (samples.map fun q => (entropyEval p terms g q).eta)
+    (fun i => Multidimensional.physicalEulerEntropy (g : ℝ) (EulerFace.castState samples[i].get))
+    (fun i => by
+      change ((samples.map fun q => (entropyEval p terms g q).eta)[i.val]).Fits _
+      rw [Vector.getElem_map]
+      exact (entropyEval_sound p terms g samples[i]).1)
+  exact ⟨center, average, Eval.fitsSub average center⟩
+
+/-- Enclose the entropy observations of the supplied binary64 samples.
+The verifier decodes the words; it never replaces inadmissible samples with the mean. -/
+def nativeSampleEntropy (p terms : Nat) (gamma : Float) {n : Nat}
+    (mean : CartesianEuler.State Float) (weights : Values ℚ n)
+    (samples : Values (CartesianEuler.State Float) n) :
+    Except FaceFailure (SampleEntropyEvaluation p) := do
+  let g ← exactWord gamma
+  let center ← exactState mean
+  let points ← samples.mapM exactState
+  unless admissibleQ g center && points.toArray.all (admissibleQ g) do
+    throw { reason := "inadmissible-entropy-sample" }
+  unless weights.toArray.all (fun value => 0 ≤ value) &&
+      weights.toArray.foldl (· + ·) 0 == 1 do
+    throw { reason := "invalid-entropy-sample-weights" }
+  return evaluateSampleEntropy p terms g (CartesianEuler.pack center) weights (points.map CartesianEuler.pack)
+
 def patchTransfers {α : Type} [Zero α] [Add α] (c : PhysicalCase)
     (faces : Values (CartesianEuler.State α) c.mesh.outside) : Array (CartesianEuler.State α) :=
   c.patches.mapIdx fun p _ =>
