@@ -235,6 +235,9 @@ private def logicalTensor {n ni nb : Nat} (raw : Values (Values Point 4) n)
   let (frame, mesh, logical, offsets) ← match normalize raw with
     | some offsets => pure (none, mesh, raw, offsets)
     | none => do
+      unless raw.toArray.all (fun q =>
+          q[0].1 + q[2].1 == q[1].1 + q[3].1 && q[0].2 + q[2].2 == q[1].2 + q[3].2) do
+        throw "invalid-boundary-cell"
       let some first := raw.toArray[0]? | throw "inapplicable-affine-chart"
       let frame := QuadFrame.fromQuad first
       unless 0 < frame.determinant do throw "inapplicable-affine-chart"

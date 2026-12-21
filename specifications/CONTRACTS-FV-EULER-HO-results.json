@@ -535,7 +535,7 @@
       "level": "exact-real",
       "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
       "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY; EulerHO.blended_advance_signed_balance; EulerHO.localState_refines",
-      "hypotheses": "Positive volumes, complete paired incidences and decoded admissible outputs. The native bridge requires sound prepared flux enclosures, zero classifications, and an independently certified low seed on the same decoded cells and face sum.",
+      "hypotheses": "Positive volumes, complete paired incidences and decoded admissible outputs. The cell proof requires sound prepared-flux enclosures and exact-zero classifications. The native low endpoint passes both the independently checked weak budget and the actual decoded signed comparator with constant reconstruction.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
@@ -545,7 +545,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
-        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
@@ -585,7 +584,8 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
-        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3"
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound"
       ],
       "planned_declarations": [],
       "route": [

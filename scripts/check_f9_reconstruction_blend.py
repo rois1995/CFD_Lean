@@ -170,6 +170,87 @@ def check_combination(gamma, initial, previous, visit, coefficients):
             assert l == r == value
 
 
+def direct_charge(gamma, area, mean, transfer):
+    rho, mx, my, _ = map(dec, mean)
+    p = dec(gas_pressure(gamma, mean))
+    gas = dec(gamma)
+    internal = (mx*mx+my*my)/(2*rho)
+    slope = (gas-1)/p
+    variables = (gas - p.ln() + gas*rho.ln() - slope*internal,
+                 slope*mx, slope*my, -slope*rho)
+    return sum(v*dec(f) for v,f in zip(variables,transfer,strict=True)) - (gas-1)*(mx*dec(area[0])+my*dec(area[1]))
+
+
+def paired_entropy(gamma, area, rate, left, right):
+    def velocity(row):
+        return sum(a*m for a,m in zip(area,row[1:3],strict=True))/row[0]
+    l, r = entropy(gamma,left), entropy(gamma,right)
+    return (dec(velocity(left))*l+dec(velocity(right))*r-dec(rate)*(r-l))/2
+
+
+def check_low_seed(gamma, means, stage, visit, run):
+    from check_f8_installed import conserved, word
+
+    receipt = visit["low_seed_check"]
+    assert receipt["status"] == "verified" and receipt["dt_word"] == visit["dt_word"]
+    assert receipt["input_sha256"] == sha256(canonical(stage["input_words"])).hexdigest()
+    component = [[0.0]*4 for _ in means]
+    outgoing = [Decimal(0) for _ in means]
+    mixed = set()
+    for group in ("interior", "boundary"):
+        for face in visit[group]:
+            low = face["low"]
+            owner = face["owner"]["cell"]
+            left = means[owner]
+            nodes = low["node_records"]
+            area = tuple(map(Fraction,map(decoded,face["area_words"])))
+            incidence = [(owner,1)]
+            if group == "interior":
+                neighbor = face["neighbor"]["cell"]
+                incidence.append((neighbor,-1))
+            branches = [node["regime"] for node in nodes]
+            direct = [node["speed_ref"]["source"] == "direct" for node in nodes]
+            flux = state(low["transfer_words"])
+            if all(direct):
+                numerical = direct_charge(gamma,area,left,flux)
+            elif any(direct):
+                # Replay supplies per-node prescribed words when the aggregate combines different laws.
+                mixed.add(owner)
+                numerical = Decimal(0)
+            else:
+                numerical = Decimal(0)
+                for weight,node,branch in zip(face["face_weight_words"],nodes,branches,strict=True):
+                    if branch == "interior":
+                        right = means[neighbor]
+                    elif branch == "copy-owner":
+                        right = left
+                    else:
+                        assert branch == "far-field"
+                        fields = {v["field"]:decoded(v["word"]) for v in node["fields"]}
+                        right = state([word(v) for v in conserved(fields["rho"],(fields["vx"],fields["vy"]),
+                                                                  fields["p"],float(gamma))])
+                    numerical += dec(Fraction(decoded(weight))) * paired_entropy(
+                        gamma,area,Fraction(decoded(node["rate_word"])),left,right)
+            for cell,sign in incidence:
+                outgoing[cell] += sign*numerical
+                for k, transfer in enumerate(flux):
+                    component[cell][k] += sign*float(transfer)
+    dt = decoded(visit["dt_word"])
+    volumes = run["mesh"]["volumes"]
+    reference = run["reference_volumes"]
+    for i, (mean, flow, q, row) in enumerate(zip(means,component,outgoing,receipt["cells"],strict=True)):
+        final = state(row["output_words"])
+        assert row["cell"] == i and Fraction(row["density"]) == final[0] > 0
+        assert Fraction(row["pressure"]) == gas_pressure(gamma,final) > 0
+        rate = dt / decoded(volumes[i])
+        assert final == tuple(Fraction(float(u)-rate*f) for u,f in zip(mean,flow,strict=True))
+        bounds = row["zero_credit_residual"]
+        assert bound(bounds)[1] <= 0
+        if i not in mixed:
+            value = entropy(gamma,final)-entropy(gamma,mean)+dec(Fraction(dt)/Fraction(reference[i]))*q
+            encloses(bounds,value)
+
+
 def stage_check(case, step, stage, run):
     mesh = run["mesh"]
     visit = stage["reconstruction_blend"]
@@ -179,6 +260,7 @@ def stage_check(case, step, stage, run):
     assert gamma == Fraction(case["model"]["gamma"])
     means, after = cell_check(gamma, stage, visit)
     check_trial_prefix(visit)
+    check_low_seed(gamma,means,stage,visit,run)
     outgoing = [(Fraction(0), Fraction(0)) for _ in means]
     patch_bounds = {}
     seen = set()
@@ -224,16 +306,7 @@ def stage_check(case, step, stage, run):
                     u = means[face["owner"]["cell"]]
                     area = tuple(Fraction(decoded(w)) for w in face["area_words"])
                     flux = state(face["applied_transfer_words"])
-                    rho, mx, my, energy = map(dec, u)
-                    pressure = dec(gas_pressure(gamma, u))
-                    speed = (mx*dec(area[0])+my*dec(area[1]))
-                    gas = dec(gamma)
-                    internal = (mx*mx+my*my)/(2*rho)
-                    slope = (gas-1)/pressure
-                    v = (gas - pressure.ln() + gas*rho.ln() - slope*internal,
-                         slope*mx, slope*my, -slope*rho)
-                    expected = sum(q*dec(f) for q,f in zip(v,flux,strict=True)) - (gas-1)*speed
-                    encloses(direct, expected)
+                    encloses(direct, direct_charge(gamma,area,u,flux))
             for i, sign in owners:
                 a, b = outgoing[i]
                 outgoing[i] = (a+lo, b+hi) if sign > 0 else (a-hi, b-lo)
@@ -253,7 +326,7 @@ def stage_check(case, step, stage, run):
         assert a <= lo <= hi <= b
 
 
-def has_high_transfer(trace):
+def high_transfer_visits(trace):
     for step in trace["run"]["steps"]:
         for stage in step["stages"]:
             if stage["kind"]!="forward":
@@ -264,8 +337,23 @@ def has_high_transfer(trace):
             if any(Fraction(face["factor"])>0 and face["high"]["status"]=="available" and
                    face["applied_transfer_words"]!=face["low"]["transfer_words"]
                    for group in ("interior","boundary") for face in blend[group]):
-                return True
-    return False
+                yield blend
+
+
+def has_high_transfer(trace):
+    return next(high_transfer_visits(trace),None) is not None
+
+
+def high_transfer_branches(trace):
+    branches = set()
+    for visit in high_transfer_visits(trace):
+        if not visit["boundary"]:
+            branches.add("periodic")
+        for face in visit["boundary"]:
+            endpoint=face["high"]
+            if Fraction(face["factor"])>0 and endpoint["status"]=="available":
+                branches.update(row["regime"] for row in endpoint["node_records"])
+    return branches
 
 
 def check_trace(case, trace):
@@ -423,6 +511,10 @@ def probe_mutations(trace):
         yield changed
     changed = deepcopy(trace)
     del forward(changed)["low_seed_check"]
+    yield changed
+    changed = deepcopy(trace)
+    output = forward(changed)["low_seed_check"]["cells"][0]["output_words"]
+    output[0] = str(int(output[0]) ^ 1)
     yield changed
     changed = deepcopy(trace)
     forward(changed)["plan_ref"] = 0

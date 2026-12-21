@@ -70,13 +70,13 @@ def first_visit(case_file, report):
     return run, stage
 
 
-def spatial_row(dimension, size, candidate, first_order):
+def spatial_row(dimension, size, candidate, first_order, *, jacobian=1, time_scale=1):
     run, stage = candidate
     base_run, base_stage = first_order
     if run["mesh_sha256"] != base_run["mesh_sha256"] or stage["input_words"] != base_stage["input_words"]:
         raise ValueError("the candidate and first order must read identical mesh and initial state")
     volume = [decoded(w) for w in run["mesh"]["volumes"]]
-    if volume != [size ** (-dimension)] * (size ** dimension):
+    if volume != [jacobian * size ** (-dimension)] * (size ** dimension):
         raise ValueError("invalid uniform refinement geometry")
     residual = [0.0] * len(volume)
     active = 0
@@ -94,7 +94,7 @@ def spatial_row(dimension, size, candidate, first_order):
         _, expected = analytic_density(dimension, size, i, 0)
         cell, _ = cell_coordinates(dimension, size, i)
         region = "boundary" if any(k < 2 or k >= size - 2 for k in cell) else "interior"
-        error[region].append(abs(-flux / volume[i] - expected))
+        error[region].append(abs(-flux / volume[i] - expected / time_scale))
     return {"size": size, "interior": math.fsum(error["interior"]) / len(error["interior"]),
             "boundary": math.fsum(error["boundary"]) / len(error["boundary"]),
             "active_fraction": active / len(stage["interior"])}

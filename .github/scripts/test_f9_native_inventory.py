@@ -1,7 +1,9 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from f9_baseline_inventory import proposed_keys
 from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
@@ -84,7 +86,9 @@ class NativeInventory(unittest.TestCase):
         self.assertEqual(periodic_reconstruction_gaps(expected, observed), [])
 
     def test_complete_fallback_cannot_close_a_reconstructed_selector(self):
-        from check_f9_reconstruction_blend import has_high_transfer
+        scripts = Path(__file__).resolve().parents[2] / "scripts"
+        with patch.object(sys, "path", [str(scripts), *sys.path]):
+            from check_f9_reconstruction_blend import has_high_transfer
 
         face = {"factor":"1/2", "high":{"status":"available"}, "applied_transfer_words":["7"],
                 "low":{"transfer_words":["3"]}}

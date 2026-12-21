@@ -278,7 +278,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "dcc7aaab4ec527fb4d1eaca85e6086dc8dc6c27a15cb062fcac2f6a0d922d16a"
+RAW_TYPES_SHA256 = "266f1ed119746b497b52082e3771a5a2ef64c9d21624f5d535ed71caa41bc089"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2489,7 +2489,6 @@ F9_AMENDMENT_BINDINGS = {
         "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
-        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
@@ -2504,6 +2503,7 @@ F9_AMENDMENT_BINDINGS = {
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound",
     ),
 }
 

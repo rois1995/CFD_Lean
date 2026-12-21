@@ -28,6 +28,52 @@ private def enclosure (p : Nat) (value : Json) : Except String (Eval p) := do
   let hi ← rational (← value.getObjVal? "upper")
   return ⟨round p lo hi⟩
 
+structure CombinationEntropyEvaluation (p : Nat) where
+  weighted : Eval p
+  output : Eval p
+  difference : Eval p
+  identical : Bool
+
+def evaluateCombinationEntropy (p : Nat) (gamma a b : ℚ)
+    (left right output : CartesianEuler.State ℚ) : CombinationEntropyEvaluation p :=
+  let entropy := stateEntropy p (epoLogTerms p) gamma
+  let same := left == right && right == output
+  let observed := entropy output
+  let weighted := if same then observed
+    else interval p a * entropy left + interval p b * entropy right
+  ⟨weighted, observed, if same then 0 else observed - weighted, same⟩
+
+/-- The arithmetic ledger encloses the signed difference on the recorded
+decoded combination output and its weighted input entropies. -/
+theorem evaluateCombinationEntropy_sound (p : Nat) (gamma a b : ℚ)
+    (left right output : CartesianEuler.State ℚ) (weights : a + b = 1) :
+    let realEntropy := fun u : CartesianEuler.State ℚ =>
+      Multidimensional.physicalEulerEntropy gamma (EulerFace.castState u.get)
+    let weighted := (a : ℝ) * realEntropy left + (b : ℝ) * realEntropy right
+    let report := evaluateCombinationEntropy p gamma a b left right output
+    report.weighted.Fits weighted ∧ report.output.Fits (realEntropy output) ∧
+      report.difference.Fits (realEntropy output - weighted) := by
+  dsimp only
+  unfold evaluateCombinationEntropy
+  dsimp only
+  have observed := stateEntropy_sound p (epoLogTerms p) gamma output
+  by_cases same : left == right && right == output
+  · have eq := same
+    simp only [Bool.and_eq_true, beq_iff_eq] at eq
+    obtain ⟨lr, ro⟩ := eq
+    simp only [same, ite_true]
+    subst left
+    subst right
+    have realWeights : (a : ℝ) + (b : ℝ) = 1 := by exact_mod_cast weights
+    rw [← add_mul, realWeights, one_mul, sub_self]
+    exact ⟨observed, observed, budgetZeroFits p⟩
+  · simp only [same]
+    have leftFits := stateEntropy_sound p (epoLogTerms p) gamma left
+    have rightFits := stateEntropy_sound p (epoLogTerms p) gamma right
+    have weighted := Eval.fitsAdd (Eval.fitsMul (Eval.fitsConstant p a) leftFits)
+      (Eval.fitsMul (Eval.fitsConstant p b) rightFits)
+    exact ⟨weighted, observed, Eval.fitsSub observed weighted⟩
+
 def reconstructionCombination (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
     (label : Nat) (left right output : Cells Float c.mesh.cells) : Except StageFailure Json := do
   let fail (reason : String) : StageFailure := ⟨{ reason }, label, none, false⟩
@@ -41,15 +87,11 @@ def reconstructionCombination (c : PhysicalConfig) (method : FV1D.TimeIntegrator
   let out ← (decodedCells output).mapError fun p => fail p.reason
   let cells ← (List.finRange c.mesh.cells).toArray.mapM fun i => do
     let p := 160
-    let entropy := stateEntropy p (epoLogTerms p) c.gammaExact
-    let identical := l[i] == r[i] && r[i] == out[i]
-    let weighted := if identical then entropy out[i]
-      else interval p a * entropy l[i] + interval p b * entropy r[i]
-    let difference := if identical then (0 : Eval p) else entropy out[i] - weighted
+    let entropy := evaluateCombinationEntropy p c.gammaExact a b l[i] r[i] out[i]
     let exact := Vector.ofFn fun k : Fin 4 => out[i][k] - (a * l[i][k] + b * r[i][k])
-    return Json.mkObj [("cell", toJson i.val), ("weighted_input_entropy", ← (emit weighted).mapError fail),
-      ("output_entropy", ← (emit (entropy out[i])).mapError fail),
-      ("entropy_defect", ← (emit difference (if identical then some "identical-combination" else none)).mapError fail),
+    return Json.mkObj [("cell", toJson i.val), ("weighted_input_entropy", ← (emit entropy.weighted).mapError fail),
+      ("output_entropy", ← (emit entropy.output).mapError fail),
+      ("entropy_defect", ← (emit entropy.difference (if entropy.identical then some "identical-combination" else none)).mapError fail),
       ("component_residual", toJson (exact.toArray.map rationalString))]
   return Json.mkObj [("label", toJson label), ("coefficients", toJson [rationalString a, rationalString b]),
     ("input_word_digests", toJson [digest (statesJson left), digest (statesJson right)]),

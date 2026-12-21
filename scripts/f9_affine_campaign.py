@@ -12,7 +12,7 @@ import tempfile
 from check_f8_installed import conserved, fields, indexed_mesh, patch, word
 from check_f9_affine_open import full_receipt
 from check_f9_installed import canonical, decoded, digest_path, invoke
-from check_f9_reconstruction_blend import has_high_transfer
+from check_f9_reconstruction_blend import high_transfer_branches
 from f9_affine_geometry import variant_selectors
 from f9_smooth_contact import make_case
 from f9_temporal_graded_contact import FACES, graded_case
@@ -182,7 +182,7 @@ def run_case(install,parent,index,axes):
         assert invoke(binary,parent,path,"--f9-verify",archive)["status"]=="verified"
         native,full=full_receipt(binary,parent,path,archive)
         if correction=="blend-reconstruction":
-            assert has_high_transfer(full), "no applied high-order transfer"
+            assert required <= high_transfer_branches(full), "a required branch has no high-order visit"
         for step in full["run"]["steps"]:
             for stage in step["stages"]:
                 if stage["kind"]=="forward":

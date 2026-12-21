@@ -9,6 +9,8 @@ on:
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
       - 'scripts/f9_*.py'
+      - 'scripts/f09-affine-refinement-fixtures.py'
+      - 'specifications/fixtures/f09/affine-refinement-fixtures-v1.sha.json'
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
@@ -29,6 +31,8 @@ on:
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
       - 'scripts/f9_*.py'
+      - 'scripts/f09-affine-refinement-fixtures.py'
+      - 'specifications/fixtures/f09/affine-refinement-fixtures-v1.sha.json'
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
@@ -249,6 +253,19 @@ jobs:
           path: ${{ runner.temp }}/f9-affine/*/native-runs.tar.gz
           if-no-files-found: warn
           retention-days: 7
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-affine-native-${{ matrix.base }}.${{ matrix.spacing }}.${{ matrix.frame }}.${{ matrix.cycle }}.${{ matrix.shard }}
+          path: ${{ runner.temp }}/f9-archive-readback
+      - name: Verify the native archive bytes after upload
+        run: |
+          PYTHONPATH=.github/scripts:scripts python3 - "$RUNNER_TEMP/f9-affine" "$RUNNER_TEMP/f9-archive-readback" <<'PY'
+          import sys
+          from pathlib import Path
+          from f9_native_inventory import check_shard_artifact_digests
+          manifest, = Path(sys.argv[1]).rglob("coverage.jsonl")
+          check_shard_artifact_digests(manifest, Path(sys.argv[2]))
+          PY
 
 
   nominal:
@@ -304,11 +321,79 @@ jobs:
           path: ${{ runner.temp }}/f9-nominal/*/native-runs.tar.gz
           if-no-files-found: warn
           retention-days: 7
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-nominal-native-${{ matrix.shard }}
+          path: ${{ runner.temp }}/f9-archive-readback
+      - name: Verify the native archive bytes after upload
+        run: |
+          PYTHONPATH=.github/scripts:scripts python3 - "$RUNNER_TEMP/f9-nominal" "$RUNNER_TEMP/f9-archive-readback" <<'PY'
+          import sys
+          from pathlib import Path
+          from f9_native_inventory import check_shard_artifact_digests
+          manifest, = Path(sys.argv[1]).rglob("coverage.jsonl")
+          check_shard_artifact_digests(manifest, Path(sys.argv[2]))
+          PY
+
+  science:
+    name: Installed Euler convergence / ${{ matrix.chart }} / ${{ matrix.method }} / ${{ matrix.correction }}
+    if: github.head_ref == 'feat/f09-integrate'
+    needs: samples
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        chart: [line, square, oblique-rectangular, oblique-sheared]
+        method: [muscl, weno-js5]
+        correction: [epo, blend-reconstruction]
+        include:
+          - { chart: time, method: muscl, correction: epo }
+          - { chart: time, method: weno-js5, correction: epo }
+          - { chart: time, method: muscl, correction: blend }
+          - { chart: time, method: weno-js5, correction: blend }
+          - { chart: time, method: muscl, correction: blend-reconstruction }
+          - { chart: time, method: weno-js5, correction: blend-reconstruction }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}
+      - name: Measure the frozen installed comparison
+        env:
+          CHART: ${{ matrix.chart }}
+          METHOD: ${{ matrix.method }}
+          CORRECTION: ${{ matrix.correction }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          product="$RUNNER_TEMP/f9-product"
+          receipts="$RUNNER_TEMP/f9-science"
+          mkdir "$product" "$receipts"
+          tar -xf "$RUNNER_TEMP/f9-ci-product.tar" -C "$product"
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
+          cmp "$product/revision.txt" "$receipts/revision.txt"
+          (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
+          args=(--install "$product" --evidence "$receipts/run" --method "$METHOD" --correction "$CORRECTION")
+          if [[ "$CHART" == time ]]; then
+            python3 scripts/f9_temporal_campaign.py "${args[@]}"
+          else
+            python3 scripts/f9_spatial_campaign.py "${args[@]}" --chart "$CHART"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: f9-science-${{ matrix.chart }}-${{ matrix.method }}-${{ matrix.correction }}
+          path: ${{ runner.temp }}/f9-science/
+          if-no-files-found: warn
 
   coverage:
     name: F9 installed composition coverage
     runs-on: ubuntu-latest
-    needs: [samples, geometry, affine, nominal]
+    needs: [samples, geometry, affine, nominal, science]
     if: always() && needs.samples.result == 'success' && needs.geometry.result == 'success'
     timeout-minutes: 30
     steps:
@@ -338,6 +423,9 @@ jobs:
         env:
           CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           CANDIDATE_BRANCH: ${{ github.head_ref }}
+          AFFINE_RESULT: ${{ needs.affine.result }}
+          NOMINAL_RESULT: ${{ needs.nominal.result }}
+          SCIENCE_RESULT: ${{ needs.science.result }}
         run: |
           product="$RUNNER_TEMP/f9-product"
           receipts="$RUNNER_TEMP/f9-receipts"
@@ -352,6 +440,7 @@ jobs:
           done
           options=()
           if [[ "$CANDIDATE_BRANCH" == feat/f09-integrate ]]; then
+            [[ "$AFFINE_RESULT" == success && "$NOMINAL_RESULT" == success && "$SCIENCE_RESULT" == success ]]
             options+=(--require-complete --affine-shards "$RUNNER_TEMP/f9-affine-results"
                       --nominal-shards "$RUNNER_TEMP/f9-nominal-results")
           fi

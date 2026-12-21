@@ -71,8 +71,9 @@ The paired entropy transfer uses the same oriented face and factor as
 the conserved transfer. The cell comparator uses the full tentative
 update and the signed transfer at every incident face. Its allowance
 subtracts the exact decoded mean-moment correction from the entropy
-gap. The low endpoint uses the same quadrature and must pass a
-zero-credit check before any candidate factor is admitted.
+gap. The piecewise-constant low endpoint must pass both the weak
+face check and a zero-allowance comparison using its decoded update and
+actual signed transfers before the algorithm tests any candidate factor.
 
 Use the same native command and replay contract as other F9 selectors.
 The examples from the installed F9 test package can be run outside the
@@ -95,8 +96,9 @@ the original high-order samples for checking its reconstruction allowance.
 The applied samples in a complete fallback are the piecewise-constant
 endpoint samples.
 The step totals include the signed patch entropy transfer and the
-effect of rounding the SSP combinations. These bounds apply to the
-recorded states and transfers. A positive entropy upper bound permits
+signed difference between each decoded SSP combination's output entropy
+and the weighted entropies of its decoded inputs. These bounds apply to
+the recorded states and transfers. A positive entropy upper bound permits
 an increase. The `blend` selector continues to apply the original
 comparison with the first-order entropy ledger. See the
 [reconstruction-budget contract](../../specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md).

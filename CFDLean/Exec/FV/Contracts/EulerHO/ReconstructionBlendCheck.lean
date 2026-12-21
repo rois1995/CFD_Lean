@@ -146,23 +146,6 @@ theorem reconstructionResidualSearch_sound (row last : ReconstructionCellCheck)
           · cases accepted
           · exact ih _ (by exact lastRefusal) accepted
 
-/-- The clamped lower endpoint remains valid because the relative
-entropy allowance is nonnegative. The weak seed needs no positive credit. -/
-theorem reconstructionLowSeed_sound {p : Nat} {budget : Eval p} {bound allowance κ : E1.Interval.Dyadic}
-    {realBudget realResidual : ℝ} (budgetFits : budget.Fits realBudget)
-    (budgetResult : budget.result = .ok allowance) (nonnegative : 0 ≤ realBudget)
-    (rounded : round p (max 0 allowance.lo) allowance.hi = .ok κ)
-    (residualFits : bound.Contains realResidual) (upper : bound.hi ≤ 0) :
-    κ.Contains realBudget ∧ realResidual ≤ realBudget := by
-  rw [Eval.Fits, budgetResult] at budgetFits
-  change allowance.Contains realBudget at budgetFits
-  have lower : ((max 0 allowance.lo : ℚ) : ℝ) ≤ realBudget := by
-    simpa only [Rat.cast_max, Rat.cast_zero, max_le_iff] using And.intro nonnegative budgetFits.1
-  have enclosed := round_encloses p lower budgetFits.2
-  rw [rounded] at enclosed
-  have hi : (bound.hi : ℝ) ≤ 0 := by exact_mod_cast upper
-  exact ⟨enclosed, residualFits.2.trans (hi.trans nonnegative)⟩
-
 /-- The constant reconstruction and unchanged decoded state have zero
 allowance and zero residual when every oriented entropy incidence vanishes. -/
 theorem reconstructionSameRecord_sound {n : Nat} (data : ReconstructionBudgetInput n)
@@ -183,8 +166,7 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     (transfer : BlendFace c → NativeState)
     (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
     (zeroEntropy : BlendFace c → CartesianEuler.State ℚ → Bool)
-    (cell : Fin c.mesh.cells) (lowSeed : Option (Nat × E1.Interval.Dyadic)) :
-    Except FaceFailure ReconstructionCellCheck := do
+    (cell : Fin c.mesh.cells) : Except FaceFailure ReconstructionCellCheck := do
   let next := localBlendState base transfer cell
   let exact ← CartesianEuler.pack <$> exactState next
   let rho := exact[0]
@@ -200,18 +182,6 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     let .ok zero := round 160 0 0 | throw { reason := "interval-inconclusive-entropy-budget" }
     return { row with budget := some zero, unbudgeted := some zero, residual := some zero,
                       identity := some "same-entropy-record" }
-  if let some (p, bound) := lowSeed then
-    let .ok allowance := (data.evaluate c.gammaExact p).budget.result
-      | throw { reason := "interval-inconclusive-entropy-budget" }
-    let .ok budget := round p (max 0 allowance.lo) allowance.hi
-      | throw { reason := "interval-inconclusive-entropy-budget" }
-    let .ok comparison := ((⟨.ok bound⟩ : Eval p) - ⟨.ok budget⟩).result
-      | throw { reason := "interval-inconclusive-entropy-budget" }
-    let reason := if comparison.hi ≤ 0 then none
-      else if 0 < comparison.lo then some "entropy-budget-exceeded"
-      else some "interval-inconclusive-entropy-budget"
-    return { row with precision := some p, budget := some budget, unbudgeted := some bound,
-                      residual := some comparison, reason }
   let boundsAt (p : Nat) : Eval p × Eval p :=
     let outgoing := signedReconstructionFold incident (fun (_, incoming, _) => incoming)
       (fun (face, _, transfer) => entropy p face transfer)
@@ -223,14 +193,14 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
 
 /-- A successful cell receipt bounds the residual on the decoded update
 and the actual signed incidence list. The endpoint provider supplies
-a sound interpretation of each flux and the independently certified low seed. -/
+a sound interpretation of each flux and exact-zero predicate. -/
 theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
     (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
     (transfer : BlendFace c → NativeState)
     (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
     (zeroEntropy : BlendFace c → CartesianEuler.State ℚ → Bool)
     (realTransfer : BlendFace c → CartesianEuler.State ℚ → ℝ)
-    (cell : Fin c.mesh.cells) (lowSeed : Option (Nat × E1.Interval.Dyadic))
+    (cell : Fin c.mesh.cells)
     (decoded : Mesh2D.Euler.State ℚ)
     (incident : Array (BlendFace c × Bool × CartesianEuler.State ℚ))
     (updateDecoded : exactState (localBlendState base transfer cell) = .ok decoded)
@@ -238,23 +208,19 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
       let value ← CartesianEuler.pack <$> exactState (transfer face)
       return (face, incoming, value)) = .ok incident)
     (normalized : ∑ j : Fin n, (data.weights[j] : ℝ) = 1)
-    (nonnegative : 0 ≤ reconstructionAllowance c.gammaExact (EulerFace.castState data.mean.get)
-      (fun j : Fin n => (data.weights[j] : ℝ)) (fun j => EulerFace.castState data.samples[j].get))
     (fluxFits : ∀ p f t, (entropy p f t).Fits (realTransfer f t))
     (zeroSound : ∀ f t, zeroEntropy f t = true → realTransfer f t = 0)
     (receipt : ReconstructionCellCheck)
-    (successful : checkReconstructionBlendCell base data transfer entropy zeroEntropy cell lowSeed = .ok receipt)
+    (successful : checkReconstructionBlendCell base data transfer entropy zeroEntropy cell = .ok receipt)
     (accepted : receipt.reason = none) :
     let outgoing := incident.foldl (fun (sum : ℝ) (face, incoming, state) =>
       if incoming then sum - realTransfer face state else sum + realTransfer face state) 0
     let residue := Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState decoded) -
       Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState data.mean.get) +
         ((base.step / c.mesh.exact.volume[cell] : ℚ) : ℝ) * outgoing
-    (∀ p box, lowSeed = some (p,box) → box.Contains residue ∧ box.hi ≤ 0) →
     residue ≤ reconstructionAllowance c.gammaExact (EulerFace.castState data.mean.get)
       (fun j : Fin n => (data.weights[j] : ℝ)) (fun j => EulerFace.castState data.samples[j].get) := by
   dsimp only
-  intro seedFits
   unfold checkReconstructionBlendCell at successful
   dsimp only at successful
   rw [updateDecoded] at successful
@@ -283,21 +249,14 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
         simpa only [← Array.all_toList, List.all_eq_true] using z
       rw [allzero incident.toList 0 zeroList]
       exact le_of_eq (reconstructionSameRecord_sound data c.gammaExact _ (CartesianEuler.pack decoded) 0 exact raw rfl)
-    · cases lowSeed with
-      | some pair =>
-        obtain ⟨p, bound⟩ := pair
-        have fits := seedFits p bound rfl
-        have hi : (bound.hi : ℝ) ≤ 0 := by exact_mod_cast fits.2
-        exact fits.1.2.trans (hi.trans nonnegative)
-      | none =>
-        have checked := congrArg ReconstructionCellCheck.reason (Except.ok.inj successful)
-        rw [accepted] at checked
-        apply reconstructionResidualSearch_sound _ _ _ _
-          (fun p => data.evaluate_sound c.gammaExact p normalized) _ (by simp) checked
-        intro p
-        exact reconstructionUnbudgeted_sound p c.gammaExact _ data.mean (CartesianEuler.pack decoded) _
-          (signedReconstructionFold_sound incident (fun it => it.2.1)
-            (fun it => entropy p it.1 it.2.2) (fun it => realTransfer it.1 it.2.2) (fun it => fluxFits p it.1 it.2.2))
+    · have checked := congrArg ReconstructionCellCheck.reason (Except.ok.inj successful)
+      rw [accepted] at checked
+      apply reconstructionResidualSearch_sound _ _ _ _
+        (fun p => data.evaluate_sound c.gammaExact p normalized) _ (by simp) checked
+      intro p
+      exact reconstructionUnbudgeted_sound p c.gammaExact _ data.mean (CartesianEuler.pack decoded) _
+        (signedReconstructionFold_sound incident (fun it => it.2.1)
+          (fun it => entropy p it.1 it.2.2) (fun it => realTransfer it.1 it.2.2) (fun it => fluxFits p it.1 it.2.2))
   · cases successful
     cases accepted
 

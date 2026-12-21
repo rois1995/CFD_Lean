@@ -26,3 +26,13 @@ private def fatalFirstRefinement (candidate : FaceFactors 2 0) (_ : CFDLean.Exec
 #guard (match faceFactorPassObserving observedLimit fatalFirstRefinement (.ok ()) id with
   | .error "fatal data at refinement" => true
   | _ => false)
+
+private def observedZero (candidate : FaceFactors 2 0) : Except String (Except String Unit × Nat) :=
+  .ok ((if candidate.interior.toArray.all (· == 0) then .ok ()
+    else .error "zero budget exhausted"), 0)
+
+#guard (match faceFactorPassObserving observedZero (fun factors _ => observedZero factors) (.ok ()) id with
+  | .ok result => result.choice.factors.interior == #v[(0 : Rat), 0] &&
+    result.choice.highFailure == some "zero budget exhausted" &&
+    result.choice.probes.size == 2 && result.choice.full == ()
+  | .error _ => false)

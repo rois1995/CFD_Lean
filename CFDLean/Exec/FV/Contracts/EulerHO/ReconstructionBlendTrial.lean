@@ -43,7 +43,7 @@ def ReconstructionEntropyFace.zeroAt {q : Nat} (face : ReconstructionEntropyFace
     zeroDirect gamma face.area face.anchor applied
   else if factor == 0 then zero face.low
   else if factor == 1 then zero face.high
-  else zero face.low && zero face.high
+  else (allDirect face.low == allDirect face.high) && zero face.low && zero face.high
 
 noncomputable def ReconstructionEntropyFace.value {q : Nat} (face : ReconstructionEntropyFace q)
     (gamma factor : ℚ) (applied : ExactState) : ℝ :=
@@ -69,8 +69,6 @@ theorem ReconstructionEntropyFace.entropy_sound {q : Nat} (face : Reconstruction
 
 theorem ReconstructionEntropyFace.zeroAt_sound {q : Nat} (face : ReconstructionEntropyFace q)
     (gamma factor : ℚ) (applied : ExactState)
-    (sameDirect : factor ≠ 0 → factor ≠ 1 →
-      allDirect face.low = allDirect face.high)
     (zero : face.zeroAt gamma factor applied = true) :
     face.value gamma factor applied = 0 := by
   by_cases f0 : factor = 0
@@ -89,21 +87,21 @@ theorem ReconstructionEntropyFace.zeroAt_sound {q : Nat} (face : ReconstructionE
       · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value, direct] at zero ⊢
         exact reconstructionPairedValue_zero gamma face.area face.anchor face.highTransfer face.high
           (by simpa using zero) (fun yes => False.elim (direct yes))
-    · have eq := sameDirect f0 f1
-      by_cases direct : allDirect face.low = true
-      · have right := eq ▸ direct
-        simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value,
-          direct, right] at zero ⊢
-        exact zeroDirect_sound gamma face.area face.anchor applied zero
-      · have right : ¬allDirect face.high = true :=
-          fun yes => direct (eq.symm ▸ yes)
-        simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value,
-          f0, f1, direct, right] at zero ⊢
-        rw [reconstructionPairedValue_zero gamma face.area face.anchor face.lowTransfer face.low
-              (by simpa using zero.1) (fun yes => False.elim (direct yes)),
-            reconstructionPairedValue_zero gamma face.area face.anchor face.highTransfer face.high
-              (by simpa using zero.2) (fun yes => False.elim (right yes))]
-        ring
+    · by_cases direct : allDirect face.low = true
+      · by_cases right : allDirect face.high = true
+        · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value,
+            direct, right] at zero ⊢
+          exact zeroDirect_sound gamma face.area face.anchor applied zero
+        · simp [ReconstructionEntropyFace.zeroAt, f0, f1, direct, right] at zero
+      · by_cases right : allDirect face.high = true
+        · simp [ReconstructionEntropyFace.zeroAt, f0, f1, direct, right] at zero
+        · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value,
+            f0, f1, direct, right] at zero ⊢
+          rw [reconstructionPairedValue_zero gamma face.area face.anchor face.lowTransfer face.low
+                (by simpa using zero.1) (fun yes => False.elim (direct yes)),
+              reconstructionPairedValue_zero gamma face.area face.anchor face.highTransfer face.high
+                (by simpa using zero.2) (fun yes => False.elim (right yes))]
+          ring
 
 structure ReconstructionTrialData (c : PhysicalConfig) (q n : Nat) where
   base : LocalBlendBase c
@@ -111,7 +109,6 @@ structure ReconstructionTrialData (c : PhysicalConfig) (q n : Nat) where
   interior : Values (ReconstructionEntropyFace q) c.mesh.inside
   exterior : Values (ReconstructionEntropyFace q) c.mesh.outside
   input : Values (ReconstructionBudgetInput n) c.mesh.cells
-  lowSeed : Values (Nat × E1.Interval.Dyadic) c.mesh.cells
 
 def ReconstructionTrialData.face {c : PhysicalConfig} {q n : Nat}
     (data : ReconstructionTrialData c q n) : BlendFace c → ReconstructionEntropyFace q
@@ -124,6 +121,14 @@ def ReconstructionTrialData.transfer {c : PhysicalConfig} {q n : Nat}
   match face with
   | .inl f => mixedTransfer (factors.get face) data.base.low.inside[f] data.high.inside[f]
   | .inr f => mixedTransfer (factors.get face) data.base.low.outside[f] data.high.outside[f]
+
+def ReconstructionTrialData.checkCell {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (input : ReconstructionBudgetInput n) (cell : Fin c.mesh.cells) :
+    Except FaceFailure ReconstructionCellCheck :=
+  checkReconstructionBlendCell data.base input (data.transfer factors)
+    (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied)
+    (fun f applied => (data.face f).zeroAt c.gammaExact (factors.get f) applied) cell
 
 def rationalString (x : ℚ) : String := s!"{x.num}/{x.den}"
 
@@ -192,11 +197,7 @@ def checkReconstructionTrial {c : PhysicalConfig} {q n : Nat} (data : Reconstruc
   let mut representative : Option (Fin c.mesh.cells × ReconstructionCellCheck) := none
   let mut firstFailure := none
   for i in inspectedCells (c := c) face do
-    let seed := if data.base.rows[i].all (fun (f, _) => factors.get f == 0) then some data.lowSeed[i]
-      else none
-    let row ← checkReconstructionBlendCell data.base data.input[i] (data.transfer factors)
-      (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied)
-      (fun f applied => (data.face f).zeroAt c.gammaExact (factors.get f) applied) i seed
+    let row ← data.checkCell factors data.input[i] i
     checked := checked.push (i, row)
     let upper := fun (row : ReconstructionCellCheck) => row.residual.map (·.hi)
     if let some reason := row.reason then

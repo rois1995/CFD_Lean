@@ -1432,7 +1432,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound` | F9-BLEND-RECON-FE | FVM | candidate | The signed incident fold encloses the same oriented real face sum. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound` | F9-BLEND-RECON-FE | FVM | candidate | A resolved nonpositive upper endpoint implies the signed cell inequality. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound` | F9-BLEND-RECON-FE | FVM | candidate | Acceptance at any rung of the precision ladder gives the same real cell bound. |
-| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound` | F9-BLEND-RECON-FE | FVM | candidate | A nonpositive seed residual spends no allowance and the clamped lower budget remains sound. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound` | F9-BLEND-RECON-FE | FVM | candidate | Unchanged means with constant samples and zero net entropy charges give zero residual and allowance. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound` | F9-BLEND-RECON-FE | FVM | candidate | A prepared node encloses its real paired entropy or direct-charge contribution. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound` | F9-BLEND-RECON-FE | FVM | candidate | A verified zero node contributes exactly zero real entropy transfer. |
@@ -1440,4 +1439,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero` | F9-BLEND-RECON-FE | FVM | candidate | The exact zero node predicates give a zero face value under the direct-charge condition. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound` | F9-BLEND-RECON-FE | FVM | candidate | The selected entropy flux encloses the real endpoint interpolation or direct charge on the applied transfer. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound` | F9-BLEND-RECON-FE | FVM | candidate | A zero face classification gives an exact zero entropy value under the endpoint directness condition. |
-| `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | An accepted cell comparison implies the real signed inequality on decoded words under the prepared flux and independent seed inclusions. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | An accepted decoded cell comparison gives its signed real inequality under the prepared flux and exact-zero hypotheses. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The ledger encloses the output entropy minus the weighted input entropies of the recorded decoded states. |

@@ -16210,19 +16210,6 @@
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     },
     {
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound",
-      "id": "F9-BLEND-RECON-FE",
-      "milestone": "F9",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "status": "candidate",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A nonpositive seed residual spends no allowance and the clamped lower budget remains sound.",
-      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
-    },
-    {
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
       "id": "F9-BLEND-RECON-FE",
       "milestone": "F9",
@@ -16323,7 +16310,7 @@
       "methods": [
         "FVM"
       ],
-      "summary": "An accepted cell comparison implies the real signed inequality on decoded words under the prepared flux and independent seed inclusions.",
+      "summary": "An accepted decoded cell comparison gives its signed real inequality under the prepared flux and exact-zero hypotheses.",
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     },
     {
@@ -16376,6 +16363,19 @@
         "FVM"
       ],
       "summary": "The SSPRK3 bound weights its actual combination defects by two thirds and one.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The ledger encloses the output entropy minus the weighted input entropies of the recorded decoded states.",
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     }
   ]

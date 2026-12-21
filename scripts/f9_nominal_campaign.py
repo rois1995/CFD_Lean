@@ -1,9 +1,10 @@
 """Generate installed runs for the nominal F9 reconstruction keys."""
 
+from copy import deepcopy
 import json
 from pathlib import Path
 
-from check_f8_installed import fields, patch
+from check_f8_installed import fields, patch, word
 from check_f9_boundary_routes import case_for
 from check_f9_periodic_first_order import GRADINGS
 from check_f9_periodic_reconstruction import name_for
@@ -70,7 +71,7 @@ def verify_case(install, target, case, expected):
     from check_f9_muscl_closure import check_closure
     from check_f9_periodic_plane_samples import check_endpoints as plane_endpoints, check_geometry
     from check_f9_periodic_reconstruction import check_endpoints as line_endpoints
-    from check_f9_reconstruction_blend import check_trace, has_high_transfer, require_mutation_refusal
+    from check_f9_reconstruction_blend import check_trace, high_transfer_branches, require_mutation_refusal
     from check_f9_schedule_routes import check_clocks
     from f9_affine_campaign import check_boundary_sites
     from f9_executed_keys import executed_keys
@@ -125,7 +126,8 @@ def verify_case(install, target, case, expected):
         checks.add("effective-slope" if order=="muscl" else "interior-sample")
     if correction == "blend-reconstruction":
         assert check_trace(case,full)>0
-        assert has_high_transfer(full), "no applied high-order transfer"
+        active = high_transfer_branches(full)
+        assert {key.split(".")[3] for key in expected} <= active, "a required branch has no high-order visit"
         checks.update({"shared-face-factor","reconstruction-moment-budget","paired-entropy-transfer",
                        "actual-probe-prefix","rounded-tableau-ledger"})
     elif correction == "epo":
@@ -136,14 +138,45 @@ def verify_case(install, target, case, expected):
         factors,_ = inspect_blend(case,full)
         assert factors
         checks.update({"shared-face-factor","simultaneous-cell-budget"})
+    if correction == "check":
+        legacy_case = deepcopy(case)
+        del legacy_case["scheme"]["correction"]
+        legacy_path = target/"unchecked.json"
+        legacy_path.write_bytes(canonical(legacy_case))
+        legacy_output = target/"unchecked"
+        assert invoke(binary,target,legacy_path,*opts,"--output",legacy_output)["status"]=="complete"
+        assert invoke(binary,target,legacy_path,"--f9-verify",legacy_output)["status"]=="verified"
+        _,legacy_full = full_receipt(binary,target,legacy_path,legacy_output)
+        legacy_run = legacy_full["run"]
+        assert legacy_run["executable_sha256"]==run["executable_sha256"]
+        assert legacy_run["case_sha256"]==digest_path(legacy_path)
+        for key in ("mesh_sha256","initial_words","final_words","t_final_word"):
+            assert legacy_run[key]==run[key], key
+        for now,prior in zip(run["steps"],legacy_run["steps"],strict=True):
+            for key in ("time_word","dt_word","next_time_word"):
+                assert now[key]==prior[key], key
+            for visit,other in zip(now["stages"],prior["stages"],strict=True):
+                for key in ("time_word","input_words","output_words","column_samples","row_samples"):
+                    assert visit.get(key)==other.get(key), key
+                for group in ("interior","boundary"):
+                    for face,reference in zip(visit.get(group,[]),other.get(group,[]),strict=True):
+                        assert face["transfer_words"]==reference["transfer_words"]
+        checks.add("historic-check-word-parity")
     if profile != "f9-spatial-v1":
-        from copy import deepcopy
         tampered = deepcopy(native)
         stage = tampered["run"]["steps"][0]["stages"][0]
         clock = int(stage["time_word"])
         stage["time_word"] = str(clock ^ 1)
         require_mutation_refusal(binary,target,path,output,tampered)
         checks.add("changed-trace-word")
+    if profile == "f9-stage-v1" and order == "weno-js5":
+        tampered = deepcopy(native)
+        stage = tampered["run"]["steps"][0]["stages"][0]
+        columns = stage.get("raw_column_samples",stage["column_samples"])
+        node = columns[0][0]["middle_words"]
+        node[0] = word(2*decoded(node[0]))
+        require_mutation_refusal(binary,target,path,output,tampered)
+        checks.add("bad-moment")
     return {'selectors': sorted(keys), 'trace_sha256': native['trace_sha256'],
             'case_sha256': run['case_sha256'], 'executable_sha256': run['executable_sha256'],
             'controls':sorted(checks)}

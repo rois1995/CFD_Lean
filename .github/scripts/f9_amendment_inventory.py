@@ -48,6 +48,35 @@ def derive(root):
     return affine_keys, blend
 
 
+
+def declared_execution_rows(root):
+    from f9_baseline_inventory import classified
+
+    matrix = json.loads((root/"specifications/CONTRACTS-FV-EULER-HO-matrix.json").read_bytes())
+    for row in classified(root,matrix):
+        if row["disposition"] != "adapter-missing":
+            continue
+        model,geo,shape,branch,flux,method,limiter,correction,speed,table,schedule,profile = row["id"].split(".")
+        if shape not in {*TENSOR_SHAPES, "segment"}:
+            continue
+        yield row["id"]
+        if method!="first-order":
+            yield row["id"].removesuffix(profile) + "f9-stage-compact-v1"
+        if geo in ("indexed-rectangular","indexed-sheared") and table=="fe" and schedule=="fixed-dt":
+            yield row["id"].removesuffix(profile) + "f9-spatial-v1"
+
+
+def campaign_keys(root,family):
+    declared = set(declared_execution_rows(root))
+    if family=="affine":
+        return {variant+"|"+key for base,variant in variant_classes()
+                for key in declared
+                if key.split(".")[1] in (f"indexed-{base}",f"indexed-copy-owner-{base}")
+                and (key.split(".")[5]!="first-order" or key.endswith(".f9-spatial-v1"))}
+    return {key for key in declared if ".blend-reconstruction." in key
+            or family=="installed" and key.endswith(".f9-stage-v1") and
+              key.split(".")[5]!="first-order" and not key.split(".")[1].startswith("periodic-")}
+
 def members():
     spellings = {
         "periodic-line": ("uniform",),
@@ -99,9 +128,4 @@ if __name__ == "__main__":
     parser.add_argument("root",type=Path)
     parser.add_argument("--family",choices=("affine","blend","installed"),required=True)
     args = parser.parse_args()
-    affine, blend = derive(args.root)
-    selected = affine if args.family=="affine" else blend
-    if args.family=="installed":
-        selected |= {".".join(row) for row in installed_rows(args.root)
-                     if not row[1].startswith("periodic-") and row[5]!="first-order"}
-    print(json.dumps(sorted(selected)))
+    print(json.dumps(sorted(campaign_keys(args.root,args.family))))

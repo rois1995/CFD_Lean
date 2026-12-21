@@ -58,11 +58,24 @@ def installed_axes(root):
     if "copy-owner" not in resolved:
         raise ValueError("indexed copy-owner branch is absent")
     active = (resolved-{"copy-owner"}) | regimes
-    return orders, limiters, corrections, methods, speeds, active
+    schedule_decoder = options.split("def decodeSchedule ",1)[1].split("inductive StageProfile",1)[0]
+    time_decoder = schema.split("def decodeTime ",1)[1].split("def decode ",1)[0]
+    fixed_dt = bool(re.search(r'json\.getObjVal\? "dt".*?return \(method, \.steps',schedule_decoder,re.S))
+    if "decodeTime json" not in schedule_decoder:
+        raise ValueError("the CFL scheduling route requires a fresh audit")
+    policies = strings(time_decoder,r'choice \(o\.at "policy"\) \[([^\]]+)\]')
+    stop_keys = strings(time_decoder,r'match o\.get\? ("final_time", o\.get\? "steps") with')
+    fixed_steps_only = 'if policy != "fixed" then err (o.at "steps")' in time_decoder
+    schedules = ({"fixed-dt"} if fixed_dt else set()) | {
+        f"cfl-{policy}-{'final' if stop=='final_time' else stop}"
+        for policy,stop in product(policies,stop_keys)
+        if not (stop=="steps" and fixed_steps_only and policy!="fixed")
+    }
+    return orders, limiters, corrections, methods, speeds, active, schedules
 
 
 def installed_rows(root):
-    orders,limiters,corrections,methods,speeds,active = installed_axes(root)
+    orders,limiters,corrections,methods,speeds,active,schedules = installed_axes(root)
     providers = {
         "periodic-line": ("segment",{"periodic"}),
         "periodic-line-equal-widths": ("segment",{"periodic"}),
@@ -76,7 +89,6 @@ def installed_rows(root):
         "indexed-copy-owner-rectangular": ("rectangle",{"copy-owner"}),
         "indexed-copy-owner-sheared": ("sheared-quad",{"copy-owner"}),
     }
-    schedules = ("cfl-fixed-steps","cfl-fixed-final","cfl-adaptive-final","fixed-dt")
     for geometry,(shape,branches) in providers.items():
         for branch,order,speed,method,schedule in product(branches,orders,speeds,methods,schedules):
             for limiter in limiters if order=="muscl" else ("na",):

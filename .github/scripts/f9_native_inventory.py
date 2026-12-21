@@ -319,7 +319,7 @@ def observed_affine_open(receipts, product):
     return declared, verified
 
 
-def check_shard_artifact_digests(path):
+def check_shard_artifact_digests(path, downloaded=None):
     from check_f9_installed import digest_path
 
     expected = json.loads(path.with_name("artifact-sha256.json").read_bytes())
@@ -327,6 +327,10 @@ def check_shard_artifact_digests(path):
             or expected["coverage.jsonl"] != digest_path(path)
             or re.fullmatch(r"[a-f0-9]{64}",expected["native-runs.tar.gz"]) is None):
         raise ValueError(f"{path}: shard artifact digest mismatch")
+    if downloaded is not None:
+        archive, = downloaded.rglob("native-runs.tar.gz")
+        if digest_path(archive) != expected["native-runs.tar.gz"]:
+            raise ValueError(f"{archive}: downloaded native archive differs from the shard receipt")
 
 
 def observed_affine_shards(directory, product):
@@ -420,6 +424,7 @@ def check_reconstruction_special_receipts(receipts, product):
                 assert reason["reason"]=="missing-inflow-data" and reason["node"]==0 and reason["external"]
                 if ".fatal-after-recoverable." in key:
                     assert row["earlier"]["incidence"]==0 and row["earlier"]["reason"]=="stagnant-open"
+                    assert reason["incidence"] > row["earlier"]["incidence"]
             elif kind=="mixed-gauss":
                 assert row["reason"]=="illegal-fractional-regime"
                 assert row["branch_low"]==["subsonic-outflow"]*3
