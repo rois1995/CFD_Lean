@@ -968,6 +968,8 @@ private def hasInvariantDomainSelection (args : List String) : IO Bool := do
   catch _ => return false
 
 def main (args : List String) : IO UInt32 := do
+  if args.contains "--f9-spatial" then
+    return ← F9Driver.spatialCommand args
   if args.contains "--f9-verify" then
     return ← F9Driver.command 2 args
   if args.contains "--f8-face-check" || args.contains "--f8-verify" then
