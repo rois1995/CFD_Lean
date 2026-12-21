@@ -27,9 +27,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def check_refused_selectors(install, target):
     schema = (ROOT / "CaseFile/Schema.lean").read_text()
     limiters, = re.findall(r'^def limiters : List String := \[([^]]+)\]', schema, re.M)
-    cases = [(f"{order}-with-muscl-limiter", limiter, {"reconstruction": order, "limiter": limiter},
+    cases = [(f"{family}-with-muscl-limiter", limiter, {"reconstruction": order, "limiter": limiter},
               "$.scheme.limiter: limiter is only used with muscl reconstruction")
-             for order, limiter in product(("first-order", "weno-js5"), re.findall(r'"([^"]+)"', limiters))]
+             for (family, order), limiter in product((("first-order", "first-order"), ("weno", "weno-js5")),
+                                                    re.findall(r'"([^"]+)"', limiters))]
     cases += [("first-order-with-correction", correction,
                {"reconstruction": "first-order", "correction": correction}, "first-order-correction")
               for correction in ("check", "epo", "blend")]

@@ -71,7 +71,22 @@ The 32² and 64² calibration use `dt = 1/2048`. The WENO forecast at
 with replay cgroup peak 3,631,726,592 bytes. Each predicted metric
 passes the independently frozen 90 percent allocation rule.
 The 128² study uses `dt = 1/8192`.
-A throughput forecast leaves the finest-grid order result open.
+The 128² first-order and EPO MUSCL visits each captured and replayed.
+EPO MUSCL met the interior slope threshold at 1.904731 and changed
+every interior transfer on the finest grid. Its boundary slope of
+1.159162 failed the frozen threshold 1.5. Every radial factor was
+one and all applied sample groups matched the raw groups on each
+grid. Replacing the physical boundary flux by the analytic integrated
+mass transfer in a diagnostic still left an approximately first-order
+second-layer error. The auxiliary-closure experiment keeps the actual
+boundary sampling fixed and isolates the difference between degree-one
+and degree-two continuation. The amended closure remains subject to
+independent freeze and installed verification. The 128² WENO replay
+campaign is still in progress.
+
+The first SSPRK3 2D EPO MUSCL control with 32 steps reached time 1/8
+and replayed. The 64-step control exhausted the ordinary report limit
+at step 50. The equal-time two-step-size comparison remains open.
 
 ## Physical branches and refusal controls
 
@@ -89,8 +104,10 @@ correction, realized boundary branch and time controls. The CI
 inventory expands expected obligations from the source separately.
 The cumulative branch requires complete receipt coverage. The
 15 original staged cases exercised 32 of 61,872 conditional adapter
-obligations. Adding the physical branch controls does not fill the
-full matrix.
+obligations. Including the 24 physical branch controls brings the
+observed positive tuple count to 74. The installed limiter and
+first-order correction guards cover 17 of the 43 explicit F9
+refusal keys on both drivers. Neither set fills the full matrix.
 
 The tagged moving-shock inputs and the near-vacuum pressure jump
 are retained as attempted runs. They can refuse a mean entropy
