@@ -780,9 +780,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 22190,
+    "roots": 22247,
     "unsafe_reached": [],
-    "visited": 88395
+    "visited": 88452
   },
   "source_modules": {
     "CFDLean": {
@@ -1367,7 +1367,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution": {
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/BoundaryExecution.lean",
-      "sha256": "9a1f5cb6b73222ea86ed5a0e4e564c040b53257f390ef974f33eba3ec8d7b9ca"
+      "sha256": "17bc22b817bcb5df3cee080ee9ecce65041b7baf23f7b4f27ac5bb92014931ac"
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics": {
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/Diagnostics.lean",
@@ -1511,7 +1511,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.Driver": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/Driver.lean",
-      "sha256": "3d7921971903597f154e57832cef1954b1beca50a66ac77d5c19c908f21266a6"
+      "sha256": "fd1bc5f1b14886264dce23635497abaab886484433881257332f70c4b794bf50"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoOccurrences.lean",
@@ -1587,19 +1587,19 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendBalance.lean",
-      "sha256": "ebe7b5944f6054cb356bba9809a1daba52ed91dbd72e36596f56ed5f6e89461f"
+      "sha256": "ee37ec718bc163dd2bb8892363cf6e865de8166c7d2fea513c2b48b0d0af39f9"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendCheck.lean",
-      "sha256": "ffadafa47fa7517b3b2d08cead40ed0203c32dce280f2ec3467fde1f79d4e312"
+      "sha256": "6a24fdbb2b27babaf792d0a4019fc0f8122402937675d30a347f59df8402dda5"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendExecution.lean",
-      "sha256": "388e807c2d6aa064957df6343f55c386952bb97dc43042a755fe2cdc443b3b91"
+      "sha256": "bbebd90e3841f578811a6a8296edde7803b5e882463a7323e4cedbdf63a49842"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendFlux.lean",
-      "sha256": "3a33a144886968719ed4695c7c71bc0d5f16673447cd884082e4f028e91c3c78"
+      "sha256": "d74b2996170bd49a934a0055810f201a0fba1cebe63f9485b66f92fcae699e10"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTableau.lean",
@@ -1607,7 +1607,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTrial.lean",
-      "sha256": "3ef6013ce10df0c5676ec15f7db33d3f01e14ad271498ff65306ddff54ee0dcc"
+      "sha256": "eba9c83e55b1b3f5a2c676a3ef1100779f5a6b238e54b54db7daaa61188d56a3"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/SampleEntropy.lean",
@@ -3652,45 +3652,45 @@
       "type": null,
       "unsafe": null
     },
-    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3": {
+    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3",
+      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3._boxed": {
+    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3._boxed",
+      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3._redArg": {
+    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3._redArg",
+      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3._redArg._boxed": {
+    "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_3._redArg._boxed",
+      "name": "Array.isEqvAux._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -134383,7 +134383,31 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.casesOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192\n    ((reason : String) \u2192\n        (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n          (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n            (node : Option \u2115) \u2192 motive { reason := reason, field := field, attempts := attempts, node := node }) \u2192\n      motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192\n    ((reason : String) \u2192\n        (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n          (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n            (node cell : Option \u2115) \u2192\n              motive { reason := reason, field := field, attempts := attempts, node := node, cell := cell }) \u2192\n      motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Option \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell._default": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell._default",
+      "raw_type": null,
+      "root": true,
+      "type": "Option \u2115",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.ctorIdx": {
@@ -134438,7 +134462,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
       "raw_type": null,
       "root": true,
-      "type": "String \u2192\n  Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n    Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n      Option \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure",
+      "type": "String \u2192\n  Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n    Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n      Option \u2115 \u2192 Option \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk._flat_ctor": {
@@ -134453,7 +134477,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk._flat_ctor",
       "raw_type": null,
       "root": true,
-      "type": "String \u2192\n  Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n    Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n      Option \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure",
+      "type": "String \u2192\n  Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n    Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField \u2192\n      Option \u2115 \u2192 Option \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.inj": {
@@ -134467,9 +134491,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.inj",
-      "raw_type": "\u2200 {reason : String} {field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node : Option Nat} {reason_1 : String}\n  {field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node_1 : Option Nat},\n  Eq { reason := reason, field := field, attempts := attempts, node := node }\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1 } \u2192\n    And (Eq reason reason_1) (And (Eq field field_1) (And (Eq attempts attempts_1) (Eq node node_1)))",
+      "raw_type": "\u2200 {reason : String} {field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node cell : Option Nat} {reason_1 : String}\n  {field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node_1 cell_1 : Option Nat},\n  Eq { reason := reason, field := field, attempts := attempts, node := node, cell := cell }\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1, cell := cell_1 } \u2192\n    And (Eq reason reason_1)\n      (And (Eq field field_1) (And (Eq attempts attempts_1) (And (Eq node node_1) (Eq cell cell_1))))",
       "root": true,
-      "type": "\u2200 {reason : String} {field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node : Option \u2115} {reason_1 : String}\n  {field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node_1 : Option \u2115},\n  { reason := reason, field := field, attempts := attempts, node := node } =\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1 } \u2192\n    reason = reason_1 \u2227 field = field_1 \u2227 attempts = attempts_1 \u2227 node = node_1",
+      "type": "\u2200 {reason : String} {field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node cell : Option \u2115} {reason_1 : String}\n  {field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField}\n  {attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} {node_1 cell_1 : Option \u2115},\n  { reason := reason, field := field, attempts := attempts, node := node, cell := cell } =\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1, cell := cell_1 } \u2192\n    reason = reason_1 \u2227 field = field_1 \u2227 attempts = attempts_1 \u2227 node = node_1 \u2227 cell = cell_1",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.injEq": {
@@ -134485,9 +134509,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.injEq",
-      "raw_type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node : Option Nat) (reason_1 : String)\n  (field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node_1 : Option Nat),\n  Eq\n    (Eq { reason := reason, field := field, attempts := attempts, node := node }\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1 })\n    (And (Eq reason reason_1) (And (Eq field field_1) (And (Eq attempts attempts_1) (Eq node node_1))))",
+      "raw_type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node cell : Option Nat) (reason_1 : String)\n  (field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node_1 cell_1 : Option Nat),\n  Eq\n    (Eq { reason := reason, field := field, attempts := attempts, node := node, cell := cell }\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1, cell := cell_1 })\n    (And (Eq reason reason_1)\n      (And (Eq field field_1) (And (Eq attempts attempts_1) (And (Eq node node_1) (Eq cell cell_1)))))",
       "root": true,
-      "type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node : Option \u2115) (reason_1 : String)\n  (field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node_1 : Option \u2115),\n  ({ reason := reason, field := field, attempts := attempts, node := node } =\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1 }) =\n    (reason = reason_1 \u2227 field = field_1 \u2227 attempts = attempts_1 \u2227 node = node_1)",
+      "type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node cell : Option \u2115) (reason_1 : String)\n  (field_1 : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts_1 : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node_1 cell_1 : Option \u2115),\n  ({ reason := reason, field := field, attempts := attempts, node := node, cell := cell } =\n      { reason := reason_1, field := field_1, attempts := attempts_1, node := node_1, cell := cell_1 }) =\n    (reason = reason_1 \u2227 field = field_1 \u2227 attempts = attempts_1 \u2227 node = node_1 \u2227 cell = cell_1)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.noConfusion": {
@@ -134503,7 +134527,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.noConfusion",
       "raw_type": null,
       "root": true,
-      "type": "{P : Sort u} \u2192\n  {reason : String} \u2192\n    {field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n      {attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n        {node : Option \u2115} \u2192\n          {reason' : String} \u2192\n            {field' : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n              {attempts' : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n                {node' : Option \u2115} \u2192\n                  { reason := reason, field := field, attempts := attempts, node := node } =\n                      { reason := reason', field := field', attempts := attempts', node := node' } \u2192\n                    (reason = reason' \u2192 field = field' \u2192 attempts = attempts' \u2192 node = node' \u2192 P) \u2192 P",
+      "type": "{P : Sort u} \u2192\n  {reason : String} \u2192\n    {field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n      {attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n        {node cell : Option \u2115} \u2192\n          {reason' : String} \u2192\n            {field' : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n              {attempts' : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField} \u2192\n                {node' cell' : Option \u2115} \u2192\n                  { reason := reason, field := field, attempts := attempts, node := node, cell := cell } =\n                      { reason := reason', field := field', attempts := attempts', node := node', cell := cell' } \u2192\n                    (reason = reason' \u2192 field = field' \u2192 attempts = attempts' \u2192 node = node' \u2192 cell = cell' \u2192 P) \u2192 P",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.sizeOf_spec": {
@@ -134518,9 +134542,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk.sizeOf_spec",
-      "raw_type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node : Option Nat),\n  Eq (sizeOf { reason := reason, field := field, attempts := attempts, node := node })\n    (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf reason)) (sizeOf field)) (sizeOf attempts))\n      (sizeOf node))",
+      "raw_type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node cell : Option Nat),\n  Eq (sizeOf { reason := reason, field := field, attempts := attempts, node := node, cell := cell })\n    (HAdd.hAdd\n      (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf reason)) (sizeOf field)) (sizeOf attempts))\n        (sizeOf node))\n      (sizeOf cell))",
       "root": true,
-      "type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node : Option \u2115),\n  sizeOf { reason := reason, field := field, attempts := attempts, node := node } =\n    1 + sizeOf reason + sizeOf field + sizeOf attempts + sizeOf node",
+      "type": "\u2200 (reason : String) (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField)\n  (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) (node cell : Option \u2115),\n  sizeOf { reason := reason, field := field, attempts := attempts, node := node, cell := cell } =\n    1 + sizeOf reason + sizeOf field + sizeOf attempts + sizeOf node + sizeOf cell",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.noConfusion": {
@@ -134603,7 +134627,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.rec",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Sort u} \u2192\n  ((reason : String) \u2192\n      (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n        (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n          (node : Option \u2115) \u2192 motive { reason := reason, field := field, attempts := attempts, node := node }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Sort u} \u2192\n  ((reason : String) \u2192\n      (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n        (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n          (node cell : Option \u2115) \u2192\n            motive { reason := reason, field := field, attempts := attempts, node := node, cell := cell }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.recOn": {
@@ -134619,7 +134643,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.recOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192\n    ((reason : String) \u2192\n        (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n          (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n            (node : Option \u2115) \u2192 motive { reason := reason, field := field, attempts := attempts, node := node }) \u2192\n      motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192\n    ((reason : String) \u2192\n        (field : Option CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n          (attempts : Array CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField) \u2192\n            (node cell : Option \u2115) \u2192\n              motive { reason := reason, field := field, attempts := attempts, node := node, cell := cell }) \u2192\n      motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.GeometryRefusal": {
@@ -163019,6 +163043,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.field",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.attempts",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.instReprExteriorField",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
       ],
@@ -163212,6 +163237,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.instReprFaceFailure.repr._redArg._closed_21",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerBoundary.instReprFaceFailure.repr._redArg._closed_22": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.instReprFaceFailure.repr._redArg._closed_22",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerBoundary.instReprFaceFailure.repr._redArg._closed_23": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.instReprFaceFailure.repr._redArg._closed_23",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -169846,6 +169893,7 @@
         "CFDLean.Exec.FV.Contracts.EulerFace.FaceEvidence",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeBoundary.coefficient",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.exactWord",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.instBEqExteriorField",
         "CFDLean.Exec.FV.Contracts.EulerFace.FaceRefusal",
@@ -206577,6 +206625,34 @@
       "type": "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData \u2192 \u211a \u2192 \u211d",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.value.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.coefficient",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovEntropyFlux",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.right",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.weight",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.left",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.value",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.value.eq_1",
+      "raw_type": "\u2200 (node : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData) (gamma : Rat),\n  Eq (node.value gamma)\n    (HMul.hMul node.weight.cast\n      (CFDLean.Exec.FV.Contracts.Multidimensional.rusanovEntropyFlux\n        (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma.cast)\n        (CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux gamma.cast\n          (CFDLean.Exec.FV.Contracts.EulerFace.castArea node.area))\n        node.coefficient.cast (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get node.left))\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get node.right))))",
+      "root": true,
+      "type": "\u2200 (node : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData) (gamma : \u211a),\n  node.value gamma =\n    \u2191node.weight *\n      CFDLean.Exec.FV.Contracts.Multidimensional.rusanovEntropyFlux\n        (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy \u2191gamma)\n        (CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux (\u2191gamma)\n          (CFDLean.Exec.FV.Contracts.EulerFace.castArea node.area))\n        (\u2191node.coefficient) (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get node.left))\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get node.right))",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.weight": {
       "axioms": [],
       "direct": [
@@ -213139,12 +213215,10 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
         "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.lowTransfer",
-        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux",
-        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
-        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect"
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
@@ -213209,27 +213283,46 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy._redArg._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.highTransfer",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.low",
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.epoLogTerms",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.anchor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.lowTransfer",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux"
+      ],
+      "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy._redArg._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy._redArg._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
+      "raw_type": "\u2200 {q : Nat} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma : Rat) (p : Nat)\n  (factor : Rat) (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  Eq (CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ gamma (Vector.get face.anchor)) true \u2192\n    (face.entropy gamma p factor applied).Fits (face.value gamma factor applied)",
+      "root": true,
+      "type": "\u2200 {q : \u2115} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma : \u211a) (p : \u2115) (factor : \u211a)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ gamma (Vector.get face.anchor) = true \u2192\n    (face.entropy gamma p factor applied).Fits (face.value gamma factor applied)",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.firstRegimeMismatch": {
       "axioms": [],
@@ -213491,6 +213584,65 @@
       "type": "{q : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) \u2192\n      ((low high : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q) \u2192\n          (lowTransfer highTransfer anchor : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) \u2192\n            (area : CFDLean.Exec.Mesh2D.Area \u211a) \u2192\n              (firstRegimeMismatch : Option \u2115) \u2192\n                motive\n                  { low := low, high := high, lowTransfer := lowTransfer, highTransfer := highTransfer,\n                    anchor := anchor, area := area, firstRegimeMismatch := firstRegimeMismatch }) \u2192\n        motive t",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.highTransfer",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.low",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.anchor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.lowTransfer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value",
+      "raw_type": null,
+      "root": true,
+      "type": "{q : \u2115} \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q \u2192\n    \u211a \u2192 \u211a \u2192 CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.highTransfer",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.low",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.anchor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.lowTransfer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value.eq_1",
+      "raw_type": "\u2200 {q : Nat} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma factor : Rat)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  Eq (face.value gamma factor applied)\n    (ite\n      (Eq\n        ((((BEq.beq factor (OfNat.ofNat 0)).and (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low)).or\n              ((BEq.beq factor (OfNat.ofNat 1)).and (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high))).or\n          ((CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low).and\n            (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high)))\n        true)\n      (CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy gamma.cast\n        (CFDLean.Exec.FV.Contracts.EulerFace.castArea face.area)\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get face.anchor))\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get applied)))\n      (HAdd.hAdd\n        (HMul.hMul (HSub.hSub (OfNat.ofNat 1) factor.cast)\n          (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma face.area face.anchor face.lowTransfer\n            face.low))\n        (HMul.hMul factor.cast\n          (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma face.area face.anchor face.highTransfer\n            face.high))))",
+      "root": true,
+      "type": "\u2200 {q : \u2115} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma factor : \u211a)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  face.value gamma factor applied =\n    if\n        (factor == 0 && CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low ||\n              factor == 1 && CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high ||\n            CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low &&\n              CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high) =\n          true then\n      CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy (\u2191gamma)\n        (CFDLean.Exec.FV.Contracts.EulerFace.castArea face.area)\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get face.anchor))\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get applied))\n    else\n      (1 - \u2191factor) *\n          CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma face.area face.anchor face.lowTransfer\n            face.low +\n        \u2191factor *\n          CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma face.area face.anchor face.highTransfer\n            face.high",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt": {
       "axioms": [
         "propext",
@@ -213505,10 +213657,10 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect",
-        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
-        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect"
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
@@ -213572,6 +213724,72 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.low",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.anchor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt.eq_1",
+      "raw_type": "\u2200 {q : Nat} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma factor : Rat)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  Eq (face.zeroAt gamma factor applied)\n    (ite\n      (Eq\n        ((((BEq.beq factor (OfNat.ofNat 0)).and (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low)).or\n              ((BEq.beq factor (OfNat.ofNat 1)).and (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high))).or\n          ((CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low).and\n            (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high)))\n        true)\n      (CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect gamma face.area face.anchor applied)\n      (ite (Eq (BEq.beq factor (OfNat.ofNat 0)) true)\n        ((fun nodes =>\n            nodes.toArray.all\n              (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n          face.low)\n        (ite (Eq (BEq.beq factor (OfNat.ofNat 1)) true)\n          ((fun nodes =>\n              nodes.toArray.all\n                (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n            face.high)\n          (((fun nodes =>\n                  nodes.toArray.all\n                    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n                face.low).and\n            ((fun nodes =>\n                nodes.toArray.all\n                  (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n              face.high)))))",
+      "root": true,
+      "type": "\u2200 {q : \u2115} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma factor : \u211a)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  face.zeroAt gamma factor applied =\n    if\n        (factor == 0 && CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low ||\n              factor == 1 && CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high ||\n            CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low &&\n              CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high) =\n          true then\n      CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect gamma face.area face.anchor applied\n    else\n      if (factor == 0) = true then\n        (fun nodes =>\n            nodes.toArray.all\n              (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n          face.low\n      else\n        if (factor == 1) = true then\n          (fun nodes =>\n              nodes.toArray.all\n                (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n            face.high\n        else\n          (fun nodes =>\n                nodes.toArray.all\n                  (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n              face.low &&\n            (fun nodes =>\n                nodes.toArray.all\n                  (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma face.anchor))\n              face.high",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.highTransfer",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.low",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.anchor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.high",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.lowTransfer",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
+      "raw_type": "\u2200 {q : Nat} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma factor : Rat)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  (Ne factor (OfNat.ofNat 0) \u2192\n      Ne factor (OfNat.ofNat 1) \u2192\n        Eq (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low)\n          (CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high)) \u2192\n    Eq (face.zeroAt gamma factor applied) true \u2192 Eq (face.value gamma factor applied) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {q : \u2115} (face : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace q) (gamma factor : \u211a)\n  (applied : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  (factor \u2260 0 \u2192\n      factor \u2260 1 \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.low =\n          CFDLean.Exec.FV.Contracts.EulerHO.allDirect\u271d face.high) \u2192\n    face.zeroAt gamma factor applied = true \u2192 face.value gamma factor applied = 0",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode": {
       "axioms": [],
@@ -213855,6 +214073,42 @@
       "type": "\u2200 (area : CFDLean.Exec.Mesh2D.Area \u211a) (weight : \u211a) (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  sizeOf (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer) =\n    1 + sizeOf area + sizeOf weight + sizeOf transfer",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.E1.Interval.Eval.fitsConstant",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.flux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.enclose",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.casesOn",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
+      "raw_type": "\u2200 (p terms : Nat) (gamma : Rat) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (node : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode),\n  Eq (CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ gamma (Vector.get mean)) true \u2192\n    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate\u271d p terms gamma mean node).Fits\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean node)",
+      "root": true,
+      "type": "\u2200 (p terms : \u2115) (gamma : \u211a) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (node : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode),\n  CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ gamma (Vector.get mean) = true \u2192\n    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate\u271d p terms gamma mean node).Fits\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean node)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect": {
       "axioms": [],
       "direct": [
@@ -214084,6 +214338,75 @@
       "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode) \u2192\n    ((data : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData) \u2192\n        motive (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired data)) \u2192\n      ((area : CFDLean.Exec.Mesh2D.Area \u211a) \u2192\n          (weight : \u211a) \u2192\n            (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) \u2192\n              motive (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer)) \u2192\n        motive t",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.value",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d \u2192 CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.value",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value.eq_1",
+      "raw_type": "\u2200 (gamma : Rat) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData),\n  Eq\n    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired data))\n    (data.value gamma)",
+      "root": true,
+      "type": "\u2200 (gamma : \u211a) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData),\n  CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired data) =\n    data.value gamma",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value.eq_2",
+      "raw_type": "\u2200 (gamma : Rat) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) (area : CFDLean.Exec.Mesh2D.Area Rat)\n  (weight : Rat) (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  Eq\n    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer))\n    (HMul.hMul weight.cast\n      (CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy gamma.cast\n        (CFDLean.Exec.FV.Contracts.EulerFace.castArea area)\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get mean))\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get transfer))))",
+      "root": true,
+      "type": "\u2200 (gamma : \u211a) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) (area : CFDLean.Exec.Mesh2D.Area \u211a) (weight : \u211a)\n  (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer) =\n    \u2191weight *\n      CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy (\u2191gamma)\n        (CFDLean.Exec.FV.Contracts.EulerFace.castArea area)\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get mean))\n        (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get transfer))",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy": {
       "axioms": [
         "propext",
@@ -214120,6 +214443,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.right",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.left",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData",
+        "CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy.eq_1",
+      "raw_type": "\u2200 (gamma : Rat) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData),\n  Eq\n    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired data))\n    ((CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy gamma data.left).and\n      (CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy gamma data.right))",
+      "root": true,
+      "type": "\u2200 (gamma : \u211a) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData),\n  CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired data) =\n    (CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy gamma data.left &&\n      CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy gamma data.right)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy.eq_2",
+      "raw_type": "\u2200 (gamma : Rat) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) (area : CFDLean.Exec.Mesh2D.Area Rat)\n  (weight : Rat) (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  Eq\n    (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer))\n    (CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect gamma area mean transfer)",
+      "root": true,
+      "type": "\u2200 (gamma : \u211a) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) (area : CFDLean.Exec.Mesh2D.Area \u211a) (weight : \u211a)\n  (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d),\n  CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma mean\n      (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer) =\n    CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect gamma area mean transfer",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy.match_1": {
       "axioms": [],
       "direct": [
@@ -214137,6 +214504,48 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode) \u2192\n    ((data : CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData) \u2192\n        motive (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired data)) \u2192\n      ((area : CFDLean.Exec.Mesh2D.Area \u211a) \u2192\n          (weight : \u211a) \u2192\n            (transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d) \u2192\n              motive (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct area weight transfer)) \u2192\n        motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.coefficient",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovEntropyFlux",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy._proof_1",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.rusanovBar._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.right",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.weight",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData.left",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.direct",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.casesOn",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.paired",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NodalEntropyData",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.eulerEntropyFlux",
+        "CFDLean.Exec.FV.Contracts.EulerHO.normalizedZeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
+      "raw_type": "\u2200 (gamma : Rat) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (node : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma mean node) true \u2192\n    Eq (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean node) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 (gamma : \u211a) (mean : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (node : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode),\n  CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma mean node = true \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value gamma mean node = 0",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData": {
@@ -220334,7 +220743,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gammaExact",
         "CFDLean.Exec.E1.Interval.Result",
-        "CFDLean.Exec.Scalar.toAdd",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.budget",
         "CFDLean.Exec.Mesh2D.Euler.pressure",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
@@ -220357,10 +220765,9 @@
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.Mesh2D.Euler.State",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
-        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_15",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.residual",
         "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gamma",
         "CFDLean.Exec.FV.CartesianEuler.pack",
         "CFDLean.Exec.FV.Contracts.EulerHO.NativeState",
@@ -220381,13 +220788,13 @@
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
-        "CFDLean.Exec.Scalar.toZero",
         "CFDLean.Exec.FV.Contracts.EulerHO.BlendIncidence",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.unbudgeted",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.exact",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.identity",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual",
         "CFDLean.Exec.E1.Interval.Dyadic.hi",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.exactState",
@@ -220442,6 +220849,39 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_13": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_14": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._closed_14",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -220557,13 +220997,68 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_1": {
       "axioms": [
         "propext",
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_17"
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_15"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
@@ -220573,7 +221068,7 @@
       "type": "0 < 4",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_17": {
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_15": {
       "axioms": [
         "propext",
         "Quot.sound"
@@ -220581,13 +221076,13 @@
       "direct": [],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_17",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_15",
       "raw_type": "Not (LT.lt (OfNat.ofNat 0) (OfNat.ofNat 4)) \u2192 False",
       "root": true,
       "type": "\u00ac0 < 4 \u2192 False",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_18": {
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_16": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -220600,7 +221095,7 @@
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_18",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_16",
       "raw_type": "\u2200 {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} (cell : Fin c.mesh.cells),\n  Not (LT.lt cell.val c.mesh.cells) \u2192 False",
       "root": true,
       "type": "\u2200 {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} (cell : Fin c.mesh.cells), \u00ac\u2191cell < c.mesh.cells \u2192 False",
@@ -220613,10 +221108,10 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_16",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
-        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_18"
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
@@ -220639,6 +221134,21 @@
       "type": "{\u03b1 : Type u} \u2192\n  {motive : Option \u03b1 \u2192 Sort u_1} \u2192\n    (t : Option \u03b1) \u2192 ((val : \u03b1) \u2192 motive (some val)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12.else_eq": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12.else_eq",
+      "raw_type": "\u2200 {\u03b1 : Type u} {motive : Option \u03b1 \u2192 Sort u_1} (t : Option \u03b1) (some : (val : \u03b1) \u2192 motive (some val))\n  (\u00abelse\u00bb : Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) (h : Nat.hasNotBit 2 t.ctorIdx),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12 t some \u00abelse\u00bb) (\u00abelse\u00bb h)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u} {motive : Option \u03b1 \u2192 Sort u_1} (t : Option \u03b1) (some : (val : \u03b1) \u2192 motive (some val))\n  (\u00abelse\u00bb : Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) (h : Nat.hasNotBit 2 t.ctorIdx),\n  CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12 t some \u00abelse\u00bb = \u00abelse\u00bb h",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9": {
       "axioms": [
         "propext"
@@ -220650,6 +221160,21 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b5 : Type u} \u2192\n  {\u03b1 : Type v} \u2192\n    {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} \u2192\n      (t : Except \u03b5 \u03b1) \u2192 ((a : \u03b1) \u2192 motive (Except.ok a)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9.else_eq": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9.else_eq",
+      "raw_type": "\u2200 {\u03b5 : Type u} {\u03b1 : Type v} {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} (t : Except \u03b5 \u03b1) (ok : (a : \u03b1) \u2192 motive (Except.ok a))\n  (\u00abelse\u00bb : Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) (h : Nat.hasNotBit 2 t.ctorIdx),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9 t ok \u00abelse\u00bb) (\u00abelse\u00bb h)",
+      "root": true,
+      "type": "\u2200 {\u03b5 : Type u} {\u03b1 : Type v} {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} (t : Except \u03b5 \u03b1) (ok : (a : \u03b1) \u2192 motive (Except.ok a))\n  (\u00abelse\u00bb : Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) (h : Nat.hasNotBit 2 t.ctorIdx),\n  CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9 t ok \u00abelse\u00bb = \u00abelse\u00bb h",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12": {
@@ -220666,22 +221191,6 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1) \u2192\n  (lowSeed : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n    ((p : \u2115) \u2192 (bound : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (p, bound))) \u2192\n      ((x : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive x) \u2192 motive lowSeed",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_15": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12",
-        "CFDLean.Exec.E1.Interval.Dyadic"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_15",
-      "raw_type": null,
-      "root": true,
-      "type": "(motive :\n    Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192\n      Sort u_1) \u2192\n  (x : Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n    ((a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (a, r, b))) \u2192\n      ((x :\n            Option\n              (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n          motive x) \u2192\n        motive x",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_5": {
@@ -220738,6 +221247,137 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.E1.Interval.Result) \u2192\n    ((zero : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok zero)) \u2192\n      ((x : CFDLean.Exec.E1.Interval.Result) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.LocalBlendBase",
+        "CFDLean.Exec.FV.Contracts.EulerHO.BlendFace",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.weights",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gammaExact",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_16",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_6",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_7",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.mk",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleFloat",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.samples",
+        "CFDLean.Exec.FV.Contracts.EulerHO.LocalBlendBase.step",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.mean",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_4",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gamma",
+        "CFDLean.Exec.FV.CartesianEuler.pack",
+        "CFDLean.Exec.FV.Contracts.EulerHO.NativeState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionAllowanceEvaluation.budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.LocalBlendBase.rows",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.inside",
+        "CFDLean.Exec.FV.Contracts.EulerHO.BlendIncidenceRows",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._proof_2",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.localBlendState",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
+        "CFDLean.Exec.FV.Contracts.EulerHO.BlendIncidence",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.exact",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.moment._proof_1",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.exactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound._proof_1",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound",
+      "raw_type": "\u2200 {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} {n : Nat}\n  (base : CFDLean.Exec.FV.Contracts.EulerHO.LocalBlendBase c)\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput n)\n  (transfer : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 CFDLean.Exec.FV.Contracts.EulerHO.NativeState)\n  (entropy :\n    (p : Nat) \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192\n        CFDLean.Exec.FV.CartesianEuler.State Rat \u2192 CFDLean.Exec.E1.Interval.Eval p)\n  (zeroEntropy : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 CFDLean.Exec.FV.CartesianEuler.State Rat \u2192 Bool)\n  (realTransfer : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 CFDLean.Exec.FV.CartesianEuler.State Rat \u2192 Real)\n  (cell : Fin c.mesh.cells) (lowSeed : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic))\n  (decoded : CFDLean.Exec.Mesh2D.Euler.State Rat)\n  (incident :\n    Array\n      (Prod (CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c) (Prod Bool (CFDLean.Exec.FV.CartesianEuler.State Rat)))),\n  Eq\n      (CFDLean.Exec.FV.Contracts.EulerBoundary.exactState\n        (CFDLean.Exec.FV.Contracts.EulerHO.localBlendState base transfer cell))\n      (Except.ok decoded) \u2192\n    Eq\n        (Array.mapM\n          (fun x =>\n            CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_5\n              (fun x =>\n                Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n                  (Prod (CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c)\n                    (Prod Bool (CFDLean.Exec.FV.CartesianEuler.State Rat))))\n              x fun face incoming =>\n              bind\n                (Functor.map CFDLean.Exec.FV.CartesianEuler.pack\n                  (CFDLean.Exec.FV.Contracts.EulerBoundary.exactState (transfer face)))\n                fun value => pure (Prod.mk face (Prod.mk incoming value)))\n          (getElem base.rows cell \u22ef))\n        (Except.ok incident) \u2192\n      Eq (Finset.univ.sum fun j => (getElem data.weights j \u22ef).cast) (OfNat.ofNat 1) \u2192\n        LE.le (OfNat.ofNat 0)\n            (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance c.gammaExact.cast\n              (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean))\n              (fun j => (getElem data.weights j \u22ef).cast) fun j =>\n              CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get (getElem data.samples j \u22ef))) \u2192\n          (\u2200 (p : Nat) (f : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c)\n              (t : CFDLean.Exec.FV.CartesianEuler.State Rat), (entropy p f t).Fits (realTransfer f t)) \u2192\n            (\u2200 (f : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c) (t : CFDLean.Exec.FV.CartesianEuler.State Rat),\n                Eq (zeroEntropy f t) true \u2192 Eq (realTransfer f t) (OfNat.ofNat 0)) \u2192\n              \u2200 (receipt : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck),\n                Eq\n                    (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell base data transfer entropy\n                      zeroEntropy cell lowSeed)\n                    (Except.ok receipt) \u2192\n                  Eq receipt.reason none \u2192\n                    have outgoing :=\n                      Array.foldl\n                        (fun sum x =>\n                          CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_7 (fun x => Real) x\n                            fun face incoming state =>\n                            ite (Eq incoming true) (HSub.hSub sum (realTransfer face state))\n                              (HAdd.hAdd sum (realTransfer face state)))\n                        (OfNat.ofNat 0) incident;\n                    have residue :=\n                      HAdd.hAdd\n                        (HSub.hSub\n                          (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy c.gammaExact.cast\n                            (CFDLean.Exec.FV.Contracts.EulerFace.castState decoded))\n                          (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy c.gammaExact.cast\n                            (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean))))\n                        (HMul.hMul (HDiv.hDiv base.step (getElem c.mesh.exact.volume cell \u22ef)).cast outgoing);\n                    (\u2200 (p : Nat) (box : CFDLean.Exec.E1.Interval.Dyadic),\n                        Eq lowSeed (some (Prod.mk p box)) \u2192 And (box.Contains residue) (LE.le box.hi (OfNat.ofNat 0))) \u2192\n                      LE.le residue\n                        (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance c.gammaExact.cast\n                          (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean))\n                          (fun j => (getElem data.weights j \u22ef).cast) fun j =>\n                          CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get (getElem data.samples j \u22ef)))",
+      "root": true,
+      "type": "\u2200 {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} {n : \u2115}\n  (base : CFDLean.Exec.FV.Contracts.EulerHO.LocalBlendBase c)\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput n)\n  (transfer : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 CFDLean.Exec.FV.Contracts.EulerHO.NativeState)\n  (entropy :\n    (p : \u2115) \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192\n        CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192 CFDLean.Exec.E1.Interval.Eval p)\n  (zeroEntropy : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192 Bool)\n  (realTransfer : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192 \u211d)\n  (cell : Fin c.mesh.cells) (lowSeed : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic))\n  (decoded : CFDLean.Exec.Mesh2D.Euler.State \u211a)\n  (incident : Array (CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u00d7 Bool \u00d7 CFDLean.Exec.FV.CartesianEuler.State \u211a)),\n  CFDLean.Exec.FV.Contracts.EulerBoundary.exactState\n        (CFDLean.Exec.FV.Contracts.EulerHO.localBlendState base transfer cell) =\n      Except.ok decoded \u2192\n    Array.mapM\n          (fun x =>\n            match x with\n            | (face, incoming) => do\n              let value \u2190\n                CFDLean.Exec.FV.CartesianEuler.pack <$>\n                    CFDLean.Exec.FV.Contracts.EulerBoundary.exactState (transfer face)\n              pure (face, incoming, value))\n          base.rows[cell] =\n        Except.ok incident \u2192\n      \u2211 j, \u2191data.weights[j] = 1 \u2192\n        (0 \u2264\n            CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance (\u2191c.gammaExact)\n              (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean)) (fun j => \u2191data.weights[j])\n              fun j => CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.samples[j])) \u2192\n          (\u2200 (p : \u2115) (f : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c) (t : CFDLean.Exec.FV.CartesianEuler.State \u211a),\n              (entropy p f t).Fits (realTransfer f t)) \u2192\n            (\u2200 (f : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c) (t : CFDLean.Exec.FV.CartesianEuler.State \u211a),\n                zeroEntropy f t = true \u2192 realTransfer f t = 0) \u2192\n              \u2200 (receipt : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck),\n                CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell base data transfer entropy zeroEntropy\n                      cell lowSeed =\n                    Except.ok receipt \u2192\n                  receipt.reason = none \u2192\n                    have outgoing :=\n                      Array.foldl\n                        (fun sum x =>\n                          match x with\n                          | (face, incoming, state) =>\n                            if incoming = true then sum - realTransfer face state else sum + realTransfer face state)\n                        0 incident;\n                    have residue :=\n                      CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy (\u2191c.gammaExact)\n                            (CFDLean.Exec.FV.Contracts.EulerFace.castState decoded) -\n                          CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy (\u2191c.gammaExact)\n                            (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean)) +\n                        \u2191(base.step / c.mesh.exact.volume[cell]) * outgoing;\n                    (\u2200 (p : \u2115) (box : CFDLean.Exec.E1.Interval.Dyadic),\n                        lowSeed = some (p, box) \u2192 box.Contains residue \u2227 box.hi \u2264 0) \u2192\n                      residue \u2264\n                        CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance (\u2191c.gammaExact)\n                          (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean))\n                          (fun j => \u2191data.weights[j]) fun j =>\n                          CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.samples[j])",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_4": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_4",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : BEq \u03b1] [LawfulBEq \u03b1] {a b : \u03b1}, Eq (Eq (BEq.beq a b) true) (Eq a b)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : BEq \u03b1] [LawfulBEq \u03b1] {a b : \u03b1}, ((a == b) = true) = (a = b)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_5": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_5",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {as : Array \u03b1}, Eq (as.all p) (as.toList.all p)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {as : Array \u03b1}, as.all p = as.toList.all p",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_6": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound._simp_1_6",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {l : List \u03b1}, Eq (Eq (l.all p) true) (\u2200 (x : \u03b1), Membership.mem l x \u2192 Eq (p x) true)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {l : List \u03b1}, (l.all p = true) = \u2200 x \u2208 l, p x = true",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionTrial": {
@@ -230288,8 +230928,10 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.inspectPhysicalFaces",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorSelection.full",
         "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.node",
         "CFDLean.Exec.FV.Contracts.EulerHO.faceFactorPassObserving",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.combinedFace",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.reason",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.prepareTrial._proof_8",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactors.boundary",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.dimension",
@@ -230314,6 +230956,7 @@
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.nativeReceipt.match_11",
         "CFDLean.Exec.FV.Contracts.EulerHO.InteriorNode",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorProbe",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.field",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
@@ -230330,6 +230973,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.output",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.nativeReceipt",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceSelector",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.attempts",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.locatedJson",
         "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionTrial",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
@@ -230345,6 +230989,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial",
         "CFDLean.Exec.FV.Contracts.EulerHO.prepareWeakBudget",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.trialJson",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.FV.Indexed2D.Face",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
@@ -231264,6 +231909,36 @@
       "type": "\u2200 {gamma a b : \u211d},\n  1 < gamma \u2192\n    \u2200 {left right : Fin 4 \u2192 \u211d},\n      left \u2208 CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma \u2192\n        right \u2208 CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma \u2192\n          0 \u2264 a \u2192\n            0 \u2264 b \u2192\n              a + b = 1 \u2192\n                \u2200 {chargeLeft chargeRight ceiling : \u211d},\n                  CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma left + chargeLeft \u2264 ceiling \u2192\n                    CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma right + chargeRight \u2264\n                        ceiling \u2192\n                      a \u2022 left + b \u2022 right \u2208 CFDLean.Exec.FV.Contracts.Blocks.euler2DDomain gamma \u2227\n                        CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma (a \u2022 left + b \u2022 right) +\n                            (a * chargeLeft + b * chargeRight) \u2264\n                          ceiling",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
+      "raw_type": "\u2200 {h\u2080 h\u2081 h\u2082 h\u2083 dt b\u2080 b\u2081 j\u2080 j\u2081 d : Real},\n  LE.le (HAdd.hAdd (HSub.hSub h\u2081 h\u2080) (HMul.hMul dt b\u2080)) j\u2080 \u2192\n    LE.le (HAdd.hAdd (HSub.hSub h\u2082 h\u2081) (HMul.hMul dt b\u2081)) j\u2081 \u2192\n      LE.le (HSub.hSub h\u2083 (HAdd.hAdd (HDiv.hDiv h\u2080 (OfNat.ofNat 2)) (HDiv.hDiv h\u2082 (OfNat.ofNat 2)))) d \u2192\n        LE.le (HAdd.hAdd (HSub.hSub h\u2083 h\u2080) (HMul.hMul dt (HDiv.hDiv (HAdd.hAdd b\u2080 b\u2081) (OfNat.ofNat 2))))\n          (HAdd.hAdd (HDiv.hDiv (HAdd.hAdd j\u2080 j\u2081) (OfNat.ofNat 2)) d)",
+      "root": true,
+      "type": "\u2200 {h\u2080 h\u2081 h\u2082 h\u2083 dt b\u2080 b\u2081 j\u2080 j\u2081 d : \u211d},\n  h\u2081 - h\u2080 + dt * b\u2080 \u2264 j\u2080 \u2192\n    h\u2082 - h\u2081 + dt * b\u2081 \u2264 j\u2081 \u2192 h\u2083 - (h\u2080 / 2 + h\u2082 / 2) \u2264 d \u2192 h\u2083 - h\u2080 + dt * ((b\u2080 + b\u2081) / 2) \u2264 (j\u2080 + j\u2081) / 2 + d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
+      "raw_type": "\u2200 {h\u2080 h\u2081 h\u2082 h\u2083 h\u2084 h\u2085 dt b\u2080 b\u2081 b\u2083 j\u2080 j\u2081 j\u2083 d\u2082 d\u2084 : Real},\n  LE.le (HAdd.hAdd (HSub.hSub h\u2081 h\u2080) (HMul.hMul dt b\u2080)) j\u2080 \u2192\n    LE.le (HAdd.hAdd (HSub.hSub h\u2082 h\u2081) (HMul.hMul dt b\u2081)) j\u2081 \u2192\n      LE.le\n          (HSub.hSub h\u2083\n            (HAdd.hAdd (HMul.hMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) h\u2080) (HDiv.hDiv h\u2082 (OfNat.ofNat 4))))\n          d\u2082 \u2192\n        LE.le (HAdd.hAdd (HSub.hSub h\u2084 h\u2083) (HMul.hMul dt b\u2083)) j\u2083 \u2192\n          LE.le\n              (HSub.hSub h\u2085\n                (HAdd.hAdd (HDiv.hDiv h\u2080 (OfNat.ofNat 3)) (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) h\u2084)))\n              d\u2084 \u2192\n            LE.le\n              (HAdd.hAdd (HSub.hSub h\u2085 h\u2080)\n                (HMul.hMul dt\n                  (HAdd.hAdd (HDiv.hDiv (HAdd.hAdd b\u2080 b\u2081) (OfNat.ofNat 6))\n                    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) b\u2083))))\n              (HAdd.hAdd\n                (HAdd.hAdd\n                  (HAdd.hAdd (HDiv.hDiv (HAdd.hAdd j\u2080 j\u2081) (OfNat.ofNat 6))\n                    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) j\u2083))\n                  (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) d\u2082))\n                d\u2084)",
+      "root": true,
+      "type": "\u2200 {h\u2080 h\u2081 h\u2082 h\u2083 h\u2084 h\u2085 dt b\u2080 b\u2081 b\u2083 j\u2080 j\u2081 j\u2083 d\u2082 d\u2084 : \u211d},\n  h\u2081 - h\u2080 + dt * b\u2080 \u2264 j\u2080 \u2192\n    h\u2082 - h\u2081 + dt * b\u2081 \u2264 j\u2081 \u2192\n      h\u2083 - (3 / 4 * h\u2080 + h\u2082 / 4) \u2264 d\u2082 \u2192\n        h\u2084 - h\u2083 + dt * b\u2083 \u2264 j\u2083 \u2192\n          h\u2085 - (h\u2080 / 3 + 2 / 3 * h\u2084) \u2264 d\u2084 \u2192\n            h\u2085 - h\u2080 + dt * ((b\u2080 + b\u2081) / 6 + 2 / 3 * b\u2083) \u2264 (j\u2080 + j\u2081) / 6 + 2 / 3 * j\u2083 + 2 / 3 * d\u2082 + d\u2084",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget": {
       "axioms": [
         "propext",
@@ -232053,6 +232728,49 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.round_encloses",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Encloses",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound._simp_1_1",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.E1.Interval.Eval.Fits.eq_1",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound",
+      "raw_type": "\u2200 {p : Nat} {budget : CFDLean.Exec.E1.Interval.Eval p} {bound allowance \u03ba : CFDLean.Exec.E1.Interval.Dyadic}\n  {realBudget realResidual : Real},\n  budget.Fits realBudget \u2192\n    Eq budget.result (Except.ok allowance) \u2192\n      LE.le (OfNat.ofNat 0) realBudget \u2192\n        Eq (CFDLean.Exec.E1.Interval.round p (max (OfNat.ofNat 0) allowance.lo) allowance.hi) (Except.ok \u03ba) \u2192\n          bound.Contains realResidual \u2192\n            LE.le bound.hi (OfNat.ofNat 0) \u2192 And (\u03ba.Contains realBudget) (LE.le realResidual realBudget)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {budget : CFDLean.Exec.E1.Interval.Eval p} {bound allowance \u03ba : CFDLean.Exec.E1.Interval.Dyadic}\n  {realBudget realResidual : \u211d},\n  budget.Fits realBudget \u2192\n    budget.result = Except.ok allowance \u2192\n      0 \u2264 realBudget \u2192\n        CFDLean.Exec.E1.Interval.round p (max 0 allowance.lo) allowance.hi = Except.ok \u03ba \u2192\n          bound.Contains realResidual \u2192 bound.hi \u2264 0 \u2192 \u03ba.Contains realBudget \u2227 realResidual \u2264 realBudget",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound._simp_1_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, Eq (LE.le (max a b) c) (And (LE.le a c) (LE.le b c))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, (max a b \u2264 c) = (a \u2264 c \u2227 b \u2264 c)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux": {
       "axioms": [
         "propext",
@@ -232112,6 +232830,238 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.foldSumFits",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound",
+      "raw_type": "\u2200 {q : Nat} (p terms : Nat) (gamma : Rat) (area : CFDLean.Exec.Mesh2D.Area Rat)\n  (anchor transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (nodes : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q),\n  Eq (CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ gamma (Vector.get anchor)) true \u2192\n    (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux p terms gamma area anchor transfer nodes).Fits\n      (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma area anchor transfer nodes)",
+      "root": true,
+      "type": "\u2200 {q : \u2115} (p terms : \u2115) (gamma : \u211a) (area : CFDLean.Exec.Mesh2D.Area \u211a)\n  (anchor transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (nodes : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q),\n  CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ gamma (Vector.get anchor) = true \u2192\n    (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux p terms gamma area anchor transfer nodes).Fits\n      (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma area anchor transfer nodes)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+      "raw_type": null,
+      "root": true,
+      "type": "{q : \u2115} \u2192\n  \u211a \u2192\n    CFDLean.Exec.Mesh2D.Area \u211a \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d \u2192\n          CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero._simp_1_2",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux.0.CFDLean.Exec.FV.Contracts.EulerHO.ExactState",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castArea",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.value",
+        "CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero._simp_1_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
+      "raw_type": "\u2200 {q : Nat} (gamma : Rat) (area : CFDLean.Exec.Mesh2D.Area Rat)\n  (anchor transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (nodes : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q),\n  Eq (nodes.toArray.all (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma anchor)) true \u2192\n    (Eq (nodes.toArray.all CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect) true \u2192\n        Eq (CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect gamma area anchor transfer) true) \u2192\n      Eq (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma area anchor transfer nodes) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {q : \u2115} (gamma : \u211a) (area : CFDLean.Exec.Mesh2D.Area \u211a)\n  (anchor transfer : CFDLean.Exec.FV.Contracts.EulerHO.ExactState\u271d)\n  (nodes : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q),\n  nodes.toArray.all (CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy gamma anchor) = true \u2192\n    (nodes.toArray.all CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect = true \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.zeroDirect gamma area anchor transfer = true) \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue gamma area anchor transfer nodes = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {as : Array \u03b1}, Eq (as.all p) (as.toList.all p)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {as : Array \u03b1}, as.all p = as.toList.all p",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero._simp_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {l : List \u03b1}, Eq (Eq (l.all p) true) (\u2200 (x : \u03b1), Membership.mem l x \u2192 Eq (p x) true)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {l : List \u03b1}, (l.all p = true) = \u2200 x \u2208 l, p x = true",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.pressure",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.residual",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.output",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.density",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.unbudgeted",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.identity",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.splitter",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.precision"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
+      "raw_type": "\u2200 (row last : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n  (boundsAt : (p : Nat) \u2192 Prod (CFDLean.Exec.E1.Interval.Eval p) (CFDLean.Exec.E1.Interval.Eval p))\n  (precisions : List Nat) {allowance residue : Real},\n  (\u2200 (p : Nat), (boundsAt p).1.Fits allowance) \u2192\n    (\u2200 (p : Nat), (boundsAt p).2.Fits residue) \u2192\n      Ne last.reason none \u2192\n        Eq (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt last precisions).reason none \u2192\n          LE.le residue allowance",
+      "root": true,
+      "type": "\u2200 (row last : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n  (boundsAt : (p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p) (precisions : List \u2115)\n  {allowance residue : \u211d},\n  (\u2200 (p : \u2115), (boundsAt p).1.Fits allowance) \u2192\n    (\u2200 (p : \u2115), (boundsAt p).2.Fits residue) \u2192\n      last.reason \u2260 none \u2192\n        (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt last precisions).reason = none \u2192\n          residue \u2264 allowance",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Eval.fitsSub",
+        "CFDLean.Exec.E1.Interval.Encloses",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Eval.Fits.eq_1",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
+      "raw_type": "\u2200 {p : Nat} {budget unbudgeted : CFDLean.Exec.E1.Interval.Eval p} {allowance residue : Real}\n  {a r b : CFDLean.Exec.E1.Interval.Dyadic},\n  budget.Fits allowance \u2192\n    unbudgeted.Fits residue \u2192\n      Eq (CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds\u271d p budget unbudgeted) (some (Prod.mk a (Prod.mk r b))) \u2192\n        LE.le b.hi (OfNat.ofNat 0) \u2192 LE.le residue allowance",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {budget unbudgeted : CFDLean.Exec.E1.Interval.Eval p} {allowance residue : \u211d}\n  {a r b : CFDLean.Exec.E1.Interval.Dyadic},\n  budget.Fits allowance \u2192\n    unbudgeted.Fits residue \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds\u271d p budget unbudgeted = some (a, r, b) \u2192\n        b.hi \u2264 0 \u2192 residue \u2264 allowance",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.weights",
+        "CFDLean.Exec.FV.Contracts.EulerFace.RealState",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.samples",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.mean",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_constant",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
+      "raw_type": "\u2200 {n : Nat} (data : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput n) (gamma scale : Rat)\n  (after : CFDLean.Exec.FV.CartesianEuler.State Rat) (outgoing : Real),\n  Eq after data.mean \u2192\n    Eq data.samples (Vector.replicate n data.mean) \u2192\n      Eq outgoing (OfNat.ofNat 0) \u2192\n        Eq\n          (HAdd.hAdd\n            (HSub.hSub\n              (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma.cast\n                (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get after)))\n              (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma.cast\n                (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean))))\n            (HMul.hMul scale.cast outgoing))\n          (CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance gamma.cast\n            (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean))\n            (fun j => (getElem data.weights j \u22ef).cast) fun j =>\n            CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get (getElem data.samples j \u22ef)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (data : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput n) (gamma scale : \u211a)\n  (after : CFDLean.Exec.FV.CartesianEuler.State \u211a) (outgoing : \u211d),\n  after = data.mean \u2192\n    data.samples = Vector.replicate n data.mean \u2192\n      outgoing = 0 \u2192\n        CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy (\u2191gamma)\n                (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get after)) -\n              CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy (\u2191gamma)\n                (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean)) +\n            \u2191scale * outgoing =\n          CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance (\u2191gamma)\n            (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.mean)) (fun j => \u2191data.weights[j]) fun j =>\n            CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get data.samples[j])",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound._proof_1",
+      "raw_type": "\u2200 {n : Nat} (j : Fin n), Not (LT.lt j.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (j : Fin n), \u00ac\u2191j < n \u2192 False",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal": {
       "axioms": [
@@ -235429,6 +236379,86 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {p : \u2115} \u2192 Array \u03b1 \u2192 (\u03b1 \u2192 Bool) \u2192 (\u03b1 \u2192 CFDLean.Exec.E1.Interval.Eval p) \u2192 CFDLean.Exec.E1.Interval.Eval p",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Eval.fitsSub",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+        "CFDLean.Exec.FV.Contracts.EulerHO.budgetZeroFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
+      "raw_type": "\u2200 {\u03b1 : Type} {p : Nat} (incidences : Array \u03b1) (incoming : \u03b1 \u2192 Bool) (charge : \u03b1 \u2192 CFDLean.Exec.E1.Interval.Eval p)\n  (realCharge : \u03b1 \u2192 Real),\n  (\u2200 (item : \u03b1), (charge item).Fits (realCharge item)) \u2192\n    (CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold incidences incoming charge).Fits\n      (Array.foldl\n        (fun total item =>\n          ite (Eq (incoming item) true) (HSub.hSub total (realCharge item)) (HAdd.hAdd total (realCharge item)))\n        (OfNat.ofNat 0) incidences)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {p : \u2115} (incidences : Array \u03b1) (incoming : \u03b1 \u2192 Bool) (charge : \u03b1 \u2192 CFDLean.Exec.E1.Interval.Eval p)\n  (realCharge : \u03b1 \u2192 \u211d),\n  (\u2200 (item : \u03b1), (charge item).Fits (realCharge item)) \u2192\n    (CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold incidences incoming charge).Fits\n      (Array.foldl (fun total item => if incoming item = true then total - realCharge item else total + realCharge item)\n        0 incidences)",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.signedTableau": {
       "axioms": [
@@ -544620,50 +545650,6 @@
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionTrial.spec_1": {
       "axioms": [],
       "direct": [],
@@ -545715,94 +546701,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.spec_1.spec_1._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2.spec_2._redArg._closed_3",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -552205,6 +553103,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "List.mapTR.loop._at_._private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure.spec_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapTR.loop._at_._private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "List.mapTR.loop._at_._private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapTR.loop._at_._private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "List.mapTR.loop._at_._private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure.spec_1._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -642698,6 +643618,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.failure",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.problem",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure.step",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.face",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.external"
@@ -650513,6 +651434,134 @@
       "type": "{q : \u2115} \u2192\n  {Node : Type} \u2192\n    (motive : Option (Vector Node q) \u2192 Sort u_1) \u2192\n      (x : Option (Vector Node q)) \u2192\n        ((all : Vector Node q) \u2192 motive (some all)) \u2192 ((x : Option (Vector Node q)) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.eq_1",
+      "raw_type": "\u2200 (motive : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1) (p : Nat)\n  (bound : CFDLean.Exec.E1.Interval.Dyadic)\n  (h_1 : (p : Nat) \u2192 (bound : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (Prod.mk p bound)))\n  (h_2 : (x : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive x),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12 motive (some (Prod.mk p bound)) h_1 h_2)\n    (h_1 p bound)",
+      "root": true,
+      "type": "\u2200 (motive : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1) (p : \u2115) (bound : CFDLean.Exec.E1.Interval.Dyadic)\n  (h_1 : (p : \u2115) \u2192 (bound : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (p, bound)))\n  (h_2 : (x : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive x),\n  (match some (p, bound) with\n    | some (p, bound) => h_1 p bound\n    | x => h_2 x) =\n    h_1 p bound",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.eq_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12.else_eq",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.eq_2",
+      "raw_type": "\u2200 (motive : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1)\n  (x : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic))\n  (h_1 : (p : Nat) \u2192 (bound : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (Prod.mk p bound)))\n  (h_2 : (x : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive x),\n  (\u2200 (p : Nat) (bound : CFDLean.Exec.E1.Interval.Dyadic), Eq x (some (Prod.mk p bound)) \u2192 False) \u2192\n    Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12 motive x h_1 h_2) (h_2 x)",
+      "root": true,
+      "type": "\u2200 (motive : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1) (x : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic))\n  (h_1 : (p : \u2115) \u2192 (bound : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (p, bound)))\n  (h_2 : (x : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive x),\n  (\u2200 (p : \u2115) (bound : CFDLean.Exec.E1.Interval.Dyadic), x = some (p, bound) \u2192 False) \u2192\n    (match x with\n      | some (p, bound) => h_1 p bound\n      | x => h_2 x) =\n      h_2 x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.splitter": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_12",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1) \u2192\n  (lowSeed : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n    ((p : \u2115) \u2192 (bound : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (p, bound))) \u2192\n      ((x : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n          (\u2200 (p : \u2115) (bound : CFDLean.Exec.E1.Interval.Dyadic), x = some (p, bound) \u2192 False) \u2192 motive x) \u2192\n        motive lowSeed",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_12.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.eq_1",
+      "raw_type": "\u2200 (motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) (zero : CFDLean.Exec.E1.Interval.Dyadic)\n  (h_1 : (zero : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok zero))\n  (h_2 : (x : CFDLean.Exec.E1.Interval.Result) \u2192 motive x),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9 motive (Except.ok zero) h_1 h_2) (h_1 zero)",
+      "root": true,
+      "type": "\u2200 (motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) (zero : CFDLean.Exec.E1.Interval.Dyadic)\n  (h_1 : (zero : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok zero))\n  (h_2 : (x : CFDLean.Exec.E1.Interval.Result) \u2192 motive x),\n  (match Except.ok zero with\n    | Except.ok zero => h_1 zero\n    | x => h_2 x) =\n    h_1 zero",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.eq_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9.else_eq",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.eq_2",
+      "raw_type": "\u2200 (motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) (x : CFDLean.Exec.E1.Interval.Result)\n  (h_1 : (zero : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok zero))\n  (h_2 : (x : CFDLean.Exec.E1.Interval.Result) \u2192 motive x),\n  (\u2200 (zero : CFDLean.Exec.E1.Interval.Dyadic), Eq x (Except.ok zero) \u2192 False) \u2192\n    Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9 motive x h_1 h_2) (h_2 x)",
+      "root": true,
+      "type": "\u2200 (motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) (x : CFDLean.Exec.E1.Interval.Result)\n  (h_1 : (zero : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok zero))\n  (h_2 : (x : CFDLean.Exec.E1.Interval.Result) \u2192 motive x),\n  (\u2200 (zero : CFDLean.Exec.E1.Interval.Dyadic), x = Except.ok zero \u2192 False) \u2192\n    (match x with\n      | Except.ok zero => h_1 zero\n      | x => h_2 x) =\n      h_2 x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.splitter": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell._sparseCasesOn_9",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.E1.Interval.Result) \u2192\n    ((zero : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok zero)) \u2192\n      ((x : CFDLean.Exec.E1.Interval.Result) \u2192\n          (\u2200 (zero : CFDLean.Exec.E1.Interval.Dyadic), x = Except.ok zero \u2192 False) \u2192 motive x) \u2192\n        motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.match_9.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.interval": {
       "axioms": [
         "propext"
@@ -650551,6 +651600,342 @@
       "root": true,
       "type": "(p : \u2115) \u2192\n  CFDLean.Exec.E1.Interval.Eval p \u2192\n    CFDLean.Exec.E1.Interval.Eval p \u2192\n      Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic)",
       "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._f"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n  ((p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p) \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n      List \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._f": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.pressure",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.residual",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.output",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.density",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.unbudgeted",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.identity",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.precision"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._f",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n  ((p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p) \u2192\n    (x : List \u2115) \u2192\n      List.below (motive := fun x =>\n          CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n            CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n          x \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._sunfold": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.pressure",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.residual",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.output",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.density",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.unbudgeted",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.identity",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.precision"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._sunfold",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n  ((p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p) \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n      List \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._unsafe_rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.pressure",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.residual",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.output",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.density",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.unbudgeted",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._unsafe_rec",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.identity",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.precision"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual._unsafe_rec",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n  ((p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p) \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck \u2192\n      List \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.eq_1",
+      "raw_type": "\u2200 (row : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n  (boundsAt : (p : Nat) \u2192 Prod (CFDLean.Exec.E1.Interval.Eval p) (CFDLean.Exec.E1.Interval.Eval p))\n  (last : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt last List.nil) last",
+      "root": true,
+      "type": "\u2200 (row : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n  (boundsAt : (p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p)\n  (last : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck),\n  CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt last [] = last",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.reason",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.pressure",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.residual",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.output",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.density",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.unbudgeted",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.identity",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck.precision"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.eq_2",
+      "raw_type": "\u2200 (row : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n  (boundsAt : (p : Nat) \u2192 Prod (CFDLean.Exec.E1.Interval.Eval p) (CFDLean.Exec.E1.Interval.Eval p))\n  (last : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck) (p : Nat) (further : List Nat),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt last (List.cons p further))\n    (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3\u271d p\n      (fun x => CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck) (boundsAt p) fun budget unbudgeted =>\n      CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1\u271d\n        (fun x => CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n        (CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds\u271d p budget unbudgeted)\n        (fun _ =>\n          CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt\n            { output := row.output, density := row.density, pressure := row.pressure, precision := some p,\n              budget := row.budget, unbudgeted := row.unbudgeted, residual := row.residual, reason := last.reason,\n              identity := row.identity }\n            further)\n        fun a r b =>\n        have current :=\n          { output := row.output, density := row.density, pressure := row.pressure, precision := some p,\n            budget := some a, unbudgeted := some r, residual := some b, reason := row.reason,\n            identity := row.identity };\n        ite (LE.le b.hi (OfNat.ofNat 0)) current\n          (ite (LT.lt (OfNat.ofNat 0) b.lo)\n            { output := current.output, density := current.density, pressure := current.pressure,\n              precision := current.precision, budget := current.budget, unbudgeted := current.unbudgeted,\n              residual := current.residual, reason := some \"entropy-budget-exceeded\", identity := current.identity }\n            (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt\n              { output := current.output, density := current.density, pressure := current.pressure,\n                precision := current.precision, budget := current.budget, unbudgeted := current.unbudgeted,\n                residual := current.residual, reason := last.reason, identity := current.identity }\n              further)))",
+      "root": true,
+      "type": "\u2200 (row : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck)\n  (boundsAt : (p : \u2115) \u2192 CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p)\n  (last : CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionCellCheck) (p : \u2115) (further : List \u2115),\n  CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt last (p :: further) =\n    match boundsAt p with\n    | (budget, unbudgeted) =>\n      match CFDLean.Exec.FV.Contracts.EulerHO.resolveCellBounds\u271d p budget unbudgeted with\n      | none =>\n        CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt\n          { output := row.output, density := row.density, pressure := row.pressure, precision := some p,\n            budget := row.budget, unbudgeted := row.unbudgeted, residual := row.residual, reason := last.reason,\n            identity := row.identity }\n          further\n      | some (a, r, b) =>\n        have current :=\n          { output := row.output, density := row.density, pressure := row.pressure, precision := some p,\n            budget := some a, unbudgeted := some r, residual := some b, reason := row.reason,\n            identity := row.identity };\n        if b.hi \u2264 0 then current\n        else\n          if 0 < b.lo then\n            { output := current.output, density := current.density, pressure := current.pressure,\n              precision := current.precision, budget := current.budget, unbudgeted := current.unbudgeted,\n              residual := current.residual, reason := some \"entropy-budget-exceeded\", identity := current.identity }\n          else\n            CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual\u271d row boundsAt\n              { output := current.output, density := current.density, pressure := current.pressure,\n                precision := current.precision, budget := current.budget, unbudgeted := current.unbudgeted,\n                residual := current.residual, reason := last.reason, identity := current.identity }\n              further",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive :\n    Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192\n      Sort u_1) \u2192\n  (x : Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n    (Unit \u2192 motive none) \u2192 ((a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (a, r, b))) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.eq_1": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.eq_1",
+      "raw_type": "\u2200\n  (motive :\n    Option\n        (Prod CFDLean.Exec.E1.Interval.Dyadic (Prod CFDLean.Exec.E1.Interval.Dyadic CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n      Sort u_1)\n  (h_1 : Unit \u2192 motive none)\n  (h_2 : (a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (Prod.mk a (Prod.mk r b)))),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1\u271d motive none h_1 h_2) (h_1 Unit.unit)",
+      "root": true,
+      "type": "\u2200\n  (motive :\n    Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192\n      Sort u_1)\n  (h_1 : Unit \u2192 motive none) (h_2 : (a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (a, r, b))),\n  (match none with\n    | none => h_1 ()\n    | some (a, r, b) => h_2 a r b) =\n    h_1 ()",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.eq_2": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.eq_2",
+      "raw_type": "\u2200\n  (motive :\n    Option\n        (Prod CFDLean.Exec.E1.Interval.Dyadic (Prod CFDLean.Exec.E1.Interval.Dyadic CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n      Sort u_1)\n  (a r b : CFDLean.Exec.E1.Interval.Dyadic) (h_1 : Unit \u2192 motive none)\n  (h_2 : (a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (Prod.mk a (Prod.mk r b)))),\n  Eq\n    (CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1\u271d motive (some (Prod.mk a (Prod.mk r b))) h_1\n      h_2)\n    (h_2 a r b)",
+      "root": true,
+      "type": "\u2200\n  (motive :\n    Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192\n      Sort u_1)\n  (a r b : CFDLean.Exec.E1.Interval.Dyadic) (h_1 : Unit \u2192 motive none)\n  (h_2 : (a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (a, r, b))),\n  (match some (a, r, b) with\n    | none => h_1 ()\n    | some (a, r, b) => h_2 a r b) =\n    h_2 a r b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.splitter": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive :\n    Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192\n      Sort u_1) \u2192\n  (x : Option (CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n    (Unit \u2192 motive none) \u2192 ((a r b : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (some (a, r, b))) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_3",
+      "raw_type": null,
+      "root": true,
+      "type": "(p : \u2115) \u2192\n  (motive : CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p \u2192 Sort u_1) \u2192\n    (x : CFDLean.Exec.E1.Interval.Eval p \u00d7 CFDLean.Exec.E1.Interval.Eval p) \u2192\n      ((budget unbudgeted : CFDLean.Exec.E1.Interval.Eval p) \u2192 motive (budget, unbudgeted)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.CFDLean.Exec.FV.Contracts.EulerHO.searchReconstructionResidual.match_5",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : List \u2115 \u2192 Sort u_1) \u2192\n  (x : List \u2115) \u2192 (Unit \u2192 motive []) \u2192 ((p : \u2115) \u2192 (further : List \u2115) \u2192 motive (p :: further)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.eq_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.eq_1",
+      "raw_type": "\u2200 {\u03b5 : Type u_1} {\u03b1 : Type u_2} (motive : Except \u03b5 \u03b1 \u2192 Sort u_3) (err : \u03b5) (h_1 : (err : \u03b5) \u2192 motive (Except.error err))\n  (h_2 : (v : \u03b1) \u2192 motive (Except.ok v)), Eq (Except.map.match_1 motive (Except.error err) h_1 h_2) (h_1 err)",
+      "root": true,
+      "type": "\u2200 {\u03b5 : Type u_1} {\u03b1 : Type u_2} (motive : Except \u03b5 \u03b1 \u2192 Sort u_3) (err : \u03b5) (h_1 : (err : \u03b5) \u2192 motive (Except.error err))\n  (h_2 : (v : \u03b1) \u2192 motive (Except.ok v)),\n  (match Except.error err with\n    | Except.error err => h_1 err\n    | Except.ok v => h_2 v) =\n    h_1 err",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.eq_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.eq_2",
+      "raw_type": "\u2200 {\u03b5 : Type u_1} {\u03b1 : Type u_2} (motive : Except \u03b5 \u03b1 \u2192 Sort u_3) (v : \u03b1) (h_1 : (err : \u03b5) \u2192 motive (Except.error err))\n  (h_2 : (v : \u03b1) \u2192 motive (Except.ok v)), Eq (Except.map.match_1 motive (Except.ok v) h_1 h_2) (h_2 v)",
+      "root": true,
+      "type": "\u2200 {\u03b5 : Type u_1} {\u03b1 : Type u_2} (motive : Except \u03b5 \u03b1 \u2192 Sort u_3) (v : \u03b1) (h_1 : (err : \u03b5) \u2192 motive (Except.error err))\n  (h_2 : (v : \u03b1) \u2192 motive (Except.ok v)),\n  (match Except.ok v with\n    | Except.error err => h_1 err\n    | Except.ok v => h_2 v) =\n    h_2 v",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.splitter": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b5 : Type u_1} \u2192\n  {\u03b1 : Type u_2} \u2192\n    (motive : Except \u03b5 \u03b1 \u2192 Sort u_3) \u2192\n      (x : Except \u03b5 \u03b1) \u2192 ((err : \u03b5) \u2192 motive (Except.error err)) \u2192 ((v : \u03b1) \u2192 motive (Except.ok v)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck.0.Except.map.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution.0.CFDLean.Exec.FV.Contracts.EulerHO.Inside": {
       "axioms": [
@@ -652053,6 +653438,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.attempts",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.problem",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.cell",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.face",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.external",
@@ -654395,6 +655781,56 @@
       "root": true,
       "type": "Type",
       "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.isDirect"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect",
+      "raw_type": null,
+      "root": true,
+      "type": "{q : \u2115} \u2192 CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode q \u2192 Bool",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.allDirect._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial.0.CFDLean.Exec.FV.Contracts.EulerHO.cellRow": {
       "axioms": [
@@ -702831,23 +704267,23 @@
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_4": {
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_4",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_4._boxed": {
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_4._boxed",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_2._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -704481,28 +705917,6 @@
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
-      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell.spec_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.physicalSampleAudit.spec_1": {
       "axioms": [],
       "direct": [],
@@ -704586,6 +706000,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport",
       "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.sampleWeights.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold.spec_0._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -723747,7 +725205,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1243,
+  "catalog_entries": 1257,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
     "CFDLean.Exec.FV1D.burgers_stepArray_refines",
@@ -724341,5 +725799,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1243
+  "raw_types_checked": 1257
 }
