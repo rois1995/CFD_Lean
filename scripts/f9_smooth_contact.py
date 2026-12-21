@@ -121,7 +121,12 @@ if __name__ == "__main__":
     parser.add_argument("reconstruction", choices=("first-order", "muscl", "weno-js5"))
     parser.add_argument("--correction", choices=("epo", "blend", "check"))
     parser.add_argument("--dt", type=float, required=True)
+    parser.add_argument("--spatial", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(make_case(args.dimension, args.size, args.reconstruction,
-                                                args.correction, args.dt)) + "\n")
+    if args.spatial and args.dimension != 2:
+        parser.error("--spatial requires dimension 2")
+    case = make_case(args.dimension, args.size, args.reconstruction, args.correction, args.dt)
+    if args.spatial:
+        case["evidence"]["kind"] = "f9-spatial-v1"
+    args.output.write_text(json.dumps(case) + "\n")

@@ -111,7 +111,7 @@ jobs:
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_spatial.py --install "$product" --evidence "$receipts/spatial"
           options=()
           if [[ "$CANDIDATE_BRANCH" == feat/f09-integrate ]]; then options+=(--require-complete); fi
-          python3 .github/scripts/f9_native_inventory.py . "$receipts" "${options[@]}" > "$receipts/selector-coverage.json"
+          PYTHONPATH=scripts python3 .github/scripts/f9_native_inventory.py . "$receipts" --install "$product" "${options[@]}" > "$receipts/selector-coverage.json"
       - name: Upload the installed stage receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -121,6 +121,8 @@ jobs:
             ${{ runner.temp }}/f9-receipts/revision.txt
             ${{ runner.temp }}/f9-receipts/selector-coverage.json
             ${{ runner.temp }}/f9-receipts/**/receipt.json
+            ${{ runner.temp }}/f9-receipts/selector-refusals/*.json
+            ${{ runner.temp }}/f9-product/share/cfdlean/f9/*.json
             ${{ runner.temp }}/f9-receipts/spatial/overlap-*.json
             ${{ runner.temp }}/f9-receipts/**/f9-trace.json
           if-no-files-found: warn

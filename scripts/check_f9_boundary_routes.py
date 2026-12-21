@@ -20,7 +20,9 @@ REGIMES = {
     "subsonic": (1/4, {"subsonic-inflow", "subsonic-outflow"}),
     "supersonic": (2, {"supersonic-inflow", "supersonic-outflow"}),
 }
-ROWS = tuple(product((1, 2), REGIMES, ("check", "epo", "blend")))
+ROWS = tuple(product((1, 2), REGIMES, ("check", "epo", "blend"), ("muscl", "weno-js5")))
+WENO_EPO_REFUSALS = {1: {"pressure": 6, "reflected": 6, "supersonic": 1},
+                    2: {"pressure": 0, "reflected": 0, "supersonic": 0}}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -54,11 +56,11 @@ def check_refused_selectors(install, target):
     (target / "receipt.json").write_bytes(canonical({"refused_selectors": observed}))
 
 
-def fixture_name(dimension, regime, correction):
-    return f"f9-bc-{dimension}d-{regime}-{correction}"
+def fixture_name(dimension, regime, correction, method):
+    return f"f9-bc-{dimension}d-{regime}-{correction}-{method}"
 
 
-def case_for(dimension, regime, correction):
+def case_for(dimension, regime, correction, method="muscl"):
     velocity = [REGIMES[regime][0]] + [0] * (dimension - 1)
     if regime in {"subsonic", "supersonic"}:
         outlet_pressure = 9/8 if regime == "subsonic" and correction == "check" else 1
@@ -71,13 +73,15 @@ def case_for(dimension, regime, correction):
         patches += [patch("south", "symmetry"), patch("north", "symmetry")]
     mesh = (line_mesh({"domain": ("0", "1"), "cells": 8}) if dimension == 1 else
             indexed_mesh((8, 8), (("0", "1"), ("0", "1"))))
+    scheme = {"reconstruction": method, "correction": correction, "rusanov_speed": "endpoints"}
+    if method == "muscl":
+        scheme["limiter"] = "vanleer"
     return {
         "schema_version": dimension, "model": {"name": "euler", "gamma": 1.5},
         "mesh": mesh,
         "initial_condition": {"fields": fields("if x >= 3/8 and x < 5/8 then 9/8 else 1", 1, velocity)},
         "boundary_condition": {"kind": "euler-physical-v2", "patches": patches},
-        "scheme": {"reconstruction": "muscl", "limiter": "vanleer", "correction": correction,
-                   "rusanov_speed": "endpoints"},
+        "scheme": scheme,
         "time": {"policy": "fixed", "integrator": "fe", "dt": 1/4096, "steps": 1, "cfl_max": 1/8},
         "evidence": {"kind": "f9-stage-v1"},
     }
@@ -116,15 +120,25 @@ def check_transfers(config, stage):
 
 
 def check_install(install, target):
-    for dimension, regime, correction in ROWS:
-        name = fixture_name(dimension, regime, correction)
-        work = target / name
+    refused = {}
+    for dimension, regime, correction, method in ROWS:
+        name = fixture_name(dimension, regime, correction, method)
+        work = (target / "boundary-refusals" if method == "weno-js5" and correction == "epo"
+                and regime in WENO_EPO_REFUSALS[dimension] else target) / name
         work.mkdir(parents=True)
         binary = install / "bin" / f"fv{dimension}d"
         case = install / "share/cfdlean/f9" / f"{name}.json"
         command = partial(invoke, binary, work, deadline=monotonic() + 600)
         output = work / "run"
         config = json.loads(case.read_bytes())
+        if work.parent != target:
+            record = command(case, "--output", output, status=2)
+            assert record["reason"] == "entropy-budget-exceeded"
+            assert record["step"] == record["fe_label"] == 0
+            assert record["incidence"] == WENO_EPO_REFUSALS[dimension][regime]
+            assert not (output / "f9-trace.json").exists()
+            refused[name] = record | {"case_sha256": digest_path(case), "executable_sha256": digest_path(binary)}
+            continue
         assert command(case, "--output", output)["status"] == "complete"
         assert command(case, "--f9-verify", output)["status"] == "verified"
         trace_file = output / "f9-trace.json"
@@ -139,7 +153,7 @@ def check_install(install, target):
         if dimension == 2:
             expected = expected | {"symmetry"}
         assert check_transfers(config, stage) == expected
-        if regime == "subsonic" and correction == "check":
+        if regime == "subsonic" and correction == "check" and method == "muscl":
             face = next(face for face in stage["boundary"] if face["patch"] == "east")
             node, = face["nodes"]
             realized = node["realized"]
@@ -163,3 +177,4 @@ def check_install(install, target):
                    "case_sha256": run["case_sha256"], "trace_sha256": trace["trace_sha256"],
                    "executed_selectors": executed_keys(config, trace, decoded)}
         (work / "receipt.json").write_bytes(canonical(receipt))
+    (target / "boundary-refusals/receipt.json").write_bytes(canonical(refused))

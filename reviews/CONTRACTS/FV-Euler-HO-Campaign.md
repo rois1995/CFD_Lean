@@ -90,10 +90,13 @@ at step 50. The equal-time two-step-size comparison remains open.
 
 ## Physical branches and refusal controls
 
-The installed tests cover both dimensions with MUSCL, the checked
+The installed tests cover both dimensions with MUSCL and WENO-JS5, the checked
 endpoints policy and FE. Pressure and reflected walls, symmetry and
 both pairs of open regimes are exercised with each of `check`,
-`epo` and `blend`. The oracle derives the branch from the actual
+`epo` and `blend`. Forty-two cases captured and replayed. Six
+WENO/EPO cases with the pressure wall, reflected wall or supersonic
+open data refused the mean entropy budget at their recorded first
+stage. Their refusals are retained separately. The oracle derives the branch from the actual
 owner trace, checks every used exterior sample, and recalculates
 the physical flux. The subsonic outlet control requires pressure
 `9/8` in the momentum term while energy retains the owner pressure.
@@ -105,7 +108,7 @@ inventory expands expected obligations from the source separately.
 The cumulative branch requires complete receipt coverage. The
 15 original staged cases exercised 32 of 61,872 conditional adapter
 obligations. Including the 24 physical branch controls brings the
-observed positive tuple count to 74. The installed limiter and
+observed positive tuple count to 107. The installed limiter and
 first-order correction guards cover 17 of the 43 explicit F9
 refusal keys on both drivers. Neither set fills the full matrix.
 
@@ -115,3 +118,24 @@ budget or a subcell CFL guard at the initial stage. On the unchanged
 F8 vortex inputs at 8×8 the F9 EPO MUSCL trajectory reached the
 ordinary trace limit at step 50 with exact exterior data and step
 51 with ambient data. These are resource exhaustion outcomes.
+
+## Regenerate a refinement input
+
+From a writable directory outside the checkout, set `source` to the
+source tree and `prefix` to an isolated build installation. The compiler
+and the generator are development tools. Capture and replay use the
+installed executable.
+
+```sh
+python3 "$source/scripts/f9_smooth_contact.py" 2 32 weno-js5 --correction epo \
+  --dt 0.00048828125 --spatial --output contact.json
+"$prefix/bin/fv2d" --case contact.json --f9-spatial --output contact
+"$prefix/bin/fv2d" --case contact.json --f9-verify contact
+```
+
+Generate matching `first-order` inputs without a correction choice to
+measure active transfers. The independent `first_visit`,
+`spatial_row` and `resolved_slopes` tools compare the actual
+density transfers with the analytic derivative and the frozen
+thresholds. For a common-time comparison they are paired with the
+actual executed clocks from `f9_temporal_contact.py`.

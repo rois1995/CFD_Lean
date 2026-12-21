@@ -1,6 +1,7 @@
 """Reconcile native stage receipts with independently derived F9 selector obligations."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -15,7 +16,33 @@ def selected_candidate_paths(receipts):
         yield path
 
 
-def native_keys(receipts):
+def check_trace(receipt_path, receipt, product, executables):
+    from check_f9_installed import canonical, decoded, digest_path
+    from f9_executed_keys import executed_keys
+
+    name = receipt["case"]
+    case_path = product / "share/cfdlean/f9" / (name + ".json")
+    case = json.loads(case_path.read_bytes())
+    trace_path = receipt_path.parent / "run/f9-trace.json"
+    trace = json.loads(trace_path.read_bytes())
+    bound = trace["run"]
+    for field, digest in (("case_sha256", digest_path(case_path)),
+                          ("executable_sha256", executables[case["schema_version"]])):
+        if receipt[field] != bound[field] or bound[field] != digest:
+            raise ValueError(f"{receipt_path}: {field} does not match the trace and installation")
+    payload_sha = hashlib.sha256(canonical(bound)).hexdigest()
+    if trace["trace_sha256"] != payload_sha or receipt["trace_sha256"] not in (payload_sha, digest_path(trace_path)):
+        raise ValueError(f"{receipt_path}: selector evidence does not bind the trace")
+    if receipt["executed_selectors"] != executed_keys(case, trace, decoded):
+        raise ValueError(f"{receipt_path}: reported selectors differ from verified trace visits")
+
+
+def native_keys(receipts, product=None):
+    executables = {}
+    if product is not None:
+        for dimension in (1, 2):
+            with (product / "bin" / f"fv{dimension}d").open("rb") as binary:
+                executables[dimension] = hashlib.file_digest(binary, "sha256").hexdigest()
     keys = set()
     for path in selected_candidate_paths(receipts):
         receipt = json.loads(path.read_bytes())
@@ -28,6 +55,8 @@ def native_keys(receipts):
             digest = receipt[field]
             if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
                 raise ValueError(f"{path}: malformed {field}")
+        if product is not None:
+            check_trace(path, receipt, product, executables)
         keys.update(observed)
     if not keys:
         raise ValueError("no installed F9 selector receipts")
@@ -43,12 +72,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("receipts", type=Path)
+    parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"] for row in classified(args.root, json.loads(catalog.read_bytes()))
                   if row["disposition"] == "adapter-missing"}
-    coverage = report(obligation, native_keys(args.receipts))
+    coverage = report(obligation, native_keys(args.receipts, args.install))
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"
     refused = json.loads(refused_path.read_bytes())["refused_selectors"]
