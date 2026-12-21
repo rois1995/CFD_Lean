@@ -69,11 +69,9 @@ def prepareBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.me
         return (inside, outside, ⟨highSamples, highSamples, #[], none⟩)
     let stepExact ← (exactWord step).mapError fail
     let output := Fixed2D.advanceFromTransfers c.mesh.native c.mesh.nativeTopology model 1 step u low.inside low.outside
-    let seed : NativeForward c.mesh (IntegratedFace c.mesh.cells q (InteriorNode ChosenSpeed))
-        (IntegratedFace c.mesh.cells q (BoundaryNode ChosenSpeed)) (PhysicalSamples NativeState q) :=
-      ⟨label, time, u, lowInside, lowOutside, Vector.replicate c.mesh.cells 0, output, lowSamples⟩
-    let data ← (prepareWeakBudget c seed).mapError fail
-    let baseline ← (checkWeakMeans data (weakBudgetCeilings data stepExact weights)).mapError
+    let data ← (prepareWeakBudget c u output lowInside lowOutside lowSamples).mapError fail
+    let lowBudget := weakBudgetCache data stepExact weights
+    let baseline ← (checkWeakMeans data lowBudget.ceiling).mapError
       fun (cell, problem) =>
         let reason := if problem.reason.startsWith "interval-inconclusive" then problem.reason ++ "-blend-low-order"
           else "blend-low-order-" ++ problem.reason

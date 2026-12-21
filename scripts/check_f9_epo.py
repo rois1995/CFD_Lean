@@ -15,6 +15,7 @@ EPO_CASES = (
     (1, "f9-epo-outlet-equality", None),
     (1, "f9-epo-periodic-line", "f9-periodic-line"),
     (1, "f9-epo-muscl-line", "f9-periodic-line"),
+    (2, "f9-epo-periodic-affine", "f9-periodic-affine"),
     (2, "f9-epo-physical-sheared", "f9-physical-graded-sheared"),
     (2, "f9-epo-muscl-sheared", "f9-physical-graded-sheared"),
 )
