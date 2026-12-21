@@ -32,6 +32,12 @@ import CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget
 import CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection
 import CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy
 import CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance
+import CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution
 import CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial

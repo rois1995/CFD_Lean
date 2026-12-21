@@ -185,6 +185,7 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
 
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
+    from check_f9_blend import stage_cases as stage_blend_cases
     from check_f9_epo import EPO_CASES, stage_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
@@ -200,6 +201,7 @@ def stage(destination, binaries):
     for path in fixtures.values():
         shutil.copy2(path, cases)
     stage_cases(cases)
+    stage_blend_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
@@ -220,10 +222,12 @@ def check_f8_selectors(install, target):
 
 
 def check_install(install, target):
+    from check_f9_blend import check_install as check_blend
     from check_f9_epo import check_install as check_epo
 
     check_f8_selectors(install, target)
     check_epo(install, target)
+    check_blend(install, target)
     window = target / "mobile-shock-1d"
     legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
     changed = json.loads(legacy_case.read_bytes())

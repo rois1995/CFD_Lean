@@ -38,15 +38,12 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
     Except StageFailure (EpoLedger c.mesh.cells) := do
   let fail (problem : FaceFailure) : StageFailure := ⟨problem, stage.label, none, false⟩
   let step ← (exactWord dt).mapError fail
-  let native : NativeForward c.mesh (IntegratedFace c.mesh.cells q (InteriorNode (Option PhysicalSpeedSelection)))
-      (IntegratedFace c.mesh.cells q (BoundaryNode (Option PhysicalSpeedSelection))) (PhysicalSamples NativeState q) :=
-    ⟨stage.label, stage.time, stage.input, stage.inside, stage.outside, stage.rates, stage.output,
-      stage.prepared.applied⟩
   let model := CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma)
   let guard ← (checkEpoOccurrences c sites (physicalSpeed policy c.gammaExact model) lobatto weights
     stage.prepared.applied stage.inside stage.outside step).mapError fun (cell, problem) =>
       ⟨problem, stage.label, cell, false⟩
-  let data ← (prepareWeakBudget c native).mapError fail
+  let data ← (prepareWeakBudget c stage.input stage.output stage.inside stage.outside
+    stage.prepared.applied).mapError fail
   let cache := weakBudgetCache data step weights
   let accepted ← (checkWeakMeans data cache.ceiling).mapError fun (cell, problem) =>
     ⟨problem, stage.label, some cell.val, false⟩

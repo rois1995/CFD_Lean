@@ -1,6 +1,6 @@
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed
-import CFDLean.Exec.FV.Contracts.EulerHO.EpoStage
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution
 import Driver
 
 /-! Case-selected physical execution through a single stage and scatter implementation. -/
@@ -73,15 +73,18 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let weights := tableauTransferWeights (stageTableau requested.method)
   let select := physicalSpeed requested.scheme.speed c.gammaExact
   let epo := requested.scheme.correction == .epo
+  let blend := requested.scheme.correction == .blend
   let quadrature := sampleWeights c.dimension q lobatto
   if epo && epoRange.isNone then throw (refuse "missing-epo-stencil")
-  let prepare (ledger : EpoLedger c.mesh.cells) := match epoRange.filter (fun _ => epo) with
-    | some range => prepareEpoStage c sites lift select integrate quadrature range ledger
-    | none => fun model label time u => do
-      let (inside, outside, samples) ← preparePhysicalFaces c sites lift select integrate model label time u
-      return (inside, outside, ⟨samples, samples, #[]⟩)
+  let prepare (step : Option Float) (ledger : EpoLedger c.mesh.cells) :=
+    if blend then prepareBlendStage c sites lift select integrate quadrature lobatto step
+    else match epoRange.filter (fun _ => epo) with
+      | some range => prepareEpoStage c sites lift select integrate quadrature range ledger
+      | none => fun model label time u => do
+        let (inside, outside, samples) ← preparePhysicalFaces c sites lift select integrate model label time u
+        return (inside, outside, ⟨samples, samples, #[], none⟩)
   let inspect (ledger : EpoLedger c.mesh.cells) (time : Float) (u : Cells Float c.mesh.cells) :=
-    prepareNativeForward c (prepare ledger) IntegratedFace.access IntegratedFace.access 0 time u
+    prepareNativeForward c (prepare none ledger) IntegratedFace.access IntegratedFace.access 0 time u
   let forwardLedger dt ledger stage :=
     if epo then advanceEpoLedger c quadrature sites lobatto requested.scheme.speed dt ledger stage
     else .ok ledger
@@ -133,8 +136,8 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     unless dt.isFinite && dt > 0 && nextTime.isFinite && nextTime > time do
       throw ⟨i, ⟨{ reason := "physical-time-stagnation" }, 0, none, false⟩⟩
     let dtExact ← (exactWord dt).mapError fun problem => ⟨i, ⟨problem, 0, none, false⟩⟩
-    let ((out, nextLedger), visits) ← (nativeStepWithPayload c prepare IntegratedFace.access IntegratedFace.access
-      forwardLedger blendLedger time dt cflMax tableau u ledger cache).mapError (fun stage => ⟨i, stage⟩)
+    let ((out, nextLedger), visits) ← (nativeStepWithPayload c (prepare (some dt)) IntegratedFace.access IntegratedFace.access
+      forwardLedger blendLedger time dt cflMax tableau u ledger (if blend then none else cache)).mapError (fun stage => ⟨i, stage⟩)
     let receipt (label : Nat) : Json :=
       ((nextLedger.visits.find? (fun row => row.1 == label)).map (·.2)).getD .null
     let mut stageRows := #[]
@@ -159,6 +162,12 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
           ((recorded.setObjVal! "raw_sample_observations" raw).setObjVal!
             "epo_factors" (.arr samples.corrections)).setObjVal! "epo_stage_checks" (receipt stage.label)
           else recorded
+        let row ← match samples.blendEvidence with
+          | none => pure row
+          | some proof => do
+            unless (proof.getObjVal? "candidate_words").toOption == some (statesJson stage.output) do
+              throw (fail { reason := "blend-update-disagrees-with-scatter" })
+            pure (row.setObjVal! "face_blend_checks" proof)
         stageRows := stageRows.push row
         let some weight := weights[stage.label]? | throw (fail { reason := "missing-tableau-weight" })
         transfers := transfers.push (weight, stage.outside.map (·.transfer))
@@ -207,7 +216,6 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
 def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
     Except PhysicalRunFailure Json := do
   let c := requested.config
-  if requested.scheme.correction == .blend then throw (refuse "unavailable-f9-correction")
   match requested.scheme.reconstruction with
   | .firstOrder =>
     let sites ← (if c.dimension == 1 then PhysicalSites.line c.mesh

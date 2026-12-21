@@ -154,7 +154,6 @@ def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) 
     let kind ← (evidence.req "kind").mapError refusal
     let _ ← (CaseFile.choice (evidence.at "kind") ["f9-stage-v1"] kind).mapError refusal
   let scheme ← ((root.req "scheme").bind decodeSchemeOptions).mapError refusal
-  if scheme.correction == .blend then throw (refusal "unavailable-f9-correction")
   let (method, schedule) ← ((root.req "time").bind decodeSchedule).mapError refusal
   let input ← (inputJson root method schedule).mapError refusal
   let result ← if dimension == 1 then periodicLine input scheme method schedule

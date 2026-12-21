@@ -137,17 +137,18 @@ structure WeakBudgetData (c : PhysicalConfig) (q : Nat) where
   outsideTransfer : Cells ℚ c.mesh.outside
 
 def prepareWeakBudget {q : Nat} {E : Type} (c : PhysicalConfig)
-    (stage : NativeForward c.mesh (IntegratedFace c.mesh.cells q (InteriorNode E))
-      (IntegratedFace c.mesh.cells q (BoundaryNode E)) (PhysicalSamples NativeState q)) :
-    Except FaceFailure (WeakBudgetData c q) := do
-  let input ← decodedCells stage.input
-  let output ← decodedCells stage.output
+    (before after : Cells Float c.mesh.cells)
+    (inside : Values (IntegratedFace c.mesh.cells q (InteriorNode E)) c.mesh.inside)
+    (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside)
+    (samples : PhysicalSamples NativeState q) : Except FaceFailure (WeakBudgetData c q) := do
+  let input ← decodedCells before
+  let output ← decodedCells after
   let sampled ← Vector.ofFnM fun i : Fin c.mesh.cells => do
-    let some x := stage.prepared.columns[i.val]? | throw { reason := "missing-sample-column" }
-    let y := stage.prepared.rows[i.val]?.map (·.toArray) |>.getD #[]
+    let some x := samples.columns[i.val]? | throw { reason := "missing-sample-column" }
+    let y := samples.rows[i.val]?.map (·.toArray) |>.getD #[]
     (recordedSampleValues (x.toArray ++ y)).mapM fun state => CartesianEuler.pack <$> exactState state
-  return ⟨input, output, sampled, ← stage.inside.mapM interiorData, ← stage.outside.mapM (exteriorData c.gamma),
-    ← decodedCells (stage.inside.map (·.transfer)), ← decodedCells (stage.outside.map (·.transfer))⟩
+  return ⟨input, output, sampled, ← inside.mapM interiorData, ← outside.mapM (exteriorData c.gamma),
+    ← decodedCells (inside.map (·.transfer)), ← decodedCells (outside.map (·.transfer))⟩
 
 private def sampleTerms (weights : Array ℚ) (samples : Array ExactState) := weights.zip samples
 
