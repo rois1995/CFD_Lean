@@ -1,6 +1,6 @@
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed
-import CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau
 import Driver
 
 /-! Case-selected physical execution through a single stage and scatter implementation. -/
@@ -105,10 +105,15 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let select := physicalSpeed requested.scheme.speed c.gammaExact
   let epo := requested.scheme.correction == .epo
   let blend := requested.scheme.correction == .blend
+  let reconstructionBlend := requested.scheme.correction == .blendReconstruction
+  let speed := requested.scheme.speed.elim "legacy-endpoints" (·.name)
   let quadrature := sampleWeights c.dimension q lobatto
   if epo && epoRange.isNone then throw (refuse "missing-epo-stencil")
   let prepare (step : Option Float) (ledger : EpoLedger c.mesh.cells) :=
     if blend then prepareBlendStage c sites lift select integrate quadrature lobatto step
+    else if reconstructionBlend then
+      prepareReconstructionBlendStage c sites lift select integrate quadrature lobatto step
+        (fun evidence => (speed, speedEvidence evidence))
     else match epoRange.filter (fun _ => epo) with
       | some range => prepareEpoStage c sites lift select integrate quadrature range ledger
       | none => fun model label time u => do
@@ -120,7 +125,11 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     if epo then advanceEpoLedger c quadrature sites lobatto requested.scheme.speed dt ledger stage
     else .ok ledger
   let blendLedger label a left b right output :=
-    if epo then blendEpoLedger c requested.method label a left b right output else .ok right.2
+    if epo then blendEpoLedger c requested.method label a left b right output
+    else if reconstructionBlend then do
+      let record ← reconstructionCombination c requested.method label left.1 right.1 output
+      return { right.2 with visits := right.2.visits.push (label, record) }
+    else .ok right.2
   unless requested.initial.toArray.all (fun u =>
       admissibleFloat c.gamma u && (exactState u).toOption.any (admissibleQ c.gammaExact)) do
     throw (refuse "inadmissible-initial-state")
@@ -150,6 +159,19 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   unless count ≤ 256 do throw (refuse "physical-step-scope")
   let adaptiveTarget := options.bind fun options =>
     match options.schedule with | .adaptive t => some t | _ => none
+  let planningRecord (id step : Nat) (kind : String) (prepared : NativePrepared c.mesh
+      (IntegratedFace c.mesh.cells q (InteriorNode (Option PhysicalSpeedSelection)))
+      (IntegratedFace c.mesh.cells q (BoundaryNode (Option PhysicalSpeedSelection)))
+      (RadialSelection (q := q))) :=
+    let unavailable := (prepared.context.blendEvidence.bind fun row =>
+      (row.getObjVal? "high_failure").toOption).getD .null
+    Json.mkObj [("id", toJson id), ("kind", toJson kind), ("step", toJson step),
+      ("label", toJson prepared.label), ("time_word", toJson (CaseFile.word prepared.time)),
+      ("input_sha256", toJson (CaseFile.Sha256.hash (statesJson prepared.input).compress.toUTF8)),
+      ("rate_words", toJson (prepared.rates.toArray.map CaseFile.word)), ("high_failure", unavailable)]
+  let mut plans := #[]
+  if reconstructionBlend && adaptiveTarget.isNone then
+    if let some prepared := first then plans := plans.push (planningRecord 0 0 "fixed-initial" prepared)
   for i in [:count] do
     if adaptiveTarget.any (· ≤ time) then break
     let mut cache := if i == 0 then first else none
@@ -164,12 +186,17 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
         unless rate.isFinite && 0 ≤ rate do throw ⟨i, ⟨{ reason := "invalid-planned-stage-rate" }, 0, none, false⟩⟩
         cache := some current
         pure (F7Driver.adaptiveDt options plan time rate)
+    let mut planRef := if !reconstructionBlend || plans.isEmpty then none else some 0
+    if reconstructionBlend && adaptiveTarget.isSome then
+      let some prepared := cache | throw (refuse "missing-adaptive-reconstruction-plan")
+      planRef := some plans.size
+      plans := plans.push (planningRecord plans.size i "adaptive-step" prepared)
     let nextTime := time + dt
     unless dt.isFinite && dt > 0 && nextTime.isFinite && nextTime > time do
       throw ⟨i, ⟨{ reason := "physical-time-stagnation" }, 0, none, false⟩⟩
     let dtExact ← (exactWord dt).mapError fun problem => ⟨i, ⟨problem, 0, none, false⟩⟩
     let ((out, nextLedger), visits) ← (nativeStepWithPayload c (prepare (some dt)) IntegratedFace.access IntegratedFace.access
-      forwardLedger blendLedger time dt cflMax tableau u ledger (if blend then none else cache)).mapError (fun stage => ⟨i, stage⟩)
+      forwardLedger blendLedger time dt cflMax tableau u ledger (if blend || reconstructionBlend then none else cache)).mapError (fun stage => ⟨i, stage⟩)
     let receipt (label : Nat) : Json :=
       ((nextLedger.visits.find? (fun row => row.1 == label)).map (·.2)).getD .null
     let mut stageRows := #[]
@@ -199,19 +226,32 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
           | some proof => do
             unless (proof.getObjVal? "candidate_words").toOption == some (statesJson stage.output) do
               throw (fail { reason := "blend-update-disagrees-with-scatter" })
-            pure (row.setObjVal! "face_blend_checks" proof)
+            if reconstructionBlend then
+              let visit ← (proof.getObjVal? "visit").mapError fun reason => fail { reason }
+              let recorded := (row.setObjVal! "raw_column_samples" (nodeGroupWords samples.raw.columns))
+                |>.setObjVal! "raw_row_samples" (nodeGroupWords samples.raw.rows)
+              pure (recorded.setObjVal! "reconstruction_blend" (visit.setObjVal! "plan_ref" (toJson planRef)))
+            else
+              pure (row.setObjVal! "face_blend_checks" proof)
         stageRows := stageRows.push row
         let some weight := weights[stage.label]? | throw (fail { reason := "missing-tableau-weight" })
         transfers := transfers.push (weight, stage.outside.map (·.transfer))
       | .blend label output =>
         let row := Json.mkObj [
           ("label", toJson label), ("kind", toJson "blend"), ("output_words", statesJson output)]
-        stageRows := stageRows.push (if epo then row.setObjVal! "epo_stage_checks" (receipt label) else row)
+        let row := if epo then row.setObjVal! "epo_stage_checks" (receipt label)
+          else if reconstructionBlend then row.setObjVal! "combination_entropy_check" (receipt label) else row
+        stageRows := stageRows.push row
     let budget ← (nativeComponentLedger c u out dtExact transfers).mapError fun problem =>
       ⟨i, ⟨problem, 0, none, false⟩⟩
     let record := Json.mkObj [
       ("step", toJson i), ("time_word", toJson (CaseFile.word time)), ("dt_word", toJson (CaseFile.word dt)),
       ("next_time_word", toJson (CaseFile.word nextTime)), ("components", budget), ("stages", .arr stageRows)]
+    let record ← if reconstructionBlend then do
+      let total ← (reconstructionStepTotal c requested.method dtExact stageRows budget).mapError fun reason =>
+        ⟨i, ⟨{ reason }, 0, none, false⟩⟩
+      pure (record.setObjVal! "reconstruction_blend_total" total)
+    else pure record
     if requested.expansion == some i then
       expandedStep := some record
     let record ← if requested.profile == .compact then do
@@ -239,7 +279,6 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
       Json.mkObj [("kind", toJson time.policy), ("cfl_word", toJson (CaseFile.word time.cfl)),
         ("cfl_max_word", toJson (CaseFile.word time.cflMax)), ("planned_count", toJson plan.count),
         ("planned_dt_word", toJson (plan.dt.map CaseFile.word))]
-  let speed := requested.scheme.speed.elim "legacy-endpoints" (·.name)
   let exact ← (reference time).mapError refuse
   let body := Json.mkObj [
     ("dimension", toJson c.dimension), ("mesh_sha256", toJson (CaseFile.Sha256.hash (meshConfigJson c).compress.toUTF8)),
@@ -253,6 +292,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     ("initial_words", statesJson requested.initial), ("final_words", statesJson u),
     ("sampled_reference", exact.getD .null), ("steps", .arr log)]
   let body := if musclClosure.isEmpty then body else body.setObjVal! "muscl_closure" (.arr musclClosure)
+  let body := if reconstructionBlend then body.setObjVal! "reconstruction_blend_plans" (.arr plans) else body
   return ⟨body, expandedStep⟩
 
 def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
@@ -273,7 +313,8 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         (epoRange := some (boundedLineRange c.gammaExact (.muscl line))) (musclClosure := musclClosureJson (.muscl line))
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
-      let some chart := requested.chart.orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val))
+      let some chart := requested.chart.orElse (fun _ =>
+        (c.mesh.tensorGeometry.map (·.chart.val)).orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val)))
         | throw (refuse "inapplicable-affine-chart")
       let lift ← (BoundedReconstruction.TensorLift.prepare chart false).mapError refuse
       let sites ← (PhysicalSites.tensor c.mesh chart midpointRule).mapError refuse
@@ -294,7 +335,8 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         (epoRange := some (boundedLineRange c.gammaExact line)) (musclClosure := musclClosureJson line)
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
-      let some chart := requested.chart.orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val))
+      let some chart := requested.chart.orElse (fun _ =>
+        (c.mesh.tensorGeometry.map (·.chart.val)).orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val)))
         | throw (refuse "inapplicable-affine-chart")
       let lift ← (BoundedReconstruction.TensorLift.prepare chart weno).mapError refuse
       if weno then

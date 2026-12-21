@@ -14,3 +14,15 @@ private def limit (candidate : FaceFactors 2 0) : Except String Unit :=
 #guard (match faceFactorPass limit (fun factors _ => limit factors) (.error "invalid low-order seed") with
   | .error "invalid low-order seed" => true
   | _ => false)
+
+private def observedLimit (candidate : FaceFactors 2 0) : Except String (Except String Unit × Nat) :=
+  .ok (limit candidate, 0)
+
+private def fatalFirstRefinement (candidate : FaceFactors 2 0) (_ : CFDLean.Exec.FV.Indexed2D.Face 2 0) :
+    Except String (Except String Unit × Nat) :=
+  if candidate.interior[0] == 1/2 then .error "fatal data at refinement"
+  else observedLimit candidate
+
+#guard (match faceFactorPassObserving observedLimit fatalFirstRefinement (.ok ()) id with
+  | .error "fatal data at refinement" => true
+  | _ => false)

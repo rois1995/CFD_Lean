@@ -46,7 +46,7 @@ class PhysicalSelectorInventory(unittest.TestCase):
         from collections import Counter
 
         self.assertEqual(Counter(row["disposition"] for row in rows), {
-            "adapter-missing": 63072, "available": 56, "premise-violated": 47, "prerequisite": 41472,
+            "adapter-missing": 78048, "available": 56, "premise-violated": 47, "prerequisite": 51840,
         })
         declared = {row["id"] for row in rows}
         refusals = {row["id"] for row in rows if row["disposition"] == "premise-violated"}

@@ -82,6 +82,11 @@ def proposed_keys(root):
         line, = re.findall(rf"^def {decl} : List String := \[([^]]+)\]", schema, re.M)
         return re.findall(r'"([^"]+)"', line)
 
+    decoder = (root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
+    corrections = names(decoder, "Correction.name", "structure Scheme")
+    if len(corrections) != len(set(corrections)) or "none" not in corrections:
+        raise ValueError("unrecognized correction selector")
+    corrections = tuple("legacy" if c == "none" else c for c in corrections)
     methods = schema_list("integrators")
     limiters = schema_list("limiters")
     reconstructions = set(re.findall(
@@ -144,8 +149,8 @@ def proposed_keys(root):
             choices = limiters if scheme == "muscl" else ("na",)
             # With first-order traces radial scaling is the identity and
             # blending has no high-order transfer. Count the baseline once.
-            corrections = ("legacy",) if scheme == "first-order" else ("epo", "blend", "check", "legacy")
-            for limiter, correction in product(choices, corrections):
+            applicable = ("legacy",) if scheme == "first-order" else corrections
+            for limiter, correction in product(choices, applicable):
                 keys.add(".".join(("euler", geometry, shape, branch, "rusanov", scheme,
                                   limiter, correction, policy, method, schedule, "f9-stage-v1")))
     return keys
@@ -187,6 +192,7 @@ REQUIRED_CONTROLS = {
     "correction:epo": {"active-radial-factor", "mean-over-budget"},
     "correction:check": {"raw-euler-check-refuses", "historic-check-word-parity"},
     "correction:blend": {"shared-face-factor", "simultaneous-cell-budget"},
+    "correction:blend-reconstruction": set(["shared-face-factor", "reconstruction-moment-budget", "paired-entropy-transfer", "actual-probe-prefix", "rounded-tableau-ledger"]),
 }
 
 REQUIRED_CLAIMS = {
@@ -196,6 +202,7 @@ REQUIRED_CLAIMS = {
     "correction:epo": {"F9-RADIAL"},
     "correction:check": {"F9-QUADRATURE", "F9-REPLAY"},
     "correction:blend": {"F9-BLEND"},
+    "correction:blend-reconstruction": set(["F9-BLEND-RECON-BUDGET", "F9-BLEND-RECON-FE", "F9-BLEND-RECON-SSP", "F9-BLEND-RECON-NATIVE"]),
 }
 
 

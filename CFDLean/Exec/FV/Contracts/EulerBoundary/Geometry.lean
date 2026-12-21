@@ -235,6 +235,14 @@ private theorem checkedAreaClosure (mesh : Mesh2D.Mesh ℚ n ni nb)
   Prod.ext ((areaScatter_component mesh Prod.fst i).symm.trans (closed i).1)
     ((areaScatter_component mesh Prod.snd i).symm.trans (closed i).2)
 
+/-- Validate closure using the ordered incidence scatter, independently of a chart. -/
+def checkAreaClosure (mesh : Mesh2D.Mesh ℚ n ni nb) :
+    Option (PLift (∀ i, incidenceAreaSum mesh i = (0, 0))) :=
+  let x := scatterAreaComponent mesh Prod.fst
+  let y := scatterAreaComponent mesh Prod.snd
+  if closed : ∀ i : Fin n, x[i] = 0 ∧ y[i] = 0 then some ⟨checkedAreaClosure mesh closed⟩
+  else none
+
 structure CheckedGeometry (mesh : Mesh2D.Mesh ℚ n ni nb) (quad : Fin n → Quad)
     (samples : Fin nb → Point) where
   ownerSide : Fin ni → Fin 4

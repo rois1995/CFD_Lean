@@ -1,6 +1,7 @@
 import CaseFile.IndexedTopology
 import CaseFile.Mesh
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Line
+import CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame
 import CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution
 import CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence
 
@@ -42,6 +43,41 @@ structure PolygonGeometry {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) where
   prescribed : Values (Option Point) nb
   checked : CheckedPolygonGeometry mesh vertices.get prescribed.get
 
+structure LogicalTensorGeometry (n ni nb : Nat) where
+  frame : Option QuadFrame
+  cornerOffsets : Values (Fin 4) n
+  mesh : Mesh2D.Mesh ℚ n ni nb
+  quad : QuadGeometry mesh
+  chart : { chart : AffineChart // chart.check quad.vertices.toArray = true }
+
+def LogicalTensorGeometry.physicalPoint {n ni nb : Nat} (data : LogicalTensorGeometry n ni nb)
+    (q : Point) : Point :=
+  data.frame.elim q (·.toPhysical q)
+
+def LogicalTensorGeometry.rawSide {n ni nb : Nat} (data : LogicalTensorGeometry n ni nb)
+    (cell : Fin n) (side : Fin 4) : Fin 4 :=
+  side + data.cornerOffsets[cell]
+
+theorem affine_chart_partition {n ni nb : Nat} (geom : LogicalTensorGeometry n ni nb)
+    (cell : Fin n) (side : Fin 4) :
+    let inside := (List.finRange ni).flatMap fun f =>
+      let edge := geom.mesh.interior[f]
+      [(edge.owner, geom.quad.checked.ownerSide f), (edge.neighbor, geom.quad.checked.neighborSide f)]
+    let outside := (List.finRange nb).map fun f => (geom.mesh.boundary[f].1, geom.quad.checked.outsideSide f)
+    let raw := fun (site : Fin n × Fin 4) => (site.1, geom.rawSide site.1 site.2)
+    ((inside ++ outside).map raw).count (raw (cell, side)) = 1 := by
+  let raw := fun (site : Fin n × Fin 4) => (site.1, geom.rawSide site.1 site.2)
+  have injective : Function.Injective raw := by
+    rintro ⟨i, a⟩ ⟨j, b⟩ eq
+    have same : i = j := congrArg (fun site : Fin n × Fin 4 => site.1) eq
+    subst j
+    have label : a + geom.cornerOffsets[i] = b + geom.cornerOffsets[i] :=
+      congrArg (fun site : Fin n × Fin 4 => site.2) eq
+    exact Prod.ext rfl (add_right_cancel label)
+  dsimp only
+  rw [List.count_map_of_injective _ raw injective (cell, side)]
+  exact geom.quad.checked.partition cell side
+
 structure PhysicalMesh where
   cells : Nat
   inside : Nat
@@ -59,6 +95,7 @@ structure PhysicalMesh where
   exactLineFaces : Array ℚ := #[]
   quadGeometry : Option (QuadGeometry exact) := none
   polygonGeometry : Option (PolygonGeometry exact) := none
+  tensorGeometry : Option (LogicalTensorGeometry cells inside outside) := none
 
 structure Window where
   firstFace : Nat
@@ -182,15 +219,44 @@ private def indexedPolygonMesh (geometry : Obj) (records : CaseFile.Indexed.Reco
   unless samples.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
   return ⟨records.cells.size, records.faces.size, records.boundaries.size, mesh, exact,
     (fun i => (checked.volumes i).2.1), checked.closure, none, none, centres, samples, tags, #[], #[],
-    none, some ⟨native, vertices, prescribed, checked⟩⟩
+    none, some ⟨native, vertices, prescribed, checked⟩, none⟩
 
-private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner allowPolygon : Bool) : D PhysicalMesh := do
+private def quadCheckReason : GeometryRefusal → String
+  | .invalidCell => "invalid-boundary-cell"
+  | .duplicateIncidence => "duplicate-boundary-incidence"
+  | .interiorOrientation | .boundaryOrientation => "boundary-orientation-mismatch"
+  | .incompleteIncidences => "incomplete-boundary-incidences"
+
+private def logicalTensor {n ni nb : Nat} (raw : Values (Values Point 4) n)
+    (mesh : Mesh2D.Mesh ℚ n ni nb) (sample : Option (Values Point nb)) :
+    D (LogicalTensorGeometry n ni nb) := do
+  let normalize (points : Values (Values Point 4) n) :=
+    points.mapM legacyQuadOffset
+  let (frame, mesh, logical, offsets) ← match normalize raw with
+    | some offsets => pure (none, mesh, raw, offsets)
+    | none => do
+      let some first := raw.toArray[0]? | throw "inapplicable-affine-chart"
+      let frame := QuadFrame.fromQuad first
+      unless 0 < frame.determinant do throw "inapplicable-affine-chart"
+      let logical := raw.map (·.map frame.toLogical)
+      let some offsets := normalize logical | throw "inapplicable-affine-chart"
+      pure (some frame, frame.pullMesh mesh, logical, offsets)
+  let ordered := Vector.zipWith cyclicQuad logical offsets
+  let samples := sample.elim (mesh.boundary.map fun (owner, area) =>
+    ownerMidpoint ordered[owner].get area) (·.map (fun p => frame.elim p (·.toLogical p)))
+  let quad ← (QuadGeometry.check mesh ordered samples).mapError quadCheckReason
+  let some chart := inferAffineChart quad.vertices.toArray | throw "inapplicable-affine-chart"
+  return ⟨frame, offsets, mesh, quad, chart⟩
+
+private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner allowPolygon : Bool)
+    (allowTensor : Bool := false) : D PhysicalMesh := do
   if allowPolygon then checkPolygonBudget geometry limit
   else if limit != 256 then
     let cells ← (← geometry.req "cells").getArr?
     unless cells.size ≤ limit do throw "physical-mesh-scope"
   let records ← readRecords geometry (sampleCentres := !copyOwner)
-  let polygon := allowPolygon && !hasQuadShape records
+  let oldOrdered := if allowPolygon || allowTensor then hasQuadShape records else true
+  let polygon := allowPolygon && !oldOrdered
   unless records.cells.size ≤ limit && (polygon ||
     (records.faces.size ≤ 4 * records.cells.size && records.boundaries.size ≤ 4 * records.cells.size)) do
     throw "physical-mesh-scope"
@@ -205,19 +271,28 @@ private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner allowPolygon :
   let rational ← vertices.mapM fun v => v.mapM areaWords
   let centres := vertices.map fun v =>
     ((v[0].1 + v[1].1 + v[2].1 + v[3].1)/4, (v[0].2 + v[1].2 + v[2].2 + v[3].2)/4)
+  if allowTensor && !oldOrdered then
+    let sample ← if copyOwner then pure none else some <$> indexedSamples geometry records.boundaries.size
+    let tensor ← logicalTensor rational exact (sample.map Prod.snd)
+    let tags ← indexedTags records copyOwner
+    let sampling := sample.elim (tensor.quad.samples.map fun q =>
+      let p := tensor.physicalPoint q
+      (physicalFloat p.1, physicalFloat p.2)) Prod.fst
+    let Decidable.isTrue positive := (inferInstance : Decidable (∀ i : Fin records.cells.size, 0 < exact.volume[i]))
+      | throw "invalid-boundary-cell"
+    let some closed := checkAreaClosure exact | throw "incomplete-boundary-incidences"
+    unless sampling.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
+    return ⟨records.cells.size, records.faces.size, records.boundaries.size, mesh, exact,
+      positive, closed.down, some vertices, some rational, centres, sampling, tags, #[], #[], none, none, some tensor⟩
   let (samples, exactSamples) ← if copyOwner then do
     let points := exact.boundary.map fun (owner, area) => ownerMidpoint rational[owner].get area
     pure (points.map fun (x, y) => (physicalFloat x, physicalFloat y), points)
   else indexedSamples geometry records.boundaries.size
   let tags ← indexedTags records copyOwner
-  let quad ← (QuadGeometry.check exact rational exactSamples).mapError fun
-    | .invalidCell => "invalid-boundary-cell"
-    | .duplicateIncidence => "duplicate-boundary-incidence"
-    | .interiorOrientation | .boundaryOrientation => "boundary-orientation-mismatch"
-    | .incompleteIncidences => "incomplete-boundary-incidences"
+  let quad ← (QuadGeometry.check exact rational exactSamples).mapError quadCheckReason
   return ⟨records.cells.size, records.faces.size, records.boundaries.size, mesh, exact,
     (fun i => (quad.checked.volumes i).2.1), quad.checked.closure,
-    some vertices, some rational, centres, samples, tags, #[], #[], some quad, none⟩
+    some vertices, some rational, centres, samples, tags, #[], #[], some quad, none, none⟩
 
 private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
   let count : Nat ← natAtLeast (geometry.at "cells") 1 (← geometry.req "cells")
@@ -242,7 +317,7 @@ private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
   let tags ← fitSize 2 (← array (geometry.at "patches") (← geometry.req "patches") str)
   return ⟨n+1, n, 2, lineRecords n dx, exact,
     (fun i => by simpa [exact, lineRecords] using positive), closed, none, none,
-    centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray, none, none⟩
+    centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray, none, none, none⟩
 
 /-- The selected grading defines the exact physical edges, and each native
 location and width is rounded from that geometry. -/
@@ -280,7 +355,7 @@ private def gradedBoundedMesh (geometry : Obj) (grading : Grading)
     (physicalFloat ((physical[i.castSucc] + physical[i.succ])/2), 0)
   let tags ← fitSize 2 (← array (geometry.at "patches") (← geometry.req "patches") str)
   return ⟨n+1, n, 2, native, exact, positive, closed, none, none, centres, #v[(lo, 0), (hi, 0)],
-    tags, edges.toArray, physical.toArray, none, none⟩
+    tags, edges.toArray, physical.toArray, none, none, none⟩
 
 private def readField (scope : Expr.Scope) (path : String) (value : Json) : D Expr.Expr :=
   match value with
@@ -367,7 +442,7 @@ structure PhysicalHeader extends PhysicalConfig where
   initialScope : Expr.Scope
 
 private def decodeHeader (dimension : Nat) (root : Obj) (boundaryKind : String)
-    (indexedLimit : Nat) (allowPolygon : Bool) : D PhysicalHeader := do
+    (indexedLimit : Nat) (allowPolygon : Bool) (allowTensor : Bool := false) : D PhysicalHeader := do
   let version ← natAtLeast (root.at "schema_version") 1 (← root.req "schema_version")
   unless version == dimension && (dimension == 1 || dimension == 2) do throw "physical-schema-version"
   let _ ← (root.get? "description").mapM (str (root.at "description"))
@@ -393,7 +468,7 @@ private def decodeHeader (dimension : Nat) (root : Obj) (boundaryKind : String)
       let grading ← (geometry.get? "grading").elim (pure Grading.uniform) (decodeGrading names)
       gradedBoundedMesh geometry grading (constants.map (·.value))
     else boundedMesh geometry
-    else indexedMesh geometry indexedLimit copyOwner allowPolygon
+    else indexedMesh geometry indexedLimit copyOwner allowPolygon allowTensor
   let keys := if copyOwner then ["kind"] else ["kind", "patches"]
   let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") keys
   let _ ← choice (boundary.at "kind") [boundaryKind] (← boundary.req "kind")
@@ -419,6 +494,10 @@ def decodePhysicalHeaderWithLimit (dimension : Nat) (root : Obj) (boundaryKind :
 def decodeFirstOrderStageHeader (dimension : Nat) (root : Obj) (boundaryKind : String)
     (indexedLimit : Nat) : D PhysicalHeader :=
   decodeHeader dimension root boundaryKind indexedLimit true
+
+def decodeTensorStageHeader (dimension : Nat) (root : Obj) (boundaryKind : String)
+    (indexedLimit : Nat) : D PhysicalHeader :=
+  decodeHeader dimension root boundaryKind indexedLimit false true
 
 def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) : D PhysicalHeader :=
   decodePhysicalHeaderWithLimit dimension root boundaryKind 256

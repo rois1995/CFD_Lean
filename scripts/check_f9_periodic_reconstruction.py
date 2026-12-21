@@ -13,6 +13,7 @@ from check_f9_blend import inspect as inspect_blend
 from check_f9_epo import inspect as inspect_epo
 from check_f9_installed import ROOT, TOL, canonical, check_samples, close, decoded, digest_path, invoke
 from check_f9_muscl_closure import expected_for_cell
+from check_f9_reconstruction_blend import check_trace as inspect_reconstruction_blend
 from check_f9_periodic_first_order import GRADINGS, PLANAR
 from check_f9_schedule_routes import LABELS, SCHEDULES, check_clocks
 from check_f9_speed_routes import POLICIES, check_stage
@@ -30,7 +31,7 @@ def rows(geometries, tableaux=LABELS):
     limiters, = re.findall(r'^def limiters : List String := \[([^\]]+)\]', schema, re.M)
     orders = [("muscl", limiter) for limiter in re.findall(r'"([^"]+)"', limiters)]
     orders.append(("weno-js5", "na"))
-    return product(geometries, orders, ("legacy", "check", "epo", "blend"), POLICIES, tableaux, SCHEDULES)
+    return product(geometries, orders, ("legacy", "check", "epo", "blend", "blend-reconstruction"), POLICIES, tableaux, SCHEDULES)
 
 
 def name_for(geometry, order, correction, speed, integrator, schedule):
@@ -133,7 +134,7 @@ def check_install(install, target, group):
             for visit in step["stages"]:
                 if visit["kind"] == "forward":
                     changed |= check_samples_at_visit(case, body, visit)
-                    if correction != "blend":
+                    if correction not in ("blend", "blend-reconstruction"):
                         check_stage(visit, body["mesh"], gamma, speed, case["time"]["cfl_max"], decoded(step["dt_word"]))
         assert changed
         checks.append("effective-slope" if method == "muscl" else "interior-sample")
@@ -141,6 +142,9 @@ def check_install(install, target, group):
             factors, defects = inspect_blend(case, trace)
             assert factors and defects
             checks.extend(("shared-face-factor", "simultaneous-cell-budget"))
+        elif correction == "blend-reconstruction":
+            inspect_reconstruction_blend(case, trace)
+            checks.extend(("shared-face-factor", "reconstruction-moment-budget", "paired-entropy-transfer"))
         elif correction == "epo":
             if any(0 < factor < 1 for factor in inspect_epo(case, body)):
                 checks.append("active-radial-factor")

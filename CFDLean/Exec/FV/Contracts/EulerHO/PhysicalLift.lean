@@ -38,26 +38,35 @@ def gaussRule : Values (Float × Float) 3 :=
     let p := (CaseFile.gaussRule 3)[i.val]!
     (p.1 / 2, p.2 / 2)
 
+private def framePoint (frame : QuadFrame) (q : Area Float) : Area Float :=
+  ((physicalFloat frame.origin.1 + physicalFloat frame.column.1*q.1) +
+      physicalFloat frame.row.1*q.2,
+    (physicalFloat frame.origin.2 + physicalFloat frame.column.2*q.1) +
+      physicalFloat frame.row.2*q.2)
+
 private def chartFace {n q : Nat} (chart : AffineChart) (rule : Values (Float × Float) q)
-    (cell : Fin n) (axis : ChartAxis) (upper : Bool) (area : Area Float) :
+    (cell : Fin n) (axis : ChartAxis) (upper : Bool) (area : Area Float) (frame : Option QuadFrame) :
     Except String (FaceNodes n q) := do
-  let locations ← rule.mapM fun node =>
-    (chart.facePoint physicalFloat cell.val axis upper node.1).elim (.error "missing-face-node") Except.ok
+  let locations ← rule.mapM fun node => do
+    let some point := chart.facePoint physicalFloat cell.val axis upper node.1 | throw "missing-face-node"
+    return frame.elim point (framePoint · point)
   unless locations.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
   return ⟨⟨cell, axis, upper, none⟩, area, locations, rule.map Prod.snd⟩
 
 def PhysicalSites.tensor {q : Nat} (mesh : PhysicalMesh) (chart : AffineChart)
     (rule : Values (Float × Float) q) : Except String (PhysicalSites mesh q) := do
+  let layout := mesh.tensorGeometry.elim mesh.exact (·.mesh)
+  let frame := mesh.tensorGeometry.bind (·.frame)
   let interior ← Vector.ofFnM fun f : Fin mesh.inside => do
-    let edge := mesh.exact.interior[f]
+    let edge := layout.interior[f]
     let some (axis, upper) := chart.interiorSide edge.owner.val edge.neighbor.val edge.area
       | throw "invalid-chart-interior"
-    let nodes ← chartFace chart rule edge.owner axis upper mesh.native.interior[f].area
+    let nodes ← chartFace chart rule edge.owner axis upper mesh.native.interior[f].area frame
     return (nodes, nodes.owner.opposite edge.neighbor)
   let boundary ← Vector.ofFnM fun f : Fin mesh.outside => do
-    let (owner, area) := mesh.exact.boundary[f]
+    let (owner, area) := layout.boundary[f]
     let some (axis, upper) := chart.boundarySide owner.val area | throw "invalid-chart-boundary"
-    chartFace chart rule owner axis upper mesh.native.boundary[f].2
+    chartFace chart rule owner axis upper mesh.native.boundary[f].2 frame
   return ⟨interior, boundary⟩
 
 def PhysicalSites.line (mesh : PhysicalMesh) : Except String (PhysicalSites mesh 1) := do
@@ -106,6 +115,19 @@ def PhysicalSites.indexedMidpoint (mesh : PhysicalMesh) : Except String (Physica
         let owner := mesh.exact.interior[f].owner
         (polygonEdge polygons.vertices[owner] (geometry.interior f).1).midpoint)
       (fun f => asSide mesh.exact.boundary[f].1 (geometry.exterior f).val)
+  if let some tensor := mesh.tensorGeometry then
+    let geometry := tensor.quad.checked
+    let side (cell : Fin mesh.cells) (index : Fin 4) : Side mesh.cells :=
+      if index.val % 2 == 0 then ⟨cell, .alongRows, index.val == 2, none⟩
+      else ⟨cell, .alongColumns, index.val == 1, none⟩
+    return indexedPointSites mesh
+      (fun f =>
+        let edge := mesh.exact.interior[f]
+        (side edge.owner (geometry.ownerSide f), side edge.neighbor (geometry.neighborSide f)))
+      (fun f =>
+        let owner := mesh.exact.interior[f].owner
+        tensor.physicalPoint (edgeOf tensor.quad.vertices[owner].get (geometry.ownerSide f)).midpoint)
+      (fun f => side mesh.exact.boundary[f].1 (geometry.outsideSide f))
   let some quad := mesh.quadGeometry | throw "missing-physical-vertices"
   let geometry := quad.checked
   let asSide (cell : Fin mesh.cells) (edge : Fin 4) : Side mesh.cells :=

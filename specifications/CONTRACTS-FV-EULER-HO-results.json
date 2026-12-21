@@ -488,6 +488,141 @@
       "open_obligation": "Prove the general affine transformation and run rotated nonconstant MUSCL and WENO with a wrong-chart refusal.",
       "exact_real": "The structured-chart claim remains open.",
       "native_binary64": "Current unsupported oblique high-order requests refuse at the chart or geometry check."
+    },
+    {
+      "id": "F9-BLEND-RECON-BUDGET",
+      "stage": "9D",
+      "claim": "Decoded reconstruction allowance with exact moment correction",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Admissible mean and nodes, positive normalized weights, checked decoded moment.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-FE",
+      "stage": "9D",
+      "claim": "Shared conservative face factor with a signed local entropy comparison",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Positive physical volumes, complete paired incidences, admissible outputs and accepted cell inequalities.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-SSP",
+      "stage": "9D",
+      "claim": "Signed reconstruction allowance through the actual SSP tableau",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Applicable tableau, checked FE budgets, weighted actual rounded combinations and boundary transfers.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-NATIVE",
+      "stage": "9D",
+      "claim": "Installed endpoints, probe provenance, external charges and independent replay",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Versioned ordinary, compact or spatial evidence and exact case, geometry and binary identities.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-CAMPAIGN",
+      "stage": "9D",
+      "claim": "Four-level contact accuracy, activity against both references, and common-time controls",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "The inputs, resource caps, error norms and thresholds frozen in the v7 amendment.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
     }
   ]
 }

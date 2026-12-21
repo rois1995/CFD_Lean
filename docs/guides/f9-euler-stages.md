@@ -61,6 +61,41 @@ The historical physical profile uses `euler-physical-v1` and
 for its guarantees and measurement-window controls. Its empirical and
 certified evidence strings retain their historical dispatch.
 
+## Reconstruction-budget face blending
+
+Set `scheme.correction = "blend-reconstruction"` to try the reconstructed
+transfers under the entropy allowance of the raw reconstruction.
+The paired entropy transfer uses the same oriented face and factor as
+the conserved transfer. The cell comparator uses the full tentative
+update and the signed transfer at every incident face. Its allowance
+subtracts the exact decoded mean-moment correction from the entropy
+gap. The low endpoint uses the same quadrature and must pass a
+zero-credit check before any candidate factor is admitted.
+
+Use the same native command and replay contract as other F9 selectors.
+The examples from the installed F9 test package can be run outside the
+source tree.
+
+```sh
+case="$prefix/share/cfdlean/f9/f9-reconstruction-blend-1d-muscl-f9-stage-v1.json"
+"$prefix/bin/fv1d" --case "$case" --output run-blend
+"$prefix/bin/fv1d" --case "$case" --f9-verify run-blend
+```
+
+A successful replay returns `status: "verified"` and
+`level: "binary64-replay"`. The version 1 `reconstruction_blend` entry
+in each forward stage records the requested and applied mode, both
+endpoints, the actual factors, the checked cell bounds, the trial
+comparisons and the contributions for each patch.
+An all-zero selection records `status: "fallback"` and
+`applied: "first-order"`, including the reason.
+The step totals include the signed patch entropy transfer and the
+effect of rounding the SSP combinations. These bounds apply to the
+recorded states and transfers. A positive entropy upper bound permits
+an increase. The `blend` selector continues to apply the original
+comparison with the first-order entropy ledger. See the
+[reconstruction-budget contract](../../specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md).
+
 ## Compact stage traces
 
 Select `evidence.kind = "f9-stage-compact-v1"` for a smaller trace

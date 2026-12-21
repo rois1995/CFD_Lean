@@ -11,39 +11,39 @@ open Mesh2D (Values)
 
 abbrev BlendFace (c : PhysicalConfig) := Indexed2D.Face c.mesh.inside c.mesh.outside
 
-private abbrev Incidence (c : PhysicalConfig) := BlendFace c × Bool
-private abbrev Rows (c : PhysicalConfig) := Values (Array (Incidence c)) c.mesh.cells
+abbrev BlendIncidence (c : PhysicalConfig) := BlendFace c × Bool
+abbrev BlendIncidenceRows (c : PhysicalConfig) := Values (Array (BlendIncidence c)) c.mesh.cells
 
-private def appendIncidence {c : PhysicalConfig} (rows : Rows c) (cell : Fin c.mesh.cells)
-    (event : Incidence c) : Rows c :=
+private def appendIncidence {c : PhysicalConfig} (rows : BlendIncidenceRows c) (cell : Fin c.mesh.cells)
+    (event : BlendIncidence c) : BlendIncidenceRows c :=
   rows.set cell (rows[cell].push event)
 
-private def incidenceRows (c : PhysicalConfig) : Rows c :=
+private def incidenceRows (c : PhysicalConfig) : BlendIncidenceRows c :=
   let mesh := c.mesh.native
-  let inside := Fin.foldl c.mesh.inside (fun (rows : Rows c) f =>
+  let inside := Fin.foldl c.mesh.inside (fun (rows : BlendIncidenceRows c) f =>
     let record := mesh.interior[f]
     appendIncidence (appendIncidence rows record.owner (.inl f, false)) record.neighbor (.inl f, true))
     (Vector.replicate c.mesh.cells #[])
   Fin.foldl c.mesh.outside (fun rows f =>
     appendIncidence rows mesh.boundary[f].1 (.inr f, false)) inside
 
-private def sumRow {c : PhysicalConfig} {S : Type} (add sub : S → S → S)
-    (zero : S) (transfer : BlendFace c → S) (row : Array (Incidence c)) : S :=
+def sumBlendRow {c : PhysicalConfig} {S : Type} (add sub : S → S → S)
+    (zero : S) (transfer : BlendFace c → S) (row : Array (BlendIncidence c)) : S :=
   row.foldl (fun saved (face, incoming) => if incoming then sub saved (transfer face)
     else add saved (transfer face)) zero
 
 private theorem appendIncidence_related {c : PhysicalConfig} {S : Type} (add sub : S → S → S)
-    (zero : S) (transfer : BlendFace c → S) (rows : Rows c) (values : Values S c.mesh.cells)
-    (cell : Fin c.mesh.cells) (event : Incidence c)
-    (related : ∀ i : Fin c.mesh.cells, sumRow add sub zero transfer rows[i] = values[i]) :
-    ∀ i : Fin c.mesh.cells, sumRow add sub zero transfer (appendIncidence rows cell event)[i] =
+    (zero : S) (transfer : BlendFace c → S) (rows : BlendIncidenceRows c) (values : Values S c.mesh.cells)
+    (cell : Fin c.mesh.cells) (event : BlendIncidence c)
+    (related : ∀ i : Fin c.mesh.cells, sumBlendRow add sub zero transfer rows[i] = values[i]) :
+    ∀ i : Fin c.mesh.cells, sumBlendRow add sub zero transfer (appendIncidence rows cell event)[i] =
       (values.set cell (if event.2 then sub values[cell] (transfer event.1)
                            else add values[cell] (transfer event.1)))[i] := by
   intro i
   by_cases same : i.val = cell.val
   · have eq : i = cell := Fin.ext same
     subst i
-    simpa [appendIncidence, Vector.getElem_set, sumRow, Array.foldl_push] using
+    simpa [appendIncidence, Vector.getElem_set, sumBlendRow, Array.foldl_push] using
       congrArg (fun v => if event.2 then sub v (transfer event.1) else add v (transfer event.1)) (related cell)
   · simpa [appendIncidence, Vector.getElem_set, same, Ne.symm same] using related i
 
@@ -55,7 +55,7 @@ private theorem incidenceRows_refines {c : PhysicalConfig} {S : Type} (add sub :
     let ordered := indexed.orderedFaces.foldl
       (fun values face => Internal.updateIncidentCells add sub idx values face (transfer face))
       (Vector.replicate indexed.cells.size zero)
-    sumRow add sub zero transfer (incidenceRows c)[cell] = ordered[idx.slot cell] := by
+    sumBlendRow add sub zero transfer (incidenceRows c)[cell] = ordered[idx.slot cell] := by
   let mesh := c.mesh.native
   let inside (v : Values S c.mesh.cells) (f : Fin c.mesh.inside) :=
     let record := mesh.interior[f]
@@ -65,15 +65,15 @@ private theorem incidenceRows_refines {c : PhysicalConfig} {S : Type} (add sub :
     let owner := mesh.boundary[f].1
     v.set owner (add v[owner] (transfer (.inr f)))
   let initial : Values S c.mesh.cells := Vector.replicate c.mesh.cells zero
-  let relation (rows : Rows c) (values : Values S c.mesh.cells) :=
-    ∀ i : Fin c.mesh.cells, sumRow add sub zero transfer rows[i] = values[i]
+  let relation (rows : BlendIncidenceRows c) (values : Values S c.mesh.cells) :=
+    ∀ i : Fin c.mesh.cells, sumBlendRow add sub zero transfer rows[i] = values[i]
   have followed : relation (incidenceRows c)
       (Fin.foldl c.mesh.outside outside (Fin.foldl c.mesh.inside inside initial)) := by
     unfold incidenceRows
     refine Multidimensional.finFoldl_related (rel := relation) _ _ _ _ ?_ ?_
     · refine Multidimensional.finFoldl_related (rel := relation) _ _ _ _ ?_ ?_
       · intro i
-        simp [sumRow, initial]
+        simp [sumBlendRow, initial]
       · intro f rows values prior
         let record := mesh.interior[f]
         let ownerRows := appendIncidence rows record.owner (.inl f, false)
@@ -103,7 +103,7 @@ private theorem incidenceRows_refines {c : PhysicalConfig} {S : Type} (add sub :
   simpa [inside, outside, initial, Indexed2D.cellIndex, bound, mesh, Fin.getElem_fin] using observed.symm
 
 structure LocalBlendBase (c : PhysicalConfig) where
-  rows : Rows c
+  rows : BlendIncidenceRows c
   input : Cells Float c.mesh.cells
   decoded : Cells ℚ c.mesh.cells
   low : BlendTransfers c Float
@@ -124,29 +124,29 @@ def prepareLocalBase (c : PhysicalConfig) (u : Cells Float c.mesh.cells)
   let lowState := Fixed2D.advanceFromTransfers c.mesh.native c.mesh.nativeTopology model 1 dt u low.inside low.outside
   return ⟨incidenceRows c, u, ← decodedCells u, low, lowState, ← decodedCells lowState, dt, step⟩
 
-private def localState {c : PhysicalConfig} (data : LocalBlendBase c)
+def localBlendState {c : PhysicalConfig} (data : LocalBlendBase c)
     (transfer : BlendFace c → NativeState) (cell : Fin c.mesh.cells) : NativeState :=
   let mesh := Indexed2D.mesh c.mesh.native c.mesh.nativeTopology
   let model := CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma)
-  let flow := sumRow model.add model.sub model.zero transfer data.rows[cell]
+  let flow := sumBlendRow model.add model.sub model.zero transfer data.rows[cell]
   let operation := fvOperator (m := mesh) model 1 (fun _ _ _ => flow)
   advanceFV model operation data.dt data.dt data.input.get cell
 
 theorem localState_refines {c : PhysicalConfig} (data : LocalBlendBase c)
     (rows : data.rows = incidenceRows c) (inside : Cells Float c.mesh.inside)
     (outside : Cells Float c.mesh.outside) (cell : Fin c.mesh.cells) :
-    localState data (Indexed2D.faceValues inside.get outside.get) cell =
+    localBlendState data (Indexed2D.faceValues inside.get outside.get) cell =
       (Fixed2D.advanceFromTransfers c.mesh.native c.mesh.nativeTopology
         (CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma))
         1 data.dt data.input inside outside)[cell] := by
-  unfold localState Fixed2D.advanceFromTransfers advanceFV fvOperator
+  unfold localBlendState Fixed2D.advanceFromTransfers advanceFV fvOperator
   rw [rows]
   simp only [Fin.getElem_fin, Vector.getElem_ofFn]
   congr 2
   exact incidenceRows_refines _ _ _ _ _
 
 private def signedTransferChange {c : PhysicalConfig} (data : LocalBlendBase c)
-    (p : Nat) (incident : Incidence c) (delta : CartesianEuler.State ℚ) : Eval p :=
+    (p : Nat) (incident : BlendIncidence c) (delta : CartesianEuler.State ℚ) : Eval p :=
   let pair i := evaluateEntropyPair p (epoLogTerms p) c.gammaExact data.decoded[i] delta
   let raw := match incident.1 with
     | .inl f =>
@@ -157,7 +157,7 @@ private def signedTransferChange {c : PhysicalConfig} (data : LocalBlendBase c)
 
 private def localBudgetCheck {c : PhysicalConfig} (data : LocalBlendBase c)
     (transfer : BlendFace c → NativeState) (cell : Fin c.mesh.cells) : Except FaceFailure Unit := do
-  let next := localState data transfer cell
+  let next := localBlendState data transfer cell
   let low := data.lowState[cell]
   let original := data.rows[cell]
   unless admissibleFloat c.gamma next do throw { reason := "inadmissible-blended-update" }

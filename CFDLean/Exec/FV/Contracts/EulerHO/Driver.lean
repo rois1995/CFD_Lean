@@ -33,9 +33,10 @@ private def failure (profile : StageProfile) (reason : String) (extra : List (St
 def fail (reason : String) : IO UInt32 := failure .stage reason []
 
 private def runFailure (profile : StageProfile) (error : PhysicalRunFailure) : IO UInt32 :=
-  failure profile error.stage.problem.reason [
+  let location := error.stage.problem.node.toList.map fun j => ("node", toJson j)
+  failure profile error.stage.problem.reason ([
     ("step", toJson error.step), ("fe_label", toJson error.stage.label),
-    ("incidence", toJson error.stage.face), ("external", toJson error.stage.external)]
+    ("incidence", toJson error.stage.face), ("external", toJson error.stage.external)] ++ location)
 
 private def captureFile (directory : FilePath) : FilePath := directory / "f9-trace.json"
 

@@ -31,13 +31,36 @@ class NativeInventory(unittest.TestCase):
     def test_new_compiled_correction_cannot_disappear_from_both_lists(self):
         root = Path(__file__).resolve().parents[2]
         source = (root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
-        expected = {".".join(("euler","bounded-1d","segment","periodic","rusanov","muscl","vanleer",
-                              correction,"legacy",method,"fixed-dt","f9-stage-v1"))
-                    for correction in ("legacy","check","epo","blend") for method in ("fe","ssprk2","ssprk3")}
+        expected = proposed_keys(root)
         check_active_options(source, expected)
-        changed = source.replace('["check", "epo", "blend"]', '["check", "epo", "blend", "new-rule"]', 1)
+        changed = source.replace('"blend-reconstruction"]', '"blend-reconstruction", "new-rule"]', 1)
+        self.assertNotEqual(changed, source)
         with self.assertRaisesRegex(ValueError, "correction.*new-rule"):
             check_active_options(changed, expected)
+
+    def test_joint_amendment_census_and_double_omission(self):
+        from collections import Counter
+        from f9_amendment_inventory import derive
+        from f9_baseline_inventory import unaccounted
+
+        root = Path(__file__).resolve().parents[2]
+        affine, blend = derive(root)
+        def counts(keys):
+            return dict(Counter(key.rsplit(".", 1)[1] for key in keys))
+        self.assertEqual(counts(affine), {
+            "f9-stage-v1": 345600, "f9-stage-compact-v1": 345600, "f9-spatial-v1": 26240,
+        })
+        self.assertEqual(counts(blend), {
+            "f9-stage-v1": 14976, "f9-stage-compact-v1": 14976, "f9-spatial-v1": 512,
+        })
+        omitted = (
+            "rectangular.uniform.oblique.ordered|euler.indexed-rectangular.rectangle."
+            "subsonic-inflow.rusanov.muscl.vanleer.check.endpoints.fe.fixed-dt.f9-stage-compact-v1"
+        )
+        self.assertIn(omitted, affine)
+        retained = affine - {omitted}
+        self.assertEqual(unaccounted(affine, retained, retained),
+                         {"coverage": [omitted], "checks": [omitted]})
 
     def test_periodic_mesh_requires_independently_derived_reconstructed_cases(self):
         root = Path(__file__).resolve().parents[2]

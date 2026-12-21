@@ -16,6 +16,7 @@ structure FaceFailure where
   reason : String
   field : Option ExteriorField := none
   attempts : Array ExteriorField := #[]
+  node : Option Nat := none
   deriving Repr
 
 private def sampleReason : SampleRefusal → String
@@ -75,7 +76,7 @@ def resolveBoundary {α : Type} (gamma : ℚ) (area : Area ℚ) (owner : State �
     | .farField => ResolvedBoundary.farField <$> prepareFarField sample decode
     | .copyOwner => pure .copyOwner
   let (result, attempts) := resolved.run.run #[]
-  result.mapError fun error => ⟨sampleReason error.reason, error.field, attempts⟩
+  result.mapError fun error => ⟨sampleReason error.reason, error.field, attempts, none⟩
 
 def exactWord (value : Float) : Except FaceFailure ℚ :=
   (E1.value value).elim (.error { reason := "nonfinite-word" }) Except.ok

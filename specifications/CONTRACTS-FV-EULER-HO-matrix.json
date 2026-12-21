@@ -79,6 +79,21 @@
         "shared-face-factor",
         "simultaneous-cell-budget"
       ]
+    },
+    "correction:blend-reconstruction": {
+      "claims": [
+        "F9-BLEND-RECON-BUDGET",
+        "F9-BLEND-RECON-FE",
+        "F9-BLEND-RECON-SSP",
+        "F9-BLEND-RECON-NATIVE"
+      ],
+      "controls": [
+        "shared-face-factor",
+        "reconstruction-moment-budget",
+        "paired-entropy-transfer",
+        "actual-probe-prefix",
+        "rounded-tableau-ledger"
+      ]
     }
   },
   "boundary_contracts": {

@@ -10,7 +10,7 @@ open Mesh2D (Values)
 
 private abbrev ChosenSpeed := Option PhysicalSpeedSelection
 
-private def piecewiseConstantSamples {q n : Nat} (dimension : Nat) (lobatto : Bool) (u : Cells Float n) :
+def piecewiseConstantSamples {q n : Nat} (dimension : Nat) (lobatto : Bool) (u : Cells Float n) :
     PhysicalSamples NativeState q :=
   let column := u.toArray.map fun mean =>
     Vector.replicate q (⟨mean, if lobatto then some mean else none, mean⟩ : HighOrderNative.Samples NativeState)

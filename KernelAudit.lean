@@ -33,6 +33,14 @@ import CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection
 import CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy
 import CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure
 import CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau
+import CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame
 import CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass
 import CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial
 import CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend

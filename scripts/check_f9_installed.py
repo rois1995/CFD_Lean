@@ -195,6 +195,7 @@ def stage(destination, binaries):
     from check_f9_muscl_closure import stage_cases as stage_closure_cases
     from check_f9_periodic_first_order import stage_cases as stage_periodic_first_order_cases
     from check_f9_periodic_reconstruction import stage_cases as stage_periodic_reconstruction_cases
+    from check_f9_reconstruction_blend import stage_cases as stage_reconstruction_blend_cases
     from check_f9_polygons import stage_controls as stage_polygon_controls
     from check_f9_schedule_routes import stage_cases as stage_clock_cases
     from check_f9_speed_routes import stage_cases as stage_speed_cases
@@ -218,6 +219,7 @@ def stage(destination, binaries):
     stage_closure_cases(cases)
     stage_periodic_first_order_cases(cases)
     stage_periodic_reconstruction_cases(cases)
+    stage_reconstruction_blend_cases(cases)
     stage_clock_cases(cases)
     stage_speed_cases(cases)
     stage_compact_cases(cases)
@@ -248,11 +250,13 @@ def check_install(install, target, *, core_only=False):
     from check_f9_epo import check_install as check_epo
     from check_f9_muscl_closure import check_install as check_closure
     from check_f9_periodic_first_order import check_install as check_periodic_first_order
+    from check_f9_reconstruction_blend import check_installed as check_reconstruction_blend
     from check_f9_periodic_first_order import matrix_rows
     from check_f9_schedule_routes import check_install as check_clocks
     from check_f9_speed_routes import check_install as check_speeds
     from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
 
+    check_reconstruction_blend(install, target/"reconstruction-blend")
     check_f8_selectors(install, target)
     check_epo(install, target)
     check_blend(install, target)

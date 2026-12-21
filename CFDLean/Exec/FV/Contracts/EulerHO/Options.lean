@@ -18,7 +18,7 @@ def stageCaseSelected (text : String) : Bool :=
   (Json.parse text).toOption.any selectsStageCase
 
 inductive Correction where
-  | none | check | epo | blend
+  | none | check | epo | blend | blendReconstruction
   deriving BEq
 
 def Correction.name : Correction → String
@@ -26,6 +26,7 @@ def Correction.name : Correction → String
   | .check => "check"
   | .epo => "epo"
   | .blend => "blend"
+  | .blendReconstruction => "blend-reconstruction"
 
 structure Scheme where
   reconstruction : Reconstruction
@@ -37,7 +38,7 @@ def decodeSchemeOptions (json : Json) : D Scheme := do
   let scheme ← obj "$.scheme" json ["reconstruction", "flux", "limiter", "weno_epsilon",
     "correction", "rusanov_speed", "invariant_domain"]
   let _ ← (scheme.get? "flux").mapM (choice (scheme.at "flux") ["rusanov"])
-  let explicit ← (scheme.get? "correction").mapM (choice (scheme.at "correction") ["check", "epo", "blend"])
+  let explicit ← (scheme.get? "correction").mapM (choice (scheme.at "correction") ["check", "epo", "blend", "blend-reconstruction"])
   let legacy ← (scheme.get? "invariant_domain").mapM fun j => do
     let mode ← obj (scheme.at "invariant_domain") j ["mode"]
     choice (mode.at "mode") ["check"] (← mode.req "mode")
@@ -45,6 +46,7 @@ def decodeSchemeOptions (json : Json) : D Scheme := do
   let correction := match explicit.or legacy with
     | some "epo" => Correction.epo
     | some "blend" => .blend
+    | some "blend-reconstruction" => .blendReconstruction
     | some "check" => .check
     | _ => .none
   let reconstruction ← decodeScheme (Json.mkObj (scheme.kvs.filter fun (key, _) =>
@@ -136,9 +138,10 @@ structure PhysicalOptions where
 
 private def prepareStudyChart (header : EulerBoundary.PhysicalHeader) : D AffineChart := do
   let some vertices := header.mesh.exactVertices | throw "f9-spatial-chart-required"
-  let some chart := inferAffineChart vertices.toArray | throw "f9-spatial-chart-required"
-  unless chart.val.columns.size ≤ 129 && chart.val.rows.size ≤ 129 do throw "f9-spatial-chart-scope"
-  return chart.val
+  let some chart := (header.mesh.tensorGeometry.map (·.chart.val)).orElse
+      (fun _ => (inferAffineChart vertices.toArray).map (·.val)) | throw "f9-spatial-chart-required"
+  unless chart.columns.size ≤ 129 && chart.rows.size ≤ 129 do throw "f9-spatial-chart-scope"
+  return chart
 
 def decodePhysicalStageWith (dimension : Nat) (profile : StageProfile) (json : Json) :
     D PhysicalOptions := do
@@ -150,7 +153,13 @@ def decodePhysicalStageWith (dimension : Nat) (profile : StageProfile) (json : J
     (raw.getObjVal? "reconstruction" >>= Json.getStr?).toOption) == some "first-order"
   let header ← if profile != .spatial && firstOrder then
     EulerBoundary.decodeFirstOrderStageHeader dimension root kind profile.indexedLimit
-  else EulerBoundary.decodePhysicalHeaderWithLimit dimension root kind profile.indexedLimit
+  else
+    let validTensorRequest := profile == .spatial || (root.get? "scheme" >>= fun raw =>
+      (raw.getObjVal? "reconstruction" >>= Json.getStr?).toOption).any
+        (fun name => name == "muscl" || name == "weno-js5")
+    if dimension == 2 && validTensorRequest then
+      EulerBoundary.decodeTensorStageHeader dimension root kind profile.indexedLimit
+    else EulerBoundary.decodePhysicalHeaderWithLimit dimension root kind profile.indexedLimit
   let scheme ← decodeSchemeOptions (← root.req "scheme")
   let (method, schedule) ← decodeSchedule (← root.req "time")
   if profile == .spatial then

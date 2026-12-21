@@ -42,7 +42,7 @@ private def periodicGeometry (dimension : Nat) {n ni : Nat}
     | throw "invalid-periodic-closure"
   return ⟨n, ni, 0, mesh, exact, positive, closure, nativeVertices, exactVertices,
     centres, Vector.ofFn Fin.elim0, Vector.ofFn Fin.elim0,
-    if dimension == 1 then nativeEdges else #[], if dimension == 1 then exactEdges else #[], none, none⟩
+    if dimension == 1 then nativeEdges else #[], if dimension == 1 then exactEdges else #[], none, none, none⟩
 
 def periodicLineGeometry {n : Nat} (size : 2 ≤ n) (widths : Values Float n)
     (centres : Values Float n) : Except String PhysicalMesh := do

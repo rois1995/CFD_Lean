@@ -19,10 +19,35 @@ private def runFail (step : Nat) (reason : String) : RunFailure :=
 private def weight (method : EulerFace.Method) (label : Nat) : ℚ :=
   if method == .fe then 1 else if label == 3 then 2/3 else 1/6
 
+private def tensorGeometryJson (c : PhysicalConfig)
+    (geometry : LogicalTensorGeometry c.mesh.cells c.mesh.inside c.mesh.outside) : Json :=
+  let pair := fun (p : Area ℚ) => toJson [toString p.1, toString p.2]
+  let frame := geometry.frame.elim .null fun f =>
+    Json.mkObj [("origin", pair f.origin), ("column", pair f.column), ("row", pair f.row),
+      ("determinant", toJson (toString f.determinant))]
+  let location cell offset :=
+    Json.mkObj [("cell", toJson (Fin.val cell)), ("side", toJson (geometry.rawSide cell offset).val),
+      ("reverse_transverse_nodes", toJson (decide (offset.val ≥ 2)))]
+  let quad := geometry.quad.checked
+  Json.mkObj [("frame", frame), ("corner_offsets", toJson (geometry.cornerOffsets.toArray.map Fin.val)),
+    ("logical_volumes", toJson (geometry.mesh.volume.toArray.map toString)),
+    ("chart_shear", toJson (toString geometry.chart.val.shear)),
+    ("logical_columns", toJson (geometry.chart.val.columns.map toString)),
+    ("logical_rows", toJson (geometry.chart.val.rows.map toString)),
+    ("interior", .arr (Array.ofFn fun f : Fin c.mesh.inside =>
+      let edge := geometry.mesh.interior[f]
+      Json.mkObj [("face", toJson f.val), ("owner", location edge.owner (quad.ownerSide f)),
+        ("neighbor", location edge.neighbor (quad.neighborSide f)), ("logical_area", pair edge.area)])),
+    ("boundary", .arr (Array.ofFn fun f : Fin c.mesh.outside =>
+      let (owner, area) := geometry.mesh.boundary[f]
+      Json.mkObj [("face", toJson f.val), ("patch", toJson (c.patch f).name),
+        ("owner", location owner (quad.outsideSide f)), ("logical_area", pair area),
+        ("logical_midpoint", pair geometry.quad.samples[f])]))]
+
 def meshConfigJson (c : PhysicalConfig) : Json :=
   let mesh := c.mesh.native
   let pair := fun (a : Area Float) => [CaseFile.word a.1, CaseFile.word a.2]
-  Json.mkObj [
+  let body := Json.mkObj [
     ("dimension", toJson c.dimension),
     ("volumes", toJson (mesh.volume.toArray.map CaseFile.word)),
     ("centres", toJson (c.mesh.centres.toArray.map pair)),
@@ -34,6 +59,8 @@ def meshConfigJson (c : PhysicalConfig) : Json :=
       let (owner, area) := mesh.boundary[f]
       Json.mkObj [("owner", toJson owner.val), ("patch", toJson (c.patch f).name),
         ("area_words", toJson (pair area)), ("sample_words", toJson (pair c.mesh.sampling[f]))]))]
+  c.mesh.tensorGeometry.elim body (fun geometry =>
+    body.setObjVal! "tensor_geometry" (tensorGeometryJson c geometry))
 
 def meshJson (c : PhysicalCase) : Json := meshConfigJson c.config
 

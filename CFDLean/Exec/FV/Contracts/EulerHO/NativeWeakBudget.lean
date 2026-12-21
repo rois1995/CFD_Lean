@@ -18,7 +18,7 @@ def stateEntropy (p terms : Nat) (gamma : ℚ) (u : ExactState) : Eval p :=
   if normalizedZeroEntropy gamma u then interval p 0
   else (evaluateSampleEntropy p terms gamma u (#v[] : Values ℚ 0) #v[]).meanEntropy
 
-private theorem stateEntropy_sound (p terms : Nat) (gamma : ℚ) (u : ExactState) :
+theorem stateEntropy_sound (p terms : Nat) (gamma : ℚ) (u : ExactState) :
     (stateEntropy p terms gamma u).Fits
       (Multidimensional.physicalEulerEntropy gamma (EulerFace.castState u.get)) := by
   unfold stateEntropy
@@ -34,7 +34,7 @@ structure NodalEntropyData where
   left : ExactState
   right : ExactState
 
-private def NodalEntropyData.flux (node : NodalEntropyData) (p terms : Nat) (gamma : ℚ) : Eval p :=
+def NodalEntropyData.flux (node : NodalEntropyData) (p terms : Nat) (gamma : ℚ) : Eval p :=
   let ηL := stateEntropy p terms gamma node.left
   let ηR := stateEntropy p terms gamma node.right
   let vn (u : ExactState) := interval p (Mesh2D.Euler.normalMomentum u.get node.area / u[0])
@@ -76,7 +76,7 @@ private def faceFlux {q : Nat} (nodes : Values NodalEntropyData q) (p terms : Na
     Eval p :=
   nodes.toArray.foldl (fun total node => total + node.flux p terms gamma) 0
 
-private def decodeNode (area : Area ℚ) (weight rate : Float) (left right : NativeState) :
+def decodeNode (area : Area ℚ) (weight rate : Float) (left right : NativeState) :
     Except FaceFailure NodalEntropyData := do
   let coefficient ← exactWord rate
   let multiplier ← exactWord weight
@@ -84,7 +84,7 @@ private def decodeNode (area : Area ℚ) (weight rate : Float) (left right : Nat
   return ⟨area, coefficient, multiplier, CartesianEuler.pack (← exactState left),
     CartesianEuler.pack (← exactState right)⟩
 
-private def interiorData {n q : Nat} {E : Type} (face : IntegratedFace n q (InteriorNode E)) :
+def interiorData {n q : Nat} {E : Type} (face : IntegratedFace n q (InteriorNode E)) :
     Except FaceFailure (Values NodalEntropyData q) := do
   let area ← exactArea face.geometry.area
   Vector.ofFnM fun j : Fin q =>
@@ -106,11 +106,11 @@ private def exteriorData {n q : Nat} {E : Type} (gamma : Float)
     node.elim (.error { reason := "mixed-epo-boundary-realization" }) Except.ok
   return some decoded
 
-private def zeroDirect (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState) : Bool :=
+def zeroDirect (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState) : Bool :=
   normalizedZeroEntropy gamma owner &&
     transfer == CartesianEuler.pack (Mesh2D.Euler.physical gamma area owner.get)
 
-private theorem zeroDirect_sound (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState)
+theorem zeroDirect_sound (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState)
     (test : zeroDirect gamma area owner transfer = true) :
     boundaryEntropy gamma (EulerFace.castArea area) (EulerFace.castState owner.get)
       (EulerFace.castState transfer.get) = 0 := by

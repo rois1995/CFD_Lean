@@ -7,7 +7,7 @@ namespace CFDLean.Exec.FV.Contracts.EulerHO
 
 open EulerBoundary
 
-private def mixedTransfer (factor : ℚ) (low high : NativeState) : NativeState :=
+def mixedTransfer (factor : ℚ) (low high : NativeState) : NativeState :=
   if factor == 1 then high
   else if factor == 0 then low
   else
