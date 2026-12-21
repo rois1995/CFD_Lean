@@ -166,10 +166,15 @@ theorem lineMeans_component (coordinates : Components α S) (epsilon : α)
     rw [Vector.getElem_ofFn]
   simp only [lineMeans, Fin.getElem_fin, Vector.getElem_map, roundTrip, get, Vector.getElem_ofFn]
 
+/-- Fold the already evaluated oriented transfer at each quadrature occurrence. -/
+abbrev integratePoints {A : Type} {q : Nat} (model : Model α A S)
+    (weight : Fin q → α) (transfer : Fin q → S) : S :=
+  Fin.foldl q (fun total j => model.add total (model.scale (weight j) (transfer j))) model.zero
+
 /-- Integrate one oriented transfer, using the full face area at each quadrature point. -/
 def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
     (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
-  Fin.foldl 3 (fun total j => model.add total (model.scale quadrature[j].2 (flux area left[j] right[j]))) model.zero
+  integratePoints model (fun j => quadrature[j].2) (fun j => flux area left[j] right[j])
 
 /-- The oriented face transfers shared by the Cartesian update and its audits. -/
 def integratedTransfers (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
