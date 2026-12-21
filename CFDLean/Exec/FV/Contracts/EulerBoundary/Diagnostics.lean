@@ -102,6 +102,15 @@ private theorem pairing_fits {p : Nat} {w : CartesianEuler.State (Eval p)}
     (Eval.fitsMul (fit 2) (Eval.fitsConstant p q[2])))
     (Eval.fitsMul (fit 3) (Eval.fitsConstant p q[3]))
 
+/-- Enclose the entropy-variable pairing used by the mean transfer and tangent checks. -/
+def evaluateEntropyPair (p terms : Nat) (gamma : ℚ) (mean delta : CartesianEuler.State ℚ) : Eval p :=
+  pairing (entropyEval p terms gamma mean).gradient delta
+
+theorem evaluateEntropyPair_sound (p terms : Nat) (gamma : ℚ) (mean delta : CartesianEuler.State ℚ) :
+    (evaluateEntropyPair p terms gamma mean delta).Fits
+      (statePairing (entropyVariables gamma (EulerFace.castState mean.get)) (EulerFace.castState delta.get)) :=
+  pairing_fits delta (entropyEval_sound p terms gamma mean).2
+
 private def remainderEval {p : Nat} (before after : EntropyEval p) (u v : CartesianEuler.State ℚ) : Eval p :=
   let delta := Vector.zipWith (· - ·) v u
   after.eta - before.eta - pairing before.gradient delta

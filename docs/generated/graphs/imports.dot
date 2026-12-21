@@ -170,6 +170,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [label="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", path="CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance" [label="CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance", path="CFDLean/Exec/FV/Contracts/EulerHO/BlendBalance.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck" [label="CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck", path="CFDLean/Exec/FV/Contracts/EulerHO/BlendCellCheck.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution" [label="CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution", path="CFDLean/Exec/FV/Contracts/EulerHO/BlendExecution.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans" [label="CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans", path="CFDLean/Exec/FV/Contracts/EulerHO/BoundedMeans.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure" [label="CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure", path="CFDLean/Exec/FV/Contracts/EulerHO/BudgetEnclosure.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils" [label="CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils", path="CFDLean/Exec/FV/Contracts/EulerHO/CoordinateStencils.lean"];
@@ -178,6 +181,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerHO.Driver" [label="CFDLean.Exec.FV.Contracts.EulerHO.Driver", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.Driver", path="CFDLean/Exec/FV/Contracts/EulerHO/Driver.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences" [label="CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences", path="CFDLean/Exec/FV/Contracts/EulerHO/EpoOccurrences.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" [label="CFDLean.Exec.FV.Contracts.EulerHO.EpoStage", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.EpoStage", path="CFDLean/Exec/FV/Contracts/EulerHO/EpoStage.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass" [label="CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass", path="CFDLean/Exec/FV/Contracts/EulerHO/FaceFactorPass.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial" [label="CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial", path="CFDLean/Exec/FV/Contracts/EulerHO/NativeBlendTrial.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend" [label="CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend", path="CFDLean/Exec/FV/Contracts/EulerHO/NativeFaceBlend.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" [label="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial", path="CFDLean/Exec/FV/Contracts/EulerHO/NativeRadial.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate" [label="CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate", path="CFDLean/Exec/FV/Contracts/EulerHO/NativeSubcellRate.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget" [label="CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget", path="CFDLean/Exec/FV/Contracts/EulerHO/NativeWeakBudget.lean"];
@@ -669,6 +675,7 @@ digraph {
   "benchmarks.U4EulerCost" [label="benchmarks.U4EulerCost", layer="Benchmarks", module="benchmarks.U4EulerCost", path="benchmarks/U4EulerCost.lean"];
   "scripts.F8ReportLimit" [label="scripts.F8ReportLimit", layer="Tooling", module="scripts.F8ReportLimit", path="scripts/F8ReportLimit.lean"];
   "scripts.F9CorrectionSearchSmoke" [label="scripts.F9CorrectionSearchSmoke", layer="Tooling", module="scripts.F9CorrectionSearchSmoke", path="scripts/F9CorrectionSearchSmoke.lean"];
+  "scripts.F9FaceFactorPassSmoke" [label="scripts.F9FaceFactorPassSmoke", layer="Tooling", module="scripts.F9FaceFactorPassSmoke", path="scripts/F9FaceFactorPassSmoke.lean"];
   "scripts.F9NativeRadialSmoke" [label="scripts.F9NativeRadialSmoke", layer="Tooling", module="scripts.F9NativeRadialSmoke", path="scripts/F9NativeRadialSmoke.lean"];
   "scripts.F9NativeSubcellRateSmoke" [label="scripts.F9NativeSubcellRateSmoke", layer="Tooling", module="scripts.F9NativeSubcellRateSmoke", path="scripts/F9NativeSubcellRateSmoke.lean"];
   "scripts.F9PhysicalSpeedSmoke" [label="scripts.F9PhysicalSpeedSmoke", layer="Tooling", module="scripts.F9PhysicalSpeedSmoke", path="scripts/F9PhysicalSpeedSmoke.lean"];
@@ -1057,6 +1064,12 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Exec", target_layer="Discrete"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.EntropyBalance" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution" -> "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure" -> "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1075,6 +1088,12 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" -> "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" -> "CFDLean.Exec.FV.Contracts.EulerHO.Options" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass" -> "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend" -> "CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend" -> "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" -> "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1096,7 +1115,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" -> "CaseFile.Sample" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" -> "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" -> "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" -> "CFDLean.Exec.FV.Contracts.EulerHO.Options" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" -> "Driver" [kind="import", source_layer="Exec", target_layer="Entry points"];
@@ -2187,6 +2206,9 @@ digraph {
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerFace.Driver" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -2194,6 +2216,9 @@ digraph {
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.Driver" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -2400,6 +2425,7 @@ digraph {
   "benchmarks.U4EulerCost" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "scripts.F8ReportLimit" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9CorrectionSearchSmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.F9FaceFactorPassSmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9NativeRadialSmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9NativeSubcellRateSmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9PhysicalSpeedSmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed" [kind="import", source_layer="Tooling", target_layer="Exec"];

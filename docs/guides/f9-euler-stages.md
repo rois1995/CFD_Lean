@@ -86,3 +86,29 @@ Changing the east pressure in the equality case to 1.125 triggers
 `entropy-budget-exceeded` at cell 7. Increasing its time step to
 0.015625 with `cfl_max = 0.4` triggers `epo-subcell-cfl-exceeded` at
 cell 0 even though the ordinary stage CFL admits the step.
+
+## Conservative face blending
+
+Select `scheme.correction = "blend"` with MUSCL or WENO-JS5. The driver
+checks the complete first-order candidate against its weak entropy
+budget. It compares the complete high-order candidate against the
+first-order candidate using each candidate's own signed mean transfer.
+If that comparison fails, the factor pass visits faces in scatter order
+and rechecks the full affected cell updates. The final update is checked
+again for all cells. Each internal face has one stored applied transfer.
+
+The `face_blend_checks` stage record contains the original candidates,
+the factors and attempts, the signed local comparison and the
+global-fallback comparison on the same entropy functional. The
+global-fallback row serves as a per-stage comparison. The solver uses
+the per-face transfers.
+
+```sh
+case1="$prefix/share/cfdlean/f9/f9-blend-periodic-line.json"
+"$prefix/bin/fv1d" --case "$case1" --output run-face-blend
+"$prefix/bin/fv1d" --case "$case1" --f9-verify run-face-blend
+```
+
+At the strict first-order entropy budget, the short moving contact
+can retain the entire first-order update. The factor and effective
+transfer counts in the trace give the measured result for each case.

@@ -12,6 +12,7 @@ structure RadialSelection {q : Nat} where
   applied : PhysicalSamples NativeState q
   raw : PhysicalSamples NativeState q
   corrections : Array Json
+  blendEvidence : Option Json := none
 
 private def factorJson (cell : Nat) (chosen : CheckedFactor (fun _ => RadialTrial))
     (trials : Array (FactorTrial FaceFailure)) : Json :=
@@ -44,6 +45,6 @@ def correctPhysicalSamples {n q : Nat} (gamma : ℚ) (dimension : Nat) (weights 
       let row ← (Multidimensional.NativeReplay.fitSize q (groups.extract q (2*q))).mapError fun reason => { reason }
       rows := rows.push row
     report := report.push (factorJson cell.val selected trials)
-  return ⟨⟨columns, rows⟩, raw, report⟩
+  return ⟨⟨columns, rows⟩, raw, report, none⟩
 
 end CFDLean.Exec.FV.Contracts.EulerHO
