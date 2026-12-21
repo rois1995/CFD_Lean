@@ -1,4 +1,5 @@
-import CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase
+import CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport
+import CFDLean.Exec.FV.AffineChart
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 
 /-! Case discrimination and F9 options shared by the compiled entry points. -/
@@ -17,7 +18,7 @@ def stageCaseSelected (text : String) : Bool :=
   (Json.parse text).toOption.any selectsStageCase
 
 inductive Correction where
-  | none | check | epo | blend
+  | none | check | epo | blend | blendReconstruction
   deriving BEq
 
 def Correction.name : Correction → String
@@ -25,6 +26,7 @@ def Correction.name : Correction → String
   | .check => "check"
   | .epo => "epo"
   | .blend => "blend"
+  | .blendReconstruction => "blend-reconstruction"
 
 structure Scheme where
   reconstruction : Reconstruction
@@ -36,7 +38,7 @@ def decodeSchemeOptions (json : Json) : D Scheme := do
   let scheme ← obj "$.scheme" json ["reconstruction", "flux", "limiter", "weno_epsilon",
     "correction", "rusanov_speed", "invariant_domain"]
   let _ ← (scheme.get? "flux").mapM (choice (scheme.at "flux") ["rusanov"])
-  let explicit ← (scheme.get? "correction").mapM (choice (scheme.at "correction") ["check", "epo", "blend"])
+  let explicit ← (scheme.get? "correction").mapM (choice (scheme.at "correction") ["check", "epo", "blend", "blend-reconstruction"])
   let legacy ← (scheme.get? "invariant_domain").mapM fun j => do
     let mode ← obj (scheme.at "invariant_domain") j ["mode"]
     choice (mode.at "mode") ["check"] (← mode.req "mode")
@@ -44,6 +46,7 @@ def decodeSchemeOptions (json : Json) : D Scheme := do
   let correction := match explicit.or legacy with
     | some "epo" => Correction.epo
     | some "blend" => .blend
+    | some "blend-reconstruction" => .blendReconstruction
     | some "check" => .check
     | _ => .none
   let reconstruction ← decodeScheme (Json.mkObj (scheme.kvs.filter fun (key, _) =>
@@ -83,13 +86,41 @@ def decodeSchedule (json : Json) : D (FV1D.TimeIntegrator × Schedule) := do
     checkContractCfl time
     return (← methodOf time.integrator, .cfl time)
 
-def physicalStageKind (root : Obj) : D String := do
+inductive StageProfile where
+  | stage | spatial | compact
+  deriving BEq
+
+def StageProfile.evidence : StageProfile → String
+  | .stage => "f9-stage-v1"
+  | .spatial => "f9-spatial-v1"
+  | .compact => "f9-stage-compact-v1"
+
+def StageProfile.diskLimit : StageProfile → Nat
+  | .stage | .compact => EulerBoundary.reportCap + 1
+  | .spatial => 384 * 1024 * 1024
+
+def withinStageLimit (limit payloadBytes : Nat) : Bool :=
+  payloadBytes + 1 ≤ limit
+
+def StageProfile.indexedLimit : StageProfile → Nat
+  | .stage | .compact => 256
+  | .spatial => 128 * 128
+
+def requestedStageProfile (json : Json) : StageProfile :=
+  let evidence := ((json.getObjVal? "evidence").bind (·.getObjVal? "kind") |>.bind Json.getStr?).toOption
+  if evidence == some StageProfile.spatial.evidence then .spatial
+  else if evidence == some StageProfile.compact.evidence then .compact
+  else .stage
+
+def physicalStageKind (root : Obj) (profile : StageProfile) : D String := do
   let boundary ← root.req "boundary_condition"
   let kind ← (← boundary.getObjVal? "kind").getStr?
-  unless kind == "euler-physical-v2" || kind == "copy-owner" do throw "f9-physical-schema"
+  let permitted := if profile == .spatial then kind == "euler-physical-v2"
+    else kind == "euler-physical-v2" || kind == "copy-owner"
+  unless permitted do throw "f9-physical-schema"
   if let some raw := root.get? "evidence" then
     let evidence ← obj (root.at "evidence") raw ["kind"]
-    let _ ← choice (evidence.at "kind") ["f9-stage-v1"] (← evidence.req "kind")
+    let _ ← choice (evidence.at "kind") [profile.evidence] (← evidence.req "kind")
   else if kind == "euler-physical-v2" then
     throw "f9-stage-evidence-required"
   if (root.get? "measurement").isSome then throw "f9-measurement-window"
@@ -101,15 +132,46 @@ structure PhysicalOptions where
   scheme : Scheme
   method : FV1D.TimeIntegrator
   schedule : Schedule
+  profile : StageProfile := .stage
+  chart : Option AffineChart := none
+  expansion : Option Nat := none
+  expandAll : Bool := false
 
-def decodePhysicalStage (dimension : Nat) (json : Json) : D PhysicalOptions := do
+private def prepareStudyChart (header : EulerBoundary.PhysicalHeader) : D AffineChart := do
+  let some vertices := header.mesh.exactVertices | throw "f9-spatial-chart-required"
+  let some chart := (header.mesh.tensorGeometry.map (·.chart.val)).orElse
+      (fun _ => (inferAffineChart vertices.toArray).map (·.val)) | throw "f9-spatial-chart-required"
+  unless chart.columns.size ≤ 129 && chart.rows.size ≤ 129 do throw "f9-spatial-chart-scope"
+  return chart
+
+def decodePhysicalStageWith (dimension : Nat) (profile : StageProfile) (json : Json) :
+    D PhysicalOptions := do
   let root ← obj "$" json ["schema_version", "description", "constants", "model", "mesh",
     "initial_condition", "boundary_condition", "scheme", "time", "evidence", "measurement"]
-  let kind ← physicalStageKind root
-  let header ← EulerBoundary.decodePhysicalHeader dimension root kind
+  let kind ← physicalStageKind root profile
+  if profile == .spatial && dimension != 2 then throw "f9-spatial-requires-indexed-plane"
+  let firstOrder := (root.get? "scheme" >>= fun raw =>
+    (raw.getObjVal? "reconstruction" >>= Json.getStr?).toOption) == some "first-order"
+  let header ← if profile != .spatial && firstOrder then
+    EulerBoundary.decodeFirstOrderStageHeader dimension root kind profile.indexedLimit
+  else
+    let validTensorRequest := profile == .spatial || (root.get? "scheme" >>= fun raw =>
+      (raw.getObjVal? "reconstruction" >>= Json.getStr?).toOption).any
+        (fun name => name == "muscl" || name == "weno-js5")
+    if dimension == 2 && validTensorRequest then
+      EulerBoundary.decodeTensorStageHeader dimension root kind profile.indexedLimit
+    else EulerBoundary.decodePhysicalHeaderWithLimit dimension root kind profile.indexedLimit
   let scheme ← decodeSchemeOptions (← root.req "scheme")
   let (method, schedule) ← decodeSchedule (← root.req "time")
+  if profile == .spatial then
+    match method, schedule with
+    | .forwardEuler, .steps _ 1 _ => pure ()
+    | _, _ => throw "f9-spatial-requires-one-prescribed-fe"
+  let chart ← if profile == .spatial then some <$> prepareStudyChart header else pure none
   let initial ← header.decodeInitial root
-  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule⟩
+  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule, profile, chart, none, false⟩
+
+def decodePhysicalStage (dimension : Nat) (json : Json) : D PhysicalOptions :=
+  decodePhysicalStageWith dimension .stage json
 
 end CFDLean.Exec.FV.Contracts.EulerHO

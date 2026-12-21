@@ -7,9 +7,11 @@ from fractions import Fraction as Q
 from functools import partial
 from time import monotonic
 
-from check_f8_installed import audit_eta, audit_pair, audit_sum, exact_words
+from check_f8_installed import audit_eta, audit_pair, audit_sum, exact_words, pressure
 from check_f9_epo import check_enclosed
 from check_f9_installed import canonical, close, decoded, digest_path, invoke
+
+from f9_executed_keys import executed_keys
 
 
 BLEND_CASES = (
@@ -29,6 +31,84 @@ def stage_cases(cases):
             config["scheme"].pop("weno_epsilon", None)
             config["scheme"].update(reconstruction="muscl", limiter="vanleer")
         (cases / f"{name}.json").write_bytes(canonical(config))
+
+
+    triples = ((45, -7, 35), (31, 19, 39), (18, -9, 18), (28, -15, 36),
+               (17, -1, 18), (29, 12, 17), (29, 12, 35), (25, 18, 20))
+
+    def cell_values(values):
+        return "".join(f"if x < {Q(i, 8)} then {Q(value, 32)} else "
+                       for i, value in enumerate(values[:-1], 1)) + str(Q(values[-1], 32))
+
+    rho, velocity, p = map(cell_values, zip(*triples, strict=True))
+    for dimension in (1, 2):
+        mesh = ({"cells": 8, "grading": {"kind": "uniform"}} if dimension == 1
+                else {"cells": 8, "kind": "periodic-2d", "shear": 0})
+        config = {
+            "schema_version": dimension,
+            "model": {"name": "euler", "gamma": 1.5},
+            "mesh": mesh,
+            "initial_condition": {"density": rho, "pressure": p, "sampling": {"kind": "center"},
+                                  "velocity": velocity if dimension == 1 else [velocity, "0"]},
+            "scheme": {"reconstruction": "muscl", "limiter": "vanleer", "correction": "blend"},
+            "time": {"policy": "fixed", "steps": 1, "integrator": "fe", "dt": 1/256, "cfl_max": 1/4},
+            "evidence": {"kind": "f9-stage-v1"},
+        }
+        (cases / f"f9-blend-overdraw-{dimension}d.json").write_bytes(canonical(config))
+
+
+def check_joint_budget(trace):
+    run = trace["run"]
+    step, = run["steps"]
+    stage, = step["stages"]
+    assert stage["kind"] == "forward" and run["correction"] == "blend"
+    dt = Q(decoded(step["dt_word"]))
+    volume = list(map(Q, run["reference_volumes"]))
+    gamma = Q(3, 2)
+    means = list(map(exact_words, stage["input_words"]))
+    proof = stage["face_blend_checks"]
+    old = list(map(exact_words, proof["low_state_words"]))
+    corrections = []
+    factors = []
+    for owner, neighbor, transfer_key in ((1, 2, "applied_words"), (2, 3, "high_words")):
+        face, = (face for face in stage["interior"]
+                 if (face["owner"]["cell"], face["neighbor"]) == (owner, neighbor))
+        index = face["face"]
+        transfer = proof["interior"][index]
+        low, chosen = map(exact_words, (transfer["low_words"], transfer[transfer_key]))
+        delta = tuple(new - prev for new, prev in zip(chosen, low, strict=True))
+        bounds = audit_sum((Q(1, 2), audit_pair(gamma, means[cell], delta))
+                           for cell in (owner, neighbor))
+        corrections.append((delta, bounds))
+        factors.append(Q(transfer["factor"]))
+    assert factors == [Q(16726991, 16777216), Q(7037719, 8388608)]
+    probe, = (probe for probe in proof["probes"]
+              if probe["kind"] == "interior" and probe["face"] == index)
+    assert probe["trials"][0] == {"factor": "1", "refusal": "blend-entropy-budget-exceeded"}
+
+    def compare(cell, signed):
+        scale = dt / volume[cell]
+        updated = tuple(value - scale * sum(sign * delta[k] for sign, (delta, _) in signed)
+                        for k, value in enumerate(old[cell]))
+        assert updated[0] > 0 and pressure(gamma, updated) > 0
+        return audit_sum(((1, audit_eta(gamma, (1,), (updated,))),
+                          (-1, audit_eta(gamma, (1,), (old[cell],))),
+                          *((sign * scale, bounds) for sign, (_, bounds) in signed)))
+
+    first, second = corrections
+    isolated = {f"{edge}:{cell}": compare(cell, ((sign, correction),))
+                for edge, correction in enumerate(corrections, 1)
+                for cell, sign in ((edge, 1), (edge + 1, -1))}
+    joint = {cell: compare(cell, signed) for cell, signed in
+             ((1, ((1, first),)), (2, ((-1, first), (1, second))), (3, ((-1, second),)))}
+    assert all(upper < 0 for _, upper in isolated.values())
+    assert joint[2][0] > 0 and joint[1][1] < 0 and joint[3][1] < 0
+    return index, {
+        "isolated_residuals": {key: list(map(str, bounds)) for key, bounds in isolated.items()},
+        "joint_residuals": {str(cell): list(map(str, bounds)) for cell, bounds in joint.items()},
+        "accepted_factors": list(map(str, factors)),
+        "refused_trial": probe["trials"][0],
+    }
 
 
 def add_flow(residual, owner, transfer, sign):
@@ -144,8 +224,12 @@ def check_install(install, target):
             trace.write_bytes(canonical(changed))
             assert run(case, "--f9-verify", directory, status=2)["reason"] == "f9-stage-ledger-mismatch"
             trace.write_bytes(canonical(report))
+        checked = ["shared-face-factor", "simultaneous-cell-budget", "realized-transfer"]
+        if name == "f9-blend-periodic-line":
+            checked.append("changed-trace-word")
         (work / "receipt.json").write_bytes(canonical({
             "case": name, "trace_sha256": report["trace_sha256"], "case_sha256": digest_path(case),
+            "executed_selectors": executed_keys(config, report, decoded), "checked_controls": checked,
             "executable_sha256": digest_path(binary), "selected_factors": len(factors),
             "zero_factors": sum(value == 0 for value in factors),
             "positive_tangents": sum(value > 0 for value in obstructed),

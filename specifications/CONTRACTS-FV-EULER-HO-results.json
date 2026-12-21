@@ -1,5 +1,5 @@
 {
-  "status": "proposed",
+  "status": "candidate",
   "baseline": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
   "results": [
     {
@@ -7,10 +7,17 @@
       "stage": "9A",
       "level": "exact-real",
       "claim": "Nonnegative weights with sum one reproduce the actual cell mean and agree with every used oriented sample. On admissible states their entropy average bounds the entropy of the mean.",
-      "source": "EPO Prop. 3.5, Assumptions 3.7\u20133.8, Thm. 8.4; BLK-HO CartesianSamples",
+      "source": "EPO Prop. 3.5, Assumptions 3.7–3.8, Thm. 8.4; BLK-HO CartesianSamples",
       "reuses": "ReconstructionContract; chain_reconstructionContract",
-      "open_obligation": "Verify the moment identities and sample equality for actual uniform, graded and boundary closures.",
-      "declarations": [],
+      "open_obligation": "The generic mean and entropy results are bound below. Actual ordered sample and moment checks across the complete applicable inventory remain open.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.quadrature_mean",
+        "CFDLean.Exec.FV.Contracts.EulerHO.line_quadrature_entropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.planar_quadrature_entropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.graded_muscl_midpoint",
+        "CFDLean.Exec.FV.Contracts.EulerHO.transverse_lobatto_mean",
+        "CFDLean.Exec.FV.Contracts.EulerHO.tensor_lobatto_mean"
+      ],
       "principles": [
         6,
         7,
@@ -39,8 +46,11 @@
       "claim": "On valid geometry and sufficient nonperiodic stencil data each selected trace is the reconstruction at its physical quadrature node.",
       "source": "BLK-HO ExecutedTransfers; F8-GEOMETRY",
       "reuses": "FaceQuadrature; CheckedGeometry",
-      "open_obligation": "Prove admissible stencil incidences and owner-only sampling, preserving periodic arithmetic.",
-      "declarations": [],
+      "open_obligation": "The frozen bounded MUSCL auxiliary continuation has an exact checked moment witness and a native independent sample oracle. The entire applicable selector inventory still needs installed receipts.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.selected_trace_refines",
+        "CFDLean.Exec.FV.BoundedReconstruction.extensionMomentsMatch_sound"
+      ],
       "principles": [
         6,
         7,
@@ -69,8 +79,11 @@
       "claim": "The realized transfer and rate use the same coefficient and oriented geometry. A prescribed boundary transfer contributes once to the owning cell.",
       "source": "EPO Thm. 3.3 only for a valid two-state pair; F8-WALL and F8-OPEN for direct laws",
       "reuses": "FluxContract; ReferenceForward",
-      "open_obligation": "Supply a rate-specific partition or update witness and bind the actual final transfers to the ledger.",
-      "declarations": [],
+      "open_obligation": "Selected rates and physical branches passed the independent signed transfer oracle. The full Cartesian product of applicable selectors remains open.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.applied_transfer_refines",
+        "CFDLean.Exec.FV.Contracts.EulerHO.CheckedSubcellRate.sound"
+      ],
       "principles": [
         6,
         7,
@@ -99,8 +112,11 @@
       "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
       "source": "EPO Thm. 7.2; F8-COMPONENTS and F8-ENTROPY",
       "reuses": "runTableau; ssprk2Tableau; StageSafety",
-      "open_obligation": "Bind SSPRK2 as well as FE/SSPRK3 and give the admissible schedule and retry semantics.",
-      "declarations": [],
+      "open_obligation": "Both high-order methods and dimensions exercised all three tableaux and all four time policies with independently checked exterior sampling and mutation. The full composition matrix and 8×8 equal-time refinement remain open.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedTableau_state",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ssprk_signed_balance"
+      ],
       "principles": [
         6,
         7,
@@ -127,10 +143,17 @@
       "stage": "9B",
       "level": "exact-real",
       "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
-      "source": "EPO Thm. 3.3, equations (3.10)\u2013(3.11) and (8.19)\u2013(8.20), Assumption 3.7 and Props. 5.4\u20135.5",
+      "source": "EPO Thm. 3.3, equations (3.10)–(3.11) and (8.19)–(8.20), Assumption 3.7 and Props. 5.4–5.5",
       "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
-      "open_obligation": "Separate nodal entropy from the mean-level budget and bind positivity, factor selection and all sample checks.",
-      "declarations": [],
+      "open_obligation": "Selected installed cases exercise both dimensions and methods. Check the remaining conditional pair, CFL and stage budgets in the joint inventory.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radial_feasible_prefix",
+        "CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetAt_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound"
+      ],
       "principles": [
         6,
         7,
@@ -159,8 +182,15 @@
       "claim": "A common face factor applied to low and high transfers preserves oriented balance. Admissibility and the claimed entropy budget follow from the complete accepted cell update.",
       "source": "F8-COMPONENTS; C5 comparison only",
       "reuses": "advanceFromTransfers; oriented scatter",
-      "open_obligation": "Prove the simultaneous correction contract; add final admissibility and signed entropy checks.",
-      "declarations": [],
+      "open_obligation": "The strict signed bound is demonstrated on selected installed cases. The smooth strict-blend order requirement fails and remains open under F9-ORDER.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.blended_advance_signed_balance",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blended_entropy_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendTransfers_owner_neighbor_shared",
+        "CFDLean.Exec.FV.Contracts.EulerHO.localState_refines",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blend_face_positive_tangent",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blend_global_positive_tangent"
+      ],
       "principles": [
         6,
         7,
@@ -189,8 +219,11 @@
       "claim": "Replay identifies the actual reconstructed samples, polynomial or its regenerating data, active corrections, and the applied stage transfers.",
       "source": "F6-RESUME; F7-STAGES; F8-EXEC",
       "reuses": "Segments; F8Driver.verifyBoundaryRun_sound",
-      "open_obligation": "Bind word decoding, fallback, evidence provenance and historic version handling.",
-      "declarations": [],
+      "open_obligation": "Successful final comparison identifies the complete regenerated canonical report. Installed compact controls checked canonical projection of both forward and combination visits and full single-step expansion. The exact candidate still needs cumulative receipts, replay coverage and review.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound"
+      ],
       "principles": [
         6,
         7,
@@ -199,7 +232,7 @@
         14,
         18
       ],
-      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words. A v2 physical run requires explicit f9-stage-v1 evidence. A v1 physical case refuses an F9 selector.",
+      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words. A v2 physical run requires explicit evidence for its selected F9 profile. The compact profile compares the regenerated projection and both visit kinds' canonical digests. A v1 physical case refuses an F9 selector.",
       "planned_declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
       ],
@@ -207,7 +240,7 @@
         "fv1d",
         "fv2d"
       ],
-      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "configuration": "f9-stage-v1, f9-stage-compact-v1 or f9-spatial-v1 within the applicable geometries and guards of the joint matrix and frozen profile scope",
       "prior_bindings": "Segments; F8Driver.verifyBoundaryRun_sound",
       "exact_real": "Conditional theorem with the explicit hypotheses.",
       "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
@@ -219,7 +252,7 @@
       "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
       "source": "LIU observation 3.25 and Table 2; EPO Thm. 7.2",
       "reuses": "Installed acceptance harnesses",
-      "open_obligation": "Freeze case data and thresholds, and verify that the high-order operation is active in the smooth run.",
+      "open_obligation": "The EPO line and 2D smooth four-grid spatial witnesses pass both methods. Strict 1D blend witnesses fail the frozen order and transfer-activity conditions. The 8×8 equal-time comparison and the full 2D strict-blend refinement remain open.",
       "declarations": [],
       "principles": [
         6,
@@ -247,7 +280,7 @@
       "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight. First order also refuses an explicit epo, blend or check.",
       "source": "CaseFile.Schema.decodeScheme",
       "reuses": "decodeScheme",
-      "open_obligation": "Show refusal before stage execution and preserve the historical spelling and MC alias.",
+      "open_obligation": "All 17 limiter and first-order correction refusal keys were observed on both drivers. Other explicit catalogue refusals and legacy parities still need reconciliation in the full matrix.",
       "declarations": [],
       "principles": [
         6,
@@ -273,7 +306,7 @@
       "stage": "9D",
       "claim": "Historical window scope is preserved and refused on F9.",
       "level": "executable refusal",
-      "open_obligation": "Regress the F8 window and refuse it on the versioned F9 route.",
+      "open_obligation": "The installed historical F8 window replay and explicit F9 window refusal passed selected checks. Full cumulative historical integration is pending.",
       "declarations": [],
       "principles": [
         6,
@@ -292,6 +325,355 @@
       "prior_bindings": "EulerBoundary.Window.checkWindow",
       "exact_real": "No new Lean theorem claimed.",
       "native_binary64": "Installed configuration and legacy regression refusal."
+    },
+    {
+      "id": "F9-INDEXED-POLYGON-GEOMETRY",
+      "stage": "9D",
+      "claim": "Checked polygon incidences and volumes bind to the shared first-order stage.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Bounded exact rational cycles, incidence partition and exact geometry checks.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.polygon_geometry_sound"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Exact candidate matrix, suite and cumulative review remain required.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "Native ordinary and compact traces expose the checked geometry; topology crossing and nesting refusals are executable controls."
+    },
+    {
+      "id": "F9-INDEXED-QUAD-PROJECTION",
+      "stage": "9D",
+      "claim": "The checked quadrilateral wrapper retains the original successes and errors.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "The same exact quadrilateral coordinates, sample points and oriented mesh are supplied to both checks.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.check_geometry_quad_projection"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Repeat the full 96-case report-byte comparison on the exact candidate.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "The historical formats and site labels are preserved on the original quadrilateral route."
+    },
+    {
+      "id": "F9-INDEXED-FIRST-TRACE",
+      "stage": "9D",
+      "claim": "The executed first-order point sample equals the owning cell mean.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Executed first-order 2D sample groups and checked owner side selection.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.first_order_face_trace_eq_mean"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Retain the independently replayed canonical and cyclic vertex-order control on the exact candidate.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "The matched geometry controls compare realized state, rate and transfer words."
+    },
+    {
+      "id": "F9-INDEXED-LEGACY-TOPOLOGY",
+      "stage": "9D",
+      "claim": "The shared indexed provider preserves historical node and face observations.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "The same ordered records and vertex arrays are supplied to the historical wrapper and the shared provider.",
+      "declarations": [
+        "CaseFile.Indexed.indexed_topology_observations_eq"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Exact parity and regression evidence must accompany cumulative review.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "Retain the historical output digests and compare all four schedules at matched admissible inputs."
+    },
+    {
+      "id": "F9-QUAD-CHART-NORMALIZATION",
+      "stage": "9D",
+      "claim": "Structured high-order chart normalization preserves the checked stencil.",
+      "level": "exact-real",
+      "source": "F9 affine-variant scope and oblique-contact fixture amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Cyclic and quarter-turn permutations of rectangular and sheared cells.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "fv2d indexed-2d ordinary, compact or prescribed FE spatial",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Independent cumulative review, complete installed variant coverage and final native refinement pending.",
+      "exact_real": "Checked logical incidence partition and exact affine geometry, covector and site transport under the stated premises.",
+      "native_binary64": "Installed checks exercise cyclic, quarter-turn and oblique charts. The scoped exact-pressure open contact and its original diagnostic cases remain separate."
+    },
+    {
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "stage": "9D",
+      "claim": "A general affine chart supplies the same high-order moments on a rotated tensor mesh.",
+      "level": "exact-real",
+      "source": "F9 affine-variant scope and oblique-contact fixture amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Obliquely rotated structured tensor meshes with verified affine incidences, quadrature and stencils.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_area_map",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_volume",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_common_point",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_sample_moment_transport",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_barth_jespersen_projection"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "fv2d indexed-2d ordinary, compact or prescribed FE spatial",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Independent cumulative review, complete installed variant coverage and final native refinement pending.",
+      "exact_real": "Checked logical incidence partition and exact affine geometry, covector and site transport under the stated premises.",
+      "native_binary64": "Installed checks exercise cyclic, quarter-turn and oblique charts. The scoped exact-pressure open contact and its original diagnostic cases remain separate."
+    },
+    {
+      "id": "F9-BLEND-RECON-BUDGET",
+      "stage": "9D",
+      "claim": "Decoded reconstruction allowance with exact moment correction",
+      "level": "exact-real refinement",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Admissible mean and nodes, positive normalized weights, checked decoded moment.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Independent cumulative review and complete installed evidence pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-FE",
+      "stage": "9D",
+      "claim": "Shared conservative face factor with a signed local entropy comparison",
+      "level": "exact-real",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY; EulerHO.blended_advance_signed_balance; EulerHO.localState_refines",
+      "hypotheses": "Positive volumes, complete paired incidences and decoded admissible outputs. The cell proof requires sound prepared-flux enclosures and exact-zero classifications. The native low endpoint passes both the independently checked weak budget and the actual decoded signed comparator with constant reconstruction.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence_sound"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Independent cumulative review and complete installed evidence pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-SSP",
+      "stage": "9D",
+      "claim": "Signed reconstruction allowance through the actual SSP tableau",
+      "level": "exact-real",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Applicable tableau, checked FE budgets, weighted actual rounded combinations and boundary transfers.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionFEWeights_exact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionCombinationWeights_exact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPatchAddition_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Independent cumulative review and complete installed evidence pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-NATIVE",
+      "stage": "9D",
+      "claim": "Installed endpoints, probe provenance, external charges and independent replay",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "Versioned ordinary, compact or spatial evidence and exact case, geometry and binary identities.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-BLEND-RECON-CAMPAIGN",
+      "stage": "9D",
+      "claim": "Four-level contact accuracy, activity against both references, and common-time controls",
+      "level": "open",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "hypotheses": "The inputs, resource caps, error norms and thresholds frozen in the v7 amendment.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "scheme.correction=blend-reconstruction",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "The isolated a7fe13ed candidate met the frozen localized response for WENO-JS5 on the line. The two MUSCL routes had no qualifying probe and the WENO plane fixed-vector audit reached its cap. Final installed evidence and cumulative independent acceptance remain open.",
+      "exact_real": "Conditional mathematical budget and signed conservation.",
+      "native_binary64": "Attempted only on the line and checked tensor providers."
     }
   ]
 }

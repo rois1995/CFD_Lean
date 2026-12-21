@@ -154,7 +154,7 @@
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
-      "count": 36
+      "count": 37
     },
     {
       "source": "Exec",
@@ -172,7 +172,7 @@
       "source": "Exec",
       "target": "Entry points",
       "kind": "import",
-      "count": 25
+      "count": 26
     },
     {
       "source": "Exec",
@@ -346,7 +346,7 @@
       "source": "Tooling",
       "target": "Exec",
       "kind": "import",
-      "count": 20
+      "count": 22
     },
     {
       "source": "Tooling",
@@ -370,7 +370,7 @@
       "source": "Verification",
       "target": "Exec",
       "kind": "import",
-      "count": 138
+      "count": 146
     },
     {
       "source": "Verification",

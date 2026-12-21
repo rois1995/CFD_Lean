@@ -225,6 +225,24 @@ private theorem areaScatter_component {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n 
 
 variable {n ni nb : Nat}
 
+private def scatterAreaComponent (mesh : Mesh2D.Mesh ℚ n ni nb) (axis : Point → ℚ) : Values ℚ n :=
+  Mesh2D.scatter mesh (mesh.interior.map fun f => axis f.area) (mesh.boundary.map fun f => axis f.2)
+
+private theorem checkedAreaClosure (mesh : Mesh2D.Mesh ℚ n ni nb)
+    (closed : ∀ i : Fin n, (scatterAreaComponent mesh Prod.fst)[i] = 0 ∧
+      (scatterAreaComponent mesh Prod.snd)[i] = 0) :
+    ∀ i, incidenceAreaSum mesh i = (0, 0) := fun i =>
+  Prod.ext ((areaScatter_component mesh Prod.fst i).symm.trans (closed i).1)
+    ((areaScatter_component mesh Prod.snd i).symm.trans (closed i).2)
+
+/-- Validate closure using the ordered incidence scatter, independently of a chart. -/
+def checkAreaClosure (mesh : Mesh2D.Mesh ℚ n ni nb) :
+    Option (PLift (∀ i, incidenceAreaSum mesh i = (0, 0))) :=
+  let x := scatterAreaComponent mesh Prod.fst
+  let y := scatterAreaComponent mesh Prod.snd
+  if closed : ∀ i : Fin n, x[i] = 0 ∧ y[i] = 0 then some ⟨checkedAreaClosure mesh closed⟩
+  else none
+
 structure CheckedGeometry (mesh : Mesh2D.Mesh ℚ n ni nb) (quad : Fin n → Quad)
     (samples : Fin nb → Point) where
   ownerSide : Fin ni → Fin 4
@@ -265,8 +283,7 @@ def checkGeometry (mesh : Mesh2D.Mesh ℚ n ni nb) (quad : Fin n → Quad)
     [(mesh.interior[f].owner, ownerSide f), (mesh.interior[f].neighbor, neighborSide f)]
   let outside := (List.finRange nb).map fun f => (mesh.boundary[f].1, outsideSide f)
   let cover := countKeys (inside ++ outside)
-  let component (axis : Point → ℚ) :=
-    Mesh2D.scatter mesh (mesh.interior.map fun f => axis f.area) (mesh.boundary.map fun f => axis f.2)
+  let component := scatterAreaComponent mesh
   let boundaryKey (f : Fin n × Point) := (f.1, pointKey f.2)
   have keyInjective : Function.Injective boundaryKey := fun _ _ h =>
     Prod.ext (congrArg (fun key : Fin n × PointKey => key.1) h)
@@ -294,9 +311,7 @@ def checkGeometry (mesh : Mesh2D.Mesh ℚ n ni nb) (quad : Fin n → Quad)
             .ok ⟨ownerSide, neighborSide, outsideSide, volumes,
               (by simpa only [edgeCounts, ← uses_eq_indexed] using interiorEdges),
               (by simpa only [edgeCounts, ← uses_eq_indexed] using exteriorEdges),
-              (fun i => Prod.ext
-                ((areaScatter_component mesh Prod.fst i).symm.trans (closed i).1)
-                ((areaScatter_component mesh Prod.snd i).symm.trans (closed i).2)),
+              checkedAreaClosure mesh closed,
               (by simpa only [cover, countKeys_sound, HashMap.getD_empty, Nat.zero_add] using partition)⟩
           else .error .incompleteIncidences
         else .error .incompleteIncidences
@@ -316,5 +331,224 @@ theorem patchPartition_sound {np : Nat} {S : Type} [AddCommMonoid S]
     (∑ p : Fin np, ∑ f ∈ Finset.univ.filter (fun f => patch f = p), transfer f) =
       ∑ f : Fin nb, transfer f :=
   Finset.sum_fiberwise Finset.univ patch transfer
+
+abbrev Polygon := Array Point
+
+def polygonEdge (cycle : Polygon) (side : Fin cycle.size) : Edge :=
+  ⟨cycle[side], cycle[(side.val + 1) % cycle.size]'(Nat.mod_lt _ (Nat.zero_lt_of_lt side.isLt))⟩
+
+private def polygonEdges (cycle : Polygon) : List Edge :=
+  (List.finRange cycle.size).map (polygonEdge cycle)
+
+def polygonVolume (cycle : Polygon) : ℚ :=
+  ((polygonEdges cycle).map crossTerm).sum / 2
+
+private def orientation (e : Edge) (p : Point) : ℚ :=
+  (e.finish.1 - e.start.1) * (p.2 - e.start.2) -
+  (e.finish.2 - e.start.2) * (p.1 - e.start.1)
+
+private def inBounds (e : Edge) (p : Point) : Prop :=
+  min e.start.1 e.finish.1 ≤ p.1 ∧ p.1 ≤ max e.start.1 e.finish.1 ∧
+  min e.start.2 e.finish.2 ≤ p.2 ∧ p.2 ≤ max e.start.2 e.finish.2
+
+private instance (e : Edge) (p : Point) : Decidable (inBounds e p) := by
+  unfold inBounds
+  infer_instance
+
+private def onSegment (e : Edge) (p : Point) : Bool :=
+  decide (inBounds e p ∧ orientation e p = 0)
+
+private def touchesInside (point : Point) (e : Edge) : Bool :=
+  point != e.start && point != e.finish && onSegment e point
+
+private def properCrossing (a b : Edge) : Bool :=
+  decide (orientation a b.start * orientation a b.finish < 0 ∧
+    orientation b a.start * orientation b a.finish < 0)
+
+private def badIntersection (a b : Edge) : Bool :=
+  let intersects (axis : Point → ℚ) :=
+    decide (min (axis a.start) (axis a.finish) ≤ max (axis b.start) (axis b.finish) ∧
+      min (axis b.start) (axis b.finish) ≤ max (axis a.start) (axis a.finish))
+  intersects Prod.fst && intersects Prod.snd &&
+    (properCrossing a b || touchesInside a.start b || touchesInside a.finish b ||
+      touchesInside b.start a || touchesInside b.finish a)
+
+/-- Adjacent edges may share their cycle vertex. A repeated vertex or
+an intersection through the interior of either edge invalidates the cycle. -/
+def simplePolygon (cycle : Polygon) : Bool :=
+  let edges := polygonEdges cycle
+  distinctKeys (cycle.toList.map pointKey) &&
+    edges.all (fun a => edges.all (fun b => !badIntersection a b))
+
+private def strictInterior (edges : List Edge) (point : Point) : Bool :=
+  !edges.any (fun e => onSegment e point) &&
+  edges.foldl (fun odd e =>
+    if (e.start.2 > point.2) == (e.finish.2 > point.2) then odd
+    else
+      let crossing := if e.start.2 < e.finish.2 then 0 < orientation e point else orientation e point < 0
+      odd != crossing) false
+
+private def bounds (cycle : Polygon) : Edge :=
+  cycle.foldl (fun (box : Edge) p =>
+    ⟨(min box.start.1 p.1, min box.start.2 p.2),
+      (max box.finish.1 p.1, max box.finish.2 p.2)⟩) ⟨cycle[0]!, cycle[0]!⟩
+
+private def boxesMeet (a b : Edge) : Bool :=
+  decide (a.start.1 ≤ b.finish.1 ∧ b.start.1 ≤ a.finish.1 ∧
+    a.start.2 ≤ b.finish.2 ∧ b.start.2 ≤ a.finish.2)
+
+private def conformingPolygons (polygons : List Polygon) : Bool :=
+  let indexed := polygons.map (fun p => (bounds p, polygonEdges p))
+  let overlap (left right : Edge × List Edge) :=
+    boxesMeet left.1 right.1 &&
+      (left.2.any (fun e => right.2.any (badIntersection e)) ||
+        left.2.any (fun e => strictInterior right.2 e.start || strictInterior right.2 e.midpoint) ||
+        right.2.any (fun e => strictInterior left.2 e.start || strictInterior left.2 e.midpoint))
+  (indexed.zipIdx).all fun (p, i) => (indexed.drop (i+1)).all fun q => !overlap p q
+
+inductive PolygonRefusal where
+  | invalidCell
+  | duplicateIncidence
+  | orientation
+  | ambiguousIncidence
+  | incompleteIncidences
+  deriving DecidableEq, Repr
+
+private def selectPolygonSide {α : Type} (candidates : List α) : Except PolygonRefusal α :=
+  match candidates with
+  | [side] => .ok side
+  | [] => .error .orientation
+  | _ => .error .ambiguousIncidence
+
+private def polygonOccurrences (mesh : Mesh2D.Mesh ℚ n ni nb) (polygons : Fin n → Polygon)
+    (inside : (f : Fin ni) → Fin (polygons mesh.interior[f].owner).size ×
+      Fin (polygons mesh.interior[f].neighbor).size)
+    (outside : (f : Fin nb) → Fin (polygons mesh.boundary[f].1).size) :
+    List (Fin n × Nat) :=
+  ((List.finRange ni).flatMap fun f =>
+    [(mesh.interior[f].owner, (inside f).1.val), (mesh.interior[f].neighbor, (inside f).2.val)]) ++
+  (List.finRange nb).map (fun f => (mesh.boundary[f].1, (outside f).val))
+
+private def allPolygonEdges (polygons : Fin n → Polygon) : List Edge :=
+  (List.finRange n).flatMap (polygonEdges ∘ polygons)
+
+structure CheckedPolygonGeometry (mesh : Mesh2D.Mesh ℚ n ni nb)
+    (polygons : Fin n → Polygon) (prescribed : Fin nb → Option Point) where
+  interior : (f : Fin ni) → Fin (polygons mesh.interior[f].owner).size ×
+    Fin (polygons mesh.interior[f].neighbor).size
+  exterior : (f : Fin nb) → Fin (polygons mesh.boundary[f].1).size
+  volumes : ∀ i, 3 ≤ (polygons i).size ∧ 0 < mesh.volume[i] ∧
+    mesh.volume[i] = polygonVolume (polygons i) ∧ simplePolygon (polygons i) = true
+  interiorEdges : ∀ f : Fin ni,
+    let record := mesh.interior[f]
+    let edge := polygonEdge (polygons record.owner) (interior f).1
+    (0, 0) ≠ record.area ∧ edge.outward = record.area ∧
+      polygonEdge (polygons record.neighbor) (interior f).2 = edge.reverse ∧
+      rawMultiplicity (allPolygonEdges polygons) edge = 2
+  exteriorEdges : ∀ f : Fin nb,
+    let record := mesh.boundary[f]
+    let edge := polygonEdge (polygons record.1) (exterior f)
+    (0, 0) ≠ record.2 ∧ edge.outward = record.2 ∧
+      (prescribed f = none ∨ prescribed f = some edge.midpoint) ∧
+      rawMultiplicity (allPolygonEdges polygons) edge = 1
+  partition : ∀ i (side : Fin (polygons i).size),
+    (polygonOccurrences mesh polygons interior exterior).count (i, side.val) = 1
+  closure : ∀ i, incidenceAreaSum mesh i = (0, 0)
+
+def CheckedPolygonGeometry.sample
+    {mesh : Mesh2D.Mesh ℚ n ni nb} {polygons : Fin n → Polygon} {prescribed : Fin nb → Option Point}
+    (checked : CheckedPolygonGeometry mesh polygons prescribed) (f : Fin nb) : Point :=
+  (polygonEdge (polygons mesh.boundary[f].1) (checked.exterior f)).midpoint
+
+def polygonIncidenceCount (sizes : List Nat) (inside outside : Nat) : Bool :=
+  2 * inside + outside == sizes.sum
+
+/-- Validate cardinality, exact geometry and incidence before admitting a native first-order stage. -/
+def checkPolygonGeometry (mesh : Mesh2D.Mesh ℚ n ni nb) (polygons : Fin n → Polygon)
+    (prescribed : Fin nb → Option Point) :
+    Except PolygonRefusal (CheckedPolygonGeometry mesh polygons prescribed) := do
+  unless polygonIncidenceCount ((List.finRange n).map (fun i => (polygons i).size)) ni nb do
+    throw PolygonRefusal.incompleteIncidences
+  let .isTrue volumes := (inferInstance : Decidable (∀ i : Fin n,
+    3 ≤ (polygons i).size ∧ 0 < mesh.volume[i] ∧
+    mesh.volume[i] = polygonVolume (polygons i) ∧ simplePolygon (polygons i) = true)) | throw PolygonRefusal.invalidCell
+  let edgeCounts := countKeys ((allPolygonEdges polygons).map edgeKey)
+  let inside ← Vector.ofFnM fun f : Fin ni => do
+    let record := mesh.interior[f]
+    let owned := polygons record.owner
+    let neighbor := polygons record.neighbor
+    let candidates := (List.finRange owned.size).flatMap fun side =>
+      let edge := polygonEdge owned side
+      if record.area == (0, 0) || edge.outward != record.area || edgeMultiplicity edgeCounts edge != 2 then []
+      else ((List.finRange neighbor.size).filter (fun j => polygonEdge neighbor j == edge.reverse)).map
+        (fun j => (side, j))
+    let (i, j) ← selectPolygonSide (α := Fin owned.size × Fin neighbor.size) candidates
+    return (i.val, j.val)
+  let outside ← Vector.ofFnM fun f : Fin nb => do
+    let record := mesh.boundary[f]
+    let polygon := polygons record.1
+    let candidates := (List.finRange polygon.size).filter fun side =>
+      let edge := polygonEdge polygon side
+      record.2 != (0, 0) && edge.outward == record.2 &&
+      (prescribed f).all (· == edge.midpoint) && edgeMultiplicity edgeCounts edge == 1
+    Fin.val <$> selectPolygonSide (α := Fin polygon.size) candidates
+  let .isTrue insideBounds := (inferInstance : Decidable (∀ f : Fin ni,
+    inside[f].1 < (polygons mesh.interior[f].owner).size ∧
+      inside[f].2 < (polygons mesh.interior[f].neighbor).size)) | throw PolygonRefusal.orientation
+  let .isTrue outsideBounds := (inferInstance : Decidable (∀ f : Fin nb,
+    outside[f] < (polygons mesh.boundary[f].1).size)) | throw PolygonRefusal.orientation
+  let insideAt (f : Fin ni) :
+      Fin (polygons mesh.interior[f].owner).size × Fin (polygons mesh.interior[f].neighbor).size :=
+    ⟨⟨inside[f].1, (insideBounds f).1⟩, ⟨inside[f].2, (insideBounds f).2⟩⟩
+  let outsideAt (f : Fin nb) : Fin (polygons mesh.boundary[f].1).size :=
+    ⟨outside[f], outsideBounds f⟩
+  let .isTrue interiorEdges := (inferInstance : Decidable (∀ f : Fin ni,
+    let record := mesh.interior[f]
+    let edge := polygonEdge (polygons record.owner) (insideAt f).1
+    (0, 0) ≠ record.area ∧ edge.outward = record.area ∧
+      polygonEdge (polygons record.neighbor) (insideAt f).2 = edge.reverse ∧
+      edgeMultiplicity edgeCounts edge = 2)) | throw PolygonRefusal.orientation
+  let .isTrue exteriorEdges := (inferInstance : Decidable (∀ f : Fin nb,
+    let record := mesh.boundary[f]
+    let edge := polygonEdge (polygons record.1) (outsideAt f)
+    (0, 0) ≠ record.2 ∧ edge.outward = record.2 ∧
+      (prescribed f = none ∨ prescribed f = some edge.midpoint) ∧
+      edgeMultiplicity edgeCounts edge = 1)) | throw PolygonRefusal.orientation
+  let occurrences := polygonOccurrences mesh polygons insideAt outsideAt
+  let cover := countKeys occurrences
+  unless distinctKeys occurrences cover do throw PolygonRefusal.duplicateIncidence
+  let .isTrue partition := (inferInstance : Decidable (∀ i : Fin n, ∀ side : Fin (polygons i).size,
+    cover.getD (i, side.val) 0 = 1)) | throw PolygonRefusal.incompleteIncidences
+  let x := scatterAreaComponent mesh Prod.fst
+  let y := scatterAreaComponent mesh Prod.snd
+  let .isTrue closed := (inferInstance : Decidable (∀ i : Fin n, x[i] = 0 ∧ y[i] = 0))
+    | throw PolygonRefusal.incompleteIncidences
+  unless conformingPolygons ((List.finRange n).map polygons) do throw PolygonRefusal.invalidCell
+  return ⟨insideAt, outsideAt, volumes,
+    (by simpa only [edgeCounts, edgeMultiplicity_sound] using interiorEdges),
+    (by simpa only [edgeCounts, edgeMultiplicity_sound] using exteriorEdges),
+    (by simpa only [cover, countKeys_sound, HashMap.getD_empty, Nat.zero_add] using partition),
+    checkedAreaClosure mesh closed⟩
+
+theorem polygon_geometry_sound
+    (mesh : Mesh2D.Mesh ℚ n ni nb) (polygons : Fin n → Polygon) (prescribed : Fin nb → Option Point)
+    (checked : CheckedPolygonGeometry mesh polygons prescribed)
+    (_success : checkPolygonGeometry mesh polygons prescribed = .ok checked) :
+    (∀ i : Fin n, (0 : ℚ) < mesh.volume[i] ∧ mesh.volume[i] = polygonVolume (polygons i) ∧
+      simplePolygon (polygons i) = true ∧ incidenceAreaSum mesh i = (0, 0)) ∧
+    (∀ f : Fin ni,
+      let record := mesh.interior[f]
+      let edge := polygonEdge (polygons record.owner) (checked.interior f).1
+      edge.outward = record.area ∧ polygonEdge (polygons record.neighbor) (checked.interior f).2 = edge.reverse) ∧
+    (∀ f : Fin nb,
+      (polygonEdge (polygons mesh.boundary[f].1) (checked.exterior f)).outward = mesh.boundary[f].2 ∧
+      (prescribed f = none ∨ prescribed f = some (checked.sample f))) ∧
+    (∀ i (side : Fin (polygons i).size),
+      (polygonOccurrences mesh polygons checked.interior checked.exterior).count (i, side.val) = 1) :=
+  ⟨fun i => ⟨(checked.volumes i).2.1, (checked.volumes i).2.2.1,
+      (checked.volumes i).2.2.2, checked.closure i⟩,
+    fun f => ⟨(checked.interiorEdges f).2.1, (checked.interiorEdges f).2.2.1⟩,
+    fun f => ⟨(checked.exteriorEdges f).2.1, (checked.exteriorEdges f).2.2.1⟩,
+    checked.partition⟩
 
 end CFDLean.Exec.FV.Contracts.EulerBoundary

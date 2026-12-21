@@ -1,0 +1,642 @@
+{
+  "coincident-boundary-vectors": {
+    "configuration": {
+      "boundary_condition": {
+        "kind": "copy-owner"
+      },
+      "description": "First-order copy-owner geometry control coincident-boundary-vectors",
+      "initial_condition": {
+        "values": [
+          {
+            "density": 1.0,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          }
+        ]
+      },
+      "mesh": {
+        "boundaries": [
+          {
+            "area": [
+              0.0,
+              -1.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              1.0,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              -1.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              1.0,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              2.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              -2.0,
+              0.0
+            ],
+            "owner": 0
+          }
+        ],
+        "cells": [
+          {
+            "vertices": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.0,
+                2.0
+              ]
+            ],
+            "volume": 3.0
+          }
+        ],
+        "faces": [],
+        "kind": "indexed-2d"
+      },
+      "model": {
+        "gamma": 1.5,
+        "name": "euler"
+      },
+      "schema_version": 2,
+      "scheme": {
+        "reconstruction": "first-order"
+      },
+      "time": {
+        "dt": 0.000244140625,
+        "integrator": "fe",
+        "policy": "fixed",
+        "steps": 1
+      }
+    },
+    "historical_case_sha256": "dd62a31225f251397b8894f2a192b5e8c38bd209431935e4f6f22b2032a144d5",
+    "historical_final_sha256": "870434e273f703d8c2c8545634cf2e02f57a088718d2a08df327fe82ba44b463",
+    "stages": {
+      "f9-stage-compact-v1": "d4e2e28ec22692ccc1da3d87fb61c025654a65d3fffb2c51b18a62f213046b5e",
+      "f9-stage-v1": "2e3a9517a08cdc4175c6a83a3ef813abf39bf6b5d1e1fb640cd195b050ad9c52"
+    }
+  },
+  "cyclic-quad": {
+    "configuration": {
+      "boundary_condition": {
+        "kind": "copy-owner"
+      },
+      "description": "First-order copy-owner geometry control cyclic-quad",
+      "initial_condition": {
+        "values": [
+          {
+            "density": 1.0,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          }
+        ]
+      },
+      "mesh": {
+        "boundaries": [
+          {
+            "area": [
+              1.0,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              0.5
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              -1.0,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              -0.5
+            ],
+            "owner": 0
+          }
+        ],
+        "cells": [
+          {
+            "vertices": [
+              [
+                0.5,
+                0.0
+              ],
+              [
+                0.5,
+                1.0
+              ],
+              [
+                0.0,
+                1.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "volume": 0.5
+          }
+        ],
+        "faces": [],
+        "kind": "indexed-2d"
+      },
+      "model": {
+        "gamma": 1.5,
+        "name": "euler"
+      },
+      "schema_version": 2,
+      "scheme": {
+        "reconstruction": "first-order"
+      },
+      "time": {
+        "dt": 0.000244140625,
+        "integrator": "fe",
+        "policy": "fixed",
+        "steps": 1
+      }
+    },
+    "historical_case_sha256": "25cce07556a446f3da3934676e54a130d5ad34b43917c89ebd44e8187be68384",
+    "historical_final_sha256": "ad4fab216aad243075d79a3f1df649ebde657f740f73af5d640d7509591d5211",
+    "stages": {
+      "f9-stage-compact-v1": "94e6ba4dfee7a62cc688b6664f75b3e72c854cd72ab1b7083757a3527c2f89f6",
+      "f9-stage-v1": "7ee476e0d73cbe3a8c06d94c3a7c8bfc35293b1187b7fc0b37b6cb082355f869"
+    }
+  },
+  "mixed": {
+    "configuration": {
+      "boundary_condition": {
+        "kind": "copy-owner"
+      },
+      "description": "First-order copy-owner geometry control mixed",
+      "initial_condition": {
+        "values": [
+          {
+            "density": 1.0,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          },
+          {
+            "density": 1.125,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          },
+          {
+            "density": 1.25,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          }
+        ]
+      },
+      "mesh": {
+        "boundaries": [
+          {
+            "area": [
+              0.0,
+              -0.5
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              0.5
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              -1.0,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              -0.5
+            ],
+            "owner": 1
+          },
+          {
+            "area": [
+              1.0,
+              0.0
+            ],
+            "owner": 1
+          },
+          {
+            "area": [
+              0.0,
+              0.5
+            ],
+            "owner": 2
+          }
+        ],
+        "cells": [
+          {
+            "vertices": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.0
+              ],
+              [
+                0.5,
+                1.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "volume": 0.5
+          },
+          {
+            "vertices": [
+              [
+                0.5,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            "volume": 0.25
+          },
+          {
+            "vertices": [
+              [
+                0.5,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                0.5,
+                1.0
+              ]
+            ],
+            "volume": 0.25
+          }
+        ],
+        "faces": [
+          {
+            "area": [
+              1.0,
+              0.0
+            ],
+            "neighbour": 2,
+            "owner": 0
+          },
+          {
+            "area": [
+              -1.0,
+              0.5
+            ],
+            "neighbour": 2,
+            "owner": 1
+          }
+        ],
+        "kind": "indexed-2d"
+      },
+      "model": {
+        "gamma": 1.5,
+        "name": "euler"
+      },
+      "schema_version": 2,
+      "scheme": {
+        "reconstruction": "first-order"
+      },
+      "time": {
+        "dt": 0.000244140625,
+        "integrator": "fe",
+        "policy": "fixed",
+        "steps": 1
+      }
+    },
+    "historical_case_sha256": "b25b449029c3ea9e6181f54fe56766edc80e2e5168320bb94b574019bfec211a",
+    "historical_final_sha256": "6d4a9c0f8861f155aba2f4f8bb806d8b5e95c6b0eabbd17a01957249e9a9c9e9",
+    "stages": {
+      "f9-stage-compact-v1": "9c51c04c46eb501b0b5150dcfe78d7b4ce20f7242e5bc892c9991251a2c28d69",
+      "f9-stage-v1": "587a92279b9f75ca6a0d6d0dafddf1efd462994fba711c39d4d36112f0a9d4c8"
+    }
+  },
+  "nonaffine": {
+    "configuration": {
+      "boundary_condition": {
+        "kind": "copy-owner"
+      },
+      "description": "First-order copy-owner geometry control nonaffine",
+      "initial_condition": {
+        "values": [
+          {
+            "density": 1.0,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          },
+          {
+            "density": 1.125,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          }
+        ]
+      },
+      "mesh": {
+        "boundaries": [
+          {
+            "area": [
+              0.0,
+              -0.5
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              0.375
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              -1.0,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              -0.5
+            ],
+            "owner": 1
+          },
+          {
+            "area": [
+              1.0,
+              0.0
+            ],
+            "owner": 1
+          },
+          {
+            "area": [
+              0.0,
+              0.625
+            ],
+            "owner": 1
+          }
+        ],
+        "cells": [
+          {
+            "vertices": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.0
+              ],
+              [
+                0.375,
+                1.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "volume": 0.4375
+          },
+          {
+            "vertices": [
+              [
+                0.5,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                0.375,
+                1.0
+              ]
+            ],
+            "volume": 0.5625
+          }
+        ],
+        "faces": [
+          {
+            "area": [
+              1.0,
+              0.125
+            ],
+            "neighbour": 1,
+            "owner": 0
+          }
+        ],
+        "kind": "indexed-2d"
+      },
+      "model": {
+        "gamma": 1.5,
+        "name": "euler"
+      },
+      "schema_version": 2,
+      "scheme": {
+        "reconstruction": "first-order"
+      },
+      "time": {
+        "dt": 0.000244140625,
+        "integrator": "fe",
+        "policy": "fixed",
+        "steps": 1
+      }
+    },
+    "historical_case_sha256": "281a100bd3c88e7e9578648fc23fa54e8d509870f43d94f20b9f171d4738a951",
+    "historical_final_sha256": "4273b7c40fdbdb8b17b32160ee1044f146c7fe7a103a404bf9662e2c4cf133a5",
+    "stages": {
+      "f9-stage-compact-v1": "10b30982b6a2786182c6e61cd8e06ed38b9c3cb534be27cbea212d5adb711810",
+      "f9-stage-v1": "f0ff0f00939675b93fd99b7ef56cb50439e772203596c1a2f32fd35262e6151d"
+    }
+  },
+  "quarter-turn-quad": {
+    "configuration": {
+      "boundary_condition": {
+        "kind": "copy-owner"
+      },
+      "description": "First-order copy-owner geometry control quarter-turn-quad",
+      "initial_condition": {
+        "values": [
+          {
+            "density": 1.0,
+            "pressure": 1,
+            "velocity": [
+              0.125,
+              0.0625
+            ]
+          }
+        ]
+      },
+      "mesh": {
+        "boundaries": [
+          {
+            "area": [
+              0.5,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              1.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              -0.5,
+              0.0
+            ],
+            "owner": 0
+          },
+          {
+            "area": [
+              0.0,
+              -1.0
+            ],
+            "owner": 0
+          }
+        ],
+        "cells": [
+          {
+            "vertices": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.5
+              ],
+              [
+                -1.0,
+                0.5
+              ],
+              [
+                -1.0,
+                0.0
+              ]
+            ],
+            "volume": 0.5
+          }
+        ],
+        "faces": [],
+        "kind": "indexed-2d"
+      },
+      "model": {
+        "gamma": 1.5,
+        "name": "euler"
+      },
+      "schema_version": 2,
+      "scheme": {
+        "reconstruction": "first-order"
+      },
+      "time": {
+        "dt": 0.000244140625,
+        "integrator": "fe",
+        "policy": "fixed",
+        "steps": 1
+      }
+    },
+    "historical_case_sha256": "738051481470763b760f2f80f3f55daa34a71e365815f1e5ef0717c20027fd47",
+    "historical_final_sha256": "3750298c8778db1eeadfec78644c542f5ca0ccd55e138a198a1d9425deae170e",
+    "stages": {
+      "f9-stage-compact-v1": "f2925041b4b1c0f2203f5087b1566b7fa997417a69d1aac444643fcabba78d82",
+      "f9-stage-v1": "20a1b7d02e8e0fba7734edb6fbfdc72daba51af4d6a137ee441e544a93fd2139"
+    }
+  }
+}

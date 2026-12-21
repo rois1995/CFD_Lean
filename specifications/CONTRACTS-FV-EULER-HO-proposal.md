@@ -160,8 +160,9 @@ The initial joint census is reproducible with
 It expands the audited geometry/branch families with the Lean scheme,
 limiter, policy and tableau selectors and the four schedule forms.
 Run `--classify` for the acceptance inventory. It currently expands
-to 61,872 adapter-missing keys, 56 available historical evidence
-keys, 47 premise-violated refusal keys and 28,416 F12 prerequisites.
+to 63,072 adapter keys, 56 available historical evidence keys,
+47 premise-violated refusal keys and 41,472 F12 prerequisites under
+the [checked polygon amendment](CONTRACTS-FV-EULER-HO-indexed-first-order.md).
 Availability here refers to the published historical route under
 its accepted hypotheses. Each key carries an evidence version.
 Historical F6 segments, MD64 and F7/F8 verifiers stay on their
@@ -207,10 +208,11 @@ disappeared provider or consumer.
   for a sheared chart where the required moments hold. A cell layout
   without the required chart or a uniquely determined admissible
   stencil must be refused for that reconstruction. Keep general
-  indexed geometry on its valid first-order route. For triangular and
-  nonaffine polygonal copy-owner cells preserve the historical first-order
-  execution and use F12 for a new nonstructured reconstruction provider.
-  Physical F8 closures on those shapes need the F12 geometry adapter.
+  indexed geometry on its valid first-order route. Checked triangular,
+  nonaffine and mixed polygon stages use the shared first-order geometry
+  witness with copy-owner and compatible physical-v2 boundary laws.
+  Preserve the historical indexed execution. New nonstructured
+  high-order reconstruction providers remain F12 prerequisites.
   For structured rectangles or sheared quadrilaterals meeting the
   required chart or geometric stencil hypotheses, the corresponding
   MUSCL and WENO adapters remain in F9. No automatic WENO-to-first fallback is permitted on

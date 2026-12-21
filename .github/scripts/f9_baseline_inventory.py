@@ -82,6 +82,11 @@ def proposed_keys(root):
         line, = re.findall(rf"^def {decl} : List String := \[([^]]+)\]", schema, re.M)
         return re.findall(r'"([^"]+)"', line)
 
+    decoder = (root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
+    corrections = names(decoder, "Correction.name", "structure Scheme")
+    if len(corrections) != len(set(corrections)) or "none" not in corrections:
+        raise ValueError("unrecognized correction selector")
+    corrections = tuple("legacy" if c == "none" else c for c in corrections)
     methods = schema_list("integrators")
     limiters = schema_list("limiters")
     reconstructions = set(re.findall(
@@ -125,12 +130,14 @@ def proposed_keys(root):
         "indexed-copy-owner-sheared": ("sheared-quad", ("copy-owner",)),
         "indexed-copy-owner-triangular": ("triangle", ("copy-owner",)),
         "indexed-copy-owner-nonaffine": ("nonaffine-polygon", ("copy-owner",)),
+        "indexed-copy-owner-mixed": ("mixed-polygon", ("copy-owner",)),
         "bounded-1d": ("segment", line),
         "bounded-1d-graded": ("segment", line),
         "indexed-rectangular": ("rectangle", quad),
         "indexed-sheared": ("sheared-quad", quad),
         "indexed-triangular": ("triangle", quad),
         "indexed-nonaffine": ("nonaffine-polygon", quad),
+        "indexed-mixed": ("mixed-polygon", quad),
     }
     times = ("cfl-fixed-steps", "cfl-fixed-final", "cfl-adaptive-final", "fixed-dt")
 
@@ -142,8 +149,8 @@ def proposed_keys(root):
             choices = limiters if scheme == "muscl" else ("na",)
             # With first-order traces radial scaling is the identity and
             # blending has no high-order transfer. Count the baseline once.
-            corrections = ("legacy",) if scheme == "first-order" else ("epo", "blend", "check", "legacy")
-            for limiter, correction in product(choices, corrections):
+            applicable = ("legacy",) if scheme == "first-order" else corrections
+            for limiter, correction in product(choices, applicable):
                 keys.add(".".join(("euler", geometry, shape, branch, "rusanov", scheme,
                                   limiter, correction, policy, method, schedule, "f9-stage-v1")))
     return keys
@@ -185,6 +192,7 @@ REQUIRED_CONTROLS = {
     "correction:epo": {"active-radial-factor", "mean-over-budget"},
     "correction:check": {"raw-euler-check-refuses", "historic-check-word-parity"},
     "correction:blend": {"shared-face-factor", "simultaneous-cell-budget"},
+    "correction:blend-reconstruction": set(["shared-face-factor", "reconstruction-moment-budget", "paired-entropy-transfer", "actual-probe-prefix", "rounded-tableau-ledger"]),
 }
 
 REQUIRED_CLAIMS = {
@@ -194,6 +202,7 @@ REQUIRED_CLAIMS = {
     "correction:epo": {"F9-RADIAL"},
     "correction:check": {"F9-QUADRATURE", "F9-REPLAY"},
     "correction:blend": {"F9-BLEND"},
+    "correction:blend-reconstruction": set(["F9-BLEND-RECON-BUDGET", "F9-BLEND-RECON-FE", "F9-BLEND-RECON-SSP", "F9-BLEND-RECON-NATIVE"]),
 }
 
 
@@ -277,12 +286,33 @@ def periodic_line_provider_groups(root):
     return {"periodic-line": ["uniform"], "periodic-line-equal-widths": explicit, "periodic-line-graded": explicit}
 
 
+def periodic_line_provider_profiles(root):
+    ho = root / "CFDLean/Exec/FV/Contracts/EulerHO"
+    options = (ho / "Options.lean").read_text()
+    driver = (ho / "Driver.lean").read_text()
+    cli = (root / "FVMain.lean").read_text()
+    if any(token not in driver for token in (
+        "let profile := if profile == .stage then selected else profile",
+        "let profile := requestedStageProfile config",
+        'if profile == .spatial && (dimension != 2 || !(json.getObjVal? "boundary_condition").isOk)',
+        "runPeriodic readPlanar dimension json gauss profile expansion",
+    )) or any(token not in cli for token in ("F9Driver.generate 1", "F9Driver.command 1")):
+        raise ValueError("re-audit periodic line capture and replay profiles")
+    body = options.split("def StageProfile.evidence ", 1)[1].split("\ndef StageProfile.diskLimit ", 1)[0]
+    profiles = dict(re.findall(r'^  \| \.(\w+) => "([^"]+)"$', body, re.M))
+    if (set(profiles) != {"stage", "compact", "spatial"}
+            or "else if evidence == some StageProfile.compact.evidence then .compact" not in options):
+        raise ValueError("re-audit the periodic line profile selector")
+    return profiles["stage"], profiles["compact"]
+
+
 def periodic_line_provider_keys(root):
     groups = periodic_line_provider_groups(root)
-    method_groups = {(parts[1], parts[5], parts[-1]) for key in proposed_keys(root)
+    profiles = periodic_line_provider_profiles(root)
+    method_groups = {(parts[1], parts[5]) for key in proposed_keys(root)
                      for parts in (key.split("."),) if parts[1] in groups}
-    return {f"{geometry}.{provider}.{method}.{profile}" for geometry, method, profile in method_groups
-            for provider in groups[geometry]}
+    return {f"{geometry}.{provider}.{method}.{profile}" for geometry, method in method_groups
+            for provider, profile in product(groups[geometry], profiles)}
 
 
 def periodic_line_provider_gaps(root, declared, observed):
@@ -312,7 +342,8 @@ def refusal_keys(root):
             if control in {"weno-with-muscl-limiter", "first-order-with-muscl-limiter"}:
                 modes = re.findall(r'"([^"]+)"', spellings)
             elif control == "first-order-with-correction":
-                modes = ("epo", "blend", "check")
+                decoder = (root/"CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
+                modes = tuple(name for name in names(decoder,"Correction.name","structure Scheme") if name!="none")
             elif control == "physical-v2-without-stage-evidence":
                 modes = ("first-order", "muscl", "weno-js5")
             for mode in modes:
@@ -336,12 +367,13 @@ def classified(root, matrix):
         controls = sorted({control for tag in selected for control in required[tag]["controls"]})
         disposition = "adapter-missing"
         prerequisite = None
-        if configuration["shape"] in {"triangle", "nonaffine-polygon"} and (
-            configuration["branch"] != "copy-owner" or configuration["reconstruction"] != "first-order"
-        ):
-            disposition = "prerequisite"
-            prerequisite = "F12"
-            controls.append("reject-unavailable-geometry-provider")
+        if configuration["shape"] in {"triangle", "nonaffine-polygon", "mixed-polygon"}:
+            if configuration["reconstruction"] == "first-order":
+                claims.extend(("F9-INDEXED-POLYGON-GEOMETRY", "F9-INDEXED-FIRST-TRACE"))
+            else:
+                disposition = "prerequisite"
+                prerequisite = "F12"
+                controls.append("reject-unavailable-geometry-provider")
         yield {"id": key, "disposition": disposition, "prerequisite": prerequisite,
                "boundary": boundary, "claims": claims, "controls": controls}
     if set(required) - seen_tags:

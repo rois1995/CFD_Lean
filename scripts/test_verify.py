@@ -101,7 +101,8 @@ class AuditChecks(unittest.TestCase):
         from unittest.mock import patch
 
         for path in verify.F9_DRIVER_PINS:
-            active = (verify.ROOT / path).read_bytes()
+            live = verify.f9d_pre_topology(path, (verify.ROOT / path).read_bytes())
+            active = verify.f9d_pre_entry(path, live)
             archived = verify.git_blob(verify.F9_NATIVE_BASE, path)
             self.assertEqual(verify.live_source_for_history(path), archived)
             for changed in (active + b"\n", archived):
@@ -114,6 +115,53 @@ class AuditChecks(unittest.TestCase):
                         verify.f9_pre_native(path, active)
             finally:
                 verify.f9_driver_source_pair.cache_clear()
+
+    def test_f9_spatial_entry_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9D_ENTRY_PATH
+        active = verify.f9d_pre_topology(path, (verify.ROOT / path).read_bytes())
+        previous = verify.git_blob(verify.F9_DRIVER_SOURCE, path)
+        self.assertEqual(verify.f9d_pre_entry(path, active), previous)
+        self.assertEqual(verify.live_source_for_history(path), verify.git_blob(verify.F9_NATIVE_BASE, path))
+        dispatch = verify.F9D_ENTRY_DISPATCH
+        for mutation in (dispatch.splitlines(keepends=True)[0], dispatch.replace(b"spatial", b"changed"), b""):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9d_pre_entry(path, active.replace(dispatch, mutation, 1))
+        with self.assertRaisesRegex(ValueError, "exact successor"):
+            verify.f9d_pre_entry(path, dispatch + previous)
+        old, (blob, _) = verify.F9D_ENTRY_PINS
+        cases = (
+            (patch.object(verify, "F9D_ENTRY_BASE", verify.F9_NATIVE_BASE), "source ancestry"),
+            (patch.object(verify, "F9D_ENTRY_PINS", (old, (blob, "0" * 64))), "committed source"),
+        )
+        for mutation, reason in cases:
+            verify.f9d_entry_source_pair.cache_clear()
+            with mutation, self.assertRaisesRegex(ValueError, reason):
+                verify.f9d_pre_entry(path, active)
+        verify.f9d_entry_source_pair.cache_clear()
+
+    def test_f9_indexed_topology_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9D_ENTRY_PATH
+        current = (verify.ROOT / path).read_bytes()
+        old = verify.git_blob(verify.F9D_TOPOLOGY_BASE, path)
+        self.assertEqual(verify.f9d_pre_topology(path, current), old)
+        for mutation in (current.replace(b"r.topology", b"r.invalid"),
+                         current.replace(b"CaseFile.IndexedTopology", b"CaseFile.Indexed")):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9d_pre_topology(path, mutation)
+        cases = (
+            ("F9D_TOPOLOGY_SCOPE_SHA", "0" * 64, "source scope"),
+            ("F9D_TOPOLOGY_BASE", verify.F9_NATIVE_BASE, "source ancestry"),
+            ("F9D_TOPOLOGY_MODULE_PIN", ("0" * 40, "0" * 64), "shared indexed topology module"),
+        )
+        for field, value, reason in cases:
+            verify.f9d_topology_source_pair.cache_clear()
+            with patch.object(verify, field, value), self.assertRaisesRegex(ValueError, reason):
+                verify.f9d_pre_topology(path, current)
+        verify.f9d_topology_source_pair.cache_clear()
 
     def test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry(self):
         from unittest.mock import patch
@@ -859,6 +907,7 @@ class CatalogTests(unittest.TestCase):
         expected.update(verify.f6_catalog_index(rows))
         expected.update(verify.f7_catalog_index(rows))
         expected.update(verify.f8_catalog_index(rows))
+        expected.update(verify.f9_indexed_catalog_index(rows))
         self.assertEqual(verify.check_catalog(catalog, expected, rows, recovered | ho_recovered), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())

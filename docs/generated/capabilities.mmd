@@ -52,16 +52,17 @@ flowchart TD
     n_50["✅ Indexed scalar face traversal and exact-real refinement"]
     n_51["✅ First-order fixed-mesh Euler and fv2d"]
     n_52["🟡 Physical Euler boundaries and patch replay in both drivers"]
-    n_53["Future refinement and backends"]
-    n_54["⬜ ALE"]
-    n_55["⬜ AMR"]
-    n_56["⬜ MPI"]
-    n_57["⬜ GPU"]
-    n_58["🧪 JST paper 1 formalization"]
-    n_59["✅ Euler MUSCL and Burgers SSP array refinement"]
-    n_60["✅ Euler SSP refinement and shared 1D dispatch"]
-    n_61["✅ Binary64 prefix bounds for periodic 1D and Cartesian 2D"]
-    n_62["✅ First-order physical entropy on periodic Euler meshes"]
+    n_53["🟡 Checked first-order polygonal Euler stages and replay"]
+    n_54["Future refinement and backends"]
+    n_55["⬜ ALE"]
+    n_56["⬜ AMR"]
+    n_57["⬜ MPI"]
+    n_58["⬜ GPU"]
+    n_59["🧪 JST paper 1 formalization"]
+    n_60["✅ Euler MUSCL and Burgers SSP array refinement"]
+    n_61["✅ Euler SSP refinement and shared 1D dispatch"]
+    n_62["✅ Binary64 prefix bounds for periodic 1D and Cartesian 2D"]
+    n_63["✅ First-order physical entropy on periodic Euler meshes"]
     n_0 --> n_1
     n_1 --> n_2
     n_1 --> n_3
@@ -114,13 +115,14 @@ flowchart TD
     n_36 --> n_50
     n_36 --> n_51
     n_36 --> n_52
-    n_0 --> n_53
-    n_53 --> n_54
-    n_53 --> n_55
-    n_53 --> n_56
-    n_53 --> n_57
-    n_27 --> n_58
-    n_23 --> n_59
+    n_36 --> n_53
+    n_0 --> n_54
+    n_54 --> n_55
+    n_54 --> n_56
+    n_54 --> n_57
+    n_54 --> n_58
+    n_27 --> n_59
     n_23 --> n_60
-    n_30 --> n_61
-    n_36 --> n_62
+    n_23 --> n_61
+    n_30 --> n_62
+    n_36 --> n_63

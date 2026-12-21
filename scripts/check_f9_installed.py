@@ -13,10 +13,13 @@ from functools import partial
 from pathlib import Path
 from time import monotonic
 
+from f9_executed_keys import executed_keys
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
         (1, "f9-periodic-line"), (2, "f9-periodic-affine"), (2, "f9-indexed-copy-owner"))
+SPATIAL_FIXTURE = "f9-spatial-smooth-square"
 F8_SELECTOR_ROWS = ((1, "mobile-shock-1d"), (2, "channel-2d-ssprk3"))
 TOL = 2 ** -40
 
@@ -26,7 +29,8 @@ def canonical(value):
 
 
 def digest_path(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def decoded(word):
@@ -183,10 +187,39 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
     return json.loads(completed.stdout)
 
 
+CAUSAL_CASES_PIN = ROOT/"specifications/fixtures/f09/causal-cases.sha256"
+
+
+def causal_case_pins():
+    pins = {}
+    for row in CAUSAL_CASES_PIN.read_text().splitlines():
+        sha,name = row.split()
+        name = Path(name)
+        assert name.parent == Path("cases/f9") and name.name.startswith("f9-causal-")
+        assert name.stem not in pins and digest_path(ROOT/name)==sha
+        pins[name.stem] = sha
+    assert len(pins)==16
+    return pins
+
+
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
+    from check_f9_affine_open import stage_cases as stage_affine_open_cases
     from check_f9_blend import stage_cases as stage_blend_cases
+    from check_f9_blend_grading import stage_cases as stage_blend_grading_cases
+    from check_f9_blend_regimes import stage_cases as stage_blend_regime_cases
+    from check_f9_high_open import stage_cases as stage_high_open_cases
+    from check_f9_boundary_routes import stage_cases as stage_boundary_cases
+    from check_f9_compact import stage_cases as stage_compact_cases
     from check_f9_epo import EPO_CASES, stage_cases
+    from check_f9_muscl_closure import stage_cases as stage_closure_cases
+    from check_f9_periodic_first_order import stage_cases as stage_periodic_first_order_cases
+    from check_f9_periodic_reconstruction import stage_cases as stage_periodic_reconstruction_cases
+    from check_f9_reconstruction_blend import stage_cases as stage_reconstruction_blend_cases
+    from check_f9_polygons import stage_controls as stage_polygon_controls
+    from check_f9_schedule_routes import stage_cases as stage_clock_cases
+    from check_f9_speed_routes import stage_cases as stage_speed_cases
+    from f9_discontinuity_campaign import stage_cases as stage_discontinuity_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
     cases.mkdir(parents=True, exist_ok=True)
@@ -195,13 +228,28 @@ def stage(destination, binaries):
         binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binaries / binary.name, binary)
     fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
-    expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None}
+    expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None} | {SPATIAL_FIXTURE}
+    expected.update(causal_case_pins())
     if set(fixtures) != expected:
         raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
     for path in fixtures.values():
         shutil.copy2(path, cases)
     stage_cases(cases)
     stage_blend_cases(cases)
+    stage_affine_open_cases(cases)
+    stage_boundary_cases(cases)
+    stage_polygon_controls(cases)
+    stage_closure_cases(cases)
+    stage_periodic_first_order_cases(cases)
+    stage_periodic_reconstruction_cases(cases)
+    stage_reconstruction_blend_cases(cases)
+    stage_blend_grading_cases(cases)
+    stage_blend_regime_cases(cases)
+    stage_high_open_cases(cases)
+    stage_clock_cases(cases)
+    stage_speed_cases(cases)
+    stage_compact_cases(cases)
+    stage_discontinuity_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
@@ -221,22 +269,45 @@ def check_f8_selectors(install, target):
         assert run(case, "--f8-verify", out)["status"] == "verified"
 
 
-def check_install(install, target):
+def check_install(install, target, *, core_only=False):
+    from check_f9_affine_open import check_install as check_affine_open
     from check_f9_blend import check_install as check_blend
+    from check_f9_blend_grading import check_install as check_blend_grading
+    from check_f9_blend_regimes import check_install as check_blend_regimes
+    from check_f9_high_open import check_install as check_high_open
+    from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
+    from check_f9_boundary_routes import check_legacy_shapes
+    from check_f9_compact import check_install as check_compact
+    from check_f9_batch_controls import check_install as check_batch_controls
     from check_f9_epo import check_install as check_epo
+    from check_f9_muscl_closure import check_install as check_closure
+    from check_f9_periodic_first_order import check_install as check_periodic_first_order
+    from check_f9_reconstruction_blend import check_installed as check_reconstruction_blend
+    from check_f9_reconstruction_blend import check_located_refusals, check_mixed_gauss
+    from check_f9_periodic_reconstruction import check_line_providers
+    from check_f9_periodic_first_order import matrix_rows
+    from check_f9_schedule_routes import check_install as check_clocks
+    from check_f9_speed_routes import check_install as check_speeds
+    from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
 
+    check_line_providers(install, target/"periodic-line-providers")
+    check_reconstruction_blend(install, target/"reconstruction-blend")
+    check_located_refusals(install,target/"reconstruction-blend"/"located-refusals")
+    check_mixed_gauss(install,target/"reconstruction-blend"/"mixed-gauss")
+    check_blend_grading(install,target/"reconstruction-blend"/"grading")
+    check_blend_regimes(install,target/"reconstruction-blend"/"regimes")
+    check_high_open(install,target/"reconstruction-blend"/"high-only-open")
+    check_affine_open(install, target/"affine-open")
     check_f8_selectors(install, target)
     check_epo(install, target)
     check_blend(install, target)
-    window = target / "mobile-shock-1d"
-    legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
-    changed = json.loads(legacy_case.read_bytes())
-    changed["boundary_condition"]["kind"] = "euler-physical-v2"
-    changed["evidence"] = {"kind": "f9-stage-v1"}
-    window_case = window / "f9-window-refusal.json"
-    window_case.write_bytes(canonical(changed))
-    assert invoke(install / "bin/fv1d", window, window_case, "--output", window / "f9-run",
-                  status=2)["reason"] == "f9-measurement-window"
+    check_boundaries(install, target)
+    check_legacy_shapes(install, target / "legacy-shapes")
+    check_refused_selectors(install, target / "selector-refusals")
+    check_closure(install, target)
+    check_clocks(install, target)
+    check_speeds(install, target)
+    check_periodic_first_order(install, target, matrix_rows("core") if core_only else None)
     for dimension, key in ROWS:
         case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
         binary = install / "bin" / f"fv{dimension}d"
@@ -323,11 +394,19 @@ def check_install(install, target):
             rejected = run(invalid, "--output", work / "duplicate", status=2)
             assert rejected["reason"] == "duplicate-boundary-incidence"
 
-        receipt.update({"wall_seconds": monotonic() - start,
+        checked = ["realized-transfer", "stage-clock", "changed-trace-word"]
+        if config["scheme"]["reconstruction"] == "weno-js5":
+            checked.append("interior-sample")
+        receipt.update({"wall_seconds": monotonic() - start, "checked_controls": checked,
+                        "executed_selectors": executed_keys(config, report, decoded),
                         "trace_sha256": digest_path(trace), "case_sha256": digest_path(case),
                         "executable_sha256": digest_path(binary), "case": key})
         (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
         print(json.dumps(receipt))
+    check_compact(install, target / "compact")
+    check_batch_controls(install, target / "batch-controls")
+    if not core_only:
+        check_polygons(install, target / GEOMETRY_SUITE)
 
 
 if __name__ == "__main__":
@@ -336,10 +415,25 @@ if __name__ == "__main__":
     parser.add_argument("--binaries", type=Path, default=ROOT / ".lake/build/bin")
     parser.add_argument("--install", type=Path)
     parser.add_argument("--evidence", type=Path)
+    from check_f9_periodic_reconstruction import GROUPS, check_install as check_periodic_reconstruction
+    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed", *GROUPS),
+                        default="all")
     args = parser.parse_args()
     if args.stage:
         stage(args.stage.resolve(), args.binaries.resolve())
     elif args.install and args.evidence:
-        check_install(args.install.resolve(), args.evidence.resolve())
+        if args.group in GROUPS:
+            check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), args.group)
+        elif args.group in {"all", "core"}:
+            check_install(args.install.resolve(), args.evidence.resolve(), core_only=args.group == "core")
+            if args.group == "all":
+                for group in GROUPS:
+                    check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), group)
+        else:
+            from check_f9_periodic_first_order import check_install as check_first_order, matrix_rows
+            check_first_order(args.install.resolve(), args.evidence.resolve(), matrix_rows(args.group))
+            if args.group == "triangular":
+                from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
+                check_polygons(args.install.resolve(), args.evidence.resolve()/GEOMETRY_SUITE)
     else:
         parser.error("select either --stage or --install with --evidence")

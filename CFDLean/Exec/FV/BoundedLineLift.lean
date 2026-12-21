@@ -5,17 +5,29 @@ import CFDLean.Exec.FV.HighOrderNative
 
 namespace CFDLean.Exec.FV.BoundedReconstruction
 
+/-- Use a quadratic auxiliary average when three source intervals are present.
+A two-cell direction still admits the checked linear rule. -/
+structure MUSCLLine where
+  order : Nat
+  stencil : LineStencil order 1
+
+def MUSCLLine.prepare (widths : Array Rat) : Option MUSCLLine := do
+  let order := min 3 widths.size
+  if order < 2 then none else
+    let stencil ← LineStencil.prepare order 1 widths
+    return ⟨order, stencil⟩
+
 /-- Only geometric stencil preconditions are checked here. Limiters and state
 admissibility are supplied by the caller. -/
 inductive NormalLine where
-  | muscl (stencil : LineStencil 2 1)
+  | muscl (line : MUSCLLine)
   | weno (stencil : LineStencil 5 2)
 
 def NormalLine.prepare (weno : Bool) (widths : Array Rat) : Except String NormalLine :=
   if weno then
     (LineStencil.prepare 5 2 widths).elim (.error "invalid-bounded-weno-line") (pure ∘ .weno)
   else
-    (LineStencil.prepare 2 1 widths).elim (.error "invalid-bounded-muscl-line") (pure ∘ .muscl)
+    (MUSCLLine.prepare widths).elim (.error "invalid-bounded-muscl-line") (pure ∘ .muscl)
 
 def NormalLine.endpoints {α S : Type} [Scalar α] [∀ k, OfNat α k] [LT α] [DecidableLT α]
     (line : NormalLine) (coordinates : Components α S) (valid : α → Bool) (fromRat : Rat → α)
@@ -24,7 +36,7 @@ def NormalLine.endpoints {α S : Type} [Scalar α] [∀ k, OfNat α k] [LT α] [
   let pairs ← (_root_.Vector.ofFn fun k : Fin coordinates.count => values.map (fun u =>
     coordinates.unpack u k)).mapM fun values =>
       (match line with
-        | .muscl stencil => stencil.musclCell valid fromRat limit values cell
+        | .muscl line => line.stencil.musclCell valid fromRat limit values cell
         | .weno stencil => stencil.wenoCell valid fromRat epsilon values cell).mapError fun i =>
           s!"invalid-normal-sample-{cell}-{i}"
   return (coordinates.materialize (coordinates.pack (fun k => (pairs.get k).1)),

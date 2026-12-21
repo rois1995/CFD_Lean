@@ -93,7 +93,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted", "F7": "candidate", "F8": "candidate"}
+                  "BLK": "accepted", "BLK-HLLX": "accepted", "BLK-HO": "accepted", "HO64": "accepted", "C5": "accepted", "MD64": "accepted", "F6": "accepted", "F7": "candidate", "F8": "candidate", "F9": "candidate"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -278,7 +278,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "93cb065865eeda691a1138dc935e1f3095afd37e39ebc92d7a0bc026e988a817"
+RAW_TYPES_SHA256 = "1f2e2dcbd776476283e99cb1f602a0ea736323fafde4ab22ff5e56d99d83fd76"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -604,8 +604,108 @@ def f9_pre_native(path, active):
     return predecessor
 
 
+F9D_ENTRY_PATH = "FV2Main.lean"
+F9D_ENTRY_BASE = "8a24f00eabb2c0bc5ba03c3890432e5f7814d44c"
+F9D_ENTRY_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-spatial-entry.md"
+F9D_ENTRY_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Spatial-Entry-Freeze.md"
+F9D_ENTRY_SCOPE_SHA = "4bfe7a2fa8039d9b65c4832baf89cdcf890dba3c6f1e140b35f9af94a8bb7c39"
+F9D_ENTRY_RECORD_SHA = "e72381ac38fd6adf79c122b34556be73d0ccf5be62c30ff3eb42a0c4a2356067"
+F9D_ENTRY_FREEZE = "6eef8d13327a7bdbc289151e5489a0a31c8c548c"
+F9D_ENTRY_SOURCE = "97c84ba8e4080df22b4b3bbbcfa9b0b1251d3613"
+F9D_ENTRY_PINS = (
+    F9_DRIVER_PINS[F9D_ENTRY_PATH][1],
+    ("354956b12dbb8984cbaaf9ad0bd8589e5dfcff56", "e4442f42c3f2f562d7a79eb0f82826d074cb6be10c374cfa290734901cd1c7d7"),
+)
+F9D_ENTRY_START = b"def main (args : List String) : IO UInt32 := do\n"
+F9D_ENTRY_DISPATCH = ('  if args.contains "--f9-spatial" then\n'
+                     '    return ← F9Driver.spatialCommand args\n').encode()
+
+
+@lru_cache(maxsize=1)
+def f9d_entry_source_pair():
+    f9_native_transition(F9D_ENTRY_SCOPE, F9D_ENTRY_SCOPE_SHA, F9D_ENTRY_RECORD, F9D_ENTRY_RECORD_SHA,
+                         F9D_ENTRY_SOURCE, F9D_ENTRY_FREEZE)
+    for child, parent in ((F9D_ENTRY_SOURCE, F9D_ENTRY_FREEZE), (F9D_ENTRY_FREEZE, F9D_ENTRY_BASE)):
+        if subprocess.check_output(["git", "rev-parse", child + "^"], text=True).strip() != parent:
+            raise ValueError("F9 spatial source ancestry differs from the reviewed predecessor")
+    predecessor, successor = f9_native_source_pair(F9D_ENTRY_PATH, F9D_ENTRY_SOURCE, F9D_ENTRY_PINS,
+                                                   base=F9_DRIVER_SOURCE)
+    if (predecessor != git_blob(F9D_ENTRY_BASE, F9D_ENTRY_PATH)
+            or predecessor.count(F9D_ENTRY_START) != 1
+            or successor != predecessor.replace(F9D_ENTRY_START, F9D_ENTRY_START + F9D_ENTRY_DISPATCH, 1)
+            or imported_modules(successor) != imported_modules(predecessor)):
+        raise ValueError("F9 spatial dispatch does not match the reviewed placement and imports")
+    return predecessor, successor
+
+
+def f9d_pre_entry(path, active):
+    if path != F9D_ENTRY_PATH:
+        return active
+    predecessor, successor = f9d_entry_source_pair()
+    if active != successor:
+        raise ValueError("F9 spatial active source differs from the exact successor")
+    return predecessor
+
+
+F9D_TOPOLOGY_BASE = "9bdd74677eaeee3466caf8b94257cdc39fe68b80"
+F9D_TOPOLOGY_FREEZE = "8872e7875b8e57c3bd1faa3dbd2b9ac2218b35b5"
+F9D_TOPOLOGY_SOURCE = "4eac11d90127f314fe0faa45a20d9df608a49d9e"
+F9D_TOPOLOGY_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-indexed-topology-pin.md"
+F9D_TOPOLOGY_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Indexed-Topology-Freeze.md"
+F9D_TOPOLOGY_MODULE = "CaseFile/IndexedTopology.lean"
+F9D_TOPOLOGY_SCOPE_SHA = "0ab2fe7e185407dc850d6e261e7d2742f7d861ae6ddb74260ed2e987743c6362"
+F9D_TOPOLOGY_RECORD_SHA = "168e24787437ad30a967893d6b9644f7efc7c958dccd1b70ed63db2e8b03d009"
+F9D_TOPOLOGY_PINS = (
+    F9D_ENTRY_PINS[1],
+    ("09cc351227364e2ec85da0ce104e447b0ad763fe", "c5a4659252cee25b7ac25398ec3efaa59d3e0f952277d7eb08ed4ddb66b1de39"),
+)
+F9D_TOPOLOGY_MODULE_PIN = (
+    "2531e9f06c47834f056c658c89fca4e9c1d00e74",
+    "024f59947103fde2d865bb13b084fa371c596cb5f1a03e016cca56750270bfae",
+)
+
+
+@lru_cache(maxsize=1)
+def f9d_topology_source_pair():
+    f9_native_transition(F9D_TOPOLOGY_SCOPE, F9D_TOPOLOGY_SCOPE_SHA,
+                         F9D_TOPOLOGY_RECORD, F9D_TOPOLOGY_RECORD_SHA,
+                         F9D_TOPOLOGY_SOURCE, F9D_TOPOLOGY_FREEZE)
+    for child, parent in ((F9D_TOPOLOGY_SOURCE, F9D_TOPOLOGY_FREEZE),
+                          (F9D_TOPOLOGY_FREEZE, F9D_TOPOLOGY_BASE)):
+        if subprocess.check_output(["git", "rev-parse", child + "^"], text=True).strip() != parent:
+            raise ValueError("F9 indexed topology source ancestry differs from the frozen predecessor")
+    previous, actual = f9_native_source_pair(F9D_ENTRY_PATH, F9D_TOPOLOGY_SOURCE,
+                                             F9D_TOPOLOGY_PINS, base=F9D_TOPOLOGY_BASE)
+    old_body = (b" where\n  Node := Fin r.cells.size \xc3\x97 Nat\n"
+                b"  Edge := Indexed2D.Face r.faces.size r.boundaries.size\n"
+                b"  nodePosition := fun (cell, vertex) => r.cells[cell].vertices[vertex]!\n"
+                b"  cellNodes := fun cell => Array.ofFn fun vertex : Fin r.cells[cell].vertices.size => (cell, vertex.val)\n"
+                b"  faceEdges := fun face => #[face]")
+    projected = previous.replace(b"import CaseFile.Indexed\n", b"import CaseFile.IndexedTopology\n", 1)
+    if (previous != f9d_entry_source_pair()[1] or previous.count(old_body) != 1
+            or actual != projected.replace(old_body, b" :=\n  r.topology", 1)):
+        raise ValueError("F9 indexed topology driver differs from the frozen import and constructor call")
+    module = git_blob(F9D_TOPOLOGY_SOURCE, F9D_TOPOLOGY_MODULE)
+    blob = subprocess.check_output(
+        ["git", "rev-parse", f"{F9D_TOPOLOGY_SOURCE}:{F9D_TOPOLOGY_MODULE}"], text=True).strip()
+    if ((blob, hashlib.sha256(module).hexdigest()) != F9D_TOPOLOGY_MODULE_PIN
+            or imported_modules(module) != ["CaseFile.Indexed", "CFDLean.Exec.FV.Indexed2D"]):
+        raise ValueError("F9 shared indexed topology module differs from the frozen source")
+    return previous, actual, module
+
+
+def f9d_pre_topology(path, active):
+    if path != F9D_ENTRY_PATH:
+        return active
+    previous, successor, module = f9d_topology_source_pair()
+    if active != successor or (ROOT / F9D_TOPOLOGY_MODULE).read_bytes() != module:
+        raise ValueError("F9 indexed topology active source differs from the exact successor")
+    return previous
+
+
 def live_source_for_history(path):
-    live = f9a_pre_fold_transparency(path, (ROOT / path).read_bytes())
+    active = f9d_pre_topology(path, (ROOT / path).read_bytes())
+    live = f9a_pre_fold_transparency(path, f9d_pre_entry(path, active))
     active = f9a_pre_fold(path, live)
     return f9_pre_native(path, f9a_pre_transverse(path, active))
 
@@ -2353,6 +2453,93 @@ def f8_catalog_index(rows):
         raise ValueError("Invalid F8 comparator")
     if any(not alias.startswith(solution + ".") for alias in aliases):
         raise ValueError("Invalid F8 comparator alias")
+    return index
+
+
+F9_INDEXED_RESULTS = "specifications/CONTRACTS-FV-EULER-HO-results.json"
+F9_INDEXED_BINDINGS = {
+    "F9-INDEXED-POLYGON-GEOMETRY": "CFDLean.Exec.FV.Contracts.EulerBoundary.polygon_geometry_sound",
+    "F9-INDEXED-QUAD-PROJECTION": "CFDLean.Exec.FV.Contracts.EulerBoundary.check_geometry_quad_projection",
+    "F9-INDEXED-FIRST-TRACE": "CFDLean.Exec.FV.Contracts.EulerHO.first_order_face_trace_eq_mean",
+    "F9-INDEXED-LEGACY-TOPOLOGY": "CaseFile.Indexed.indexed_topology_observations_eq",
+}
+
+F9_AMENDMENT_BINDINGS = {
+    "F9-REPLAY": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound",
+    ),
+    "F9-QUAD-CHART-NORMALIZATION": (
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition",
+    ),
+    "F9-QUAD-AFFINE-ROTATION": (
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_area_map",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_volume",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_common_point",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_sample_moment_transport",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_barth_jespersen_projection",
+    ),
+    "F9-BLEND-RECON-BUDGET": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound",
+    ),
+    "F9-BLEND-RECON-FE": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence_sound",
+    ),
+    "F9-BLEND-RECON-SSP": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionFEWeights_exact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionCombinationWeights_exact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPatchAddition_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound",
+    ),
+    "F9-BLEND-RECON-NATIVE": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding",
+    ),
+}
+
+
+def f9_indexed_catalog_index(rows):
+    results = {entry["id"]: entry["declarations"]
+               for entry in json.loads(read_source(F9_INDEXED_RESULTS))["results"]}
+    promised = {result: (name,) for result, name in F9_INDEXED_BINDINGS.items()} | F9_AMENDMENT_BINDINGS
+    index = {}
+    for result, names in promised.items():
+        if results.get(result) != list(names):
+            raise ValueError(f"Invalid F9 theorem binding list: {result}")
+        for name in names:
+            if name in index or name not in rows or not trusted_theorem(rows[name]):
+                raise ValueError(f"Invalid F9 theorem binding: {result} / {name}")
+            index[name] = ("F9", result)
     return index
 
 
@@ -6464,7 +6651,7 @@ def main(record_raw_types=False):
                for line in result.stdout.splitlines() if "CFDLEAN_MODULES " in line]
     closures = [json.loads(line.split("CFDLEAN_CLOSURE ", 1)[1])
                 for line in result.stdout.splitlines() if "CFDLEAN_CLOSURE " in line]
-    expected_modules = {"CFDLean", "Integrity"} | {
+    expected_modules = {"CFDLean", "Integrity", "CaseFile.IndexedTopology"} | {
         ".".join(path.relative_to(ROOT).with_suffix("").parts)
         for path in (ROOT / "CFDLean").rglob("*.lean")}
     if len(modules) != 1 or set(modules[0]) != expected_modules or len(closures) != 1:
@@ -7022,6 +7209,7 @@ def main(record_raw_types=False):
     fv_indices["F6"] = f6_catalog_index(rows)
     fv_indices["F7"] = f7_catalog_index(rows)
     fv_indices["F8"] = f8_catalog_index(rows)
+    fv_indices["F9"] = f9_indexed_catalog_index(rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
@@ -7135,14 +7323,41 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "benchmarks/ReviewCases/e1w_study_oracle.py",
                                      "benchmarks/ReviewCases/e1w_euler_basis_oracle.py",
                                      "benchmarks/fv2d/indexed-case-output-baseline.json",
+                                     "benchmarks/fv2d/f9-copy-owner-stage-parity.json",
+                                     "benchmarks/fv2d/f9-polygon-legacy-controls.json",
                                      "benchmarks/fv1d/burgers-uniform.txt",
                                      "benchmarks/fv1d/burgers-uniform-unified.txt",
                                      "benchmarks/fv1d/burgers-uniform-case.txt",
                                      "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
                                      "CaseFile.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9A_FOLD_RECORD, F9A_TRANSPARENCY_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD,
-        F9_DRIVER_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
-        ".github/scripts/test_f9_baseline_inventory.py", "docs/guides/f9-euler-stages.md"))
+        F9_DRIVER_RECORD, F9D_ENTRY_RECORD, F9D_TOPOLOGY_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
+        ".github/scripts/test_f9_baseline_inventory.py", ".github/scripts/f9_native_inventory.py",
+        ".github/scripts/test_f9_native_inventory.py", "scripts/f9_executed_keys.py",
+        "scripts/f9_spatial_allocation.py", "scripts/check_f9_muscl_closure.py",
+        "scripts/check_f9_installed.py", "scripts/check_f9_periodic_reconstruction.py",
+        "scripts/check_f9_periodic_plane_samples.py", "scripts/check_f9_compact.py",
+        "specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md",
+        "reviews/CONTRACTS/FV-Euler-HO-MUSCL-Closure-Freeze.md", "docs/guides/f9-euler-stages.md"))
+    files.extend(ROOT / path for path in (
+        ".github/actions/f9-batch-checkpoints/action.yml", ".github/actions/f9-batch-checkpoints/index.mjs",
+        ".github/actions/f9-batch-checkpoints/audit.mjs", ".github/actions/f9-batch-checkpoints/package.json",
+        ".github/actions/f9-batch-checkpoints/package-lock.json",
+        ".github/scripts/f9_batch_plan.py", ".github/scripts/f9_batch_evidence.py",
+        ".github/scripts/f9_batch_audit_children.py", ".github/scripts/f9_batch_indices.py",
+        ".github/scripts/f9_batch_one_checkpoint.py", ".github/scripts/f9_batch_retry_select.py",
+        ".github/scripts/f9_batch_companion_gates.py", ".github/scripts/test_f9_batch_plan.py",
+        "scripts/f9_batch_cases.py", "scripts/f9_batch_shard.py",
+        "scripts/check_f9_batch_publication.py", "scripts/check_f9_batch_controls.py",
+        "specifications/CONTRACTS-FV-EULER-HO-amendment-7.md",
+        "reviews/CONTRACTS/FV-Euler-HO-Batch-Freeze.md",
+        "reviews/CONTRACTS/FV-Euler-HO-Causal-Freeze.md",
+        "specifications/fixtures/f09/causal-cases.sha256"))
+    files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.py"))
+    files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.tsv"))
+    files.extend((ROOT / "cases/f9").glob("f9-causal-*.json"))
+    files.extend((ROOT / "benchmarks/ReviewCases/f9_causal").glob("*.py"))
+    files.append(ROOT / "benchmarks/ReviewCases/f9_causal/influence-manifest.json")
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,

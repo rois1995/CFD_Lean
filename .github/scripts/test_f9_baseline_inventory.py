@@ -49,7 +49,7 @@ class PhysicalSelectorInventory(unittest.TestCase):
         from collections import Counter
 
         self.assertEqual(Counter(row["disposition"] for row in rows), {
-            "adapter-missing": 61872, "available": 56, "premise-violated": 47, "prerequisite": 28416,
+            "adapter-missing": 78048, "available": 56, "premise-violated": 48, "prerequisite": 51840,
         })
         declared = {row["id"] for row in rows}
         refusals = {row["id"] for row in rows if row["disposition"] == "premise-violated"}
@@ -64,6 +64,14 @@ class PhysicalSelectorInventory(unittest.TestCase):
         self.assertTrue(all(row.get("prerequisite") == "F12"
                             for row in rows if ".triangle." in row["id"] and ".weno-js5." in row["id"]))
         self.assertEqual(coverage_gaps(root, positive, refusals, declared), {"refusal_checks": []})
+        polygons = {row["id"] for row in rows if row["disposition"] == "adapter-missing" and
+                    row["id"].split(".")[2] in {"triangle", "mixed-polygon", "nonaffine-polygon"}}
+        self.assertEqual(len(polygons), 1296)
+        omitted_polygon = next(key for key in sorted(polygons) if ".subsonic-outflow." in key)
+        self.assertEqual(coverage_gaps(root, positive - {omitted_polygon}, refusals,
+                                       declared - {omitted_polygon}), {
+            "coverage": [omitted_polygon], "checks": [omitted_polygon], "refusal_checks": [],
+        })
         omitted = "f9-stage-v1.weno-with-muscl-limiter.vanleer"
         self.assertEqual(coverage_gaps(root, positive, refusals - {omitted}, declared - {omitted}), {
             "coverage": [omitted], "checks": [omitted], "refusal_checks": [omitted],
@@ -88,9 +96,10 @@ class PhysicalSelectorInventory(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         matrix = json.loads((root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json").read_text())
         expected = periodic_line_provider_keys(root)
-        omitted = "periodic-line-graded.map.muscl.f9-stage-v1"
+        self.assertEqual(len(expected), 42)
+        self.assertIn("periodic-line-graded.map.muscl.f9-stage-v1", expected)
+        omitted = "periodic-line-graded.map.muscl.f9-stage-compact-v1"
         self.assertIn(omitted, expected)
-        self.assertEqual(len(expected), 21)
         self.assertEqual(periodic_line_provider_gaps(root, expected, expected), {})
         retained = expected - {omitted}
         self.assertEqual(periodic_line_provider_gaps(root, retained, retained),

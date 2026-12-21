@@ -1,0 +1,124 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from f9_baseline_inventory import proposed_keys
+from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
+from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions, report, supported_first_order_gaps
+
+
+class NativeInventory(unittest.TestCase):
+    def test_refusal_scope_follows_the_underlying_feature(self):
+        self.assertEqual(refusal_dimensions("f9-stage-v1.historical-window-on-f9-path.na"), {1})
+        self.assertEqual(refusal_dimensions("f9-stage-v1.invalid-affine-chart.na"), {2})
+        self.assertEqual(refusal_dimensions("f9-stage-v1.insufficient-stencil.na"), {1, 2})
+
+    def test_supported_first_order_rejects_missing_case_or_control(self):
+        used = "euler.periodic-line.segment.periodic.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
+        graded = used.replace("periodic-line", "periodic-line-graded")
+        controls = {"stage-clock", "changed-trace-word"}
+        expected = {used: controls, graded: controls}
+        self.assertEqual(supported_first_order_gaps(expected, {used: {"stage-clock"}}), [graded, used])
+        self.assertEqual(supported_first_order_gaps(expected, {used: controls, graded: controls}), [])
+        indexed = "euler.indexed-copy-owner-sheared.sheared-quad.copy-owner.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
+        self.assertEqual(supported_first_order_gaps({indexed: controls}, {}), [indexed])
+        physical = indexed.replace("indexed-copy-owner-sheared", "indexed-sheared").replace(
+            ".copy-owner.", ".subsonic-outflow.")
+        self.assertEqual(supported_first_order_gaps({physical: controls}, {}), [physical])
+        self.assertEqual(supported_first_order_gaps({physical: controls}, {physical: controls}), [])
+
+    def test_new_compiled_correction_cannot_disappear_from_both_lists(self):
+        root = Path(__file__).resolve().parents[2]
+        source = (root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
+        expected = proposed_keys(root)
+        check_active_options(source, expected)
+        changed = source.replace('"blend-reconstruction"]', '"blend-reconstruction", "new-rule"]', 1)
+        self.assertNotEqual(changed, source)
+        with self.assertRaisesRegex(ValueError, "correction.*new-rule"):
+            check_active_options(changed, expected)
+
+    def test_joint_amendment_census_and_double_omission(self):
+        from collections import Counter
+        from f9_amendment_inventory import derive
+        from f9_baseline_inventory import unaccounted
+
+        root = Path(__file__).resolve().parents[2]
+        affine, blend = derive(root)
+        def counts(keys):
+            return dict(Counter(key.rsplit(".", 1)[1] for key in keys))
+        self.assertEqual(counts(affine), {
+            "f9-stage-v1": 345600, "f9-stage-compact-v1": 345600, "f9-spatial-v1": 26240,
+        })
+        self.assertEqual(counts(blend), {
+            "f9-stage-v1": 14976, "f9-stage-compact-v1": 14976, "f9-spatial-v1": 512,
+        })
+        omitted = (
+            "rectangular.uniform.oblique.ordered|euler.indexed-rectangular.rectangle."
+            "subsonic-inflow.rusanov.muscl.vanleer.check.endpoints.fe.fixed-dt.f9-stage-compact-v1"
+        )
+        self.assertIn(omitted, affine)
+        retained = affine - {omitted}
+        self.assertEqual(unaccounted(affine, retained, retained),
+                         {"coverage": [omitted], "checks": [omitted]})
+        nominal = (
+            "euler.periodic-sheared.sheared-quad.periodic.rusanov.weno-js5.na."
+            "blend-reconstruction.greedy.ssprk3.cfl-fixed-final.f9-stage-compact-v1"
+        )
+        self.assertIn(nominal, blend)
+        retained = blend - {nominal}
+        self.assertEqual(unaccounted(blend, retained, retained),
+                         {"coverage": [nominal], "checks": [nominal]})
+
+    def test_periodic_mesh_requires_independently_derived_reconstructed_cases(self):
+        root = Path(__file__).resolve().parents[2]
+        expected = proposed_keys(root)
+        controls = {"realized-transfer", "stage-clock", "changed-trace-word", "mean-and-face-polynomial"}
+        observed = {key: controls for key in expected}
+        missing_case = "euler.periodic-line-graded.segment.periodic.rusanov.muscl.barth-jespersen.blend.greedy.ssprk3.cfl-fixed-final.f9-stage-v1"
+        missing_mutation = "euler.periodic-sheared.sheared-quad.periodic.rusanov.weno-js5.na.epo.wave-bound.ssprk2.cfl-fixed-steps.f9-stage-v1"
+        observed.pop(missing_case)
+        observed[missing_mutation] = controls - {"changed-trace-word"}
+        self.assertEqual(periodic_reconstruction_gaps(expected, observed), [missing_case, missing_mutation])
+        observed[missing_case] = observed[missing_mutation] = controls
+        self.assertEqual(periodic_reconstruction_gaps(expected, observed), [])
+
+    def test_complete_fallback_cannot_close_a_reconstructed_selector(self):
+        scripts = Path(__file__).resolve().parents[2] / "scripts"
+        with patch.object(sys, "path", [str(scripts), *sys.path]):
+            from check_f9_reconstruction_blend import has_high_transfer
+
+        face = {"factor":"1/2", "high":{"status":"available"}, "applied_transfer_words":["7"],
+                "low":{"transfer_words":["3"]}}
+        proof = {"selection_reason":"all-zero-certified","interior":[face],"boundary":[]}
+        trace = {"run":{"steps":[{"stages":[{"kind":"forward","reconstruction_blend":proof}]}]}}
+        self.assertFalse(has_high_transfer(trace))
+        proof["selection_reason"] = "high-unavailable"
+        self.assertFalse(has_high_transfer(trace))
+        proof["selection_reason"] = "face-limited"
+        self.assertTrue(has_high_transfer(trace))
+        face["applied_transfer_words"] = ["3"]
+        self.assertFalse(has_high_transfer(trace))
+
+    def test_partial_execution_does_not_cover_a_missing_selector(self):
+        executed = "euler.indexed-sheared.sheared-quad.far-field.rusanov.muscl.vanleer.blend.greedy.fe.fixed-dt.f9-stage-v1"
+        missing = executed.replace("far-field", "subsonic-outflow")
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            row = root / "f9-test"
+            row.mkdir()
+            receipt = {"case": row.name, "executed_selectors": [executed],
+                       **{f"{name}_sha256": "a" * 64 for name in ("case", "executable", "trace")}}
+            (row / "receipt.json").write_text(json.dumps(receipt))
+            observed = native_keys(root)
+            self.assertEqual(report({executed, missing}, observed),
+                             {"required": 2, "observed": 1, "missing": [missing], "unexpected": []})
+            controls = native_coverage(root)
+            self.assertEqual(missing_controls({executed: {"stage-clock"}}, controls), {executed:["stage-clock"]})
+            (row / "receipt.json").write_text(json.dumps(receipt | {"checked_controls":["stage-clock"]}))
+            self.assertEqual(missing_controls({executed: {"stage-clock"}}, native_coverage(root)), {})
+            (row / "receipt.json").unlink()
+            with self.assertRaisesRegex(ValueError, "missing installed selection receipt"):
+                native_keys(root)

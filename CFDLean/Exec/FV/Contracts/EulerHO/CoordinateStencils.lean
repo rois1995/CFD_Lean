@@ -38,7 +38,7 @@ private def normalStencilData (line : NormalLine) (gamma : ℚ)
     (values : Array (CartesianEuler.State Float)) (cell : Nat) :
     Except FaceFailure (CoordinateStencil × Array (CartesianEuler.State ℚ)) :=
   match line with
-  | .muscl stencil => lineData gamma stencil values cell
+  | .muscl line => lineData gamma line.stencil values cell
   | .weno stencil => lineData gamma stencil values cell
 
 def boundedLineRange {n : Nat} (gamma : ℚ) (line : NormalLine) : EpoRange n :=

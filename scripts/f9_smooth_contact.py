@@ -64,19 +64,19 @@ def first_visit(case_file, report):
     assert run["case_sha256"] == hashlib.sha256(case_bytes).hexdigest()
     assert run["reconstruction"] == source["scheme"]["reconstruction"]
     assert run["correction"] == source["scheme"].get("correction", "none")
-    assert trace["kind"] == "f9-stage-v1" and trace["schema_version"] == 1
+    assert trace["kind"] == source["evidence"]["kind"] and trace["schema_version"] == 1
     stage = run["steps"][0]["stages"][0]
     assert stage["label"] == 0 and decoded(stage["time_word"]) == 0
     return run, stage
 
 
-def spatial_row(dimension, size, candidate, first_order):
+def spatial_row(dimension, size, candidate, first_order, *, jacobian=1, time_scale=1):
     run, stage = candidate
     base_run, base_stage = first_order
     if run["mesh_sha256"] != base_run["mesh_sha256"] or stage["input_words"] != base_stage["input_words"]:
         raise ValueError("the candidate and first order must read identical mesh and initial state")
     volume = [decoded(w) for w in run["mesh"]["volumes"]]
-    if volume != [size ** (-dimension)] * (size ** dimension):
+    if volume != [jacobian * size ** (-dimension)] * (size ** dimension):
         raise ValueError("invalid uniform refinement geometry")
     residual = [0.0] * len(volume)
     active = 0
@@ -94,7 +94,7 @@ def spatial_row(dimension, size, candidate, first_order):
         _, expected = analytic_density(dimension, size, i, 0)
         cell, _ = cell_coordinates(dimension, size, i)
         region = "boundary" if any(k < 2 or k >= size - 2 for k in cell) else "interior"
-        error[region].append(abs(-flux / volume[i] - expected))
+        error[region].append(abs(-flux / volume[i] - expected / time_scale))
     return {"size": size, "interior": math.fsum(error["interior"]) / len(error["interior"]),
             "boundary": math.fsum(error["boundary"]) / len(error["boundary"]),
             "active_fraction": active / len(stage["interior"])}
@@ -121,7 +121,12 @@ if __name__ == "__main__":
     parser.add_argument("reconstruction", choices=("first-order", "muscl", "weno-js5"))
     parser.add_argument("--correction", choices=("epo", "blend", "check"))
     parser.add_argument("--dt", type=float, required=True)
+    parser.add_argument("--spatial", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(make_case(args.dimension, args.size, args.reconstruction,
-                                                args.correction, args.dt)) + "\n")
+    if args.spatial and args.dimension != 2:
+        parser.error("--spatial requires dimension 2")
+    case = make_case(args.dimension, args.size, args.reconstruction, args.correction, args.dt)
+    if args.spatial:
+        case["evidence"]["kind"] = "f9-spatial-v1"
+    args.output.write_text(json.dumps(case) + "\n")

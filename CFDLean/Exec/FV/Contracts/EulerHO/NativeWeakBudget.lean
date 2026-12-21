@@ -18,7 +18,7 @@ def stateEntropy (p terms : Nat) (gamma : ℚ) (u : ExactState) : Eval p :=
   if normalizedZeroEntropy gamma u then interval p 0
   else (evaluateSampleEntropy p terms gamma u (#v[] : Values ℚ 0) #v[]).meanEntropy
 
-private theorem stateEntropy_sound (p terms : Nat) (gamma : ℚ) (u : ExactState) :
+theorem stateEntropy_sound (p terms : Nat) (gamma : ℚ) (u : ExactState) :
     (stateEntropy p terms gamma u).Fits
       (Multidimensional.physicalEulerEntropy gamma (EulerFace.castState u.get)) := by
   unfold stateEntropy
@@ -34,7 +34,7 @@ structure NodalEntropyData where
   left : ExactState
   right : ExactState
 
-private def NodalEntropyData.flux (node : NodalEntropyData) (p terms : Nat) (gamma : ℚ) : Eval p :=
+def NodalEntropyData.flux (node : NodalEntropyData) (p terms : Nat) (gamma : ℚ) : Eval p :=
   let ηL := stateEntropy p terms gamma node.left
   let ηR := stateEntropy p terms gamma node.right
   let vn (u : ExactState) := interval p (Mesh2D.Euler.normalMomentum u.get node.area / u[0])
@@ -72,11 +72,74 @@ theorem NodalEntropyData.flux_sound (node : NodalEntropyData) (p terms : Nat) (g
     (Eval.fitsSub (Eval.fitsDiv (Eval.fitsAdd (Eval.fitsMul vl l) (Eval.fitsMul vr r)) two)
       (Eval.fitsMul half (Eval.fitsSub r l)))
 
+def NodalEntropyData.constantMultiplier (node : NodalEntropyData) (mean : ExactState) : Option ℚ :=
+  if node.left == mean && node.right == mean then
+    some (node.weight * (Mesh2D.Euler.normalMomentum mean.get node.area / mean[0]))
+  else none
+
+theorem NodalEntropyData.constantMultiplier_sound (node : NodalEntropyData)
+    (gamma : ℚ) (mean : ExactState) (coefficient : ℚ)
+    (checked : node.constantMultiplier mean = some coefficient) :
+    node.value gamma = (coefficient : ℝ) *
+      Multidimensional.physicalEulerEntropy gamma (EulerFace.castState mean.get) := by
+  simp only [NodalEntropyData.constantMultiplier] at checked
+  split at checked
+  · rename_i h
+    obtain ⟨hl, hr⟩ : node.left = mean ∧ node.right = mean := by
+      simpa [Bool.and_eq_true, beq_iff_eq] using h
+    have coeff := Option.some.inj checked
+    rw [← coeff]
+    simp only [NodalEntropyData.value, hl, hr, Multidimensional.rusanovEntropyFlux,
+      Multidimensional.eulerEntropyFlux, sub_self, mul_zero, sub_zero, Rat.cast_mul, Rat.cast_div]
+    have normal : ((Mesh2D.Euler.normalMomentum mean.get node.area : ℚ) : ℝ) =
+        Mesh2D.Euler.normalMomentum (EulerFace.castState mean.get) (EulerFace.castArea node.area) := by
+      simp [Mesh2D.Euler.normalMomentum, EulerFace.castArea, EulerFace.castState]
+    rw [normal]
+    have density : ((mean[0] : ℚ) : ℝ) = EulerFace.castState mean.get 0 := rfl
+    rw [density]
+    ring
+  · cases checked
+
+def entropyMultiplierSum {α : Type} (multiplier : α → Option ℚ) :
+    List α → Option ℚ
+  | [] => some 0
+  | hd :: tail => do
+    return (← multiplier hd) + (← entropyMultiplierSum multiplier tail)
+
+theorem entropyMultiplierSum_sound {α : Type} (multiplier : α → Option ℚ)
+    (value : α → ℝ) (eta : ℝ)
+    (sound : ∀ x a, multiplier x = some a → value x = (a : ℝ) * eta)
+    (items : List α) (coefficient : ℚ)
+    (checked : entropyMultiplierSum multiplier items = some coefficient) :
+    items.foldl (fun s item => s + value item) 0 = (coefficient : ℝ) * eta := by
+  induction items generalizing coefficient with
+  | nil => simp_all [entropyMultiplierSum]
+  | cons hd tail ih =>
+    cases ha : multiplier hd with
+    | none => simp [entropyMultiplierSum, ha] at checked
+    | some a =>
+      cases hb : entropyMultiplierSum multiplier tail with
+      | none => simp [entropyMultiplierSum, ha, hb] at checked
+      | some b =>
+        have h : a + b = coefficient := by simpa [entropyMultiplierSum, ha, hb] using checked
+        have fold (nodes : List α) (v : ℝ) :
+            nodes.foldl (fun s item => s + value item) v =
+              v + nodes.foldl (fun s item => s + value item) 0 := by
+          induction nodes generalizing v with
+          | nil => simp
+          | cons step rest inductionHyp =>
+            simp only [List.foldl_cons, zero_add]
+            rw [inductionHyp (v + value step), inductionHyp (value step)]
+            exact add_assoc _ _ _
+        simp only [List.foldl_cons, zero_add]
+        rw [fold, sound hd a ha, ih b hb, ← h, Rat.cast_add]
+        ring
+
 private def faceFlux {q : Nat} (nodes : Values NodalEntropyData q) (p terms : Nat) (gamma : ℚ) :
     Eval p :=
   nodes.toArray.foldl (fun total node => total + node.flux p terms gamma) 0
 
-private def decodeNode (area : Area ℚ) (weight rate : Float) (left right : NativeState) :
+def decodeNode (area : Area ℚ) (weight rate : Float) (left right : NativeState) :
     Except FaceFailure NodalEntropyData := do
   let coefficient ← exactWord rate
   let multiplier ← exactWord weight
@@ -84,7 +147,7 @@ private def decodeNode (area : Area ℚ) (weight rate : Float) (left right : Nat
   return ⟨area, coefficient, multiplier, CartesianEuler.pack (← exactState left),
     CartesianEuler.pack (← exactState right)⟩
 
-private def interiorData {n q : Nat} {E : Type} (face : IntegratedFace n q (InteriorNode E)) :
+def interiorData {n q : Nat} {E : Type} (face : IntegratedFace n q (InteriorNode E)) :
     Except FaceFailure (Values NodalEntropyData q) := do
   let area ← exactArea face.geometry.area
   Vector.ofFnM fun j : Fin q =>
@@ -106,11 +169,11 @@ private def exteriorData {n q : Nat} {E : Type} (gamma : Float)
     node.elim (.error { reason := "mixed-epo-boundary-realization" }) Except.ok
   return some decoded
 
-private def zeroDirect (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState) : Bool :=
+def zeroDirect (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState) : Bool :=
   normalizedZeroEntropy gamma owner &&
     transfer == CartesianEuler.pack (Mesh2D.Euler.physical gamma area owner.get)
 
-private theorem zeroDirect_sound (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState)
+theorem zeroDirect_sound (gamma : ℚ) (area : Area ℚ) (owner transfer : ExactState)
     (test : zeroDirect gamma area owner transfer = true) :
     boundaryEntropy gamma (EulerFace.castArea area) (EulerFace.castState owner.get)
       (EulerFace.castState transfer.get) = 0 := by
@@ -209,6 +272,132 @@ noncomputable def weakBudgetValue {q : Nat} {c : PhysicalConfig} (data : WeakBud
   let outgoing := Mesh2D.scatter c.mesh.exact interior outside
   realSampleAverage c.gammaExact weights data.samples[i] -
     ((dt / c.mesh.exact.volume[i] : ℚ) : ℝ) * outgoing[i]
+
+section ExactWeakEquality
+
+local instance : Zero (Option ℚ) := ⟨some 0⟩
+local instance : Add (Option ℚ) := ⟨fun a b => do return (← a) + (← b)⟩
+local instance : Sub (Option ℚ) := ⟨fun a b => do return (← a) - (← b)⟩
+
+private def weakOutsideMultiplier {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (mean : ExactState) (f : Fin c.mesh.outside) : Option ℚ :=
+  match data.exterior[f] with
+  | some nodes => entropyMultiplierSum (·.constantMultiplier mean) nodes.toArray.toList
+  | none =>
+    let (owner, area) := c.mesh.exact.boundary[f]
+    if zeroDirect c.gammaExact area data.input[owner] data.outsideTransfer[f] then some 0
+    else none
+
+private def weakFluxMultiplier {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (mean : ExactState) (i : Fin c.mesh.cells) : Option ℚ :=
+  let interior := data.interior.map fun nodes =>
+    entropyMultiplierSum (·.constantMultiplier mean) nodes.toArray.toList
+  let exterior := Vector.ofFn (weakOutsideMultiplier data mean)
+  (Mesh2D.scatter c.mesh.exact interior exterior)[i]
+
+private def weakSampleMultiplier (mean : ExactState) (item : ℚ × ExactState) : Option ℚ :=
+  if item.2 == mean then some item.1 else none
+
+/-- Decide equality on the recorded weak endpoint without subtracting independent enclosures. -/
+def WeakBudgetData.exactMeanEquality {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (weights : Array ℚ) (i : Fin c.mesh.cells) : Bool :=
+  let mean := data.input[i]
+  data.output[i] == mean && weights.size == data.samples[i].size &&
+    entropyMultiplierSum (weakSampleMultiplier mean) (sampleTerms weights data.samples[i]).toList == some 1 &&
+    weakFluxMultiplier data mean i == some 0
+
+set_option maxHeartbeats 600000 in
+theorem WeakBudgetData.exactMeanEquality_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells) (checked : data.exactMeanEquality weights i = true) :
+    Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState data.output[i].get) =
+      weakBudgetValue data dt weights i := by
+  let mean := data.input[i]
+  let eta := Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState mean.get)
+  let rel (coefficient : Option ℚ) (value : ℝ) :=
+    ∀ a : ℚ, coefficient = some a → value = (a : ℝ) * eta
+  have paired (nodes : Values NodalEntropyData q) :
+      rel (entropyMultiplierSum (·.constantMultiplier mean) nodes.toArray.toList)
+        (nodeSum c.gammaExact nodes) := by
+    intro a success
+    unfold nodeSum
+    rw [← Array.foldl_toList]
+    exact entropyMultiplierSum_sound (α := NodalEntropyData) (·.constantMultiplier mean)
+      (·.value c.gammaExact) eta (fun node weight h => node.constantMultiplier_sound c.gammaExact mean weight h)
+      nodes.toArray.toList a success
+  have boundary (f : Fin c.mesh.outside) :
+      rel (weakOutsideMultiplier data mean f) (realOutside data f) := by
+    unfold weakOutsideMultiplier realOutside
+    cases data.exterior[f] with
+    | some nodes => exact paired nodes
+    | none =>
+      dsimp only
+      split
+      · intro a ha
+        rw [← Option.some.inj ha, zeroDirect_sound _ _ _ _ ‹_›]
+        simp
+      · intro a ha
+        cases ha
+  have add {a b : Option ℚ} {x y : ℝ} (ha : rel a x) (hb : rel b y) : rel (a+b) (x+y) := by
+    intro k h
+    cases a with
+    | none => cases h
+    | some a =>
+      cases b with
+      | none => cases h
+      | some b =>
+        change some (a+b) = some k at h
+        rw [ha a rfl, hb b rfl, ← Option.some.inj h, Rat.cast_add, add_mul]
+  have sub {a b : Option ℚ} {x y : ℝ} (ha : rel a x) (hb : rel b y) : rel (a-b) (x-y) := by
+    intro k h
+    cases a with
+    | none => cases h
+    | some a =>
+      cases b with
+      | none => cases h
+      | some b =>
+        change some (a-b) = some k at h
+        rw [ha a rfl, hb b rfl, ← Option.some.inj h, Rat.cast_sub, sub_mul]
+  have zero : rel 0 0 := by
+    intro a ha
+    change some 0 = some a at ha
+    simp [← Option.some.inj ha]
+  simp only [WeakBudgetData.exactMeanEquality, Bool.and_eq_true, beq_iff_eq] at checked
+  obtain ⟨⟨⟨states, _⟩, samples⟩, flux⟩ := checked
+  let inside : Values (Option ℚ) c.mesh.inside := data.interior.map fun nodes =>
+    entropyMultiplierSum (·.constantMultiplier mean) nodes.toArray.toList
+  let outside : Values (Option ℚ) c.mesh.outside := Vector.ofFn (weakOutsideMultiplier data mean)
+  let insideReal : Values ℝ c.mesh.inside := data.interior.map (nodeSum c.gammaExact)
+  let outsideReal : Values ℝ c.mesh.outside := Vector.ofFn (realOutside data)
+  have fluxFits : rel (Mesh2D.scatter c.mesh.exact inside outside)[i]
+      (Mesh2D.scatter c.mesh.exact insideReal outsideReal)[i] :=
+    scatterRelated c.mesh.exact rel zero @add @sub inside outside insideReal outsideReal
+      (fun j => by
+        simp only [inside, insideReal, Fin.getElem_fin, Vector.getElem_map]
+        exact paired data.interior[j.val])
+      (fun j => by simpa only [outside, outsideReal, Fin.getElem_fin, Vector.getElem_ofFn] using boundary j) i
+  have signed : (Mesh2D.scatter c.mesh.exact insideReal outsideReal)[i] = 0 := by
+    have result := fluxFits 0 (show (Mesh2D.scatter c.mesh.exact inside outside)[i] = some 0 from flux)
+    simpa using result
+  have averaged : realSampleAverage c.gammaExact weights data.samples[i] = eta := by
+    unfold realSampleAverage
+    rw [← Array.foldl_toList]
+    have result := entropyMultiplierSum_sound (weakSampleMultiplier mean)
+      (fun (item : ℚ × ExactState) => (item.1 : ℝ) *
+        Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState item.2.get))
+      eta (fun item a ok => by
+        unfold weakSampleMultiplier at ok
+        split at ok
+        · rename_i same
+          have sameState : item.2 = mean := by simpa using same
+          rw [← Option.some.inj ok, sameState]
+        · cases ok) _ 1 samples
+    simpa using result
+  unfold weakBudgetValue
+  dsimp only
+  change _ = _ - _ * (Mesh2D.scatter c.mesh.exact insideReal outsideReal)[i]
+  rw [signed, averaged, states, mul_zero, sub_zero]
+
+end ExactWeakEquality
 
 private theorem faceFlux_sound {q : Nat} (gamma : ℚ) (nodes : Values NodalEntropyData q) (p terms : Nat) :
     (faceFlux nodes p terms gamma).Fits (nodeSum gamma nodes) :=
@@ -338,13 +527,148 @@ theorem checkedWeakMean_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetD
   exact checked.sound fun p => Eval.fitsSub (stateEntropy_sound p (epoLogTerms p) c.gammaExact data.output[i])
     (weakBudgetCeilings_sound data dt weights i valid p)
 
+private def weakMeanBranch {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (weights : Option (Array ℚ)) (i : Fin c.mesh.cells) (budget : EntropyCeiling) :
+    Bool × EntropyCeiling :=
+  if weights.any (fun w => data.exactMeanEquality w i) then
+    (true, ⟨fun p => interval p 0⟩)
+  else
+    (false, weakMeanResidual c.gammaExact data.output[i] budget)
+
+def weakMeanResidualWithEquality {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (weights : Array ℚ) (i : Fin c.mesh.cells) (budget : EntropyCeiling) : EntropyCeiling :=
+  (weakMeanBranch data (some weights) i budget).2
+
+theorem weakMeanResidualWithEquality_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
+    (valid : ∀ j : Fin c.mesh.cells, admissibleQ c.gammaExact data.input[j].get = true) (p : Nat) :
+    ((weakMeanResidualWithEquality data weights i ((weakBudgetCache data dt weights).ceiling i)).evaluate p).Fits
+      (Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState data.output[i].get) -
+        weakBudgetValue data dt weights i) := by
+  simp only [weakMeanResidualWithEquality, weakMeanBranch, Option.any_some]
+  split
+  · rw [data.exactMeanEquality_sound dt weights i ‹_›, sub_self]
+    exact budgetZeroFits p
+  · exact Eval.fitsSub (stateEntropy_sound p (epoLogTerms p) c.gammaExact data.output[i])
+      (weakBudgetCeilings_sound data dt weights i valid p)
+
+structure WeakMeanEvidence where
+  precision : Nat
+  box : E1.Interval.Dyadic
+  exactIdentity : Bool
+
+private def checkWeakMeanEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ)) :
+    Except FaceFailure WeakMeanEvidence := do
+  unless admissibleQ c.gammaExact data.output[i].get do throw { reason := "infeasible-epo-mean" }
+  let (identity, residual) := weakMeanBranch data exactWeights i budget
+  let checked ← checkNonpositive residual
+  return ⟨checked.precision, checked.box, identity⟩
+
+private theorem checkWeakMeanEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
+    (valid : ∀ j : Fin c.mesh.cells, admissibleQ c.gammaExact data.input[j].get = true)
+    (row : WeakMeanEvidence)
+    (checked : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) =
+      .ok row) :
+    let residual := Multidimensional.physicalEulerEntropy c.gammaExact
+      (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
+    admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
+      (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) := by
+  dsimp only
+  unfold checkWeakMeanEvidence at checked
+  simp only [Bind.bind, Except.bind] at checked
+  split at checked
+  · rename_i admitted
+    let branch := weakMeanBranch data (some weights) i ((weakBudgetCache data dt weights).ceiling i)
+    cases h : checkNonpositive branch.2 with
+    | error problem =>
+      have : checkNonpositive (weakMeanBranch data (some weights) i
+        ((weakBudgetCache data dt weights).ceiling i)).2 = .error problem := h
+      rw [this] at checked
+      cases checked
+    | ok witness =>
+      have : checkNonpositive (weakMeanBranch data (some weights) i
+        ((weakBudgetCache data dt weights).ceiling i)).2 = .ok witness := h
+      rw [this] at checked
+      cases checked
+      have contained := weakMeanResidualWithEquality_sound data dt weights i valid witness.precision
+      change ((branch.2.evaluate witness.precision).Fits _) at contained
+      rw [Eval.Fits, witness.binding] at contained
+      refine ⟨admitted, witness.nonpositive, contained, ?_⟩
+      intro exact
+      have equal : data.exactMeanEquality weights i = true := by
+        change branch.1 = true at exact
+        simp only [branch, weakMeanBranch, Option.any_some] at exact
+        split at exact
+        · assumption
+        · cases exact
+      refine ⟨equal, ?_⟩
+      rw [data.exactMeanEquality_sound dt weights i equal, sub_self]
+  · cases checked
+
+def checkWeakMean {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ) := none) :
+    Except FaceFailure (Nat × E1.Interval.Dyadic) := do
+  let evidence ← checkWeakMeanEvidence data budget i exactWeights
+  return (evidence.precision, evidence.box)
+
 /-- Check admissibility and the weak mean inequality before re-reconstructing. -/
 def checkWeakMeans {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
-    (budget : Fin c.mesh.cells → EntropyCeiling) :
+    (budget : Fin c.mesh.cells → EntropyCeiling) (exactWeights : Option (Array ℚ) := none) :
     Except (Fin c.mesh.cells × FaceFailure) (Values (Nat × E1.Interval.Dyadic) c.mesh.cells) :=
-  Vector.ofFnM fun i : Fin c.mesh.cells => do
-    unless admissibleQ c.gammaExact data.output[i].get do throw (i, { reason := "infeasible-epo-mean" })
-    let checked ← (checkNonpositive (weakMeanResidual c.gammaExact data.output[i] (budget i))).mapError (i, ·)
-    return (checked.precision, checked.box)
+  Vector.ofFnM fun i => (checkWeakMean data (budget i) i exactWeights).mapError (i, ·)
+
+private theorem ofFnM_accepted {ε α : Type} {n : Nat}
+    (f : Fin n → Except ε α) (rows : Values α n)
+    (accepted : Vector.ofFnM f = .ok rows) (i : Fin n) : f i = .ok rows[i] := by
+  induction n with
+  | zero => exact Fin.elim0 i
+  | succ n ih =>
+    rw [Vector.ofFnM_succ] at accepted
+    cases previous : Vector.ofFnM (fun j : Fin n => f j.castSucc) with
+    | error problem => simp [previous, bind, Except.bind] at accepted
+    | ok preceding =>
+      cases last : f (Fin.last n) with
+      | error problem => simp [previous, last, bind, Except.bind] at accepted
+      | ok final =>
+        simp only [previous, last, bind, Except.bind, pure, Except.pure] at accepted
+        cases accepted
+        refine Fin.lastCases ?_ (fun j => ?_) i
+        · simpa using last
+        · simpa using ih (fun j : Fin n => f j.castSucc) preceding previous j
+
+def checkWeakSeedEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) :
+    Except (Fin c.mesh.cells × FaceFailure) (Values WeakMeanEvidence c.mesh.cells) :=
+  match (List.finRange c.mesh.cells).find? fun i => !(admissibleQ c.gammaExact data.input[i].get) with
+  | some i => .error (i, { reason := "infeasible-epo-input-mean" })
+  | none =>
+    let cache := weakBudgetCache data dt weights
+    Vector.ofFnM fun i => (checkWeakMeanEvidence data (cache.ceiling i) i (some weights)).mapError (i, ·)
+
+theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (rows : Values WeakMeanEvidence c.mesh.cells)
+    (accepted : checkWeakSeedEvidence data dt weights = .ok rows) (i : Fin c.mesh.cells) :
+    let row := rows[i]
+    let residual := Multidimensional.physicalEulerEntropy c.gammaExact
+      (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
+    admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
+      (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) := by
+  unfold checkWeakSeedEvidence at accepted
+  split at accepted
+  · cases accepted
+  · rename_i valid
+    simp only [List.find?_eq_none, List.mem_finRange, forall_const] at valid
+    have admitted (j : Fin c.mesh.cells) : admissibleQ c.gammaExact data.input[j].get = true := by
+      cases h : admissibleQ c.gammaExact data.input[j].get
+      · exact False.elim (valid j (congrArg Bool.not h))
+      · rfl
+    have result := ofFnM_accepted _ rows accepted i
+    cases h : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) with
+    | error cause => simp [h, Except.mapError] at result
+    | ok evidence =>
+      simp [h, Except.mapError] at result
+      exact checkWeakMeanEvidence_sound data dt weights i admitted rows[i] (h.trans (congrArg Except.ok result))
 
 end CFDLean.Exec.FV.Contracts.EulerHO
