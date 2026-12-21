@@ -1,5 +1,6 @@
 """Rebind downloaded F9 batch receipts to the assigned native cases and visits."""
 
+from functools import cache
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -30,6 +31,19 @@ def extract_one(archive, name, path, limit):
             file.write(chunk)
 
 
+def executable_identity(path):
+    stat=path.stat()
+    return stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns,stat.st_ctime_ns
+
+
+@cache
+def binary_digest(binary, metadata):
+    value=digest_path(binary)
+    if executable_identity(binary)!=metadata:
+        raise ValueError(f"{binary}: installation changed during digest verification")
+    return value
+
+
 def observed(install, manifest, group, receipt, path):
     family = manifest["family"]
     case,keys,variant,companion,producer = resolve_case(install,family,group)
@@ -56,10 +70,12 @@ def observed(install, manifest, group, receipt, path):
         command = json.loads(status.read_bytes())
         assert Path(command["batch"]).name==batch.name
         assert command["batch_sha256"]==evidence["batch_sha256"]
-        assert digest_path(binary)==evidence["executable_sha256"]
+        executable_sha256=binary_digest(binary,executable_identity(binary))
+        assert executable_sha256==evidence["executable_sha256"]
         native_trace = json.loads(native.read_bytes())
         assert native_trace["trace_sha256"]==evidence["trace_sha256"]
-        full = checked_batch_steps(command | {"batch":str(batch)},native_trace,config,binary,batch)
+        full = checked_batch_steps(command | {"batch":str(batch)},native_trace,config,binary,batch,
+                                   verified_executable=executable_sha256)
         run = native_trace["run"] | {"steps":full}
         replayed = native_trace | {"kind":"f9-stage-v1","run":run,"trace_sha256":digest(run)}
         if family=="affine":
@@ -107,43 +123,3 @@ def verify_checkpoint(install, manifest, path):
             "committed","recipient",0,"verified","checked")
         committed[group] = observed(install,manifest,assigned[group],record,archive_path)
     return committed, terminal
-
-
-def reconcile(install, manifest, archive_root):
-    """Allow credit only from the verified root or an exact retry remainder."""
-    from f9_batch_plan import retry
-
-    attempted = set()
-
-    def visit(assigned):
-        identity = assigned["sha256"]
-        if identity in attempted:
-            raise ValueError(f"{identity}: repeated retry manifest")
-        attempted.add(identity)
-        folder = archive_root/identity
-        if not folder.exists():
-            return {}, set()
-        original = {key:value for key,value in assigned.items() if key!="sha256"}
-        assert canonical(sealed(folder/"manifest.json")) == canonical(original)
-        committed,terminal,checkpoints = {},set(),set()
-        for path in sorted(folder.glob("checkpoint-*")):
-            number = path.name.removeprefix("checkpoint-")
-            assert number.isascii() and number.isdecimal() and str(int(number))==number
-            assert int(number)==sealed(path/"checkpoint.json")["number"]
-            assert number not in checkpoints
-            checkpoints.add(number)
-            verified,failures = verify_checkpoint(install,assigned,path)
-            assert not (committed.keys() | terminal) & (verified.keys() | failures)
-            committed.update(verified)
-            terminal.update(failures)
-        for child in retry(assigned,set(committed),terminal):
-            verified,failures = visit(child)
-            assert not (committed.keys() | terminal) & (verified.keys() | failures)
-            committed.update(verified)
-            terminal.update(failures)
-        return committed, terminal
-
-    covered,failed = visit(manifest)
-    remaining = [row["id"] for row in manifest["groups"] if row["id"] not in covered]
-    assert failed <= set(remaining)
-    return covered, remaining, attempted

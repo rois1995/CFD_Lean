@@ -113,7 +113,7 @@ def projected_steps(run):
     return steps
 
 
-def checked_batch_steps(command, native, case, binary, result):
+def checked_batch_steps(command, native, case, binary, result, *, verified_executable=None):
     limit = 384*1024**2
     with result.open("rb") as stream:
         raw = stream.read(limit+1)
@@ -121,7 +121,8 @@ def checked_batch_steps(command, native, case, binary, result):
     body = native["run"]
     assert native["kind"] == KIND and native["schema_version"] == 1
     assert native["trace_sha256"] == digest(body) and body["mesh_sha256"] == digest(body["mesh"])
-    assert body["case_sha256"] == digest_path(case) and body["executable_sha256"] == digest_path(binary)
+    executable = digest_path(binary) if verified_executable is None else verified_executable
+    assert body["case_sha256"] == digest_path(case) and body["executable_sha256"] == executable
     assert command == {"batch":str(result),"batch_sha256":hashlib.sha256(raw[:-1]).hexdigest(),
                        "status":"verified","guarantee":False,"kind":KIND,
                        "level":"binary64-replay","schema_version":1}

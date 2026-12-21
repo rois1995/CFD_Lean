@@ -158,7 +158,7 @@ The command reports the batch path and canonical payload digest.
 Use both the successful replay result and the digest when consuming
 the batch. A verified zero-step trace produces an empty batch.
 The complete batch has a 384 MiB limit including the final newline,
-with a 64 MiB limit including the final LF on each step. [Frozen batch scope](../../specifications/CONTRACTS-FV-EULER-HO-amendment-7.md).
+with a 64 MiB limit including the final LF on each step. File publication failures return `f9-batch-write-error`. [Frozen batch scope](../../specifications/CONTRACTS-FV-EULER-HO-amendment-7.md).
 
 The compact trace and single-step export each allow 64 MiB of JSON
 plus one terminating newline. Use the ordinary profile for full-run limiter and

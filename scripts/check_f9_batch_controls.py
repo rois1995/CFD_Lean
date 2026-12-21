@@ -161,6 +161,50 @@ def check_weak_controls(install,directory,dimension):
             "recipient-weak-forged-exact":receipts["forged-exact"]}
 
 
+def check_provider_parity(install, target):
+    from f9_affine_campaign import build
+
+    fixtures=install/"share/cfdlean/f9"
+    ordinary_cases={
+        "line": json.loads((fixtures/"f9-first-order-periodic-line-legacy-fe-fixed-dt.json").read_bytes()),
+        "plane": json.loads((fixtures/"f9-first-order-periodic-sheared-legacy-fe-fixed-dt.json").read_bytes()),
+        "bounded": json.loads((fixtures/"f9-bc-1d-pressure-epo-muscl.json").read_bytes()),
+        "physical": json.loads((fixtures/"f9-bc-2d-subsonic-epo-muscl.json").read_bytes()),
+        "polygon": json.loads((fixtures/"f9-first-order-indexed-triangular-legacy-fe-fixed-dt-pressure.json").read_bytes()),
+        "copy-owner": json.loads((fixtures/"f9-first-order-indexed-copy-owner-sheared-legacy-fe-fixed-dt.json").read_bytes()),
+        "affine": build("rectangular.uniform.oblique.ordered","muscl","vanleer","epo",
+                        "legacy","fe","fixed-dt",KIND,"far-field")[1]
+    }
+    receipts={}
+    for provider,config in ordinary_cases.items():
+        if provider=="physical":
+            # Use the legacy MUSCL route: the subsonic EPO trial rejects at the second FE visit.
+            del config["scheme"]["correction"]
+        binary=install/"bin"/f'fv{config["schema_version"]}d'
+        for count in (1,2):
+            work=target/provider/str(count)
+            work.mkdir(parents=True)
+            case=work/"case.json"
+            ordinary=work/"ordinary.json"
+            run=work/"compact"
+            ordinary_run=work/"ordinary"
+            config["time"]={"integrator":"fe" if count==1 else "ssprk2","policy":"fixed",
+                            "steps":count,"dt":1/4096,"cfl_max":1/8}
+            case.write_bytes(canonical(config | {"evidence":{"kind":KIND}}))
+            ordinary.write_bytes(canonical(config | {"evidence":{"kind":"f9-stage-v1"}}))
+            assert invoke(binary,work,case,"--output",run)["status"]=="complete"
+            assert invoke(binary,work,ordinary,"--output",ordinary_run)["status"]=="complete"
+            _,legacy=full_receipt(binary,work,case,run)
+            _,expanded=full_receipt(binary,work,case,run,batch=lambda dst: invoke(
+                binary,work,case,"--f9-verify",run,"--f9-expand-all-steps","--output",dst))
+            original=json.loads((ordinary_run/"f9-trace.json").read_bytes())
+            assert expanded["run"]["steps"] == legacy["run"]["steps"] == original["run"]["steps"]
+            receipts[f"{provider}/{count}"]={"case_sha256":digest_path(case),
+                "ordinary_trace_sha256":original["trace_sha256"],"batch_trace_sha256":expanded["trace_sha256"],
+                "executable_sha256":digest_path(binary),"steps":count}
+    (target/"batch-provider-parity.json").write_bytes(canonical(receipts))
+
+
 def check_install(install, target):
     target.mkdir(parents=True)
     records={}
@@ -210,7 +254,7 @@ def check_install(install, target):
                                               "--f9-expand-step","0")
         nondirectory=directory/"nondirectory"
         nondirectory.touch()
-        record["write-failure"]=refusal(binary,directory,case,run,nondirectory,"f9-replay-error")
+        record["write-failure"]=refusal(binary,directory,case,run,nondirectory,"f9-batch-write-error")
         for control,reason in (("wrong-executable","executable-mismatch"),
                                ("altered-compact-parent","f9-stage-ledger-mismatch")):
             changed=deepcopy(native)
@@ -241,3 +285,4 @@ def check_install(install, target):
         records[f"{dimension}d"]={"executable_sha256":digest_path(binary),"case_sha256":digest_path(case),
                                   "controls":record}
     (target/"batch-controls.json").write_bytes(canonical(records))
+    check_provider_parity(install,target/"provider-parity")

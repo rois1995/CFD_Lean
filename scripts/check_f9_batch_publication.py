@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import resource
 import signal
 import subprocess
 from time import monotonic, sleep
@@ -46,12 +47,19 @@ def published_during_interruption(install, target, dimension):
     previous = digest_path(artifact)
     args = [binary,"--case",case,"--f9-verify",parent,"--f9-expand-all-steps","--output",export]
 
-    before = subprocess.Popen(args,cwd=target,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    partial_limit = 512
+
+    def stop_during_write():
+        resource.setrlimit(resource.RLIMIT_FSIZE,(partial_limit,partial_limit))
+
+    before = subprocess.Popen(args,cwd=target,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                              preexec_fn=stop_during_write)
     try:
-        before.send_signal(signal.SIGSTOP)
-        assert before.poll() is None and digest_path(artifact)==previous
-        before.kill()
-        assert before.wait(timeout=10)<0 and digest_path(artifact)==previous
+        assert before.wait(timeout=600)==-signal.SIGXFSZ
+        partial = export/f".f9-expanded-batch-{before.pid}.json.part"
+        assert partial.stat().st_size==partial_limit
+        staged_digest = digest_path(partial)
+        assert digest_path(artifact)==previous
     finally:
         if before.poll() is None:
             before.kill()
@@ -102,7 +110,8 @@ def published_during_interruption(install, target, dimension):
     assert digest_path(artifact)==committed
     (target/"publication-receipt.json").write_bytes(canonical({
         "prior_sha256":previous,"committed_sha256":committed,"before_exit":before.returncode,
-        "after_exit":after.returncode,"accepted_only_after_replay":True}))
+        "after_exit":after.returncode,"staged_bytes":partial_limit,
+        "staged_sha256":staged_digest,"accepted_only_after_replay":True}))
 
 
 if __name__=="__main__":

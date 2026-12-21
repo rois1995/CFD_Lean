@@ -13,6 +13,9 @@ inputs:
   deadline:
     required: true
     description: Absolute shard deadline in UTC Unix seconds
+  metadata:
+    required: false
+    description: When set, independently recheck the published checkpoint artifacts from this run
 runs:
   using: node24
   main: index.mjs

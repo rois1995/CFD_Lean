@@ -3,7 +3,6 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
-from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 from time import time
 import tarfile
@@ -28,6 +27,12 @@ def checkpoint(install, target, manifest, number, deadline):
         raise ValueError("checkpoint outside the manifest")
     target.mkdir(parents=True)
     records = []
+    envelope = target/"checkpoint.json"
+
+    def publish_progress():
+        publish(envelope,signed(dict(manifest_sha256=manifest["sha256"],number=number,receipts=sorted(records))))
+
+    publish_progress()
     for group in groups:
         if time()+7200+300>deadline:
             break
@@ -40,7 +45,7 @@ def checkpoint(install, target, manifest, number, deadline):
                 native = execute(install,scratch,manifest["family"],group)
                 record = {"status":"committed","phase":"recipient","command_exit":0,
                           "native":"verified","recipient":"checked","evidence":native}
-            except (AssertionError, KeyError, OSError, TimeoutExpired, ValueError) as error:
+            except Exception as error:
                 record = {"status":"open","phase":"case","error":f"{type(error).__name__}: {error}"}
             with tarfile.open(pending,"x:gz",compresslevel=3) as spool:
                 for path in sorted(scratch.iterdir()):
@@ -50,9 +55,7 @@ def checkpoint(install, target, manifest, number, deadline):
         path = target/f"{name}.json"
         publish(path,signed(record))
         records.append([name,digest_path(path)])
-    envelope = signed(dict(manifest_sha256=manifest["sha256"],number=number,
-                           receipts=sorted(records)))
-    publish(target/"checkpoint.json",envelope)
+        publish_progress()
     return len(records)
 
 

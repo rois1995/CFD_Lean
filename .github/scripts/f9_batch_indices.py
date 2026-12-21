@@ -21,7 +21,7 @@ def roots(root, identity):
 
 def records(directory, artifacts):
     uploads = defaultdict(dict)
-    seen = set()
+    seen = {}
     for path in sorted(directory.rglob("index.json")):
         for index in json.loads(path.read_bytes()):
             identity = index["manifest_sha256"]
@@ -30,10 +30,11 @@ def records(directory, artifacts):
             uploads[identity]
             for entry in index["uploads"]:
                 artifact = artifacts[entry["id"]]
-                if (artifact["name"]!=entry["name"] or artifact["expired"] or entry["id"] in seen
+                if (artifact["name"]!=entry["name"] or artifact["expired"]
                         or not re.fullmatch(r"[a-f0-9]{64}",entry["envelope_sha256"])):
                     raise ValueError(f"{path}: inconsistent actual artifact identity")
-                seen.add(entry["id"])
+                if seen.setdefault(entry["id"],entry)!=entry:
+                    raise ValueError(f"{path}: independent audits disagree on the same uploaded bytes")
                 signature = re.fullmatch(rf"f9-batch-{identity}-(\d+)-a\d+",entry["name"])
                 if signature is None:
                     raise ValueError(f"{path}: artifact belongs to a different checkpoint")
@@ -41,6 +42,10 @@ def records(directory, artifacts):
                 prior = uploads[identity].setdefault(checkpoint,entry["result"])
                 if prior!=entry["result"]:
                     raise ValueError(f"{path}: conflicting results from repeated checkpoint")
+    published = {identity for identity,artifact in artifacts.items()
+                 if not artifact["expired"] and re.fullmatch(r"f9-batch-[0-9a-f]{64}-\d+-a\d+",artifact["name"])}
+    if published != seen.keys():
+        raise ValueError(f"{len(published-seen.keys())} published checkpoints lack independent recheck evidence")
     return uploads
 
 

@@ -5,11 +5,21 @@ import json
 from pathlib import Path
 import sys
 
+from check_f9_compact import checked_batch_steps
 from check_f9_installed import decoded, digest_path
 
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+def replay_steps(install,case,trace_file,batch,replay_file):
+    replay=read(replay_file)
+    assert replay["status"]=="verified" and replay["level"]=="binary64-replay"
+    assert Path(replay["batch"]).name==batch.name
+    trace=read(trace_file)
+    visits=checked_batch_steps(replay | {"batch":str(batch)},trace,case,install/"bin/fv2d",batch)
+    return trace["run"],visits
 
 
 def check(root, core, science, install):
@@ -32,6 +42,14 @@ def check(root, core, science, install):
             covered.add(("control",f"{dimension}.{key}.{binary}"))
     assert {item for item in covered if item[0]=="control"}=={item for item in expected if item[0]=="control"}
 
+    parity=read(core/"batch-controls/provider-parity/batch-provider-parity.json")
+    providers={"line":1,"plane":2,"bounded":1,"physical":2,"polygon":2,"copy-owner":2,"affine":2}
+    assert parity.keys()=={f"{provider}/{steps}" for provider in providers for steps in (1,2)}
+    for key,record in parity.items():
+        provider,steps=key.split("/")
+        assert record["steps"]==int(steps)
+        assert record["executable_sha256"]==digest_path(install/"bin"/f"fv{providers[provider]}d")
+
     conditional=set()
     for method in ("muscl","weno-js5"):
         folder=science/f"f9-science-time-{method}-blend-reconstruction"
@@ -47,10 +65,10 @@ def check(root, core, science, install):
                 continue
             case=folder/"run"/f"dt-{8*steps}.json"
             target=case.with_suffix("")
-            replay=read(target/"replay-status.json")
-            native=read(target/"f9-trace.json")["run"]
+            batch=target.with_name(target.name+"-batch")/"f9-expanded-batch.json"
+            native,visits=replay_steps(install,case,target/"f9-trace.json",batch,target/"replay-status.json")
             oracle=read(target/"weak-oracle.json")
-            assert replay["status"]=="verified" and replay["level"]=="binary64-replay"
+            assert len(visits)==steps
             assert native["case_sha256"]==digest_path(case)
             assert native["executable_sha256"]==result["scale"]["executable_sha256"]
             assert native["mesh_sha256"]==result["scale"]["mesh_sha256"]

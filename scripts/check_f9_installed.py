@@ -187,6 +187,21 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
     return json.loads(completed.stdout)
 
 
+CAUSAL_CASES_PIN = ROOT/"specifications/fixtures/f09/causal-cases.sha256"
+
+
+def causal_case_pins():
+    pins = {}
+    for row in CAUSAL_CASES_PIN.read_text().splitlines():
+        sha,name = row.split()
+        name = Path(name)
+        assert name.parent == Path("cases/f9") and name.name.startswith("f9-causal-")
+        assert name.stem not in pins and digest_path(ROOT/name)==sha
+        pins[name.stem] = sha
+    assert len(pins)==16
+    return pins
+
+
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
     from check_f9_affine_open import stage_cases as stage_affine_open_cases
@@ -214,6 +229,7 @@ def stage(destination, binaries):
         shutil.copy2(binaries / binary.name, binary)
     fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
     expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None} | {SPATIAL_FIXTURE}
+    expected.update(causal_case_pins())
     if set(fixtures) != expected:
         raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
     for path in fixtures.values():

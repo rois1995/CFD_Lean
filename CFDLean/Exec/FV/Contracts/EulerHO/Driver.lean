@@ -189,8 +189,11 @@ private def verifyWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar
       unless captureFits expandedBatchLimit serialized.utf8ByteSize do return ← refuse "report-limit"
       let pid ← IO.Process.getPID
       let path := output / "f9-expanded-batch.json"
-      let staged ← F8Driver.writeCaptureAt (output / s!".f9-expanded-batch-{pid}.json") expanded
-      IO.FS.rename staged path
+      try
+        let staged ← F8Driver.writeCaptureAt (output / s!".f9-expanded-batch-{pid}.json") expanded
+        IO.FS.rename staged path
+      catch error =>
+        return ← failure profile "f9-batch-write-error" [("detail", toJson (toString error))]
       verified := (verified.setObjVal! "batch" (toJson path.toString)).setObjVal!
         "batch_sha256" (toJson (CaseFile.Sha256.hash serialized.toUTF8))
     IO.println verified.compress

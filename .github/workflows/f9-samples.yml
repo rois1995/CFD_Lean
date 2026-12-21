@@ -10,6 +10,7 @@ on:
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
       - 'scripts/f9_*.py'
+      - 'benchmarks/ReviewCases/f9_causal/**'
       - 'scripts/f09-affine-refinement-fixtures.py'
       - 'specifications/fixtures/f09/affine-refinement-fixtures-v1.sha.json'
       - '.github/scripts/*f9*'
@@ -36,6 +37,7 @@ on:
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
       - 'scripts/f9_*.py'
+      - 'benchmarks/ReviewCases/f9_causal/**'
       - 'scripts/f09-affine-refinement-fixtures.py'
       - 'specifications/fixtures/f09/affine-refinement-fixtures-v1.sha.json'
       - '.github/scripts/*f9*'
@@ -83,6 +85,7 @@ jobs:
         run: |
           PYTHONPATH=.github/scripts:scripts python3 -m unittest test_f9_baseline_inventory test_f9_native_inventory test_f9_batch_plan
           sha256sum --quiet -c specifications/fixtures/f09/causal-cases.sha256
+          PYTHONPATH=scripts:benchmarks/ReviewCases python3 benchmarks/ReviewCases/f9_causal/self_check.py
           batch_fixtures=specifications/fixtures/f09/compact-batch
           for contract in census assignments; do
             PYTHONPATH=.github/scripts python3 "$batch_fixtures/$contract.py" . > "$RUNNER_TEMP/f9-$contract.tsv"
@@ -397,6 +400,7 @@ jobs:
           - { chart: time, method: muscl, correction: blend-reconstruction }
           - { chart: time, method: weno-js5, correction: blend-reconstruction }
           - { chart: discontinuity, method: frozen, correction: blend-reconstruction }
+          - { chart: causal, method: frozen, correction: blend-reconstruction }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -423,6 +427,11 @@ jobs:
           args=(--install "$product" --evidence "$receipts/run" --method "$METHOD" --correction "$CORRECTION")
           if [[ "$CHART" == time ]]; then
             python3 scripts/f9_temporal_campaign.py "${args[@]}"
+          elif [[ "$CHART" == causal ]]; then
+            sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
+              sudo -u "$(id -un)" /usr/bin/env "PYTHONPATH=$PWD/scripts:$PWD/benchmarks/ReviewCases" \
+              /usr/bin/python3 benchmarks/ReviewCases/f9_causal/campaign.py --install "$product" \
+              --evidence "$receipts/run"
           elif [[ "$CHART" == discontinuity ]]; then
             sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
               sudo -u "$(id -un)" /usr/bin/python3 scripts/f9_discontinuity_campaign.py --install "$product" \
@@ -538,10 +547,100 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  batch-artifacts:
+    name: Pin the published batch artifacts
+    if: always() && github.head_ref == 'feat/f09-integrate' && needs.samples.result == 'success'
+    runs-on: ubuntu-latest
+    needs: [samples, batch]
+    outputs:
+      artifact: ${{ steps.list.outputs.artifact }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Record actual artifact IDs after the shard jobs
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/f9-batch-artifacts.json"
+          echo "artifact=f9-batch-artifacts-a$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.list.outputs.artifact }}
+          path: ${{ runner.temp }}/f9-batch-artifacts.json
+          if-no-files-found: error
+          retention-days: 7
+
+  batch-audit:
+    name: Audit compact batch / ${{ matrix.family }} / ${{ matrix.variant }} / ${{ matrix.slot }}
+    if: always() && github.head_ref == 'feat/f09-integrate' && needs.batch-artifacts.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    needs: [samples, batch-plan, batch-artifacts]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.batch-plan.outputs.matrix) }}
+    steps:
+      - name: Record the audit deadline
+        run: echo "F9_BATCH_DEADLINE=$(( $(date +%s) + 360*60 - 60 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.batch-artifacts.outputs.artifact }}
+          path: ${{ runner.temp }}
+      - name: Regenerate the assignment without using the shard receipts
+        env:
+          CANDIDATE_BASE: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha }}
+          FAMILY: ${{ matrix.family }}
+          VARIANT: ${{ matrix.variant }}
+          SLOT: ${{ matrix.slot }}
+          PYTHONPATH: .github/scripts:scripts
+        run: |
+          product="$RUNNER_TEMP/f9-product"
+          manifests="$RUNNER_TEMP/f9-batch-manifests"
+          mkdir "$product" "$manifests"
+          tar -xf "$RUNNER_TEMP/f9-ci-product.tar" -C "$product"
+          tree=$(git rev-parse "$CANDIDATE_HEAD^{tree}")
+          git merge-base --is-ancestor "$CANDIDATE_BASE" "$CANDIDATE_HEAD"
+          [[ $(git rev-parse HEAD^{tree}) == "$tree" ]]
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$RUNNER_TEMP/f9-batch-revision.txt"
+          cmp "$product/revision.txt" "$RUNNER_TEMP/f9-batch-revision.txt"
+          (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
+          families=("$FAMILY")
+          [[ "$FAMILY" != affine ]] || families+=(affine-first-order)
+          for family in "${families[@]}"; do
+            python3 .github/scripts/f9_batch_plan.py . "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" \
+              "$family" "$VARIANT" "$SLOT" > "$manifests/$family.json"
+          done
+          npm ci --prefix .github/actions/f9-batch-checkpoints --ignore-scripts --no-audit --no-fund
+      - uses: ./.github/actions/f9-batch-checkpoints
+        with:
+          install: ${{ runner.temp }}/f9-product
+          manifests: ${{ runner.temp }}/f9-batch-manifests
+          evidence: ${{ runner.temp }}/f9-batch-audit
+          deadline: ${{ env.F9_BATCH_DEADLINE }}
+          metadata: ${{ runner.temp }}/f9-batch-artifacts.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: f9-batch-audited-${{ matrix.family }}-${{ matrix.variant }}-${{ matrix.slot }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/f9-batch-audit/index.json
+          if-no-files-found: warn
+          retention-days: 7
+
   coverage:
     name: F9 installed composition coverage
     runs-on: ubuntu-latest
-    needs: [samples, installed-core, geometry, affine, nominal, science, batch]
+    needs: [samples, installed-core, geometry, affine, nominal, science, batch, batch-audit]
     if: always()
     timeout-minutes: 30
     permissions:
@@ -554,8 +653,11 @@ jobs:
           SAMPLES_RESULT: ${{ needs.samples.result }}
           CORE_RESULT: ${{ needs.installed-core.result }}
           GEOMETRY_RESULT: ${{ needs.geometry.result }}
+          AUDIT_RESULT: ${{ needs.batch-audit.result }}
+          CANDIDATE_BRANCH: ${{ github.head_ref }}
         run: |
           [[ "$SAMPLES_RESULT" == success && "$CORE_RESULT" == success && "$GEOMETRY_RESULT" == success ]]
+          [[ "$CANDIDATE_BRANCH" != feat/f09-integrate || "$AUDIT_RESULT" == success ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
@@ -581,7 +683,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: github.head_ref == 'feat/f09-integrate'
         with:
-          pattern: f9-batch-index-*
+          pattern: f9-batch-audited-*
           path: ${{ runner.temp }}/f9-batch-index
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: github.head_ref == 'feat/f09-integrate'

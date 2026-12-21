@@ -7341,19 +7341,23 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FV-Euler-HO-MUSCL-Closure-Freeze.md", "docs/guides/f9-euler-stages.md"))
     files.extend(ROOT / path for path in (
         ".github/actions/f9-batch-checkpoints/action.yml", ".github/actions/f9-batch-checkpoints/index.mjs",
-        ".github/actions/f9-batch-checkpoints/package.json", ".github/actions/f9-batch-checkpoints/package-lock.json",
+        ".github/actions/f9-batch-checkpoints/audit.mjs", ".github/actions/f9-batch-checkpoints/package.json",
+        ".github/actions/f9-batch-checkpoints/package-lock.json",
         ".github/scripts/f9_batch_plan.py", ".github/scripts/f9_batch_evidence.py",
-        ".github/scripts/f9_batch_aggregate.py", ".github/scripts/f9_batch_indices.py",
+        ".github/scripts/f9_batch_audit_children.py", ".github/scripts/f9_batch_indices.py",
         ".github/scripts/f9_batch_one_checkpoint.py", ".github/scripts/f9_batch_retry_select.py",
         ".github/scripts/f9_batch_companion_gates.py", ".github/scripts/test_f9_batch_plan.py",
         "scripts/f9_batch_cases.py", "scripts/f9_batch_shard.py",
         "scripts/check_f9_batch_publication.py", "scripts/check_f9_batch_controls.py",
         "specifications/CONTRACTS-FV-EULER-HO-amendment-7.md",
         "reviews/CONTRACTS/FV-Euler-HO-Batch-Freeze.md",
+        "reviews/CONTRACTS/FV-Euler-HO-Causal-Freeze.md",
         "specifications/fixtures/f09/causal-cases.sha256"))
     files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.py"))
     files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.tsv"))
     files.extend((ROOT / "cases/f9").glob("f9-causal-*.json"))
+    files.extend((ROOT / "benchmarks/ReviewCases/f9_causal").glob("*.py"))
+    files.append(ROOT / "benchmarks/ReviewCases/f9_causal/influence-manifest.json")
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,
