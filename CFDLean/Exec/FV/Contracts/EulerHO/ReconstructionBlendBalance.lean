@@ -121,4 +121,26 @@ theorem reconstructionBlend_ssprk3 {gamma dt : ℝ} {n ni nb : Nat}
   simpa only [mul_zero, zero_div, add_zero, sub_zero] using EulerBoundary.physicalSSP_entropy_budget mesh hg positive
     hu h₂ h₄ (d₀ := 0) (d₁ := 0) (d₃ := 0) (by simpa using first) (by simpa using second) (by simpa using third)
 
+/-- The arithmetic contribution is the signed entropy difference from
+the Shu–Osher input combination on the recorded machine words. -/
+theorem reconstructionBlend_rounded_ssprk2 {h₀ h₁ h₂ h₃ dt b₀ b₁ j₀ j₁ d : ℝ}
+    (first : h₁ - h₀ + dt*b₀ ≤ j₀)
+    (second : h₂ - h₁ + dt*b₁ ≤ j₁)
+    (combination : h₃ - (h₀/2 + h₂/2) ≤ d) :
+    h₃ - h₀ + dt*((b₀+b₁)/2) ≤ (j₀+j₁)/2 + d := by
+  linarith only [first, second, combination]
+
+/-- The first SSPRK3 combination defect is transported through the final
+combination with weight two thirds. The final defect has weight one. -/
+theorem reconstructionBlend_rounded_ssprk3
+    {h₀ h₁ h₂ h₃ h₄ h₅ dt b₀ b₁ b₃ j₀ j₁ j₃ d₂ d₄ : ℝ}
+    (first : h₁ - h₀ + dt*b₀ ≤ j₀)
+    (second : h₂ - h₁ + dt*b₁ ≤ j₁)
+    (middle : h₃ - ((3/4)*h₀ + h₂/4) ≤ d₂)
+    (last : h₄ - h₃ + dt*b₃ ≤ j₃)
+    (combination : h₅ - (h₀/3 + (2/3)*h₄) ≤ d₄) :
+    h₅ - h₀ + dt*((b₀+b₁)/6 + (2/3)*b₃) ≤
+      (j₀+j₁)/6 + (2/3)*j₃ + (2/3)*d₂ + d₄ := by
+  linarith only [first, second, middle, last, combination]
+
 end CFDLean.Exec.FV.Contracts.EulerHO

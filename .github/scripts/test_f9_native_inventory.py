@@ -83,6 +83,21 @@ class NativeInventory(unittest.TestCase):
         observed[missing_case] = observed[missing_mutation] = controls
         self.assertEqual(periodic_reconstruction_gaps(expected, observed), [])
 
+    def test_complete_fallback_cannot_close_a_reconstructed_selector(self):
+        from check_f9_reconstruction_blend import has_high_transfer
+
+        face = {"factor":"1/2", "high":{"status":"available"}, "applied_transfer_words":["7"],
+                "low":{"transfer_words":["3"]}}
+        proof = {"selection_reason":"all-zero-certified","interior":[face],"boundary":[]}
+        trace = {"run":{"steps":[{"stages":[{"kind":"forward","reconstruction_blend":proof}]}]}}
+        self.assertFalse(has_high_transfer(trace))
+        proof["selection_reason"] = "high-unavailable"
+        self.assertFalse(has_high_transfer(trace))
+        proof["selection_reason"] = "face-limited"
+        self.assertTrue(has_high_transfer(trace))
+        face["applied_transfer_words"] = ["3"]
+        self.assertFalse(has_high_transfer(trace))
+
     def test_partial_execution_does_not_cover_a_missing_selector(self):
         executed = "euler.indexed-sheared.sheared-quad.far-field.rusanov.muscl.vanleer.blend.greedy.fe.fixed-dt.f9-stage-v1"
         missing = executed.replace("far-field", "subsonic-outflow")

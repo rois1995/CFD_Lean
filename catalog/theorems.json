@@ -16171,6 +16171,162 @@
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     },
     {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed incident fold encloses the same oriented real face sum.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A resolved nonpositive upper endpoint implies the signed cell inequality.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Acceptance at any rung of the precision ladder gives the same real cell bound.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A nonpositive seed residual spends no allowance and the clamped lower budget remains sound.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Unchanged means with constant samples and zero net entropy charges give zero residual and allowance.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A prepared node encloses its real paired entropy or direct-charge contribution.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A verified zero node contributes exactly zero real entropy transfer.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The prepared face enclosure agrees with its weighted node charges or whole direct charge.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact zero node predicates give a zero face value under the direct-charge condition.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected entropy flux encloses the real endpoint interpolation or direct charge on the applied transfer.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A zero face classification gives an exact zero entropy value under the endpoint directness condition.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted cell comparison implies the real signed inequality on decoded words under the prepared flux and independent seed inclusions.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
       "id": "F9-BLEND-RECON-SSP",
       "milestone": "F9",
@@ -16194,6 +16350,32 @@
         "FVM"
       ],
       "summary": "The SSPRK3 inequality weights the signed boundary terms and stage allowances by one sixth, one sixth and two thirds.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The SSPRK2 bound includes the signed arithmetic defect of its actual final combination.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The SSPRK3 bound weights its actual combination defects by two thirds and one.",
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     }
   ]

@@ -318,7 +318,7 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
     let weak ← (prepareWeakBudget c u base.lowState lowIn lowOut lowSamples).mapError fail
     let cache := weakBudgetCache weak base.step weights
     let seed ← (checkWeakMeans weak cache.ceiling).mapError fun (cell, problem) =>
-      ⟨problem, label, some cell.val, false⟩
+      ⟨{ problem with cell := some cell.val }, label, none, false⟩
     let data ← (prepareTrial c base input seed lowIn highIn lowOut highOut).mapError fail
     let check := fun factors => checkReconstructionTrial data factors label none
     let selectionResult : FaceFactors c.mesh.inside c.mesh.outside ×

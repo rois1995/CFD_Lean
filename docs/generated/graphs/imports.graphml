@@ -866,6 +866,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Euler</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Euler.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerBoundary/AffineFrame.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution</data>
       <data key="node_layer">Exec</data>
@@ -1124,6 +1130,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/NativeRadial.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/NativeReconstructionAllowance.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate</data>
       <data key="node_layer">Exec</data>
@@ -1189,6 +1201,42 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/RadialCorrection.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendBalance.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendCheck.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendExecution.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendFlux.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTableau.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTrial.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy</data>
@@ -4106,6 +4154,12 @@
       <data key="node_module">scripts.F9QuadraturePin</data>
       <data key="node_path">scripts/F9QuadraturePin.lean</data>
     </node>
+    <node id="scripts.F9ReconstructionAllowanceSmoke">
+      <data key="node_label">scripts.F9ReconstructionAllowanceSmoke</data>
+      <data key="node_layer">Tooling</data>
+      <data key="node_module">scripts.F9ReconstructionAllowanceSmoke</data>
+      <data key="node_path">scripts/F9ReconstructionAllowanceSmoke.lean</data>
+    </node>
     <node id="scripts.F9SampleEntropySmoke">
       <data key="node_label">scripts.F9SampleEntropySmoke</data>
       <data key="node_layer">Tooling</data>
@@ -5700,6 +5754,21 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame" target="CFDLean.Exec.FV.AffineChart">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame" target="CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" target="CFDLean.Exec.E1.ExactStep">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -5766,6 +5835,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.Open" target="CFDLean.Exec.FV.Contracts.EulerBoundary.Wall">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" target="CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6195,6 +6269,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate" target="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -6295,17 +6379,17 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" target="CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" target="CFDLean.Exec.FV.Contracts.EulerHO.Options">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" target="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6334,6 +6418,66 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance" target="CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance" target="CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck" target="CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution" target="CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial" target="CaseFile.Sha256">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" target="CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity">
       <data key="edge_kind">import</data>
@@ -11755,6 +11899,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerFace.Driver">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -11830,6 +11979,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -11861,6 +12015,36 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -12891,6 +13075,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="scripts.F9QuadraturePin" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="scripts.F9ReconstructionAllowanceSmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>

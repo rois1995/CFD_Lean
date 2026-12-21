@@ -59,6 +59,38 @@ private def ReconstructionEntropyNode.evaluate (p terms : Nat) (gamma : ℚ) (me
   | .direct area weight transfer =>
     enclose p weight * reconstructionDirectCharge p terms gamma area mean transfer
 
+noncomputable def ReconstructionEntropyNode.value (gamma : ℚ) (mean : ExactState) :
+    ReconstructionEntropyNode → ℝ
+  | .paired data => data.value gamma
+  | .direct area weight transfer =>
+    (weight : ℝ) * boundaryEntropy gamma (EulerFace.castArea area)
+      (EulerFace.castState mean.get) (EulerFace.castState transfer.get)
+
+theorem ReconstructionEntropyNode.evaluate_sound (p terms : Nat) (gamma : ℚ)
+    (mean : ExactState) (node : ReconstructionEntropyNode)
+    (valid : admissibleQ gamma mean.get = true) :
+    (node.evaluate p terms gamma mean).Fits (node.value gamma mean) := by
+  cases node with
+  | paired data => exact data.flux_sound p terms gamma
+  | direct area weight transfer =>
+      exact Eval.fitsMul (Eval.fitsConstant p weight)
+        (reconstructionDirectCharge_sound p terms gamma area mean transfer valid)
+
+theorem ReconstructionEntropyNode.zeroEntropy_sound (gamma : ℚ)
+    (mean : ExactState) (node : ReconstructionEntropyNode)
+    (zero : node.zeroEntropy gamma mean = true) :
+    node.value gamma mean = 0 := by
+  cases node with
+  | paired data =>
+      simp only [ReconstructionEntropyNode.zeroEntropy, Bool.and_eq_true] at zero
+      simp [ReconstructionEntropyNode.value, NodalEntropyData.value,
+        Multidimensional.rusanovEntropyFlux, Multidimensional.eulerEntropyFlux,
+        normalizedZeroEntropy_sound gamma data.left zero.1,
+        normalizedZeroEntropy_sound gamma data.right zero.2]
+  | direct area weight transfer =>
+      simp only [ReconstructionEntropyNode.zeroEntropy] at zero
+      simp [ReconstructionEntropyNode.value, zeroDirect_sound gamma area mean transfer zero]
+
 def reconstructionInteriorData {n q : Nat} {E : Type}
     (face : IntegratedFace n q (InteriorNode E)) : Except FaceFailure (Values ReconstructionEntropyNode q) :=
   (interiorData face).map (·.map .paired)
@@ -81,6 +113,47 @@ def reconstructionPairedFlux {q : Nat} (p terms : Nat) (gamma : ℚ) (area : Are
     reconstructionDirectCharge p terms gamma area anchor transfer
   else
     nodes.toArray.foldl (fun total data => total + data.evaluate p terms gamma anchor) 0
+
+noncomputable def reconstructionPairedValue {q : Nat} (gamma : ℚ) (area : Area ℚ)
+    (anchor transfer : ExactState) (nodes : Values ReconstructionEntropyNode q) : ℝ :=
+  if nodes.toArray.all ReconstructionEntropyNode.isDirect then
+    boundaryEntropy gamma (EulerFace.castArea area) (EulerFace.castState anchor.get)
+      (EulerFace.castState transfer.get)
+  else
+    nodes.toArray.foldl (fun total data => total + data.value gamma anchor) 0
+
+theorem reconstructionPairedFlux_sound {q : Nat} (p terms : Nat) (gamma : ℚ) (area : Area ℚ)
+    (anchor transfer : ExactState) (nodes : Values ReconstructionEntropyNode q)
+    (valid : admissibleQ gamma anchor.get = true) :
+    (reconstructionPairedFlux p terms gamma area anchor transfer nodes).Fits
+      (reconstructionPairedValue gamma area anchor transfer nodes) := by
+  unfold reconstructionPairedFlux reconstructionPairedValue
+  split
+  · exact reconstructionDirectCharge_sound p terms gamma area anchor transfer valid
+  · exact foldSumFits nodes.toArray (ReconstructionEntropyNode.evaluate p terms gamma anchor)
+      (ReconstructionEntropyNode.value gamma anchor)
+      (fun data => data.evaluate_sound p terms gamma anchor valid)
+
+theorem reconstructionPairedValue_zero {q : Nat} (gamma : ℚ) (area : Area ℚ)
+    (anchor transfer : ExactState) (nodes : Values ReconstructionEntropyNode q)
+    (zero : nodes.toArray.all (ReconstructionEntropyNode.zeroEntropy gamma anchor) = true)
+    (direct : nodes.toArray.all ReconstructionEntropyNode.isDirect = true →
+      zeroDirect gamma area anchor transfer = true) :
+    reconstructionPairedValue gamma area anchor transfer nodes = 0 := by
+  unfold reconstructionPairedValue
+  split
+  · exact zeroDirect_sound gamma area anchor transfer (direct ‹_›)
+  · rw [← Array.foldl_toList]
+    simp only [← Array.all_toList, List.all_eq_true] at zero
+    have fold (items : List ReconstructionEntropyNode) (total : ℝ)
+        (zeros : ∀ node ∈ items, node.zeroEntropy gamma anchor = true) :
+        items.foldl (fun sum node => sum + node.value gamma anchor) total = total := by
+      induction items generalizing total with
+      | nil => rfl
+      | cons hd tl ih =>
+        rw [List.foldl_cons, ih _ (fun node mem => zeros node (List.mem_cons_of_mem _ mem))]
+        simp [hd.zeroEntropy_sound gamma anchor (zeros hd (by simp))]
+    exact fold _ _ zero
 
 def interpolateEntropyFlux {p : Nat} (factor : ℚ) (low high : Eval p) : Eval p :=
   if factor == 0 then low

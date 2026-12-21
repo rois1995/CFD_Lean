@@ -319,12 +319,23 @@ def observed_affine_open(receipts, product):
     return declared, verified
 
 
+def check_shard_artifact_digests(path):
+    from check_f9_installed import digest_path
+
+    expected = json.loads(path.with_name("artifact-sha256.json").read_bytes())
+    if (expected.keys() != {"coverage.jsonl","native-runs.tar.gz"}
+            or expected["coverage.jsonl"] != digest_path(path)
+            or re.fullmatch(r"[a-f0-9]{64}",expected["native-runs.tar.gz"]) is None):
+        raise ValueError(f"{path}: shard artifact digest mismatch")
+
+
 def observed_affine_shards(directory, product):
     expected_revision = (product/"revision.txt").read_bytes()
     binary = hashlib.sha256((product/"bin/fv2d").read_bytes()).hexdigest()
     declared, checked = set(), set()
     seen = set()
     for path in sorted(directory.rglob("coverage.jsonl")):
+        check_shard_artifact_digests(path)
         if (path.parent/"revision.txt").read_bytes()!=expected_revision:
             raise ValueError(f"{path}: affine shard came from a different installed candidate")
         with path.open() as file:
@@ -353,8 +364,9 @@ def observed_nominal_shards(directory, product):
 
     revision = (product/"revision.txt").read_bytes()
     executables = {d:digest_path(product/"bin"/f"fv{d}d") for d in (1,2)}
-    declared, checked, indices = set(), set(), set()
+    declared, checked, indices = set(), {}, set()
     for path in sorted(directory.rglob("coverage.jsonl")):
+        check_shard_artifact_digests(path)
         if (path.parent/"revision.txt").read_bytes() != revision:
             raise ValueError(f"{path}: nominal shard came from a different installed candidate")
         with path.open() as stream:
@@ -373,7 +385,8 @@ def observed_nominal_shards(directory, product):
                 for field in ("case_sha256","trace_sha256"):
                     if re.fullmatch(r"[a-f0-9]{64}",row[field]) is None:
                         raise ValueError(f"{path}: malformed {field}")
-                checked.update(row["selectors"])
+                for key in row["selectors"]:
+                    checked.setdefault(key,set()).update(row["controls"])
     return declared,checked
 
 def sha256_json(canonical, payload):
@@ -448,6 +461,15 @@ if __name__ == "__main__":
     source = args.root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean"
     check_active_options(source.read_text(), obligation)
     observed = native_coverage(args.receipts, args.install)
+    blend_declared = set()
+    blend_verified = set()
+    if args.nominal_shards is not None:
+        declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
+        blend_declared = {key for key in declared_shards if ".blend-reconstruction." in key}
+        blend_verified = {key for key in verified_shards if ".blend-reconstruction." in key}
+        for key,controls in verified_shards.items():
+            if key.endswith(".f9-stage-v1"):
+                observed.setdefault(key,set()).update(controls)
     coverage = report(set(obligation), set(observed))
     coverage["missing_controls"] = missing_controls(obligation, observed)
     coverage["missing_supported_first_order"] = supported_first_order_gaps(obligation, observed)
@@ -467,13 +489,6 @@ if __name__ == "__main__":
         declared_shards,verified_shards = observed_affine_shards(args.affine_shards,args.install)
         affine_declared.update(declared_shards)
         affine_verified.update(verified_shards)
-    blend_declared = {key for key in obligation if ".blend-reconstruction." in key}
-    blend_verified = {key for key in blend_declared
-                      if obligation[key] <= observed.get(key, set())}
-    if args.nominal_shards is not None:
-        declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
-        blend_declared.update(declared_shards)
-        blend_verified.update(verified_shards)
     amendments = amendment_coverage(args.root, {"affine":affine_declared,"blend":blend_declared},
                                     {"affine":affine_verified,"blend":blend_verified})
     from f9_amendment_inventory import members

@@ -1002,6 +1002,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "label": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/AffineFrame.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "label": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
@@ -1303,6 +1310,13 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeRadial.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeReconstructionAllowance.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
       "label": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
@@ -1378,6 +1392,48 @@
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/RadialCorrection.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendBalance.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendCheck.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendExecution.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendFlux.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTableau.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTrial.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
@@ -4782,6 +4838,13 @@
       "path": "scripts/F9QuadraturePin.lean"
     },
     {
+      "id": "scripts.F9ReconstructionAllowanceSmoke",
+      "label": "scripts.F9ReconstructionAllowanceSmoke",
+      "module": "scripts.F9ReconstructionAllowanceSmoke",
+      "layer": "Tooling",
+      "path": "scripts/F9ReconstructionAllowanceSmoke.lean"
+    },
+    {
       "id": "scripts.F9SampleEntropySmoke",
       "label": "scripts.F9SampleEntropySmoke",
       "module": "scripts.F9SampleEntropySmoke",
@@ -7003,6 +7066,27 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "target": "CFDLean.Exec.FV.AffineChart",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution",
       "target": "CFDLean.Exec.E1.ExactStep",
       "kind": "import",
@@ -7096,6 +7180,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.Open",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Wall",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7696,6 +7787,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
       "kind": "import",
@@ -7837,13 +7942,6 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "target": "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
       "kind": "import",
       "source_layer": "Exec",
@@ -7852,6 +7950,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7890,6 +7995,90 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
@@ -15481,6 +15670,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
       "kind": "import",
       "source_layer": "Verification",
@@ -15586,6 +15782,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
       "kind": "import",
       "source_layer": "Verification",
@@ -15629,6 +15832,48 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -17071,6 +17316,13 @@
     {
       "source": "scripts.F9QuadraturePin",
       "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9ReconstructionAllowanceSmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
       "kind": "import",
       "source_layer": "Tooling",
       "target_layer": "Exec"

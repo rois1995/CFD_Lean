@@ -7,7 +7,7 @@ from check_f8_installed import fields, patch
 from check_f9_boundary_routes import case_for
 from check_f9_periodic_first_order import GRADINGS
 from check_f9_periodic_reconstruction import name_for
-from f9_affine_campaign import FAMILIES, SCHEDULES, build
+from f9_affine_campaign import FAMILIES, SCHEDULES, build, noncontact_copy_owner
 
 BRANCH_FAMILY = {branch: family for family, branches in FAMILIES.items()
                  for branch in branches if branch != 'symmetry'}
@@ -30,10 +30,14 @@ def cases(keys, product):
             base = geo.rsplit('-',1)[1]
             _, case = build(f'{base}.uniform.identity.ordered', scheme, limiter, correction,
                             speed, integrator, schedule, profile, family)
+            if family=='copy-owner':
+                noncontact_copy_owner(case)
             branches = FAMILIES[family]
         else:
             assert geo in ('bounded-1d','bounded-1d-graded')
             case = case_for(1,family if family!='far-field' else 'subsonic',correction,scheme)
+            if correction != "blend-reconstruction":
+                case["initial_condition"]["fields"]["rho"] = "1+sin(2*pi*x)/64"
             if geo.endswith('-graded'):
                 case["mesh"]["grading"] = GRADINGS['periodic-line-graded']
             if family=='subsonic':
@@ -61,12 +65,16 @@ def verify_case(install, target, case, expected):
     from check_f9_affine_open import full_receipt
     from check_f9_compact import digest
     from check_f9_installed import canonical, decoded, digest_path, invoke
+    from check_f9_blend import inspect as inspect_blend
+    from check_f9_epo import inspect as inspect_epo
+    from check_f9_muscl_closure import check_closure
     from check_f9_periodic_plane_samples import check_endpoints as plane_endpoints, check_geometry
     from check_f9_periodic_reconstruction import check_endpoints as line_endpoints
-    from check_f9_reconstruction_blend import check_trace
+    from check_f9_reconstruction_blend import check_trace, has_high_transfer, require_mutation_refusal
     from check_f9_schedule_routes import check_clocks
     from f9_affine_campaign import check_boundary_sites
     from f9_executed_keys import executed_keys
+    from f9_bounded_weno_oracle import check_bounded_weno
 
     dimension = case['schema_version']
     binary = install/'bin'/f'fv{dimension}d'
@@ -93,6 +101,8 @@ def verify_case(install, target, case, expected):
         assert list(map(Fraction,run["reference_volumes"])) == [Fraction(1,n*n)]*(n*n)
         check_geometry(case,run)
     changed = False
+    correction = run["correction"]
+    order = run["reconstruction"]
     for step in run['steps']:
         for stage in step['stages']:
             if stage["kind"]=="forward":
@@ -100,10 +110,43 @@ def verify_case(install, target, case, expected):
                 if periodic:
                     endpoints = line_endpoints if dimension == 1 else plane_endpoints
                     changed |= endpoints(case,run,stage)
-    assert changed or not periodic
-    assert check_trace(case,full)>0
+                elif order=="weno-js5":
+                    changed |= check_bounded_weno(case,run,stage)
+    if not periodic and order=="muscl":
+        check_closure(run)
+        changed = any(
+            row["left_words"] != visit["input_words"][i] or row["right_words"] != visit["input_words"][i]
+            for step in run["steps"] for visit in step["stages"] if visit["kind"]=="forward"
+            for axis in ("column_samples","row_samples") for i,groups in enumerate(visit.get("raw_"+axis,visit[axis]))
+            for row in groups
+        )
+    checks = {"stage-clock","mean-and-face-polynomial","realized-transfer"}
+    if changed:
+        checks.add("effective-slope" if order=="muscl" else "interior-sample")
+    if correction == "blend-reconstruction":
+        assert check_trace(case,full)>0
+        assert has_high_transfer(full), "no applied high-order transfer"
+        checks.update({"shared-face-factor","reconstruction-moment-budget","paired-entropy-transfer",
+                       "actual-probe-prefix","rounded-tableau-ledger"})
+    elif correction == "epo":
+        factors = inspect_epo(case,run)
+        if any(0 < q < 1 for q in factors):
+            checks.add("active-radial-factor")
+    elif correction == "blend":
+        factors,_ = inspect_blend(case,full)
+        assert factors
+        checks.update({"shared-face-factor","simultaneous-cell-budget"})
+    if profile != "f9-spatial-v1":
+        from copy import deepcopy
+        tampered = deepcopy(native)
+        stage = tampered["run"]["steps"][0]["stages"][0]
+        clock = int(stage["time_word"])
+        stage["time_word"] = str(clock ^ 1)
+        require_mutation_refusal(binary,target,path,output,tampered)
+        checks.add("changed-trace-word")
     return {'selectors': sorted(keys), 'trace_sha256': native['trace_sha256'],
-            'case_sha256': run['case_sha256'], 'executable_sha256': run['executable_sha256']}
+            'case_sha256': run['case_sha256'], 'executable_sha256': run['executable_sha256'],
+            'controls':sorted(checks)}
 
 
 def main():
@@ -140,6 +183,9 @@ def main():
             count += 1
             print(json.dumps(record | {'declared':sorted(expected),'dimension':case['schema_version'],
                                       'index':index}),file=stream,flush=True)
+    from check_f9_installed import canonical, digest_path
+    stored = {name:digest_path(receipts/name) for name in ("coverage.jsonl","native-runs.tar.gz")}
+    (receipts/"artifact-sha256.json").write_bytes(canonical(stored))
     if not count or failures:
         raise SystemExit(f'{failures} nominal cases remain open out of {count} executed')
 

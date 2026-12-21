@@ -41,7 +41,7 @@ def check_refused_selectors(install, target):
                                                     re.findall(r'"([^"]+)"', limiters))]
     cases += [("first-order-with-correction", correction,
                {"reconstruction": "first-order", "correction": correction}, "first-order-correction")
-              for correction in ("check", "epo", "blend")]
+              for correction in ("check", "epo", "blend", "blend-reconstruction")]
     target.mkdir(parents=True)
     observed = {}
     for dimension in (1, 2):

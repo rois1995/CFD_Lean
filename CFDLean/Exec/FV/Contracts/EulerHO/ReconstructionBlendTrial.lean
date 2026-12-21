@@ -20,13 +20,14 @@ structure ReconstructionEntropyFace (q : Nat) where
   area : Area ℚ
   firstRegimeMismatch : Option Nat
 
+private def allDirect {q : Nat} (nodes : Values ReconstructionEntropyNode q) : Bool :=
+  nodes.toArray.all ReconstructionEntropyNode.isDirect
+
 def ReconstructionEntropyFace.entropy {q : Nat} (face : ReconstructionEntropyFace q)
     (gamma : ℚ) (p : Nat) (factor : ℚ) (applied : ExactState) : Eval p :=
   let terms := epoLogTerms p
-  let direct := fun nodes : Values ReconstructionEntropyNode q =>
-    nodes.toArray.all ReconstructionEntropyNode.isDirect
-  if (factor == 0 && direct face.low) || (factor == 1 && direct face.high) ||
-      (direct face.low && direct face.high) then
+  if (factor == 0 && allDirect face.low) || (factor == 1 && allDirect face.high) ||
+      (allDirect face.low && allDirect face.high) then
     reconstructionDirectCharge p terms gamma face.area face.anchor applied
   else
     interpolateEntropyFlux factor
@@ -37,14 +38,72 @@ def ReconstructionEntropyFace.zeroAt {q : Nat} (face : ReconstructionEntropyFace
     (gamma factor : ℚ) (applied : ExactState) : Bool :=
   let zero := fun nodes : Values ReconstructionEntropyNode q =>
     nodes.toArray.all (ReconstructionEntropyNode.zeroEntropy gamma face.anchor)
-  let direct := fun nodes : Values ReconstructionEntropyNode q =>
-    nodes.toArray.all ReconstructionEntropyNode.isDirect
-  if (factor == 0 && direct face.low) || (factor == 1 && direct face.high) ||
-      (direct face.low && direct face.high) then
+  if (factor == 0 && allDirect face.low) || (factor == 1 && allDirect face.high) ||
+      (allDirect face.low && allDirect face.high) then
     zeroDirect gamma face.area face.anchor applied
   else if factor == 0 then zero face.low
   else if factor == 1 then zero face.high
   else zero face.low && zero face.high
+
+noncomputable def ReconstructionEntropyFace.value {q : Nat} (face : ReconstructionEntropyFace q)
+    (gamma factor : ℚ) (applied : ExactState) : ℝ :=
+  if (factor == 0 && allDirect face.low) || (factor == 1 && allDirect face.high) ||
+      (allDirect face.low && allDirect face.high) then
+    boundaryEntropy gamma (EulerFace.castArea face.area) (EulerFace.castState face.anchor.get)
+      (EulerFace.castState applied.get)
+  else
+    (1-(factor : ℝ)) * reconstructionPairedValue gamma face.area face.anchor face.lowTransfer face.low +
+      (factor : ℝ) * reconstructionPairedValue gamma face.area face.anchor face.highTransfer face.high
+
+theorem ReconstructionEntropyFace.entropy_sound {q : Nat} (face : ReconstructionEntropyFace q)
+    (gamma : ℚ) (p : Nat) (factor : ℚ) (applied : ExactState)
+    (valid : admissibleQ gamma face.anchor.get = true) :
+    (face.entropy gamma p factor applied).Fits (face.value gamma factor applied) := by
+  unfold ReconstructionEntropyFace.entropy ReconstructionEntropyFace.value
+  dsimp only
+  split
+  · exact reconstructionDirectCharge_sound p (epoLogTerms p) gamma face.area face.anchor applied valid
+  · exact interpolateEntropyFlux_sound factor
+      (reconstructionPairedFlux_sound p (epoLogTerms p) gamma face.area face.anchor face.lowTransfer face.low valid)
+      (reconstructionPairedFlux_sound p (epoLogTerms p) gamma face.area face.anchor face.highTransfer face.high valid)
+
+theorem ReconstructionEntropyFace.zeroAt_sound {q : Nat} (face : ReconstructionEntropyFace q)
+    (gamma factor : ℚ) (applied : ExactState)
+    (sameDirect : factor ≠ 0 → factor ≠ 1 →
+      allDirect face.low = allDirect face.high)
+    (zero : face.zeroAt gamma factor applied = true) :
+    face.value gamma factor applied = 0 := by
+  by_cases f0 : factor = 0
+  · subst factor
+    by_cases direct : allDirect face.low = true
+    · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value, direct] at zero ⊢
+      exact zeroDirect_sound gamma face.area face.anchor applied zero
+    · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value, direct] at zero ⊢
+      exact reconstructionPairedValue_zero gamma face.area face.anchor face.lowTransfer face.low
+        (by simpa using zero) (fun yes => False.elim (direct yes))
+  · by_cases f1 : factor = 1
+    · subst factor
+      by_cases direct : allDirect face.high = true
+      · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value, direct] at zero ⊢
+        exact zeroDirect_sound gamma face.area face.anchor applied zero
+      · simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value, direct] at zero ⊢
+        exact reconstructionPairedValue_zero gamma face.area face.anchor face.highTransfer face.high
+          (by simpa using zero) (fun yes => False.elim (direct yes))
+    · have eq := sameDirect f0 f1
+      by_cases direct : allDirect face.low = true
+      · have right := eq ▸ direct
+        simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value,
+          direct, right] at zero ⊢
+        exact zeroDirect_sound gamma face.area face.anchor applied zero
+      · have right : ¬allDirect face.high = true :=
+          fun yes => direct (eq.symm ▸ yes)
+        simp [ReconstructionEntropyFace.zeroAt, ReconstructionEntropyFace.value,
+          f0, f1, direct, right] at zero ⊢
+        rw [reconstructionPairedValue_zero gamma face.area face.anchor face.lowTransfer face.low
+              (by simpa using zero.1) (fun yes => False.elim (direct yes)),
+            reconstructionPairedValue_zero gamma face.area face.anchor face.highTransfer face.high
+              (by simpa using zero.2) (fun yes => False.elim (right yes))]
+        ring
 
 structure ReconstructionTrialData (c : PhysicalConfig) (q n : Nat) where
   base : LocalBlendBase c
@@ -142,7 +201,7 @@ def checkReconstructionTrial {c : PhysicalConfig} {q n : Nat} (data : Reconstruc
     let upper := fun (row : ReconstructionCellCheck) => row.residual.map (·.hi)
     if let some reason := row.reason then
       representative := some (i, row)
-      firstFailure := some { reason }
+      firstFailure := some { reason, cell := some i.val }
       break
     if representative.all (fun (_, best) =>
         match upper best, upper row with

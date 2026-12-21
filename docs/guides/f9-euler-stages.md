@@ -54,7 +54,9 @@ A completed replay returns an observation receipt such as
 Exit 2 marks a refused input or mismatched replay. Exit 3 marks an
 interval-inconclusive check. Exit 4 marks an exhausted configured
 resource limit. The refusal object records the reason and, when
-applicable, the step, Forward Euler label and incidence.
+applicable, the step, Forward Euler label and incidence. Reconstruction-budget
+cell refusals report the failing cell separately and leave the face
+incidence empty.
 
 The historical physical profile uses `euler-physical-v1` and
 `--f8-verify`. See the [physical boundary guide](f8-euler-boundaries.md)
@@ -88,7 +90,10 @@ in each forward stage records the requested and applied mode, both
 endpoints, the actual factors, the checked cell bounds, the trial
 comparisons and the contributions for each patch.
 An all-zero selection records `status: "fallback"` and
-`applied: "first-order"`, including the reason.
+`applied: "first-order"`, including the reason. The stage still retains
+the original high-order samples for checking its reconstruction allowance.
+The applied samples in a complete fallback are the piecewise-constant
+endpoint samples.
 The step totals include the signed patch entropy transfer and the
 effect of rounding the SSP combinations. These bounds apply to the
 recorded states and transfers. A positive entropy upper bound permits

@@ -253,6 +253,21 @@ def stage_check(case, step, stage, run):
         assert a <= lo <= hi <= b
 
 
+def has_high_transfer(trace):
+    for step in trace["run"]["steps"]:
+        for stage in step["stages"]:
+            if stage["kind"]!="forward":
+                continue
+            blend = stage["reconstruction_blend"]
+            if blend["selection_reason"] not in ("all-high","face-limited"):
+                continue
+            if any(Fraction(face["factor"])>0 and face["high"]["status"]=="available" and
+                   face["applied_transfer_words"]!=face["low"]["transfer_words"]
+                   for group in ("interior","boundary") for face in blend[group]):
+                return True
+    return False
+
+
 def check_trace(case, trace):
     run = trace["run"]
     assert run["correction"] == CORRECTION
@@ -472,7 +487,8 @@ def check_installed(install, target):
         run = target/case.stem
         record = invoke(binary,target,case,"--output",run,status=status)
         if status:
-            assert (record["reason"],record["fe_label"],record["incidence"]) == ("entropy-budget-exceeded",0,7)
+            assert (record["reason"],record["fe_label"],record["cell"],record["incidence"]) == (
+                "entropy-budget-exceeded",0,7,None)
             assert not (run/"f9-trace.json").exists()
         else:
             assert record["status"]=="complete"

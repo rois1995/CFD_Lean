@@ -12,6 +12,7 @@ import tempfile
 from check_f8_installed import conserved, fields, indexed_mesh, patch, word
 from check_f9_affine_open import full_receipt
 from check_f9_installed import canonical, decoded, digest_path, invoke
+from check_f9_reconstruction_blend import has_high_transfer
 from f9_affine_geometry import variant_selectors
 from f9_smooth_contact import make_case
 from f9_temporal_graded_contact import FACES, graded_case
@@ -120,6 +121,17 @@ def build(variant, scheme, limiter, correction, speed, integrator, schedule, pro
     return companion,case
 
 
+def noncontact_copy_owner(case):
+    from math import isqrt
+
+    n = isqrt(len(case["mesh"]["cells"]))
+    assert n*n==len(case["mesh"]["cells"])
+    case["initial_condition"]["words"] = [
+        list(map(word,conserved(1+row/64,[0,0],1+(row+column)/128,1.5)))
+        for row,column in product(range(n),repeat=2)
+    ]
+
+
 def check_boundary_sites(case,stage):
     from check_f8_installed import check_branch, exact_words, flux_oracle, physical
     if not stage["boundary"]:
@@ -155,6 +167,8 @@ def declared_selectors(axes):
 def run_case(install,parent,index,axes):
     variant, scheme, limiter, correction, speed, integrator, schedule, profile, family = axes
     companion,case = build(*axes)
+    if family=="copy-owner":
+        noncontact_copy_owner(case)
     path=parent/f"case-{index}.json"
     path.write_bytes(canonical(case))
     companion_file = parent/f"companion-{index}.json"
@@ -167,6 +181,8 @@ def run_case(install,parent,index,axes):
         assert invoke(binary,parent,path,*flags,"--output",archive)["status"]=="complete"
         assert invoke(binary,parent,path,"--f9-verify",archive)["status"]=="verified"
         native,full=full_receipt(binary,parent,path,archive)
+        if correction=="blend-reconstruction":
+            assert has_high_transfer(full), "no applied high-order transfer"
         for step in full["run"]["steps"]:
             for stage in step["stages"]:
                 if stage["kind"]=="forward":
@@ -225,6 +241,8 @@ def main():
                 archive.add(parent,arcname=f"case-{i}")
             print(json.dumps(receipt),file=out,flush=True)
             failures += not receipt["selectors"]
+    stored = {name:digest_path(args.receipts/name) for name in ("coverage.jsonl","native-runs.tar.gz")}
+    (args.receipts/"artifact-sha256.json").write_bytes(canonical(stored))
     if failures:
         raise SystemExit(f"{failures} affine selector runs remain open")
 

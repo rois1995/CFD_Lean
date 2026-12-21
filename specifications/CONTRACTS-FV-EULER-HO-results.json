@@ -535,13 +535,25 @@
       "level": "exact-real",
       "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
       "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY; EulerHO.blended_advance_signed_balance; EulerHO.localState_refines",
-      "hypotheses": "Positive physical volumes, complete paired incidences, admissible outputs and accepted cell inequalities.",
+      "hypotheses": "Positive volumes, complete paired incidences and decoded admissible outputs. The native bridge requires sound prepared flux enclosures, zero classifications, and an independently certified low seed on the same decoded cells and face sum.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
-        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionLowSeed_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound"
       ],
       "planned_declarations": [],
       "route": [
@@ -571,7 +583,9 @@
       "hypotheses": "Applicable tableau, checked FE budgets, weighted actual rounded combinations and boundary transfers.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
-        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3"
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3"
       ],
       "planned_declarations": [],
       "route": [

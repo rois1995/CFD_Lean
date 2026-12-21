@@ -257,6 +257,38 @@ F8 vortex inputs at 8×8 the F9 EPO MUSCL trajectory reached the
 ordinary trace limit at step 50 with exact exterior data and step
 51 with ambient data. These are resource exhaustion outcomes.
 
+## Reconstruction-budget amendment checkpoint
+
+The former strict blend and its Lean tangent obstruction remain
+available under the original selector. Fixed budgets and accuracy
+thresholds were carried into the independent amendment freeze.
+
+| Unmapped planar method | Finest-three interior slope | Finest-three boundary slope | Finest activity against both first-order comparisons |
+| --- | ---: | ---: | ---: |
+| MUSCL | 1.904731 | 1.748229 | 100% |
+| WENO-JS5 | 5.059970 | 4.457219 | 100% |
+
+These measurements use the installed pilot `fv2d` with SHA-256
+`46e236dc1360de49c1e023d728ca910dab930724b6624602c85f200c4ff9f925`.
+The WENO 128² capture took 825.53 seconds, and a separately verified
+replay took 874.13 seconds. The first replay session received SIGTERM;
+the verified retry used the captured bytes and original executable.
+The compact 32/64-step final density comparisons at time 1/8 passed
+for MUSCL and WENO-JS5. The recovered ordered-regime suite verified
+128 positive controls and retained the six original east-cell mean
+refusals alongside the complementary data.
+
+The independent preflight identified exchanged raw and applied samples
+in a complete fallback. The fix binds both slots explicitly. The
+isolated suite also exercises distinct sonic-only and stagnant-only
+high failures and verifies the certified low endpoint. The joint tuple
+gate requires an actual changed high-order transfer for positive
+reconstruction-budget coverage. At the exact boundary of a checked
+condition, the report distinguishes a definite signed violation from
+an interval that cannot decide. All stated scientific thresholds and
+the requirement to repeat the checks on the cumulative candidate
+remain in force.
+
 ## Regenerate a refinement input
 
 From a writable directory outside the checkout, set `source` to the

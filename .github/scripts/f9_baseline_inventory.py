@@ -286,7 +286,8 @@ def refusal_keys(root):
             if control in {"weno-with-muscl-limiter", "first-order-with-muscl-limiter"}:
                 modes = re.findall(r'"([^"]+)"', spellings)
             elif control == "first-order-with-correction":
-                modes = ("epo", "blend", "check")
+                decoder = (root/"CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
+                modes = tuple(name for name in names(decoder,"Correction.name","structure Scheme") if name!="none")
             elif control == "physical-v2-without-stage-evidence":
                 modes = ("first-order", "muscl", "weno-js5")
             for mode in modes:

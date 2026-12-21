@@ -6,7 +6,8 @@ from collections import Counter
 from itertools import product
 from pathlib import Path
 
-from f9_baseline_inventory import proposed_keys, unaccounted
+from f9_baseline_inventory import unaccounted
+from f9_compiled_amendment_routes import installed_rows
 
 
 PROFILES = ("f9-stage-v1", "f9-stage-compact-v1", "f9-spatial-v1")
@@ -33,16 +34,9 @@ def profile_keys(axes):
 
 
 def derive(root):
-    decoder = (root/"CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
-    run = (root/"CFDLean/Exec/FV/Contracts/EulerHO/PhysicalRun.lean").read_text()
-    for path, anchor in ((decoder, "decodeTensorStageHeader"), (decoder, "blend-reconstruction"),
-                         (run, "prepareReconstructionBlendStage"), (run, "PhysicalSites.indexedMidpoint")):
-        if anchor not in path:
-            raise ValueError(f"F9 amendment applicability changed at {anchor}")
     affine = {base: set() for base in ("rectangular", "sheared")}
     blend = set()
-    for key in proposed_keys(root):
-        axes = key.split(".")
+    for axes in installed_rows(root):
         _, geometry, shape, _, _, _, _, correction, *_ = axes
         profiles = set(profile_keys(axes))
         if shape in TENSOR_SHAPES and geometry.startswith("indexed-"):
@@ -103,7 +97,11 @@ def amendment_coverage(root, declared, observed):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("root",type=Path)
-    parser.add_argument("--family",choices=("affine","blend"),required=True)
+    parser.add_argument("--family",choices=("affine","blend","installed"),required=True)
     args = parser.parse_args()
     affine, blend = derive(args.root)
-    print(json.dumps(sorted(affine if args.family=="affine" else blend)))
+    selected = affine if args.family=="affine" else blend
+    if args.family=="installed":
+        selected |= {".".join(row) for row in installed_rows(args.root)
+                     if not row[1].startswith("periodic-") and row[5]!="first-order"}
+    print(json.dumps(sorted(selected)))

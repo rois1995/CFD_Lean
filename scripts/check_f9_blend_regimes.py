@@ -78,7 +78,8 @@ def check_install(install,target):
             assert json.loads(previous.read_bytes())==original
             refused = invoke(binary,target,previous,*flags,"--output",target/previous.stem,status=2)
             assert (refused["reason"],refused["step"],refused["fe_label"],
-                    refused["incidence"],refused["external"]) == ("entropy-budget-exceeded",0,0,7,False)
+                    refused["cell"],refused["incidence"],refused["external"]) == (
+                        "entropy-budget-exceeded",0,0,7,None,False)
             assert not (target/previous.stem/"f9-trace.json").exists()
             refusal = {"case_sha256":digest_path(previous),"status":refused}
         assert invoke(binary,target,path,*flags,"--output",run)["status"]=="complete"
