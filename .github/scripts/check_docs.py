@@ -30,8 +30,12 @@ def docs_paths(diff):
 
 
 def markdown_lines(path):
+    return markdown_content_lines(path.read_text(encoding="utf-8"))
+
+
+def markdown_content_lines(text):
     fence = ""
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
         if match:
             marks, rest = match.groups()
