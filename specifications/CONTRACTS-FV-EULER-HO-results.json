@@ -219,7 +219,7 @@
       "claim": "Replay identifies the actual reconstructed samples, polynomial or its regenerating data, active corrections, and the applied stage transfers.",
       "source": "F6-RESUME; F7-STAGES; F8-EXEC",
       "reuses": "Segments; F8Driver.verifyBoundaryRun_sound",
-      "open_obligation": "Successful final comparison identifies the complete regenerated canonical report. The exact candidate still needs cumulative receipts, replay coverage and review.",
+      "open_obligation": "Successful final comparison identifies the complete regenerated canonical report. Installed compact controls checked canonical projection of both forward and combination visits and full single-step expansion. The exact candidate still needs cumulative receipts, replay coverage and review.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
       ],
@@ -231,7 +231,7 @@
         14,
         18
       ],
-      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words. A v2 physical run requires explicit f9-stage-v1 evidence. A v1 physical case refuses an F9 selector.",
+      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words. A v2 physical run requires explicit evidence for its selected F9 profile. The compact profile compares the regenerated projection and both visit kinds' canonical digests. A v1 physical case refuses an F9 selector.",
       "planned_declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
       ],
@@ -239,7 +239,7 @@
         "fv1d",
         "fv2d"
       ],
-      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "configuration": "f9-stage-v1, f9-stage-compact-v1 or f9-spatial-v1 within the applicable geometries and guards of the joint matrix and frozen profile scope",
       "prior_bindings": "Segments; F8Driver.verifyBoundaryRun_sound",
       "exact_real": "Conditional theorem with the explicit hypotheses.",
       "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."

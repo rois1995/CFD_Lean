@@ -48,6 +48,10 @@ def decoded_pair(node, external, gamma):
         return (exact_words(node["left_words"]),exact_words(node["right_words"]),
                 node["coefficient_word"],node["transfer_words"])
     actual = node["realized"]
+    if actual["branch"] == "copy-owner":
+        assert not actual["samples"]
+        owner = exact_words(node["owner_words"])
+        return owner, owner, actual["coefficient_word"], actual["transfer_words"]
     assert actual["branch"] == "far-field"
     samples = {sample["field"]:exact_words((sample["word"],))[0] for sample in actual["samples"]}
     right = conserved(samples["rho"],(samples["vx"],samples["vy"]),samples["p"],gamma)

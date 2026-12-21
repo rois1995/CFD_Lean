@@ -178,11 +178,22 @@ and all four time schedules. The line pilot took 240 seconds in
 total for capture, positive replay and the refused clock mutation.
 The planar pilot used two workers, with 932 seconds of summed
 per-case wall time and a maximum of 28.2 seconds per case.
-The installed controls exercised 38 of the 43 explicit refusal keys.
+The installed controls exercised 42 of the 43 explicit refusal keys.
 The historical shock-window refusal applies to the line and the
 invalid affine chart refusal applies to the plane.
+The joint simultaneous-overdraw input remains an open native control.
 The 251 remaining executed positive keys still lack one or more
 required controls. The cumulative gate refuses the incomplete matrix.
+
+On the current compact-capable binaries, a separate indexed
+copy-owner baseline verified 96 further first-order combinations
+over rectangular and sheared geometry, with all four speeds,
+three tableaux and four schedules. Each has native capture and
+verification receipts, independent signed transfer and clock
+checks, and a refused rehashed clock mutation. The ordinary run
+bodies agree with the earlier pilot after separately checking the
+two case and executable identities. The combined installed
+matrix still needs reconciliation on an exact candidate.
 
 The historical indexed first-order triangle is bitwise identical to
 the archived mesh, diagnostics and solution snapshots. The single

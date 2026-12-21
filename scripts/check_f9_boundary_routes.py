@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def check_refused_selectors(install, target):
     from check_f9_muscl_closure import closure_case
+    from fv1d_reference import weno
 
     schema = (ROOT / "CaseFile/Schema.lean").read_text()
     limiters, = re.findall(r'^def limiters : List String := \[([^]]+)\]', schema, re.M)
@@ -63,6 +64,19 @@ def check_refused_selectors(install, target):
                 assert (refusal["step"], refusal["fe_label"]) == (0, 0)
             assert not output.exists()
             record(family, choice, case, refusal)
+
+        def reject_trace(control, case, output, original, trace, reason="f9-stage-ledger-mismatch"):
+            trace["trace_sha256"] = hashlib.sha256(canonical(trace["run"])).hexdigest()
+            mutation = canonical(trace)
+            native = output/"f9-trace.json"
+            try:
+                native.write_bytes(mutation)
+                refusal = invoke(binary, target, case, "--f9-verify", output, status=2)
+                assert refusal["reason"] == reason, refusal
+            finally:
+                native.write_bytes(original)
+            (target/f"{dimension}d-{control}.json").write_bytes(mutation)
+            record(control, "na", case, refusal, trace_sha256=trace["trace_sha256"])
 
         for family, choice, scheme, reason in cases:
             config = case_for(dimension, "pressure", "check")
@@ -165,16 +179,58 @@ def check_refused_selectors(install, target):
                 middle[0] = str(int(middle[0]) ^ 1)
             else:
                 put_outlet_pressure_in_energy(stage)
-            trace["trace_sha256"] = hashlib.sha256(canonical(body)).hexdigest()
-            mutation = canonical(trace)
-            try:
-                native.write_bytes(mutation)
-                refusal = invoke(binary, target, case, "--f9-verify", output, status=2)
-                assert refusal["reason"] == reason, refusal
-            finally:
-                native.write_bytes(original)
-            (target / f"{dimension}d-{control}.json").write_bytes(mutation)
-            record(control, "na", case, refusal, trace_sha256=trace["trace_sha256"])
+            reject_trace(control, case, output, original, trace, reason)
+
+        packaged = install / "share/cfdlean/f9"
+        suffix = "line" if dimension == 1 else "sheared"
+        fixtures = {
+            "altered-coefficient": f"f9-epo-muscl-{suffix}",
+            "mismatched-shared-factor": f"f9-blend-muscl-{suffix}",
+            "missing-moment-witness": f"f9-bc-{dimension}d-subsonic-check-muscl",
+        }
+        for control, name in fixtures.items():
+            case = packaged / f"{name}.json"
+            output = target / f"{dimension}d-{control}"
+            assert invoke(binary, target, case, "--output", output)["status"] == "complete"
+            assert invoke(binary, target, case, "--f9-verify", output)["status"] == "verified"
+            native = output / "f9-trace.json"
+            original = native.read_bytes()
+            trace = json.loads(original)
+            body = trace["run"]
+            visit = body["steps"][0]["stages"][0]
+            if control == "altered-coefficient":
+                factor = visit["epo_factors"][0]
+                factor["factor"] = "0" if Fraction(factor["factor"]) == 1 else "1"
+            elif control == "mismatched-shared-factor":
+                factor = visit["face_blend_checks"]["interior"][0]
+                factor["factor"] = "1" if factor["factor"] == "0" else "0"
+            else:
+                del body["muscl_closure"][0]["right"]["moment_weights"]
+            reject_trace(control, case, output, original, trace)
+
+        config = case_for(dimension, "subsonic", "check", "weno-js5")
+        config["initial_condition"]["fields"] = fields("1+x/4", 1, [1/4] + [0]*(dimension-1))
+        config["scheme"]["weno_epsilon"] = 1e-6
+        case = target/f"{dimension}d-wrap-case.json"
+        case.write_bytes(canonical(config))
+        output = target/f"{dimension}d-wrap"
+        assert invoke(binary, target, case, "--output", output)["status"] == "complete"
+        assert invoke(binary, target, case, "--f9-verify", output)["status"] == "verified"
+        original = (output/"f9-trace.json").read_bytes()
+        trace = json.loads(original)
+        visit = trace["run"]["steps"][0]["stages"][0]
+        face = next(face for face in visit["boundary"] if face["patch"] == "west")
+        owner = face["owner"]["cell"]
+        assert owner == 0
+        density = [decoded(row[0]) for row in visit["input_words"][:8]]
+        stencil = [(owner-offset) % 8 for offset in range(-2, 3)]
+        wrapped = weno([1/8]*5, [density[j] for j in stencil], config["scheme"]["weno_epsilon"])
+        sample = visit["column_samples"][owner][0]["left_words"]
+        owner_words = face["nodes"][0]["owner_words"]
+        assert sample[0] == owner_words[0] and abs(decoded(sample[0])-1) < 2**-40
+        assert abs(decoded(sample[0])-wrapped) > 2**-25
+        sample[0] = owner_words[0] = word(wrapped)
+        reject_trace("periodic-wrap-at-patch", case, output, original, trace)
     (target / "receipt.json").write_bytes(canonical({"refused_selectors": observed}))
 
 

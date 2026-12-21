@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
-from f9_native_inventory import periodic_first_order_gaps, refusal_dimensions, report
+from f9_native_inventory import refusal_dimensions, report, supported_first_order_gaps
 
 
 class NativeInventory(unittest.TestCase):
@@ -13,13 +13,15 @@ class NativeInventory(unittest.TestCase):
         self.assertEqual(refusal_dimensions("f9-stage-v1.invalid-affine-chart.na"), {2})
         self.assertEqual(refusal_dimensions("f9-stage-v1.insufficient-stencil.na"), {1, 2})
 
-    def test_completed_periodic_family_rejects_missing_case_or_control(self):
+    def test_supported_first_order_rejects_missing_case_or_control(self):
         used = "euler.periodic-line.segment.periodic.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
         graded = used.replace("periodic-line", "periodic-line-graded")
         controls = {"stage-clock", "changed-trace-word"}
         expected = {used: controls, graded: controls}
-        self.assertEqual(periodic_first_order_gaps(expected, {used: {"stage-clock"}}), [graded, used])
-        self.assertEqual(periodic_first_order_gaps(expected, {used: controls, graded: controls}), [])
+        self.assertEqual(supported_first_order_gaps(expected, {used: {"stage-clock"}}), [graded, used])
+        self.assertEqual(supported_first_order_gaps(expected, {used: controls, graded: controls}), [])
+        indexed = "euler.indexed-copy-owner-sheared.sheared-quad.copy-owner.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
+        self.assertEqual(supported_first_order_gaps({indexed: controls}, {}), [indexed])
 
     def test_new_compiled_correction_cannot_disappear_from_both_lists(self):
         root = Path(__file__).resolve().parents[2]

@@ -106,9 +106,10 @@ def missing_controls(expected, observed):
             for key in sorted(expected.keys() & observed.keys()) if expected[key] - observed[key]}
 
 
-def periodic_first_order_gaps(expected, observed):
-    family = (key for key in expected if key.startswith("euler.periodic-") and
-              ".rusanov.first-order." in key)
+def supported_first_order_gaps(expected, observed):
+    family = (key for key in expected if ".rusanov.first-order." in key and
+              key.startswith(("euler.periodic-", "euler.indexed-copy-owner-rectangular.",
+                              "euler.indexed-copy-owner-sheared.")))
     return sorted(key for key in family if expected[key] - observed.get(key, set()))
 
 
@@ -200,7 +201,7 @@ if __name__ == "__main__":
     observed = native_coverage(args.receipts, args.install)
     coverage = report(set(obligation), set(observed))
     coverage["missing_controls"] = missing_controls(obligation, observed)
-    coverage["missing_periodic_first_order"] = periodic_first_order_gaps(obligation, observed)
+    coverage["missing_supported_first_order"] = supported_first_order_gaps(obligation, observed)
     coverage["missing_compact_overlap"] = compact_coverage(set(obligation), args.receipts, args.install)
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"
@@ -212,5 +213,6 @@ if __name__ == "__main__":
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
     missing = coverage["missing"] or coverage["refusals"]["missing"] or coverage["missing_controls"]
-    raise SystemExit(1 if unexpected or coverage["missing_periodic_first_order"] or coverage["missing_compact_overlap"] or
+    raise SystemExit(1 if unexpected or coverage["missing_supported_first_order"] or
+                     coverage["missing_compact_overlap"] or
                      (args.require_complete and missing) else 0)

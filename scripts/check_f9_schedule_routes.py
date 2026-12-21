@@ -40,6 +40,7 @@ def check_clocks(config, run):
     time = config["time"]
     current = 0.0
     boundary_count = 0
+    boundary = config.get("boundary_condition", {}).get("kind", "periodic")
     for step in run["steps"]:
         dt = decoded(step["dt_word"])
         assert dt > 0 and decoded(step["time_word"]) == current
@@ -54,11 +55,15 @@ def check_clocks(config, run):
             assert t == expected[label]
             for face in stage["boundary"]:
                 for node in face["nodes"]:
-                    assert node["realized"]["branch"] == "far-field"
-                    samples = {f["field"]:decoded(f["word"]) for f in node["realized"]["samples"]}
-                    x,y = map(decoded,node["point_words"])
-                    phase = x-t/4 if run["dimension"] == 1 else x+y-t/2
-                    close(samples["rho"],1+math.sin(2*math.pi*phase)/8,"Euler exterior at executed stage time")
+                    actual = node["realized"]
+                    if boundary == "copy-owner":
+                        assert actual["branch"] == "copy-owner" and not actual["samples"]
+                    else:
+                        assert actual["branch"] == "far-field"
+                        samples = {f["field"]: decoded(f["word"]) for f in actual["samples"]}
+                        x,y = map(decoded,node["point_words"])
+                        phase = x-t/4 if run["dimension"] == 1 else x+y-t/2
+                        close(samples["rho"],1+math.sin(2*math.pi*phase)/8,"Euler exterior at executed stage time")
                     boundary_count += 1
         assert tuple(visit_labels) == LABELS[time["integrator"]]
         current += dt
