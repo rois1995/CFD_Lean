@@ -6162,7 +6162,11 @@ def main(record_raw_types=False):
         subprocess.run(["lake", "build"], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS if m != "E0"] + [JST1_SOLUTION]
-        subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        # Audit-only imports need object files even when the default targets do not reach them.
+        audit_imports = re.findall(r"^import (CFDLean\.[\w.]+)$", (ROOT / "KernelAudit.lean").read_text(),
+                                   re.MULTILINE)
+        subprocess.run(["lake", "build", *bridges, *("+" + module for module in audit_imports)],
+                       env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
