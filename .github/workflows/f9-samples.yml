@@ -435,7 +435,7 @@ jobs:
           elif [[ "$CHART" == discontinuity ]]; then
             sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
               sudo -u "$(id -un)" /usr/bin/python3 scripts/f9_discontinuity_campaign.py --install "$product" \
-              --evidence "$receipts/run"
+              --evidence "$receipts/run" --expect-historical-negative
           else
             python3 scripts/f9_spatial_campaign.py "${args[@]}" --chart "$CHART"
           fi

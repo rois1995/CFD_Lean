@@ -134,7 +134,7 @@ def stencil_control(trace):
             "jump_faces": sorted(jump), "decision_comparisons": decisions}
 
 
-def run(package, target):
+def run(package, target, expect_historical_negative=False):
     target.mkdir()
     outcomes = {}
     source = package / "share/cfdlean/f9"
@@ -203,6 +203,20 @@ def run(package, target):
         {"aligned_accepted": accepted, "projected_accepted": accepted_projection, "uniform_failed": uniform_failed}))
     if uniform_failed:
         raise ValueError(f"{len(uniform_failed)} nonzero uniform controls lacked exact cancellation")
+    if expect_historical_negative:
+        incomplete = [name for name, row in outcomes.items()
+                      if row.get("capture", {}).get("status") != "complete"
+                      or row["capture"].get("exit") != 0
+                      or row.get("replay", {}).get("status") != "verified"
+                      or row["replay"].get("exit") != 0
+                      or "independent_check_error" in row
+                      or "trace_sha256" not in row]
+        if incomplete:
+            raise ValueError(f"incomplete historical evidence: {', '.join(incomplete)}")
+        if accepted or accepted_projection:
+            raise ValueError("a historical case unexpectedly qualified under the original criterion")
+        print(f"verified {len(outcomes)} historical cases; no witness under the original criterion")
+        return
     if not accepted and not accepted_projection:
         raise ValueError("no periodic discontinuity met the frozen localized-limiting control")
     for name in accepted + accepted_projection:
@@ -221,5 +235,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--expect-historical-negative", action="store_true",
+                        help="require complete replay and retain the original negative conclusion")
     args = parser.parse_args()
-    run(args.install.resolve(), args.evidence.resolve())
+    run(args.install.resolve(), args.evidence.resolve(), args.expect_historical_negative)
