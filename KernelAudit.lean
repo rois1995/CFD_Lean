@@ -21,6 +21,7 @@ import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicLift
 import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun
 import CFDLean.Exec.FV.Contracts.EulerHO.Driver
 import CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy
+import CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans
 import CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial
