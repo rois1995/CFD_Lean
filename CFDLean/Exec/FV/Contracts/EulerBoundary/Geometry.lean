@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.IndexedBalance
+import Std.Data.HashMap.Lemmas
 
 /-! Oriented polygon incidences for the fixed, sheared Cartesian boundary route. -/
 
@@ -56,11 +57,127 @@ private def pickSide (q : Quad) (a : Area ℚ) : Fin 4 :=
 def ownerMidpoint (q : Quad) (area : Area ℚ) : Point :=
   (edgeOf q (pickSide q area)).midpoint
 
+open Std
+
+private def countKeys {K : Type} [BEq K] [Hashable K]
+    (keys : List K) (initial : HashMap K Nat := ∅) : HashMap K Nat :=
+  keys.foldl (fun counts key => counts.insert key (counts.getD key 0 + 1)) initial
+
+private theorem countKeys_sound {K : Type} [BEq K] [LawfulBEq K] [Hashable K]
+    (keys : List K) (target : K) (initial : HashMap K Nat) :
+    (countKeys keys initial).getD target 0 = initial.getD target 0 + keys.count target := by
+  induction keys generalizing initial with
+  | nil => simp [countKeys]
+  | cons key keys ih =>
+    simp only [countKeys, List.foldl_cons] at ⊢
+    rw [show (keys.foldl (fun counts key => counts.insert key (counts.getD key 0 + 1))
+        (initial.insert key (initial.getD key 0 + 1))) =
+          countKeys keys (initial.insert key (initial.getD key 0 + 1)) from rfl, ih, HashMap.getD_insert,
+      List.count_cons]
+    by_cases h : key = target
+    · simp only [h, beq_self_eq_true, ite_true]
+      omega
+    · simp [h]
+
+private abbrev PointKey := (Int × Nat) × (Int × Nat)
+private abbrev EdgeKey := PointKey × PointKey
+
+private def pointKey (p : Point) : PointKey := ((p.1.num, p.1.den), (p.2.num, p.2.den))
+
+private theorem pointKey_injective : Function.Injective pointKey := by
+  intro p q eq
+  apply Prod.ext
+  · exact Rat.ext (congrArg (fun k : PointKey => k.1.1) eq) (congrArg (fun k : PointKey => k.1.2) eq)
+  · exact Rat.ext (congrArg (fun k : PointKey => k.2.1) eq) (congrArg (fun k : PointKey => k.2.2) eq)
+
+private def edgeKey (e : Edge) : EdgeKey := (pointKey e.start, pointKey e.finish)
+
+private theorem edgeKey_injective : Function.Injective edgeKey := by
+  rintro ⟨start, finish⟩ ⟨start', finish'⟩ eq
+  simp only [edgeKey, Prod.mk.injEq] at eq
+  rw [pointKey_injective eq.1, pointKey_injective eq.2]
+
+private def rawMultiplicity (edges : List Edge) (e : Edge) : Nat :=
+  edges.countP (fun other => decide (other = e ∨ other = e.reverse))
+
+private def edgeMultiplicity (counts : HashMap EdgeKey Nat) (e : Edge) : Nat :=
+  counts.getD (edgeKey e) 0 +
+    if e = e.reverse then 0 else counts.getD (edgeKey e.reverse) 0
+
+private theorem edgeMultiplicity_sound (edges : List Edge) (e : Edge) :
+    edgeMultiplicity (countKeys (edges.map edgeKey)) e = rawMultiplicity edges e := by
+  unfold edgeMultiplicity
+  simp only [countKeys_sound, HashMap.getD_empty, Nat.zero_add, List.count_eq_countP, List.countP_map]
+  induction edges with
+  | nil => simp [rawMultiplicity]
+  | cons other edges ih =>
+    unfold rawMultiplicity at ih ⊢
+    simp only [List.countP_cons, Function.comp_apply, beq_iff_eq,
+      edgeKey_injective.eq_iff] at ih ⊢
+    by_cases reverse : e = e.reverse
+    · simp only [← reverse, or_self, ite_true, Nat.add_zero] at ih ⊢
+      rw [ih]
+      simp only [decide_eq_true_eq]
+    · simp only [reverse, ite_false] at ih ⊢
+      by_cases here : other = e
+      · simp only [here, reverse, ite_true, ite_false, true_or, decide_true, Nat.add_zero]
+        omega
+      · simp only [here, ite_false, false_or, decide_eq_true_eq, Nat.add_zero]
+        omega
+
+private def cellEdges {n : Nat} (quad : Fin n → Quad) (i : Fin n) : List Edge :=
+  (List.finRange 4).map (edgeOf (quad i))
+
 private def uses {n : Nat} (quad : Fin n → Quad) (e : Edge) : Nat :=
   (List.finRange n).foldl (fun count i =>
     count + ((List.finRange 4).filter fun side =>
       let other := edgeOf (quad i) side
       decide (e = other ∨ e.reverse = other)).length) 0
+
+private theorem rawMultiplicity_append (e : Edge) (a b : List Edge) :
+    rawMultiplicity (a ++ b) e = rawMultiplicity a e + rawMultiplicity b e :=
+  List.countP_append
+
+private theorem rawMultiplicity_cell {n : Nat} (quad : Fin n → Quad) (i : Fin n) (e : Edge) :
+    rawMultiplicity (cellEdges quad i) e =
+      ((List.finRange 4).filter fun side => decide (e = edgeOf (quad i) side ∨
+        e.reverse = edgeOf (quad i) side)).length := by
+  simp only [rawMultiplicity, cellEdges, List.countP_map, ← List.countP_eq_length_filter]
+  apply List.countP_congr
+  intro side _
+  simp only [Function.comp_apply, decide_eq_true_eq]
+  exact or_congr eq_comm eq_comm
+
+private theorem multiplicity_fold {n : Nat} (quad : Fin n → Quad) (e : Edge)
+    (indices : List (Fin n)) (count : Nat) :
+    indices.foldl (fun total i =>
+      total + ((List.finRange 4).filter fun side =>
+        decide (e = edgeOf (quad i) side ∨ e.reverse = edgeOf (quad i) side)).length) count =
+      count + rawMultiplicity (indices.flatMap (cellEdges quad)) e := by
+  induction indices generalizing count with
+  | nil => simp [rawMultiplicity]
+  | cons cell cells ih =>
+    rw [List.foldl_cons, List.flatMap_cons, ih, rawMultiplicity_append, rawMultiplicity_cell, Nat.add_assoc]
+
+/-- Every checked edge can read its global exact multiplicity from one scan. -/
+private theorem uses_eq_indexed {n : Nat} (quad : Fin n → Quad) (e : Edge) :
+    uses quad e = edgeMultiplicity (countKeys (((List.finRange n).flatMap (cellEdges quad)).map edgeKey)) e := by
+  rw [edgeMultiplicity_sound, uses, multiplicity_fold, Nat.zero_add]
+
+private def distinctKeys {K : Type} [BEq K] [Hashable K] (keys : List K)
+    (counts : HashMap K Nat := countKeys keys) : Bool :=
+  keys.all fun key => counts.getD key 0 == 1
+
+private theorem distinctKeys_iff {K : Type} [BEq K] [LawfulBEq K] [Hashable K] (keys : List K) :
+    distinctKeys keys = true ↔ keys.Nodup := by
+  simp only [distinctKeys, List.all_eq_true, beq_iff_eq, countKeys_sound, HashMap.getD_empty, Nat.zero_add]
+  exact List.nodup_iff_count_of_mem.symm
+
+private theorem distinctKeys_map_iff {I K : Type} [BEq K] [LawfulBEq K] [Hashable K]
+    (keys : List I) (encode : I → K) (injective : Function.Injective encode) :
+    distinctKeys (keys.map encode) = true ↔ keys.Nodup := by
+  rw [distinctKeys_iff]
+  exact List.nodup_map_iff injective
 
 def incidenceAreaSum {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) (i : Fin n) : Area ℚ :=
   let interior := fun f : Fin ni => mesh.interior[f]
@@ -70,6 +187,30 @@ def incidenceAreaSum {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) (i : Fin n
       ∑ f : Fin ni, if (interior f).neighbor = i then component (interior f).area else 0) +
       ∑ f : Fin nb, if (boundary f).1 = i then component (boundary f).2 else 0
   (measure Prod.fst, measure Prod.snd)
+
+private theorem areaScatter_component {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb)
+    (component : Point → ℚ) (i : Fin n) :
+    let inside := mesh.interior.map fun f => component f.area
+    let outside := mesh.boundary.map fun f => component f.2
+    (Mesh2D.scatter mesh inside outside)[i] =
+      (∑ f : Fin ni, (if mesh.interior[f].owner = i then component mesh.interior[f].area else 0) -
+        ∑ f : Fin ni, if mesh.interior[f].neighbor = i then component mesh.interior[f].area else 0) +
+        ∑ f : Fin nb, if mesh.boundary[f].1 = i then component mesh.boundary[f].2 else 0 := by
+  dsimp only [Mesh2D.scatter]
+  let read (x : Mesh2D.Values ℚ n) := x[i]
+  let delta (f : Fin ni) :=
+    (if mesh.interior[f].owner = i then component mesh.interior[f].area else 0) -
+    (if mesh.interior[f].neighbor = i then component mesh.interior[f].area else 0)
+  rw [show ∀ x : Mesh2D.Values ℚ n, x[i] = read x from fun _ => rfl]
+  rw [Mesh2D.read_fold read _ nb _ (fun f => if mesh.boundary[f].1 = i then component mesh.boundary[f].2 else 0)]
+  · rw [Mesh2D.read_fold read _ ni _ delta]
+    · simp [read, delta, Finset.sum_sub_distrib]
+    · intro r j
+      have distinct := mesh.interior[j].distinct
+      by_cases ho : mesh.interior[j].owner = i <;> by_cases hn : mesh.interior[j].neighbor = i <;>
+        simp_all [read, delta, Fin.val_inj, sub_eq_add_neg]
+  · intro r j
+    by_cases h : mesh.boundary[j].1 = i <;> simp_all [read, Fin.val_inj]
 
 variable {n ni nb : Nat}
 
@@ -108,24 +249,44 @@ def checkGeometry (mesh : Mesh2D.Mesh ℚ n ni nb) (quad : Fin n → Quad)
     let record := mesh.boundary[f]
     pickSide (quad record.1) record.2
   let exterior := (List.finRange nb).map fun f => mesh.boundary[f]
+  let edgeCounts := countKeys (((List.finRange n).flatMap (cellEdges quad)).map edgeKey)
   let inside := (List.finRange ni).flatMap fun f =>
     [(mesh.interior[f].owner, ownerSide f), (mesh.interior[f].neighbor, neighborSide f)]
   let outside := (List.finRange nb).map fun f => (mesh.boundary[f].1, outsideSide f)
+  let cover := countKeys (inside ++ outside)
+  let component (axis : Point → ℚ) :=
+    Mesh2D.scatter mesh (mesh.interior.map fun f => axis f.area) (mesh.boundary.map fun f => axis f.2)
+  let boundaryKey (f : Fin n × Point) := (f.1, pointKey f.2)
+  have keyInjective : Function.Injective boundaryKey := fun _ _ h =>
+    Prod.ext (congrArg (fun key : Fin n × PointKey => key.1) h)
+      (pointKey_injective (congrArg (fun key : Fin n × PointKey => key.2) h))
+  let exteriorNodup := decidable_of_iff (distinctKeys (exterior.map boundaryKey) = true)
+    (distinctKeys_map_iff exterior boundaryKey keyInjective)
+  let incidenceNodup := decidable_of_iff (distinctKeys (inside ++ outside) cover = true)
+    (distinctKeys_iff (inside ++ outside))
   if volumes : ∀ i, IsShearedCell (quad i) ∧ 0 < mesh.volume[i] ∧ mesh.volume[i] = quadVolume (quad i) then
-    if !decide exterior.Nodup then .error .duplicateIncidence
+    if !(@decide _ exteriorNodup) then .error .duplicateIncidence
     else if interiorEdges : ∀ f : Fin ni,
       let record := mesh.interior[f]
       let edge := edgeOf (quad record.owner) (ownerSide f)
       (0, 0) ≠ record.area ∧ edge.outward = record.area ∧
-        (edgeOf (quad record.neighbor) (neighborSide f)) = edge.reverse ∧ uses quad edge = 2 then
+        (edgeOf (quad record.neighbor) (neighborSide f)) = edge.reverse ∧ edgeMultiplicity edgeCounts edge = 2 then
       if exteriorEdges : ∀ f : Fin nb,
         let record := mesh.boundary[f]
         let edge := edgeOf (quad record.1) (outsideSide f)
-        (0, 0) ≠ record.2 ∧ edge.outward = record.2 ∧ edge.midpoint = samples f ∧ uses quad edge = 1 then
-        if !decide (inside ++ outside).Nodup then .error .duplicateIncidence
-        else if partition : ∀ i : Fin n, ∀ e : Fin 4, (inside ++ outside).count (i, e) = 1 then
-          if closed : ∀ i, incidenceAreaSum mesh i = (0, 0) then
-            .ok ⟨ownerSide, neighborSide, outsideSide, volumes, interiorEdges, exteriorEdges, closed, partition⟩
+        (0, 0) ≠ record.2 ∧ edge.outward = record.2 ∧ edge.midpoint = samples f ∧ edgeMultiplicity edgeCounts edge = 1 then
+        if !(@decide _ incidenceNodup) then .error .duplicateIncidence
+        else if partition : ∀ i : Fin n, ∀ e : Fin 4, cover.getD (i, e) 0 = 1 then
+          let x := component Prod.fst
+          let y := component Prod.snd
+          if closed : ∀ i : Fin n, x[i] = 0 ∧ y[i] = 0 then
+            .ok ⟨ownerSide, neighborSide, outsideSide, volumes,
+              (by simpa only [edgeCounts, ← uses_eq_indexed] using interiorEdges),
+              (by simpa only [edgeCounts, ← uses_eq_indexed] using exteriorEdges),
+              (fun i => Prod.ext
+                ((areaScatter_component mesh Prod.fst i).symm.trans (closed i).1)
+                ((areaScatter_component mesh Prod.snd i).symm.trans (closed i).2)),
+              (by simpa only [cover, countKeys_sound, HashMap.getD_empty, Nat.zero_add] using partition)⟩
           else .error .incompleteIncidences
         else .error .incompleteIncidences
       else .error .boundaryOrientation
