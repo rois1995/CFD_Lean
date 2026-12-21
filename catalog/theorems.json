@@ -15935,6 +15935,58 @@
       ],
       "summary": "The specific rational upper bound emitted for the checked SSPRK3 step dominates its signed entropy balance.",
       "source": "specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.polygon_geometry_sound",
+      "id": "F9-INDEXED-POLYGON-GEOMETRY",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Checked rational polygons give positive exact volumes, oriented incidence, an edge partition and closure.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.check_geometry_quad_projection",
+      "id": "F9-INDEXED-QUAD-PROJECTION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The quadrilateral witness wrapper returns the original geometric check result with the same error outcomes.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.first_order_face_trace_eq_mean",
+      "id": "F9-INDEXED-FIRST-TRACE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both chart directions select the exact owning cell mean from the planar first-order sample group.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CaseFile.Indexed.indexed_topology_observations_eq",
+      "id": "F9-INDEXED-LEGACY-TOPOLOGY",
+      "milestone": "F9",
+      "module": "CaseFile.IndexedTopology",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared indexed topology preserves the legacy node locations, cell node order and face edge index.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     }
   ]
 }

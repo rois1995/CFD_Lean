@@ -1,4 +1,4 @@
-import CaseFile.Indexed
+import CaseFile.IndexedTopology
 import CaseFile.Mesh
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Line
 import CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution
@@ -18,6 +18,30 @@ structure Patch where
   policy : Policy
   fields : ExteriorField → Option Expr.Expr
 
+structure QuadGeometry {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) where
+  vertices : Values (Values (Area ℚ) 4) n
+  samples : Values (Area ℚ) nb
+  checked : CheckedGeometry mesh (fun i j => vertices[i][j]) samples.get
+
+def QuadGeometry.check {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb)
+    (vertices : Values (Values (Area ℚ) 4) n) (samples : Values (Area ℚ) nb) :
+    Except GeometryRefusal (QuadGeometry mesh) :=
+  (checkGeometry mesh (fun i j => vertices[i][j]) samples.get).map
+    (fun checked => ⟨vertices, samples, checked⟩)
+
+theorem check_geometry_quad_projection {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb)
+    (vertices : Values (Values (Area ℚ) 4) n) (samples : Values (Area ℚ) nb) :
+    QuadGeometry.check mesh vertices samples =
+      (checkGeometry mesh (fun i j => vertices[i][j]) samples.get).map
+        (fun checked => ⟨vertices, samples, checked⟩) := by
+  rfl
+
+structure PolygonGeometry {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) where
+  nativeVertices : Values (Array (Area Float)) n
+  vertices : Values Polygon n
+  prescribed : Values (Option Point) nb
+  checked : CheckedPolygonGeometry mesh vertices.get prescribed.get
+
 structure PhysicalMesh where
   cells : Nat
   inside : Nat
@@ -33,6 +57,8 @@ structure PhysicalMesh where
   patchNames : Values String outside
   lineFaces : Array Float := #[]
   exactLineFaces : Array ℚ := #[]
+  quadGeometry : Option (QuadGeometry exact) := none
+  polygonGeometry : Option (PolygonGeometry exact) := none
 
 structure Window where
   firstFace : Nat
@@ -90,26 +116,91 @@ private def physicalTopology {α : Type} [Zero α] {n ni nb : Nat}
 
 def PhysicalMesh.nativeTopology (mesh : PhysicalMesh) :
     Indexed2D.Topology Float mesh.cells mesh.inside mesh.outside :=
-  physicalTopology mesh.vertices mesh.lineFaces
+  match mesh.polygonGeometry with
+  | some indexed => CaseFile.Indexed.vertexTopology indexed.nativeVertices.get
+  | none => physicalTopology mesh.vertices mesh.lineFaces
 
 def PhysicalMesh.exactTopology (mesh : PhysicalMesh) :
     Indexed2D.Topology ℚ mesh.cells mesh.inside mesh.outside :=
-  physicalTopology mesh.exactVertices mesh.exactLineFaces
+  match mesh.polygonGeometry with
+  | some indexed => CaseFile.Indexed.vertexTopology indexed.vertices.get
+  | none => physicalTopology mesh.exactVertices mesh.exactLineFaces
+
+def PhysicalMesh.nativePolygons (mesh : PhysicalMesh) : Option (Array (Array (Area Float))) :=
+  match mesh.polygonGeometry with
+  | some indexed => some indexed.nativeVertices.toArray
+  | none => mesh.vertices.map (fun v => v.toArray.map (·.toArray))
 
 def physicalFloat (q : Rat) : Float :=
   let magnitude := CaseFile.ofRatio q.num.natAbs q.den
   if q.num < 0 then -magnitude else magnitude
 
-private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner : Bool := false) : D PhysicalMesh := do
-  if limit != 256 then
+private def indexedSamples (geometry : Obj) (n : Nat) : D (Values (Area Float) n × Values Point n) := do
+  let raw ← array (geometry.at "boundaries") (← geometry.req "boundaries") fun path j => do
+    point (path ++ ".center") (← j.getObjVal? "center")
+  let samples ← fitSize n raw
+  return (samples, ← samples.mapM areaWords)
+
+private def indexedTags (records : CaseFile.Indexed.Records) (copyOwner : Bool) :
+    D (Values String records.boundaries.size) :=
+  if copyOwner then pure (Vector.replicate records.boundaries.size "copy-owner") else
+    Vector.ofFnM fun i : Fin records.boundaries.size =>
+      records.boundaries[i].name.elim (.error "missing-boundary-patch") Except.ok
+
+private def checkPolygonBudget (geometry : Obj) (limit : Nat) : D Unit := do
+  let cells ← (← geometry.req "cells").getArr?
+  unless cells.size ≤ limit do throw "physical-mesh-scope"
+  let sizes := cells.map fun cell => ((cell.getObjVal? "vertices" >>= Json.getArr?).toOption.map Array.size).getD 0
+  unless sizes.all (· ≤ 256) && sizes.foldl (· + ·) 0 ≤ 4096 do
+    throw "polygon-geometry-scope"
+
+private def hasQuadShape (records : CaseFile.Indexed.Records) : Bool :=
+  records.cells.all fun cell => Id.run do
+    let some q := (fitSize 4 cell.vertices >>= (·.mapM areaWords)).toOption | return false
+    return decide (IsShearedCell q.get)
+
+private def indexedPolygonMesh (geometry : Obj) (records : CaseFile.Indexed.Records)
+    (mesh : records.Decoded) (exact : Mesh2D.Mesh ℚ records.cells.size records.faces.size records.boundaries.size)
+    (copyOwner : Bool) : D PhysicalMesh := do
+  let native : Values (Array (Area Float)) records.cells.size := Vector.ofFn fun i => records.cells[i].vertices
+  let vertices ← native.mapM (·.mapM areaWords)
+  let (nativeSamples, prescribed) ← if copyOwner then
+    pure (none, Vector.replicate records.boundaries.size none)
+  else do
+    let (samples, exactSamples) ← indexedSamples geometry records.boundaries.size
+    pure (some samples, exactSamples.map some)
+  let tags ← indexedTags records copyOwner
+  let checked ← (checkPolygonGeometry exact vertices.get prescribed.get).mapError fun
+    | .invalidCell => "invalid-boundary-cell"
+    | .duplicateIncidence => "duplicate-boundary-incidence"
+    | .orientation => "boundary-orientation-mismatch"
+    | .ambiguousIncidence => "ambiguous-polygon-incidence"
+    | .incompleteIncidences => "incomplete-boundary-incidences"
+  let centres := Vector.ofFn fun i : Fin records.cells.size => records.cells[i].center
+  let samples := nativeSamples.getD
+    (Vector.ofFn fun i => let (x, y) := checked.sample i; (physicalFloat x, physicalFloat y))
+  unless samples.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
+  return ⟨records.cells.size, records.faces.size, records.boundaries.size, mesh, exact,
+    (fun i => (checked.volumes i).2.1), checked.closure, none, none, centres, samples, tags, #[], #[],
+    none, some ⟨native, vertices, prescribed, checked⟩⟩
+
+private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner allowPolygon : Bool) : D PhysicalMesh := do
+  if allowPolygon then checkPolygonBudget geometry limit
+  else if limit != 256 then
     let cells ← (← geometry.req "cells").getArr?
     unless cells.size ≤ limit do throw "physical-mesh-scope"
   let records ← readRecords geometry (sampleCentres := !copyOwner)
-  unless records.cells.size ≤ limit && records.faces.size ≤ 4 * records.cells.size &&
-    records.boundaries.size ≤ 4 * records.cells.size do
+  let polygon := allowPolygon && !hasQuadShape records
+  unless records.cells.size ≤ limit && (polygon ||
+    (records.faces.size ≤ 4 * records.cells.size && records.boundaries.size ≤ 4 * records.cells.size)) do
     throw "physical-mesh-scope"
+  if polygon then
+    unless polygonIncidenceCount (records.cells.toList.map (·.vertices.size))
+        records.faces.size records.boundaries.size do
+      throw "incomplete-boundary-incidences"
   let mesh : CaseFile.Indexed.Records.Decoded records ← decodeRecords records
   let exact ← decodeMesh mesh
+  if polygon then return ← indexedPolygonMesh geometry records mesh exact copyOwner
   let vertices : Values (Values (Area Float) 4) records.cells.size ← Vector.ofFnM fun i : Fin records.cells.size => fitSize 4 records.cells[i].vertices
   let rational ← vertices.mapM fun v => v.mapM areaWords
   let centres := vertices.map fun v =>
@@ -117,23 +208,16 @@ private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner : Bool := fals
   let (samples, exactSamples) ← if copyOwner then do
     let points := exact.boundary.map fun (owner, area) => ownerMidpoint rational[owner].get area
     pure (points.map fun (x, y) => (physicalFloat x, physicalFloat y), points)
-  else do
-    let raw ← array (geometry.at "boundaries") (← geometry.req "boundaries") fun path j => do
-      point (path ++ ".center") (← j.getObjVal? "center")
-    let samples ← fitSize records.boundaries.size raw
-    let exactSamples ← samples.mapM areaWords
-    pure (samples, exactSamples)
-  let tags ← if copyOwner then pure (Vector.replicate records.boundaries.size "copy-owner") else
-    Vector.ofFnM fun i : Fin records.boundaries.size =>
-      records.boundaries[i].name.elim (.error "missing-boundary-patch") Except.ok
-  let checked ← (checkGeometry exact (fun i j => rational[i][j]) exactSamples.get).mapError fun
+  else indexedSamples geometry records.boundaries.size
+  let tags ← indexedTags records copyOwner
+  let quad ← (QuadGeometry.check exact rational exactSamples).mapError fun
     | .invalidCell => "invalid-boundary-cell"
     | .duplicateIncidence => "duplicate-boundary-incidence"
     | .interiorOrientation | .boundaryOrientation => "boundary-orientation-mismatch"
     | .incompleteIncidences => "incomplete-boundary-incidences"
   return ⟨records.cells.size, records.faces.size, records.boundaries.size, mesh, exact,
-    (fun i => (checked.volumes i).2.1), checked.closure,
-    some vertices, some rational, centres, samples, tags, #[], #[]⟩
+    (fun i => (quad.checked.volumes i).2.1), quad.checked.closure,
+    some vertices, some rational, centres, samples, tags, #[], #[], some quad, none⟩
 
 private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
   let count : Nat ← natAtLeast (geometry.at "cells") 1 (← geometry.req "cells")
@@ -158,7 +242,7 @@ private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
   let tags ← fitSize 2 (← array (geometry.at "patches") (← geometry.req "patches") str)
   return ⟨n+1, n, 2, lineRecords n dx, exact,
     (fun i => by simpa [exact, lineRecords] using positive), closed, none, none,
-    centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray⟩
+    centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray, none, none⟩
 
 /-- The selected grading defines the exact physical edges, and each native
 location and width is rounded from that geometry. -/
@@ -196,7 +280,7 @@ private def gradedBoundedMesh (geometry : Obj) (grading : Grading)
     (physicalFloat ((physical[i.castSucc] + physical[i.succ])/2), 0)
   let tags ← fitSize 2 (← array (geometry.at "patches") (← geometry.req "patches") str)
   return ⟨n+1, n, 2, native, exact, positive, closed, none, none, centres, #v[(lo, 0), (hi, 0)],
-    tags, edges.toArray, physical.toArray⟩
+    tags, edges.toArray, physical.toArray, none, none⟩
 
 private def readField (scope : Expr.Scope) (path : String) (value : Json) : D Expr.Expr :=
   match value with
@@ -282,8 +366,8 @@ def PhysicalCase.config (c : PhysicalCase) : PhysicalConfig :=
 structure PhysicalHeader extends PhysicalConfig where
   initialScope : Expr.Scope
 
-def decodePhysicalHeaderWithLimit (dimension : Nat) (root : Obj) (boundaryKind : String)
-    (indexedLimit : Nat) : D PhysicalHeader := do
+private def decodeHeader (dimension : Nat) (root : Obj) (boundaryKind : String)
+    (indexedLimit : Nat) (allowPolygon : Bool) : D PhysicalHeader := do
   let version ← natAtLeast (root.at "schema_version") 1 (← root.req "schema_version")
   unless version == dimension && (dimension == 1 || dimension == 2) do throw "physical-schema-version"
   let _ ← (root.get? "description").mapM (str (root.at "description"))
@@ -309,7 +393,7 @@ def decodePhysicalHeaderWithLimit (dimension : Nat) (root : Obj) (boundaryKind :
       let grading ← (geometry.get? "grading").elim (pure Grading.uniform) (decodeGrading names)
       gradedBoundedMesh geometry grading (constants.map (·.value))
     else boundedMesh geometry
-    else indexedMesh geometry indexedLimit copyOwner
+    else indexedMesh geometry indexedLimit copyOwner allowPolygon
   let keys := if copyOwner then ["kind"] else ["kind", "patches"]
   let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") keys
   let _ ← choice (boundary.at "kind") [boundaryKind] (← boundary.req "kind")
@@ -327,6 +411,14 @@ def decodePhysicalHeaderWithLimit (dimension : Nat) (root : Obj) (boundaryKind :
 def PhysicalHeader.decodeInitial (h : PhysicalHeader) (root : Obj) :
     D (Values (CartesianEuler.State Float) h.mesh.cells) := do
   readInitial h.dimension h.initialScope h.constants h.gamma h.mesh.centres (← root.req "initial_condition")
+
+def decodePhysicalHeaderWithLimit (dimension : Nat) (root : Obj) (boundaryKind : String)
+    (indexedLimit : Nat) : D PhysicalHeader :=
+  decodeHeader dimension root boundaryKind indexedLimit false
+
+def decodeFirstOrderStageHeader (dimension : Nat) (root : Obj) (boundaryKind : String)
+    (indexedLimit : Nat) : D PhysicalHeader :=
+  decodeHeader dimension root boundaryKind indexedLimit true
 
 def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) : D PhysicalHeader :=
   decodePhysicalHeaderWithLimit dimension root boundaryKind 256

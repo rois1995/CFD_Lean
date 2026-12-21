@@ -7,7 +7,7 @@
       "stage": "9A",
       "level": "exact-real",
       "claim": "Nonnegative weights with sum one reproduce the actual cell mean and agree with every used oriented sample. On admissible states their entropy average bounds the entropy of the mean.",
-      "source": "EPO Prop. 3.5, Assumptions 3.7\u20133.8, Thm. 8.4; BLK-HO CartesianSamples",
+      "source": "EPO Prop. 3.5, Assumptions 3.7–3.8, Thm. 8.4; BLK-HO CartesianSamples",
       "reuses": "ReconstructionContract; chain_reconstructionContract",
       "open_obligation": "The generic mean and entropy results are bound below. Actual ordered sample and moment checks across the complete applicable inventory remain open.",
       "declarations": [
@@ -112,7 +112,7 @@
       "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
       "source": "EPO Thm. 7.2; F8-COMPONENTS and F8-ENTROPY",
       "reuses": "runTableau; ssprk2Tableau; StageSafety",
-      "open_obligation": "Both high-order methods and dimensions exercised all three tableaux and all four time policies with independently checked exterior sampling and mutation. The full composition matrix and 8\u00d78 equal-time refinement remain open.",
+      "open_obligation": "Both high-order methods and dimensions exercised all three tableaux and all four time policies with independently checked exterior sampling and mutation. The full composition matrix and 8×8 equal-time refinement remain open.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.signedTableau_state",
         "CFDLean.Exec.FV.Contracts.EulerHO.ssprk_signed_balance"
@@ -143,7 +143,7 @@
       "stage": "9B",
       "level": "exact-real",
       "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
-      "source": "EPO Thm. 3.3, equations (3.10)\u2013(3.11) and (8.19)\u2013(8.20), Assumption 3.7 and Props. 5.4\u20135.5",
+      "source": "EPO Thm. 3.3, equations (3.10)–(3.11) and (8.19)–(8.20), Assumption 3.7 and Props. 5.4–5.5",
       "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
       "open_obligation": "Selected installed cases exercise both dimensions and methods. Check the remaining conditional pair, CFL and stage budgets in the joint inventory.",
       "declarations": [
@@ -251,7 +251,7 @@
       "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
       "source": "LIU observation 3.25 and Table 2; EPO Thm. 7.2",
       "reuses": "Installed acceptance harnesses",
-      "open_obligation": "The EPO line and 2D smooth four-grid spatial witnesses pass both methods. Strict 1D blend witnesses fail the frozen order and transfer-activity conditions. The 8\u00d78 equal-time comparison and the full 2D strict-blend refinement remain open.",
+      "open_obligation": "The EPO line and 2D smooth four-grid spatial witnesses pass both methods. Strict 1D blend witnesses fail the frozen order and transfer-activity conditions. The 8×8 equal-time comparison and the full 2D strict-blend refinement remain open.",
       "declarations": [],
       "principles": [
         6,
@@ -324,6 +324,170 @@
       "prior_bindings": "EulerBoundary.Window.checkWindow",
       "exact_real": "No new Lean theorem claimed.",
       "native_binary64": "Installed configuration and legacy regression refusal."
+    },
+    {
+      "id": "F9-INDEXED-POLYGON-GEOMETRY",
+      "stage": "9D",
+      "claim": "Checked polygon incidences and volumes bind to the shared first-order stage.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Bounded exact rational cycles, incidence partition and exact geometry checks.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.polygon_geometry_sound"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Exact candidate matrix, suite and cumulative review remain required.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "Native ordinary and compact traces expose the checked geometry; topology crossing and nesting refusals are executable controls."
+    },
+    {
+      "id": "F9-INDEXED-QUAD-PROJECTION",
+      "stage": "9D",
+      "claim": "The checked quadrilateral wrapper retains the original successes and errors.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "The same exact quadrilateral coordinates, sample points and oriented mesh are supplied to both checks.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.check_geometry_quad_projection"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Repeat the full 96-case report-byte comparison on the exact candidate.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "The historical formats and site labels are preserved on the original quadrilateral route."
+    },
+    {
+      "id": "F9-INDEXED-FIRST-TRACE",
+      "stage": "9D",
+      "claim": "The executed first-order point sample equals the owning cell mean.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Executed first-order 2D sample groups and checked owner side selection.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.first_order_face_trace_eq_mean"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Retain the independently replayed canonical and cyclic vertex-order control on the exact candidate.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "The matched geometry controls compare realized state, rate and transfer words."
+    },
+    {
+      "id": "F9-INDEXED-LEGACY-TOPOLOGY",
+      "stage": "9D",
+      "claim": "The shared indexed provider preserves historical node and face observations.",
+      "level": "exact-real",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "The same ordered records and vertex arrays are supplied to the historical wrapper and the shared provider.",
+      "declarations": [
+        "CaseFile.Indexed.indexed_topology_observations_eq"
+      ],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Exact parity and regression evidence must accompany cumulative review.",
+      "exact_real": "Decoded rational geometry and chosen local incidences under the checked premises.",
+      "native_binary64": "Retain the historical output digests and compare all four schedules at matched admissible inputs."
+    },
+    {
+      "id": "F9-QUAD-CHART-NORMALIZATION",
+      "stage": "9D",
+      "claim": "Structured high-order chart normalization preserves the checked stencil.",
+      "level": "open",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Cyclic and quarter-turn permutations of rectangular and sheared cells.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Exact equivalence and installed high-order variants remain mandatory before cumulative acceptance.",
+      "exact_real": "The structured-chart claim remains open.",
+      "native_binary64": "First-order parity does not cover the MUSCL and WENO chart obligation."
+    },
+    {
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "stage": "9D",
+      "claim": "A general affine chart supplies the same high-order moments on a rotated tensor mesh.",
+      "level": "open",
+      "source": "F9 checked indexed first-order geometry amendment",
+      "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
+      "hypotheses": "Obliquely rotated structured tensor meshes with verified affine incidences, quadrature and stencils.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Prove the general affine transformation and run rotated nonconstant MUSCL and WENO with a wrong-chart refusal.",
+      "exact_real": "The structured-chart claim remains open.",
+      "native_binary64": "Current unsupported oblique high-order requests refuse at the chart or geometry check."
     }
   ]
 }

@@ -420,6 +420,14 @@
       <data key="node_parent">multidimensional</data>
       <data key="node_status">implemented</data>
     </node>
+    <node id="euler_checked_indexed_polygons">
+      <data key="node_docs">["docs/guides/f9-euler-stages.md", "specifications/CONTRACTS-FV-EULER-HO-indexed-first-order.md"]</data>
+      <data key="node_evidence">[{"id": "F9", "paths": ["specifications/CONTRACTS-FV-EULER-HO-results.json"], "status": "candidate", "type": "milestones"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Checked first-order polygonal Euler stages and replay</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">implemented</data>
+    </node>
     <node id="future">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -653,6 +661,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="euler_physical_boundaries">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="euler_checked_indexed_polygons">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="future">

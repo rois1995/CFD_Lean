@@ -560,6 +560,7 @@ digraph {
   "CaseFile.Expr" [label="CaseFile.Expr", layer="Entry points", module="CaseFile.Expr", path="CaseFile/Expr.lean"];
   "CaseFile.Float64" [label="CaseFile.Float64", layer="Entry points", module="CaseFile.Float64", path="CaseFile/Float64.lean"];
   "CaseFile.Indexed" [label="CaseFile.Indexed", layer="Entry points", module="CaseFile.Indexed", path="CaseFile/Indexed.lean"];
+  "CaseFile.IndexedTopology" [label="CaseFile.IndexedTopology", layer="Entry points", module="CaseFile.IndexedTopology", path="CaseFile/IndexedTopology.lean"];
   "CaseFile.Mesh" [label="CaseFile.Mesh", layer="Entry points", module="CaseFile.Mesh", path="CaseFile/Mesh.lean"];
   "CaseFile.Planar" [label="CaseFile.Planar", layer="Entry points", module="CaseFile.Planar", path="CaseFile/Planar.lean"];
   "CaseFile.Sample" [label="CaseFile.Sample", layer="Entry points", module="CaseFile.Sample", path="CaseFile/Sample.lean"];
@@ -1015,7 +1016,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Line" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CaseFile.Indexed" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CaseFile.IndexedTopology" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" -> "CaseFile.Mesh" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageComposition" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -2101,6 +2102,8 @@ digraph {
   "CaseFile.Expr" -> "CaseFile.Float64" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Indexed" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "CaseFile.Indexed" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.IndexedTopology" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "CaseFile.IndexedTopology" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Mesh" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Planar" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "CaseFile.Planar" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Entry points", target_layer="Exec"];
@@ -2186,7 +2189,7 @@ digraph {
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerCartesianBranches" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FV.Contracts.Multidimensional.NativeCapture" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
-  "FV2Main" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Main" -> "CaseFile.IndexedTopology" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "FV2Burgers" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];

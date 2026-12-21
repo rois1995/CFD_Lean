@@ -42,7 +42,7 @@ private def periodicGeometry (dimension : Nat) {n ni : Nat}
     | throw "invalid-periodic-closure"
   return ⟨n, ni, 0, mesh, exact, positive, closure, nativeVertices, exactVertices,
     centres, Vector.ofFn Fin.elim0, Vector.ofFn Fin.elim0,
-    if dimension == 1 then nativeEdges else #[], if dimension == 1 then exactEdges else #[]⟩
+    if dimension == 1 then nativeEdges else #[], if dimension == 1 then exactEdges else #[], none, none⟩
 
 def periodicLineGeometry {n : Nat} (size : 2 ≤ n) (widths : Values Float n)
     (centres : Values Float n) : Except String PhysicalMesh := do
@@ -58,7 +58,7 @@ def periodicLineSites (mesh : PhysicalMesh) : Except String (PhysicalSites mesh 
   let inside ← Vector.ofFnM fun f : Fin mesh.inside => do
     let record := mesh.native.interior[f]
     let some x := mesh.lineFaces[record.owner.val+1]? | throw "missing-periodic-line-face"
-    let owner : Side mesh.cells := ⟨record.owner, .alongColumns, true⟩
+    let owner : Side mesh.cells := ⟨record.owner, .alongColumns, true, none⟩
     return (⟨owner, record.area, #v[(x, 0)], #v[1]⟩, owner.opposite record.neighbor)
   return ⟨inside, Vector.ofFn fun f => Fin.elim0 (Fin.cast noBoundary f)⟩
 
@@ -102,7 +102,7 @@ def periodicTensorSites {n q : Nat} (mesh : PhysicalMesh)
     let center := native.midpoints[j]
     let tangent := if along then (-face.area.2, face.area.1) else (face.area.2, -face.area.1)
     let locations := rule.map fun (x, _) => (center.1 + x*tangent.1, center.2 + x*tangent.2)
-    let owner : Side mesh.cells := ⟨face.owner, axis, true⟩
+    let owner : Side mesh.cells := ⟨face.owner, axis, true, none⟩
     (⟨owner, face.area, locations, rule.map Prod.snd⟩, owner.opposite face.neighbor)
   return ⟨interior, Vector.ofFn fun f => Fin.elim0 (Fin.cast noBoundary f)⟩
 

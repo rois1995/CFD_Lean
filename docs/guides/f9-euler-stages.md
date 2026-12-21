@@ -156,6 +156,32 @@ checks the exact signed bounds for the isolated and joint changes
 and requires exit 2 with `f9-stage-ledger-mismatch` after substituting
 the refused factor in the rehashed trace.
 
+## Checked first-order indexed polygons
+
+Use `fv2d` with `mesh.kind = "indexed-2d"`, first-order Rusanov
+and either `copy-owner` or `euler-physical-v2`. Supply simple
+counter-clockwise cycles, positive cell volumes and oriented
+face records. A supplied physical boundary sample must coincide
+with its edge midpoint. The geometry check verifies exact decoded
+volumes, matching incidences and closure before the first stage.
+The polygon stage header admits at most 256 cells, 256 vertices
+per cell and 4096 vertices in total.
+
+```sh
+case="$prefix/share/cfdlean/f9/f9-first-order-indexed-mixed-greedy-ssprk3-fixed-dt-subsonic-compact.json"
+"$prefix/bin/fv2d" --case "$case" --output run-indexed-mixed
+"$prefix/bin/fv2d" --case "$case" --f9-verify run-indexed-mixed
+```
+
+The example captures and verifies a mixed triangle and quadrilateral
+with active inlet and outlet branches. In an ordinary trace or a
+verified compact expansion, a polygon face owner contains its
+cell and its zero-based local edge index. Geometry ambiguity,
+an unmatched midpoint or a wrong oriented area refuses before
+writing stage evidence. The new polygon path supplies first-order
+samples. Nonstructured high-order cases require a separate
+reconstruction provider.
+
 ## One-stage spatial studies
 
 Use a 2D affine quadrilateral chart, prescribed Forward Euler with one

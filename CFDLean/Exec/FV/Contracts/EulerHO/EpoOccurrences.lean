@@ -82,9 +82,9 @@ private def cellOccurrences {n q : Nat} (p : ChainNodes) (weights : Array ℚ)
     unless traces.isEmpty do
       let some group := traces[cell.val]? | throw { reason := "missing-epo-chain-samples" }
       for j in List.finRange q do
-        let some lower := index[(endKey (⟨cell, axis, false⟩ : Side n) j.val)]?
+        let some lower := index[(endKey (⟨cell, axis, false, none⟩ : Side n) j.val)]?
           | throw { reason := "missing-epo-chain-lower" }
-        let some upper := index[(endKey (⟨cell, axis, true⟩ : Side n) j.val)]?
+        let some upper := index[(endKey (⟨cell, axis, true, none⟩ : Side n) j.val)]?
           | throw { reason := "missing-epo-chain-upper" }
         let lowerArea ← exactArea lower.area
         let upperArea ← exactArea upper.area

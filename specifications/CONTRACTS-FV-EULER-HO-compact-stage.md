@@ -220,26 +220,17 @@ regenerated row. Exercise periodic MUSCL separately in the
 plane, including its `none` path. Covering individual axis
 values alone cannot discharge these shape controls.
 
-On triangular and nonaffine polygonal copy-owner inputs the
-current ordinary F9 stage adapter refuses first-order input in
-the shared mesh decoder, before stage execution. Use
-`legacy-shape-triangle` and `legacy-shape-trapezoid` from
-`scripts/check_f9_boundary_routes.py`, requesting first order
-explicitly. Run each with ordinary and compact evidence in `fv2d`.
-Require exit code 2, `status: "refused"`, the selected profile
-`kind`, no `f9-trace.json`, and the exact per-fixture reason:
-`shape` for the triangle and `invalid-boundary-cell` for
-the trapezoid, under both profiles. Require these exact
-negative overlaps until the shared first-order adapter is
-available. Keep the first-order
-keys open in the independently derived composition inventory.
-They require positive overlap on both profiles once the shared
-adapter lands, before cumulative F9 ACCEPT. Geometry-dependent
-nonstructured high-order and F8 physical closures use their
-already frozen F12 prerequisite rules. Keep the historical
-first-order copy-owner run and its preservation controls distinct
-from F9 stage evidence. A resource format change cannot move
-or remove any of these obligations. Independently compare every digest,
+The later [checked polygon amendment](CONTRACTS-FV-EULER-HO-indexed-first-order.md)
+requires ordinary and compact capture and replay for every applicable
+triangular, nonaffine and mixed first-order tuple, for copy-owner
+and the already compatible physical-v2 laws. The 1,296 tuples
+replace the earlier first-order negative overlap on the historical
+triangle and trapezoid. The old negative cases remain historical
+evidence of the missing adapter, and the old command and its
+preservation controls retain their original scope. Nonstructured
+high-order reconstruction remains an F12 prerequisite. Geometry
+and record refusals on the amended first-order profiles are the
+explicit controls of that amendment. Independently compare every digest,
 canonical projection and preserved field. Verify an expansion
 bit-for-bit including raw and applied records. A changed
 retained output word, clipped or reordered visit, changed

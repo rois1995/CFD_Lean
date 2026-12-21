@@ -125,12 +125,14 @@ def proposed_keys(root):
         "indexed-copy-owner-sheared": ("sheared-quad", ("copy-owner",)),
         "indexed-copy-owner-triangular": ("triangle", ("copy-owner",)),
         "indexed-copy-owner-nonaffine": ("nonaffine-polygon", ("copy-owner",)),
+        "indexed-copy-owner-mixed": ("mixed-polygon", ("copy-owner",)),
         "bounded-1d": ("segment", line),
         "bounded-1d-graded": ("segment", line),
         "indexed-rectangular": ("rectangle", quad),
         "indexed-sheared": ("sheared-quad", quad),
         "indexed-triangular": ("triangle", quad),
         "indexed-nonaffine": ("nonaffine-polygon", quad),
+        "indexed-mixed": ("mixed-polygon", quad),
     }
     times = ("cfl-fixed-steps", "cfl-fixed-final", "cfl-adaptive-final", "fixed-dt")
 
@@ -301,12 +303,13 @@ def classified(root, matrix):
         controls = sorted({control for tag in selected for control in required[tag]["controls"]})
         disposition = "adapter-missing"
         prerequisite = None
-        if configuration["shape"] in {"triangle", "nonaffine-polygon"} and (
-            configuration["branch"] != "copy-owner" or configuration["reconstruction"] != "first-order"
-        ):
-            disposition = "prerequisite"
-            prerequisite = "F12"
-            controls.append("reject-unavailable-geometry-provider")
+        if configuration["shape"] in {"triangle", "nonaffine-polygon", "mixed-polygon"}:
+            if configuration["reconstruction"] == "first-order":
+                claims.extend(("F9-INDEXED-POLYGON-GEOMETRY", "F9-INDEXED-FIRST-TRACE"))
+            else:
+                disposition = "prerequisite"
+                prerequisite = "F12"
+                controls.append("reject-unavailable-geometry-provider")
         yield {"id": key, "disposition": disposition, "prerequisite": prerequisite,
                "boundary": boundary, "claims": claims, "controls": controls}
     if set(required) - seen_tags:

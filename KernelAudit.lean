@@ -96,7 +96,8 @@ private def kind : ConstantInfo → String
 run_cmd do
   let env ← getEnv
   let kernel := env.checked.get
-  let owns := fun n : Name => n == `CFDLean || (`CFDLean).isPrefixOf n || n == `Integrity
+  let owns := fun n : Name => n == `CFDLean || (`CFDLean).isPrefixOf n || n == `Integrity ||
+    n == `CaseFile.IndexedTopology
   let allowed := [`propext, `Classical.choice, `Quot.sound]
   let mut roots : Array Name := #[]
   let mut modules : Array String := #[]

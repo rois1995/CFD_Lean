@@ -46,7 +46,7 @@ class PhysicalSelectorInventory(unittest.TestCase):
         from collections import Counter
 
         self.assertEqual(Counter(row["disposition"] for row in rows), {
-            "adapter-missing": 61872, "available": 56, "premise-violated": 47, "prerequisite": 28416,
+            "adapter-missing": 63072, "available": 56, "premise-violated": 47, "prerequisite": 41472,
         })
         declared = {row["id"] for row in rows}
         refusals = {row["id"] for row in rows if row["disposition"] == "premise-violated"}
@@ -61,6 +61,14 @@ class PhysicalSelectorInventory(unittest.TestCase):
         self.assertTrue(all(row.get("prerequisite") == "F12"
                             for row in rows if ".triangle." in row["id"] and ".weno-js5." in row["id"]))
         self.assertEqual(coverage_gaps(root, positive, refusals, declared), {"refusal_checks": []})
+        polygons = {row["id"] for row in rows if row["disposition"] == "adapter-missing" and
+                    row["id"].split(".")[2] in {"triangle", "mixed-polygon", "nonaffine-polygon"}}
+        self.assertEqual(len(polygons), 1296)
+        omitted_polygon = next(key for key in sorted(polygons) if ".subsonic-outflow." in key)
+        self.assertEqual(coverage_gaps(root, positive - {omitted_polygon}, refusals,
+                                       declared - {omitted_polygon}), {
+            "coverage": [omitted_polygon], "checks": [omitted_polygon], "refusal_checks": [],
+        })
         omitted = "f9-stage-v1.weno-with-muscl-limiter.vanleer"
         self.assertEqual(coverage_gaps(root, positive, refusals - {omitted}, declared - {omitted}), {
             "coverage": [omitted], "checks": [omitted], "refusal_checks": [omitted],

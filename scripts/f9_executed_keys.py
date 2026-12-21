@@ -6,9 +6,12 @@ from fractions import Fraction
 def indexed_shape(native_vertices, decode_word):
     cells = [[tuple(Fraction(decode_word(word)) for word in vertex) for vertex in vertices]
              for vertices in native_vertices]
-    if all(len(cell) == 3 for cell in cells):
+    arities = {len(cell) for cell in cells}
+    if arities == {3}:
         return "triangular", "triangle"
-    if not cells or any(len(cell) != 4 for cell in cells):
+    if len(arities) > 1:
+        return "mixed", "mixed-polygon"
+    if arities != {4}:
         return "nonaffine", "nonaffine-polygon"
     x, y = cells[0][0]
     a, b = (cells[0][1][0] - x, cells[0][1][1] - y)

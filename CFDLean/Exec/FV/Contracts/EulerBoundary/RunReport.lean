@@ -27,7 +27,7 @@ def meshConfigJson (c : PhysicalConfig) : Json :=
     ("volumes", toJson (mesh.volume.toArray.map CaseFile.word)),
     ("centres", toJson (c.mesh.centres.toArray.map pair)),
     ("line_faces", toJson (c.mesh.lineFaces.map CaseFile.word)),
-    ("vertices", toJson (c.mesh.vertices.map fun v => v.toArray.map (·.toArray.map pair))),
+    ("vertices", toJson (c.mesh.nativePolygons.map (·.map (·.map pair)))),
     ("inside", .arr (mesh.interior.toArray.map fun f => Json.mkObj [
       ("owner", toJson f.owner.val), ("neighbour", toJson f.neighbor.val), ("area_words", toJson (pair f.area))])),
     ("outside", .arr (Array.ofFn fun f : Fin c.mesh.outside =>

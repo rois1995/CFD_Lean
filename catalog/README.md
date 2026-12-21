@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1223 promised theorems, grouped by layer.
+1227 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -78,19 +78,19 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 102 | 0 | 70 | 4 | 28 |
+| Geometry | 105 | 0 | 73 | 4 | 28 |
 | Discrete operators | 144 | 10 | 115 | 19 | 0 |
 | Entropy framework | 58 | 0 | 48 | 0 | 10 |
 | Physics models | 104 | 0 | 5 | 0 | 99 |
 | Schemes | 175 | 7 | 150 | 7 | 11 |
 | Time | 147 | 0 | 120 | 0 | 27 |
-| Execution | 481 | 0 | 459 | 0 | 22 |
-| **Total** | 1223 | 17 | 967 | 30 | 209 |
+| Execution | 482 | 0 | 460 | 0 | 22 |
+| **Total** | 1227 | 17 | 971 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 997 |
+| FVM | 1001 |
 | method-free | 209 |
 
 | Milestone | Status | Theorems |
@@ -143,6 +143,7 @@ that this file equals the generated text. Do not edit by hand.
 | MD64 | accepted | 25 |
 | F7 | candidate | 24 |
 | F8 | candidate | 32 |
+| F9 | candidate | 4 |
 
 ## Foundations (12)
 
@@ -161,7 +162,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (102)
+## Geometry (105)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -267,6 +268,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees` | F8-GEOMETRY | FVM | candidate | A coordinate-aligned planar physical flux equals the embedded Euler line flux. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerFE_agrees` | F8-GEOMETRY | FVM | candidate | The planar transfer update commutes with the Euler line embedding. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerTableau_agrees` | F8-GEOMETRY | FVM | candidate | Compatible embedded FE actions give the same result under the shared tableau. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.polygon_geometry_sound` | F9-INDEXED-POLYGON-GEOMETRY | FVM | candidate | Checked rational polygons give positive exact volumes, oriented incidence, an edge partition and closure. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.check_geometry_quad_projection` | F9-INDEXED-QUAD-PROJECTION | FVM | candidate | The quadrilateral witness wrapper returns the original geometric check result with the same error outcomes. |
+| `CaseFile.Indexed.indexed_topology_observations_eq` | F9-INDEXED-LEGACY-TOPOLOGY | FVM | candidate | The shared indexed topology preserves the legacy node locations, cell node order and face edge index. |
 
 ## Discrete operators (144)
 
@@ -921,7 +925,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_entropy` | F8-ENTROPY | FVM | candidate | The checked three-stage and blend links instantiate the SSPRK3 entropy bound. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_budgetUpper_sound` | F8-ENTROPY | FVM | candidate | The specific rational upper bound emitted for the checked SSPRK3 step dominates its signed entropy balance. |
 
-## Execution (481)
+## Execution (482)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1406,3 +1410,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_FE_local` | F8-WINDOW | FVM | candidate | The ordered first-order line update at an interior cell uses only its three neighboring inputs. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_window` | F8-WINDOW | FVM | candidate | Two bounded-line FE evolutions with matching ancestor inputs agree on the measured window. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceAdvance_cast` | F8-COMPONENTS | FVM | candidate | The actual rational transfer update casts to the real forward Euler operator. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.first_order_face_trace_eq_mean` | F9-INDEXED-FIRST-TRACE | FVM | candidate | Both chart directions select the exact owning cell mean from the planar first-order sample group. |

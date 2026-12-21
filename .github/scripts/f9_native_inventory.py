@@ -106,13 +106,20 @@ def missing_controls(expected, observed):
             for key in sorted(expected.keys() & observed.keys()) if expected[key] - observed[key]}
 
 
+def first_order_polygon_keys(keys):
+    return {key for key in keys if ".rusanov.first-order." in key
+            and key.split(".")[2] in {"triangle", "nonaffine-polygon", "mixed-polygon"}}
+
+
 def supported_first_order_gaps(expected, observed):
     supported = {
         "bounded-1d", "bounded-1d-graded", "indexed-rectangular", "indexed-sheared",
         "indexed-copy-owner-rectangular", "indexed-copy-owner-sheared",
     }
-    family = (key for key in expected if ".rusanov.first-order." in key and
-              (key.startswith("euler.periodic-") or key.split(".")[1] in supported))
+    family = first_order_polygon_keys(expected) | {
+        key for key in expected if ".rusanov.first-order." in key
+        and (key.startswith("euler.periodic-") or key.split(".")[1] in supported)
+    }
     return sorted(key for key in family if expected[key] - observed.get(key, set()))
 
 
@@ -132,8 +139,9 @@ def compact_coverage(expected, receipts, product):
     from check_f9_installed import decoded, digest_path
     from f9_executed_keys import executed_keys
 
-    pending = {"indexed-copy-owner-triangular", "indexed-copy-owner-nonaffine"}
-    required = set().union(*(compact_axes(key) for key in expected if key.split(".")[1] not in pending))
+    required = set().union(*(compact_axes(key) for key in expected))
+    polygon_keys = first_order_polygon_keys(expected)
+    verified_polygons = set()
     for dimension in (1, 2):
         required.add((dimension, "spelling", "invariant_domain"))
         for correction in ("plain", "epo", "blend"):
@@ -167,6 +175,11 @@ def compact_coverage(expected, receipts, product):
         if receipt["executed_selectors"] != keys or set(keys) - expected:
             raise ValueError(f"{name}: compact overlap has an unrecognized ordinary selector")
         observed.update(set().union(*(compact_axes(key) for key in keys)))
+        if first_order_polygon_keys(keys) and "capture" in receipt:
+            if (receipt["capture"]["exit"], receipt["capture"]["status"],
+                receipt["replay"]["exit"], receipt["replay"]["status"]) != (0, "complete", 0, "verified"):
+                raise ValueError(f"{name}: no successful compact polygon execution receipt")
+            verified_polygons.update(first_order_polygon_keys(keys))
         if "invariant_domain" in config["scheme"]:
             observed.add((dimension, "spelling", "invariant_domain"))
         method = config["time"]["integrator"]
@@ -178,15 +191,74 @@ def compact_coverage(expected, receipts, product):
                 else:
                     mode = "epo" if "epo_stage_checks" in visit else "other"
                     observed.add((dimension, method, mode))
-    for shape, reason in {"triangle": "shape", "trapezoid": "invalid-boundary-cell"}.items():
-        path = compact_root/f"legacy-shape-{shape}"
-        refused = json.loads((path/"receipt.json").read_bytes())
-        outcomes = {(r["kind"], r["status"], r["reason"], r["executable_sha256"]) for r in refused}
-        if outcomes != {(kind, "refused", reason, binary[2]) for kind in ("f9-stage-v1", KIND)}:
-            raise ValueError(f"{shape}: missing exact negative ordinary and compact geometry overlap")
-        if any(path.glob("*/f9-trace.json")):
-            raise ValueError(f"{shape}: negative geometry overlap produced a trace")
-    return sorted(required - observed, key=str)
+    return sorted(required - observed, key=str) + sorted(polygon_keys - verified_polygons)
+
+
+def check_polygon_receipts(receipts, product):
+    from check_f9_installed import digest_path
+
+    root = receipts/"polygon-controls"
+    outcomes = json.loads((root/"receipt.json").read_bytes())
+    execut = digest_path(product/"bin/fv2d")
+    refused = {
+        "nested": "invalid-boundary-cell",
+        "cross-cell-edge": "invalid-boundary-cell",
+        "wrong-physical-centre": "boundary-orientation-mismatch",
+        "incomplete-over-old-record-cap": "incomplete-boundary-incidences",
+        "wrong-normal": "boundary-orientation-mismatch",
+        "reversed-owner-neighbour": "boundary-orientation-mismatch",
+        "clockwise-cell": "invalid-boundary-cell",
+        "repeated-vertex": "invalid-boundary-cell",
+        "wrong-volume": "invalid-boundary-cell",
+        "open-cycle": "incomplete-boundary-incidences",
+        "duplicate-occurrence": "duplicate-boundary-incidence",
+        "misnamed-invalid-geometry": "boundary-orientation-mismatch",
+        "self-crossing-cell": "invalid-boundary-cell",
+        "coincident-area-vectors": "ambiguous-polygon-incidence",
+        "unsplit-t-junction": "boundary-orientation-mismatch",
+        "bad-limiter": "$.scheme.limiter: limiter is only used with muscl reconstruction",
+        "bad-limiter-trapezoid": "$.scheme.limiter: limiter is only used with muscl reconstruction",
+        "bad-correction": "first-order-correction",
+        "bad-correction-trapezoid": "first-order-correction",
+    }
+    admitted = ("correct-physical-centre", "canonical-quad-projection", "cyclic-quad-projection",
+                "misnamed-valid-triangle", "per-cell-256", "total-4096")
+    for profile in ("f9-stage-v1", "f9-stage-compact-v1"):
+        required = {f"{name}-{profile}": (2, "refused", reason) for name, reason in refused.items()}
+        for name in admitted:
+            required[f"{name}-{profile}"] = (0, "complete", None)
+            required[f"{name}-{profile}-replay"] = (0, "verified", None)
+        for name in ("nonaffine", "mixed", "cyclic-quad", "quarter-turn-quad"):
+            required[f"predecessor-{name}-{profile}"] = (0, "complete", None)
+            required[f"predecessor-{name}-{profile}-replay"] = (0, "verified", None)
+        required[f"predecessor-coincident-boundary-vectors-{profile}"] = (2, "refused", "ambiguous-polygon-incidence")
+        required[f"total-4097-{profile}"] = (4, "resource-exhausted", "polygon-geometry-scope")
+        required[f"geometry-bytes-{profile}-0"] = (4, "resource-exhausted", "polygon-geometry-scope")
+        required[f"geometry-bytes-{profile}-1"] = (4, "resource-exhausted", "report-limit")
+        for key, expected in required.items():
+            row = outcomes[key]
+            result = row["result"]
+            kind = "f9-stage-v1" if key == f"geometry-bytes-{profile}-1" else profile
+            if (row["exit"], result["status"], result.get("reason")) != expected or (
+                result["kind"] != kind or row["executable_sha256"] != execut):
+                raise ValueError(f"{key}: wrong installed polygon geometry control")
+        mutations = outcomes[f"edge-mutations-{profile}"]
+        groups = {"interior", "boundary"} if profile == "f9-stage-v1" else {"visit-digest"}
+        if mutations["executable_sha256"] != execut or set(mutations["refusals"]) != groups or any(
+            row["reason"] != "f9-stage-ledger-mismatch" or row["exit"] != 2 or row["kind"] != profile
+            for row in mutations["refusals"].values()
+        ):
+            raise ValueError(f"{profile}: wrong polygon trace mutation evidence")
+
+    parity = json.loads((root/"historical-parity/receipt.json").read_bytes())
+    names = {f"{shape}-{schedule}" for shape in ("tagged-triangle","triangular","nonaffine","mixed")
+             for schedule in ("fixed-dt","cfl-fixed-steps","cfl-fixed-final","cfl-adaptive-final")}
+    if set(parity) != names or any(
+        row["executable_sha256"] != execut or not all(row[key] for key in
+            ("same_state_words","same_clock_words","same_recorded_cfl"))
+        for row in parity.values()
+    ):
+        raise ValueError("Missing or unequal historical polygon schedule parity")
 
 
 if __name__ == "__main__":
@@ -206,6 +278,7 @@ if __name__ == "__main__":
     coverage["missing_controls"] = missing_controls(obligation, observed)
     coverage["missing_supported_first_order"] = supported_first_order_gaps(obligation, observed)
     coverage["missing_compact_overlap"] = compact_coverage(set(obligation), args.receipts, args.install)
+    check_polygon_receipts(args.receipts, args.install)
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"
     refused = json.loads(refused_path.read_bytes())["refused_selectors"]
@@ -215,7 +288,7 @@ if __name__ == "__main__":
     coverage["refusals"] = report(all_refusals, set(refused))
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
-    missing = coverage["missing"] or coverage["refusals"]["missing"] or coverage["missing_controls"]
-    raise SystemExit(1 if unexpected or coverage["missing_supported_first_order"] or
-                     coverage["missing_compact_overlap"] or
+    missing = coverage["missing"] or coverage["missing_controls"]
+    raise SystemExit(1 if unexpected or coverage["refusals"]["missing"] or
+                     coverage["missing_supported_first_order"] or coverage["missing_compact_overlap"] or
                      (args.require_complete and missing) else 0)

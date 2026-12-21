@@ -194,6 +194,7 @@ def stage(destination, binaries):
     from check_f9_epo import EPO_CASES, stage_cases
     from check_f9_muscl_closure import stage_cases as stage_closure_cases
     from check_f9_periodic_first_order import stage_cases as stage_periodic_first_order_cases
+    from check_f9_polygons import stage_controls as stage_polygon_controls
     from check_f9_schedule_routes import stage_cases as stage_clock_cases
     from check_f9_speed_routes import stage_cases as stage_speed_cases
 
@@ -212,6 +213,7 @@ def stage(destination, binaries):
     stage_cases(cases)
     stage_blend_cases(cases)
     stage_boundary_cases(cases)
+    stage_polygon_controls(cases)
     stage_closure_cases(cases)
     stage_periodic_first_order_cases(cases)
     stage_clock_cases(cases)
@@ -236,7 +238,7 @@ def check_f8_selectors(install, target):
         assert run(case, "--f8-verify", out)["status"] == "verified"
 
 
-def check_install(install, target):
+def check_install(install, target, *, core_only=False):
     from check_f9_blend import check_install as check_blend
     from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
     from check_f9_boundary_routes import check_legacy_shapes
@@ -244,8 +246,10 @@ def check_install(install, target):
     from check_f9_epo import check_install as check_epo
     from check_f9_muscl_closure import check_install as check_closure
     from check_f9_periodic_first_order import check_install as check_periodic_first_order
+    from check_f9_periodic_first_order import matrix_rows
     from check_f9_schedule_routes import check_install as check_clocks
     from check_f9_speed_routes import check_install as check_speeds
+    from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
 
     check_f8_selectors(install, target)
     check_epo(install, target)
@@ -256,7 +260,7 @@ def check_install(install, target):
     check_closure(install, target)
     check_clocks(install, target)
     check_speeds(install, target)
-    check_periodic_first_order(install, target)
+    check_periodic_first_order(install, target, matrix_rows("core") if core_only else None)
     for dimension, key in ROWS:
         case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
         binary = install / "bin" / f"fv{dimension}d"
@@ -353,6 +357,8 @@ def check_install(install, target):
         (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
         print(json.dumps(receipt))
     check_compact(install, target / "compact")
+    if not core_only:
+        check_polygons(install, target / GEOMETRY_SUITE)
 
 
 if __name__ == "__main__":
@@ -361,10 +367,19 @@ if __name__ == "__main__":
     parser.add_argument("--binaries", type=Path, default=ROOT / ".lake/build/bin")
     parser.add_argument("--install", type=Path)
     parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed"),
+                        default="all")
     args = parser.parse_args()
     if args.stage:
         stage(args.stage.resolve(), args.binaries.resolve())
     elif args.install and args.evidence:
-        check_install(args.install.resolve(), args.evidence.resolve())
+        if args.group in {"all", "core"}:
+            check_install(args.install.resolve(), args.evidence.resolve(), core_only=args.group == "core")
+        else:
+            from check_f9_periodic_first_order import check_install as check_first_order, matrix_rows
+            check_first_order(args.install.resolve(), args.evidence.resolve(), matrix_rows(args.group))
+            if args.group == "triangular":
+                from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
+                check_polygons(args.install.resolve(), args.evidence.resolve()/GEOMETRY_SUITE)
     else:
         parser.error("select either --stage or --install with --evidence")

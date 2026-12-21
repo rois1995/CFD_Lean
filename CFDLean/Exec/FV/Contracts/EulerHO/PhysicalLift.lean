@@ -14,9 +14,10 @@ structure Side (cells : Nat) where
   cell : Fin cells
   axis : ChartAxis
   upper : Bool
+  polygonEdge : Option Nat := none
 
 def Side.opposite {n : Nat} (side : Side n) (cell : Fin n) : Side n :=
-  ⟨cell, side.axis, !side.upper⟩
+  ⟨cell, side.axis, !side.upper, none⟩
 
 /-- Executed face nodes carry the full oriented area and explicit multiplier.
 The owner is present for every face. The indexed interior face has a separate neighbor. -/
@@ -43,7 +44,7 @@ private def chartFace {n q : Nat} (chart : AffineChart) (rule : Values (Float ×
   let locations ← rule.mapM fun node =>
     (chart.facePoint physicalFloat cell.val axis upper node.1).elim (.error "missing-face-node") Except.ok
   unless locations.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
-  return ⟨⟨cell, axis, upper⟩, area, locations, rule.map Prod.snd⟩
+  return ⟨⟨cell, axis, upper, none⟩, area, locations, rule.map Prod.snd⟩
 
 def PhysicalSites.tensor {q : Nat} (mesh : PhysicalMesh) (chart : AffineChart)
     (rule : Values (Float × Float) q) : Except String (PhysicalSites mesh q) := do
@@ -66,37 +67,58 @@ def PhysicalSites.line (mesh : PhysicalMesh) : Except String (PhysicalSites mesh
       throw "invalid-line-interior"
     let some x := mesh.lineFaces[f.val+1]? | throw "missing-line-face"
     let nodes : FaceNodes mesh.cells 1 :=
-      ⟨⟨edge.owner, .alongColumns, true⟩, mesh.native.interior[f].area, #v[(x, 0)], #v[1]⟩
+      ⟨⟨edge.owner, .alongColumns, true, none⟩, mesh.native.interior[f].area, #v[(x, 0)], #v[1]⟩
     return (nodes, nodes.owner.opposite edge.neighbor)
   let boundary ← Vector.ofFnM fun f : Fin mesh.outside => do
     let (owner, area) := mesh.exact.boundary[f]
     let upper := area == (1, 0)
     unless (upper && owner.val+1 == mesh.cells) || (area == (-1, 0) && owner.val == 0) do
       throw "invalid-line-boundary"
-    return ⟨⟨owner, .alongColumns, upper⟩, mesh.native.boundary[f].2, #v[mesh.sampling[f]], #v[1]⟩
+    return ⟨⟨owner, .alongColumns, upper, none⟩, mesh.native.boundary[f].2, #v[mesh.sampling[f]], #v[1]⟩
   return ⟨interior, boundary⟩
 
-/-- The first-order point rule accepts the checked indexed geometry without
-requiring a tensor reconstruction chart. -/
-def PhysicalSites.indexedMidpoint (mesh : PhysicalMesh) : Except String (PhysicalSites mesh 1) := do
-  let some vertices := mesh.exactVertices | throw "missing-physical-vertices"
-  let samples ← mesh.sampling.mapM fun point => (exactArea point).mapError (·.reason)
-  let geometry ← (checkGeometry mesh.exact (fun i j => vertices[i][j]) samples.get)
-    |>.mapError (fun e => reprStr e)
-  let asSide (cell : Fin mesh.cells) (edge : Fin 4) : Side mesh.cells :=
-    if edge.val % 2 == 0 then ⟨cell, .alongRows, edge.val == 2⟩
-    else ⟨cell, .alongColumns, edge.val == 1⟩
+private def indexedPointSites (mesh : PhysicalMesh)
+    (sides : Fin mesh.inside → Side mesh.cells × Side mesh.cells)
+    (point : Fin mesh.inside → Point) (outer : Fin mesh.outside → Side mesh.cells) :
+    PhysicalSites mesh 1 :=
   let interior := Vector.ofFn fun f : Fin mesh.inside =>
-    let record := mesh.exact.interior[f]
-    let edge := edgeOf (vertices[record.owner].get) (geometry.ownerSide f)
-    let point := (physicalFloat edge.midpoint.1, physicalFloat edge.midpoint.2)
+    let (owner, neighbor) := sides f
+    let mid := point f
     let nodes : FaceNodes mesh.cells 1 :=
-      ⟨asSide record.owner (geometry.ownerSide f), mesh.native.interior[f].area, #v[point], #v[1]⟩
-    (nodes, asSide record.neighbor (geometry.neighborSide f))
-  let boundary : Values (FaceNodes mesh.cells 1) mesh.outside := Vector.ofFn fun f =>
-    let (owner, area) := mesh.native.boundary[f]
-    ⟨asSide owner (geometry.outsideSide f), area, #v[mesh.sampling[f]], #v[1]⟩
-  return ⟨interior, boundary⟩
+      ⟨owner, mesh.native.interior[f].area, #v[(physicalFloat mid.1, physicalFloat mid.2)], #v[1]⟩
+    (nodes, neighbor)
+  let boundary := Vector.ofFn fun f : Fin mesh.outside =>
+    ⟨outer f, mesh.native.boundary[f].2, #v[mesh.sampling[f]], #v[1]⟩
+  ⟨interior, boundary⟩
+
+/-- Both checked indexed geometries use the same point integration. Only
+the tensor route consults a chart side when choosing unequal samples. -/
+def PhysicalSites.indexedMidpoint (mesh : PhysicalMesh) : Except String (PhysicalSites mesh 1) := do
+  if let some polygons := mesh.polygonGeometry then
+    let geometry := polygons.checked
+    let asSide (cell : Fin mesh.cells) (edge : Nat) : Side mesh.cells :=
+      ⟨cell, .alongColumns, false, some edge⟩
+    return indexedPointSites mesh
+      (fun f =>
+        let record := mesh.exact.interior[f]
+        (asSide record.owner (geometry.interior f).1.val, asSide record.neighbor (geometry.interior f).2.val))
+      (fun f =>
+        let owner := mesh.exact.interior[f].owner
+        (polygonEdge polygons.vertices[owner] (geometry.interior f).1).midpoint)
+      (fun f => asSide mesh.exact.boundary[f].1 (geometry.exterior f).val)
+  let some quad := mesh.quadGeometry | throw "missing-physical-vertices"
+  let geometry := quad.checked
+  let asSide (cell : Fin mesh.cells) (edge : Fin 4) : Side mesh.cells :=
+    if edge.val % 2 == 0 then ⟨cell, .alongRows, edge.val == 2, none⟩
+    else ⟨cell, .alongColumns, edge.val == 1, none⟩
+  return indexedPointSites mesh
+    (fun f =>
+      let record := mesh.exact.interior[f]
+      (asSide record.owner (geometry.ownerSide f), asSide record.neighbor (geometry.neighborSide f)))
+    (fun f =>
+      let owner := mesh.exact.interior[f].owner
+      (edgeOf quad.vertices[owner].get (geometry.ownerSide f)).midpoint)
+    (fun f => asSide mesh.exact.boundary[f].1 (geometry.outsideSide f))
 
 structure PhysicalSamples (S : Type) (q : Nat) where
   columns : Array (Values (HighOrderNative.Samples S) q)
@@ -142,6 +164,11 @@ def liftFirstSamples {n : Nat} (dimension : Nat) (u : Cells Float n) :
     PhysicalSamples (CartesianEuler.State Float) 1 :=
   let groups := u.toArray.map fun mean => #v[⟨mean, none, mean⟩]
   ⟨groups, if dimension == 2 then groups else #[]⟩
+
+theorem first_order_face_trace_eq_mean {n : Nat} (u : Cells Float n) (side : Side n) :
+    (liftFirstSamples 2 u).trace side = .ok #v[u[side.cell]] := by
+  cases h : side.axis <;>
+    (simp [PhysicalSamples.trace, liftFirstSamples, h, side.cell.isLt]; rfl)
 
 def liftTensorSamples (lift : TensorLift) {q n : Nat}
     (rule : Values (Float × Float) q) (limit : Float → Float → Float) (epsilon : Float)

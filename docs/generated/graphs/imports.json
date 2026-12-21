@@ -3928,6 +3928,13 @@
       "path": "CaseFile/Indexed.lean"
     },
     {
+      "id": "CaseFile.IndexedTopology",
+      "label": "CaseFile.IndexedTopology",
+      "module": "CaseFile.IndexedTopology",
+      "layer": "Entry points",
+      "path": "CaseFile/IndexedTopology.lean"
+    },
+    {
       "id": "CaseFile.Mesh",
       "label": "CaseFile.Mesh",
       "module": "CaseFile.Mesh",
@@ -7116,7 +7123,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
-      "target": "CaseFile.Indexed",
+      "target": "CaseFile.IndexedTopology",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Entry points"
@@ -14717,6 +14724,20 @@
       "target_layer": "Entry points"
     },
     {
+      "source": "CaseFile.IndexedTopology",
+      "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CaseFile.IndexedTopology",
+      "target": "CaseFile.Indexed",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
       "source": "CaseFile.Mesh",
       "target": "CaseFile.Schema",
       "kind": "import",
@@ -15313,7 +15334,7 @@
     },
     {
       "source": "FV2Main",
-      "target": "CaseFile.Indexed",
+      "target": "CaseFile.IndexedTopology",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"

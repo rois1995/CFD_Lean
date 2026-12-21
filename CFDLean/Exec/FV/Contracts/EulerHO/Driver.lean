@@ -21,7 +21,7 @@ private def failure (profile : StageProfile) (reason : String) (extra : List (St
     if reason.startsWith "interval-inconclusive" ||
         ["wave-bound-vacuum-inconclusive", "speed-rounding-inconclusive"].contains reason then
       ("inconclusive", 3)
-    else if ["report-limit", "physical-step-scope", "wave-bound-pressure-budget"].contains reason ||
+    else if ["report-limit", "polygon-geometry-scope", "physical-step-scope", "wave-bound-pressure-budget"].contains reason ||
         (profile == .spatial && ["physical-mesh-scope", "f9-spatial-chart-scope"].contains reason) then
       ("resource-exhausted", 4)
     else ("refused", 2)

@@ -30,7 +30,7 @@ OVERLAP = (
       ) for limiter in limiters),
 )
 SHAPES = tuple(product((1, 2), ("ssprk2", "ssprk3"), ("epo", "check")))
-POLYGONS = {"triangle": "shape", "trapezoid": "invalid-boundary-cell"}
+POLYGONS = ("triangle", "trapezoid")
 
 
 def shape_name(dimension, method, correction):
@@ -39,7 +39,8 @@ def shape_name(dimension, method, correction):
 
 def names():
     return (*OVERLAP, *(shape_name(*row) for row in SHAPES),
-            *(f"f9-compact-check-alias-{d}d" for d in (1, 2)))
+            *(f"f9-compact-check-alias-{d}d" for d in (1, 2)),
+            *(f"f9-polygon-legacy-{shape}" for shape in POLYGONS))
 
 
 def compact_name(name):
@@ -62,7 +63,12 @@ def stage_cases(cases):
         del case["scheme"]["correction"]
         case["scheme"]["invariant_domain"] = {"mode": "check"}
         (cases/f"f9-compact-check-alias-{dimension}d.json").write_bytes(canonical(case))
-    for name in (*names(), *(f"legacy-shape-{shape}" for shape in POLYGONS)):
+    for shape in POLYGONS:
+        case = json.loads((cases/f"legacy-shape-{shape}.json").read_bytes())
+        case["time"].update(dt=1/4096, cfl_max=1/8)
+        case["evidence"] = {"kind": "f9-stage-v1"}
+        (cases/f"f9-polygon-legacy-{shape}.json").write_bytes(canonical(case))
+    for name in names():
         case = json.loads((cases/f"{name}.json").read_bytes())
         case["evidence"] = {"kind": KIND}
         (cases/f"{compact_name(name)}.json").write_bytes(canonical(case))
@@ -209,20 +215,3 @@ def check_install(install, target):
             "row_kinds": sorted({(row["kind"], "epo_stage_checks" in row)
                                  for step in body["steps"] for row in step["stages"]}),
         }))
-
-    for shape, reason in POLYGONS.items():
-        name = f"legacy-shape-{shape}"
-        ordinary_path = fixtures/f"{name}.json"
-        config = json.loads(ordinary_path.read_bytes())
-        work = target/name
-        work.mkdir()
-        ordinary_path = work/"ordinary.json"
-        ordinary_path.write_bytes(canonical(config | {"evidence": {"kind": "f9-stage-v1"}}))
-        refused = []
-        for case, kind in ((ordinary_path, "f9-stage-v1"), (fixtures/f"{compact_name(name)}.json", KIND)):
-            output = work/kind
-            result = invoke(install/"bin/fv2d", work, case, "--output", output, status=2)
-            assert (result["kind"], result["status"], result["reason"]) == (kind, "refused", reason)
-            assert not (output/"f9-trace.json").exists()
-            refused.append(result | {"case_sha256": digest_path(case), "executable_sha256": binary_digests[2]})
-        (work/"receipt.json").write_bytes(canonical(refused))

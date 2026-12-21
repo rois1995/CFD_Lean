@@ -1213,6 +1213,27 @@
       ]
     },
     {
+      "id": "euler_checked_indexed_polygons",
+      "label": "Checked first-order polygonal Euler stages and replay",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "F9",
+          "type": "milestones",
+          "status": "candidate",
+          "paths": [
+            "specifications/CONTRACTS-FV-EULER-HO-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "docs/guides/f9-euler-stages.md",
+        "specifications/CONTRACTS-FV-EULER-HO-indexed-first-order.md"
+      ]
+    },
+    {
       "id": "future",
       "label": "Future refinement and backends",
       "parent": "cfd_lean",
@@ -1757,6 +1778,11 @@
     {
       "source": "multidimensional",
       "target": "euler_physical_boundaries",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "euler_checked_indexed_polygons",
       "kind": "contains"
     },
     {

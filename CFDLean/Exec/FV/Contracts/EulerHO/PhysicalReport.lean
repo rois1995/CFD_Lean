@@ -38,7 +38,9 @@ def musclClosureJson (columns : BoundedReconstruction.NormalLine)
   #[axis .alongColumns columns, rows.bind (axis .alongRows)].filterMap id
 
 private def siteJson {n : Nat} (site : Side n) : Json :=
-  Json.mkObj [("cell", toJson site.cell.val), ("axis", toJson (axisName site.axis)),
+  match site.polygonEdge with
+  | some edge => Json.mkObj [("cell", toJson site.cell.val), ("edge", toJson edge)]
+  | none => Json.mkObj [("cell", toJson site.cell.val), ("axis", toJson (axisName site.axis)),
     ("upper", toJson site.upper)]
 
 private def nodeJson {n q : Nat} (geometry : FaceNodes n q) (j : Fin q) : List (String × Json) :=

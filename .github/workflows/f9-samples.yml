@@ -14,6 +14,8 @@ on:
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
       - 'CaseFile/**'
       - 'cases/f9/**'
+      - 'benchmarks/fv2d/f9-copy-owner-stage-parity.json'
+      - 'benchmarks/fv2d/f9-polygon-legacy-controls.json'
       - 'FVMain.lean'
       - 'FV2Main.lean'
       - 'FV1DUnifiedDriver.lean'
@@ -32,6 +34,8 @@ on:
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
       - 'CaseFile/**'
       - 'cases/f9/**'
+      - 'benchmarks/fv2d/f9-copy-owner-stage-parity.json'
+      - 'benchmarks/fv2d/f9-polygon-legacy-controls.json'
       - 'FVMain.lean'
       - 'FV2Main.lean'
       - 'FV1DUnifiedDriver.lean'
@@ -71,6 +75,7 @@ jobs:
             test_verify.AuditChecks.test_f9a_quadrature_projection_requires_exact_bytes_blob_imports_and_ancestry \
             test_verify.AuditChecks.test_f9a_transparency_requires_reviewed_blob_and_ancestry \
             test_verify.AuditChecks.test_f9_spatial_entry_projection_requires_exact_bytes_and_ancestry \
+            test_verify.AuditChecks.test_f9_indexed_topology_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_compiled_entry_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_planner_projection_requires_exact_bytes_and_ancestry
@@ -93,41 +98,126 @@ jobs:
             sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
               sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true "scripts/$fixture.lean"
           done
-      - name: Build and verify the installed F9 stage routes
+      - name: Build the installed F9 stage routes
         env:
           LEAN_NUM_THREADS: 2
           CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-          CANDIDATE_BRANCH: ${{ github.head_ref }}
         run: |
           git merge-base --is-ancestor "$CANDIDATE_HEAD" HEAD
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail fv1d fv2d
           product="$RUNNER_TEMP/f9-product"
-          receipts="$RUNNER_TEMP/f9-receipts"
           python3 scripts/check_f9_installed.py --stage "$product"
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$product/revision.txt"
+          sha256sum "$product/bin/fv1d" "$product/bin/fv2d" | sed "s|  $product/|  |" > "$product/BINARIES.SHA256"
+          printf '%s\n' 'Unsigned CI test package. Not for distribution.' > "$product/NOTICE"
+          tar -C "$product" -cf "$RUNNER_TEMP/f9-ci-product.tar" .
+      - name: Upload the unsigned F9 test package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}/f9-ci-product.tar
+          if-no-files-found: error
+      - name: Verify the installed core and spatial routes
+        run: |
+          product="$RUNNER_TEMP/f9-product"
+          receipts="$RUNNER_TEMP/f9-receipts"
           mkdir "$receipts"
-          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
+          cp "$product/revision.txt" "$receipts/revision.txt"
           sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
-            sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts"
+            sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts" --group core
           sudo systemd-run --scope --quiet -p MemoryMax=8192M -p MemorySwapMax=0 \
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_spatial.py --install "$product" --evidence "$receipts/spatial"
-          options=()
-          if [[ "$CANDIDATE_BRANCH" == feat/f09-integrate ]]; then options+=(--require-complete); fi
-          PYTHONPATH=scripts python3 .github/scripts/f9_native_inventory.py . "$receipts" --install "$product" "${options[@]}" > "$receipts/selector-coverage.json"
-      - name: Upload the installed stage receipts
+      - name: Upload the installed core stage receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: f9-installed-stage-receipts
+          name: f9-installed-stage-core
+          path: ${{ runner.temp }}/f9-receipts/
+          if-no-files-found: warn
+
+  first-order:
+    name: Installed Euler first order / ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    needs: samples
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [physical, triangular, nonaffine, mixed]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}
+      - name: Replay the installed stage routes for this geometry
+        env:
+          GROUP: ${{ matrix.group }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          product="$RUNNER_TEMP/f9-product"
+          receipts="$RUNNER_TEMP/f9-receipts"
+          mkdir "$product" "$receipts"
+          tar -xf "$RUNNER_TEMP/f9-ci-product.tar" -C "$product"
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
+          cmp "$product/revision.txt" "$receipts/revision.txt"
+          (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
+          sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
+            sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts" --group "$GROUP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: f9-installed-stage-${{ matrix.group }}
+          path: ${{ runner.temp }}/f9-receipts/
+          if-no-files-found: warn
+
+  coverage:
+    name: F9 installed composition coverage
+    runs-on: ubuntu-latest
+    needs: [samples, first-order]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: f9-installed-stage-*
+          path: ${{ runner.temp }}/f9-groups
+      - name: Check tuple and refusal coverage against the compiled routes
+        env:
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CANDIDATE_BRANCH: ${{ github.head_ref }}
+        run: |
+          product="$RUNNER_TEMP/f9-product"
+          receipts="$RUNNER_TEMP/f9-receipts"
+          mkdir "$product" "$receipts"
+          tar -xf "$RUNNER_TEMP/f9-ci-product.tar" -C "$product"
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
+          cmp "$product/revision.txt" "$receipts/revision.txt"
+          (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
+          for group in core physical triangular nonaffine mixed; do
+            part="$RUNNER_TEMP/f9-groups/f9-installed-stage-$group"
+            cmp "$receipts/revision.txt" "$part/revision.txt"
+            cp -a "$part/." "$receipts"
+          done
+          options=()
+          if [[ "$CANDIDATE_BRANCH" == feat/f09-integrate ]]; then options+=(--require-complete); fi
+          PYTHONPATH=scripts python3 .github/scripts/f9_native_inventory.py . "$receipts" --install "$product" "${options[@]}" > "$receipts/selector-coverage.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: f9-installed-composition-receipt
           path: |
             ${{ runner.temp }}/f9-receipts/revision.txt
             ${{ runner.temp }}/f9-receipts/selector-coverage.json
-            ${{ runner.temp }}/f9-receipts/**/receipt.json
-            ${{ runner.temp }}/f9-receipts/selector-refusals/*.json
-            ${{ runner.temp }}/f9-receipts/muscl-closure-refusals/*.json
-            ${{ runner.temp }}/f9-receipts/speed-domain-refusals/*.json
-            ${{ runner.temp }}/f9-receipts/legacy-shapes/**/*.json
-            ${{ runner.temp }}/f9-product/share/cfdlean/f9/*.json
-            ${{ runner.temp }}/f9-receipts/spatial/overlap-*.json
-            ${{ runner.temp }}/f9-receipts/**/f9-trace.json
           if-no-files-found: warn

@@ -321,7 +321,7 @@ def check_legacy_shapes(install, target):
         configuration = json.loads(case.read_bytes())
         configuration["evidence"] = {"kind":"f9-stage-v1"}
         refused = {}
-        for method in ("first-order","muscl","weno-js5"):
+        for method in ("muscl","weno-js5"):
             configuration["scheme"]["reconstruction"] = method
             invalid = work/f"{method}.json"
             invalid.write_bytes(canonical(configuration))

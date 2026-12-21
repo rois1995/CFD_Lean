@@ -3374,6 +3374,12 @@
       <data key="node_module">CaseFile.Indexed</data>
       <data key="node_path">CaseFile/Indexed.lean</data>
     </node>
+    <node id="CaseFile.IndexedTopology">
+      <data key="node_label">CaseFile.IndexedTopology</data>
+      <data key="node_layer">Entry points</data>
+      <data key="node_module">CaseFile.IndexedTopology</data>
+      <data key="node_path">CaseFile/IndexedTopology.lean</data>
+    </node>
     <node id="CaseFile.Mesh">
       <data key="node_label">CaseFile.Mesh</data>
       <data key="node_layer">Entry points</data>
@@ -5779,7 +5785,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" target="CaseFile.Indexed">
+    <edge source="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" target="CaseFile.IndexedTopology">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Entry points</data>
@@ -11209,6 +11215,16 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
+    <edge source="CaseFile.IndexedTopology" target="CFDLean.Exec.FV.Indexed2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CaseFile.IndexedTopology" target="CaseFile.Indexed">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
     <edge source="CaseFile.Mesh" target="CaseFile.Schema">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -11634,7 +11650,7 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FV2Main" target="CaseFile.Indexed">
+    <edge source="FV2Main" target="CaseFile.IndexedTopology">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>

@@ -146,7 +146,11 @@ def decodePhysicalStageWith (dimension : Nat) (profile : StageProfile) (json : J
     "initial_condition", "boundary_condition", "scheme", "time", "evidence", "measurement"]
   let kind ← physicalStageKind root profile
   if profile == .spatial && dimension != 2 then throw "f9-spatial-requires-indexed-plane"
-  let header ← EulerBoundary.decodePhysicalHeaderWithLimit dimension root kind profile.indexedLimit
+  let firstOrder := (root.get? "scheme" >>= fun raw =>
+    (raw.getObjVal? "reconstruction" >>= Json.getStr?).toOption) == some "first-order"
+  let header ← if profile != .spatial && firstOrder then
+    EulerBoundary.decodeFirstOrderStageHeader dimension root kind profile.indexedLimit
+  else EulerBoundary.decodePhysicalHeaderWithLimit dimension root kind profile.indexedLimit
   let scheme ← decodeSchemeOptions (← root.req "scheme")
   let (method, schedule) ← decodeSchedule (← root.req "time")
   if profile == .spatial then

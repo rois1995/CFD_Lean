@@ -102,7 +102,21 @@ exhausted the ordinary report limit at steps 50 and 41 respectively.
 EPO WENO-JS5 and strict WENO blend exhausted the limit at steps 20
 and 28 of their requested 32 steps. Later halvings following those
 resource failures were not attempted in that ordinary report.
-The 8×8 equal-time obligation remains open. On the separate
+On the original 8×8 cases, the compact evidence verified both 32
+and 64 steps to physical time 1/8 for every correction and reconstruction.
+The differences below satisfy the previously frozen threshold.
+
+| Correction and reconstruction | Final density pair difference | One tenth of the spatial scale | 64-step capture / replay (s) | Report bytes |
+| --- | ---: | ---: | ---: | ---: |
+| EPO MUSCL | 4.656901e-6 | 1.282284e-3 | 256.65 / 259.59 | 11,946,081 |
+| EPO WENO-JS5 | 6.767777e-6 | 3.236961e-4 | 973.44 / 1007.54 | 11,946,811 |
+| Strict blend MUSCL | 7.724544e-8 | 5.907163e-3 | 1036.08 / 1094.69 | 9,869,096 |
+| Strict blend WENO-JS5 | 4.628749e-6 | 5.885249e-3 | 1221.93 / 1246.06 | 9,867,635 |
+
+Captured and replayed on fv2d SHA-256
+`608f19fc34093d4010c32dbb02b056ebf48957d90495dcece64183a69ac2c46a`
+with the original frozen cases and scale visits. The separate
+strict-blend spatial order requirement remains open. On the separate
 5×5 graded diagnostic these ordinary-profile pairs reached
 `t = 1/8` with 32 and 64 steps and verified.
 
@@ -135,6 +149,31 @@ The frozen 3240-second allocation threshold excluded both 128²
 runs. Projected capture and replay were 3324.50 and 3533.37 seconds
 for MUSCL and 3396.33 and 3316.92 seconds for WENO-JS5.
 The four-grid order criterion remains open for both schemes.
+
+## Checked first-order indexed geometry
+
+The checked polygon path captures triangular, nonaffine and mixed
+meshes with copy-owner and the compatible physical-v2 laws.
+An installed pilot exercised all 1,296 first-order selectors with
+both ordinary and compact traces. Each overlap compared the full
+regenerated visit digest. The final proof-native binary preserved the
+96 archived rectangular and sheared ordinary trace bodies exactly
+after substituting its executable digest and recomputing the envelope.
+On the same binary, all 16 historical schedule comparisons matched
+initial and step state words, dt, accumulated time and the CFL where
+the historical report exports it. For the tagged triangle the
+original historical benchmark is preserved at dt = 1/8. The F9 route
+refuses that dt with `stage-cfl-mismatch`. The matched accepted
+prescribed comparison used dt = 1/4096.
+
+A valid cyclic quadrilateral passed with identical state words,
+face transfers, face rates and schedule to its canonical counterpart.
+The geometry controls distinguish patched centres, oriented
+incidences, missing coverage, ambiguous edges, crossings and nested
+cells. The 256-vertex and 4,096-vertex resource cases completed
+capture and replay under the case deadline and memory cap. The
+over-limit test rejects a different polygon budget outcome from
+the predecode case byte limit.
 
 ## Physical branches and refusal controls
 
