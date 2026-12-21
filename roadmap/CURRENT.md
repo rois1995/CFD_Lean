@@ -153,7 +153,7 @@ Cumulative acceptance and release are pending.
 | Candidate route | Installed evidence and remaining coverage |
 | --- | --- |
 | `fv1d` Euler line and `fv2d` affine quadrilaterals | `f9-stage-v1` captures and replays performed MUSCL and WENO-JS5 stages on selected periodic and physical cases. The reports include stage clocks, sample data, applied transfers and signed boundary accounting. The integrated tuple checker derives exercised routes from native receipts. Complete applicable tuple coverage remains open. |
-| `fv1d` periodic Euler first order | Installed controls exercise implicit uniform, explicit equal and graded widths with all four speed routes, all three tableaux and all four schedule forms. Each replay refuses a changed stage clock. |
+| Periodic Euler first order | Installed controls exercise implicit uniform, explicit equal and graded widths in `fv1d`, and rectangular or affine sheared grids in `fv2d`. All four speed routes, all three tableaux and all four schedule forms run on each geometry. Each replay refuses a changed stage clock. |
 | EPO and conservative face blend | Installed controls exercise both corrections in 1D and 2D. EPO met the frozen four-grid smooth-contact thresholds for MUSCL and WENO-JS5 in both dimensions, using the checked quadratic auxiliary closure for 2D MUSCL. The strict blend missed the frozen 1D thresholds and the 8×8 common-time refinements reached the ordinary report limit. [Campaign evidence](../reviews/CONTRACTS/FV-Euler-HO-Campaign.md). |
 | `fv2d --f9-spatial` | One prescribed Forward Euler visit on a validated affine chart with separate input and report limits. A packaged MUSCL/EPO case replays from an isolated installation. [Commands and scope](../docs/guides/f9-euler-stages.md). |
 

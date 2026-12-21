@@ -1,4 +1,4 @@
-"""Exercise the three periodic-line first-order geometry selectors on the installed driver."""
+"""Exercise the periodic first-order geometry selectors on both installed drivers."""
 
 import hashlib
 import json
@@ -19,7 +19,9 @@ GRADINGS = {
     "periodic-line-equal-widths": {"kind": "widths", "values": [1/8] * 8},
     "periodic-line-graded": {"kind": "widths", "values": [w/16 for w in (1, 2, 2, 3, 1, 2, 2, 3)]},
 }
-ROWS = sorted(product(GRADINGS, POLICIES, LABELS, SCHEDULES))
+PLANAR = {"periodic-cartesian": (0, "rectangle", "x+y"),
+          "periodic-sheared": (1/4, "sheared-quad", "x+3*y/4")}
+ROWS = sorted(product(GRADINGS.keys() | PLANAR.keys(), POLICIES, LABELS, SCHEDULES))
 
 
 def name_for(geometry, speed, integrator, schedule):
@@ -27,12 +29,19 @@ def name_for(geometry, speed, integrator, schedule):
 
 
 def stage_cases(cases):
-    template = (cases/"f9-periodic-line.json").read_bytes()
+    line = (cases/"f9-periodic-line.json").read_bytes()
+    plane = (cases/"f9-periodic-affine.json").read_bytes()
     for geometry, speed, integrator, schedule in ROWS:
-        case = json.loads(template)
+        case = json.loads(line if geometry in GRADINGS else plane)
         case.pop("exact_solution")
-        case["mesh"]["grading"] = GRADINGS[geometry]
-        case["initial_condition"]["pressure"] = "1+cos(2*pi*x)/64"
+        if geometry in GRADINGS:
+            case["mesh"]["grading"] = GRADINGS[geometry]
+            case["initial_condition"]["pressure"] = "1+cos(2*pi*x)/64"
+        else:
+            shear, _, phase = PLANAR[geometry]
+            case["mesh"]["shear"] = shear
+            case["initial_condition"]["density"] = f"1+sin(2*pi*({phase}))/16"
+            case["initial_condition"]["pressure"] = f"1+cos(2*pi*({phase}))/64"
         case["scheme"] = {"reconstruction": "first-order"}
         if speed != "legacy":
             case["scheme"]["rusanov_speed"] = speed
@@ -41,15 +50,17 @@ def stage_cases(cases):
 
 
 def check_install(install, target):
-    binary = install/"bin/fv1d"
-    executable_sha = digest_path(binary)
+    binaries = {d: install/"bin"/f"fv{d}d" for d in (1, 2)}
+    executable_sha = {d: digest_path(path) for d, path in binaries.items()}
     for geometry, speed, integrator, schedule in ROWS:
         name = name_for(geometry, speed, integrator, schedule)
         case_path = install/"share/cfdlean/f9"/f"{name}.json"
         case = json.loads(case_path.read_bytes())
+        dimension = case["schema_version"]
+        shape = "segment" if geometry in GRADINGS else PLANAR[geometry][1]
         work = target/name
         work.mkdir(parents=True)
-        run = partial(invoke, binary, work, case_path, deadline=monotonic()+600)
+        run = partial(invoke, binaries[dimension], work, case_path, deadline=monotonic()+600)
         output = work/"run"
         assert run("--output", output)["status"] == "complete"
         assert run("--f9-verify", output)["status"] == "verified"
@@ -57,7 +68,7 @@ def check_install(install, target):
         original = native.read_bytes()
         trace = json.loads(original)
         body = trace["run"]
-        expected = f"euler.{geometry}.segment.periodic.rusanov.first-order.na.legacy.{speed}.{integrator}.{schedule}.f9-stage-v1"
+        expected = f"euler.{geometry}.{shape}.periodic.rusanov.first-order.na.legacy.{speed}.{integrator}.{schedule}.f9-stage-v1"
         keys = executed_keys(case, trace, decoded)
         assert keys == [expected]
         check_clocks(case, body)
@@ -74,7 +85,7 @@ def check_install(install, target):
             assert run("--f9-verify", output, status=2)["reason"] == "f9-stage-ledger-mismatch"
         finally:
             native.write_bytes(original)
-        receipt = {"case": name, "case_sha256": digest_path(case_path), "executable_sha256": executable_sha,
+        receipt = {"case": name, "case_sha256": digest_path(case_path), "executable_sha256": executable_sha[dimension],
                    "trace_sha256": original_sha, "executed_selectors": keys,
                    "checked_controls": ["realized-transfer", "stage-clock", "changed-trace-word"]}
         (work/"receipt.json").write_bytes(canonical(receipt))

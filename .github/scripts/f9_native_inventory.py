@@ -107,7 +107,7 @@ def missing_controls(expected, observed):
 
 
 def periodic_first_order_gaps(expected, observed):
-    family = (key for key in expected if key.startswith("euler.periodic-line") and
+    family = (key for key in expected if key.startswith("euler.periodic-") and
               ".rusanov.first-order." in key)
     return sorted(key for key in family if expected[key] - observed.get(key, set()))
 

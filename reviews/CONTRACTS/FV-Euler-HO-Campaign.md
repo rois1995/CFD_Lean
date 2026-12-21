@@ -150,13 +150,16 @@ dimension. The independent face oracle recalculates the integrated
 transfer, the cell CFL contribution and the signed bound using the
 speed actually used. It checks refusal at gamma 7/4 on the
 wave-bound and greedy routes. The consolidated suite and the
-periodic first-order line matrix exercise 395 of 61,872 positive
-keys with a common installation. All 144 first-order line keys
-pass their transfer, clock and altered-trace controls. Cases use
-eight cells with implicit uniform, explicit equal or graded widths,
-all four speed routes, all three tableaux and all four time schedules.
-The installed sizing pilot took 240 seconds in total, including
-capture, positive replay and the refused clock mutation.
+periodic first-order matrix exercise 491 of 61,872 positive keys
+with a common installation. All 240 periodic first-order keys pass
+their transfer, clock and altered-trace controls. Cases use eight
+line cells with implicit uniform, explicit equal or graded widths,
+and 8×8 periodic Cartesian or sheared grids in the plane.
+Each geometry exercises all four speed routes, all three tableaux
+and all four time schedules. The line pilot took 240 seconds in
+total for capture, positive replay and the refused clock mutation.
+The planar pilot used two workers, with 932 seconds of summed
+per-case wall time and a maximum of 28.2 seconds per case.
 The installed controls exercised 38 of the 43 explicit refusal keys.
 The historical shock-window refusal applies to the line and the
 invalid affine chart refusal applies to the plane.
