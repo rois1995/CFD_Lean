@@ -190,6 +190,7 @@ def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
     from check_f9_blend import stage_cases as stage_blend_cases
     from check_f9_boundary_routes import stage_cases as stage_boundary_cases
+    from check_f9_compact import stage_cases as stage_compact_cases
     from check_f9_epo import EPO_CASES, stage_cases
     from check_f9_muscl_closure import stage_cases as stage_closure_cases
     from check_f9_periodic_first_order import stage_cases as stage_periodic_first_order_cases
@@ -215,6 +216,7 @@ def stage(destination, binaries):
     stage_periodic_first_order_cases(cases)
     stage_clock_cases(cases)
     stage_speed_cases(cases)
+    stage_compact_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
@@ -238,6 +240,7 @@ def check_install(install, target):
     from check_f9_blend import check_install as check_blend
     from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
     from check_f9_boundary_routes import check_legacy_shapes
+    from check_f9_compact import check_install as check_compact
     from check_f9_epo import check_install as check_epo
     from check_f9_muscl_closure import check_install as check_closure
     from check_f9_periodic_first_order import check_install as check_periodic_first_order
@@ -349,6 +352,7 @@ def check_install(install, target):
                         "executable_sha256": digest_path(binary), "case": key})
         (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
         print(json.dumps(receipt))
+    check_compact(install, target / "compact")
 
 
 if __name__ == "__main__":

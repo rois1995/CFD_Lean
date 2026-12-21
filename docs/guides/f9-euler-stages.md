@@ -57,6 +57,38 @@ The historical physical profile uses `euler-physical-v1` and
 for its guarantees and measurement-window controls. Its empirical and
 certified evidence strings retain their historical dispatch.
 
+## Compact stage traces
+
+Select `evidence.kind = "f9-stage-compact-v1"` for a smaller trace
+with the same Euler stage calculation. Both drivers capture and
+replay it using the ordinary commands. The compact trace retains
+the actual step and stage clocks, states, cell rates, oriented
+transfers and signed ledgers. Every visit also binds the canonical
+bytes of its full ordinary record. Replay recalculates those
+records with the same executable.
+
+```sh
+case1="$prefix/share/cfdlean/f9/f9-compact-shape-1d-ssprk3-epo-compact.json"
+"$prefix/bin/fv1d" --case "$case1" --output run-compact
+"$prefix/bin/fv1d" --case "$case1" --f9-verify run-compact
+"$prefix/bin/fv1d" --case "$case1" --f9-verify run-compact --f9-expand-step 0 --output view-step
+```
+
+The verifier reports `kind: "f9-stage-compact-v1"`,
+`level: "binary64-replay"` and `status: "verified"`. Expansion
+replays the entire compact trace and writes
+`view-step/f9-expanded-step.json` only after successful verification.
+It binds the complete ordinary step to the verified trace, case
+and executable. Step indices start at zero and use ASCII decimal
+digits without leading zeros. Trying an index equal to the step
+count gives exit 2 with `f9-expand-step-out-of-range`.
+
+The limit is 64 MiB of JSON plus its one terminating newline for
+each file. Use the ordinary profile for full-run limiter and
+degradation diagnostics. Compact traces support comparing final
+densities at a common physical time and inspecting a verified
+individual step. [Frozen format and limits](../../specifications/CONTRACTS-FV-EULER-HO-compact-stage.md).
+
 ## EPO radial correction
 
 Select `scheme.correction = "epo"` with MUSCL or WENO-JS5. The same

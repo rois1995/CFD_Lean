@@ -14,7 +14,7 @@ def selected : String → Bool := stageCaseSelected
 private def caseLimit : Nat := 64 * 1024 * 1024
 
 /-- Capture persists the minified bytes and a single LF. -/
-def captureFits (diskLimit payloadBytes : Nat) : Bool := payloadBytes + 1 ≤ diskLimit
+def captureFits (diskLimit payloadBytes : Nat) : Bool := withinStageLimit diskLimit payloadBytes
 
 private def failure (profile : StageProfile) (reason : String) (extra : List (String × Json)) : IO UInt32 := do
   let (status, code) :=
@@ -47,15 +47,15 @@ private def prepare (bytes : ByteArray) : Except String Json := do
 
 private def execute (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     (gauss : FaceIntegration 3) (dimension : Nat) (profile : StageProfile)
-    (json : Json) : Except PhysicalRunFailure Json := do
+    (json : Json) (expansion : Option Nat := none) : Except PhysicalRunFailure StageRun := do
   let refuse (reason : String) : PhysicalRunFailure := ⟨0, ⟨{ reason }, 0, none, false⟩⟩
   if profile == .spatial && (dimension != 2 || !(json.getObjVal? "boundary_condition").isOk) then
     throw (refuse "f9-spatial-requires-indexed-plane")
   if (json.getObjVal? "boundary_condition").isOk then
     let config ← (decodePhysicalStageWith dimension profile json).mapError fun reason => ⟨0, ⟨{ reason }, 0, none, false⟩⟩
-    runPhysical config gauss
+    runPhysical { config with expansion } gauss
   else
-    runPeriodic readPlanar dimension json gauss
+    runPeriodic readPlanar dimension json gauss profile expansion
 
 private def report (profile : StageProfile) (run : Json) (caseSha binarySha : String) : Json :=
   let payload := (run.setObjVal! "case_sha256" (toJson caseSha)).setObjVal!
@@ -73,14 +73,17 @@ private def generateProfile (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.P
   let config ← match prepare bytes with
     | .error reason => return ← refuse reason
     | .ok options => pure options
-  if profile == .stage && studyEvidence config then return ← refuse "f9-spatial-requires-command"
-  unless studyEvidence config == (profile == .spatial) do return ← refuse "f9-report-schema"
+  let selected := requestedStageProfile config
+  if profile == .stage && selected == .spatial then return ← refuse "f9-spatial-requires-command"
+  let profile := if profile == .stage then selected else profile
+  let refuse reason := failure profile reason []
+  unless profile == selected do return ← refuse "f9-report-schema"
   try
     let binarySha ← F7Driver.binaryDigest
     let body ← match execute readPlanar gauss dimension profile config with
       | .error error => return ← runFailure profile error
       | .ok body => pure body
-    let trace := report profile body (CaseFile.Sha256.hash bytes) binarySha
+    let trace := report profile body.body (CaseFile.Sha256.hash bytes) binarySha
     unless captureFits profile.diskLimit trace.compress.utf8ByteSize do return ← refuse "report-limit"
     let path ← F8Driver.writeCaptureAt (captureFile options.directory) trace
     IO.println (Json.mkObj [
@@ -110,14 +113,16 @@ theorem _root_.CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound
   · simp [verifyEulerHOReport, same] at accepted
 
 private def verifyWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
-    (gauss : FaceIntegration 3) (dimension : Nat) (file directory : FilePath) : IO UInt32 := do
+    (gauss : FaceIntegration 3) (dimension : Nat) (file directory : FilePath)
+    (expansion : Option (Nat × FilePath) := none) : IO UInt32 := do
   let bytes ← try F8Driver.readBounded file caseLimit catch error =>
     return ← failure .stage "f9-replay-error" [("detail", toJson (toString error))]
   let config ← match prepare bytes with
     | .error reason => return ← fail reason
     | .ok options => pure options
-  let profile := if studyEvidence config then StageProfile.spatial else .stage
+  let profile := requestedStageProfile config
   let refuse reason := failure profile reason []
+  if expansion.isSome && profile != .compact then return ← refuse "f9-expand-requires-compact"
   if profile == .spatial && dimension != 2 then return ← refuse "f9-spatial-requires-indexed-plane"
   try
     let input ← F8Driver.readBounded (captureFile directory) profile.diskLimit
@@ -140,11 +145,25 @@ private def verifyWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar
     let caseSha := CaseFile.Sha256.hash bytes
     unless (run.getObjVal? "case_sha256").toOption == some (toJson caseSha) do
       return ← refuse "case-mismatch"
-    let body ← match execute readPlanar gauss dimension profile config with
+    if let some (index, _) := expansion then
+      let steps := ((run.getObjVal? "steps").bind Json.getArr?).toOption.getD #[]
+      unless index < steps.size do return ← refuse "f9-expand-step-out-of-range"
+    let body ← match execute readPlanar gauss dimension profile config (expansion.map Prod.fst) with
       | .error error => return ← runFailure profile error
       | .ok body => pure body
-    if let .error reason := verifyEulerHOReport profile body observed caseSha binarySha then
+    if let .error reason := verifyEulerHOReport profile body.body observed caseSha binarySha then
       return ← refuse reason
+    if let some (index, output) := expansion then
+      let some step := body.expandedStep | return ← refuse "f9-expand-step-out-of-range"
+      let expanded := Json.mkObj [
+        ("schema_version", toJson (1 : Nat)), ("kind", toJson "f9-stage-expanded-v1"),
+        ("level", toJson "binary64-replay"), ("guarantee", toJson false),
+        ("trace_sha256", (observed.getObjVal? "trace_sha256").toOption.getD .null),
+        ("case_sha256", toJson caseSha), ("executable_sha256", toJson binarySha),
+        ("step_index", toJson index), ("step", step),
+        ("step_sha256", toJson (CaseFile.Sha256.hash step.compress.toUTF8))]
+      unless captureFits profile.diskLimit expanded.compress.utf8ByteSize do return ← refuse "report-limit"
+      let _ ← F8Driver.writeCaptureAt (output / "f9-expanded-step.json") expanded
     IO.println (Json.mkObj [
       ("schema_version", toJson (1 : Nat)), ("kind", toJson profile.evidence), ("status", toJson "verified"),
       ("guarantee", toJson false), ("level", toJson "binary64-replay")]).compress
@@ -152,12 +171,25 @@ private def verifyWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar
   catch error =>
     failure profile "f9-replay-error" [("detail", toJson (toString error))]
 
+def expansionIndex (text : String) : Option Nat :=
+  if text == "0" then some 0
+  else match text.toList with
+    | first :: rest =>
+      if '1' ≤ first && first ≤ '9' && rest.all (fun c => '0' ≤ c && c ≤ '9') then text.toNat?
+      else none
+    | [] => none
+
 def commandWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     (gauss : FaceIntegration 3) (dimension : Nat) (args : List String) : IO UInt32 :=
   match args with
   | ["--case", file, "--f9-verify", dir] | ["--f9-verify", dir, "--case", file] =>
     if file.startsWith "--" || dir.startsWith "--" then fail "incompatible-options"
     else verifyWith readPlanar gauss dimension ⟨file⟩ ⟨dir⟩
+  | ["--case", file, "--f9-verify", dir, "--f9-expand-step", index, "--output", output] => do
+    if file.startsWith "--" || dir.startsWith "--" || output.startsWith "--" then
+      return ← fail "incompatible-options"
+    let some index := expansionIndex index | return ← fail "invalid-f9-expand-index"
+    verifyWith readPlanar gauss dimension ⟨file⟩ ⟨dir⟩ (some (index, ⟨output⟩))
   | _ => fail "incompatible-options"
 
 private def productionReadPlanar (root : CaseFile.Obj) : CaseFile.D CaseFile.Planar.Case :=

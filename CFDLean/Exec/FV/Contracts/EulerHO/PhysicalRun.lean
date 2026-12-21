@@ -61,6 +61,36 @@ private def preparedRate {n : Nat} (rates : Values Float n) : Float :=
   if rates.toArray.all (fun r => r.isFinite && 0 ≤ r) then (CFDLean.Exec.FV.maximumCellRate rates).1
   else (0 : Float) / 0
 
+structure StageRun where
+  body : Json
+  expandedStep : Option Json
+
+/-- Project the already checked native visits and keep their original byte identities. -/
+def compactVisits (input output : Json) (visits : Array Json) : Except String (Array Json) := do
+  let mut previous := input
+  let mut projected := #[]
+  for row in visits do
+    let kind ← (← row.getObjVal? "kind").getStr?
+    let next ← row.getObjVal? "output_words"
+    let base := [("label", ← row.getObjVal? "label"), ("kind", toJson kind), ("output_words", next),
+      ("regenerated_stage_sha256", toJson (CaseFile.Sha256.hash row.compress.toUTF8))]
+    let fields ← match kind with
+      | "forward" => do
+        unless (← row.getObjVal? "input_words") == previous do throw "f9-compact-state-link"
+        let kept ← ["time_word", "cell_rate_words", "mean_entropy_ledger"].mapM fun key => do
+          return (key, ← row.getObjVal? key)
+        let faces ← ["interior", "boundary"].mapM fun key => do
+          let values ← (← row.getObjVal? key).getArr?
+          return (key, .arr (← values.mapM (·.getObjVal? "transfer_words")))
+        pure (kept ++ faces)
+      | "blend" =>
+        pure ((row.getObjVal? "epo_stage_checks").toOption.toList.map ("epo_stage_checks", ·))
+      | _ => throw "f9-compact-visit-kind"
+    projected := projected.push (Json.mkObj (base ++ fields))
+    previous := next
+  unless previous == output do throw "f9-compact-state-link"
+  return projected
+
 def runScheduled {q : Nat} (requested : PhysicalOptions)
     (sites : PhysicalSites requested.config.mesh q)
     (lift : Cells Float requested.config.mesh.cells → Except String (PhysicalSamples NativeState q))
@@ -68,7 +98,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     (reference : Float → Except String (Option Json) := fun _ => .ok none)
     (epoRange : Option (EpoRange requested.config.mesh.cells) := none)
     (musclClosure : Array Json := #[]) :
-    Except PhysicalRunFailure Json := do
+    Except PhysicalRunFailure StageRun := do
   let c := requested.config
   let tableau := stageTableau (α := Float) requested.method
   let weights := tableauTransferWeights (stageTableau requested.method)
@@ -115,6 +145,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let mut time : Float := 0
   let mut log := #[]
   let mut totalBytes := 0
+  let mut expandedStep := none
   let count := plan.count.getD 256
   unless count ≤ 256 do throw (refuse "physical-step-scope")
   let adaptiveTarget := options.bind fun options =>
@@ -181,8 +212,16 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     let record := Json.mkObj [
       ("step", toJson i), ("time_word", toJson (CaseFile.word time)), ("dt_word", toJson (CaseFile.word dt)),
       ("next_time_word", toJson (CaseFile.word nextTime)), ("components", budget), ("stages", .arr stageRows)]
+    if requested.expansion == some i then
+      expandedStep := some record
+    let record ← if requested.profile == .compact then do
+      let stages ← (compactVisits (statesJson u) (statesJson out) stageRows).mapError fun reason =>
+        ⟨i, ⟨{ reason }, 0, none, false⟩⟩
+      pure (record.setObjVal! "stages" (.arr stages))
+    else pure record
     totalBytes := totalBytes + record.compress.utf8ByteSize
-    if totalBytes + 1 > requested.profile.diskLimit then throw ⟨i, ⟨{ reason := "report-limit" }, 0, none, false⟩⟩
+    unless withinStageLimit requested.profile.diskLimit totalBytes do
+      throw ⟨i, ⟨{ reason := "report-limit" }, 0, none, false⟩⟩
     log := log.push record
     u := out
     ledger := { nextLedger with visits := #[] }
@@ -213,10 +252,11 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     ("reference_line_faces", toJson (c.mesh.exactLineFaces.map toString)),
     ("initial_words", statesJson requested.initial), ("final_words", statesJson u),
     ("sampled_reference", exact.getD .null), ("steps", .arr log)]
-  return if musclClosure.isEmpty then body else body.setObjVal! "muscl_closure" (.arr musclClosure)
+  let body := if musclClosure.isEmpty then body else body.setObjVal! "muscl_closure" (.arr musclClosure)
+  return ⟨body, expandedStep⟩
 
 def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
-    Except PhysicalRunFailure Json := do
+    Except PhysicalRunFailure StageRun := do
   let c := requested.config
   match requested.scheme.reconstruction with
   | .firstOrder =>

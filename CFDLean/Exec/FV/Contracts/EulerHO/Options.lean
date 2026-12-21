@@ -85,24 +85,30 @@ def decodeSchedule (json : Json) : D (FV1D.TimeIntegrator × Schedule) := do
     return (← methodOf time.integrator, .cfl time)
 
 inductive StageProfile where
-  | stage | spatial
+  | stage | spatial | compact
   deriving BEq
 
 def StageProfile.evidence : StageProfile → String
   | .stage => "f9-stage-v1"
   | .spatial => "f9-spatial-v1"
+  | .compact => "f9-stage-compact-v1"
 
 def StageProfile.diskLimit : StageProfile → Nat
-  | .stage => EulerBoundary.reportCap + 1
+  | .stage | .compact => EulerBoundary.reportCap + 1
   | .spatial => 384 * 1024 * 1024
 
+def withinStageLimit (limit payloadBytes : Nat) : Bool :=
+  payloadBytes + 1 ≤ limit
+
 def StageProfile.indexedLimit : StageProfile → Nat
-  | .stage => 256
+  | .stage | .compact => 256
   | .spatial => 128 * 128
 
-def studyEvidence (json : Json) : Bool :=
-  ((json.getObjVal? "evidence").bind (·.getObjVal? "kind") |>.bind Json.getStr?).toOption
-    == some StageProfile.spatial.evidence
+def requestedStageProfile (json : Json) : StageProfile :=
+  let evidence := ((json.getObjVal? "evidence").bind (·.getObjVal? "kind") |>.bind Json.getStr?).toOption
+  if evidence == some StageProfile.spatial.evidence then .spatial
+  else if evidence == some StageProfile.compact.evidence then .compact
+  else .stage
 
 def physicalStageKind (root : Obj) (profile : StageProfile) : D String := do
   let boundary ← root.req "boundary_condition"
@@ -126,6 +132,7 @@ structure PhysicalOptions where
   schedule : Schedule
   profile : StageProfile := .stage
   chart : Option AffineChart := none
+  expansion : Option Nat := none
 
 private def prepareStudyChart (header : EulerBoundary.PhysicalHeader) : D AffineChart := do
   let some vertices := header.mesh.exactVertices | throw "f9-spatial-chart-required"
@@ -148,7 +155,7 @@ def decodePhysicalStageWith (dimension : Nat) (profile : StageProfile) (json : J
     | _, _ => throw "f9-spatial-requires-one-prescribed-fe"
   let chart ← if profile == .spatial then some <$> prepareStudyChart header else pure none
   let initial ← header.decodeInitial root
-  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule, profile, chart⟩
+  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule, profile, chart, none⟩
 
 def decodePhysicalStage (dimension : Nat) (json : Json) : D PhysicalOptions :=
   decodePhysicalStageWith dimension .stage json

@@ -29,7 +29,7 @@ def check_active_options(source, expected):
         frozen = {key.split(".")[column] for key in expected}
         if options[axis] != frozen:
             raise ValueError(f"installed F9 option perimeter differs on {axis}: {sorted(options[axis] ^ frozen)}")
-    if options["evidence"] != {"f9-stage-v1", "f9-spatial-v1"}:
+    if options["evidence"] != {"f9-stage-v1", "f9-spatial-v1", "f9-stage-compact-v1"}:
         raise ValueError("the active F9 evidence profiles require a fresh route audit")
 
 
@@ -117,6 +117,74 @@ def refusal_dimensions(key):
     return {"historical-window-on-f9-path": {1}, "invalid-affine-chart": {2}}.get(family, {1, 2})
 
 
+def compact_axes(key):
+    fields = key.split(".")
+    dimension = 1 if fields[2] == "segment" else 2
+    return {(dimension, axis, fields[axis]) for axis in range(1, 11)}
+
+
+def compact_coverage(expected, receipts, product):
+    from check_f9_compact import KIND, compact_name, digest, projected_steps
+    from check_f9_installed import decoded, digest_path
+    from f9_executed_keys import executed_keys
+
+    pending = {"indexed-copy-owner-triangular", "indexed-copy-owner-nonaffine"}
+    required = set().union(*(compact_axes(key) for key in expected if key.split(".")[1] not in pending))
+    for dimension in (1, 2):
+        required.add((dimension, "spelling", "invariant_domain"))
+        for correction in ("plain", "epo", "blend"):
+            required.add((dimension, "forward", correction))
+        for method in ("ssprk2", "ssprk3"):
+            for mode in ("epo", "other"):
+                required.add((dimension, method, mode))
+    observed = set()
+    compact_root = receipts/"compact"
+    published = product/"share/cfdlean/f9"
+    binary = {d: digest_path(product/"bin"/f"fv{d}d") for d in (1, 2)}
+    for directory in sorted(compact_root.glob("f9-*")):
+        receipt = json.loads((directory/"receipt.json").read_bytes())
+        name = directory.name
+        ordinary_case = published/f"{name}.json"
+        compact_case = published/f"{compact_name(name)}.json"
+        config = json.loads(ordinary_case.read_bytes())
+        dimension = config["schema_version"]
+        if json.loads(compact_case.read_bytes()) != config | {"evidence": {"kind": KIND}}:
+            raise ValueError(f"{name}: compact case changed the numerical input")
+        ordinary = json.loads((directory/"ordinary/f9-trace.json").read_bytes())
+        compact = json.loads((directory/"compact/f9-trace.json").read_bytes())
+        run = ordinary["run"]
+        if (run["case_sha256"] != digest_path(ordinary_case) or ordinary["trace_sha256"] != digest(run)
+                or run["executable_sha256"] != binary[dimension]):
+            raise ValueError(f"{name}: ordinary overlap identity mismatch")
+        body = run | {"steps": projected_steps(run), "case_sha256": digest_path(compact_case)}
+        if compact != ordinary | {"kind": KIND, "run": body, "trace_sha256": digest(body)}:
+            raise ValueError(f"{name}: ordinary and compact overlap mismatch")
+        keys = executed_keys(config, ordinary, decoded)
+        if receipt["executed_selectors"] != keys or set(keys) - expected:
+            raise ValueError(f"{name}: compact overlap has an unrecognized ordinary selector")
+        observed.update(set().union(*(compact_axes(key) for key in keys)))
+        if "invariant_domain" in config["scheme"]:
+            observed.add((dimension, "spelling", "invariant_domain"))
+        method = config["time"]["integrator"]
+        for step in run["steps"]:
+            for visit in step["stages"]:
+                if visit["kind"] == "forward":
+                    mode = "epo" if "epo_stage_checks" in visit else "blend" if "face_blend_checks" in visit else "plain"
+                    observed.add((dimension, "forward", mode))
+                else:
+                    mode = "epo" if "epo_stage_checks" in visit else "other"
+                    observed.add((dimension, method, mode))
+    for shape, reason in {"triangle": "shape", "trapezoid": "invalid-boundary-cell"}.items():
+        path = compact_root/f"legacy-shape-{shape}"
+        refused = json.loads((path/"receipt.json").read_bytes())
+        outcomes = {(r["kind"], r["status"], r["reason"], r["executable_sha256"]) for r in refused}
+        if outcomes != {(kind, "refused", reason, binary[2]) for kind in ("f9-stage-v1", KIND)}:
+            raise ValueError(f"{shape}: missing exact negative ordinary and compact geometry overlap")
+        if any(path.glob("*/f9-trace.json")):
+            raise ValueError(f"{shape}: negative geometry overlap produced a trace")
+    return sorted(required - observed, key=str)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -133,6 +201,7 @@ if __name__ == "__main__":
     coverage = report(set(obligation), set(observed))
     coverage["missing_controls"] = missing_controls(obligation, observed)
     coverage["missing_periodic_first_order"] = periodic_first_order_gaps(obligation, observed)
+    coverage["missing_compact_overlap"] = compact_coverage(set(obligation), args.receipts, args.install)
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"
     refused = json.loads(refused_path.read_bytes())["refused_selectors"]
@@ -143,5 +212,5 @@ if __name__ == "__main__":
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
     missing = coverage["missing"] or coverage["refusals"]["missing"] or coverage["missing_controls"]
-    raise SystemExit(1 if unexpected or coverage["missing_periodic_first_order"] or
+    raise SystemExit(1 if unexpected or coverage["missing_periodic_first_order"] or coverage["missing_compact_overlap"] or
                      (args.require_complete and missing) else 0)
