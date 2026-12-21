@@ -18,6 +18,10 @@ case2="$prefix/share/cfdlean/f9/f9-physical-graded-sheared.json"
 "$prefix/bin/fv2d" --case "$case2" --f9-verify run-plane
 ```
 
+The distributed stage fixtures live in `cases/f9/` in the source tree.
+Their integration check discovers every JSON fixture in that directory
+and exercises it through its compiled driver.
+
 The first case uses WENO-JS5 on a graded line, with a pressure wall and
 far-field samples. The second uses WENO-JS5 on graded sheared
 quadrilaterals with physical patches. The isolated test bundle also

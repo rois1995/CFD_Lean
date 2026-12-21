@@ -192,8 +192,12 @@ def stage(destination, binaries):
         binary = destination / "bin" / f"fv{dimension}d"
         binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binaries / binary.name, binary)
-    for _, key in ROWS:
-        shutil.copy2(ROOT / "cases" / f"{key}.json", cases)
+    fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
+    expected = {key for _, key in ROWS}
+    if set(fixtures) != expected:
+        raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
+    for path in fixtures.values():
+        shutil.copy2(path, cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
