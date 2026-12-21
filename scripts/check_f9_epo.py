@@ -70,7 +70,29 @@ def check_enclosed(box, independent):
     assert lower <= independent[1] and independent[0] <= upper
 
 
-def check_forward(stage, volume, gamma, dt):
+def check_inherited_residual(receipt, independent, exact):
+    if receipt.get("witness") == "exact-identity":
+        assert exact, "inherited identity premises"
+        assert set(receipt) == {"lower", "upper", "precision_bits", "witness", "identity_id"}
+        assert receipt["identity_id"] == "same-entropy-record"
+        assert receipt["precision_bits"] is None and bound(receipt) == (0, 0)
+    else:
+        assert not exact, "missing inherited identity"
+        if "residual" in receipt:
+            assert set(receipt) == {"precision_bits", "residual"}
+            assert receipt["precision_bits"] in (160, 320, 640, 1024)
+            receipt = receipt["residual"]
+            assert set(receipt) == {"lower", "upper"}
+        elif "witness" in receipt:
+            assert set(receipt) == {"lower", "upper", "precision_bits", "witness", "identity_id"}
+            assert receipt["witness"] == "outward-interval" and receipt["identity_id"] is None
+            assert receipt["precision_bits"] in (160, 320, 640, 1024)
+        else:
+            assert set(receipt) == {"lower", "upper"}
+    check_enclosed(receipt, independent)
+
+
+def check_forward(stage, volume, gamma, dt, inherited=None):
     means = stage["input_words"]
     exact_means = list(map(exact_words, means))
     observed = stage["epo_stage_checks"]
@@ -111,6 +133,7 @@ def check_forward(stage, volume, gamma, dt):
                 add_nodal(area, node["weight_word"], node["realized"]["coefficient_word"],
                           node["owner_words"], right, ((owner, 1),))
     ceilings = []
+    identities = []
     factors = []
     for i, (row, selected, report, v) in enumerate(zip(
             observed["cells"], stage["epo_factors"], stage["sample_observations"], volume, strict=True)):
@@ -136,37 +159,46 @@ def check_forward(stage, volume, gamma, dt):
         assert margins == list(map(Q, row["subcell_margins"]))
         assert all(margin >= 0 for margin in margins)
         terms = [(w, state_entropy(gamma, words)) for w, words in zip(weights, points, strict=True)]
+        exact_samples = sum(weights) == 1 and all(exact_words(point) == exact_means[i] for point in points)
+        if inherited is None:
+            assert selected["budget_check"] is None
+        else:
+            previous_ceilings, previous_identities = inherited
+            radial_residual = audit_sum(((1, audit_sum(terms)), (-1, previous_ceilings[i])))
+            assert selected["budget_check"] is not None
+            check_inherited_residual(selected["budget_check"], radial_residual,
+                                     exact_samples and previous_identities[i] == exact_means[i])
         terms.extend((-dt * factor / v, bounds) for factor, bounds in outward[i])
         ceiling = audit_sum(terms)
         output = stage["output_words"][i]
         residual = audit_sum(((1, state_entropy(gamma, output)), (-1, ceiling)))
         receipt = row["budget_residual"]
         assert row["precision_bits"] == receipt["precision_bits"]
-        exact = (exact_words(output) == exact_means[i] and len(weights) == len(points)
-                 and sum(weights) == 1 and all(exact_words(point) == exact_means[i] for point in points)
-                 and multiplier[i] == 0)
-        if exact:
-            assert receipt["identity_id"] == "same-entropy-record"
-            assert receipt["witness"] == "exact-identity" and bound(receipt) == (0, 0)
-        else:
-            assert receipt["witness"] == "outward-interval" and bound(receipt)[1] <= 0
-        check_enclosed(receipt, residual)
+        exact = exact_words(output) == exact_means[i] and exact_samples and multiplier[i] == 0
+        assert receipt["witness"] in ("outward-interval", "exact-identity")
+        check_inherited_residual(receipt, residual, exact)
         ceilings.append(ceiling)
-    return ceilings, factors
+        identities.append(exact_means[i] if exact else None)
+    return (ceilings, identities), factors
 
 
 def inspect(case, result):
     volume = list(map(Q, result["reference_volumes"]))
     gamma = Q(case["model"]["gamma"])
-    previous = [state_entropy(gamma, words) for words in result["initial_words"]]
+    initial = result["initial_words"]
+    previous = ([state_entropy(gamma, words) for words in initial], list(map(exact_words, initial)))
+    inherited = None
     all_factors = []
     for step in result["steps"]:
         dt = Q(decoded(step["dt_word"]))
         accepted = {}
+        input_words = initial
         for stage in step["stages"]:
             label = stage["label"]
             if stage["kind"] == "forward":
-                accepted[label], factors = check_forward(stage, volume, gamma, dt)
+                assert stage["input_words"] == input_words, "inherited parent words"
+                parent_budget = inherited if label == 0 else accepted[0 if label == 1 else 2]
+                accepted[label], factors = check_forward(stage, volume, gamma, dt, parent_budget)
                 all_factors.extend(factors)
             else:
                 if case["time"]["integrator"] == "ssprk2":
@@ -176,14 +208,143 @@ def inspect(case, result):
                 else:
                     assert label == 4
                     a, b, parent = Q(1, 3), Q(2, 3), 3
-                accepted[label] = [audit_sum(((a, left), (b, right)))
-                                   for left, right in zip(previous, accepted[parent], strict=True)]
-                for row, words, ceiling in zip(stage["epo_stage_checks"], stage["output_words"],
-                                               accepted[label], strict=True):
+                left_bounds, left_ids = previous
+                right_bounds, right_ids = accepted[parent]
+                ceilings, identities = [], []
+                for row, words, left, right, left_id, right_id in zip(
+                        stage["epo_stage_checks"], stage["output_words"], left_bounds, right_bounds,
+                        left_ids, right_ids, strict=True):
+                    ceiling = audit_sum(((a, left), (b, right)))
                     residual = audit_sum(((1, state_entropy(gamma, words)), (-1, ceiling)))
-                    check_enclosed(row["budget_residual"], residual)
+                    output = exact_words(words)
+                    exact = left_id == right_id == output
+                    receipt = row["budget_residual"]
+                    check_inherited_residual(receipt, residual, exact)
+                    if exact:
+                        assert row["precision_bits"] is None
+                    else:
+                        assert row["precision_bits"] in (160, 320, 640, 1024)
+                    identities.append(output if exact else None)
+                    ceilings.append(ceiling)
+                accepted[label] = ceilings, identities
+            input_words = stage["output_words"]
         previous = accepted[stage["label"]]
+        initial = input_words
+        inherited = previous
     return all_factors
+
+
+def reject_forged_inherited_identity(config, trace, replay):
+    exact_zero = {"lower": "0/1", "upper": "0/1", "precision_bits": None,
+                  "witness": "exact-identity", "identity_id": "same-entropy-record"}
+    original = trace.read_bytes()
+    integrator = config["time"]["integrator"]
+    mutations = ("parent", "sample", "weight", "forged-radial") if integrator == "fe" else ("forged-blend",)
+    for mutation in mutations:
+        changed = json.loads(original)
+        run = changed["run"]
+        stage = run["steps"][1]["stages"][0]
+        expected = "inherited identity premises"
+        plateau, outlet = 0, len(stage["input_words"]) - 1
+        assert stage["epo_factors"][plateau]["budget_check"] == exact_zero
+        assert all(exact_words(point) == exact_words(stage["input_words"][outlet])
+                   for point in point_words(stage, outlet))
+        if mutation == "parent":
+            words = stage["input_words"][plateau]
+            words[0] = str(int(words[0]) + 1)
+            expected = "inherited parent words"
+        elif mutation == "sample":
+            for key in ("raw_column_samples", "column_samples"):
+                words = stage[key][plateau][0]["left_words"]
+                words[0] = str(int(words[0]) + 1)
+        elif mutation == "weight":
+            weights = stage["sample_observations"][plateau]["sample_weights"]
+            margins = stage["epo_stage_checks"]["cells"][plateau]["subcell_margins"]
+            assert sum(map(Q, weights)) == 1
+            weights[0] = str(Q(weights[0]) + Q(1, 4))
+            margins[0] = str(Q(margins[0]) + Q(run["reference_volumes"][plateau]) / 4)
+        elif mutation == "forged-radial":
+            row = stage["epo_factors"][outlet]
+            parent = run["steps"][0]["stages"][0]["epo_stage_checks"]["cells"][outlet]
+            assert parent["budget_residual"]["witness"] == "outward-interval"
+            assert row["budget_check"]["residual"] == {"lower": "0", "upper": "0"}
+            row["budget_check"] = exact_zero
+        else:
+            stages = run["steps"][0]["stages"]
+            assert stages[0]["input_words"][outlet] == stages[1]["output_words"][outlet] == stages[2]["output_words"][outlet]
+            parent = stages[1]["epo_stage_checks"]["cells"][outlet]
+            assert parent["budget_residual"]["witness"] == "outward-interval"
+            row = stages[2]["epo_stage_checks"][outlet]
+            assert row["budget_residual"] == {"lower": "0", "upper": "0"}
+            row.update(budget_residual=exact_zero, precision_bits=None)
+        try:
+            inspect(config, run)
+        except AssertionError as error:
+            assert str(error) == expected, (mutation, str(error))
+        else:
+            raise AssertionError(f"independent EPO audit accepted {mutation}")
+        changed["trace_sha256"] = hashlib.sha256(canonical(run)).hexdigest()
+        trace.write_bytes(canonical(changed))
+        try:
+            assert replay()["reason"] == "f9-stage-ledger-mismatch", mutation
+        finally:
+            trace.write_bytes(original)
+
+
+def check_inherited_trajectories(install, target):
+    from check_f9_affine_open import replay_full_receipt
+    from check_f9_schedule_routes import check_clocks
+
+    staged = install / "share" / "cfdlean" / "f9"
+    ordinary, compact = "f9-stage-v1", "f9-stage-compact-v1"
+    rows = (
+        (1, "f9-epo-outlet-equality", "fe", False, (ordinary,)),
+        (1, "f9-epo-outlet-equality", "ssprk2", False, (ordinary,)),
+        (1, "f9-epo-muscl-line", "ssprk2", True, (ordinary, compact)),
+        (1, "f9-epo-muscl-line", "ssprk3", False, (ordinary, compact)),
+        (2, "f9-epo-periodic-affine", "ssprk3", False, (compact,)),
+    )
+    for dimension, name, integrator, adaptive, profiles in rows:
+        case = json.loads((staged/f"{name}.json").read_bytes())
+        initial = case["initial_condition"]
+        if "density" in initial:
+            initial.update(density="1", velocity="1/4" if dimension == 1 else ["0","0"],
+                           sampling={"kind":"center"})
+        if adaptive:
+            case["time"] = {"policy":"adaptive", "cfl":1/512, "final_time":1/2048}
+        else:
+            case["time"] = {"policy":"fixed", "steps":2, "dt":1/4096}
+        case["time"].update(integrator=integrator, cfl_max=1/8)
+        prior = None
+        for profile in profiles:
+            case["evidence"] = {"kind":profile}
+            work = target/f"{name}-{integrator}-{profile}"
+            work.mkdir(parents=True)
+            source, output = work/"case.json", work/"run"
+            source.write_bytes(canonical(case))
+            binary = install/"bin"/f"fv{dimension}d"
+            assert invoke(binary,work,source,"--output",output)["status"] == "complete"
+            _, full = replay_full_receipt(binary,work,source,output,profile)
+            run = full["run"]
+            inspect(case,run)
+            check_clocks(case,run,check_exterior=False)
+            steps = run["steps"]
+            assert len(steps) >= 2
+            for step in steps[1:]:
+                assert any(row["budget_check"].get("identity_id") == "same-entropy-record"
+                           for row in step["stages"][0]["epo_factors"])
+            if integrator != "fe":
+                assert any(row["budget_residual"].get("identity_id") == "same-entropy-record"
+                           for step in steps for stage in step["stages"] if stage["kind"] == "blend"
+                           for row in stage["epo_stage_checks"])
+            if name == "f9-epo-outlet-equality":
+                reject_forged_inherited_identity(
+                    case, output/"f9-trace.json",
+                    lambda: invoke(binary, work, source, "--f9-verify", output, status=2),
+                )
+            if prior is not None:
+                assert prior == steps
+            prior = steps
 
 
 def check_install(install, target):
@@ -258,3 +419,4 @@ def check_install(install, target):
             "executed_selectors": executed_keys(config, report, decoded), "checked_controls": checked,
             "executable_sha256": digest_path(binary), "radial_factors": len(factors),
         }))
+    check_inherited_trajectories(install, target/"inherited-epo")

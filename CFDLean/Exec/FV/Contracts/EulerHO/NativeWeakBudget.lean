@@ -530,10 +530,8 @@ theorem checkedWeakMean_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetD
 private def weakMeanBranch {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (weights : Option (Array ℚ)) (i : Fin c.mesh.cells) (budget : EntropyCeiling) :
     Bool × EntropyCeiling :=
-  if weights.any (fun w => data.exactMeanEquality w i) then
-    (true, ⟨fun p => interval p 0⟩)
-  else
-    (false, weakMeanResidual c.gammaExact data.output[i] budget)
+  entropyIdentityBranch (weights.any (fun w => data.exactMeanEquality w i))
+    (weakMeanResidual c.gammaExact data.output[i] budget)
 
 def weakMeanResidualWithEquality {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (weights : Array ℚ) (i : Fin c.mesh.cells) (budget : EntropyCeiling) : EntropyCeiling :=
@@ -545,7 +543,7 @@ theorem weakMeanResidualWithEquality_sound {q : Nat} {c : PhysicalConfig} (data 
     ((weakMeanResidualWithEquality data weights i ((weakBudgetCache data dt weights).ceiling i)).evaluate p).Fits
       (Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState data.output[i].get) -
         weakBudgetValue data dt weights i) := by
-  simp only [weakMeanResidualWithEquality, weakMeanBranch, Option.any_some]
+  simp only [weakMeanResidualWithEquality, weakMeanBranch, entropyIdentityBranch, Option.any_some]
   split
   · rw [data.exactMeanEquality_sound dt weights i ‹_›, sub_self]
     exact budgetZeroFits p
@@ -603,7 +601,7 @@ private theorem checkWeakMeanEvidence_sound {q : Nat} {c : PhysicalConfig} (data
       intro exact
       have equal : data.exactMeanEquality weights i = true := by
         change branch.1 = true at exact
-        simp only [branch, weakMeanBranch, Option.any_some] at exact
+        simp only [branch, weakMeanBranch, entropyIdentityBranch, Option.any_some] at exact
         split at exact
         · assumption
         · cases exact
@@ -690,5 +688,43 @@ theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakB
     | ok evidence =>
       simp [h, Except.mapError] at result
       exact checkWeakMeanEvidence_sound data dt weights i admitted rows[i] (h.trans (congrArg Except.ok result))
+
+theorem checkedWeakCache_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (cache : WeakBudgetCache c.mesh.cells)
+    (rows : Values WeakMeanEvidence c.mesh.cells)
+    (checked : checkWeakSeedEvidenceWithCache data dt weights = .ok (cache, rows))
+    (i : Fin c.mesh.cells) :
+    (⟨cache.ceiling i, if rows[i].exactIdentity then some data.output[i] else none⟩ :
+      InheritedEntropyBudget).Sound c.gammaExact (weakBudgetValue data dt weights i) := by
+  have mapped : checkWeakSeedEvidence data dt weights = .ok rows := by
+    simp [checkWeakSeedEvidence, checked, Except.map]
+  have equality := (checkWeakSeedEvidence_sound data dt weights rows mapped i).2.2.2
+  have admitted (j : Fin c.mesh.cells) : admissibleQ c.gammaExact data.input[j].get = true := by
+    unfold checkWeakSeedEvidenceWithCache at checked
+    split at checked
+    · contradiction
+    · rename_i valid
+      simp only [List.find?_eq_none, List.mem_finRange, forall_const] at valid
+      cases h : admissibleQ c.gammaExact data.input[j].get
+      · exact False.elim (valid j (congrArg Bool.not h))
+      · rfl
+  have cache_eq : cache = weakBudgetCache data dt weights := by
+    unfold checkWeakSeedEvidenceWithCache at checked
+    split at checked
+    · contradiction
+    · cases h : Vector.ofFnM (fun j =>
+        (checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling j) j (some weights)).mapError (j, ·)) with
+      | error _ => simp [h, Except.map] at checked
+      | ok _ =>
+        simp [h, Except.map] at checked
+        exact checked.1.symm
+  refine ⟨fun p => cache_eq ▸ weakBudgetCeilings_sound data dt weights i admitted p, ?_⟩
+  intro state same
+  split at same
+  · rename_i identity
+    have result := (equality identity).2
+    cases same
+    exact (sub_eq_zero.mp result).symm
+  · contradiction
 
 end CFDLean.Exec.FV.Contracts.EulerHO

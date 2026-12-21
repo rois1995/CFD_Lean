@@ -187,6 +187,14 @@ The replay regenerates the receipt, and the independent installed
 check rejects an exact identity whose decoded states or fluxes fail
 its premises.
 
+At later visits, the radial comparison can reuse the previous entropy
+record when all decoded samples equal the current mean, their exact
+weights sum to one, and that mean matches the inherited identity.
+An SSP blend can retain the identity when both parent records and
+the decoded blend output refer to the same state. The identity can
+then cross a step boundary, including in compact replay. The accepted
+interval path remains in use when these equalities fail.
+
 From the same isolated installation, run the pressure equality control
 or the nonconstant sheared case.
 

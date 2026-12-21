@@ -152,7 +152,10 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetAt_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound",
-        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound"
       ],
       "principles": [
         6,

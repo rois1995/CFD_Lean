@@ -781,9 +781,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 22398,
+    "roots": 22435,
     "unsafe_reached": [],
-    "visited": 88660
+    "visited": 88697
   },
   "source_modules": {
     "CFDLean": {
@@ -1504,7 +1504,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/CorrectedSamples.lean",
-      "sha256": "f89b1e5bf1405aebb6e8c900e0a86102a105f23c3b232135ec5203d7cbc5fbc1"
+      "sha256": "354bfa94a0670d5461bf70193d04207f8494acff5daafb349191224e2768ce43"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/CorrectionSearch.lean",
@@ -1520,7 +1520,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoStage.lean",
-      "sha256": "7bad72a31a696598673296d6449c90a0b4c7e7d24858e07a59a6111bccd00183"
+      "sha256": "5514be82d87e48de7fd6d30ea839cc5c114c51b5a2167ad6d4157943d70a461f"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/FaceFactorPass.lean",
@@ -1536,7 +1536,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeRadial.lean",
-      "sha256": "03a10348fb004b8e010221c638d9e152b22b26aee2aee50a009c65a0aa2e288b"
+      "sha256": "238e254d226cc5bb966b88faee634d92d9e4c9bdd7304ed6a20cb67a8d2f416a"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeReconstructionAllowance.lean",
@@ -1552,7 +1552,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeWeakBudget.lean",
-      "sha256": "7dd82f3bd30c740ba3b2b6921fefb5d1542bd44c229da6689791c5dc3858340f"
+      "sha256": "6ba00fd66f09765c6e0ac12941214cdfd4fcefe93adf106687cccc4483ffec3f"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.Options": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean",
@@ -202997,7 +202997,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.rec",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling"
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
@@ -203032,7 +203032,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.rec",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "definition",
@@ -203040,7 +203040,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.casesOn",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n) \u2192\n      ((ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) \u2192\n          (visits : Array (\u2115 \u00d7 Json)) \u2192 motive { ceiling := ceiling, visits := visits }) \u2192\n        motive t",
+      "type": "{n : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n) \u2192\n      ((ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)) \u2192\n          (visits : Array (\u2115 \u00d7 Json)) \u2192 motive { ceiling := ceiling, visits := visits }) \u2192\n        motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ceiling": {
@@ -203050,27 +203050,27 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling"
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ceiling",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)",
+      "type": "{n : \u2115} \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192\n    Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ceiling._default": {
       "axioms": [],
       "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling"
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ceiling._default",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192 Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)",
+      "type": "{n : \u2115} \u2192 Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ctorIdx": {
@@ -203096,7 +203096,7 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "constructor",
@@ -203104,7 +203104,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n    Array (\u2115 \u00d7 Json) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n",
+      "type": "{n : \u2115} \u2192\n  Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192\n    Array (\u2115 \u00d7 Json) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk._flat_ctor": {
@@ -203114,7 +203114,7 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "definition",
@@ -203122,7 +203122,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk._flat_ctor",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n    Array (\u2115 \u00d7 Json) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n",
+      "type": "{n : \u2115} \u2192\n  Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192\n    Array (\u2115 \u00d7 Json) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.inj": {
@@ -203133,15 +203133,15 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.noConfusion",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.inj",
-      "raw_type": "\u2200 {n : Nat} {ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)}\n  {visits : Array (Prod Nat Json)} {ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)}\n  {visits_1 : Array (Prod Nat Json)},\n  Eq { ceiling := ceiling, visits := visits } { ceiling := ceiling_1, visits := visits_1 } \u2192\n    And (Eq ceiling ceiling_1) (Eq visits visits_1)",
+      "raw_type": "\u2200 {n : Nat} {ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)}\n  {visits : Array (Prod Nat Json)}\n  {ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)}\n  {visits_1 : Array (Prod Nat Json)},\n  Eq { ceiling := ceiling, visits := visits } { ceiling := ceiling_1, visits := visits_1 } \u2192\n    And (Eq ceiling ceiling_1) (Eq visits visits_1)",
       "root": true,
-      "type": "\u2200 {n : \u2115} {ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)} {visits : Array (\u2115 \u00d7 Json)}\n  {ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)} {visits_1 : Array (\u2115 \u00d7 Json)},\n  { ceiling := ceiling, visits := visits } = { ceiling := ceiling_1, visits := visits_1 } \u2192\n    ceiling = ceiling_1 \u2227 visits = visits_1",
+      "type": "\u2200 {n : \u2115} {ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)}\n  {visits : Array (\u2115 \u00d7 Json)} {ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)}\n  {visits_1 : Array (\u2115 \u00d7 Json)},\n  { ceiling := ceiling, visits := visits } = { ceiling := ceiling_1, visits := visits_1 } \u2192\n    ceiling = ceiling_1 \u2227 visits = visits_1",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.injEq": {
@@ -203152,15 +203152,15 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.inj",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.injEq",
-      "raw_type": "\u2200 {n : Nat} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling))\n  (visits : Array (Prod Nat Json)) (ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling))\n  (visits_1 : Array (Prod Nat Json)),\n  Eq (Eq { ceiling := ceiling, visits := visits } { ceiling := ceiling_1, visits := visits_1 })\n    (And (Eq ceiling ceiling_1) (Eq visits visits_1))",
+      "raw_type": "\u2200 {n : Nat} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget))\n  (visits : Array (Prod Nat Json))\n  (ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget))\n  (visits_1 : Array (Prod Nat Json)),\n  Eq (Eq { ceiling := ceiling, visits := visits } { ceiling := ceiling_1, visits := visits_1 })\n    (And (Eq ceiling ceiling_1) (Eq visits visits_1))",
       "root": true,
-      "type": "\u2200 {n : \u2115} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) (visits : Array (\u2115 \u00d7 Json))\n  (ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) (visits_1 : Array (\u2115 \u00d7 Json)),\n  ({ ceiling := ceiling, visits := visits } = { ceiling := ceiling_1, visits := visits_1 }) =\n    (ceiling = ceiling_1 \u2227 visits = visits_1)",
+      "type": "\u2200 {n : \u2115} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget))\n  (visits : Array (\u2115 \u00d7 Json)) (ceiling_1 : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget))\n  (visits_1 : Array (\u2115 \u00d7 Json)),\n  ({ ceiling := ceiling, visits := visits } = { ceiling := ceiling_1, visits := visits_1 }) =\n    (ceiling = ceiling_1 \u2227 visits = visits_1)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.noConfusion": {
@@ -203170,8 +203170,8 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.noConfusion",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "definition",
@@ -203179,7 +203179,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.noConfusion",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  {P : Sort u} \u2192\n    {ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)} \u2192\n      {visits : Array (\u2115 \u00d7 Json)} \u2192\n        {ceiling' : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)} \u2192\n          {visits' : Array (\u2115 \u00d7 Json)} \u2192\n            { ceiling := ceiling, visits := visits } = { ceiling := ceiling', visits := visits' } \u2192\n              (ceiling \u224d ceiling' \u2192 visits = visits' \u2192 P) \u2192 P",
+      "type": "{n : \u2115} \u2192\n  {P : Sort u} \u2192\n    {ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)} \u2192\n      {visits : Array (\u2115 \u00d7 Json)} \u2192\n        {ceiling' : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)} \u2192\n          {visits' : Array (\u2115 \u00d7 Json)} \u2192\n            { ceiling := ceiling, visits := visits } = { ceiling := ceiling', visits := visits' } \u2192\n              (ceiling \u224d ceiling' \u2192 visits = visits' \u2192 P) \u2192 P",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.sizeOf_spec": {
@@ -203189,16 +203189,16 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger._sizeOf_inst",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk.sizeOf_spec",
-      "raw_type": "\u2200 {n : Nat} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling))\n  (visits : Array (Prod Nat Json)),\n  Eq (sizeOf { ceiling := ceiling, visits := visits })\n    (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf ceiling)) (sizeOf visits))",
+      "raw_type": "\u2200 {n : Nat} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget))\n  (visits : Array (Prod Nat Json)),\n  Eq (sizeOf { ceiling := ceiling, visits := visits })\n    (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf ceiling)) (sizeOf visits))",
       "root": true,
-      "type": "\u2200 {n : \u2115} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) (visits : Array (\u2115 \u00d7 Json)),\n  sizeOf { ceiling := ceiling, visits := visits } = 1 + sizeOf ceiling + sizeOf visits",
+      "type": "\u2200 {n : \u2115} (ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget))\n  (visits : Array (\u2115 \u00d7 Json)), sizeOf { ceiling := ceiling, visits := visits } = 1 + sizeOf ceiling + sizeOf visits",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.noConfusion": {
@@ -203209,7 +203209,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.casesOn",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.noConfusionType"
       ],
       "kind": "definition",
@@ -203228,7 +203228,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.casesOn",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling"
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
@@ -203245,7 +203245,7 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "recursor",
@@ -203253,7 +203253,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.rec",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Sort u} \u2192\n    ((ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) \u2192\n        (visits : Array (\u2115 \u00d7 Json)) \u2192 motive { ceiling := ceiling, visits := visits }) \u2192\n      (t : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n) \u2192 motive t",
+      "type": "{n : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Sort u} \u2192\n    ((ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)) \u2192\n        (visits : Array (\u2115 \u00d7 Json)) \u2192 motive { ceiling := ceiling, visits := visits }) \u2192\n      (t : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.recOn": {
@@ -203264,7 +203264,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.rec",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk"
       ],
       "kind": "definition",
@@ -203272,7 +203272,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.recOn",
       "raw_type": null,
       "root": true,
-      "type": "{n : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n) \u2192\n      ((ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) \u2192\n          (visits : Array (\u2115 \u00d7 Json)) \u2192 motive { ceiling := ceiling, visits := visits }) \u2192\n        motive t",
+      "type": "{n : \u2115} \u2192\n  {motive : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger n) \u2192\n      ((ceiling : Option (Fin n \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)) \u2192\n          (visits : Array (\u2115 \u00d7 Json)) \u2192 motive { ceiling := ceiling, visits := visits }) \u2192\n        motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.visits": {
@@ -204859,6 +204859,301 @@
       "raw_type": null,
       "root": true,
       "type": "{Failure : Type} \u2192 CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial Failure \u2192 \u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+      "raw_type": null,
+      "root": true,
+      "type": "Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.Sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.Sound",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 \u211a \u2192 \u211d \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget._sizeOf_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling._sizeOf_inst",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.rec"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget._sizeOf_inst": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget._sizeOf_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "SizeOf CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.casesOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.rec",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192\n    ((ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n        (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)) \u2192\n          motive { ceiling := ceiling, exactState := exactState }) \u2192\n      motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ctorIdx": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling \u2192\n  Option (CFDLean.Exec.FV.CartesianEuler.State \u211a) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk._flat_ctor": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling \u2192\n  Option (CFDLean.Exec.FV.CartesianEuler.State \u211a) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.inj": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.noConfusion",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.inj",
+      "raw_type": "\u2200 {ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling}\n  {exactState : Option (CFDLean.Exec.FV.CartesianEuler.State Rat)}\n  {ceiling_1 : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling}\n  {exactState_1 : Option (CFDLean.Exec.FV.CartesianEuler.State Rat)},\n  Eq { ceiling := ceiling, exactState := exactState } { ceiling := ceiling_1, exactState := exactState_1 } \u2192\n    And (Eq ceiling ceiling_1) (Eq exactState exactState_1)",
+      "root": true,
+      "type": "\u2200 {ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling}\n  {exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)}\n  {ceiling_1 : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling}\n  {exactState_1 : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)},\n  { ceiling := ceiling, exactState := exactState } = { ceiling := ceiling_1, exactState := exactState_1 } \u2192\n    ceiling = ceiling_1 \u2227 exactState = exactState_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.injEq": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.inj",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.injEq",
+      "raw_type": "\u2200 (ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)\n  (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State Rat))\n  (ceiling_1 : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)\n  (exactState_1 : Option (CFDLean.Exec.FV.CartesianEuler.State Rat)),\n  Eq (Eq { ceiling := ceiling, exactState := exactState } { ceiling := ceiling_1, exactState := exactState_1 })\n    (And (Eq ceiling ceiling_1) (Eq exactState exactState_1))",
+      "root": true,
+      "type": "\u2200 (ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)\n  (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a))\n  (ceiling_1 : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)\n  (exactState_1 : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)),\n  ({ ceiling := ceiling, exactState := exactState } = { ceiling := ceiling_1, exactState := exactState_1 }) =\n    (ceiling = ceiling_1 \u2227 exactState = exactState_1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusion"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling} \u2192\n    {exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)} \u2192\n      {ceiling' : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling} \u2192\n        {exactState' : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)} \u2192\n          { ceiling := ceiling, exactState := exactState } = { ceiling := ceiling', exactState := exactState' } \u2192\n            (ceiling = ceiling' \u2192 exactState = exactState' \u2192 P) \u2192 P",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling._sizeOf_inst",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk.sizeOf_spec",
+      "raw_type": "\u2200 (ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)\n  (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State Rat)),\n  Eq (sizeOf { ceiling := ceiling, exactState := exactState })\n    (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf ceiling)) (sizeOf exactState))",
+      "root": true,
+      "type": "\u2200 (ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)\n  (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)),\n  sizeOf { ceiling := ceiling, exactState := exactState } = 1 + sizeOf ceiling + sizeOf exactState",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.casesOn",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusionType",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {t t' : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget} \u2192\n    t = t' \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusionType": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.casesOn",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.rec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 Sort u} \u2192\n  ((ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n      (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)) \u2192\n        motive { ceiling := ceiling, exactState := exactState }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.recOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.rec",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192\n    ((ceiling : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n        (exactState : Option (CFDLean.Exec.FV.CartesianEuler.State \u211a)) \u2192\n          motive { ceiling := ceiling, exactState := exactState }) \u2192\n      motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.IntegratedFace": {
@@ -211663,7 +211958,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.casesOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192\n    ((groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) \u2192\n        (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive { groups := groups, margin := margin }) \u2192\n      motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192\n    ((groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) \u2192\n        (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n          (exactIdentity : Bool) \u2192 motive { groups := groups, margin := margin, exactIdentity := exactIdentity }) \u2192\n      motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.ctorIdx": {
@@ -211677,6 +211972,19 @@
       "raw_type": null,
       "root": true,
       "type": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.exactIdentity": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.exactIdentity",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Bool",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.groups": {
@@ -211720,7 +212028,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk",
       "raw_type": null,
       "root": true,
-      "type": "CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n  Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n  Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 Bool \u2192 CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk._flat_ctor": {
@@ -211736,7 +212044,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk._flat_ctor",
       "raw_type": null,
       "root": true,
-      "type": "CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n  Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n  Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic) \u2192 Bool \u2192 CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.inj": {
@@ -211751,9 +212059,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.inj",
-      "raw_type": "\u2200 {groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} {margin : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)}\n  {groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} {margin_1 : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)},\n  Eq { groups := groups, margin := margin } { groups := groups_1, margin := margin_1 } \u2192\n    And (Eq groups groups_1) (Eq margin margin_1)",
+      "raw_type": "\u2200 {groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} {margin : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)}\n  {exactIdentity : Bool} {groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d}\n  {margin_1 : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)} {exactIdentity_1 : Bool},\n  Eq { groups := groups, margin := margin, exactIdentity := exactIdentity }\n      { groups := groups_1, margin := margin_1, exactIdentity := exactIdentity_1 } \u2192\n    And (Eq groups groups_1) (And (Eq margin margin_1) (Eq exactIdentity exactIdentity_1))",
       "root": true,
-      "type": "\u2200 {groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} {margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)}\n  {groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} {margin_1 : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)},\n  { groups := groups, margin := margin } = { groups := groups_1, margin := margin_1 } \u2192\n    groups = groups_1 \u2227 margin = margin_1",
+      "type": "\u2200 {groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} {margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)}\n  {exactIdentity : Bool} {groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d}\n  {margin_1 : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)} {exactIdentity_1 : Bool},\n  { groups := groups, margin := margin, exactIdentity := exactIdentity } =\n      { groups := groups_1, margin := margin_1, exactIdentity := exactIdentity_1 } \u2192\n    groups = groups_1 \u2227 margin = margin_1 \u2227 exactIdentity = exactIdentity_1",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.injEq": {
@@ -211770,9 +212078,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.injEq",
-      "raw_type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic))\n  (groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin_1 : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)),\n  Eq (Eq { groups := groups, margin := margin } { groups := groups_1, margin := margin_1 })\n    (And (Eq groups groups_1) (Eq margin margin_1))",
+      "raw_type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic))\n  (exactIdentity : Bool) (groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d)\n  (margin_1 : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)) (exactIdentity_1 : Bool),\n  Eq\n    (Eq { groups := groups, margin := margin, exactIdentity := exactIdentity }\n      { groups := groups_1, margin := margin_1, exactIdentity := exactIdentity_1 })\n    (And (Eq groups groups_1) (And (Eq margin margin_1) (Eq exactIdentity exactIdentity_1)))",
       "root": true,
-      "type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic))\n  (groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin_1 : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)),\n  ({ groups := groups, margin := margin } = { groups := groups_1, margin := margin_1 }) =\n    (groups = groups_1 \u2227 margin = margin_1)",
+      "type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic))\n  (exactIdentity : Bool) (groups_1 : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d)\n  (margin_1 : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) (exactIdentity_1 : Bool),\n  ({ groups := groups, margin := margin, exactIdentity := exactIdentity } =\n      { groups := groups_1, margin := margin_1, exactIdentity := exactIdentity_1 }) =\n    (groups = groups_1 \u2227 margin = margin_1 \u2227 exactIdentity = exactIdentity_1)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.noConfusion": {
@@ -211789,7 +212097,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.noConfusion",
       "raw_type": null,
       "root": true,
-      "type": "{P : Sort u} \u2192\n  {groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} \u2192\n    {margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)} \u2192\n      {groups' : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} \u2192\n        {margin' : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)} \u2192\n          { groups := groups, margin := margin } = { groups := groups', margin := margin' } \u2192\n            (groups = groups' \u2192 margin = margin' \u2192 P) \u2192 P",
+      "type": "{P : Sort u} \u2192\n  {groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} \u2192\n    {margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)} \u2192\n      {exactIdentity : Bool} \u2192\n        {groups' : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d} \u2192\n          {margin' : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)} \u2192\n            {exactIdentity' : Bool} \u2192\n              { groups := groups, margin := margin, exactIdentity := exactIdentity } =\n                  { groups := groups', margin := margin', exactIdentity := exactIdentity' } \u2192\n                (groups = groups' \u2192 margin = margin' \u2192 exactIdentity = exactIdentity' \u2192 P) \u2192 P",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.sizeOf_spec": {
@@ -211808,9 +212116,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk.sizeOf_spec",
-      "raw_type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic)),\n  Eq (sizeOf { groups := groups, margin := margin })\n    (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf groups)) (sizeOf margin))",
+      "raw_type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (Prod Nat CFDLean.Exec.E1.Interval.Dyadic))\n  (exactIdentity : Bool),\n  Eq (sizeOf { groups := groups, margin := margin, exactIdentity := exactIdentity })\n    (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf groups)) (sizeOf margin)) (sizeOf exactIdentity))",
       "root": true,
-      "type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)),\n  sizeOf { groups := groups, margin := margin } = 1 + sizeOf groups + sizeOf margin",
+      "type": "\u2200 (groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic))\n  (exactIdentity : Bool),\n  sizeOf { groups := groups, margin := margin, exactIdentity := exactIdentity } =\n    1 + sizeOf groups + sizeOf margin + sizeOf exactIdentity",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.noConfusion": {
@@ -211859,7 +212167,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.rec",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Sort u} \u2192\n  ((groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) \u2192\n      (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive { groups := groups, margin := margin }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Sort u} \u2192\n  ((groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) \u2192\n      (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n        (exactIdentity : Bool) \u2192 motive { groups := groups, margin := margin, exactIdentity := exactIdentity }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.recOn": {
@@ -211876,7 +212184,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.recOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192\n    ((groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) \u2192\n        (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192 motive { groups := groups, margin := margin }) \u2192\n      motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192\n    ((groups : CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d) \u2192\n        (margin : Option (\u2115 \u00d7 CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n          (exactIdentity : Bool) \u2192 motive { groups := groups, margin := margin, exactIdentity := exactIdentity }) \u2192\n      motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RateOccurrence": {
@@ -220063,6 +220371,7 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.Mesh2D.Area",
         "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger.match_7",
+        "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.RateOccurrence.rate",
         "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleFloat",
@@ -220079,7 +220388,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.InteriorNode",
         "CFDLean.Exec.FV.Contracts.EulerHO.RateOccurrence",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence.precision",
         "CFDLean.Exec.FV.Contracts.EulerHO.BoundaryNode.realized",
         "CFDLean.Exec.FV.Contracts.EulerHO.IntegratedFace",
@@ -220096,14 +220404,17 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeedSelection",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson",
         "CFDLean.Exec.FV.Contracts.EulerHO.physicalSpeed",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
         "CFDLean.Exec.FV.CartesianEuler.model",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.applied",
         "CFDLean.Exec.FV.Contracts.EulerHO.RateOccurrence.multiplier",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward.output",
         "CFDLean.Exec.FV.Contracts.EulerHO.prepareWeakBudget",
         "CFDLean.Exec.instScalarFloat",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeBoundary.coefficient",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward.prepared",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk",
@@ -220121,6 +220432,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.boundaryTransfer",
         "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger.match_5",
         "CFDLean.Exec.FV.Contracts.EulerHO.checkEpoOccurrences",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.output",
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedEpoCell.pairPrecision",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
       ],
@@ -220219,6 +220531,67 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
+        "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_11"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_1",
+      "raw_type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells), LT.lt i.val c.mesh.cells",
+      "root": true,
+      "type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells), \u2191i < c.mesh.cells",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_11": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_11",
+      "raw_type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells),\n  Not (LT.lt i.val c.mesh.cells) \u2192 False",
+      "root": true,
+      "type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells), \u00ac\u2191i < c.mesh.cells \u2192 False",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger.match_1": {
       "axioms": [],
@@ -220504,9 +220877,9 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.stateEntropy",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gammaExact",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger",
-        "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Contracts.EulerHO.advanceEpoLedger._proof_1",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.reason",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence.mk",
         "CFDLean.Exec.FV.StageOp",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.box",
@@ -220514,22 +220887,26 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive",
         "CFDLean.Exec.FV.Contracts.EulerHO.epoLogTerms",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
         "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.mk",
-        "CFDLean.Exec.E1.Interval.Eval.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
         "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_7",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.precision",
         "CFDLean.Exec.Scalar.toSub",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.boundsJson",
-        "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._proof_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.ShuOsherTableau.count",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ceiling",
-        "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_3",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.decodedCells",
@@ -220537,6 +220914,7 @@
         "CFDLean.Exec.FV.ShuOsherTableau.instruction",
         "CFDLean.Exec.FV1D.TimeIntegrator",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.mk",
         "CFDLean.Exec.FV.ShuOsherTableau",
@@ -220563,45 +220941,6 @@
       "root": false,
       "type": null,
       "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._proof_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._proof_8",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._proof_1",
-      "raw_type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells), LT.lt i.val c.mesh.cells",
-      "root": true,
-      "type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells), \u2191i < c.mesh.cells",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._proof_8": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._proof_8",
-      "raw_type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells),\n  Not (LT.lt i.val c.mesh.cells) \u2192 False",
-      "root": true,
-      "type": "\u2200 (c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) (i : Fin c.mesh.cells), \u00ac\u2191i < c.mesh.cells \u2192 False",
-      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._redArg": {
       "axioms": [],
@@ -220724,7 +221063,29 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._sparseCasesOn_5": {
+    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._redArg._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._redArg._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._sparseCasesOn_7": {
       "axioms": [
         "propext"
       ],
@@ -220737,7 +221098,7 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._sparseCasesOn_5",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._sparseCasesOn_7",
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type} \u2192\n  {prior : \u2115} \u2192\n    {motive : CFDLean.Exec.FV.StageOp \u03b1 prior \u2192 Sort u} \u2192\n      (t : CFDLean.Exec.FV.StageOp \u03b1 prior) \u2192\n        ((a : \u03b1) \u2192\n            (left : Fin prior) \u2192\n              (b : \u03b1) \u2192 (right : Fin prior) \u2192 motive (CFDLean.Exec.FV.StageOp.blend a left b right)) \u2192\n          (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
@@ -220753,17 +221114,30 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling"
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  (motive : Option (Fin c.mesh.cells \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192 Sort u_1) \u2192\n    (x : Option (Fin c.mesh.cells \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling)) \u2192\n      (Unit \u2192 motive none) \u2192\n        ((budget : Fin c.mesh.cells \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192 motive (some budget)) \u2192\n          motive x",
+      "type": "(c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  (motive : Option (Fin c.mesh.cells \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192 Sort u_1) \u2192\n    (x : Option (Fin c.mesh.cells \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)) \u2192\n      (Unit \u2192 motive none) \u2192\n        ((budget : Fin c.mesh.cells \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192\n            motive (some budget)) \u2192\n          motive x",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_3": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_3",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Bool \u00d7 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling \u2192 Sort u_1) \u2192\n  (x : Bool \u00d7 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n    ((exact : Bool) \u2192 (residual : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192 motive (exact, residual)) \u2192\n      motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_5": {
       "axioms": [
         "propext",
         "Quot.sound"
@@ -220771,19 +221145,19 @@
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_3",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_5",
       "raw_type": null,
       "root": true,
       "type": "(motive : \u2115 \u00d7 Json \u2192 Sort u_1) \u2192 (x : \u2115 \u00d7 Json) \u2192 ((other : \u2115) \u2192 (snd : Json) \u2192 motive (other, snd)) \u2192 motive x",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_5": {
+    "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_7": {
       "axioms": [
         "propext"
       ],
       "direct": [
         "CFDLean.Exec.FV.StageOp",
-        "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._sparseCasesOn_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger._sparseCasesOn_7",
         "CFDLean.Exec.FV.StageOp.ctorIdx",
         "CFDLean.Exec.FV.StageOp.blend",
         "CFDLean.Exec.FV.ShuOsherTableau.count",
@@ -220791,7 +221165,7 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_5",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.match_7",
       "raw_type": null,
       "root": true,
       "type": "(tab : CFDLean.Exec.FV.ShuOsherTableau \u211a) \u2192\n  (id : Fin tab.count) \u2192\n    (motive : CFDLean.Exec.FV.StageOp \u211a (\u2191id + 1) \u2192 Sort u_1) \u2192\n      (x : CFDLean.Exec.FV.StageOp \u211a (\u2191id + 1)) \u2192\n        ((a : \u211a) \u2192\n            (left : Fin (\u2191id + 1)) \u2192\n              (b : \u211a) \u2192 (right : Fin (\u2191id + 1)) \u2192 motive (CFDLean.Exec.FV.StageOp.blend a left b right)) \u2192\n          ((x : CFDLean.Exec.FV.StageOp \u211a (\u2191id + 1)) \u2192 motive x) \u2192 motive x",
@@ -223474,6 +223848,32 @@
       "type": "{q : \u2115} \u2192\n  {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q \u2192\n      \u211a \u2192\n        Array \u211a \u2192\n          Except (Fin c.mesh.cells \u00d7 CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure)\n            (CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence c.mesh.cells)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence.eq_1",
+      "raw_type": "\u2200 {q : Nat} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (dt : Rat) (weights : Array Rat),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence data dt weights)\n    (Except.map Prod.snd (CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache data dt weights))",
+      "root": true,
+      "type": "\u2200 {q : \u2115} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (dt : \u211a) (weights : Array \u211a),\n  CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence data dt weights =\n    Except.map Prod.snd (CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache data dt weights)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache": {
       "axioms": [
         "propext",
@@ -223651,6 +224051,107 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence_sound._simp_1_4",
+      "raw_type": "\u2200 {b : Prop} (\u03b1 : Sort u_1) [i : Nonempty \u03b1], Eq (\u2200 (a : \u03b1), b) b",
+      "root": true,
+      "type": "\u2200 {b : Prop} (\u03b1 : Sort u_1) [i : Nonempty \u03b1], (\u2200 (a : \u03b1), b) = b",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gammaExact",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.input",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence_sound",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_3",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.checkWeakMeanEvidence",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_4",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetValue",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_6",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
+        "CFDLean.Exec.Mesh2D.Values",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache.match_1.splitter",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence.exactIdentity",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_5",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCache",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence.box",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache.ceiling",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.Sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.output",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound",
+      "raw_type": "\u2200 {q : Nat} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (dt : Rat) (weights : Array Rat)\n  (cache : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache c.mesh.cells)\n  (rows : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence c.mesh.cells),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache data dt weights)\n      (Except.ok (Prod.mk cache rows)) \u2192\n    \u2200 (i : Fin c.mesh.cells),\n      { ceiling := cache.ceiling i,\n            exactState := ite (Eq (getElem rows i \u22ef).exactIdentity true) (some (getElem data.output i \u22ef)) none }.Sound\n        c.gammaExact (CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetValue data dt weights i)",
+      "root": true,
+      "type": "\u2200 {q : \u2115} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (dt : \u211a) (weights : Array \u211a)\n  (cache : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache c.mesh.cells)\n  (rows : CFDLean.Exec.Mesh2D.Values CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence c.mesh.cells),\n  CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCache data dt weights = Except.ok (cache, rows) \u2192\n    \u2200 (i : Fin c.mesh.cells),\n      { ceiling := cache.ceiling i,\n            exactState := if rows[i].exactIdentity = true then some data.output[i] else none }.Sound\n        c.gammaExact (CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetValue data dt weights i)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_3",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {l : List \u03b1},\n  Eq (Eq (List.find? p l) none) (\u2200 (x : \u03b1), Membership.mem l x \u2192 Not (Eq (p x) true))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {l : List \u03b1}, (List.find? p l = none) = \u2200 x \u2208 l, \u00acp x = true",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_4": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_4",
+      "raw_type": "\u2200 {n : Nat} (x : Fin n), Eq (Membership.mem (List.finRange n) x) True",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (x : Fin n), (x \u2208 List.finRange n) = True",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_5": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound._simp_1_5",
       "raw_type": "\u2200 {b : Prop} (\u03b1 : Sort u_1) [i : Nonempty \u03b1], Eq (\u2200 (a : \u03b1), b) b",
       "root": true,
       "type": "\u2200 {b : Prop} (\u03b1 : Sort u_1) [i : Nonempty \u03b1], (\u2200 (a : \u03b1), b) = b",
@@ -223938,6 +224439,105 @@
       "type": "\u2200 {\u03b9 : Type u_1} {G : Type u_5} {s : Finset \u03b9} [inst : SubtractionCommMonoid G] (f g : \u03b9 \u2192 G),\n  \u2211 x \u2208 s, f x - \u2211 x \u2208 s, g x = \u2211 x \u2208 s, (f x - g x)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192\n  \u211a \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192\n        CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192 Bool \u2192 CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.E1.Interval.Eval.fitsConstant",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound._simp_1_1",
+        "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.Sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound",
+      "raw_type": "\u2200 (gamma a b : Rat) (left right : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)\n  (out : CFDLean.Exec.FV.CartesianEuler.State Rat) (sameOutput : Bool) (vL vR : Real),\n  left.Sound gamma vL \u2192\n    right.Sound gamma vR \u2192\n      Eq (HAdd.hAdd a b) (OfNat.ofNat 1) \u2192\n        (CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy a b left right out sameOutput).Sound gamma\n          (HAdd.hAdd (HMul.hMul a.cast vL) (HMul.hMul b.cast vR))",
+      "root": true,
+      "type": "\u2200 (gamma a b : \u211a) (left right : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)\n  (out : CFDLean.Exec.FV.CartesianEuler.State \u211a) (sameOutput : Bool) (vL vR : \u211d),\n  left.Sound gamma vL \u2192\n    right.Sound gamma vR \u2192\n      a + b = 1 \u2192\n        (CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy a b left right out sameOutput).Sound gamma\n          (\u2191a * vL + \u2191b * vR)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound._simp_1_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : BEq \u03b1] [LawfulBEq \u03b1] {a b : \u03b1}, Eq (Eq (BEq.beq a b) true) (Eq a b)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : BEq \u03b1] [LawfulBEq \u03b1] {a b : \u03b1}, ((a == b) = true) = (a = b)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits": {
       "axioms": [
         "propext",
@@ -224085,6 +224685,47 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.constantInheritedEntropy_residual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerFace.RealState",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.constantInheritedEntropy_residual._simp_1_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.Sound"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.constantInheritedEntropy_residual",
+      "raw_type": "\u2200 {n : Nat} (budget : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) (gamma : Rat) (value : Real)\n  (state : CFDLean.Exec.FV.CartesianEuler.State Rat) (weights : Fin n \u2192 Real)\n  (samples : Fin n \u2192 CFDLean.Exec.FV.CartesianEuler.State Rat),\n  budget.Sound gamma value \u2192\n    Eq budget.exactState (some state) \u2192\n      Eq (Finset.univ.sum fun i => weights i) (OfNat.ofNat 1) \u2192\n        (\u2200 (i : Fin n), Eq (samples i) state) \u2192\n          Eq\n            (HSub.hSub\n              (Finset.univ.sum fun i =>\n                HMul.hMul (weights i)\n                  (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma.cast\n                    (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get (samples i)))))\n              value)\n            (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (budget : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) (gamma : \u211a) (value : \u211d)\n  (state : CFDLean.Exec.FV.CartesianEuler.State \u211a) (weights : Fin n \u2192 \u211d)\n  (samples : Fin n \u2192 CFDLean.Exec.FV.CartesianEuler.State \u211a),\n  budget.Sound gamma value \u2192\n    budget.exactState = some state \u2192\n      \u2211 i, weights i = 1 \u2192\n        (\u2200 (i : Fin n), samples i = state) \u2192\n          \u2211 i,\n                weights i *\n                  CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy (\u2191gamma)\n                    (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get (samples i))) -\n              value =\n            0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.constantInheritedEntropy_residual._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.constantInheritedEntropy_residual._simp_1_1",
+      "raw_type": "\u2200 {\u03b9 : Type u_1} {R : Type u_4} [inst : NonUnitalNonAssocSemiring R] (s : Finset \u03b9) (f : \u03b9 \u2192 R) (a : R),\n  Eq (s.sum fun i => HMul.hMul (f i) a) (HMul.hMul (s.sum fun i => f i) a)",
+      "root": true,
+      "type": "\u2200 {\u03b9 : Type u_1} {R : Type u_4} [inst : NonUnitalNonAssocSemiring R] (s : Finset \u03b9) (f : \u03b9 \u2192 R) (a : R),\n  \u2211 i \u2208 s, f i * a = (\u2211 i \u2208 s, f i) * a",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.correctPhysicalSamples": {
       "axioms": [
         "propext",
@@ -224100,13 +224741,13 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor",
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.mk",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor.receipt",
         "CFDLean.Exec.FV.Contracts.EulerHO.NativeState",
         "CFDLean.Exec.FV.HighOrderNative.Samples",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples",
         "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.correctPhysicalSamples._proof_1",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.Mesh2D.Values",
@@ -224126,7 +224767,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.correctPhysicalSamples",
       "raw_type": null,
       "root": true,
-      "type": "{n q : \u2115} \u2192\n  \u211a \u2192\n    \u2115 \u2192\n      Array \u211a \u2192\n        CFDLean.Exec.FV.Contracts.EulerBoundary.Cells Float n \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples CFDLean.Exec.FV.Contracts.EulerHO.NativeState q \u2192\n            (Fin n \u2192\n                Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n                  CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange) \u2192\n              (Fin n \u2192 Option CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling) \u2192\n                Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n                  CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection",
+      "type": "{n q : \u2115} \u2192\n  \u211a \u2192\n    \u2115 \u2192\n      Array \u211a \u2192\n        CFDLean.Exec.FV.Contracts.EulerBoundary.Cells Float n \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples CFDLean.Exec.FV.Contracts.EulerHO.NativeState q \u2192\n            (Fin n \u2192\n                Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n                  CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange) \u2192\n              (Fin n \u2192 Option CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) \u2192\n                Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n                  CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.correctPhysicalSamples._boxed": {
@@ -225417,6 +226058,89 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : Option String \u2192 Sort u_1) \u2192\n  (x : Option String) \u2192\n    (Unit \u2192 motive (some \"epo\")) \u2192\n      (Unit \u2192 motive (some \"blend\")) \u2192\n        (Unit \u2192 motive (some \"blend-reconstruction\")) \u2192\n          (Unit \u2192 motive (some \"check\")) \u2192 ((x : Option String) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch",
+      "raw_type": null,
+      "root": true,
+      "type": "Bool \u2192 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling \u2192 Bool \u00d7 CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._lam_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch._lam_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch.eq_1",
+      "raw_type": "\u2200 (exact : Bool) (residual : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch exact residual)\n    (ite (Eq exact true)\n      (Prod.mk true\n        { evaluate := fun p => { result := CFDLean.Exec.E1.Interval.round p (OfNat.ofNat 0) (OfNat.ofNat 0) } })\n      (Prod.mk false residual))",
+      "root": true,
+      "type": "\u2200 (exact : Bool) (residual : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling),\n  CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch exact residual =\n    if exact = true then (true, { evaluate := fun p => { result := CFDLean.Exec.E1.Interval.round p 0 0 } })\n    else (false, residual)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.entropyMultiplierSum": {
@@ -232654,7 +233378,6 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.FV.Contracts.EulerHO.InteriorNode",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
         "CFDLean.Exec.FV.Contracts.EulerHO.IntegratedFace",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.mk",
@@ -232667,6 +233390,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.applied",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceModel",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.ceiling",
@@ -234085,6 +234809,127 @@
       "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {m : CFDLean.Exec.FV.Mesh Real}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (Prod Real Nat) m S} {K : Set S} {time : Real}\n  {u : CFDLean.Exec.FV.CellField m S} {entropy : S \u2192 Real},\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    ConvexOn Real K entropy \u2192\n      \u2200 (cell : m.Cell),\n        LE.le (OfNat.ofNat 0)\n          (HSub.hSub (Finset.univ.sum fun j => HMul.hMul (samples.weight cell j) (entropy (samples.value cell j)))\n            (entropy (u cell)))",
       "root": true,
       "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {m : CFDLean.Exec.FV.Mesh \u211d}\n  {rule : CFDLean.Exec.FV.Contracts.Blocks.FaceQuadrature m}\n  {samples : CFDLean.Exec.FV.Contracts.Blocks.ReconstructionSamples rule S} {traces : rule.Traces}\n  {exterior : CFDLean.Exec.FV.ExteriorTrace (\u211d \u00d7 \u2115) m S} {K : Set S} {time : \u211d} {u : CFDLean.Exec.FV.CellField m S}\n  {entropy : S \u2192 \u211d},\n  CFDLean.Exec.FV.Contracts.Blocks.ReconstructionContract samples traces exterior K time u \u2192\n    ConvexOn \u211d K entropy \u2192\n      \u2200 (cell : m.Cell), 0 \u2264 \u2211 j, samples.weight cell j * entropy (samples.value cell j) - entropy (u cell)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192\n    CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192 Vector (CFDLean.Exec.FV.CartesianEuler.State \u211a) n \u2192 Bool",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.eq_1",
+      "raw_type": "\u2200 {n : Nat} (budget : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)\n  (mean : CFDLean.Exec.FV.CartesianEuler.State Rat) (points : Vector (CFDLean.Exec.FV.CartesianEuler.State Rat) n),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity budget mean points)\n    ((BEq.beq budget.exactState (some mean)).and (points.toArray.all fun x => BEq.beq x mean))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (budget : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget)\n  (mean : CFDLean.Exec.FV.CartesianEuler.State \u211a) (points : Vector (CFDLean.Exec.FV.CartesianEuler.State \u211a) n),\n  CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity budget mean points =\n    (budget.exactState == some mean && points.toArray.all fun x => x == mean)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity",
+        "CFDLean.Exec.FV.Contracts.EulerFace.castState",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.exactState",
+        "CFDLean.Exec.FV.CartesianEuler.State",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.constantInheritedEntropy_residual",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound._simp_1_2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.Sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound",
+      "raw_type": "\u2200 {n : Nat} (budget : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) (gamma : Rat) (value : Real)\n  (mean : CFDLean.Exec.FV.CartesianEuler.State Rat) (weights : Fin n \u2192 Real)\n  (points : Vector (CFDLean.Exec.FV.CartesianEuler.State Rat) n),\n  budget.Sound gamma value \u2192\n    Eq (Finset.univ.sum fun i => weights i) (OfNat.ofNat 1) \u2192\n      Eq (CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity budget mean points) true \u2192\n        Eq\n          (HSub.hSub\n            (Finset.univ.sum fun i =>\n              HMul.hMul (weights i)\n                (CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy gamma.cast\n                  (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get (getElem points i \u22ef)))))\n            value)\n          (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (budget : CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget) (gamma : \u211a) (value : \u211d)\n  (mean : CFDLean.Exec.FV.CartesianEuler.State \u211a) (weights : Fin n \u2192 \u211d)\n  (points : Vector (CFDLean.Exec.FV.CartesianEuler.State \u211a) n),\n  budget.Sound gamma value \u2192\n    \u2211 i, weights i = 1 \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity budget mean points = true \u2192\n        \u2211 i,\n              weights i *\n                CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy (\u2191gamma)\n                  (CFDLean.Exec.FV.Contracts.EulerFace.castState (Vector.get points[i])) -\n            value =\n          0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound._proof_1",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n), Not (LT.lt i.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), \u00ac\u2191i < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound._simp_1_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : BEq \u03b1] [LawfulBEq \u03b1] {a b : \u03b1}, Eq (Eq (BEq.beq a b) true) (Eq a b)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : BEq \u03b1] [LawfulBEq \u03b1] {a b : \u03b1}, ((a == b) = true) = (a = b)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.radialSample": {
@@ -237261,7 +238106,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.match_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward.rates",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.config",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
         "CFDLean.Exec.FV.Contracts.EulerHO.IntegratedFace",
@@ -237299,6 +238143,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.prepareEpoStage",
         "CFDLean.Exec.FV.Contracts.EulerHO.physicalSampleAudit",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.raw",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward.output",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.initial",
@@ -238884,6 +239729,8 @@
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
         "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange",
         "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith",
@@ -238914,7 +239761,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.withinMomentBound",
         "CFDLean.Exec.Mesh2D.Euler.State",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor.receipt",
         "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith.match_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.selectFactor",
@@ -238923,6 +239769,7 @@
         "CFDLean.Exec.FV.HighOrderNative.Samples",
         "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.ofGroups",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.recordedSampleValues",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial",
@@ -238940,7 +239787,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith",
       "raw_type": null,
       "root": true,
-      "type": "\u211a \u2192\n  CFDLean.Exec.FV.CartesianEuler.State Float \u2192\n    Array \u211a \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange \u2192\n        Option CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n              ((CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor fun x =>\n                  CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u00d7\n                Array\n                  (CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure))",
+      "type": "\u211a \u2192\n  CFDLean.Exec.FV.CartesianEuler.State Float \u2192\n    Array \u211a \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange \u2192\n        Option CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure\n              ((CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor fun x =>\n                  CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u00d7\n                Array\n                  (CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure))",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith._closed_0": {
@@ -241172,7 +242019,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality",
         "CFDLean.Exec.FV.Contracts.Multidimensional.physicalEulerEntropy",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.interval",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
         "CFDLean.Exec.FV.Contracts.EulerHO.stateEntropy_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.epoLogTerms",
@@ -241185,6 +242031,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_2",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetValue",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual",
@@ -241192,6 +242039,7 @@
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_6",
         "CFDLean.Exec.FV.Contracts.EulerHO.budgetZeroFits",
         "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.round",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCache",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache.ceiling",
@@ -548931,12 +549779,12 @@
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.spec_1._redArg._lam_1._boxed": {
+    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.spec_1._redArg._lam_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
-      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.spec_1._redArg._lam_1._boxed",
+      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.blendEpoLedger.spec_1._redArg._lam_2",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -549036,17 +549884,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
       "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive.spec_0._redArg._closed_4",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive.spec_0._redArg._closed_5": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
-      "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive.spec_0._redArg._closed_5",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -645624,11 +646461,13 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.reason",
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor",
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor.receipt",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.boundsJson",
         "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial.failure",
         "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial",
         "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor.value",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.exactIdentity",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples.0.CFDLean.Exec.FV.Contracts.EulerHO.factorJson.match_1",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
@@ -645691,6 +646530,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples.0.CFDLean.Exec.FV.Contracts.EulerHO.factorJson._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples.0.CFDLean.Exec.FV.Contracts.EulerHO.factorJson._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples.0.CFDLean.Exec.FV.Contracts.EulerHO.factorJson._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples.0.CFDLean.Exec.FV.Contracts.EulerHO.factorJson._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples.0.CFDLean.Exec.FV.Contracts.EulerHO.factorJson._closed_6",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -649446,6 +650307,7 @@
         "CFDLean.Exec.E1.Interval.instScalarEval",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.evaluateSampleEntropy",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.Groups",
+        "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.box",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.samples",
@@ -649454,13 +650316,16 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.SampleEntropyEvaluation.averagedEntropy",
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget.ceiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
         "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange.contains",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.precision",
         "CFDLean.Exec.Scalar.toSub",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.ofGroups",
+        "CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.E1.Interval.Eval",
         "CFDLean.Exec.Mesh2D.Values",
@@ -649479,7 +650344,7 @@
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial",
       "raw_type": null,
       "root": true,
-      "type": "\u211a \u2192\n  CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192\n    Array \u211a \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange \u2192\n        Option CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
+      "type": "\u211a \u2192\n  CFDLean.Exec.FV.CartesianEuler.State \u211a \u2192\n    Array \u211a \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange \u2192\n        Option CFDLean.Exec.FV.Contracts.EulerHO.InheritedEntropyBudget \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.Groups\u271d \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._boxed": {
@@ -650066,7 +650931,6 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
         "CFDLean.Exec.E1.Interval.Eval.result",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.box",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.interval",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
         "CFDLean.Exec.E1.Interval.Dyadic.Contains",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.binding",
@@ -650082,6 +650946,7 @@
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_2",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.checkWeakMeanEvidence",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.evaluate",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetValue",
         "CFDLean.Exec.FV.Contracts.EulerHO.Nonpositive.precision",
@@ -650093,6 +650958,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_6",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
+        "CFDLean.Exec.E1.Interval.round",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch.eq_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakMeanEvidence.exactIdentity",
         "CFDLean.Exec.E1.Interval.Eval.Fits.eq_1",
@@ -650726,16 +651592,15 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gammaExact",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.interval",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_2",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.output"
       ],
       "kind": "definition",
@@ -650757,28 +651622,6 @@
       "type": null,
       "unsafe": null
     },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch.eq_1": {
       "axioms": [
         "propext",
@@ -650789,25 +651632,24 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.gammaExact",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.interval",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig",
         "CFDLean.Exec.FV.CartesianEuler.State",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside._proof_2",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch",
         "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.Cells",
-        "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.output"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch.eq_1",
-      "raw_type": "\u2200 {q : Nat} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (weights : Option (Array Rat)) (i : Fin c.mesh.cells)\n  (budget : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch\u271d data weights i budget)\n    (ite (Eq (Option.any (fun w => data.exactMeanEquality w i) weights) true)\n      (Prod.mk true { evaluate := fun p => CFDLean.Exec.FV.Contracts.EulerHO.interval\u271d p (OfNat.ofNat 0) })\n      (Prod.mk false\n        (CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual c.gammaExact (getElem data.output i \u22ef) budget)))",
+      "raw_type": "\u2200 {q : Nat} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (weights : Option (Array Rat)) (i : Fin c.mesh.cells)\n  (budget : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch\u271d data weights i budget)\n    (CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch (Option.any (fun w => data.exactMeanEquality w i) weights)\n      (CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual c.gammaExact (getElem data.output i \u22ef) budget))",
       "root": true,
-      "type": "\u2200 {q : \u2115} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (weights : Option (Array \u211a)) (i : Fin c.mesh.cells)\n  (budget : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling),\n  CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch\u271d data weights i budget =\n    if Option.any (fun w => data.exactMeanEquality w i) weights = true then\n      (true, { evaluate := fun p => CFDLean.Exec.FV.Contracts.EulerHO.interval\u271d p 0 })\n    else (false, CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual c.gammaExact data.output[i] budget)",
+      "type": "\u2200 {q : \u2115} {c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  (data : CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData c q) (weights : Option (Array \u211a)) (i : Fin c.mesh.cells)\n  (budget : CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling),\n  CFDLean.Exec.FV.Contracts.EulerHO.weakMeanBranch\u271d data weights i budget =\n    CFDLean.Exec.FV.Contracts.EulerHO.entropyIdentityBranch (Option.any (fun w => data.exactMeanEquality w i) weights)\n      (CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual c.gammaExact data.output[i] budget)",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget.0.CFDLean.Exec.FV.Contracts.EulerHO.weakOutside": {
@@ -708947,6 +709789,28 @@
       "type": null,
       "unsafe": null
     },
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux.spec_0": {
       "axioms": [],
       "direct": [],
@@ -729726,6 +730590,28 @@
       "type": null,
       "unsafe": null
     },
+    "instBEqOption.beq._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "instBEqOption.beq._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "instBEqOption.beq._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "instBEqOption.beq._at_.CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "instBEqOption.beq._at_._private.CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution.0.CFDLean.Exec.FV.Contracts.EulerBoundary.referenceForward.spec_0": {
       "axioms": [],
       "direct": [],
@@ -729896,7 +730782,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1273,
+  "catalog_entries": 1282,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
     "CFDLean.Exec.FV1D.burgers_stepArray_refines",
@@ -730490,5 +731376,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1273
+  "raw_types_checked": 1282
 }

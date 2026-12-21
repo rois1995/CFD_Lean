@@ -1,4 +1,4 @@
-import CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget
 
 open CFDLean.Exec
 open CFDLean.Exec.FV
@@ -63,3 +63,24 @@ private def edgeWeights : Array Rat := #[1/3, 1/3, 1/3]
 #guard (match selectRadialWith (3/2) edgeMean edgeWeights edgeRange none edgeGroups with
   | .error problem => problem.reason == "reconstruction-moment-mismatch"
   | .ok _ => false)
+
+private def plateau : CartesianEuler.State Float := #v[1, 0, 0, 3/2]
+private def exactPlateau : CartesianEuler.State Rat := #v[1, 0, 0, 3/2]
+private def plateauRange : CoordinateRange := ⟨#v[1, 0, 0, 1], #v[1, 0, 0, 2]⟩
+private def plateauBudget (identity : CartesianEuler.State Rat) : InheritedEntropyBudget :=
+  ⟨⟨fun p => stateEntropy p (epoLogTerms p) (3/2) exactPlateau⟩, some identity⟩
+private def plateauTrial (identity : CartesianEuler.State Rat) (weights : Array Rat) :=
+  selectRadialWith (3/2) plateau weights plateauRange (some (plateauBudget identity))
+    #[⟨plateau, none, plateau⟩]
+
+#guard ((plateauTrial exactPlateau #[1/2,1/2]).toOption.any fun (chosen, _) =>
+  chosen.value == 1 && chosen.receipt.exactIdentity)
+#guard (match plateauTrial #v[1, 0, 0, 2] #[1/2,1/2] with
+  | .error problem => problem.reason == "interval-inconclusive-entropy-budget"
+  | .ok _ => false)
+#guard (match plateauTrial exactPlateau #[1/4,1/4] with
+  | .error problem => problem.reason == "invalid-entropy-sample-weights"
+  | .ok _ => false)
+#guard ((selectRadialWith (3/2) plateau #[1/2,1/2] plateauRange
+  (some (plateauBudget exactPlateau)) #[⟨#v[1, 0, 0, 1], none, #v[1, 0, 0, 2]⟩]).toOption.any
+  fun (_, trials) => trials.any (fun trial => trial.failure.isSome))
