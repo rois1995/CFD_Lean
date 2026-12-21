@@ -527,10 +527,17 @@ theorem checkedWeakMean_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetD
   exact checked.sound fun p => Eval.fitsSub (stateEntropy_sound p (epoLogTerms p) c.gammaExact data.output[i])
     (weakBudgetCeilings_sound data dt weights i valid p)
 
+private def weakMeanBranch {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (weights : Option (Array ℚ)) (i : Fin c.mesh.cells) (budget : EntropyCeiling) :
+    Bool × EntropyCeiling :=
+  if weights.any (fun w => data.exactMeanEquality w i) then
+    (true, ⟨fun p => interval p 0⟩)
+  else
+    (false, weakMeanResidual c.gammaExact data.output[i] budget)
+
 def weakMeanResidualWithEquality {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (weights : Array ℚ) (i : Fin c.mesh.cells) (budget : EntropyCeiling) : EntropyCeiling :=
-  if data.exactMeanEquality weights i then ⟨fun p => interval p 0⟩
-  else weakMeanResidual c.gammaExact data.output[i] budget
+  (weakMeanBranch data (some weights) i budget).2
 
 theorem weakMeanResidualWithEquality_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
@@ -538,26 +545,130 @@ theorem weakMeanResidualWithEquality_sound {q : Nat} {c : PhysicalConfig} (data 
     ((weakMeanResidualWithEquality data weights i ((weakBudgetCache data dt weights).ceiling i)).evaluate p).Fits
       (Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState data.output[i].get) -
         weakBudgetValue data dt weights i) := by
-  unfold weakMeanResidualWithEquality
+  simp only [weakMeanResidualWithEquality, weakMeanBranch, Option.any_some]
   split
   · rw [data.exactMeanEquality_sound dt weights i ‹_›, sub_self]
     exact budgetZeroFits p
   · exact Eval.fitsSub (stateEntropy_sound p (epoLogTerms p) c.gammaExact data.output[i])
       (weakBudgetCeilings_sound data dt weights i valid p)
 
+structure WeakMeanEvidence where
+  precision : Nat
+  box : E1.Interval.Dyadic
+  exactIdentity : Bool
+
+private def checkWeakMeanEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ)) :
+    Except FaceFailure WeakMeanEvidence := do
+  unless admissibleQ c.gammaExact data.output[i].get do throw { reason := "infeasible-epo-mean" }
+  let (identity, residual) := weakMeanBranch data exactWeights i budget
+  let checked ← checkNonpositive residual
+  return ⟨checked.precision, checked.box, identity⟩
+
+private theorem checkWeakMeanEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
+    (valid : ∀ j : Fin c.mesh.cells, admissibleQ c.gammaExact data.input[j].get = true)
+    (row : WeakMeanEvidence)
+    (checked : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) =
+      .ok row) :
+    let residual := Multidimensional.physicalEulerEntropy c.gammaExact
+      (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
+    admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
+      (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) := by
+  dsimp only
+  unfold checkWeakMeanEvidence at checked
+  simp only [Bind.bind, Except.bind] at checked
+  split at checked
+  · rename_i admitted
+    let branch := weakMeanBranch data (some weights) i ((weakBudgetCache data dt weights).ceiling i)
+    cases h : checkNonpositive branch.2 with
+    | error problem =>
+      have : checkNonpositive (weakMeanBranch data (some weights) i
+        ((weakBudgetCache data dt weights).ceiling i)).2 = .error problem := h
+      rw [this] at checked
+      cases checked
+    | ok witness =>
+      have : checkNonpositive (weakMeanBranch data (some weights) i
+        ((weakBudgetCache data dt weights).ceiling i)).2 = .ok witness := h
+      rw [this] at checked
+      cases checked
+      have contained := weakMeanResidualWithEquality_sound data dt weights i valid witness.precision
+      change ((branch.2.evaluate witness.precision).Fits _) at contained
+      rw [Eval.Fits, witness.binding] at contained
+      refine ⟨admitted, witness.nonpositive, contained, ?_⟩
+      intro exact
+      have equal : data.exactMeanEquality weights i = true := by
+        change branch.1 = true at exact
+        simp only [branch, weakMeanBranch, Option.any_some] at exact
+        split at exact
+        · assumption
+        · cases exact
+      refine ⟨equal, ?_⟩
+      rw [data.exactMeanEquality_sound dt weights i equal, sub_self]
+  · cases checked
+
 def checkWeakMean {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ) := none) :
     Except FaceFailure (Nat × E1.Interval.Dyadic) := do
-  unless admissibleQ c.gammaExact data.output[i].get do throw { reason := "infeasible-epo-mean" }
-  let residual := exactWeights.elim (weakMeanResidual c.gammaExact data.output[i] budget)
-    (fun weights => weakMeanResidualWithEquality data weights i budget)
-  let checked ← checkNonpositive residual
-  return (checked.precision, checked.box)
+  let evidence ← checkWeakMeanEvidence data budget i exactWeights
+  return (evidence.precision, evidence.box)
 
 /-- Check admissibility and the weak mean inequality before re-reconstructing. -/
 def checkWeakMeans {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (budget : Fin c.mesh.cells → EntropyCeiling) (exactWeights : Option (Array ℚ) := none) :
     Except (Fin c.mesh.cells × FaceFailure) (Values (Nat × E1.Interval.Dyadic) c.mesh.cells) :=
   Vector.ofFnM fun i => (checkWeakMean data (budget i) i exactWeights).mapError (i, ·)
+
+private theorem ofFnM_accepted {ε α : Type} {n : Nat}
+    (f : Fin n → Except ε α) (rows : Values α n)
+    (accepted : Vector.ofFnM f = .ok rows) (i : Fin n) : f i = .ok rows[i] := by
+  induction n with
+  | zero => exact Fin.elim0 i
+  | succ n ih =>
+    rw [Vector.ofFnM_succ] at accepted
+    cases previous : Vector.ofFnM (fun j : Fin n => f j.castSucc) with
+    | error problem => simp [previous, bind, Except.bind] at accepted
+    | ok preceding =>
+      cases last : f (Fin.last n) with
+      | error problem => simp [previous, last, bind, Except.bind] at accepted
+      | ok final =>
+        simp only [previous, last, bind, Except.bind, pure, Except.pure] at accepted
+        cases accepted
+        refine Fin.lastCases ?_ (fun j => ?_) i
+        · simpa using last
+        · simpa using ih (fun j : Fin n => f j.castSucc) preceding previous j
+
+def checkWeakSeedEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) :
+    Except (Fin c.mesh.cells × FaceFailure) (Values WeakMeanEvidence c.mesh.cells) :=
+  match (List.finRange c.mesh.cells).find? fun i => !(admissibleQ c.gammaExact data.input[i].get) with
+  | some i => .error (i, { reason := "infeasible-epo-input-mean" })
+  | none =>
+    let cache := weakBudgetCache data dt weights
+    Vector.ofFnM fun i => (checkWeakMeanEvidence data (cache.ceiling i) i (some weights)).mapError (i, ·)
+
+theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (rows : Values WeakMeanEvidence c.mesh.cells)
+    (accepted : checkWeakSeedEvidence data dt weights = .ok rows) (i : Fin c.mesh.cells) :
+    let row := rows[i]
+    let residual := Multidimensional.physicalEulerEntropy c.gammaExact
+      (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
+    admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
+      (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) := by
+  unfold checkWeakSeedEvidence at accepted
+  split at accepted
+  · cases accepted
+  · rename_i valid
+    simp only [List.find?_eq_none, List.mem_finRange, forall_const] at valid
+    have admitted (j : Fin c.mesh.cells) : admissibleQ c.gammaExact data.input[j].get = true := by
+      cases h : admissibleQ c.gammaExact data.input[j].get
+      · exact False.elim (valid j (congrArg Bool.not h))
+      · rfl
+    have result := ofFnM_accepted _ rows accepted i
+    cases h : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) with
+    | error cause => simp [h, Except.mapError] at result
+    | ok evidence =>
+      simp [h, Except.mapError] at result
+      exact checkWeakMeanEvidence_sound data dt weights i admitted rows[i] (h.trans (congrArg Except.ok result))
 
 end CFDLean.Exec.FV.Contracts.EulerHO

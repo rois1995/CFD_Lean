@@ -344,4 +344,20 @@ the existing tolerance. No case reduced a factor on a prescribed
 jump face. The four nonzero uniform controls also passed. The full
 pilot outcome ledger has SHA-256
 `e71b2a92d8b7ae241709af341e2dfa57a97afc18227e68a02992fcc69c9ecf09`.
-The localized-limiting gate remains open.
+The compact-pulse scope repeated all three jump types with one, two
+and three interior plateau cells. All 18 cases replayed and the
+six matching method/jump twins retained unit factors. No prescribed
+jump face qualified. The outcome digest is
+`b360beea89557236b79a05a1c9c55ac77d8491a474f8532d385282036eb569ab`.
+
+The prospective 2D supplement used rational cell averages of a
+periodic exact Euler contact travelling obliquely to the mesh.
+Each phase supplied 32 prescribed crossed faces across both directions.
+All six MUSCL/WENO cases and their two matching twins captured and
+replayed on the isolated fv2d above. The conservation-variable
+projection matched independently. All six discontinuous runs retained
+material high-order transfers. No crossed face qualified.
+The outcome SHA-256 is
+`1d960e141b25f62523bbe24eb8c6e0ebcbfab0740354cfc5b5b36048a61521`.
+These observations cover the four specified families. The localized
+limiting gate remains open.

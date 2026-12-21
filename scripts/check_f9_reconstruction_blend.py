@@ -6,6 +6,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 from functools import cache
 from hashlib import sha256
+from itertools import product
 import json
 from pathlib import Path
 
@@ -189,6 +190,49 @@ def paired_entropy(eta, area, rate, left, right):
     return (dec(velocity(left))*l+dec(velocity(right))*r-dec(rate)*(r-l))/2
 
 
+def weak_pair_multiplier(mean, left, right, area, weight):
+    if left != mean or right != mean:
+        return None
+    return weight*sum(a*m for a,m in zip(area,mean[1:3],strict=True))/mean[0]
+
+
+def check_weak_mean_bounds(receipt, value, unchanged, multiplier):
+    assert bound(receipt)[1] <= 0
+    exact = unchanged and multiplier == 0
+    if exact:
+        assert receipt["identity_id"] == "same-entropy-record"
+        assert receipt["witness"] == "exact-identity" and bound(receipt) == (0,0)
+    else:
+        assert receipt["witness"] == "outward-interval"
+    encloses(receipt,value)
+
+
+def check_weak_identity_discriminator():
+    gamma = Fraction(3,2)
+    mean = tuple(map(Fraction,(1,0,0,2)))
+    different = (Fraction(1),Fraction(1,4),Fraction(0),Fraction(65,32))
+    area = (Fraction(1),Fraction(0))
+    weight = Fraction(1)
+    assert gas_pressure(gamma,mean) == gas_pressure(gamma,different) == 1
+    assert entropy(gamma,mean) == entropy(gamma,different) == 0
+    enclosure = {"lower":"0/1","upper":"0/1","witness":"outward-interval",
+                 "identity_id":None,"precision_bits":160}
+    forged = enclosure | {"witness":"exact-identity","identity_id":"same-entropy-record",
+                          "precision_bits":None}
+    assert weak_pair_multiplier(mean,mean,mean,area,weight) == 0
+    check_weak_mean_bounds(forged,Decimal(0),True,Fraction(0))
+    for left,right in ((mean,different),(different,mean)):
+        coefficient = weak_pair_multiplier(mean,left,right,area,weight)
+        assert coefficient is None
+        check_weak_mean_bounds(enclosure,Decimal(0),True,coefficient)
+        try:
+            check_weak_mean_bounds(forged,Decimal(0),True,coefficient)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("an unequal state was accepted as an exact weak witness")
+
+
 def check_low_seed(gamma, means, stage, visit, run):
     from check_f8_installed import conserved, physical, word
 
@@ -202,6 +246,13 @@ def check_low_seed(gamma, means, stage, visit, run):
     component = [[0.0]*4 for _ in means]
     outgoing = [Decimal(0) for _ in means]
     symbolic = [Fraction(0) for _ in means]
+    weak_symbolic = symbolic.copy()
+    dimension = run["dimension"]
+    weno = run["reconstruction"] == "weno-js5"
+    normal = [Fraction(1,6),Fraction(2,3),Fraction(1,6)] if weno else [Fraction(1,2)]*2
+    transverse = [Fraction(5,18),Fraction(4,9),Fraction(5,18)] if dimension == 2 and weno else [Fraction(1)]
+    weights = [t*n/dimension for t in transverse for n in normal]*dimension
+    assert list(map(Fraction,visit["sample_weights"])) == weights and sum(weights) == 1
     for group in ("interior", "boundary"):
         for face in visit[group]:
             low = face["low"]
@@ -216,16 +267,16 @@ def check_low_seed(gamma, means, stage, visit, run):
             branches = [node["regime"] for node in nodes]
             direct = [node["speed_ref"]["source"] == "direct" for node in nodes]
             flux = state(low["transfer_words"])
-            identity = None
+            identity = weak_multiplier = None
             if all(direct):
                 numerical = direct_charge(gamma,area,left,flux)
                 if left[0] == gas_pressure(gamma,left) == 1 and flux == physical(gamma,area,left):
-                    identity = Fraction(0)
+                    identity = weak_multiplier = Fraction(0)
             else:
                 # The patch policy fixes direct versus state-based at every site of one face.
                 assert not any(direct)
-                numerical, multiplier = Decimal(0), Fraction(0)
-                same = zero = True
+                numerical, weak_multiplier = Decimal(0), Fraction(0)
+                zero = True
                 for weight,node,branch in zip(face["face_weight_words"],nodes,branches,strict=True):
                     if branch == "interior":
                         right = means[neighbor]
@@ -239,18 +290,22 @@ def check_low_seed(gamma, means, stage, visit, run):
                     w = Fraction(decoded(weight))
                     numerical += dec(w) * paired_entropy(eta,area,Fraction(decoded(node["rate_word"])),left,right)
                     zero &= all(u[0] == gas_pressure(gamma,u) == 1 for u in (left,right))
-                    same &= left == right
-                    multiplier += w*sum(a*m for a,m in zip(area,left[1:3],strict=True))/left[0]
+                    part = weak_pair_multiplier(left,left,right,area,w)
+                    weak_multiplier = None if part is None or weak_multiplier is None else weak_multiplier+part
                 if zero:
                     identity = Fraction(0)
-                elif same:
-                    identity = multiplier
+                else:
+                    identity = weak_multiplier
             for cell,sign in incidence:
                 outgoing[cell] += sign*numerical
                 if identity is None or symbolic[cell] is None:
                     symbolic[cell] = None
                 else:
                     symbolic[cell] += sign*identity
+                if weak_multiplier is None or weak_symbolic[cell] is None:
+                    weak_symbolic[cell] = None
+                else:
+                    weak_symbolic[cell] += sign*weak_multiplier
                 for k, transfer in enumerate(flux):
                     component[cell][k] += sign*float(transfer)
     dt = decoded(visit["dt_word"])
@@ -268,6 +323,10 @@ def check_low_seed(gamma, means, stage, visit, run):
             assert final == mean and symbolic[i] == 0
         value = eta(final)-eta(mean)+dec(Fraction(dt)/Fraction(reference[i]))*q
         encloses(bounds,value)
+        assert len(groups_at(stage,i)) == len(weights)
+        sample_average = dec(sum(weights))*eta(mean)
+        weak_value = eta(final)-sample_average+dec(Fraction(dt)/Fraction(reference[i]))*q
+        check_weak_mean_bounds(row["weak_mean_residual"],weak_value,final == mean,weak_symbolic[i])
 
 
 def stage_check(case, step, stage, run):
@@ -375,6 +434,18 @@ def high_transfer_branches(trace):
     return branches
 
 
+def check_weak_seed_trace(case, run):
+    gamma = Fraction(case["model"]["gamma"])
+    with localcontext() as context:
+        context.prec = 400
+        for step in run["steps"]:
+            for stage in step["stages"]:
+                if stage["kind"] == "forward":
+                    visit = stage["reconstruction_blend"]
+                    means = list(map(state,stage["input_words"]))
+                    check_low_seed(gamma,means,stage,visit,run)
+
+
 def check_trace(case, trace):
     run = trace["run"]
     assert run["correction"] == CORRECTION
@@ -420,7 +491,6 @@ def example_cases():
 
 
 def refusal_cases():
-    from itertools import product
     from check_f8_installed import conserved, fields, indexed_mesh, patch, word
     from f9_smooth_contact import make_case
 
@@ -464,7 +534,6 @@ def refusal_cases():
 
 
 def mixed_gauss_cases():
-    from itertools import product
     from check_f8_installed import conserved, fields, indexed_mesh, patch, word
     from f9_smooth_contact import make_case
 
@@ -486,6 +555,24 @@ def mixed_gauss_cases():
         yield f"refusal.mixed-node-gauss.indexed-{shape}.visit.{profile}",case
 
 
+def weak_boundary_cases(cases):
+    prototype = (cases/"f9-epo-outlet-equality.json").read_bytes()
+    for method, changed, compact in product(("muscl","weno-js5"),(False,True),(False,True)):
+        config = json.loads(prototype)
+        config["initial_condition"]["fields"] = {"rho":"5/4","p":"1","vx":"1/4"}
+        for patch in config["boundary_condition"]["patches"]:
+            patch.update(kind="far-field",fields={"rho":"5/4","p":"1","vx":"1/4"})
+        if changed:
+            config["boundary_condition"]["patches"][0]["fields"]["rho"] = "9/8"
+        config["scheme"] = {"correction":CORRECTION,"reconstruction":method}
+        if method == "muscl":
+            config["scheme"]["limiter"] = "vanleer"
+        if compact:
+            config["evidence"]["kind"] = "f9-stage-compact-v1"
+        name = f"f9-weak-boundary-{method}-{'different' if changed else 'matching'}"
+        yield (name+"-compact" if compact else name), config, changed, compact
+
+
 def stage_cases(cases):
     for name, case in example_cases():
         (cases/f"{name}.json").write_bytes(canonical(case))
@@ -501,6 +588,8 @@ def stage_cases(cases):
     for name,pressure in (("equality",1),("over-budget",9/8)):
         case["boundary_condition"]["patches"][1]["fields"]["p"] = pressure
         (cases/f"f9-reconstruction-blend-outlet-{name}.json").write_bytes(canonical(case))
+    for name, config, _, _ in weak_boundary_cases(cases):
+        (cases/f"{name}.json").write_bytes(canonical(config))
 
 
 def require_mutation_refusal(binary, target, case, run, trace):
@@ -565,11 +654,66 @@ def probe_mutations(trace):
         yield changed
 
 
+def check_weak_boundary(install, target):
+    from check_f9_affine_open import full_receipt
+    from check_f9_compact import projected_steps
+    from check_f9_installed import invoke
+
+    check_weak_identity_discriminator()
+    target.mkdir(parents=True,exist_ok=True)
+    cases = install/"share/cfdlean/f9"
+    binary = install/"bin/fv1d"
+    records = {}
+    for name, config, changed, compact in weak_boundary_cases(cases):
+        case = cases/f"{name}.json"
+        assert case.read_bytes() == canonical(config)
+        run = target/name
+        assert invoke(binary,target,case,"--output",run)["status"] == "complete"
+        assert invoke(binary,target,case,"--f9-verify",run)["status"] == "verified"
+        native,full = full_receipt(binary,target,case,run)
+        check_trace(config,full)
+        native_run = native["run"]
+        assert native_run["case_sha256"] == digest_path(case)
+        assert native_run["executable_sha256"] == digest_path(binary)
+        def low_cell(trace):
+            stage = trace["run"]["steps"][0]["stages"][0]
+            visit = stage["reconstruction_blend"]
+            return visit["low_seed_check"]["cells"][0]
+
+        observed = low_cell(full)["weak_mean_residual"]
+        assert observed["identity_id"] == (None if changed else "same-entropy-record")
+        if changed:
+            for control in ("omitted","altered","forged"):
+                bad = deepcopy(full)
+                row = low_cell(bad)
+                if control == "omitted":
+                    del row["weak_mean_residual"]
+                elif control == "altered":
+                    row["weak_mean_residual"]["upper"] = "1/1"
+                else:
+                    row["weak_mean_residual"] = {"lower":"0/1","upper":"0/1","identity_id":"same-entropy-record",
+                                                 "precision_bits":None,"witness":"exact-identity"}
+                try:
+                    check_weak_seed_trace(config,bad["run"])
+                except (AssertionError, KeyError):
+                    pass
+                else:
+                    raise AssertionError(f"weak oracle accepted {control} evidence")
+                if compact:
+                    bad = deepcopy(native) | {"run": native_run | {"steps":projected_steps(bad["run"])}}
+                require_mutation_refusal(binary,target,case,run,bad)
+        records[name] = {"case_sha256":digest_path(case),"executable_sha256":digest_path(binary),
+                         "trace_sha256":native["trace_sha256"],"weak_mean_residual":observed,
+                         "report_bytes":(run/"f9-trace.json").stat().st_size,"mutations":changed}
+    (target/"weak-boundary.json").write_bytes(canonical(records))
+
+
 def check_installed(install, target):
     from check_f9_affine_open import full_receipt
     from check_f9_installed import invoke
 
     target.mkdir(parents=True, exist_ok=True)
+    check_weak_boundary(install,target/"weak-boundary")
     for name, config in example_cases():
         case = install/"share/cfdlean/f9"/f"{name}.json"
         binary = install/"bin"/f"fv{config['schema_version']}d"
@@ -624,6 +768,7 @@ def check_mixed_gauss(install,target):
         assert invoke(binary,target,path,*flags,"--output",run)["status"]=="complete"
         assert invoke(binary,target,path,"--f9-verify",run)["status"]=="verified"
         native,full = full_receipt(binary,target,path,run)
+        check_weak_seed_trace(config,full["run"])
         visit = full["run"]["steps"][0]["stages"][0]["reconstruction_blend"]
         check_trial_prefix(visit)
         low,high = ([node["regime"] for node in visit["boundary"][0][choice]["node_records"]]

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1264 promised theorems, grouped by layer.
+1270 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -84,13 +84,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 104 | 0 | 5 | 0 | 99 |
 | Schemes | 175 | 7 | 150 | 7 | 11 |
 | Time | 152 | 0 | 125 | 0 | 27 |
-| Execution | 504 | 0 | 482 | 0 | 22 |
-| **Total** | 1264 | 17 | 1008 | 30 | 209 |
+| Execution | 510 | 0 | 488 | 0 | 22 |
+| **Total** | 1270 | 17 | 1014 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 1038 |
+| FVM | 1044 |
 | method-free | 209 |
 
 | Milestone | Status | Theorems |
@@ -143,7 +143,7 @@ that this file equals the generated text. Do not edit by hand.
 | MD64 | accepted | 25 |
 | F7 | candidate | 24 |
 | F8 | candidate | 32 |
-| F9 | candidate | 41 |
+| F9 | candidate | 47 |
 
 ## Foundations (12)
 
@@ -940,7 +940,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK3 bound weights its actual combination defects by two thirds and one. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed` | F9-BLEND-RECON-SSP | FVM | candidate | The volume-weighted cell defects sum to the signed difference of the corresponding total entropies. |
 
-## Execution (504)
+## Execution (510)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1448,3 +1448,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible` | F9-BLEND-RECON-FE | FVM | candidate | An accepted cell comparison validates the actual decoded output state. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | The executed trial comparator bounds the signed cell residual and validates the decoded output under its checked input and anchor premises. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The native tableau accumulation encloses the weighted sum of its cell defects in the recorded order. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence_sound` | F9-BLEND-RECON-FE | FVM | candidate | The successful weak endpoint batch encloses the admitted decoded residual in each cell and binds its exact witness. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionFEWeights_exact` | F9-BLEND-RECON-SSP | FVM | candidate | The computed FE contribution weights match the exact Shu–Osher coefficients. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionCombinationWeights_exact` | F9-BLEND-RECON-SSP | FVM | candidate | The computed combination-defect weights match the actual Shu–Osher propagation. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPatchAddition_sound` | F9-BLEND-RECON-SSP | FVM | candidate | A weighted patch update encloses the real signed increment used by the executed ledger. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The ledger upper endpoint bounds the signed entropy change under the checked FE and combination hypotheses. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding` | F9-BLEND-RECON-NATIVE | FVM | candidate | The native low seed field serializes the box, precision and branch of the accepted weak comparison. |

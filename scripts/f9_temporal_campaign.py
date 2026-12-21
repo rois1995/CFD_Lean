@@ -2,10 +2,12 @@
 
 import argparse
 import json
+from time import monotonic
 from pathlib import Path
 
 from check_f9_installed import canonical, decoded, digest_path
-from check_f9_reconstruction_blend import check_trace
+from check_f9_affine_open import full_receipt
+from check_f9_reconstruction_blend import check_trace, check_weak_seed_trace
 from f9_smooth_contact import analytic_density, first_visit, make_case
 from f9_spatial_campaign import run_visit, scope_command
 from f9_temporal_contact import COMPACT, compact_scale, read_run, weighted_l1
@@ -67,6 +69,21 @@ def compare(install, target, method, correction, user_scope):
         output = path.with_suffix("")
         replay(binary, path, output, scope)
         trajectory, dt = read_run(path, output / "f9-trace.json", COMPACT)
+        if correction == "blend-reconstruction":
+            expanded_costs = []
+            def expand(index, directory):
+                verdict, cost = run_visit(binary,path,output,f"expand-{index}",scope,600,(index,directory))
+                if cost is None:
+                    raise RuntimeError(f"{path} expand {index}: {verdict}")
+                expanded_costs.append(cost)
+                return verdict
+
+            _, full = full_receipt(binary,target,path,output,expand=expand)
+            start = monotonic()
+            check_weak_seed_trace(config,full["run"])
+            (output/"weak-oracle.json").write_bytes(canonical({
+                "seconds":monotonic()-start, "report_bytes":(output/"f9-trace.json").stat().st_size,
+                "expanded_costs":expanded_costs}))
         if (trajectory["executable_sha256"], trajectory["mesh_sha256"], trajectory["initial_words"]) != (
                 binary_digest, run["mesh_sha256"], run["initial_words"]):
             raise ValueError("the compact comparison differs from its FE witness")

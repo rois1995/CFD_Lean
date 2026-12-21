@@ -103,6 +103,30 @@ private def combinationWeights (tab : ShuOsherTableau ℚ) : Array ℚ :=
     (fun id a l b r => (l.zipWith (fun x y => a*x + b*y) r).modify id.val (· + 1))
     () () (Array.replicate tab.count 0) : Array ℚ)
 
+/-- The native FE contribution weights are the exact Shu–Osher coefficients. -/
+theorem reconstructionFEWeights_exact (method : FV1D.TimeIntegrator) :
+    tableauTransferWeights (stageTableau (α := ℚ) method) =
+      match method with
+      | .forwardEuler => #[1]
+      | .ssprk2 => #[Rat.divInt 1 2, Rat.divInt 1 2, 0]
+      | .ssprk3 => #[Rat.divInt 1 6, Rat.divInt 1 6, 0, Rat.divInt 2 3, 0] := by
+  cases method <;> apply Array.toList_inj.mp <;>
+    simp [tableauTransferWeights, stageTableau, FV.runTableau, FV.runTableau.evaluate,
+      FV.feTableau, FV.ssprk2Tableau, FV.ssprk3Tableau, Fin.cases, Fin.induction, Fin.induction.go,
+      bind, pure, Id.instMonad, _root_.Vector.getElem_mk] <;> decide +kernel
+
+/-- Each rounded combination defect is propagated through the actual tableau. -/
+theorem reconstructionCombinationWeights_exact (method : FV1D.TimeIntegrator) :
+    combinationWeights (stageTableau (α := ℚ) method) =
+      match method with
+      | .forwardEuler => #[0]
+      | .ssprk2 => #[0, 0, 1]
+      | .ssprk3 => #[0, 0, Rat.divInt 2 3, 0, 1] := by
+  cases method <;> apply Array.toList_inj.mp <;>
+    simp [combinationWeights, stageTableau, FV.runTableau, FV.runTableau.evaluate,
+      FV.feTableau, FV.ssprk2Tableau, FV.ssprk3Tableau, Fin.cases, Fin.induction, Fin.induction.go,
+      bind, pure, Id.instMonad, _root_.Vector.getElem_mk] <;> decide +kernel
+
 private def sumWeighted (p : Nat) (initial : Eval p)
     (terms : Array (ℚ × Eval p)) : Eval p :=
   terms.foldl (fun s (weight, value) => s + (⟨round p weight weight⟩ : Eval p) * value) initial
@@ -132,6 +156,13 @@ theorem sumWeighted_sound {p : Nat} {n : Nat} (initial : Eval p) (prior : ℝ)
   rw [← List.ofFn_eq_map, List.sum_ofFn, ← Finset.mul_sum] at result
   exact result
 
+theorem reconstructionPatchAddition_sound {p : Nat} (prior child : Eval p)
+    (value transfer : ℝ) (weight step : ℚ) (start : prior.Fits value) (entry : child.Fits transfer) :
+    (prior + interval p (weight * step) * child).Fits
+      (value + (weight : ℝ) * (step : ℝ) * transfer) := by
+  have fit := Eval.fitsAdd start (Eval.fitsMul (Eval.fitsConstant p (weight*step)) entry)
+  simpa [interval] using fit
+
 theorem combinationEntropyWeighted_closed {n : Nat}
     (volume : Mesh2D.Values ℝ n) (before after output : Fin n → ℝ) (a b : ℝ) :
     (∑ i : Fin n, volume[i] * (output i - (a*before i + b*after i))) =
@@ -141,6 +172,17 @@ theorem combinationEntropyWeighted_closed {n : Nat}
   apply Finset.sum_congr rfl
   intro i _
   ring
+
+/-- The upper endpoint written by the temporal ledger bounds the allowed
+signed entropy change once its FE and rounded-combination terms are enclosed. -/
+theorem reconstructionStepUpper_sound {p : Nat} (allowance defect : Eval p)
+    (a d residual : ℝ) (budget : residual ≤ a + d)
+    (allowanceFit : allowance.Fits a) (defectFit : defect.Fits d)
+    (box : E1.Interval.Dyadic) (reported : (allowance + defect).result = .ok box) :
+    residual ≤ (box.hi : ℝ) := by
+  have fit := Eval.fitsAdd allowanceFit defectFit
+  rw [Eval.Fits, reported] at fit
+  exact budget.trans fit.2
 
 def reconstructionStepTotal (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
     (step : ℚ) (rows : Array Json) (components : Json) : Except String Json := do
@@ -160,9 +202,10 @@ def reconstructionStepTotal (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
       let receipt ← row.getObjVal? "reconstruction_blend"
       let cells ← (← receipt.getObjVal? "cells").getArr?
       unless cells.size == c.mesh.cells do throw "blend-reconstruction-cell-count"
-      for i in List.finRange c.mesh.cells do
-        let child ← enclosure p (← cells[i.val]!.getObjVal? "allowance")
-        allowance := allowance + interval p (weight * c.mesh.exact.volume[i]) * child
+      let children ← Vector.ofFnM fun i : Fin c.mesh.cells => do
+        enclosure p (← cells[i.val]!.getObjVal? "allowance")
+      allowance := sumWeighted p allowance
+        (Vector.ofFn fun i : Fin c.mesh.cells => (weight * c.mesh.exact.volume[i], children[i])).toArray
       let patches ← (← receipt.getObjVal? "patches").getArr?
       unless patches.size == c.patches.size do throw "blend-reconstruction-patch-count"
       for j in List.finRange c.patches.size do

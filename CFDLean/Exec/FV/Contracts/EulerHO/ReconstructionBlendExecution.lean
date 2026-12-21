@@ -187,11 +187,29 @@ private def faceRow {c : PhysicalConfig} {q : Nat} (face : BlendFace c) (neighbo
 private def constantBox (p : Nat) (value : ℚ) : E1.Interval.Eval p :=
   ⟨E1.Interval.round p value value⟩
 
+def weakMeanResidualJson (row : WeakMeanEvidence) : Json :=
+  blendIntervalJson (some row.precision) (some row.box)
+    (if row.exactIdentity then some "same-entropy-record" else none)
+
+def lowSeedCellJson (cell : Nat) (seed : ReconstructionCellCheck) (weak : WeakMeanEvidence) : Json :=
+  Json.mkObj [("cell", toJson cell), ("density", toJson (rationalString seed.density)),
+    ("pressure", toJson (rationalString seed.pressure)),
+    ("weak_mean_residual", weakMeanResidualJson weak),
+    ("zero_credit_residual", blendIntervalJson seed.precision seed.unbudgeted seed.identity),
+    ("output_words", stateWords seed.output)]
+
+theorem weakMeanResidualJson_binding (cell : Nat) (seed : ReconstructionCellCheck)
+    (row : WeakMeanEvidence) :
+    (lowSeedCellJson cell seed row).getObjVal? "weak_mean_residual" =
+      .ok (blendIntervalJson (some row.precision) (some row.box)
+        (if row.exactIdentity then some "same-entropy-record" else none)) := rfl
+
 private def nativeReceipt {c : PhysicalConfig} {q n : Nat} (data : ReconstructionTrialData c q n)
     (sites : PhysicalSites c.mesh q) (selectionJson : Speed → String × Json) (time step : Float)
     (weights : Array ℚ) (choice : FaceFactors c.mesh.inside c.mesh.outside)
     (lowIn highIn : Inside c q) (lowOut highOut : Outside c q)
     (checked : Array (Fin c.mesh.cells × ReconstructionCellCheck))
+    (weakChecked : Values WeakMeanEvidence c.mesh.cells)
     (lowChecked : Values ReconstructionCellCheck c.mesh.cells) (probes : Array Json) (selection : String) (failure : Json) : Except FaceFailure Json := do
   let hasHigh := failure == .null
   let active := selection == "all-high" || selection == "face-limited"
@@ -261,11 +279,7 @@ private def nativeReceipt {c : PhysicalConfig} {q n : Nat} (data : Reconstructio
       ("output_words", stateWords row.output), ("density", toJson (rationalString row.density)),
       ("pressure", toJson (rationalString row.pressure))]
   let lowCells := Array.ofFn fun i : Fin c.mesh.cells =>
-    let seed := lowChecked[i]
-    Json.mkObj [("cell", toJson i.val), ("density", toJson (rationalString seed.density)),
-      ("pressure", toJson (rationalString seed.pressure)),
-      ("zero_credit_residual", blendIntervalJson seed.precision seed.unbudgeted seed.identity),
-      ("output_words", stateWords seed.output)]
+    lowSeedCellJson i.val lowChecked[i] weakChecked[i]
   let inputDigest := CaseFile.Sha256.hash (statesJson data.base.input).compress.toUTF8
   let low := Json.mkObj [("status", toJson "verified"), ("dt_word", toJson (CaseFile.word step)),
     ("input_sha256", toJson inputDigest), ("cells", .arr lowCells)]
@@ -314,8 +328,7 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
         return (inside, outside, ⟨raw, raw, #[], some (Json.mkObj [("high_failure", highFailure)])⟩)
     let base ← (prepareLocalBase c u (endpointTransfer lowIn lowOut) step).mapError fail
     let weak ← (prepareWeakBudget c u base.lowState lowIn lowOut lowSamples).mapError fail
-    let cache := weakBudgetCache weak base.step weights
-    let _ ← (checkWeakMeans weak cache.ceiling (exactWeights := some weights)).mapError fun (cell, problem) =>
+    let weakChecked ← (checkWeakSeedEvidence weak base.step weights).mapError fun (cell, problem) =>
       ⟨{ problem with cell := some cell.val }, label, none, false⟩
     let data ← (prepareTrial c base input lowIn highIn lowOut highOut).mapError fail
     unless data.validateAnchors do throw (fail { reason := "inadmissible-blend-reconstruction-anchor" })
@@ -325,6 +338,7 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
       let constant := { record with samples := Vector.replicate weights.size record.mean }
       let atCell (problem : FaceFailure) : StageFailure :=
         ⟨{ problem with cell := some i.val }, label, none, false⟩
+      (constant.validate c.gammaExact).mapError atCell
       let row ← (data.checkCell zero constant i).mapError atCell
       if let some reason := row.reason then throw (atCell { reason })
       unless row.unbudgeted.isSome && row.budget.any (fun box => box.lo == 0 && box.hi == 0) do
@@ -357,7 +371,7 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
     let (inside, outside) := applied factors
     let words := checked.map fun (_, row) => nativeWords row.output
     let visit ← (nativeReceipt data sites selectionJson time step weights factors
-      lowIn highIn lowOut highOut checked lowChecked probes selection highFailure).mapError fail
+      lowIn highIn lowOut highOut checked weakChecked lowChecked probes selection highFailure).mapError fail
     let proof := Json.mkObj [("candidate_words", toJson words), ("visit", visit)]
     let actual := if selection == "high-unavailable" || selection == "all-zero-certified" then lowSamples else raw
     return (inside, outside, { applied := actual, raw, corrections := #[], blendEvidence := some proof })

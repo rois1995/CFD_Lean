@@ -11,6 +11,7 @@ import time
 
 from f9_affine_geometry import validate_geometry
 from check_f9_installed import TOL, canonical, decoded, digest_path
+from check_f9_reconstruction_blend import check_weak_seed_trace
 from f9_smooth_contact import SIZES, first_visit, make_case, resolved_slopes, spatial_row
 from f9_spatial_allocation import allocate
 
@@ -19,7 +20,7 @@ FROZEN = Path(__file__).resolve().parents[1] / "specifications/fixtures/f09"
 MAPPED_GENERATOR = Path(__file__).with_name("f09-affine-refinement-fixtures.py")
 
 
-def run_visit(binary, case, run, action, scope, limit=3600):
+def run_visit(binary, case, run, action, scope, limit=3600, expansion=None):
     source = json.loads(case.read_bytes())
     capture = action == "capture"
     if capture:
@@ -28,6 +29,9 @@ def run_visit(binary, case, run, action, scope, limit=3600):
             args.insert(0, "--f9-spatial")
     else:
         args = ["--f9-verify", str(run)]
+        if expansion is not None:
+            index, directory = expansion
+            args.extend(("--f9-expand-step",str(index),"--output",str(directory)))
     command = [*scope, "/bin/bash", "-c",
         f'/usr/bin/time -f "max_rss_kib %M" /usr/bin/timeout {limit} "$@"; rc=$?; '
         'path=$(cut -d: -f3 /proc/self/cgroup); cat "/sys/fs/cgroup$path/memory.peak"; exit "$rc"',
@@ -121,6 +125,10 @@ def check_spatial(install, target, chart, method, correction, user_scope):
             geometry = {"jacobian": 25/16, "time_scale": 5/4} if mapped else {}
             row = spatial_row(dimension, size, visit, baseline, **geometry)
             if selection == "blend-reconstruction":
+                start = time.monotonic()
+                check_weak_seed_trace(case,visit[0])
+                row["weak_oracle_seconds"] = time.monotonic()-start
+                row["report_bytes"] = trace.stat().st_size
                 row["same_site_fraction"] = same_site_fraction(visit[1])
             rows.append(row | {"case_sha256": digest_path(path), "trace_sha256": digest_path(trace)})
     gates = resolved_slopes(rows, method)

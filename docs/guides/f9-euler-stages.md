@@ -108,6 +108,16 @@ an increase. The `blend` selector continues to apply the original
 comparison with the first-order entropy ledger. See the
 [reconstruction-budget contract](../../specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md).
 
+
+The reconstruction-budget low-seed report includes two residuals.
+The direct comparison reports `zero_credit_residual`. The weak mean
+comparison reports `weak_mean_residual` with its independent outward
+bound or checked exact identity. Both replay with the actual FE
+inputs and low transfers. The label `same-entropy-record` in the
+weak field requires equality of the paired arguments with the anchor,
+the unchanged decoded output, normalized constant samples and an
+exact signed cancellation. See the [weak-witness amendment](../../specifications/CONTRACTS-FV-EULER-HO-amendment-5.md).
+
 ## Compact stage traces
 
 Select `evidence.kind = "f9-stage-compact-v1"` for a smaller trace

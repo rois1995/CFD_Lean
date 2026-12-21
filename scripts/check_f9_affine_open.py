@@ -90,7 +90,7 @@ def stage_cases(target):
             assert digest_path(path) == hashes[leaf],leaf
 
 
-def full_receipt(binary, target, case, run):
+def full_receipt(binary, target, case, run, *, expand=None):
     trace = json.loads((run/"f9-trace.json").read_bytes())
     if trace["kind"] != "f9-stage-compact-v1":
         return trace,dict(trace,kind="f9-stage-v1")
@@ -101,8 +101,11 @@ def full_receipt(binary, target, case, run):
     for index in range(len(body["steps"])):
         suffix = "-expanded" if index == 0 else f"-expanded-{index}"
         folder = target/(case.stem+suffix)
-        assert invoke(binary,target,case,"--f9-verify",run,"--f9-expand-step",str(index),
-                      "--output",folder)["status"]=="verified"
+        if expand is None:
+            verdict = invoke(binary,target,case,"--f9-verify",run,"--f9-expand-step",str(index),"--output",folder)
+        else:
+            verdict = expand(index,folder)
+        assert verdict["status"] == "verified"
         expanded = json.loads((folder/"f9-expanded-step.json").read_bytes())
         assert (expanded["trace_sha256"],expanded["case_sha256"],expanded["executable_sha256"],
                 expanded["step_index"],expanded["step_sha256"]) == (
