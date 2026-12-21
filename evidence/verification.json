@@ -771,9 +771,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 21500,
+    "roots": 21531,
     "unsafe_reached": [],
-    "visited": 87689
+    "visited": 87720
   },
   "source_modules": {
     "CFDLean": {
@@ -1498,7 +1498,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.Driver": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/Driver.lean",
-      "sha256": "6231f068e414983a47f60ee9b75da44f1acd95e75f4c151a49d97283e98c6077"
+      "sha256": "1eab34bf3b71bdb91d777271b4dde424e64478120198620cb65c8b8d5b3a56df"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoOccurrences.lean",
@@ -1534,7 +1534,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.Options": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean",
-      "sha256": "70a1ab96f7667dbec5a0ec77c3b45d4bfb2e1b6b597ebb67b899d5e5ea9356c2"
+      "sha256": "6c72e340fec8417061e0dcd3820f26e0185151a0ed6b002dddbbd6be0fb16692"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicLift": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PeriodicLift.lean",
@@ -1542,7 +1542,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PeriodicRun.lean",
-      "sha256": "aa6800ec347c812b906af97539217342560a2523c77522575f6ca011f26da239"
+      "sha256": "e17cbf3a07080849083c412f381922efedaf06b10582098c7fef063c3a24c52c"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalLift.lean",
@@ -1554,7 +1554,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalRun.lean",
-      "sha256": "96651c0d0beadda11cfa7ff73242b69feb39877326fa4ae19bf67acb94357439"
+      "sha256": "7b82e7018260f5783c6463ac5582a212b9c437e1687be94600698ee04460e034"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalSpeed.lean",
@@ -201238,7 +201238,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.casesOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192\n    ((config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n        (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells) \u2192\n          (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) \u2192\n            (method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n                (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n                  (chart : Option CFDLean.Exec.FV.AffineChart) \u2192\n                    motive\n                      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n                        profile := profile, chart := chart }) \u2192\n      motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192\n    ((config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n        (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells) \u2192\n          (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) \u2192\n            (method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n                (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n                  (chart : Option CFDLean.Exec.FV.AffineChart) \u2192\n                    (expansion : Option \u2115) \u2192\n                      motive\n                        { config := config, initial := initial, scheme := scheme, method := method,\n                          schedule := schedule, profile := profile, chart := chart, expansion := expansion }) \u2192\n      motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.chart": {
@@ -201307,6 +201307,34 @@
       "type": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 \u2115",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.expansion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.expansion",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Option \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.expansion._default": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.expansion._default",
+      "raw_type": null,
+      "root": true,
+      "type": "Option \u2115",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.initial": {
       "axioms": [
         "propext",
@@ -201372,7 +201400,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk",
       "raw_type": null,
       "root": true,
-      "type": "(config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n      CFDLean.Exec.FV1D.TimeIntegrator \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n            Option CFDLean.Exec.FV.AffineChart \u2192 CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions",
+      "type": "(config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n      CFDLean.Exec.FV1D.TimeIntegrator \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n            Option CFDLean.Exec.FV.AffineChart \u2192 Option \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk._flat_ctor": {
@@ -201400,7 +201428,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk._flat_ctor",
       "raw_type": null,
       "root": true,
-      "type": "(config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n      CFDLean.Exec.FV1D.TimeIntegrator \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n            Option CFDLean.Exec.FV.AffineChart \u2192 CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions",
+      "type": "(config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n      CFDLean.Exec.FV1D.TimeIntegrator \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n            Option CFDLean.Exec.FV.AffineChart \u2192 Option \u2115 \u2192 CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.inj": {
@@ -201427,9 +201455,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.inj",
-      "raw_type": "\u2200 {config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells}\n  {scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart : Option CFDLean.Exec.FV.AffineChart} {config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells}\n  {scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method_1 : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart_1 : Option CFDLean.Exec.FV.AffineChart},\n  Eq\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart }\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1 } \u2192\n    And (Eq config config_1)\n      (And (HEq initial initial_1)\n        (And (Eq scheme scheme_1)\n          (And (Eq method method_1) (And (Eq schedule schedule_1) (And (Eq profile profile_1) (Eq chart chart_1))))))",
+      "raw_type": "\u2200 {config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells}\n  {scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart : Option CFDLean.Exec.FV.AffineChart} {expansion : Option Nat}\n  {config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells}\n  {scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method_1 : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart_1 : Option CFDLean.Exec.FV.AffineChart} {expansion_1 : Option Nat},\n  Eq\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart, expansion := expansion }\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1, expansion := expansion_1 } \u2192\n    And (Eq config config_1)\n      (And (HEq initial initial_1)\n        (And (Eq scheme scheme_1)\n          (And (Eq method method_1)\n            (And (Eq schedule schedule_1)\n              (And (Eq profile profile_1) (And (Eq chart chart_1) (Eq expansion expansion_1)))))))",
       "root": true,
-      "type": "\u2200 {config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells}\n  {scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart : Option CFDLean.Exec.FV.AffineChart} {config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells}\n  {scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method_1 : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart_1 : Option CFDLean.Exec.FV.AffineChart},\n  { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule, profile := profile,\n        chart := chart } =\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1 } \u2192\n    config = config_1 \u2227\n      initial \u224d initial_1 \u2227\n        scheme = scheme_1 \u2227 method = method_1 \u2227 schedule = schedule_1 \u2227 profile = profile_1 \u2227 chart = chart_1",
+      "type": "\u2200 {config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells}\n  {scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart : Option CFDLean.Exec.FV.AffineChart} {expansion : Option \u2115}\n  {config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig}\n  {initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells}\n  {scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} {method_1 : CFDLean.Exec.FV1D.TimeIntegrator}\n  {schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} {profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile}\n  {chart_1 : Option CFDLean.Exec.FV.AffineChart} {expansion_1 : Option \u2115},\n  { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule, profile := profile,\n        chart := chart, expansion := expansion } =\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1, expansion := expansion_1 } \u2192\n    config = config_1 \u2227\n      initial \u224d initial_1 \u2227\n        scheme = scheme_1 \u2227\n          method = method_1 \u2227 schedule = schedule_1 \u2227 profile = profile_1 \u2227 chart = chart_1 \u2227 expansion = expansion_1",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.injEq": {
@@ -201456,9 +201484,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.injEq",
-      "raw_type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart) (config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells)\n  (scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method_1 : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart_1 : Option CFDLean.Exec.FV.AffineChart),\n  Eq\n    (Eq\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart }\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1 })\n    (And (Eq config config_1)\n      (And (HEq initial initial_1)\n        (And (Eq scheme scheme_1)\n          (And (Eq method method_1) (And (Eq schedule schedule_1) (And (Eq profile profile_1) (Eq chart chart_1)))))))",
+      "raw_type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart) (expansion : Option Nat)\n  (config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells)\n  (scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method_1 : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart_1 : Option CFDLean.Exec.FV.AffineChart) (expansion_1 : Option Nat),\n  Eq\n    (Eq\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart, expansion := expansion }\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1, expansion := expansion_1 })\n    (And (Eq config config_1)\n      (And (HEq initial initial_1)\n        (And (Eq scheme scheme_1)\n          (And (Eq method method_1)\n            (And (Eq schedule schedule_1)\n              (And (Eq profile profile_1) (And (Eq chart chart_1) (Eq expansion expansion_1))))))))",
       "root": true,
-      "type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart) (config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells)\n  (scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method_1 : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart_1 : Option CFDLean.Exec.FV.AffineChart),\n  ({ config := config, initial := initial, scheme := scheme, method := method, schedule := schedule, profile := profile,\n        chart := chart } =\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1 }) =\n    (config = config_1 \u2227\n      initial \u224d initial_1 \u2227\n        scheme = scheme_1 \u2227 method = method_1 \u2227 schedule = schedule_1 \u2227 profile = profile_1 \u2227 chart = chart_1)",
+      "type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart) (expansion : Option \u2115)\n  (config_1 : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config_1.mesh.cells)\n  (scheme_1 : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method_1 : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule_1 : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile_1 : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart_1 : Option CFDLean.Exec.FV.AffineChart) (expansion_1 : Option \u2115),\n  ({ config := config, initial := initial, scheme := scheme, method := method, schedule := schedule, profile := profile,\n        chart := chart, expansion := expansion } =\n      { config := config_1, initial := initial_1, scheme := scheme_1, method := method_1, schedule := schedule_1,\n        profile := profile_1, chart := chart_1, expansion := expansion_1 }) =\n    (config = config_1 \u2227\n      initial \u224d initial_1 \u2227\n        scheme = scheme_1 \u2227\n          method = method_1 \u2227 schedule = schedule_1 \u2227 profile = profile_1 \u2227 chart = chart_1 \u2227 expansion = expansion_1)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.noConfusion": {
@@ -201487,7 +201515,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.noConfusion",
       "raw_type": null,
       "root": true,
-      "type": "{P : Sort u} \u2192\n  {config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} \u2192\n    {initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells} \u2192\n      {scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} \u2192\n        {method : CFDLean.Exec.FV1D.TimeIntegrator} \u2192\n          {schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} \u2192\n            {profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile} \u2192\n              {chart : Option CFDLean.Exec.FV.AffineChart} \u2192\n                {config' : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} \u2192\n                  {initial' :\n                      CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config'.mesh.cells} \u2192\n                    {scheme' : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} \u2192\n                      {method' : CFDLean.Exec.FV1D.TimeIntegrator} \u2192\n                        {schedule' : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} \u2192\n                          {profile' : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile} \u2192\n                            {chart' : Option CFDLean.Exec.FV.AffineChart} \u2192\n                              { config := config, initial := initial, scheme := scheme, method := method,\n                                    schedule := schedule, profile := profile, chart := chart } =\n                                  { config := config', initial := initial', scheme := scheme', method := method',\n                                    schedule := schedule', profile := profile', chart := chart' } \u2192\n                                (config = config' \u2192\n                                    initial \u224d initial' \u2192\n                                      scheme = scheme' \u2192\n                                        method = method' \u2192\n                                          schedule = schedule' \u2192 profile = profile' \u2192 chart = chart' \u2192 P) \u2192\n                                  P",
+      "type": "{P : Sort u} \u2192\n  {config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} \u2192\n    {initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells} \u2192\n      {scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} \u2192\n        {method : CFDLean.Exec.FV1D.TimeIntegrator} \u2192\n          {schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} \u2192\n            {profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile} \u2192\n              {chart : Option CFDLean.Exec.FV.AffineChart} \u2192\n                {expansion : Option \u2115} \u2192\n                  {config' : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig} \u2192\n                    {initial' :\n                        CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config'.mesh.cells} \u2192\n                      {scheme' : CFDLean.Exec.FV.Contracts.EulerHO.Scheme} \u2192\n                        {method' : CFDLean.Exec.FV1D.TimeIntegrator} \u2192\n                          {schedule' : CFDLean.Exec.FV.Contracts.EulerHO.Schedule} \u2192\n                            {profile' : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile} \u2192\n                              {chart' : Option CFDLean.Exec.FV.AffineChart} \u2192\n                                {expansion' : Option \u2115} \u2192\n                                  { config := config, initial := initial, scheme := scheme, method := method,\n                                        schedule := schedule, profile := profile, chart := chart,\n                                        expansion := expansion } =\n                                      { config := config', initial := initial', scheme := scheme', method := method',\n                                        schedule := schedule', profile := profile', chart := chart',\n                                        expansion := expansion' } \u2192\n                                    (config = config' \u2192\n                                        initial \u224d initial' \u2192\n                                          scheme = scheme' \u2192\n                                            method = method' \u2192\n                                              schedule = schedule' \u2192\n                                                profile = profile' \u2192 chart = chart' \u2192 expansion = expansion' \u2192 P) \u2192\n                                      P",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.sizeOf_spec": {
@@ -201520,9 +201548,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk.sizeOf_spec",
-      "raw_type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart),\n  Eq\n    (sizeOf\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart })\n    (HAdd.hAdd\n      (HAdd.hAdd\n        (HAdd.hAdd\n          (HAdd.hAdd\n            (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf config)) (sizeOf initial)) (sizeOf scheme))\n            (sizeOf method))\n          (sizeOf schedule))\n        (sizeOf profile))\n      (sizeOf chart))",
+      "raw_type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart) (expansion : Option Nat),\n  Eq\n    (sizeOf\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart, expansion := expansion })\n    (HAdd.hAdd\n      (HAdd.hAdd\n        (HAdd.hAdd\n          (HAdd.hAdd\n            (HAdd.hAdd\n              (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf config)) (sizeOf initial)) (sizeOf scheme))\n              (sizeOf method))\n            (sizeOf schedule))\n          (sizeOf profile))\n        (sizeOf chart))\n      (sizeOf expansion))",
       "root": true,
-      "type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart),\n  sizeOf\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart } =\n    1 + sizeOf config + sizeOf initial + sizeOf scheme + sizeOf method + sizeOf schedule + sizeOf profile + sizeOf chart",
+      "type": "\u2200 (config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig)\n  (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells)\n  (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) (method : CFDLean.Exec.FV1D.TimeIntegrator)\n  (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile)\n  (chart : Option CFDLean.Exec.FV.AffineChart) (expansion : Option \u2115),\n  sizeOf\n      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n        profile := profile, chart := chart, expansion := expansion } =\n    1 + sizeOf config + sizeOf initial + sizeOf scheme + sizeOf method + sizeOf schedule + sizeOf profile +\n        sizeOf chart +\n      sizeOf expansion",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.noConfusion": {
@@ -201639,7 +201667,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.rec",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Sort u} \u2192\n  ((config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n      (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells) \u2192\n        (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) \u2192\n          (method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n            (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n              (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n                (chart : Option CFDLean.Exec.FV.AffineChart) \u2192\n                  motive\n                    { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n                      profile := profile, chart := chart }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Sort u} \u2192\n  ((config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n      (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells) \u2192\n        (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) \u2192\n          (method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n            (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n              (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n                (chart : Option CFDLean.Exec.FV.AffineChart) \u2192\n                  (expansion : Option \u2115) \u2192\n                    motive\n                      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n                        profile := profile, chart := chart, expansion := expansion }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.recOn": {
@@ -201668,7 +201696,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.recOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192\n    ((config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n        (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells) \u2192\n          (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) \u2192\n            (method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n                (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n                  (chart : Option CFDLean.Exec.FV.AffineChart) \u2192\n                    motive\n                      { config := config, initial := initial, scheme := scheme, method := method, schedule := schedule,\n                        profile := profile, chart := chart }) \u2192\n      motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192\n    ((config : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n        (initial : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.FV.CartesianEuler.State Float) config.mesh.cells) \u2192\n          (scheme : CFDLean.Exec.FV.Contracts.EulerHO.Scheme) \u2192\n            (method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n              (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n                (profile : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n                  (chart : Option CFDLean.Exec.FV.AffineChart) \u2192\n                    (expansion : Option \u2115) \u2192\n                      motive\n                        { config := config, initial := initial, scheme := scheme, method := method,\n                          schedule := schedule, profile := profile, chart := chart, expansion := expansion }) \u2192\n      motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.schedule": {
@@ -206737,6 +206765,7 @@
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial"
       ],
@@ -206779,6 +206808,7 @@
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.casesOn": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial",
@@ -206789,12 +206819,91 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.casesOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage \u2192\n      motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage \u2192\n      motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial \u2192\n        motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.ctorIdx",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.ctorElim"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    t.ctorIdx = 2 \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.elim._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile._sizeOf_inst"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact.sizeOf_spec",
+      "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "sizeOf CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact = 1",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.ctorElim": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.casesOn",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
@@ -206846,6 +206955,7 @@
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.ctorElimType": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial"
@@ -206901,7 +207011,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.reportCap",
-        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence.match_1"
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit.match_1"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
@@ -206921,6 +207031,23 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.casesOn",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial) \u2192 motive x",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence": {
       "axioms": [],
@@ -206969,9 +207096,21 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence.match_1": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.casesOn",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
@@ -206982,14 +207121,14 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial) \u2192 motive x",
+      "type": "(motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact) \u2192 motive x",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.indexedLimit": {
       "axioms": [],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
-        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence.match_1"
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit.match_1"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
@@ -207042,6 +207181,7 @@
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.rec": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial"
@@ -207051,12 +207191,13 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.rec",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage \u2192\n    motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial \u2192\n      (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage \u2192\n    motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial \u2192\n      motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact \u2192\n        (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.recOn": {
       "axioms": [],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial",
@@ -207067,7 +207208,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.recOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage \u2192\n      motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageProfile) \u2192\n    motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage \u2192\n      motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial \u2192\n        motive CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial": {
@@ -207224,6 +207365,298 @@
       "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage) (OfNat.ofNat 1)",
       "root": true,
       "type": "sizeOf CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage = 1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+      "raw_type": null,
+      "root": true,
+      "type": "Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun._sizeOf_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.rec",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun._sizeOf_inst": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun._sizeOf_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "SizeOf CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.body": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.body",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Json",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.casesOn": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.rec",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageRun) \u2192\n    ((body : Json) \u2192 (expandedStep : Option Json) \u2192 motive { body := body, expandedStep := expandedStep }) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.ctorIdx": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.expandedStep": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.expandedStep",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Option Json",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "Json \u2192 Option Json \u2192 CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk._flat_ctor": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "Json \u2192 Option Json \u2192 CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.inj": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.noConfusion",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.inj",
+      "raw_type": "\u2200 {body : Json} {expandedStep : Option Json} {body_1 : Json} {expandedStep_1 : Option Json},\n  Eq { body := body, expandedStep := expandedStep } { body := body_1, expandedStep := expandedStep_1 } \u2192\n    And (Eq body body_1) (Eq expandedStep expandedStep_1)",
+      "root": true,
+      "type": "\u2200 {body : Json} {expandedStep : Option Json} {body_1 : Json} {expandedStep_1 : Option Json},\n  { body := body, expandedStep := expandedStep } = { body := body_1, expandedStep := expandedStep_1 } \u2192\n    body = body_1 \u2227 expandedStep = expandedStep_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.injEq": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.inj",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.injEq",
+      "raw_type": "\u2200 (body : Json) (expandedStep : Option Json) (body_1 : Json) (expandedStep_1 : Option Json),\n  Eq (Eq { body := body, expandedStep := expandedStep } { body := body_1, expandedStep := expandedStep_1 })\n    (And (Eq body body_1) (Eq expandedStep expandedStep_1))",
+      "root": true,
+      "type": "\u2200 (body : Json) (expandedStep : Option Json) (body_1 : Json) (expandedStep_1 : Option Json),\n  ({ body := body, expandedStep := expandedStep } = { body := body_1, expandedStep := expandedStep_1 }) =\n    (body = body_1 \u2227 expandedStep = expandedStep_1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.noConfusion": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusion",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {body : Json} \u2192\n    {expandedStep : Option Json} \u2192\n      {body' : Json} \u2192\n        {expandedStep' : Option Json} \u2192\n          { body := body, expandedStep := expandedStep } = { body := body', expandedStep := expandedStep' } \u2192\n            (body = body' \u2192 expandedStep = expandedStep' \u2192 P) \u2192 P",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.sizeOf_spec": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun._sizeOf_inst"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk.sizeOf_spec",
+      "raw_type": "\u2200 (body : Json) (expandedStep : Option Json),\n  Eq (sizeOf { body := body, expandedStep := expandedStep })\n    (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf body)) (sizeOf expandedStep))",
+      "root": true,
+      "type": "\u2200 (body : Json) (expandedStep : Option Json),\n  sizeOf { body := body, expandedStep := expandedStep } = 1 + sizeOf body + sizeOf expandedStep",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusion": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.casesOn",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusionType",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {t t' : CFDLean.Exec.FV.Contracts.EulerHO.StageRun} \u2192\n    t = t' \u2192 CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusionType": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.casesOn",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192 CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.rec": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Sort u} \u2192\n  ((body : Json) \u2192 (expandedStep : Option Json) \u2192 motive { body := body, expandedStep := expandedStep }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.EulerHO.StageRun) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.recOn": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.rec",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.EulerHO.StageRun) \u2192\n    ((body : Json) \u2192 (expandedStep : Option Json) \u2192 motive { body := body, expandedStep := expandedStep }) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetCache": {
@@ -210700,6 +211133,67 @@
       "raw_type": null,
       "root": true,
       "type": "(c : CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig) \u2192\n  (motive : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c \u2192 Sort u_1) \u2192\n    (x : CFDLean.Exec.FV.Contracts.EulerHO.BlendFace c) \u2192\n      ((f : Fin c.mesh.inside) \u2192 motive (Sum.inl f)) \u2192 ((f : Fin c.mesh.outside) \u2192 motive (Sum.inr f)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits",
+      "raw_type": null,
+      "root": true,
+      "type": "Json \u2192 Json \u2192 Array Json \u2192 Except String (Array Json)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.match_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : String \u2192 Sort u_1) \u2192\n  (kind : String) \u2192 (Unit \u2192 motive \"forward\") \u2192 (Unit \u2192 motive \"blend\") \u2192 ((x : String) \u2192 motive x) \u2192 motive kind",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.correctPhysicalSamples": {
@@ -218485,6 +218979,82 @@
       "type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : AddCommGroup S] [inst_2 : _root_.Module \u211d S] (weight : I \u2192 \u211d)\n  (value : I \u2192 S) (mean : S) (factor : \u211d),\n  \u2211 i, weight i = 1 \u2192\n    \u2211 i, weight i \u2022 value i = mean \u2192\n      \u2211 i, weight i \u2022 CFDLean.Exec.FV.Contracts.EulerHO.radialSample mean (value i) factor = mean",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile",
+      "raw_type": null,
+      "root": true,
+      "type": "Json \u2192 CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic": {
       "axioms": [
         "propext",
@@ -218494,24 +219064,30 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.decodeSchedule",
         "CFDLean.Exec.FV.Contracts.EulerHO.decodeSchemeOptions",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence",
         "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.Schedule",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.body",
         "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_3",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.expandedStep",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicPlane",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure",
         "CFDLean.Exec.FV.Contracts.EulerHO.Scheme",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "CFDLean.Exec.FV1D.TimeIntegrator",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.refusal"
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.refusal",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic",
       "raw_type": null,
       "root": true,
-      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  \u2115 \u2192\n    Json \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n        Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json",
+      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  \u2115 \u2192\n    Json \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n          Option \u2115 \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._boxed": {
@@ -218712,28 +219288,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._closed_24": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._closed_24",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._closed_25": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._closed_25",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._closed_3": {
       "axioms": [],
       "direct": [],
@@ -218924,6 +219478,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.chart",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSites.tensor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "CFDLean.Exec.FV.Contracts.EulerHO.runPhysical.match_3",
         "CFDLean.Exec.Limiter",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.exact",
@@ -218940,7 +219495,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPhysical",
       "raw_type": null,
       "root": true,
-      "type": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192 Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json",
+      "type": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n    Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.runPhysical._closed_0": {
@@ -219386,8 +219941,10 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.Mesh2D.Area",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.method",
+        "CFDLean.Exec.FV.Contracts.EulerHO.withinStageLimit",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.prepareNativeForward",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.reason",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.dimension",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleFloat",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.cells",
@@ -219395,8 +219952,10 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSites",
         "CFDLean.Exec.FV.Contracts.EulerHO.IntegratedFace.access",
         "CFDLean.Exec.FV.Contracts.EulerHO.Schedule",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativePrepared",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples.rows",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.expansion",
         "CFDLean.Exec.FV.Contracts.EulerHO.BoundaryNode",
         "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.match_37",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialSelection.corrections",
@@ -219423,6 +219982,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
         "CFDLean.Exec.FV.Contracts.EulerHO.IntegratedFace",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward",
+        "CFDLean.Exec.FV.Contracts.EulerHO.instBEqStageProfile",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeForward.time",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun.0.CFDLean.Exec.FV.Contracts.EulerHO.preparedRate",
@@ -219468,15 +220028,18 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
         "CFDLean.Exec.FV.Contracts.EulerHO.instBEqCorrection",
         "CFDLean.Exec.FV.Contracts.EulerHO.EpoLedger.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.match_31",
         "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.match_33",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit",
+        "CFDLean.Exec.FV.Contracts.EulerHO.compactVisits",
         "CFDLean.Exec.FV.Contracts.EulerHO.Correction.blend",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.exactWord",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.exact",
         "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.match_43",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.NativeFacePreparation",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.mk",
         "F7Driver.adaptiveDt",
         "CFDLean.Exec.FV.Contracts.EulerHO.prepareBlendStage",
         "CFDLean.Exec.FV.Contracts.EulerHO.nativeMeanEntropyLedger",
@@ -219507,7 +220070,7 @@
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled",
       "raw_type": null,
       "root": true,
-      "type": "{q : \u2115} \u2192\n  (requested : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSites requested.config.mesh q \u2192\n      (CFDLean.Exec.FV.Contracts.EulerBoundary.Cells Float requested.config.mesh.cells \u2192\n          Except String\n            (CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples CFDLean.Exec.FV.Contracts.EulerHO.NativeState q)) \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration q \u2192\n          Bool \u2192\n            (optParam (Float \u2192 Except String (Option Json)) fun x => Except.ok none) \u2192\n              optParam (Option (CFDLean.Exec.FV.Contracts.EulerHO.EpoRange requested.config.mesh.cells)) none \u2192\n                optParam (Array Json) #[] \u2192 Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json",
+      "type": "{q : \u2115} \u2192\n  (requested : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions) \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSites requested.config.mesh q \u2192\n      (CFDLean.Exec.FV.Contracts.EulerBoundary.Cells Float requested.config.mesh.cells \u2192\n          Except String\n            (CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSamples CFDLean.Exec.FV.Contracts.EulerHO.NativeState q)) \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration q \u2192\n          Bool \u2192\n            (optParam (Float \u2192 Except String (Option Json)) fun x => Except.ok none) \u2192\n              optParam (Option (CFDLean.Exec.FV.Contracts.EulerHO.EpoRange requested.config.mesh.cells)) none \u2192\n                optParam (Array Json) #[] \u2192\n                  Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.runScheduled._boxed": {
@@ -221624,57 +222187,6 @@
       "type": "#[].size = #[].size",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence",
-        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence",
-      "raw_type": null,
-      "root": true,
-      "type": "Json \u2192 Bool",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget": {
       "axioms": [
         "propext",
@@ -222538,6 +223050,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidual._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.withinStageLimit": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.withinStageLimit",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u2115 \u2192 Bool",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.withinStageLimit._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.withinStageLimit._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -520168,7 +520702,9 @@
     },
     "F9Driver.captureFits": {
       "axioms": [],
-      "direct": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.withinStageLimit"
+      ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "F9Driver.captureFits",
@@ -520225,8 +520761,10 @@
         "Quot.sound"
       ],
       "direct": [
+        "F9Driver.expansionIndex",
         "F9Driver.commandWith.match_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
+        "F9Driver.commandWith.match_3",
         "F9Driver.fail",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith"
       ],
@@ -520293,27 +520831,60 @@
       "type": null,
       "unsafe": null
     },
-    "F9Driver.commandWith._sparseCasesOn_1": {
+    "F9Driver.commandWith._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.commandWith._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "F9Driver.commandWith._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.commandWith._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "F9Driver.commandWith._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.commandWith._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "F9Driver.commandWith._sparseCasesOn_3": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "F9Driver.commandWith._sparseCasesOn_1",
+      "name": "F9Driver.commandWith._sparseCasesOn_3",
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type u} \u2192\n  {motive : List \u03b1 \u2192 Sort u_1} \u2192\n    (t : List \u03b1) \u2192\n      ((head : \u03b1) \u2192 (tail : List \u03b1) \u2192 motive (head :: tail)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
       "unsafe": false
     },
-    "F9Driver.commandWith._sparseCasesOn_2": {
+    "F9Driver.commandWith._sparseCasesOn_4": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "F9Driver.commandWith._sparseCasesOn_2",
+      "name": "F9Driver.commandWith._sparseCasesOn_4",
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type u} \u2192\n  {motive : List \u03b1 \u2192 Sort u_1} \u2192 (t : List \u03b1) \u2192 motive [] \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
@@ -520324,15 +520895,69 @@
         "propext"
       ],
       "direct": [
-        "F9Driver.commandWith._sparseCasesOn_1",
-        "F9Driver.commandWith._sparseCasesOn_2"
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile._sparseCasesOn_5"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "F9Driver.commandWith.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(motive : List String \u2192 Sort u_1) \u2192\n  (args : List String) \u2192\n    ((file dir : String) \u2192 motive [\"--case\", file, \"--f9-verify\", dir]) \u2192\n      ((dir file : String) \u2192 motive [\"--f9-verify\", dir, \"--case\", file]) \u2192 ((x : List String) \u2192 motive x) \u2192 motive args",
+      "type": "(motive : Option \u2115 \u2192 Sort u_1) \u2192\n  (x : Option \u2115) \u2192 ((index : \u2115) \u2192 motive (some index)) \u2192 ((x : Option \u2115) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "F9Driver.commandWith.match_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "F9Driver.commandWith._sparseCasesOn_4",
+        "F9Driver.commandWith._sparseCasesOn_3"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.commandWith.match_3",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : List String \u2192 Sort u_1) \u2192\n  (args : List String) \u2192\n    ((file dir : String) \u2192 motive [\"--case\", file, \"--f9-verify\", dir]) \u2192\n      ((dir file : String) \u2192 motive [\"--f9-verify\", dir, \"--case\", file]) \u2192\n        ((file dir index output : String) \u2192\n            motive [\"--case\", file, \"--f9-verify\", dir, \"--f9-expand-step\", index, \"--output\", output]) \u2192\n          ((x : List String) \u2192 motive x) \u2192 motive args",
+      "unsafe": false
+    },
+    "F9Driver.expansionIndex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "F9Driver.expansionIndex.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.expansionIndex",
+      "raw_type": null,
+      "root": true,
+      "type": "String \u2192 Option \u2115",
+      "unsafe": false
+    },
+    "F9Driver.expansionIndex._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.expansionIndex._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "F9Driver.expansionIndex.match_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "F9Driver.expansionIndex.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : List Char \u2192 Sort u_1) \u2192\n  (x : List Char) \u2192 ((first : Char) \u2192 (rest : List Char) \u2192 motive (first :: rest)) \u2192 (Unit \u2192 motive []) \u2192 motive x",
       "unsafe": false
     },
     "F9Driver.fail": {
@@ -520520,24 +521145,13 @@
       "type": null,
       "unsafe": null
     },
-    "F9Driver.spatialCommand._closed_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "F9Driver.spatialCommand._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "F9Driver.spatialCommand.match_1": {
       "axioms": [
         "propext"
       ],
       "direct": [
-        "F9Driver.commandWith._sparseCasesOn_1",
-        "F9Driver.commandWith._sparseCasesOn_2"
+        "F9Driver.commandWith._sparseCasesOn_4",
+        "F9Driver.commandWith._sparseCasesOn_3"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
@@ -526094,6 +526708,39 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Papers.JST1.Mixed.RefCells",
       "name": "List.all._at_.CFDLean.JST1.RefCell.sameSplit.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.all._at_.F9Driver.expansionIndex.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "List.all._at_.F9Driver.expansionIndex.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.all._at_.F9Driver.expansionIndex.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "List.all._at_.F9Driver.expansionIndex.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.all._at_.F9Driver.expansionIndex.spec_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "List.all._at_.F9Driver.expansionIndex.spec_0._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -534173,6 +534820,28 @@
       "type": null,
       "unsafe": null
     },
+    "List.mapM.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "List.mapM.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapM.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "List.mapM.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.mapM.loop._at_.CFDLean.Exec.FV.Contracts.LongHorizon.stepRow.spec_0": {
       "axioms": [],
       "direct": [],
@@ -535070,6 +535739,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerFace.StageEvidence",
       "name": "List.mapTR.loop._at_.CFDLean.Exec.FV.Contracts.EulerFace.faceSignature.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapTR.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "List.mapTR.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapTR.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "List.mapTR.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_1._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -622241,26 +622932,35 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.schedule",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.method",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.EulerHO.decodePhysicalStageWith",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.config",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
         "CFDLean.Exec.FV.Contracts.EulerHO.instBEqStageProfile",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.StageFailure.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.profile",
         "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.initial",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.chart",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.mk",
         "CFDLean.Exec.FV.Contracts.EulerHO.runPhysical",
-        "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField"
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.ExteriorField",
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalOptions.scheme"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.execute",
       "raw_type": null,
       "root": true,
-      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n    \u2115 \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n        Json \u2192 Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json",
+      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n    \u2115 \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n        Json \u2192\n          optParam (Option \u2115) none \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.execute._boxed": {
@@ -622714,6 +623414,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.body",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.prepare",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_3",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
@@ -622725,10 +623426,11 @@
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.failure",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_5",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.execute",
-        "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence",
+        "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile",
         "F9Driver.captureFits"
       ],
       "kind": "definition",
@@ -622915,14 +623617,15 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure"
+        "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_3",
       "raw_type": null,
       "root": true,
-      "type": "(motive : Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json \u2192 Sort u_1) \u2192\n  (x : Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json) \u2192\n    ((error : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure) \u2192 motive (Except.error error)) \u2192\n      ((body : Json) \u2192 motive (Except.ok body)) \u2192 motive x",
+      "type": "(motive :\n    Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun \u2192 Sort u_1) \u2192\n  (x : Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun) \u2192\n    ((error : CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure) \u2192 motive (Except.error error)) \u2192\n      ((body : CFDLean.Exec.FV.Contracts.EulerHO.StageRun) \u2192 motive (Except.ok body)) \u2192 motive x",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_5": {
@@ -623199,36 +623902,44 @@
         "Quot.sound"
       ],
       "direct": [
+        "F8Driver.writeCaptureAt",
         "F9Driver.verifyEulerHOReport",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.captureFile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.compact",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_3",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.body",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.prepare",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_3",
         "CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration",
         "CFDLean.Exec.FV.Contracts.EulerHO.instBEqStageProfile",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun.expandedStep",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure",
         "F7Driver.binaryDigest",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.spatial",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.failure",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_6",
         "F9Driver.fail",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.runFailure",
         "F8Driver.readBounded",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.diskLimit",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.execute",
         "F8Driver.asJson",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_1",
-        "CFDLean.Exec.FV.Contracts.EulerHO.studyEvidence",
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.caseLimit"
+        "CFDLean.Exec.FV.Contracts.EulerHO.requestedStageProfile",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.caseLimit",
+        "F9Driver.captureFits"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith",
       "raw_type": null,
       "root": true,
-      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192 \u2115 \u2192 System.FilePath \u2192 System.FilePath \u2192 IO UInt32",
+      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n    \u2115 \u2192 System.FilePath \u2192 System.FilePath \u2192 optParam (Option (\u2115 \u00d7 System.FilePath)) none \u2192 IO UInt32",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._boxed": {
@@ -623270,61 +623981,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_10",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_11": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_11",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_12": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_12",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_13": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_13",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_14": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_14",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_15": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._closed_15",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -623440,14 +624096,201 @@
       "type": null,
       "unsafe": null
     },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._sparseCasesOn_1": {
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_13": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_14": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_14",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._lam_1._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._sparseCasesOn_3": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._sparseCasesOn_1",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._sparseCasesOn_3",
       "raw_type": null,
       "root": true,
       "type": "{\u03b5 : Type u} \u2192\n  {\u03b1 : Type v} \u2192\n    {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} \u2192\n      (t : Except \u03b5 \u03b1) \u2192 ((a : \u03b5) \u2192 motive (Except.error a)) \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
@@ -623458,14 +624301,45 @@
         "propext"
       ],
       "direct": [
-        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._sparseCasesOn_1"
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile._sparseCasesOn_5"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_1",
       "raw_type": null,
       "root": true,
+      "type": "(motive : Option (\u2115 \u00d7 System.FilePath) \u2192 Sort u_1) \u2192\n  (expansion : Option (\u2115 \u00d7 System.FilePath)) \u2192\n    ((index : \u2115) \u2192 (snd : System.FilePath) \u2192 motive (some (index, snd))) \u2192\n      ((x : Option (\u2115 \u00d7 System.FilePath)) \u2192 motive x) \u2192 motive expansion",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith._sparseCasesOn_3"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_3",
+      "raw_type": null,
+      "root": true,
       "type": "(motive : Except String Unit \u2192 Sort u_1) \u2192\n  (x : Except String Unit) \u2192\n    ((reason : String) \u2192 motive (Except.error reason)) \u2192 ((x : Except String Unit) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_6": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.generateProfile._sparseCasesOn_5"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.Driver.0.F9Driver.verifyWith.match_6",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option Json \u2192 Sort u_1) \u2192\n  (x : Option Json) \u2192 ((step : Json) \u2192 motive (some step)) \u2192 ((x : Option Json) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences.0.CFDLean.Exec.FV.Contracts.EulerHO.ChainEnd": {
@@ -628111,7 +628985,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalConfig.mesh",
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSites",
         "CFDLean.Exec.FV.Contracts.EulerHO.Schedule",
-        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay.fitSize",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine.match_6",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.nativeWords",
@@ -628135,6 +629009,7 @@
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine.match_1",
         "CFDLean.Exec.instScalarFloat",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalMesh.outside",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "CFDLean.Exec.FV.Contracts.EulerHO.periodicLineSamples",
         "CFDLean.Exec.Limiter",
         "CFDLean.Exec.FV1D.TimeIntegrator",
@@ -628154,7 +629029,7 @@
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine",
       "raw_type": null,
       "root": true,
-      "type": "Json \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n    CFDLean.Exec.FV1D.TimeIntegrator \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192 Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json",
+      "type": "Json \u2192\n  CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n    CFDLean.Exec.FV1D.TimeIntegrator \u2192\n      CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n          Option \u2115 \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine._boxed": {
@@ -628707,7 +629582,7 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSites",
         "CFDLean.Exec.FV.Indexed2D.Topology",
         "CFDLean.Exec.FV.Contracts.EulerHO.Schedule",
-        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.stage",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile",
         "CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay.fitSize",
         "CFDLean.Exec.FV.Periodic2D.generatedTopology",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine.match_6",
@@ -628740,6 +629615,7 @@
         "CFDLean.Exec.instScalarFloat",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicPlane.match_10",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicPlane.match_1",
+        "CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
         "CFDLean.Exec.Limiter",
         "CFDLean.Exec.FV1D.TimeIntegrator",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicLine.match_3",
@@ -628754,7 +629630,7 @@
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicPlane",
       "raw_type": null,
       "root": true,
-      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  Json \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n      CFDLean.Exec.FV1D.TimeIntegrator \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n            Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure Json",
+      "type": "(CaseFile.Obj \u2192 CaseFile.D CaseFile.Planar.Case) \u2192\n  Json \u2192\n    CFDLean.Exec.FV.Contracts.EulerHO.Scheme \u2192\n      CFDLean.Exec.FV1D.TimeIntegrator \u2192\n        CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192\n          CFDLean.Exec.FV.Contracts.EulerHO.FaceIntegration 3 \u2192\n            CFDLean.Exec.FV.Contracts.EulerHO.StageProfile \u2192\n              Option \u2115 \u2192\n                Except CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRunFailure CFDLean.Exec.FV.Contracts.EulerHO.StageRun",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.periodicPlane._boxed": {
@@ -681096,6 +681972,259 @@
       "type": null,
       "unsafe": null
     },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_13": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_14": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_14",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_15": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_15",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_16": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_16",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_17": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_17",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_18": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_18",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_19": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_19",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_20": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_20",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_4._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_1": {
       "axioms": [],
       "direct": [],
@@ -681250,78 +682379,12 @@
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_15": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_15",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_16": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_16",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_17": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_17",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_18": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_18",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_19": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_19",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
       "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_20": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_2._redArg._closed_20",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -685172,6 +686235,39 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
       "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.checkEpoOccurrences.spec_0._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Contracts.EulerHO.compactVisits.spec_0._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -694863,28 +695959,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
       "name": "_private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_._private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_3.spec_3._redArg._closed_14",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_._private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_3.spec_3._redArg._closed_15": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_._private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_3.spec_3._redArg._closed_15",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_._private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_3.spec_3._redArg._closed_16": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "name": "_private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_._private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_3.spec_3._redArg._closed_16",
       "raw_type": null,
       "root": false,
       "type": null,
