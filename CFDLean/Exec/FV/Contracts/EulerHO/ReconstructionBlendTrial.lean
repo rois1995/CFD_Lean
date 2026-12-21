@@ -303,21 +303,9 @@ theorem ReconstructionTrialData.checkCell_sound {c : PhysicalConfig} {q n : Nat}
       (data.zeroOutgoing_sound factors)
       receipt ready accepted
 
-def rationalString (x : ℚ) : String := s!"{x.num}/{x.den}"
-
 private def factorDigest {ni nb : Nat} (factors : FaceFactors ni nb) : String :=
   let values := factors.interior.toArray ++ factors.boundary.toArray
   CaseFile.Sha256.hash (toJson (values.map rationalString)).compress.toUTF8
-
-def blendIntervalJson (precision : Option Nat) (box : Option E1.Interval.Dyadic)
-    (identity : Option String := none) : Json :=
-  match box with
-  | none => .null
-  | some box =>
-    Json.mkObj [("lower", toJson (rationalString box.lo)), ("upper", toJson (rationalString box.hi)),
-      ("precision_bits", toJson (if identity.isSome then none else precision)),
-      ("identity_id", toJson identity),
-      ("witness", toJson (if identity.isSome then "exact-identity" else "outward-interval"))]
 
 private def cellRow (label cell : Nat) (row : ReconstructionCellCheck) : Json :=
   let witness := if row.reason == some "inadmissible-blended-update" then "admissibility-refusal"

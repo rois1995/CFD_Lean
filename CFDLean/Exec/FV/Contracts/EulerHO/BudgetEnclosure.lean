@@ -4,9 +4,21 @@ import CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation
 
 namespace CFDLean.Exec.FV.Contracts.EulerHO
 
-open E1.Interval
+open Lean E1.Interval
 open Mesh2D (Values)
 open Multidimensional (finFoldl_related)
+
+def rationalString (x : ℚ) : String := s!"{x.num}/{x.den}"
+
+def blendIntervalJson (precision : Option Nat) (box : Option E1.Interval.Dyadic)
+    (identity : Option String := none) : Json :=
+  match box with
+  | none => .null
+  | some box =>
+    Json.mkObj [("lower", toJson (rationalString box.lo)), ("upper", toJson (rationalString box.hi)),
+      ("precision_bits", toJson (if identity.isSome then none else precision)),
+      ("identity_id", toJson identity),
+      ("witness", toJson (if identity.isSome then "exact-identity" else "outward-interval"))]
 
 theorem budgetZeroFits (p : Nat) : (0 : Eval p).Fits (0 : ℝ) := by
   change (⟨round p 0 0⟩ : Eval p).Fits (0 : ℝ)

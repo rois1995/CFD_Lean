@@ -6,7 +6,7 @@ import CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure
 
 namespace CFDLean.Exec.FV.Contracts.EulerHO
 
-open EulerBoundary
+open Lean EulerBoundary
 open Mesh2D (Area Values)
 open E1.Interval
 
@@ -557,6 +557,10 @@ structure WeakMeanEvidence where
   box : E1.Interval.Dyadic
   exactIdentity : Bool
 
+def weakMeanResidualJson (row : WeakMeanEvidence) : Json :=
+  blendIntervalJson (some row.precision) (some row.box)
+    (if row.exactIdentity then some "same-entropy-record" else none)
+
 private def checkWeakMeanEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ)) :
     Except FaceFailure WeakMeanEvidence := do
@@ -638,14 +642,20 @@ private theorem ofFnM_accepted {ε α : Type} {n : Nat}
         · simpa using last
         · simpa using ih (fun j : Fin n => f j.castSucc) preceding previous j
 
-def checkWeakSeedEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+def checkWeakSeedEvidenceWithCache {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) :
-    Except (Fin c.mesh.cells × FaceFailure) (Values WeakMeanEvidence c.mesh.cells) :=
+    Except (Fin c.mesh.cells × FaceFailure) (WeakBudgetCache c.mesh.cells × Values WeakMeanEvidence c.mesh.cells) :=
   match (List.finRange c.mesh.cells).find? fun i => !(admissibleQ c.gammaExact data.input[i].get) with
   | some i => .error (i, { reason := "infeasible-epo-input-mean" })
   | none =>
     let cache := weakBudgetCache data dt weights
-    Vector.ofFnM fun i => (checkWeakMeanEvidence data (cache.ceiling i) i (some weights)).mapError (i, ·)
+    (Vector.ofFnM fun i => (checkWeakMeanEvidence data (cache.ceiling i) i (some weights)).mapError (i, ·))
+      |>.map (cache, ·)
+
+def checkWeakSeedEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) :
+    Except (Fin c.mesh.cells × FaceFailure) (Values WeakMeanEvidence c.mesh.cells) :=
+  (checkWeakSeedEvidenceWithCache data dt weights).map Prod.snd
 
 theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (rows : Values WeakMeanEvidence c.mesh.cells)
@@ -655,7 +665,7 @@ theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakB
       (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
     admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
       (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) := by
-  unfold checkWeakSeedEvidence at accepted
+  unfold checkWeakSeedEvidence checkWeakSeedEvidenceWithCache at accepted
   split at accepted
   · cases accepted
   · rename_i valid
@@ -664,7 +674,17 @@ theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakB
       cases h : admissibleQ c.gammaExact data.input[j].get
       · exact False.elim (valid j (congrArg Bool.not h))
       · rfl
-    have result := ofFnM_accepted _ rows accepted i
+    let compare (j : Fin c.mesh.cells) :=
+      (checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling j) j (some weights)).mapError (j, ·)
+    have checked : Vector.ofFnM compare = .ok rows := by
+      change ((Vector.ofFnM compare).map (weakBudgetCache data dt weights, ·)).map Prod.snd = .ok rows at accepted
+      cases h : Vector.ofFnM compare with
+      | error _ => simp [h, Except.map] at accepted
+      | ok _ =>
+        simp [h, Except.map] at accepted ⊢
+        exact accepted
+    have result := ofFnM_accepted _ rows checked i
+    dsimp only [compare] at result
     cases h : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) with
     | error cause => simp [h, Except.mapError] at result
     | ok evidence =>

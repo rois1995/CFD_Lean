@@ -44,18 +44,17 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
       ⟨problem, stage.label, cell, false⟩
   let data ← (prepareWeakBudget c stage.input stage.output stage.inside stage.outside
     stage.prepared.applied).mapError fail
-  let cache := weakBudgetCache data step weights
-  let accepted ← (checkWeakMeans data cache.ceiling (some weights)).mapError fun (cell, problem) =>
+  let (cache, accepted) ← (checkWeakSeedEvidenceWithCache data step weights).mapError fun (cell, problem) =>
     ⟨problem, stage.label, some cell.val, false⟩
-  let rows := (guard.zip accepted.toArray).map fun (cell, precision, bound) =>
+  let rows := (guard.zip accepted.toArray).map fun (cell, evidence) =>
     let occurrences := cell.occurrences.map fun row =>
       Json.mkObj [("node", toJson row.node.val), ("weight", toJson (toString row.multiplier)),
         ("half_rate", toJson (toString row.rate))]
     Json.mkObj [("subcell_margins", toJson (cell.margins.map toString)),
       ("subcell_occurrences", .arr occurrences),
       ("direct_boundary", toJson cell.directBoundary), ("pair_precision_bits", toJson cell.pairPrecision),
-      ("precision_bits", toJson precision),
-      ("budget_residual", boundsJson bound)]
+      ("precision_bits", toJson (if evidence.exactIdentity then none else some evidence.precision)),
+      ("budget_residual", weakMeanResidualJson evidence)]
   let exterior := stage.outside.toArray.map fun face => face.nodes.toArray.map fun node =>
     match boundaryTransfer c.gamma face.geometry.area node.owner node.realized.coefficient node.realized.resolved with
     | .exterior state => toJson (nativeWords state)

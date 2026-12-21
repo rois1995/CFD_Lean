@@ -183,10 +183,6 @@ private def faceRow {c : PhysicalConfig} {q : Nat} (face : BlendFace c) (neighbo
 private def constantBox (p : Nat) (value : ℚ) : E1.Interval.Eval p :=
   ⟨E1.Interval.round p value value⟩
 
-def weakMeanResidualJson (row : WeakMeanEvidence) : Json :=
-  blendIntervalJson (some row.precision) (some row.box)
-    (if row.exactIdentity then some "same-entropy-record" else none)
-
 def lowSeedCellJson (cell : Nat) (seed : ReconstructionCellCheck) (weak : WeakMeanEvidence) : Json :=
   Json.mkObj [("cell", toJson cell), ("density", toJson (rationalString seed.density)),
     ("pressure", toJson (rationalString seed.pressure)),

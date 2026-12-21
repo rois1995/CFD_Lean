@@ -84,7 +84,7 @@ def prepareBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.me
     let output := Fixed2D.advanceFromTransfers c.mesh.native c.mesh.nativeTopology model 1 step u low.inside low.outside
     let data ← (prepareWeakBudget c u output lowInside lowOutside lowSamples).mapError fail
     let lowBudget := weakBudgetCache data stepExact weights
-    let baseline ← (checkWeakMeans data lowBudget.ceiling (some weights)).mapError
+    let baseline ← (checkWeakMeans data lowBudget.ceiling).mapError
       fun (cell, problem) =>
         let reason := if problem.reason.startsWith "interval-inconclusive" then problem.reason ++ "-blend-low-order"
           else "blend-low-order-" ++ problem.reason

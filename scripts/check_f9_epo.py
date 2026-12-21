@@ -7,9 +7,10 @@ from fractions import Fraction as Q
 from functools import partial
 from time import monotonic
 
-from check_f8_installed import audit_eta, audit_pair, audit_sum, exact_words
+from check_f8_installed import audit_eta, audit_pair, audit_sum, exact_words, physical, pressure
 from check_f9_installed import canonical, close, decoded, digest_path, invoke
 
+from check_f9_reconstruction_blend import bound, weak_pair_multiplier
 from f9_executed_keys import executed_keys
 
 
@@ -43,8 +44,7 @@ def normal_momentum(u, area):
     return u[1] * area[0] + u[2] * area[1]
 
 
-def nodal_terms(gamma, area, weight, rate, left_words, right_words):
-    left, right = exact_words(left_words), exact_words(right_words)
+def nodal_terms(gamma, area, weight, rate, left, right):
     return (
         (weight * (normal_momentum(left, area) / left[0] + rate) / 2,
          audit_eta(gamma, (1,), (left,))),
@@ -72,31 +72,44 @@ def check_enclosed(box, independent):
 
 def check_forward(stage, volume, gamma, dt):
     means = stage["input_words"]
+    exact_means = list(map(exact_words, means))
     observed = stage["epo_stage_checks"]
     outward = [[] for _ in volume]
+    multiplier = [Q(0) for _ in volume]
+
+    def add_nodal(area, weight_word, rate_word, left_words, right_words, incidences):
+        left, right = exact_words(left_words), exact_words(right_words)
+        weight, rate = Q(decoded(weight_word)), Q(decoded(rate_word))
+        pair = nodal_terms(gamma, area, weight, rate, left, right)
+        for i, sign in incidences:
+            outward[i].extend((sign * factor, bounds) for factor, bounds in pair)
+            if multiplier[i] is not None:
+                part = weak_pair_multiplier(exact_means[i], left, right, area, weight)
+                multiplier[i] = None if part is None else multiplier[i] + sign * part
+
     for face in stage["interior"]:
         owner, neighbor = face["owner"]["cell"], face["neighbor"]
         area = exact_words(face["area_words"])
         for node in face["nodes"]:
-            pair = nodal_terms(gamma, area, Q(decoded(node["weight_word"])),
-                               Q(decoded(node["coefficient_word"])), node["left_words"], node["right_words"])
-            outward[owner].extend(pair)
-            outward[neighbor].extend((-factor, bounds) for factor, bounds in pair)
+            add_nodal(area, node["weight_word"], node["coefficient_word"], node["left_words"],
+                      node["right_words"], ((owner, 1), (neighbor, -1)))
     direct = set()
     for face, exterior in zip(stage["boundary"], observed["exterior_words"], strict=True):
         owner = face["owner"]["cell"]
         area = exact_words(face["area_words"])
         if all(words is None for words in exterior):
             direct.add(owner)
-            mean = exact_words(means[owner])
-            pairing = audit_pair(gamma, mean, exact_words(face["transfer_words"]))
+            mean = exact_means[owner]
+            transfer = exact_words(face["transfer_words"])
+            if not (mean[0] == pressure(gamma, mean) == 1 and transfer == physical(gamma, area, mean)):
+                multiplier[owner] = None
+            pairing = audit_pair(gamma, mean, transfer)
             potential = (gamma - 1) * normal_momentum(mean, area)
             outward[owner].append((1, audit_sum(((1, pairing),), -potential)))
         else:
             for node, right in zip(face["nodes"], exterior, strict=True):
-                outward[owner].extend(nodal_terms(gamma, area, Q(decoded(node["weight_word"])),
-                                                  Q(decoded(node["realized"]["coefficient_word"])),
-                                                  node["owner_words"], right))
+                add_nodal(area, node["weight_word"], node["realized"]["coefficient_word"],
+                          node["owner_words"], right, ((owner, 1),))
     ceilings = []
     factors = []
     for i, (row, selected, report, v) in enumerate(zip(
@@ -125,8 +138,19 @@ def check_forward(stage, volume, gamma, dt):
         terms = [(w, state_entropy(gamma, words)) for w, words in zip(weights, points, strict=True)]
         terms.extend((-dt * factor / v, bounds) for factor, bounds in outward[i])
         ceiling = audit_sum(terms)
-        residual = audit_sum(((1, state_entropy(gamma, stage["output_words"][i])), (-1, ceiling)))
-        check_enclosed(row["budget_residual"], residual)
+        output = stage["output_words"][i]
+        residual = audit_sum(((1, state_entropy(gamma, output)), (-1, ceiling)))
+        receipt = row["budget_residual"]
+        assert row["precision_bits"] == receipt["precision_bits"]
+        exact = (exact_words(output) == exact_means[i] and len(weights) == len(points)
+                 and sum(weights) == 1 and all(exact_words(point) == exact_means[i] for point in points)
+                 and multiplier[i] == 0)
+        if exact:
+            assert receipt["identity_id"] == "same-entropy-record"
+            assert receipt["witness"] == "exact-identity" and bound(receipt) == (0, 0)
+        else:
+            assert receipt["witness"] == "outward-interval" and bound(receipt)[1] <= 0
+        check_enclosed(receipt, residual)
         ceilings.append(ceiling)
     return ceilings, factors
 
@@ -203,7 +227,23 @@ def check_install(install, target):
         if name == "f9-epo-periodic-line":
             changed = copy.deepcopy(report)
             stage = changed["run"]["steps"][0]["stages"][0]
-            stage["epo_stage_checks"]["cells"][0]["subcell_occurrences"].pop()
+            rows = stage["epo_stage_checks"]["cells"]
+            row = next(item for item in rows if item["budget_residual"]["witness"] == "outward-interval")
+            genuine = copy.deepcopy(row)
+            row["precision_bits"] = None
+            row["budget_residual"] = {"lower": "0/1", "upper": "0/1", "precision_bits": None,
+                                      "witness": "exact-identity", "identity_id": "same-entropy-record"}
+            try:
+                inspect(config, changed["run"])
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("independent EPO audit accepted a forged exact identity")
+            changed["trace_sha256"] = hashlib.sha256(canonical(changed["run"])).hexdigest()
+            trace.write_bytes(canonical(changed))
+            assert run(case, "--f9-verify", directory, status=2)["reason"] == "f9-stage-ledger-mismatch"
+            row.update(genuine)
+            rows[0]["subcell_occurrences"].pop()
             changed["trace_sha256"] = hashlib.sha256(canonical(changed["run"])).hexdigest()
             trace.write_bytes(canonical(changed))
             assert run(case, "--f9-verify", directory, status=2)["reason"] == "f9-stage-ledger-mismatch"
@@ -212,7 +252,7 @@ def check_install(install, target):
         if name == "f9-epo-outlet-equality":
             checked.append("mean-over-budget")
         if name == "f9-epo-periodic-line":
-            checked.append("changed-trace-word")
+            checked.extend(("changed-trace-word", "forged-exact-identity"))
         (work / "receipt.json").write_bytes(canonical({
             "case": name, "trace_sha256": report["trace_sha256"], "case_sha256": digest_path(case),
             "executed_selectors": executed_keys(config, report, decoded), "checked_controls": checked,
