@@ -103,10 +103,28 @@ EPO WENO-JS5 and strict WENO blend exhausted the limit at steps 20
 and 28 of their requested 32 steps. Later halvings following those
 resource failures were not attempted in that ordinary report.
 The 8×8 equal-time obligation remains open. On the separate
-5×5 graded diagnostic, EPO MUSCL at 32 and 64 steps captured and
-replayed, with a final-state pair difference of 1.418e-5 against
-one tenth of the measured spatial scale, 0.0034899.
-The supplementary result cannot discharge the old-chart obligation.
+5×5 graded diagnostic these ordinary-profile pairs reached
+`t = 1/8` with 32 and 64 steps and verified.
+
+| Correction and reconstruction | Final density pair difference | One tenth of the spatial scale |
+| --- | ---: | ---: |
+| EPO MUSCL | 1.418e-5 | 0.0034899 |
+| Strict blend MUSCL | 7.703e-8 | 0.0071367 |
+| Strict blend WENO-JS5 | 1.128e-5 | 0.0068692 |
+
+EPO WENO-JS5 verified the 32-step run on this chart and reached
+the report limit at step 51 of the 64-step run. These experiments
+are supplementary to the frozen 8×8 comparison.
+
+The installed compact recorder passed 39 ordinary/compact overlap
+cases on the two drivers, including both EPO and non-EPO combinations
+under SSPRK2 and SSPRK3. Short ordinary reports totaled 13,165,876
+bytes and the corresponding compact reports totaled 2,237,313 bytes.
+Verified expansion reproduced the selected ordinary step. The two
+first-order polygon controls retained their exact decoder refusals.
+The [frozen compact scope](../../specifications/CONTRACTS-FV-EULER-HO-compact-stage.md)
+pins the original 8×8 inputs and the four spatial scales, and assigns
+the compact reports to the common-time comparison.
 
 The original strict 2D blend profiles captured and replayed at
 16², 32² and 64². Both changed zero interior transfers at the
