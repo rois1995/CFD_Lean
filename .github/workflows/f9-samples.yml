@@ -145,7 +145,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [physical, triangular, nonaffine, mixed, periodic-line, periodic-line-equal-widths, periodic-line-graded]
+        group:
+          - physical
+          - triangular
+          - nonaffine
+          - mixed
+          - periodic-line
+          - periodic-line-equal-widths
+          - periodic-line-graded
+          - periodic-cartesian-fe
+          - periodic-cartesian-ssprk2
+          - periodic-cartesian-ssprk3
+          - periodic-sheared-fe
+          - periodic-sheared-ssprk2
+          - periodic-sheared-ssprk3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -206,8 +219,7 @@ jobs:
           git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
           cmp "$product/revision.txt" "$receipts/revision.txt"
           (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
-          for group in core physical triangular nonaffine mixed periodic-line periodic-line-equal-widths periodic-line-graded; do
-            part="$RUNNER_TEMP/f9-groups/f9-installed-stage-$group"
+          for part in "$RUNNER_TEMP/f9-groups"/f9-installed-stage-*; do
             cmp "$receipts/revision.txt" "$part/revision.txt"
             cp -a "$part/." "$receipts"
           done

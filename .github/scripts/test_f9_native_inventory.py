@@ -5,7 +5,7 @@ from pathlib import Path
 
 from f9_baseline_inventory import proposed_keys
 from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
-from f9_native_inventory import periodic_line_reconstruction_gaps, refusal_dimensions, report, supported_first_order_gaps
+from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions, report, supported_first_order_gaps
 
 
 class NativeInventory(unittest.TestCase):
@@ -39,18 +39,18 @@ class NativeInventory(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "correction.*new-rule"):
             check_active_options(changed, expected)
 
-    def test_periodic_line_requires_independently_derived_reconstructed_case(self):
+    def test_periodic_mesh_requires_independently_derived_reconstructed_cases(self):
         root = Path(__file__).resolve().parents[2]
         expected = proposed_keys(root)
         controls = {"realized-transfer", "stage-clock", "changed-trace-word", "mean-and-face-polynomial"}
         observed = {key: controls for key in expected}
-        missing = "euler.periodic-line-graded.segment.periodic.rusanov.muscl.barth-jespersen.blend.greedy.ssprk3.cfl-fixed-final.f9-stage-v1"
-        assert observed.pop(missing)
-        self.assertEqual(periodic_line_reconstruction_gaps(expected, observed), [missing])
-        observed[missing] = controls - {"changed-trace-word"}
-        self.assertEqual(periodic_line_reconstruction_gaps(expected, observed), [missing])
-        observed[missing] = controls
-        self.assertEqual(periodic_line_reconstruction_gaps(expected, observed), [])
+        missing_case = "euler.periodic-line-graded.segment.periodic.rusanov.muscl.barth-jespersen.blend.greedy.ssprk3.cfl-fixed-final.f9-stage-v1"
+        missing_mutation = "euler.periodic-sheared.sheared-quad.periodic.rusanov.weno-js5.na.epo.wave-bound.ssprk2.cfl-fixed-steps.f9-stage-v1"
+        observed.pop(missing_case)
+        observed[missing_mutation] = controls - {"changed-trace-word"}
+        self.assertEqual(periodic_reconstruction_gaps(expected, observed), [missing_case, missing_mutation])
+        observed[missing_case] = observed[missing_mutation] = controls
+        self.assertEqual(periodic_reconstruction_gaps(expected, observed), [])
 
     def test_partial_execution_does_not_cover_a_missing_selector(self):
         executed = "euler.indexed-sheared.sheared-quad.far-field.rusanov.muscl.vanleer.blend.greedy.fe.fixed-dt.f9-stage-v1"

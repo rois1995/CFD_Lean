@@ -1,4 +1,4 @@
-"""Exercise the shared reconstructed Euler routes on installed periodic lines."""
+"""Exercise the shared reconstructed Euler routes on installed periodic meshes."""
 
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -13,19 +13,24 @@ from check_f9_blend import inspect as inspect_blend
 from check_f9_epo import inspect as inspect_epo
 from check_f9_installed import ROOT, TOL, canonical, check_samples, close, decoded, digest_path, invoke
 from check_f9_muscl_closure import expected_for_cell
-from check_f9_periodic_first_order import GRADINGS
+from check_f9_periodic_first_order import GRADINGS, PLANAR
 from check_f9_schedule_routes import LABELS, SCHEDULES, check_clocks
 from check_f9_speed_routes import POLICIES, check_stage
 from f9_executed_keys import executed_keys
 from fv1d_reference import weno
 
 
-def rows(geometries):
+GROUPS = {geometry: (geometry, LABELS) for geometry in GRADINGS} | {
+    f"{geometry}-{tableau}": (geometry, (tableau,)) for geometry, tableau in product(PLANAR, LABELS)
+}
+
+
+def rows(geometries, tableaux=LABELS):
     schema = (ROOT/"CaseFile/Schema.lean").read_text()
     limiters, = re.findall(r'^def limiters : List String := \[([^\]]+)\]', schema, re.M)
     orders = [("muscl", limiter) for limiter in re.findall(r'"([^"]+)"', limiters)]
     orders.append(("weno-js5", "na"))
-    return product(geometries, orders, ("legacy", "check", "epo", "blend"), POLICIES, LABELS, SCHEDULES)
+    return product(geometries, orders, ("legacy", "check", "epo", "blend"), POLICIES, tableaux, SCHEDULES)
 
 
 def name_for(geometry, order, correction, speed, integrator, schedule):
@@ -33,13 +38,23 @@ def name_for(geometry, order, correction, speed, integrator, schedule):
 
 
 def stage_cases(cases):
-    base = json.loads((cases/"f9-periodic-line.json").read_bytes())
-    base["description"] = "Periodic Euler line with nonconstant density and pressure."
-    del base["exact_solution"]
-    base["initial_condition"]["pressure"] = "1+cos(2*pi*x)/64"
-    for row in rows(GRADINGS):
+    line = json.loads((cases/"f9-periodic-line.json").read_bytes())
+    plane = json.loads((cases/"f9-periodic-affine.json").read_bytes())
+    for base in (line, plane):
+        base["description"] = "Periodic Euler with nonconstant density and pressure."
+        del base["exact_solution"]
+    line["initial_condition"]["pressure"] = "1+cos(2*pi*x)/64"
+    for row in rows((*GRADINGS, *PLANAR)):
         geometry, (method, limiter), correction, speed, integrator, schedule = row
-        base["mesh"]["grading"] = GRADINGS[geometry]
+        if geometry in GRADINGS:
+            base = line
+            base["mesh"]["grading"] = GRADINGS[geometry]
+        else:
+            base = plane
+            shear, _, phase = PLANAR[geometry]
+            base["mesh"].update(shear=shear, cells=5)
+            base["initial_condition"]["density"] = f"1+sin(2*pi*({phase}))/16"
+            base["initial_condition"]["pressure"] = f"1+cos(2*pi*({phase}))/64"
         base["scheme"] = {"reconstruction": method}
         if limiter != "na":
             base["scheme"]["limiter"] = limiter
@@ -81,10 +96,13 @@ def check_endpoints(case, body, stage):
     return changed
 
 
-def check_install(install, target, geometries):
+def check_install(install, target, group):
     from check_f9_compact import digest
+    from check_f9_periodic_plane_samples import check_endpoints as check_plane_samples, check_geometry
 
-    binary = install/"bin/fv1d"
+    geometry, tableaux = GROUPS[group]
+    planar = geometry in PLANAR
+    binary = install/"bin"/("fv2d" if planar else "fv1d")
     executable_sha = digest_path(binary)
     cases = install/"share/cfdlean/f9"
 
@@ -106,12 +124,15 @@ def check_install(install, target, geometries):
         body = trace["run"]
         checks = ["realized-transfer", "stage-clock", "changed-trace-word", "mean-and-face-polynomial"]
         check_clocks(case, body)
+        if planar:
+            check_geometry(case, body)
+        check_samples_at_visit = check_plane_samples if planar else check_endpoints
         changed = False
         gamma = Fraction(case["model"]["gamma"])
         for step in body["steps"]:
             for visit in step["stages"]:
                 if visit["kind"] == "forward":
-                    changed |= check_endpoints(case, body, visit)
+                    changed |= check_samples_at_visit(case, body, visit)
                     if correction != "blend":
                         check_stage(visit, body["mesh"], gamma, speed, case["time"]["cfl_max"], decoded(step["dt_word"]))
         assert changed
@@ -138,5 +159,5 @@ def check_install(install, target, geometries):
         (work/"receipt.json").write_bytes(canonical(receipt))
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for _ in pool.map(check, rows(geometries)):
+        for _ in pool.map(check, rows((geometry,), tableaux)):
             pass

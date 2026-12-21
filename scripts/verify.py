@@ -7266,7 +7266,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/scripts/test_f9_baseline_inventory.py", ".github/scripts/f9_native_inventory.py",
         ".github/scripts/test_f9_native_inventory.py", "scripts/f9_executed_keys.py",
         "scripts/f9_spatial_allocation.py", "scripts/check_f9_muscl_closure.py",
-        "scripts/check_f9_installed.py", "scripts/check_f9_periodic_reconstruction.py", "scripts/check_f9_compact.py",
+        "scripts/check_f9_installed.py", "scripts/check_f9_periodic_reconstruction.py",
+        "scripts/check_f9_periodic_plane_samples.py", "scripts/check_f9_compact.py",
         "specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md",
         "reviews/CONTRACTS/FV-Euler-HO-MUSCL-Closure-Freeze.md", "docs/guides/f9-euler-stages.md"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,

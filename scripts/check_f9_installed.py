@@ -369,21 +369,20 @@ if __name__ == "__main__":
     parser.add_argument("--binaries", type=Path, default=ROOT / ".lake/build/bin")
     parser.add_argument("--install", type=Path)
     parser.add_argument("--evidence", type=Path)
-    from check_f9_periodic_first_order import GRADINGS
-    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed", *GRADINGS),
+    from check_f9_periodic_reconstruction import GROUPS, check_install as check_periodic_reconstruction
+    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed", *GROUPS),
                         default="all")
     args = parser.parse_args()
     if args.stage:
         stage(args.stage.resolve(), args.binaries.resolve())
     elif args.install and args.evidence:
-        if args.group in GRADINGS:
-            from check_f9_periodic_reconstruction import check_install as check_periodic_reconstruction
-            check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), (args.group,))
+        if args.group in GROUPS:
+            check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), args.group)
         elif args.group in {"all", "core"}:
             check_install(args.install.resolve(), args.evidence.resolve(), core_only=args.group == "core")
             if args.group == "all":
-                from check_f9_periodic_reconstruction import check_install as check_periodic_reconstruction
-                check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), GRADINGS)
+                for group in GROUPS:
+                    check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), group)
         else:
             from check_f9_periodic_first_order import check_install as check_first_order, matrix_rows
             check_first_order(args.install.resolve(), args.evidence.resolve(), matrix_rows(args.group))
