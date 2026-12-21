@@ -35,6 +35,22 @@ def smoothness (p : Polynomial α) : α :=
     square (2 * c + e) + square (3 * d) / 3 + square (2 * e) / 5 +
     square (6 * d) + square (12 * e) / 3 + square (24 * e)
 
+/-- Use the same nonlinear blend for cell-average fits on each transverse chart. -/
+def blendTransverse (epsilon : α) (opt left middle right : Polynomial α) : Polynomial α :=
+  let central : Polynomial α := _root_.Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
+  let a := epsilon + smoothness central
+  let b := epsilon + smoothness left
+  let c := epsilon + smoothness middle
+  let d := epsilon + smoothness right
+  let smallest := Scalar.min a (Scalar.min b (Scalar.min c d))
+  -- Divide by the smallest denominator first to avoid squaring tiny denominators.
+  let wa := 3 * square (smallest / a)
+  let wb := square (smallest / b)
+  let wc := square (smallest / c)
+  let wd := square (smallest / d)
+  let total := wa + wb + wc + wd
+  _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
+
 /-- Transverse CWENO. The three quadratic polynomials fit consecutive triples of cell averages.
 The fourth polynomial makes the positive ideal blend (1/2, 1/6, 1/6, 1/6) equal the quartic
 that fits all five averages. Coefficients use differences from the central mean. -/
@@ -51,19 +67,7 @@ def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
   let left : Polynomial α := #v[l₂ / 2 - 2 * l, l₂ / 2 - l, 0, 0]
   let middle : Polynomial α := #v[(r - l) / 2, (l + r) / 2, 0, 0]
   let right : Polynomial α := #v[2 * r - r₂ / 2, r₂ / 2 - r, 0, 0]
-  let central : Polynomial α := _root_.Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
-  let a := epsilon + smoothness central
-  let b := epsilon + smoothness left
-  let c := epsilon + smoothness middle
-  let d := epsilon + smoothness right
-  let smallest := Scalar.min a (Scalar.min b (Scalar.min c d))
-  -- Divide by the smallest denominator first to avoid squaring tiny denominators.
-  let wa := 3 * square (smallest / a)
-  let wb := square (smallest / b)
-  let wc := square (smallest / c)
-  let wd := square (smallest / d)
-  let total := wa + wb + wc + wd
-  _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
+  blendTransverse epsilon opt left middle right
 
 def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
     PeriodicMesh2D.Cell n → PeriodicMesh2D.Cell n :=
