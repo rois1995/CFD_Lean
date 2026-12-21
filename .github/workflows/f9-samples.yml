@@ -68,6 +68,11 @@ jobs:
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9TransversePin.lean
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true --run scripts/F9SampleEntropySmoke.lean
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail \
+            CFDLean.Exec.FV.Contracts.EulerHO.Driver
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9SelectorSmoke.lean
       - name: Build and verify the installed F9 stage routes
         env:
           LEAN_NUM_THREADS: 2

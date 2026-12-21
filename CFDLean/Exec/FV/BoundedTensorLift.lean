@@ -19,13 +19,14 @@ structure TensorDirection where
   normal : NormalLine
   transverse : Option TransverseLine
 
-private def prepareDirection (chart : AffineChart) (axis : ChartAxis) (weno : Bool) :
+private def prepareDirection (chart : AffineChart) (lookup : ChartCell → Option Nat)
+    (axis : ChartAxis) (weno : Bool) :
     Except String TensorDirection := do
   let size := match axis with
     | .alongColumns => chart.rows.size - 1
     | .alongRows => chart.columns.size - 1
   let lines ← (Array.range size).mapM fun i =>
-    (chart.line axis i).elim (.error "missing-tensor-line") Except.ok
+    (chart.lineUsing lookup axis i).elim (.error "missing-tensor-line") Except.ok
   let some first := lines[0]? | throw "missing-tensor-line"
   let widths := first.map Prod.snd
   unless lines.all (fun line => line.map Prod.snd == widths) do throw "inconsistent-tensor-widths"
@@ -38,8 +39,13 @@ structure TensorLift where
   columns : TensorDirection
   rows : TensorDirection
 
-def TensorLift.prepare (chart : AffineChart) (weno : Bool) : Except String TensorLift :=
-  return ⟨chart, ← prepareDirection chart .alongColumns weno, ← prepareDirection chart .alongRows weno⟩
+def TensorLift.prepare (chart : AffineChart) (weno : Bool) : Except String TensorLift := do
+  let coordinates (cell : ChartCell) := (cell.column, cell.row)
+  let index := Std.HashMap.ofList (chart.cells.toList.zipIdx.map fun (cell, ordinal) => (coordinates cell, ordinal))
+  unless index.size == chart.cells.size do throw "duplicate-tensor-cell"
+  let lookup := fun cell => index[(coordinates cell)]?
+  return ⟨chart, ← prepareDirection chart lookup .alongColumns weno,
+    ← prepareDirection chart lookup .alongRows weno⟩
 
 def TensorLift.direction (lift : TensorLift) : ChartAxis → TensorDirection
   | .alongColumns => lift.columns

@@ -86,8 +86,8 @@ inductive ChartAxis where
   deriving BEq, DecidableEq
 
 /-- Get original cell indices and oriented logical widths for one tensor line. -/
-def AffineChart.line (chart : AffineChart) (axis : ChartAxis) (lineIndex : Nat) :
-    Option (Array (Nat × Rat)) := do
+def AffineChart.lineUsing (chart : AffineChart) (lookup : ChartCell → Option Nat)
+    (axis : ChartAxis) (lineIndex : Nat) : Option (Array (Nat × Rat)) := do
   let edges := match axis with
     | .alongColumns => chart.columns
     | .alongRows => chart.rows
@@ -95,10 +95,16 @@ def AffineChart.line (chart : AffineChart) (axis : ChartAxis) (lineIndex : Nat) 
     let cell := match axis with
       | .alongColumns => { column := j, row := lineIndex : ChartCell }
       | .alongRows => { column := lineIndex, row := j : ChartCell }
-    let source ← chart.cells.findIdx? (· == cell)
+    let source ← lookup cell
+    let selected ← chart.cells[source]?
+    unless selected == cell do none
     let lo ← edges[j]?
     let hi ← edges[j+1]?
     if lo < hi then some (source, hi-lo) else none
+
+def AffineChart.line (chart : AffineChart) (axis : ChartAxis) (lineIndex : Nat) :
+    Option (Array (Nat × Rat)) :=
+  chart.lineUsing (fun cell => chart.cells.findIdx? (· == cell)) axis lineIndex
 
 /-- The outward area covector determines which endpoint of a logical line is used. -/
 def AffineChart.side (chart : AffineChart) (area : Area Rat) : Option (ChartAxis × Bool) :=

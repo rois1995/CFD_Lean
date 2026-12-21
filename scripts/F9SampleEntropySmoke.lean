@@ -171,6 +171,9 @@ def main : IO Unit := do
         chart.line .alongColumns 0 == some #[(1, 1), (2, 1)] &&
         chart.line .alongRows 0 == some #[(1, 1), (3, 1)] do
       throw (IO.userError "affine chart does not retain original cell indices")
+    let tensor ← (BoundedReconstruction.TensorLift.prepare chart false).mapError IO.userError |> IO.ofExcept
+    unless tensor.columns.indices == #[#[1, 2], #[3, 0]] && tensor.rows.indices == #[#[1, 3], #[2, 0]] do
+      throw (IO.userError "indexed lines do not retain the original shuffled cell indices")
     unless chart.interiorSide 1 2 (1, -shear) == some (.alongColumns, true) &&
         chart.interiorSide 2 1 (-1, shear) == some (.alongColumns, false) &&
         chart.boundarySide 2 (1, -shear) == some (.alongColumns, true) &&
