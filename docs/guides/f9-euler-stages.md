@@ -52,3 +52,33 @@ The historical physical profile uses `euler-physical-v1` and
 `--f8-verify`. See the [physical boundary guide](f8-euler-boundaries.md)
 for its guarantees and measurement-window controls. Its empirical and
 certified evidence strings retain their historical dispatch.
+
+## EPO radial correction
+
+Select `scheme.correction = "epo"` with MUSCL or WENO-JS5. The same
+radial factor applies to all of a cell's quadrature samples. The trace
+records the original and applied samples, the accepted factor, the
+attempted dyadic factors, and the sample entropy before and after the
+correction. Each Forward Euler visit records its subcell CFL margins and
+a signed interval for the difference between the updated mean entropy
+and the weak budget. The weak budget uses the nodal two-state entropy
+flux and the signed direct contribution at pressure and outflow laws.
+The direct contribution uses zero allowance. A direct-law result rests
+on the comparison for the updated mean.
+
+From the same isolated installation, run the pressure equality control
+or the nonconstant sheared case.
+
+```sh
+case1="$prefix/share/cfdlean/f9/f9-epo-outlet-equality.json"
+case2="$prefix/share/cfdlean/f9/f9-epo-physical-sheared.json"
+"$prefix/bin/fv1d" --case "$case1" --output run-epo-outlet
+"$prefix/bin/fv1d" --case "$case1" --f9-verify run-epo-outlet
+"$prefix/bin/fv2d" --case "$case2" --output run-epo-shear
+"$prefix/bin/fv2d" --case "$case2" --f9-verify run-epo-shear
+```
+
+Changing the east pressure in the equality case to 1.125 triggers
+`entropy-budget-exceeded` at cell 7. Increasing its time step to
+0.015625 with `cfl_max = 0.4` triggers `epo-subcell-cfl-exceeded` at
+cell 0 even though the ordinary stage CFL admits the step.

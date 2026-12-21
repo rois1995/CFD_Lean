@@ -246,14 +246,21 @@ private def applyNativeForward {I B P : Type} (c : PhysicalConfig)
     throw (stageFail label "native-line-transverse-output")
   return ⟨label, time, u, inside, outside, rates, output, context⟩
 
-def nativeStepWith {I B P : Type} (c : PhysicalConfig) (prepare : NativeFacePreparation c I B P)
+/-- The state and an optional method-specific ledger travel through the same
+tableau slots. The ledger hooks cannot replace a state or an applied transfer. -/
+def nativeStepWithPayload {I B P Ledger : Type} (c : PhysicalConfig)
+    (prepare : Ledger → NativeFacePreparation c I B P)
     (internal : NativeFaceAccess I) (boundary : NativeFaceAccess B)
-    (time dt cflMax : Float) (tableau : ShuOsherTableau Float) (u : Cells Float c.mesh.cells)
+    (forwardLedger : Float → Ledger → NativeForward c.mesh I B P → Except StageFailure Ledger)
+    (blendLedger : Nat → Float → (Cells Float c.mesh.cells × Ledger) →
+      Float → (Cells Float c.mesh.cells × Ledger) → Cells Float c.mesh.cells → Except StageFailure Ledger)
+    (time dt cflMax : Float) (tableau : ShuOsherTableau Float)
+    (u : Cells Float c.mesh.cells) (initialLedger : Ledger)
     (first : Option (NativePrepared c.mesh I B P) := none) :
-    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh I B P)) :=
+    Except StageFailure ((Cells Float c.mesh.cells × Ledger) × Array (NativeVisit c.mesh I B P)) :=
   (runTableau (M := StateT (Array (NativeVisit c.mesh I B P)) (Except StageFailure)) tableau
     (fun a t dt => t + a*dt)
-    (fun label t dt state => do
+    (fun label t dt (state, ledger) => do
       let prepared ← liftM <| do
         if let some saved := first.filter (fun _ => label.val == 0) then
           let stateWords (cells : Cells Float c.mesh.cells) :=
@@ -263,17 +270,28 @@ def nativeStepWith {I B P : Type} (c : PhysicalConfig) (prepare : NativeFacePrep
             throw (stageFail label.val "prepared-stage-input-mismatch")
           pure saved
         else
-          prepareNativeForward c prepare internal boundary label.val t state
+          prepareNativeForward c (prepare ledger) internal boundary label.val t state
       let stage ← liftM (applyNativeForward c internal boundary dt cflMax prepared)
+      let next ← liftM (forwardLedger dt ledger stage)
       modify (·.push (.forward stage))
-      return stage.output)
+      return (stage.output, next))
     (fun label a left b right => do
-      let blended := blendPacked (nativeModel c.gamma) a left b right
+      let blended := blendPacked (nativeModel c.gamma) a left.1 b right.1
       unless blended.toArray.all (fun cell => admissibleFloat c.gamma cell && admissibleWords c.gammaExact cell) do
         throw (stageFail label.val "inadmissible-blend-output")
+      let next ← liftM (blendLedger label.val a left b right blended)
       modify (·.push (.blend label.val blended))
-      return blended)
-    time dt u).run #[]
+      return (blended, next))
+    time dt (u, initialLedger)).run #[]
+
+def nativeStepWith {I B P : Type} (c : PhysicalConfig) (prepare : NativeFacePreparation c I B P)
+    (internal : NativeFaceAccess I) (boundary : NativeFaceAccess B)
+    (time dt cflMax : Float) (tableau : ShuOsherTableau Float) (u : Cells Float c.mesh.cells)
+    (first : Option (NativePrepared c.mesh I B P) := none) :
+    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh I B P)) := do
+  let ((out, ()), visits) ← nativeStepWithPayload c (fun _ => prepare) internal boundary
+    (fun _ _ _ => pure ()) (fun _ _ _ _ _ _ => pure ()) time dt cflMax tableau u () first
+  return (out, visits)
 
 def nativeStep (c : PhysicalCase) (time : Float) (u : Cells Float c.mesh.cells) :
     Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh)) :=

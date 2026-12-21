@@ -7,7 +7,7 @@ on:
       - '.github/workflows/f9-samples.yml'
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
-      - 'scripts/check_f9_installed.py'
+      - 'scripts/check_f9_*.py'
       - 'CaseFile/**'
       - 'cases/f9-*'
       - 'FVMain.lean'
@@ -21,7 +21,7 @@ on:
       - '.github/workflows/f9-samples.yml'
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
-      - 'scripts/check_f9_installed.py'
+      - 'scripts/check_f9_*.py'
       - 'CaseFile/**'
       - 'cases/f9-*'
       - 'FVMain.lean'
@@ -79,6 +79,10 @@ jobs:
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9QuadraturePin.lean
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9SelectorSmoke.lean
+          for fixture in F9CorrectionSearchSmoke F9NativeRadialSmoke F9NativeSubcellRateSmoke; do
+            sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+              sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true "scripts/$fixture.lean"
+          done
       - name: Build and verify the installed F9 stage routes
         env:
           LEAN_NUM_THREADS: 2

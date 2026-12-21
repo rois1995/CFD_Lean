@@ -80,7 +80,8 @@ def rationalTransfer (g : ℚ) (face : FaceData) : Mesh2D.Euler.State ℚ :=
   let fixed := { model with speed := fun _ _ _ => face.speed }
   rusanov fixed (1/2) face.normal face.left face.right
 
-private theorem physical_cast (g : ℚ) (a : Area ℚ) (u : Mesh2D.Euler.State ℚ) (k : Fin 4) :
+/-- Casting a rational physical transfer preserves its Euler components. -/
+theorem physical_cast (g : ℚ) (a : Area ℚ) (u : Mesh2D.Euler.State ℚ) (k : Fin 4) :
     ((Mesh2D.Euler.physical g a u k : ℚ) : ℝ) = Mesh2D.Euler.physical (g : ℝ) (castArea a) (castState u) k := by
   fin_cases k <;> simp [Mesh2D.Euler.physical, state_zero, state_one, state_two, state_three,
     Mesh2D.Euler.normalMomentum, Mesh2D.Euler.pressure, castArea, castState]

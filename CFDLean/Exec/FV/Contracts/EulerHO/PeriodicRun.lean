@@ -84,12 +84,14 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
       let states ← Multidimensional.NativeReplay.fitSize c.cells u.toArray
       return periodicLineSamples widths reconstruction false states
     runScheduled requested sites lift integratePoint false reference
+      (some (periodicLineRange config.gammaExact config.mesh.exact.volume false))
   | .weno epsilon =>
     unless 5 ≤ c.cells do throw (refusal "insufficient-periodic-weno-cells")
     let lift (u : Cells Float config.mesh.cells) := do
       let states ← Multidimensional.NativeReplay.fitSize c.cells u.toArray
       return periodicLineSamples widths (Periodic1D.wenoJS5 epsilon) true states
     runScheduled requested sites lift integratePoint true reference
+      (some (periodicLineRange config.gammaExact config.mesh.exact.volume true))
 
 private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json) (scheme : Scheme)
     (method : FV1D.TimeIntegrator) (schedule : Schedule) (integrateGauss : FaceIntegration 3) :
@@ -112,6 +114,10 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
       let some rows := samples.euler? | throw "f9-euler-reference-required"
       return Json.mkObj [("level", toJson "sampled-reference"), ("time_word", toJson (CaseFile.word time)),
         ("state_words", toJson (rows.map nativeWords))]
+  let Decidable.isTrue cellCount := (inferInstance : Decidable (config.mesh.cells = c.cells*c.cells))
+    | throw (refusal "wrong-periodic-cell-count")
+  let range (wide : Bool) : EpoRange config.mesh.cells := fun values cell =>
+    periodicTensorRange config.gammaExact c.cells wide (values.cast cellCount) (Fin.cast cellCount cell)
   let topology := Periodic2D.generatedTopology c.cells Nat.toFloat c.shear
   match scheme.reconstruction with
   | .firstOrder =>
@@ -130,14 +136,14 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
     let reconstruct (u : Cells Float config.mesh.cells) := do
       let states ← Multidimensional.NativeReplay.fitSize (c.cells*c.cells) u.toArray
       return periodicTensorMusclSamples native.grid topology lift states
-    runScheduled requested sites reconstruct integratePoint false reference
+    runScheduled requested sites reconstruct integratePoint false reference (some (range false))
   | .weno epsilon =>
     unless 5 ≤ c.cells do throw (refusal "insufficient-periodic-weno-cells")
     let sites ← (periodicTensorSites config.mesh native.grid gaussRule).mapError refusal
     let lift (u : Cells Float config.mesh.cells) := do
       let states ← Multidimensional.NativeReplay.fitSize (c.cells*c.cells) u.toArray
       return periodicTensorWenoSamples native.grid epsilon states
-    runScheduled requested sites lift integrateGauss true reference
+    runScheduled requested sites lift integrateGauss true reference (some (range true))
 
 def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) (json : Json)
     (integrateGauss : FaceIntegration 3) : Except PhysicalRunFailure Json := do
@@ -148,8 +154,7 @@ def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) 
     let kind ← (evidence.req "kind").mapError refusal
     let _ ← (CaseFile.choice (evidence.at "kind") ["f9-stage-v1"] kind).mapError refusal
   let scheme ← ((root.req "scheme").bind decodeSchemeOptions).mapError refusal
-  unless scheme.correction == .none || scheme.correction == .check do
-    throw (refusal "unavailable-f9-correction")
+  if scheme.correction == .blend then throw (refusal "unavailable-f9-correction")
   let (method, schedule) ← ((root.req "time").bind decodeSchedule).mapError refusal
   let input ← (inputJson root method schedule).mapError refusal
   let result ← if dimension == 1 then periodicLine input scheme method schedule

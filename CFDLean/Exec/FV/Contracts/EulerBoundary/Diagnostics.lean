@@ -451,6 +451,22 @@ def evaluateMeanStageEntropy (p terms : Nat) (c : PhysicalConfig) (dt : Rat)
   let outward := (List.finRange c.mesh.outside).foldl (fun acc i => acc + boundary[i]) 0
   ⟨before, after, boundary, interior, dissipation, remainder, after - before + C p dt * outward⟩
 
+/-- Enclose one direct boundary charge for the actual decoded transfer and owner mean. -/
+theorem evaluateMeanStageEntropy_boundary_sound (p terms : Nat) (c : PhysicalConfig)
+    (dt : Rat) (u v : Cells ℚ c.mesh.cells) (inside : Cells ℚ c.mesh.inside)
+    (outside : Cells ℚ c.mesh.outside) (f : Fin c.mesh.outside)
+    (valid : admissibleQ c.gammaExact u[c.mesh.exact.boundary[f].1].get = true) :
+    let (owner, area) := c.mesh.exact.boundary[f]
+    ((evaluateMeanStageEntropy p terms c dt u v inside outside).boundary[f]).Fits
+      (boundaryEntropy c.gammaExact (EulerFace.castArea area) (EulerFace.castState u[owner].get)
+        (EulerFace.castState outside[f].get)) := by
+  let cell := c.mesh.exact.boundary[f].1
+  let area := c.mesh.exact.boundary[f].2
+  have pairingFit := pairing_fits outside[f] (entropyEval_sound p terms c.gammaExact u[cell]).2
+  have pot := Eval.fitsConstant p (potential c.gammaExact area u[cell])
+  rw [potential_cast _ _ _ valid] at pot
+  simpa [evaluateMeanStageEntropy, cell, area, boundaryEntropy, C] using Eval.fitsSub pairingFit pot
+
 /-- The measured stage entropy residual encloses the same expression on the
 decoded binary64 stage words. It has no assumed entropy sign. -/
 theorem evaluateMeanStageEntropy_residual_sound (p terms : Nat) (c : PhysicalConfig) (dt : Rat)
@@ -470,13 +486,8 @@ theorem evaluateMeanStageEntropy_residual_sound (p terms : Nat) (c : PhysicalCon
   have fits (f : Fin c.mesh.outside) :
       (boundary f).Fits (boundaryEntropy c.gammaExact (castMesh c.mesh.exact).boundary[f].2
         (castCells u)[(castMesh c.mesh.exact).boundary[f].1] (castCells outside)[f]) := by
-    unfold boundary boundaryEntropy
-    let cell := c.mesh.exact.boundary[f].1
-    let area := c.mesh.exact.boundary[f].2
-    have pairingFit := pairing_fits outside[f] (entropyEval_sound p terms c.gammaExact u[cell]).2
-    have pot := Eval.fitsConstant p (potential c.gammaExact area u[cell])
-    rw [potential_cast _ _ _ (valid cell)] at pot
-    simpa [cell, area, castMesh, castCells, C] using Eval.fitsSub pairingFit pot
+    simpa [evaluateMeanStageEntropy, boundary, castMesh, castCells] using
+      evaluateMeanStageEntropy_boundary_sound p terms c dt u v inside outside f (valid _)
   have outward := sumEval_fits boundary _ fits
   simpa only [evaluateMeanStageEntropy, boundary, entropyBoundarySum, C,
     Fin.getElem_fin, _root_.Vector.getElem_ofFn, _root_.Vector.getElem_map] using

@@ -1205,11 +1205,74 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/BoundedMeans.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/BudgetEnclosure.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/CoordinateStencils.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/CorrectedSamples.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/CorrectionSearch.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "label": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/Driver.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoOccurrences.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoStage.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeRadial.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeSubcellRate.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeWeakBudget.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
@@ -1268,6 +1331,13 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalStage.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/RadialCorrection.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
       "label": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
@@ -1280,6 +1350,13 @@
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/SignedTableau.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/WeakSubcellEntropy.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -4607,6 +4684,27 @@
       "path": "scripts/F8ReportLimit.lean"
     },
     {
+      "id": "scripts.F9CorrectionSearchSmoke",
+      "label": "scripts.F9CorrectionSearchSmoke",
+      "module": "scripts.F9CorrectionSearchSmoke",
+      "layer": "Tooling",
+      "path": "scripts/F9CorrectionSearchSmoke.lean"
+    },
+    {
+      "id": "scripts.F9NativeRadialSmoke",
+      "label": "scripts.F9NativeRadialSmoke",
+      "module": "scripts.F9NativeRadialSmoke",
+      "layer": "Tooling",
+      "path": "scripts/F9NativeRadialSmoke.lean"
+    },
+    {
+      "id": "scripts.F9NativeSubcellRateSmoke",
+      "label": "scripts.F9NativeSubcellRateSmoke",
+      "module": "scripts.F9NativeSubcellRateSmoke",
+      "layer": "Tooling",
+      "path": "scripts/F9NativeSubcellRateSmoke.lean"
+    },
+    {
       "id": "scripts.F9PhysicalSpeedSmoke",
       "label": "scripts.F9PhysicalSpeedSmoke",
       "module": "scripts.F9PhysicalSpeedSmoke",
@@ -7325,6 +7423,41 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.CartesianRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Driver",
       "kind": "import",
@@ -7334,6 +7467,111 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7445,14 +7683,14 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "target": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
-      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7493,6 +7731,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
       "kind": "import",
@@ -7509,6 +7754,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropyCell",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -15075,7 +15327,63 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -15110,6 +15418,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
       "kind": "import",
       "source_layer": "Verification",
@@ -15118,6 +15433,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -16476,6 +16798,27 @@
     {
       "source": "scripts.F8ReportLimit",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9CorrectionSearchSmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9NativeRadialSmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9NativeSubcellRateSmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate",
       "kind": "import",
       "source_layer": "Tooling",
       "target_layer": "Exec"
