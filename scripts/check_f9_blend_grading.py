@@ -59,16 +59,16 @@ def stage_cases(target):
         (target/f"{name}.json").write_bytes(canonical(case))
 
 
-def expected_widths(label):
+def expected_widths(label, n=8):
     if label=="geometric-graded":
-        weights = [Fraction(9,8)**i for i in range(8)]
+        weights = [Fraction(9,8)**i for i in range(n)]
         return [w/sum(weights) for w in weights]
     if label=="map-graded":
-        edges = [(x+x*x)/2 for x in (Fraction(i,8) for i in range(9))]
+        edges = [(x+x*x)/2 for x in (Fraction(i,n) for i in range(n+1))]
         return [r-l for l,r in zip(edges, edges[1:])]
     if label=="widths-graded":
         return list(map(Fraction,grading(label)["values"]))
-    return [Fraction(1,8)]*8
+    return [Fraction(1,n)]*n
 
 
 def check_install(install,target):

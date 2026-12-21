@@ -262,6 +262,7 @@ def check_install(install, target, *, core_only=False):
     from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
     from check_f9_boundary_routes import check_legacy_shapes
     from check_f9_compact import check_install as check_compact
+    from check_f9_batch_controls import check_install as check_batch_controls
     from check_f9_epo import check_install as check_epo
     from check_f9_muscl_closure import check_install as check_closure
     from check_f9_periodic_first_order import check_install as check_periodic_first_order
@@ -387,6 +388,7 @@ def check_install(install, target, *, core_only=False):
         (work / "receipt.json").write_bytes(canonical(receipt) + b"\n")
         print(json.dumps(receipt))
     check_compact(install, target / "compact")
+    check_batch_controls(install, target / "batch-controls")
     if not core_only:
         check_polygons(install, target / GEOMETRY_SUITE)
 

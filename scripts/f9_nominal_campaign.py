@@ -121,8 +121,8 @@ def inadmissible_reconstruction(case):
     return damaged
 
 
-def verify_case(install, target, case, expected):
-    from check_f9_affine_open import full_receipt
+def verify_case(install, target, case, expected, *, assigned=False):
+    from check_f9_affine_open import batch_evidence, replay_full_receipt
     from check_f9_compact import digest
     from check_f9_installed import canonical, decoded, digest_path, invoke
     from check_f9_blend import inspect as inspect_blend
@@ -144,15 +144,14 @@ def verify_case(install, target, case, expected):
     output = target/'run'
     opts = ('--f9-spatial',) if profile=='f9-spatial-v1' else ()
     assert invoke(binary,target,path,*opts,'--output',output)['status']=='complete'
-    assert invoke(binary,target,path,'--f9-verify',output)['status']=='verified'
-    native, full = full_receipt(binary,target,path,output)
+    native, full = replay_full_receipt(binary,target,path,output,profile)
     run = full['run']
     assert native['kind']==profile
     assert native['trace_sha256']==digest(native['run'])
     assert run['case_sha256']==digest_path(path)
     assert run['executable_sha256']==digest_path(binary)
     keys = {key.rsplit('.',1)[0]+'.'+profile for key in executed_keys(case,full,decoded)}
-    assert keys==expected,(keys,expected)
+    assert (expected <= keys if assigned else keys == expected),(keys,expected)
     check_clocks(case,run,check_exterior=False)
     periodic = run.get("boundary_mode") == "periodic"
     if periodic and dimension == 2:
@@ -204,8 +203,7 @@ def verify_case(install, target, case, expected):
         legacy_path.write_bytes(canonical(legacy_case))
         legacy_output = target/"unchecked"
         assert invoke(binary,target,legacy_path,*opts,"--output",legacy_output)["status"]=="complete"
-        assert invoke(binary,target,legacy_path,"--f9-verify",legacy_output)["status"]=="verified"
-        _,legacy_full = full_receipt(binary,target,legacy_path,legacy_output)
+        _,legacy_full = replay_full_receipt(binary,target,legacy_path,legacy_output,profile)
         legacy_run = legacy_full["run"]
         assert legacy_run["executable_sha256"]==run["executable_sha256"]
         assert legacy_run["case_sha256"]==digest_path(legacy_path)
@@ -260,7 +258,7 @@ def verify_case(install, target, case, expected):
         checks.add("bad-moment")
     return {'selectors': sorted(keys), 'trace_sha256': native['trace_sha256'],
             'case_sha256': run['case_sha256'], 'executable_sha256': run['executable_sha256'],
-            'controls':sorted(checks)}
+            'controls':sorted(checks)} | batch_evidence(target,path,profile)
 
 
 def main():

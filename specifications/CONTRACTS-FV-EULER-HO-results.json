@@ -221,7 +221,8 @@
       "reuses": "Segments; F8Driver.verifyBoundaryRun_sound",
       "open_obligation": "Successful final comparison identifies the complete regenerated canonical report. Installed compact controls checked canonical projection of both forward and combination visits and full single-step expansion. The exact candidate still needs cumulative receipts, replay coverage and review.",
       "declarations": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound"
       ],
       "principles": [
         6,

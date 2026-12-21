@@ -16535,6 +16535,32 @@
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     },
     {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound",
+      "id": "F9-REPLAY",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful replay identifies the exact regenerated canonical report.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound",
+      "id": "F9-REPLAY",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalRun",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The verified batch accumulator appends the unchanged full step before compact projection.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound",
       "id": "F9-BLEND-RECON-SSP",
       "milestone": "F9",

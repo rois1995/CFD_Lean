@@ -20,7 +20,7 @@ FROZEN = Path(__file__).resolve().parents[1] / "specifications/fixtures/f09"
 MAPPED_GENERATOR = Path(__file__).with_name("f09-affine-refinement-fixtures.py")
 
 
-def run_visit(binary, case, run, action, scope, limit=3600, expansion=None):
+def run_visit(binary, case, run, action, scope, limit=3600, expansion=None, batch_output=None):
     source = json.loads(case.read_bytes())
     capture = action == "capture"
     if capture:
@@ -32,6 +32,9 @@ def run_visit(binary, case, run, action, scope, limit=3600, expansion=None):
         if expansion is not None:
             index, directory = expansion
             args.extend(("--f9-expand-step",str(index),"--output",str(directory)))
+        if batch_output is not None:
+            assert expansion is None
+            args.extend(("--f9-expand-all-steps","--output",str(batch_output)))
     command = [*scope, "/bin/bash", "-c",
         f'/usr/bin/time -f "max_rss_kib %M" /usr/bin/timeout {limit} "$@"; rc=$?; '
         'path=$(cut -d: -f3 /proc/self/cgroup); cat "/sys/fs/cgroup$path/memory.peak"; exit "$rc"',

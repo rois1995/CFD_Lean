@@ -144,8 +144,24 @@ and executable. Step indices start at zero and use ASCII decimal
 digits without leading zeros. Trying an index equal to the step
 count gives exit 2 with `f9-expand-step-out-of-range`.
 
-The limit is 64 MiB of JSON plus its one terminating newline for
-each file. Use the ordinary profile for full-run limiter and
+To export all ordinary step records with one verified native replay,
+use the batch form from either installed driver.
+
+```sh
+"$prefix/bin/fv1d" --case "$case1" --f9-verify run-compact --f9-expand-all-steps --output view-batch
+```
+
+The command publishes `view-batch/f9-expanded-batch.json` after the
+compact trace matches the regenerated run. Its ordered records bind
+the full steps to the parent trace, mesh, case and executable.
+The command reports the batch path and canonical payload digest.
+Use both the successful replay result and the digest when consuming
+the batch. A verified zero-step trace produces an empty batch.
+The complete batch has a 384 MiB limit including the final newline,
+with a 64 MiB limit including the final LF on each step. [Frozen batch scope](../../specifications/CONTRACTS-FV-EULER-HO-amendment-7.md).
+
+The compact trace and single-step export each allow 64 MiB of JSON
+plus one terminating newline. Use the ordinary profile for full-run limiter and
 degradation diagnostics. Compact traces support comparing final
 densities at a common physical time and inspecting a verified
 individual step. [Frozen format and limits](../../specifications/CONTRACTS-FV-EULER-HO-compact-stage.md).
@@ -277,3 +293,27 @@ rule. A two-cell direction uses its checked linear rule.
 The boundary law still evaluates its own data at the stage point
 and clock. The plan is covered by the case, binary and replay
 comparison.
+
+### Reproducing the localized discontinuity diagnostic
+
+The `f9-causal-*` cases use the same projected Euler discontinuity for
+MUSCL and WENO-JS5 in 1D and 2D. Each route includes the original and
+translated pulse, removal of the pulse, and a uniform twin. To capture
+and replay the WENO line case from an isolated installation, run
+
+```sh
+case="$CFDLEAN_PREFIX/share/cfdlean/f9/f9-causal-1d-weno-js5-pulse-1-of-1-initial.json"
+"$CFDLEAN_PREFIX/bin/fv1d" --case "$case" --output causal-initial
+"$CFDLEAN_PREFIX/bin/fv1d" --case "$case" --f9-verify causal-initial
+```
+
+The producer returns a complete stage trace and the second command
+returns `status: verified` with `level: binary64-replay`. The stage
+contains the tested and accepted face factors, the separate low and
+high transfers, the applied transfer and the signed cell budget.
+The paired independent diagnostic additionally binds the rejected
+factor vector, proves a positive residual beyond the arithmetic
+guard, checks the accepted budget in both incident cells and
+repeats these checks after removal and translation. Its conclusion
+applies to the qualifying route and the specified data. The older
+48 prescribed-jump-face outcomes retain their original labels.

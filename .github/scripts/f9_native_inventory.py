@@ -382,6 +382,16 @@ def check_shard_artifact_digests(path, downloaded=None):
             raise ValueError(f"{archive}: downloaded native archive differs from the shard receipt")
 
 
+def check_batch_fingerprints(row, path):
+    fields = ("batch_sha256","batch_file_sha256","batch_status_sha256")
+    compact = any(key.endswith(".f9-stage-compact-v1") for key in row["selectors"])
+    if compact:
+        if not all(re.fullmatch(r"[a-f0-9]{64}",row.get(field,"")) for field in fields):
+            raise ValueError(f"{path}: missing verified compact batch fingerprints")
+    elif set(fields) & row.keys():
+        raise ValueError(f"{path}: noncompact case claims compact batch evidence")
+
+
 def observed_affine_shards(directory, product):
     expected_revision = (product/"revision.txt").read_bytes()
     binary = hashlib.sha256((product/"bin/fv2d").read_bytes()).hexdigest()
@@ -407,6 +417,7 @@ def observed_affine_shards(directory, product):
                     digest = record[field]
                     if len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):
                         raise ValueError(f"{path}: malformed {field}")
+                check_batch_fingerprints(record,path)
                 checked.update(record["selectors"])
     return declared,checked
 
@@ -438,6 +449,7 @@ def observed_nominal_shards(directory, product):
                 for field in ("case_sha256","trace_sha256"):
                     if re.fullmatch(r"[a-f0-9]{64}",row[field]) is None:
                         raise ValueError(f"{path}: malformed {field}")
+                check_batch_fingerprints(row,path)
                 for key in row["selectors"]:
                     checked.setdefault(key,set()).update(row["controls"])
     return declared,checked

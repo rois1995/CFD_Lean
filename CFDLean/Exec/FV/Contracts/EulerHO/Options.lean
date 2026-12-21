@@ -135,6 +135,7 @@ structure PhysicalOptions where
   profile : StageProfile := .stage
   chart : Option AffineChart := none
   expansion : Option Nat := none
+  expandAll : Bool := false
 
 private def prepareStudyChart (header : EulerBoundary.PhysicalHeader) : D AffineChart := do
   let some vertices := header.mesh.exactVertices | throw "f9-spatial-chart-required"
@@ -168,7 +169,7 @@ def decodePhysicalStageWith (dimension : Nat) (profile : StageProfile) (json : J
     | _, _ => throw "f9-spatial-requires-one-prescribed-fe"
   let chart ← if profile == .spatial then some <$> prepareStudyChart header else pure none
   let initial ← header.decodeInitial root
-  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule, profile, chart, none⟩
+  return ⟨header.toPhysicalConfig, initial, scheme, method, schedule, profile, chart, none, false⟩
 
 def decodePhysicalStage (dimension : Nat) (json : Json) : D PhysicalOptions :=
   decodePhysicalStageWith dimension .stage json

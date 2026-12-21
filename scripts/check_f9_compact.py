@@ -113,6 +113,37 @@ def projected_steps(run):
     return steps
 
 
+def checked_batch_steps(command, native, case, binary, result):
+    limit = 384*1024**2
+    with result.open("rb") as stream:
+        raw = stream.read(limit+1)
+    assert len(raw) <= limit and raw.endswith(b"\n") and not raw.endswith(b"\n\n")
+    body = native["run"]
+    assert native["kind"] == KIND and native["schema_version"] == 1
+    assert native["trace_sha256"] == digest(body) and body["mesh_sha256"] == digest(body["mesh"])
+    assert body["case_sha256"] == digest_path(case) and body["executable_sha256"] == digest_path(binary)
+    assert command == {"batch":str(result),"batch_sha256":hashlib.sha256(raw[:-1]).hexdigest(),
+                       "status":"verified","guarantee":False,"kind":KIND,
+                       "level":"binary64-replay","schema_version":1}
+    batch = json.loads(raw)
+    assert raw == canonical(batch)+b"\n"
+    entries = batch["steps"]
+    assert batch == {"schema_version":1,"kind":"f9-stage-expanded-batch-v1",
+                     "status":"verified","level":"binary64-replay","guarantee":False,
+                     "trace_sha256":native["trace_sha256"],"mesh_sha256":body["mesh_sha256"],
+                     "case_sha256":body["case_sha256"],"executable_sha256":body["executable_sha256"],
+                     "step_count":len(body["steps"]),"steps":entries}
+    assert len(entries)==len(body["steps"])<=256
+    result = []
+    for i,entry in enumerate(entries):
+        step = entry["step"]
+        assert entry == {"step_index":i,"step":step,"step_sha256":digest(step)}
+        assert step["step"] == i and len(canonical(step))+1 <= 64*1024**2
+        result.append(step)
+    assert projected_steps(body | {"steps":result}) == body["steps"]
+    return result
+
+
 def check_expansion(command, case, ordinary_case, work, ordinary, compact):
     output = work/"expanded"
     archive = work/"compact"
@@ -180,9 +211,73 @@ def check_expansion(command, case, ordinary_case, work, ordinary, compact):
         assert not bad.exists()
 
 
+def check_batch_export(command, binary, case, ordinary_case, work, ordinary, compact):
+    batch_dir = work/"batch"
+    result = batch_dir/"f9-expanded-batch.json"
+    assert not result.exists()
+    verdict = command(case,"--f9-verify",work/"compact","--f9-expand-all-steps","--output",batch_dir)
+    assert checked_batch_steps(verdict,compact,case,binary,result) == ordinary["run"]["steps"]
+
+    refused = command(ordinary_case,"--f9-verify",work/"ordinary","--f9-expand-all-steps",
+                      "--output",work/"batch-refused",status=2)
+    assert refused["reason"] == "f9-expand-requires-compact"
+    assert not (work/"batch-refused").exists()
+
+    unchanged = json.loads(result.read_bytes())
+    for mutation in ("wrong-identity","missing-step","shifted-index","rehashed-visit","status"):
+        change = json.loads(result.read_bytes())
+        if mutation == "wrong-identity":
+            change["mesh_sha256"] = "0"*64
+        elif mutation == "missing-step":
+            change["steps"].pop()
+        elif mutation == "shifted-index":
+            change["steps"][0]["step_index"] = 1
+        elif mutation == "rehashed-visit":
+            entry = change["steps"][0]
+            entry["step"]["stages"][0]["time_word"] = "1"
+            entry["step_sha256"] = digest(entry["step"])
+        else:
+            change["status"] = "refused"
+        assert unchanged != change
+        bad = batch_dir/f"bad-{mutation}.json"
+        bad.write_bytes(canonical(change)+b"\n")
+        receipt = verdict | {"batch":str(bad),"batch_sha256":digest(change)}
+        try:
+            checked_batch_steps(receipt,compact,case,binary,bad)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"batch recipient accepted {mutation}")
+
+
+
+def check_empty_batch(binary, fixtures, target, dimension):
+    template = "f9-periodic-line" if dimension==1 else "f9-periodic-affine"
+    config = json.loads((fixtures/f"{template}.json").read_bytes())
+    config.pop("exact_solution",None)
+    config["scheme"] = {"reconstruction":"first-order"}
+    config["time"] = {"policy":"fixed","integrator":"fe","steps":0,"cfl":1/256,"cfl_max":1/8}
+    config["evidence"] = {"kind":KIND}
+    target.mkdir(parents=True)
+    case = target/"case.json"
+    case.write_bytes(canonical(config))
+    run = target/"run"
+    batch = target/"batch"
+    deadline = monotonic()+600
+    assert invoke(binary,target,case,"--output",run,deadline=deadline)["status"]=="complete"
+    verdict = invoke(binary,target,case,"--f9-verify",run,"--f9-expand-all-steps","--output",batch,deadline=deadline)
+    trace = json.loads((run/"f9-trace.json").read_bytes())
+    steps = checked_batch_steps(verdict,trace,case,binary,batch/"f9-expanded-batch.json")
+    assert steps == []
+    (batch/"f9-expanded-batch-status.json").write_bytes(canonical(verdict))
+
+
+
 def check_install(install, target):
     fixtures = install/"share/cfdlean/f9"
     binary_digests = {d: digest_path(install/"bin"/f"fv{d}d") for d in (1, 2)}
+    for d in (1,2):
+        check_empty_batch(install/"bin"/f"fv{d}d",fixtures,target/f"batch-empty-{d}d",d)
     for name in names():
         case_path = fixtures/f"{name}.json"
         compact_path = fixtures/f"{compact_name(name)}.json"
@@ -212,6 +307,7 @@ def check_install(install, target):
         assert compact == ordinary | {"kind": KIND, "run": body, "trace_sha256": digest(body)}
         if name in (shape_name(dimension, "ssprk3", "epo"), GRADED_BJ_EXPANSION):
             check_expansion(command, compact_path, case_path, work, ordinary, compact)
+            check_batch_export(command,binary,compact_path,case_path,work,ordinary,compact)
         (work/"receipt.json").write_bytes(canonical({
             "case": name, "executed_selectors": executed_keys(config, ordinary, decoded),
             "legacy_check_spelling": "invariant_domain" in config["scheme"],

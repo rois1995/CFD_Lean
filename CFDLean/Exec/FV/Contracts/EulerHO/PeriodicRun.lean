@@ -53,7 +53,7 @@ private def periodicGeometric {n : Nat} (widths : Values Float n)
   if side.2 then r else l
 
 private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeIntegrator)
-    (schedule : Schedule) (profile : StageProfile) (expansion : Option Nat) :
+    (schedule : Schedule) (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) :
     Except PhysicalRunFailure StageRun := do
   let c ← (CaseFile.decode input.compress).mapError refusal
   let .euler gamma := c.model | throw (refusal "f9-euler-required")
@@ -76,7 +76,7 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
   let initial ← (resolved.initial.mapM embed).mapError refusal
   let initial ← (Multidimensional.NativeReplay.fitSize config.mesh.cells initial).mapError refusal
   let sites ← (periodicLineSites config.mesh).mapError refusal
-  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule, profile, none, expansion⟩
+  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule, profile, none, expansion, expandAll⟩
   match scheme.reconstruction with
   | .firstOrder =>
     runScheduled requested sites (pure ∘ liftFirstSamples 1) integratePoint false reference
@@ -100,7 +100,7 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
 
 private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json) (scheme : Scheme)
     (method : FV1D.TimeIntegrator) (schedule : Schedule) (integrateGauss : FaceIntegration 3)
-    (profile : StageProfile) (expansion : Option Nat) : Except PhysicalRunFailure StageRun := do
+    (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) : Except PhysicalRunFailure StageRun := do
   let (root, version) ← (CaseFile.Planar.caseHeader input.compress).mapError refusal
   unless version == 2 do throw (refusal "f9-planar-schema")
   let c ← (read root).mapError refusal
@@ -112,7 +112,7 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
   let config ← (periodicConfig 2 mesh gamma c.constants).mapError refusal
   let some values := native.initial.euler? | throw (refusal "f9-euler-required")
   let initial ← (Multidimensional.NativeReplay.fitSize config.mesh.cells values).mapError refusal
-  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule, profile, none, expansion⟩
+  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule, profile, none, expansion, expandAll⟩
   let reference (time : Float) : D (Option Json) := do
     let samples ← CaseFile.Planar.reference c native (some time)
     samples.mapM fun samples => do
@@ -151,7 +151,7 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
     runScheduled requested sites lift integrateGauss true reference (some (range true))
 
 def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) (json : Json)
-    (integrateGauss : FaceIntegration 3) (profile : StageProfile) (expansion : Option Nat) :
+    (integrateGauss : FaceIntegration 3) (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) :
     Except PhysicalRunFailure StageRun := do
   let root ← (CaseFile.obj "$" json ["schema_version", "description", "constants", "model", "mesh",
     "initial_condition", "exact_solution", "scheme", "time", "evidence"]).mapError refusal
@@ -165,8 +165,8 @@ def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) 
     | .muscl "barth-jespersen" => true
     | _ => false)
   let input ← (inputJson root method schedule geometricLine).mapError refusal
-  let result ← if dimension == 1 then periodicLine input scheme method schedule profile expansion
-    else periodicPlane readPlanar input scheme method schedule integrateGauss profile expansion
+  let result ← if dimension == 1 then periodicLine input scheme method schedule profile expansion expandAll
+    else periodicPlane readPlanar input scheme method schedule integrateGauss profile expansion expandAll
   return { result with body := result.body.setObjVal! "boundary_mode" (toJson "periodic") }
 
 end CFDLean.Exec.FV.Contracts.EulerHO

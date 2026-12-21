@@ -3,11 +3,12 @@
 import argparse
 import json
 from time import monotonic
+import resource
 from pathlib import Path
 
 from check_f9_installed import canonical, decoded, digest_path
 from check_f9_affine_open import full_receipt
-from check_f9_reconstruction_blend import check_trace, check_weak_seed_trace
+from check_f9_reconstruction_blend import check_trace
 from f9_smooth_contact import analytic_density, first_visit, make_case
 from f9_spatial_campaign import run_visit, scope_command
 from f9_temporal_contact import COMPACT, compact_scale, read_run, weighted_l1
@@ -67,23 +68,37 @@ def compare(install, target, method, correction, user_scope):
         path = target / f"dt-{denominator}.json"
         path.write_bytes(canonical(config))
         output = path.with_suffix("")
-        replay(binary, path, output, scope)
-        trajectory, dt = read_run(path, output / "f9-trace.json", COMPACT)
         if correction == "blend-reconstruction":
-            expanded_costs = []
-            def expand(index, directory):
-                verdict, cost = run_visit(binary,path,output,f"expand-{index}",scope,600,(index,directory))
-                if cost is None:
-                    raise RuntimeError(f"{path} expand {index}: {verdict}")
-                expanded_costs.append(cost)
+            captured,capture_cost = run_visit(binary,path,output,"capture",scope)
+            if capture_cost is None:
+                raise RuntimeError(f"{path} capture: {captured}")
+            replay_cost = None
+
+            def expand(directory):
+                nonlocal replay_cost
+                verdict,replay_cost = run_visit(binary,path,output,"batch",scope,batch_output=directory)
+                if replay_cost is None:
+                    raise RuntimeError(f"{path} batch replay: {verdict}")
+                (output/"replay-status.json").write_bytes(canonical(verdict))
                 return verdict
 
-            _, full = full_receipt(binary,target,path,output,expand=expand)
-            start = monotonic()
-            check_weak_seed_trace(config,full["run"])
+            started = monotonic()
+            _,full = full_receipt(binary,target,path,output,batch=expand)
+            received = monotonic()
+            checked = check_trace(config,full)
+            fe_visits = sum(row["kind"]=="forward" for s in full["run"]["steps"] for row in s["stages"])
+            assert checked==denominator//8 and fe_visits==3*checked
             (output/"weak-oracle.json").write_bytes(canonical({
-                "seconds":monotonic()-start, "report_bytes":(output/"f9-trace.json").stat().st_size,
-                "expanded_costs":expanded_costs}))
+                "seconds":monotonic()-received,
+                "reception_seconds":max(0,received-started-replay_cost["wall_seconds"]),
+                "reader_peak_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                "capture_cost":capture_cost,"batch_cost":replay_cost, "checked_fe_visits":fe_visits,
+                "report_bytes":(output/"f9-trace.json").stat().st_size,
+                "batch_bytes":(target/(path.stem+"-batch")/"f9-expanded-batch.json").stat().st_size,
+            }))
+        else:
+            replay(binary, path, output, scope)
+        trajectory, dt = read_run(path, output / "f9-trace.json", COMPACT)
         if (trajectory["executable_sha256"], trajectory["mesh_sha256"], trajectory["initial_words"]) != (
                 binary_digest, run["mesh_sha256"], run["initial_words"]):
             raise ValueError("the compact comparison differs from its FE witness")

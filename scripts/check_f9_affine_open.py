@@ -90,13 +90,29 @@ def stage_cases(target):
             assert digest_path(path) == hashes[leaf],leaf
 
 
-def full_receipt(binary, target, case, run, *, expand=None):
-    trace = json.loads((run/"f9-trace.json").read_bytes())
+def full_receipt(binary, target, case, run, *, expand=None, batch=None):
+    if batch is not None:
+        with (run/"f9-trace.json").open("rb") as stream:
+            raw = stream.read(64*1024**2+2)
+        assert len(raw) <= 64*1024**2+1
+        trace = json.loads(raw)
+        assert trace["kind"] == "f9-stage-compact-v1"
+    else:
+        trace = json.loads((run/"f9-trace.json").read_bytes())
     if trace["kind"] != "f9-stage-compact-v1":
         return trace,dict(trace,kind="f9-stage-v1")
-    from check_f9_compact import digest, projected_steps
+    from check_f9_compact import checked_batch_steps, digest, projected_steps
     body = trace["run"]
     assert trace["trace_sha256"] == digest(body)
+    if batch is not None:
+        folder = target/(case.stem+"-batch")
+        path = folder/"f9-expanded-batch.json"
+        assert not path.exists()
+        verdict = batch(folder)
+        steps = checked_batch_steps(verdict,trace,case,binary,path)
+        (folder/"f9-expanded-batch-status.json").write_bytes(canonical(verdict))
+        full = dict(body,steps=steps)
+        return trace, dict(trace,kind="f9-stage-v1",run=full,trace_sha256=digest(full))
     steps = []
     for index in range(len(body["steps"])):
         suffix = "-expanded" if index == 0 else f"-expanded-{index}"
@@ -115,6 +131,24 @@ def full_receipt(binary, target, case, run, *, expand=None):
     full = dict(body,steps=steps)
     assert projected_steps(full) == body["steps"]
     return trace, dict(trace, kind="f9-stage-v1",run=full,trace_sha256=digest(full))
+
+
+def replay_full_receipt(binary, target, case, run, profile):
+    if profile == "f9-stage-compact-v1":
+        return full_receipt(binary,target,case,run,batch=lambda directory: invoke(
+            binary,target,case,"--f9-verify",run,"--f9-expand-all-steps","--output",directory))
+    assert invoke(binary,target,case,"--f9-verify",run)["status"]=="verified"
+    return full_receipt(binary,target,case,run)
+
+
+def batch_evidence(target,case,profile):
+    if profile != "f9-stage-compact-v1":
+        return {}
+    folder = target/(case.stem+"-batch")
+    status = json.loads((folder/"f9-expanded-batch-status.json").read_bytes())
+    return {"batch_sha256":status["batch_sha256"],
+            "batch_file_sha256":digest_path(folder/"f9-expanded-batch.json"),
+            "batch_status_sha256":digest_path(folder/"f9-expanded-batch-status.json")}
 
 
 def check_install(install, target):

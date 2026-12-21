@@ -30,3 +30,19 @@ private def forward : Json :=
       !(withinStageLimit (bytes+1) (Json.arr #[forward]).compress.utf8ByteSize)
 
 #guard (compactVisits (toJson "wrong") (toJson "new") #[forward]).isOk == false
+
+#guard expandedBatchLimit == 402653184
+#guard F9Driver.captureFits CFDLean.Exec.FV.Contracts.EulerBoundary.reportCap 67108863
+#guard !(F9Driver.captureFits CFDLean.Exec.FV.Contracts.EulerBoundary.reportCap 67108864)
+#guard F9Driver.captureFits expandedBatchLimit 402653183
+#guard !(F9Driver.captureFits expandedBatchLimit 402653184)
+
+#guard
+  let step := Json.mkObj [("step", toJson (0 : Nat))]
+  let bytes := step.compress.utf8ByteSize
+  let used := expandedBatchLimit - bytes - 1
+  let envelope := Json.mkObj [("steps", .arr #[step])]
+  let overhead := envelope.compress.utf8ByteSize - bytes
+  (collectExpandedStep used (some #[]) step).2 == some #[step] &&
+    (collectExpandedStep (used+1) (some #[]) step).2.isNone &&
+    !(F9Driver.captureFits expandedBatchLimit (used+bytes+overhead))

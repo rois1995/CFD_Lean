@@ -136,3 +136,59 @@ def variant_selectors(variant, companion, case, replayed, decode):
         axes = selector.split(".")
         axes[1:3] = [f"{prefix}-{shape[0]}", shape[1]]
         yield variant + "|" + ".".join(axes)
+
+
+def validate_first_order_geometry(variant, companion, case, run, decode):
+    """Check transformed geometry even when the native route selects polygons."""
+    from f9_affine_campaign import FRAMES
+
+    base,spacing,frame,cycle = variant.split(".")
+    source = vertices_of(companion)
+    assert indexed_shape(source,Fraction)[0] == base
+    shear = Fraction(1,4) if base=="sheared" else 0
+    for axis in (0,1):
+        coordinates = sorted({(x-shear*y,y)[axis] for corners in source for x,y in corners})
+        assert (len({r-l for l,r in zip(coordinates,coordinates[1:])})==1)==(spacing=="uniform")
+
+    (a,b),(c,d) = FRAMES[frame]
+    determinant = a*d-b*c
+    point = lambda x,y: (a*x+b*y,c*x+d*y)
+    area = lambda x,y: (d*x-c*y,a*y-b*x)
+    words = lambda u: tuple(Fraction(decode(w)) for w in u)
+    mesh = run["mesh"]
+    actual = [tuple(map(words,corners)) for corners in mesh["vertices"]]
+    assert actual==vertices_of(case)
+    for i,corners in enumerate(source):
+        shift = i%4 if cycle=="cyclic" else 0
+        correct = tuple(point(*u) for u in corners)
+        assert actual[i]==correct[shift:]+correct[:shift]
+        centre = tuple(sum(axis)/4 for axis in zip(*correct))
+        assert words(mesh["centres"][i])==centre
+        assert Fraction(decode(mesh["volumes"][i]))==determinant*Fraction(companion["mesh"]["cells"][i]["volume"])
+
+    used = set()
+    for key,field in (("inside","faces"),("outside","boundaries")):
+        originals = companion["mesh"][field]
+        configs = case["mesh"][field]
+        for original,config,seen in zip(originals,configs,mesh[key],strict=True):
+            oriented = words(seen["area_words"])
+            assert oriented==tuple(map(Fraction,config["area"]))==area(*map(Fraction,original["area"]))
+            owners = [(seen["owner"],oriented)]
+            assert seen["owner"]==config["owner"]==original["owner"]
+            if key=="inside":
+                assert seen["neighbour"]==config["neighbour"]==original["neighbour"]
+                owners.append((seen["neighbour"],tuple(-v for v in oriented)))
+            else:
+                assert seen["patch"]==config["name"]==original["name"]
+            for cell,normal in owners:
+                edge, = [j for j in range(4) if edge_area(edge_at(actual,{"cell":cell,"side":j}))==normal]
+                assert (cell,edge) not in used
+                used.add((cell,edge))
+                if key=="outside":
+                    endpoints = edge_at(actual,{"cell":cell,"side":edge})
+                    midpoint = tuple((u+v)/2 for u,v in zip(*endpoints,strict=True))
+                    assert words(seen["sample_words"])==midpoint
+    assert used==set(product(range(len(source)),range(4)))
+    if "tensor_geometry" in mesh:
+        validate_geometry(case,{"run":run},decode)
+    return base

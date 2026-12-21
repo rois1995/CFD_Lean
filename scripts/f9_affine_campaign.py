@@ -10,7 +10,7 @@ import tarfile
 import tempfile
 
 from check_f8_installed import conserved, fields, indexed_mesh, patch, word
-from check_f9_affine_open import full_receipt
+from check_f9_affine_open import batch_evidence, replay_full_receipt
 from check_f9_installed import canonical, decoded, digest_path, invoke
 from check_f9_reconstruction_blend import check_weak_seed_trace, high_transfer_branches
 from f9_affine_geometry import variant_selectors
@@ -179,8 +179,7 @@ def run_case(install,parent,index,axes):
     required = FAMILIES[family]
     try:
         assert invoke(binary,parent,path,*flags,"--output",archive)["status"]=="complete"
-        assert invoke(binary,parent,path,"--f9-verify",archive)["status"]=="verified"
-        native,full=full_receipt(binary,parent,path,archive)
+        native,full=replay_full_receipt(binary,parent,path,archive,profile)
         if correction=="blend-reconstruction":
             check_weak_seed_trace(case,full["run"])
             assert required <= high_transfer_branches(full), "a required branch has no high-order visit"
@@ -195,7 +194,7 @@ def run_case(install,parent,index,axes):
         return {"configuration":axes,"declared":declared_selectors(axes),"selectors":observed,
                 "case_sha256":native["run"]["case_sha256"],
                 "trace_sha256":native["trace_sha256"],"executable_sha256":native["run"]["executable_sha256"],
-                "companion_sha256":digest_path(companion_file)}
+                "companion_sha256":digest_path(companion_file)} | batch_evidence(parent,path,profile)
     except (AssertionError,ValueError,TimeoutError) as error:
         return {"configuration":axes,"declared":declared_selectors(axes),"selectors":[],
                 "error":str(error),"case_sha256":digest_path(path)}

@@ -64,6 +64,29 @@ private def preparedRate {n : Nat} (rates : Values Float n) : Float :=
 structure StageRun where
   body : Json
   expandedStep : Option Json
+  expandedBatch : Option (Array Json)
+
+def expandedBatchLimit : Nat := 384 * 1024 * 1024
+
+def collectExpandedStep (used : Nat) (steps : Option (Array Json)) (step : Json) :
+    Nat × Option (Array Json) :=
+  match steps with
+  | none => (used, none)
+  | some rows =>
+    let bytes := step.compress.utf8ByteSize
+    if withinStageLimit EulerBoundary.reportCap bytes &&
+        withinStageLimit expandedBatchLimit (used + bytes) then
+      (used + bytes, some (rows.push step))
+    else (used, none)
+
+/-- A successful collector entry contains the unchanged full step
+before the compact projection. A refused entry provides no batch. -/
+theorem collectExpandedStep_sound (used next : Nat) (steps rows : Array Json) (step : Json)
+    (accepted : collectExpandedStep used (some steps) step = (next, some rows)) :
+    rows = steps.push step := by
+  unfold collectExpandedStep at accepted
+  dsimp only at accepted
+  split at accepted <;> simp_all
 
 /-- Project the already checked native visits and keep their original byte identities. -/
 def compactVisits (input output : Json) (visits : Array Json) : Except String (Array Json) := do
@@ -155,6 +178,8 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let mut log := #[]
   let mut totalBytes := 0
   let mut expandedStep := none
+  let mut expandedBytes := 0
+  let mut expandedBatch := if requested.expandAll then some #[] else none
   let count := plan.count.getD 256
   unless count ≤ 256 do throw (refuse "physical-step-scope")
   let adaptiveTarget := options.bind fun options =>
@@ -254,6 +279,10 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     else pure record
     if requested.expansion == some i then
       expandedStep := some record
+    if requested.expandAll then
+      let (bytes, batch) := collectExpandedStep expandedBytes expandedBatch record
+      expandedBytes := bytes
+      expandedBatch := batch
     let record ← if requested.profile == .compact then do
       let stages ← (compactVisits (statesJson u) (statesJson out) stageRows).mapError fun reason =>
         ⟨i, ⟨{ reason }, 0, none, false⟩⟩
@@ -293,7 +322,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     ("sampled_reference", exact.getD .null), ("steps", .arr log)]
   let body := if musclClosure.isEmpty then body else body.setObjVal! "muscl_closure" (.arr musclClosure)
   let body := if reconstructionBlend then body.setObjVal! "reconstruction_blend_plans" (.arr plans) else body
-  return ⟨body, expandedStep⟩
+  return ⟨body, expandedStep, expandedBatch⟩
 
 def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
     Except PhysicalRunFailure StageRun := do

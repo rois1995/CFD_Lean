@@ -5,6 +5,7 @@ on:
     branches: [develop, 'feat/**', 'proposal/**']
     paths:
       - '.github/workflows/f9-samples.yml'
+      - '.github/actions/f9-batch-checkpoints/**'
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
@@ -13,6 +14,7 @@ on:
       - 'specifications/fixtures/f09/affine-refinement-fixtures-v1.sha.json'
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
+      - 'specifications/fixtures/f09/compact-batch/**'
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
       - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-control.md'
       - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-projection.md'
@@ -29,6 +31,7 @@ on:
     branches: [develop]
     paths:
       - '.github/workflows/f9-samples.yml'
+      - '.github/actions/f9-batch-checkpoints/**'
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
@@ -37,6 +40,7 @@ on:
       - 'specifications/fixtures/f09/affine-refinement-fixtures-v1.sha.json'
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
+      - 'specifications/fixtures/f09/compact-batch/**'
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
       - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-control.md'
       - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-projection.md'
@@ -77,7 +81,13 @@ jobs:
           LEAN_NUM_THREADS: 2
           PYTHONPATH: scripts
         run: |
-          PYTHONPATH=.github/scripts:scripts python3 -m unittest test_f9_baseline_inventory test_f9_native_inventory
+          PYTHONPATH=.github/scripts:scripts python3 -m unittest test_f9_baseline_inventory test_f9_native_inventory test_f9_batch_plan
+          sha256sum --quiet -c specifications/fixtures/f09/causal-cases.sha256
+          batch_fixtures=specifications/fixtures/f09/compact-batch
+          for contract in census assignments; do
+            PYTHONPATH=.github/scripts python3 "$batch_fixtures/$contract.py" . > "$RUNNER_TEMP/f9-$contract.tsv"
+            diff -u "$batch_fixtures/$contract.tsv" "$RUNNER_TEMP/f9-$contract.tsv"
+          done
           python3 -m unittest \
             test_verify.AuditChecks.test_kernel_audit_imports_all_library_modules \
             test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry \
@@ -120,6 +130,13 @@ jobs:
           git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$product/revision.txt"
           sha256sum "$product/bin/fv1d" "$product/bin/fv2d" | sed "s|  $product/|  |" > "$product/BINARIES.SHA256"
           printf '%s\n' 'Unsigned CI test package. Not for distribution.' > "$product/NOTICE"
+          python3 - > "$product/share/cfdlean/f9/batch-limit-controls.json" <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          script=Path("scripts/F9SpatialLimitSmoke.lean").read_bytes()
+          print(json.dumps({"source_sha256":hashlib.sha256(script).hexdigest(),
+                            "checked":["cap-step","cap-total","cap-envelope"]}))
+          PY
           tar -C "$product" -cf "$RUNNER_TEMP/f9-ci-product.tar" .
       - name: Upload the unsigned F9 test package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -127,12 +144,33 @@ jobs:
           name: f9-ci-test-package-not-for-distribution
           path: ${{ runner.temp }}/f9-ci-product.tar
           if-no-files-found: error
+
+  installed-core:
+    name: Verify installed core and spatial routes
+    runs-on: ubuntu-latest
+    needs: samples
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}
       - name: Verify the installed core and spatial routes
+        env:
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           product="$RUNNER_TEMP/f9-product"
           receipts="$RUNNER_TEMP/f9-receipts"
-          mkdir "$receipts"
-          cp "$product/revision.txt" "$receipts/revision.txt"
+          mkdir "$product" "$receipts"
+          tar -xf "$RUNNER_TEMP/f9-ci-product.tar" -C "$product"
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
+          cmp "$product/revision.txt" "$receipts/revision.txt"
+          (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
+          cp "$product/share/cfdlean/f9/batch-limit-controls.json" "$receipts/batch-limit-controls.json"
           sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts" --group core
           sudo systemd-run --scope --quiet -p MemoryMax=8192M -p MemorySwapMax=0 \
@@ -399,13 +437,125 @@ jobs:
           path: ${{ runner.temp }}/f9-science/
           if-no-files-found: warn
 
+  batch-plan:
+    name: Derive compact batch assignments
+    if: github.head_ref == 'feat/f09-integrate'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.value }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: matrix
+        env:
+          PYTHONPATH: .github/scripts
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYMATRIX'
+          import json
+          from f9_amendment_inventory import variant_classes
+          from f9_batch_plan import SHARDS
+          rows = [{"family":family,"variant":"","slot":i}
+                  for family in ("nominal","producer") for i in range(SHARDS[family])]
+          rows.extend({"family":"affine","variant":variant,"slot":i}
+                      for _,variant in variant_classes() for i in range(SHARDS["affine"]))
+          assert len(rows)==256
+          print("value="+json.dumps({"include":rows},separators=(",",":")))
+          PYMATRIX
+
+  batch:
+    name: Installed compact batch / ${{ matrix.family }} / ${{ matrix.variant }} / ${{ matrix.slot }}
+    if: github.head_ref == 'feat/f09-integrate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    needs: [samples, batch-plan]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.batch-plan.outputs.matrix) }}
+    steps:
+      - name: Record the shard deadline
+        run: echo "F9_BATCH_DEADLINE=$(( $(date +%s) + 360*60 - 60 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: f9-ci-test-package-not-for-distribution
+          path: ${{ runner.temp }}
+      - id: previous-attempt
+        if: github.run_attempt > 1
+        run: echo "value=$((GITHUB_RUN_ATTEMPT - 1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: github.run_attempt > 1
+        with:
+          name: f9-batch-coverage-and-retries-a${{ steps.previous-attempt.outputs.value }}
+          path: ${{ runner.temp }}/f9-previous-batch
+      - name: Bind exact installation and source-derived assignment
+        env:
+          CANDIDATE_BASE: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha }}
+          FAMILY: ${{ matrix.family }}
+          VARIANT: ${{ matrix.variant }}
+          SLOT: ${{ matrix.slot }}
+          PYTHONPATH: .github/scripts:scripts
+        run: |
+          product="$RUNNER_TEMP/f9-product"
+          manifests="$RUNNER_TEMP/f9-batch-manifests"
+          mkdir "$product" "$manifests"
+          tar -xf "$RUNNER_TEMP/f9-ci-product.tar" -C "$product"
+          tree=$(git rev-parse "$CANDIDATE_HEAD^{tree}")
+          git merge-base --is-ancestor "$CANDIDATE_BASE" "$CANDIDATE_HEAD"
+          [[ $(git rev-parse HEAD^{tree}) == "$tree" ]]
+          git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$RUNNER_TEMP/f9-batch-revision.txt"
+          cmp "$product/revision.txt" "$RUNNER_TEMP/f9-batch-revision.txt"
+          (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
+          families=("$FAMILY")
+          [[ "$FAMILY" != affine ]] || families+=(affine-first-order)
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+            for family in "${families[@]}"; do
+              python3 .github/scripts/f9_batch_plan.py . "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" \
+                "$family" "$VARIANT" "$SLOT" > "$manifests/$family.json"
+            done
+          else
+            python3 .github/scripts/f9_batch_retry_select.py "$RUNNER_TEMP/f9-previous-batch" "$manifests" \
+              "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" "$VARIANT" "$SLOT" "${families[@]}"
+          fi
+          npm ci --prefix .github/actions/f9-batch-checkpoints --ignore-scripts --no-audit --no-fund
+      - uses: ./.github/actions/f9-batch-checkpoints
+        with:
+          install: ${{ runner.temp }}/f9-product
+          manifests: ${{ runner.temp }}/f9-batch-manifests
+          evidence: ${{ runner.temp }}/f9-batch-evidence
+          deadline: ${{ env.F9_BATCH_DEADLINE }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: f9-batch-index-${{ matrix.family }}-${{ matrix.variant }}-${{ matrix.slot }}-a${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/f9-batch-evidence/index.json
+            ${{ runner.temp }}/f9-batch-manifests/*.json
+          if-no-files-found: warn
+          retention-days: 7
+
   coverage:
     name: F9 installed composition coverage
     runs-on: ubuntu-latest
-    needs: [samples, geometry, affine, nominal, science]
-    if: always() && needs.samples.result == 'success' && needs.geometry.result == 'success'
+    needs: [samples, installed-core, geometry, affine, nominal, science, batch]
+    if: always()
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - name: Require installed preconditions
+        id: preconditions
+        env:
+          SAMPLES_RESULT: ${{ needs.samples.result }}
+          CORE_RESULT: ${{ needs.installed-core.result }}
+          GEOMETRY_RESULT: ${{ needs.geometry.result }}
+        run: |
+          [[ "$SAMPLES_RESULT" == success && "$CORE_RESULT" == success && "$GEOMETRY_RESULT" == success ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
@@ -428,7 +578,39 @@ jobs:
         with:
           pattern: f9-nominal-receipts-*
           path: ${{ runner.temp }}/f9-nominal-results
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: github.head_ref == 'feat/f09-integrate'
+        with:
+          pattern: f9-batch-index-*
+          path: ${{ runner.temp }}/f9-batch-index
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: github.head_ref == 'feat/f09-integrate'
+        with:
+          pattern: f9-science-time-*-blend-reconstruction
+          path: ${{ runner.temp }}/f9-batch-science
+      - name: Reconcile verified full compact visits against all assigned selectors
+        if: github.head_ref == 'feat/f09-integrate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_BASE: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha }}
+          PYTHONPATH: .github/scripts:scripts
+        run: |
+          tree=$(git rev-parse "$CANDIDATE_HEAD^{tree}")
+          gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/f9-batch-artifacts.json"
+          python3 .github/scripts/f9_batch_indices.py --indices "$RUNNER_TEMP/f9-batch-index" \
+            --artifact-metadata "$RUNNER_TEMP/f9-batch-artifacts.json" --retries "$RUNNER_TEMP/f9-batch-retries" \
+            --base "$CANDIDATE_BASE" --head "$CANDIDATE_HEAD" --tree "$tree" > "$RUNNER_TEMP/f9-batch-coverage.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && github.head_ref == 'feat/f09-integrate'
+        with:
+          name: f9-batch-coverage-and-retries-a${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/f9-batch-coverage.json
+            ${{ runner.temp }}/f9-batch-retries/
+          if-no-files-found: warn
       - name: Check tuple and refusal coverage against the compiled routes
+        if: always() && steps.preconditions.outcome == 'success'
         env:
           CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           CANDIDATE_BRANCH: ${{ github.head_ref }}
@@ -450,6 +632,8 @@ jobs:
           options=()
           if [[ "$CANDIDATE_BRANCH" == feat/f09-integrate ]]; then
             [[ "$AFFINE_RESULT" == success && "$NOMINAL_RESULT" == success && "$SCIENCE_RESULT" == success ]]
+            PYTHONPATH=.github/scripts:scripts python3 .github/scripts/f9_batch_companion_gates.py . \
+              "$receipts" "$RUNNER_TEMP/f9-batch-science" "$product" > "$receipts/batch-companion-coverage.json"
             options+=(--require-complete --affine-shards "$RUNNER_TEMP/f9-affine-results"
                       --nominal-shards "$RUNNER_TEMP/f9-nominal-results")
           fi
@@ -461,4 +645,5 @@ jobs:
           path: |
             ${{ runner.temp }}/f9-receipts/revision.txt
             ${{ runner.temp }}/f9-receipts/selector-coverage.json
+            ${{ runner.temp }}/f9-receipts/batch-companion-coverage.json
           if-no-files-found: warn

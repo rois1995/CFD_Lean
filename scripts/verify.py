@@ -278,7 +278,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "501955346218d866c4aa45ca4aade6f32f7ae3a8073b9751d6c5fb33fe4890c7"
+RAW_TYPES_SHA256 = "1f2e2dcbd776476283e99cb1f602a0ea736323fafde4ab22ff5e56d99d83fd76"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2465,6 +2465,10 @@ F9_INDEXED_BINDINGS = {
 }
 
 F9_AMENDMENT_BINDINGS = {
+    "F9-REPLAY": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound",
+    ),
     "F9-QUAD-CHART-NORMALIZATION": (
         "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition",
     ),
@@ -7335,6 +7339,21 @@ open CFDLean.Exec.FV.Contracts.Certification
         "scripts/check_f9_periodic_plane_samples.py", "scripts/check_f9_compact.py",
         "specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md",
         "reviews/CONTRACTS/FV-Euler-HO-MUSCL-Closure-Freeze.md", "docs/guides/f9-euler-stages.md"))
+    files.extend(ROOT / path for path in (
+        ".github/actions/f9-batch-checkpoints/action.yml", ".github/actions/f9-batch-checkpoints/index.mjs",
+        ".github/actions/f9-batch-checkpoints/package.json", ".github/actions/f9-batch-checkpoints/package-lock.json",
+        ".github/scripts/f9_batch_plan.py", ".github/scripts/f9_batch_evidence.py",
+        ".github/scripts/f9_batch_aggregate.py", ".github/scripts/f9_batch_indices.py",
+        ".github/scripts/f9_batch_one_checkpoint.py", ".github/scripts/f9_batch_retry_select.py",
+        ".github/scripts/f9_batch_companion_gates.py", ".github/scripts/test_f9_batch_plan.py",
+        "scripts/f9_batch_cases.py", "scripts/f9_batch_shard.py",
+        "scripts/check_f9_batch_publication.py", "scripts/check_f9_batch_controls.py",
+        "specifications/CONTRACTS-FV-EULER-HO-amendment-7.md",
+        "reviews/CONTRACTS/FV-Euler-HO-Batch-Freeze.md",
+        "specifications/fixtures/f09/causal-cases.sha256"))
+    files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.py"))
+    files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.tsv"))
+    files.extend((ROOT / "cases/f9").glob("f9-causal-*.json"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,

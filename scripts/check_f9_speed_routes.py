@@ -74,7 +74,7 @@ def direct_rate(gamma, area, owner, branch, samples):
     return max(owner_rate, wave(samples["rho"], outside_velocity, samples["p"]))
 
 
-def check_stage(stage, mesh, gamma, policy, cfl_max, dt):
+def check_stage(stage, mesh, gamma, policy, cfl_max, dt, *, require_noncontact=True):
     volumes = list(map(decoded,mesh["volumes"]))
     rates = [0.0]*len(volumes)
     coefficients = []
@@ -132,7 +132,8 @@ def check_stage(stage, mesh, gamma, policy, cfl_max, dt):
             rates[face["owner"]["cell"]] += largest
             if not external:
                 rates[face["neighbor"]] += largest
-    assert noncontact
+    if require_noncontact:
+        assert noncontact
     cfl = dt*max(map(decoded,stage["cell_rate_words"]))
     assert cfl <= cfl_max
     for rate,volume,actual in zip(rates,volumes,stage["cell_rate_words"],strict=True):

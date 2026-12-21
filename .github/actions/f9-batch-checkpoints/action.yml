@@ -1,0 +1,18 @@
+name: F9 installed batch checkpoints
+description: Publish each F9 checkpoint before admitting the next group and preserve the retry manifest.
+inputs:
+  install:
+    required: true
+    description: Isolated installed candidate
+  manifests:
+    required: true
+    description: Directory containing the assigned manifests
+  evidence:
+    required: true
+    description: Directory for standalone checkpoint artifacts and the final index
+  deadline:
+    required: true
+    description: Absolute shard deadline in UTC Unix seconds
+runs:
+  using: node24
+  main: index.mjs

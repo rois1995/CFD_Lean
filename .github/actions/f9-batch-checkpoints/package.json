@@ -1,0 +1,7 @@
+{
+  "name": "cfdlean-f9-batch-checkpoints",
+  "private": true,
+  "dependencies": {
+    "@actions/artifact": "6.3.1"
+  }
+}
