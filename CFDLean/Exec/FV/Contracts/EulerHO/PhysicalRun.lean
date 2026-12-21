@@ -1,0 +1,224 @@
+import CFDLean.Exec.FV.Contracts.EulerHO.Options
+import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed
+import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport
+import Driver
+
+/-! Case-selected physical execution through a single stage and scatter implementation. -/
+
+namespace CFDLean.Exec.FV.Contracts.EulerHO
+
+open Lean EulerBoundary
+open scoped E1
+open Mesh2D (Values)
+
+structure PhysicalRunFailure where
+  step : Nat
+  stage : StageFailure
+
+private def refuse (reason : String) : PhysicalRunFailure :=
+  ⟨0, ⟨{ reason }, 0, none, false⟩⟩
+
+private def reconstructionName : CaseFile.Reconstruction → String
+  | .firstOrder => "first-order"
+  | .muscl _ => "muscl"
+  | .weno _ => "weno-js5"
+
+private def speedEvidence (selected : Option PhysicalSpeedSelection) : Json :=
+  match selected with
+  | none => .null
+  | some selected =>
+    let face := selected.choice
+    Json.mkObj [
+      ("normal", toJson [toString selected.normal.1, toString selected.normal.2]),
+      ("face_factor", toJson (toString selected.measure)),
+      ("coefficient_word", toJson (CaseFile.word face.coefficient)),
+      ("effective_speed", toJson (toString face.effectiveSpeed)),
+      ("precisions", toJson face.precisions),
+      ("seed_precisions", toJson face.seedPrecisions),
+      ("bounds", F7Driver.boundsJson face.evidence),
+      ("wave_seed", face.seed.elim .null F7Driver.seedJson),
+      ("probes", .arr (face.probes.map F7Driver.probeJson))]
+
+def cflOptions (time : CaseFile.Time) (method : FV1D.TimeIntegrator) : FV1DDriver.NumericalOptions :=
+  let schedule := match time.stop with
+    | .steps n => FV1DDriver.Schedule.fixedSteps n
+    | .finalTime t => if time.policy == "adaptive" then .adaptive t else .fixedTime t
+  ⟨time.cfl, time.cflMax, method, schedule⟩
+
+/-- Only valid per-volume rates enter the common planner. A zero-step case
+does not evaluate the callback at all. -/
+def plannedFromStage (options : FV1DDriver.NumericalOptions)
+    (rate : Unit → Except PhysicalRunFailure Float) : Except PhysicalRunFailure FV1DDriver.Plan := do
+  if let .fixedSteps 0 := options.schedule then return ⟨some 0, none⟩
+  let value ← rate ()
+  unless value.isFinite && 0 ≤ value do throw (refuse "invalid-planned-stage-rate")
+  (FV1DDriver.planFromRate options 1 value).mapError fun message => refuse
+    (if message == "zero initial speed requires --final-time" then "zero-initial-speed-requires-final-time"
+     else if message == "CFL times minimum width must be finite and positive" then "invalid-planned-cfl-scale"
+     else message)
+
+private def preparedRate {n : Nat} (rates : Values Float n) : Float :=
+  if rates.toArray.all (fun r => r.isFinite && 0 ≤ r) then (CFDLean.Exec.FV.maximumCellRate rates).1
+  else (0 : Float) / 0
+
+def runScheduled {q : Nat} (requested : PhysicalOptions)
+    (sites : PhysicalSites requested.config.mesh q)
+    (lift : Cells Float requested.config.mesh.cells → Except String (PhysicalSamples NativeState q))
+    (integrate : FaceIntegration q) (lobatto : Bool)
+    (reference : Float → Except String (Option Json) := fun _ => .ok none) :
+    Except PhysicalRunFailure Json := do
+  let c := requested.config
+  let tableau := stageTableau (α := Float) requested.method
+  let weights := tableauTransferWeights (stageTableau requested.method)
+  let prepare := preparePhysicalFaces c sites lift (physicalSpeed requested.scheme.speed c.gammaExact) integrate
+  let inspect (time : Float) (u : Cells Float c.mesh.cells) :=
+    prepareNativeForward c prepare IntegratedFace.access IntegratedFace.access 0 time u
+  unless requested.initial.toArray.all (fun u =>
+      admissibleFloat c.gamma u && (exactState u).toOption.any (admissibleQ c.gammaExact)) do
+    throw (refuse "inadmissible-initial-state")
+  let (options, cflMax, fixed) := match requested.schedule with
+    | .steps dt count cflMax => (none, cflMax, some (FV1DDriver.Plan.mk (some count) (some dt)))
+    | .cfl time => (some (cflOptions time requested.method), time.cflMax, none)
+  let first ← match options with
+    | none => pure none
+    | some options =>
+      match options.schedule with
+      | .fixedSteps 0 => pure none
+      | _ => some <$> (inspect 0 requested.initial).mapError (fun stage => ⟨0, stage⟩)
+  let plan ← match fixed, options with
+    | some fixed, _ => pure fixed
+    | none, some options => plannedFromStage options fun _ =>
+      match first with
+      | some cached => .ok (preparedRate cached.rates)
+      | none => .error (refuse "missing-initial-stage-rate")
+    | _, _ => throw (refuse "missing-schedule")
+  let mut u := requested.initial
+  let mut time : Float := 0
+  let mut log := #[]
+  let mut totalBytes := 0
+  let count := plan.count.getD 256
+  unless count ≤ 256 do throw (refuse "physical-step-scope")
+  let adaptiveTarget := options.bind fun options =>
+    match options.schedule with | .adaptive t => some t | _ => none
+  for i in [:count] do
+    if adaptiveTarget.any (· ≤ time) then break
+    let mut cache := if i == 0 then first else none
+    let dt ← match plan.dt with
+      | some dt => pure dt
+      | none =>
+        let some options := options | throw (refuse "missing-adaptive-schedule")
+        let current ← match cache with
+          | some prepared => pure prepared
+          | none => (inspect time u).mapError (fun stage => ⟨i, stage⟩)
+        let rate := preparedRate current.rates
+        unless rate.isFinite && 0 ≤ rate do throw ⟨i, ⟨{ reason := "invalid-planned-stage-rate" }, 0, none, false⟩⟩
+        cache := some current
+        pure (F7Driver.adaptiveDt options plan time rate)
+    let nextTime := time + dt
+    unless dt.isFinite && dt > 0 && nextTime.isFinite && nextTime > time do
+      throw ⟨i, ⟨{ reason := "physical-time-stagnation" }, 0, none, false⟩⟩
+    let dtExact ← (exactWord dt).mapError fun problem => ⟨i, ⟨problem, 0, none, false⟩⟩
+    let (out, visits) ← (nativeStepWith c prepare IntegratedFace.access IntegratedFace.access
+      time dt cflMax tableau u cache).mapError (fun stage => ⟨i, stage⟩)
+    let mut stageRows := #[]
+    let mut transfers := #[]
+    for visit in visits do
+      match visit with
+      | .forward stage =>
+        let fail problem : PhysicalRunFailure := ⟨i, ⟨problem, stage.label, none, false⟩⟩
+        let observation ← (physicalSampleAudit c.gamma c.dimension lobatto stage.input stage.prepared).mapError fail
+        let ledger ← (nativeMeanEntropyLedger c dtExact stage.input stage.output
+          (stage.inside.map (·.transfer)) (stage.outside.map (·.transfer))).mapError fail
+        let recorded := (nativeQuadratureStageJson c speedEvidence stage).setObjVal!
+          "sample_observations" observation
+        stageRows := stageRows.push (recorded.setObjVal! "mean_entropy_ledger" ledger)
+        let some weight := weights[stage.label]? | throw (fail { reason := "missing-tableau-weight" })
+        transfers := transfers.push (weight, stage.outside.map (·.transfer))
+      | .blend label output =>
+        stageRows := stageRows.push <| Json.mkObj [
+          ("label", toJson label), ("kind", toJson "blend"), ("output_words", statesJson output)]
+    let budget ← (nativeComponentLedger c u out dtExact transfers).mapError fun problem =>
+      ⟨i, ⟨problem, 0, none, false⟩⟩
+    let record := Json.mkObj [
+      ("step", toJson i), ("time_word", toJson (CaseFile.word time)), ("dt_word", toJson (CaseFile.word dt)),
+      ("next_time_word", toJson (CaseFile.word nextTime)), ("components", budget), ("stages", .arr stageRows)]
+    totalBytes := totalBytes + record.compress.utf8ByteSize
+    if totalBytes > reportCap then throw ⟨i, ⟨{ reason := "report-limit" }, 0, none, false⟩⟩
+    log := log.push record
+    u := out
+    time := nextTime
+  if adaptiveTarget.any (time < ·) then
+    throw ⟨log.size, ⟨{ reason := "physical-step-scope" }, 0, none, false⟩⟩
+  let limiter := match requested.scheme.reconstruction with
+    | .muscl name => some name
+    | _ => none
+  let schedule := match requested.schedule with
+    | .steps step count maximum =>
+      Json.mkObj [("kind", toJson "prescribed"), ("dt_word", toJson (CaseFile.word step)),
+        ("count", toJson count), ("cfl_max_word", toJson (CaseFile.word maximum))]
+    | .cfl time =>
+      Json.mkObj [("kind", toJson time.policy), ("cfl_word", toJson (CaseFile.word time.cfl)),
+        ("cfl_max_word", toJson (CaseFile.word time.cflMax)), ("planned_count", toJson plan.count),
+        ("planned_dt_word", toJson (plan.dt.map CaseFile.word))]
+  let speed := requested.scheme.speed.elim "legacy-endpoints" (·.name)
+  let exact ← (reference time).mapError refuse
+  return Json.mkObj [
+    ("dimension", toJson c.dimension), ("mesh_sha256", toJson (CaseFile.Sha256.hash (meshConfigJson c).compress.toUTF8)),
+    ("reconstruction", toJson (reconstructionName requested.scheme.reconstruction)),
+    ("limiter", toJson limiter), ("speed", toJson speed),
+    ("integrator", toJson (FV1DDriver.integratorName requested.method)), ("schedule", schedule),
+    ("correction", toJson requested.scheme.correction.name),
+    ("t_final_word", toJson (CaseFile.word time)), ("mesh", meshConfigJson c),
+    ("reference_volumes", toJson (c.mesh.exact.volume.toArray.map toString)),
+    ("reference_line_faces", toJson (c.mesh.exactLineFaces.map toString)),
+    ("initial_words", statesJson requested.initial), ("final_words", statesJson u),
+    ("sampled_reference", exact.getD .null), ("steps", .arr log)]
+
+def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
+    Except PhysicalRunFailure Json := do
+  let c := requested.config
+  unless requested.scheme.correction == .none || requested.scheme.correction == .check do
+    throw (refuse "unavailable-f9-correction")
+  match requested.scheme.reconstruction with
+  | .firstOrder =>
+    let sites ← (if c.dimension == 1 then PhysicalSites.line c.mesh
+      else PhysicalSites.indexedMidpoint c.mesh).mapError refuse
+    runScheduled requested sites (pure ∘ liftFirstSamples c.dimension) integratePoint false
+  | .muscl "barth-jespersen" =>
+    if c.dimension == 1 then
+      let widths := c.mesh.exact.volume.toArray
+      let some line := BoundedReconstruction.LineStencil.prepare 2 1 widths
+        | throw (refuse "invalid-geometric-line")
+      let sites ← (PhysicalSites.line c.mesh).mapError refuse
+      runScheduled requested sites (liftGeometricLineSamples line) integratePoint false
+    else
+      let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
+      let some chart := inferAffineChart vertices.toArray | throw (refuse "inapplicable-affine-chart")
+      let lift ← (BoundedReconstruction.TensorLift.prepare chart.val false).mapError refuse
+      let sites ← (PhysicalSites.tensor c.mesh chart.val midpointRule).mapError refuse
+      runScheduled requested sites (liftGeometricTensorSamples lift) integratePoint false
+  | reconstruction =>
+    let (weno, limiter, epsilon) ← match reconstruction with
+      | .muscl name =>
+        let some limiter := limiterOfName? name | throw (refuse "unavailable-f9-geometric-limiter")
+        pure (false, limiterSlope limiter, 0)
+      | .weno epsilon => pure (true, (fun a _ => a), epsilon)
+      | .firstOrder => throw (refuse "invalid-f9-reconstruction")
+    if c.dimension == 1 then
+      let line ← (BoundedReconstruction.NormalLine.prepare weno c.mesh.exact.volume.toArray).mapError refuse
+      let sites ← (PhysicalSites.line c.mesh).mapError refuse
+      runScheduled requested sites (liftLineSamples line limiter epsilon) integratePoint weno
+    else
+      let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
+      let some chart := inferAffineChart vertices.toArray | throw (refuse "inapplicable-affine-chart")
+      let lift ← (BoundedReconstruction.TensorLift.prepare chart.val weno).mapError refuse
+      if weno then
+        let sites ← (PhysicalSites.tensor c.mesh chart.val gaussRule).mapError refuse
+        runScheduled requested sites (liftTensorSamples lift gaussRule limiter epsilon)
+          integrateGauss true
+      else
+        let sites ← (PhysicalSites.tensor c.mesh chart.val midpointRule).mapError refuse
+        runScheduled requested sites (liftTensorSamples lift midpointRule limiter epsilon)
+          integratePoint false
+
+end CFDLean.Exec.FV.Contracts.EulerHO

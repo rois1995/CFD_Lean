@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.BoundaryTransfer
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Open
 import CFDLean.Exec.FV.Contracts.EulerFace.CellReplay
 import CFDLean.Exec.E1.ExactStep
@@ -32,6 +33,7 @@ inductive ResolvedBoundary (α : Type) where
   | symmetry
   | openBoundary (data : OpenData α)
   | farField (data : BoundaryPrimitive α)
+  | copyOwner
 
 def ResolvedBoundary.name {α : Type} : ResolvedBoundary α → String
   | .slipWall .pressure => "slip-wall-pressure"
@@ -39,6 +41,7 @@ def ResolvedBoundary.name {α : Type} : ResolvedBoundary α → String
   | .symmetry => "symmetry"
   | .openBoundary data => data.name
   | .farField _ => "far-field"
+  | .copyOwner => "copy-owner"
 
 def ResolvedBoundary.reflected {α : Type} : ResolvedBoundary α → Bool
   | .slipWall .reflectedRusanov | .symmetry => true
@@ -70,6 +73,7 @@ def resolveBoundary {α : Type} (gamma : ℚ) (area : Area ℚ) (owner : State �
     | .symmetry => pure .symmetry
     | .openBoundary => ResolvedBoundary.openBoundary <$> prepareOpen gamma area owner sample decode
     | .farField => ResolvedBoundary.farField <$> prepareFarField sample decode
+    | .copyOwner => pure .copyOwner
   let (result, attempts) := resolved.run.run #[]
   result.mapError fun error => ⟨sampleReason error.reason, error.field, attempts⟩
 
@@ -88,14 +92,21 @@ def fixedRusanov (model : Model α (Area α) (CartesianEuler.State α)) (rate : 
     (area : Area α) (left right : CartesianEuler.State α) : CartesianEuler.State α :=
   rusanov { model with speed := fun _ _ _ => rate } (1/2) area left right
 
+/-- Preserve the physical law independently of the selected two-state flux. -/
+def boundaryTransfer (gamma : α) (area : Area α) (owner : CartesianEuler.State α)
+    (wallRate : α) (resolved : ResolvedBoundary α) : BoundaryTransfer (CartesianEuler.State α) :=
+  match resolved with
+  | .slipWall .pressure => .prescribed (pack (pressureWall (pressure gamma owner.get) area))
+  | .slipWall .reflectedRusanov | .symmetry =>
+    .prescribed (pack (reflectedWall gamma area wallRate owner.get))
+  | .openBoundary data => .prescribed (pack (openTransfer gamma area owner.get data))
+  | .farField w => .exterior (pack (w.conserved gamma))
+  | .copyOwner => .exterior owner
+
 def realizedTransfer (model : Model α (Area α) (CartesianEuler.State α))
     (gamma : α) (area : Area α) (owner : CartesianEuler.State α) (rate : α)
     (resolved : ResolvedBoundary α) : CartesianEuler.State α :=
-  match resolved with
-  | .slipWall .pressure => pack (pressureWall (pressure gamma owner.get) area)
-  | .slipWall .reflectedRusanov | .symmetry => pack (reflectedWall gamma area rate owner.get)
-  | .openBoundary data => pack (openTransfer gamma area owner.get data)
-  | .farField w => fixedRusanov model rate area owner (pack (w.conserved gamma))
+  (boundaryTransfer gamma area owner rate resolved).evaluate (fixedRusanov model rate) area owner
 
 private def boundaryEndpoint (gamma : α) (area : Area α)
     (owner : CartesianEuler.State α) (resolved : ResolvedBoundary α) :
@@ -121,9 +132,13 @@ structure NativeBoundary where
   effectivePressure : Option Float
   transfer : CartesianEuler.State Float
 
-def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.State Float))
+/-- A flux selector may supply a coefficient only for a state-providing boundary.
+Direct transfers retain their wall or open-boundary rate, with no selector evidence. -/
+def prepareNativeBoundaryWith {E : Type} (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (select : Area Float → CartesianEuler.State Float → CartesianEuler.State Float →
+      Except FaceFailure (Float × E))
     (gamma : Float) (area : Area Float) (owner : CartesianEuler.State Float)
-    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure NativeBoundary := do
+    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure (NativeBoundary × Option E) := do
   let g ← exactWord gamma
   let a ← exactArea area
   let u ← exactState owner
@@ -133,7 +148,11 @@ def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.Stat
   let oppositeExact ← exactState opposite
   unless admissibleFloat gamma opposite && admissibleQ g oppositeExact do
     throw { reason := "inadmissible-native-boundary-exterior", attempts := resolved.samples.map Prod.fst }
-  let rate := model.speed area owner opposite
+  let (rate, selected) ← match resolved with
+    | .farField _ | .copyOwner =>
+      let (rate, evidence) ← select area owner opposite
+      pure (rate, some evidence)
+    | _ => pure (model.speed area owner opposite, none)
   let exactRate ← exactWord rate
   unless 0 < exactRate do throw { reason := "nonpositive-face-rate" }
   let effective ← match resolved with
@@ -148,7 +167,13 @@ def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.Stat
     | some p => pack (pressureWall p area)
     | none => realizedTransfer model gamma area owner rate resolved
   unless transfer.toArray.all Float.isFinite do throw { reason := "nonfinite-transfer" }
-  return ⟨policy, resolved, rate, effective, transfer⟩
+  return (⟨policy, resolved, rate, effective, transfer⟩, selected)
+
+def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (gamma : Float) (area : Area Float) (owner : CartesianEuler.State Float)
+    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure NativeBoundary :=
+  Prod.fst <$> prepareNativeBoundaryWith model (fun a l r => pure (model.speed a l r, ()))
+    gamma area owner policy sample
 
 structure ReferenceBoundary where
   resolved : ResolvedBoundary ℚ

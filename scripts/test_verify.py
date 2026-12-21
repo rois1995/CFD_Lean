@@ -15,6 +15,143 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_kernel_audit_imports_all_library_modules(self):
+        from generate_import_graph import graph
+
+        data = graph()
+        edges = {}
+        for edge in data["edges"]:
+            edges.setdefault(edge["source"], set()).add(edge["target"])
+        expected = {node["module"] for node in data["nodes"] if node["module"].startswith("CFDLean.")}
+        covered = set()
+        pending = ["KernelAudit"]
+        while pending:
+            module = pending.pop()
+            if module not in covered:
+                covered.add(module)
+                pending.extend(edges.get(module, ()))
+        self.assertFalse(expected - covered, sorted(expected - covered))
+
+    def test_f9a_transverse_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9A_TRANSVERSE
+        live = verify.f9a_pre_fold_transparency(path, (verify.ROOT / path).read_bytes())
+        active = verify.f9a_pre_fold(path, live)
+        predecessor = verify.git_blob(verify.F9A_TRANSVERSE_BASE, path)
+        self.assertEqual(verify.read_source(path), predecessor)
+        verify.check_f9a_transverse_fixture()
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9a_pre_transverse(path, changed)
+        verify.f9a_transverse_record.cache_clear()
+        try:
+            with patch.object(verify, "F9A_TRANSVERSE_SOURCE", verify.F9A_TRANSVERSE_BASE):
+                with self.assertRaisesRegex(ValueError, "source ancestry"):
+                    verify.f9a_pre_transverse(path, active)
+        finally:
+            verify.f9a_transverse_record.cache_clear()
+
+    def test_f9a_quadrature_projection_requires_exact_bytes_blob_imports_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9A_TRANSVERSE
+        active = verify.f9a_pre_fold_transparency(path, (verify.ROOT / path).read_bytes())
+        predecessor = verify.git_blob(verify.F9A_TRANSVERSE_SOURCE, path)
+        self.assertEqual(verify.f9a_pre_fold(path, active), predecessor)
+        verify.check_f9a_fold_fixture()
+        for changed in (active + b"\n", active.replace(b"import ", b"import Mathlib\nimport ", 1), predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9a_pre_fold(path, changed)
+        old, (_, digest) = verify.F9A_FOLD_PINS
+        cases = (
+            (patch.object(verify, "F9A_FOLD_SOURCE", verify.F9A_TRANSVERSE_SOURCE), "source ancestry"),
+            (patch.object(verify, "F9A_FOLD_PINS", (old, ("0" * 40, digest))), "committed source"),
+            (patch.object(verify, "imported_modules", side_effect=[{"lean-first"}, {"lean-second"}]), "quadrature imports"),
+        )
+        for mutation, reason in cases:
+            verify.f9a_fold_source_pair.cache_clear()
+            with mutation, self.assertRaisesRegex(ValueError, reason):
+                verify.f9a_pre_fold(path, active)
+        verify.f9a_fold_source_pair.cache_clear()
+
+    def test_f9a_transparency_requires_reviewed_blob_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9A_TRANSVERSE
+        active = (verify.ROOT / path).read_bytes()
+        predecessor = verify.git_blob(verify.F9A_FOLD_SOURCE, path)
+        self.assertEqual(verify.f9a_pre_fold_transparency(path, active), predecessor)
+        self.assertEqual(verify.read_source(path), verify.git_blob(verify.F9A_TRANSVERSE_BASE, path))
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9a_pre_fold_transparency(path, changed)
+        old, (_, digest) = verify.F9A_TRANSPARENCY_PINS
+        cases = (
+            (patch.object(verify, "F9A_TRANSPARENCY_SOURCE", verify.F9A_FOLD_SOURCE), "source ancestry"),
+            (patch.object(verify, "F9A_TRANSPARENCY_PINS", (old, ("0" * 40, digest))), "committed source"),
+        )
+        for mutation, reason in cases:
+            verify.f9a_fold_transparency_pair.cache_clear()
+            with mutation, self.assertRaisesRegex(ValueError, reason):
+                verify.f9a_pre_fold_transparency(path, active)
+        verify.f9a_fold_transparency_pair.cache_clear()
+
+    def test_f9_compiled_entry_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        for path in verify.F9_DRIVER_PINS:
+            active = (verify.ROOT / path).read_bytes()
+            archived = verify.git_blob(verify.F9_NATIVE_BASE, path)
+            self.assertEqual(verify.live_source_for_history(path), archived)
+            for changed in (active + b"\n", archived):
+                with self.assertRaisesRegex(ValueError, "exact successor"):
+                    verify.f9_pre_native(path, changed)
+            verify.f9_driver_source_pair.cache_clear()
+            try:
+                with patch.object(verify, "F9_DRIVER_SOURCE", verify.F9_NATIVE_BASE):
+                    with self.assertRaisesRegex(ValueError, "source ancestry"):
+                        verify.f9_pre_native(path, active)
+            finally:
+                verify.f9_driver_source_pair.cache_clear()
+
+    def test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9_AFFINE_PATH
+        active = (verify.ROOT / path).read_bytes()
+        archived = verify.git_blob(verify.F9_NATIVE_BASE, path)
+        self.assertEqual(verify.read_source(path), archived)
+        for changed in (active + b"\n", archived):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9_pre_native(path, changed)
+        verify.f9_affine_source_pair.cache_clear()
+        try:
+            with patch.object(verify, "F9_AFFINE_SOURCE", verify.F9_NATIVE_BASE):
+                with self.assertRaisesRegex(ValueError, "source ancestry"):
+                    verify.f9_pre_native(path, active)
+        finally:
+            verify.f9_affine_source_pair.cache_clear()
+
+    def test_f9_planner_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9_PLANNER_PATH
+        active = (verify.ROOT / path).read_bytes()
+        predecessor = verify.git_blob(verify.F9_NATIVE_BASE, path)
+        self.assertEqual(verify.read_source(path), predecessor)
+        verify.check_f9_planner_fixture()
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9_pre_native(path, changed)
+        verify.f9_planner_source_pair.cache_clear()
+        try:
+            with patch.object(verify, "F9_PLANNER_SOURCE", verify.F9_NATIVE_BASE):
+                with self.assertRaisesRegex(ValueError, "source ancestry"):
+                    verify.f9_pre_native(path, active)
+        finally:
+            verify.f9_planner_source_pair.cache_clear()
+
     def test_f6_dyadic_source_projection_is_exact(self):
         from unittest.mock import patch
 

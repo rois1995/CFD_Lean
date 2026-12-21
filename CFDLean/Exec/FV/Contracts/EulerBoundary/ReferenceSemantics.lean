@@ -231,18 +231,18 @@ theorem physicalLineTransfer_transverse (g a rate : ℚ) (u : CartesianEuler.Sta
   | openBoundary regime =>
     cases regime with
     | subsonicOutflow p =>
-      rw [realizedTransfer, CartesianEuler.unpack_pack]
+      rw [realizedTransfer, boundaryTransfer, BoundaryTransfer.evaluate, CartesianEuler.unpack_pack]
       change u.get 2 * (Mesh2D.Euler.normalMomentum u.get (a,0) / u.get 0) + p*0 = 0
       simp [state]
     | supersonicOutflow =>
       exact physicalY u.get state
     | supersonicInflow w =>
-      rw [realizedTransfer, CartesianEuler.unpack_pack]
+      rw [realizedTransfer, boundaryTransfer, BoundaryTransfer.evaluate, CartesianEuler.unpack_pack]
       apply physicalY
       change w.density * w.velocity.2 = 0
       simp [show w.velocity.2 = 0 from sample]
     | subsonicInflow w =>
-      rw [realizedTransfer, CartesianEuler.unpack_pack]
+      rw [realizedTransfer, boundaryTransfer, BoundaryTransfer.evaluate, CartesianEuler.unpack_pack]
       apply physicalY
       change w.density * (incomingVelocity (a,0) _ w.velocity).2 = 0
       simp [incomingVelocity, show w.velocity.2 = 0 from sample]
@@ -256,6 +256,10 @@ theorem physicalLineTransfer_transverse (g a rate : ℚ) (u : CartesianEuler.Sta
       Mesh2D.Euler.physical g (a,0) (w.conserved g) 2) -
       (rate*(1/2)) * (w.conserved g 2 - u.get 2) = 0
     simp [zero, ext, extState, state]
+  | copyOwner =>
+    change (1/2 : ℚ) * (Mesh2D.Euler.physical g (a,0) u.get 2 +
+      Mesh2D.Euler.physical g (a,0) u.get 2) - (rate*(1/2)) * (u.get 2 - u.get 2) = 0
+    simp [physicalY _ state]
 
 theorem castCells_blend {n : Nat} (g a b : ℚ) (u v : Cells ℚ n) :
     castCells (blendPacked (referenceModel g) a u b v) =

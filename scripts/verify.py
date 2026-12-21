@@ -11,6 +11,7 @@ import struct
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 import check_c3_euler_profile_closure as euler_profile_closure
 from compare_c3_periodic_rate_archive import check_statement as check_periodic_rate_statement
@@ -455,11 +456,304 @@ def check_f8_native_record():
 def check_f8_native_source_pins():
     check_f8_native_record()
     for path in F8_NATIVE_PINS:
-        f8_pre_native(path, (ROOT / path).read_bytes())
+        f8_pre_native(path, live_source_for_history(path))
+
+
+F9_NATIVE_BASE = "613ff99af464d836fc80233e1d79e3c9beba3ca9"
+F9_NATIVE_FREEZE = "926fd70ec6eafc1d15e18641500340bb7fa04790"
+F9_PLANNER_PATH = "FV1DUnifiedDriver.lean"
+F9_PLANNER_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-planner-pin.md"
+F9_PLANNER_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Planner-Pin-Freeze.md"
+F9_PLANNER_SOURCE = "fa178cf2d8ae422ed8dc3e6ae635a470b8d26620"
+F9_PLANNER_FIXTURE = "scripts/F9PlannerPin.lean"
+F9_PLANNER_SCOPE_SHA = "5384e203f2e17957c28ec3145ba0b6c73088c63c6eae6bce755fed0742b9cc50"
+F9_PLANNER_RECORD_SHA = "017b6f694b12bb37b9b8a586724efb6df2544fa3bbaaf25bcd532a8feb22496f"
+F9_PLANNER_PINS = (
+    ("405d23e5469c7979afa6fe7d2a31c1528145b1c0", "5493147b8f2928a1b0950cf5fdd7044dfbe354af9f719a656c8bc1f6d4b119a1"),
+    ("8f56366e5e9c0100026eb219241176c24f9a20df", "6ebd8623c42e57cfd43f8e6d06a966a7b9a8c9b57cb5442615cf6ef181ec3ac6"),
+)
+
+
+def f9_native_transition(scope_path, scope_digest, record_path, record_digest, source,
+                         freeze=F9_NATIVE_FREEZE):
+    scope = (ROOT / scope_path).read_bytes()
+    record = (ROOT / record_path).read_bytes()
+    if (hashlib.sha256(scope).hexdigest() != scope_digest
+            or scope != git_blob(freeze, scope_path)
+            or hashlib.sha256(record).hexdigest() != record_digest
+            or freeze.encode() not in record):
+        raise ValueError(f"F9 source scope differs from its independent freeze: {scope_path}")
+    ancestry = (F9_NATIVE_BASE, "f271122ae9506fe69ee49ac2a81943f84a1570d7",
+                freeze, source, "HEAD")
+    for ancestor, descendant in zip(ancestry, ancestry[1:]):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant]).returncode != 0:
+            raise ValueError(f"F9 source ancestry differs from the frozen transition: {scope_path}")
+
+
+def f9_native_source_pair(path, source, pins, base=F9_NATIVE_BASE):
+    result = []
+    for revision, (expected_blob, expected_sha) in zip((base, source), pins, strict=True):
+        data = git_blob(revision, path)
+        blob = subprocess.check_output(["git", "rev-parse", f"{revision}:{path}"], text=True).strip()
+        if blob != expected_blob or hashlib.sha256(data).hexdigest() != expected_sha:
+            raise ValueError(f"F9 committed source differs from the frozen transition: {path}")
+        result.append(data)
+    if git_blob(source + "^", path) != result[0]:
+        raise ValueError(f"F9 source immediate predecessor changed: {path}")
+    return tuple(result)
+
+
+@lru_cache(maxsize=1)
+def f9_planner_source_pair():
+    f9_native_transition(F9_PLANNER_SCOPE, F9_PLANNER_SCOPE_SHA, F9_PLANNER_RECORD, F9_PLANNER_RECORD_SHA,
+                         F9_PLANNER_SOURCE)
+    return f9_native_source_pair(F9_PLANNER_PATH, F9_PLANNER_SOURCE, F9_PLANNER_PINS)
+
+
+def check_f9_planner_fixture():
+    path = F9_PLANNER_PATH
+    source = read_source(path)
+    start = source.index(b"private def stepCount")
+    end = source.index(b"\n/-- Largest number", start)
+    steps = source[start:end].replace(b"private def stepCount", b"private def archivedStepCount", 1)
+    start = source.index(b"private def stepCapMessage")
+    end = source.index(b"\nstructure Plan", start)
+    cap = source[start:end].replace(b"private def stepCapMessage", b"private def archivedStepCapMessage", 1)
+    start = source.index(b"  let limit := options.cfl * h", source.index(b"def planRun"))
+    end = source.index(b"\nstructure StageCfl", start)
+    body = source[start:end].replace(b"stepCount", b"archivedStepCount").replace(
+        b"stepCapMessage", b"archivedStepCapMessage")
+    fixture = (ROOT / F9_PLANNER_FIXTURE).read_bytes()
+    archived_body = fixture[fixture.index(b"  let limit"):fixture.index(b"\ntheorem planFromRate_eq_archived")]
+    if steps not in fixture or cap not in fixture or archived_body.rstrip() != body.rstrip():
+        raise ValueError("F9 planner equality fixture differs from the archived body")
+
+
+F9_AFFINE_PATH = "CaseFile/Planar.lean"
+F9_AFFINE_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-affine-decoder-pin.md"
+F9_AFFINE_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Affine-Decoder-Pin-Freeze.md"
+F9_AFFINE_SCOPE_SHA = "c62929e1d3c5a33120f92b01efb36e3c548163f66e4e2185519c46c8d94f6d7f"
+F9_AFFINE_RECORD_SHA = "cafbe736aa3f4f61d6bdcbfbce2701f79eb0b55c35599b9c6bd986b400577014"
+F9_AFFINE_FREEZE = "ac7fe69804d3368b1622aa7b5c8906e503d75393"
+F9_AFFINE_SOURCE = "80e06d64b45bf7101dcf1c6eb241e0356373aa6b"
+F9_AFFINE_PINS = (
+    ("881bf34268f75b40aeb1b640823bb4e17af5e5e4", "759913581b5d3b71d5a38e9b8f743a2b601c3cde8bed5f8bc34fbd69809b1058"),
+    ("2a5a5324de076b044f59ce69cfc062df1f02e75f", "694877fdb5d651801eba85e2cbbe48f943603135a45589273ce28ec0704a54ea"),
+)
+
+
+@lru_cache(maxsize=1)
+def f9_affine_source_pair():
+    f9_native_transition(F9_AFFINE_SCOPE, F9_AFFINE_SCOPE_SHA, F9_AFFINE_RECORD, F9_AFFINE_RECORD_SHA,
+                         F9_AFFINE_SOURCE, F9_AFFINE_FREEZE)
+    return f9_native_source_pair(F9_AFFINE_PATH, F9_AFFINE_SOURCE, F9_AFFINE_PINS)
+
+
+def check_f9_affine_fixture(env=None, log=None):
+    with tempfile.TemporaryDirectory(prefix="cfdlean-f9-affine-") as directory:
+        path = Path(directory) / "F9ArchivedPlanar.lean"
+        predecessor, successor = f9_affine_source_pair()
+        if (ROOT / F9_AFFINE_PATH).read_bytes() != successor:
+            raise ValueError("F9 active affine decoder differs from its exact successor")
+        start = predecessor.index(b"def decode2 (")
+        finish = predecessor.index(b"\ndef decode (", start)
+        archived = predecessor[start:finish].replace(b"def decode2 (", b"private def archivedDecode2 (", 1)
+        end = successor.rindex(b"\nend CaseFile.Planar")
+        proof = (b"\nprivate theorem decode2_eq_archived (o : Obj) : decode2 o = archivedDecode2 o := by\n"
+                 b"  simp [decode2, decode2With, archivedDecode2]\n")
+        path.write_bytes(successor[:end] + b"\n" + archived + proof + successor[end:])
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", str(path)], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+
+
+F9_DRIVER_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-driver-pin.md"
+F9_DRIVER_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Driver-Pin-Freeze.md"
+F9_DRIVER_SCOPE_SHA = "d94adf1a6ed46f6a61d652b5d3b8ff7ead70a7895c08275be445304fe6e2a4c4"
+F9_DRIVER_RECORD_SHA = "71b9cab6084a0f5928184c544e3f370f9b8a7de5f83a0f6868413e9699e207d4"
+F9_DRIVER_SOURCE = "0557d946739f67080ea919df65af6108bc40185e"
+F9_DRIVER_PINS = {
+    "FVMain.lean": (
+        ("45eb11fec688d33cb5392243693bef29175a9d1a", "12ef183f8cb92789b35790dac9c55f7f11255a6354ad7dfc2f83890606acacc7"),
+        ("91bce6f2bab9b6837e81c33baa29ebb585eda985", "da3cc223aa5a608e03b3a39449f721321dbf90bc34e8b56878b765852505e032"),
+    ),
+    "FV2Main.lean": (
+        ("45ee7158c2c6db3fda7281979d12de0efbae0d85", "d6c26f750f8f541586e1eac45fb63dbab897cc402215b445132974ce149ed754"),
+        ("c912dcbc3f94ede2782b530d02b6805637014b0f", "82c55fe4b600e030dafc9359ba002eb9249397d006175ef712ddfad95f85922b"),
+    ),
+}
+
+
+@lru_cache(maxsize=2)
+def f9_driver_source_pair(path):
+    f9_native_transition(F9_DRIVER_SCOPE, F9_DRIVER_SCOPE_SHA, F9_DRIVER_RECORD, F9_DRIVER_RECORD_SHA,
+                         F9_DRIVER_SOURCE)
+    return f9_native_source_pair(path, F9_DRIVER_SOURCE, F9_DRIVER_PINS[path])
+
+
+def f9_pre_native(path, active):
+    if path == F9_PLANNER_PATH:
+        predecessor, successor = f9_planner_source_pair()
+    elif path == F9_AFFINE_PATH:
+        predecessor, successor = f9_affine_source_pair()
+    elif path in F9_DRIVER_PINS:
+        predecessor, successor = f9_driver_source_pair(path)
+    else:
+        return active
+    if active != successor:
+        raise ValueError(f"F9 active source differs from its exact successor: {path}")
+    return predecessor
+
+
+def live_source_for_history(path):
+    live = f9a_pre_fold_transparency(path, (ROOT / path).read_bytes())
+    active = f9a_pre_fold(path, live)
+    return f9_pre_native(path, f9a_pre_transverse(path, active))
+
+
+F9A_TRANSVERSE = "CFDLean/Exec/FV/CartesianWeno.lean"
+F9A_TRANSVERSE_BASE = "63e28d2408a7b99d66547f4e7f07aa731c15415e"
+F9A_TRANSVERSE_FREEZE = "a01099cd70a3415496058d52343f63bc460ba2e6"
+F9A_TRANSVERSE_SOURCE = "27116a1733562b2084a408cce45a64c096ef121b"
+F9A_TRANSVERSE_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-transverse-pin.md"
+F9A_TRANSVERSE_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Transverse-Pin-Freeze.md"
+F9A_TRANSVERSE_FIXTURE = "scripts/F9TransversePin.lean"
+F9A_TRANSVERSE_SCOPE_SHA = "cc4e896540ef6881f2633b7b4ff6c0df09da840de2731ff81309df56c214b489"
+F9A_TRANSVERSE_RECORD_SHA = "4dc7ee0836ae1393645c9e2c2ca4b25d57e34cefc09bf78cf5db47f22dadc676"
+F9A_TRANSVERSE_OLD_SHA = "d6fa843c9a81aeef2f1d34ce46ed9d16d038722172d6ba96954705c410b9cdbc"
+F9A_TRANSVERSE_LIVE_SHA = "dff641a929436f82d1246e3e0c689978ef49d8271b8bfb033b97062fdcf8c947"
+F9A_TRANSVERSE_BLOB = "2c727516ba2581375ebe9ac113fe3c8f33a8046b"
+
+
+@lru_cache(maxsize=1)
+def f9a_transverse_record():
+    scope = (ROOT / F9A_TRANSVERSE_SCOPE).read_bytes()
+    record = (ROOT / F9A_TRANSVERSE_RECORD).read_bytes()
+    if (hashlib.sha256(scope).hexdigest() != F9A_TRANSVERSE_SCOPE_SHA
+            or scope != git_blob(F9A_TRANSVERSE_FREEZE, F9A_TRANSVERSE_SCOPE)
+            or hashlib.sha256(record).hexdigest() != F9A_TRANSVERSE_RECORD_SHA
+            or F9A_TRANSVERSE_FREEZE.encode() not in record):
+        raise ValueError("F9A transverse source scope differs from its independent freeze")
+    ancestry = ("f271122ae9506fe69ee49ac2a81943f84a1570d7", F9A_TRANSVERSE_BASE,
+                F9A_TRANSVERSE_FREEZE, F9A_TRANSVERSE_SOURCE, "HEAD")
+    for ancestor, descendant in zip(ancestry, ancestry[1:]):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant]).returncode != 0:
+            raise ValueError("F9A transverse source ancestry differs from the frozen transition")
+    predecessor = git_blob(F9A_TRANSVERSE_BASE, F9A_TRANSVERSE)
+    successor = git_blob(F9A_TRANSVERSE_SOURCE, F9A_TRANSVERSE)
+    blob = subprocess.check_output(
+        ["git", "rev-parse", f"{F9A_TRANSVERSE_SOURCE}:{F9A_TRANSVERSE}"], text=True).strip()
+    if (hashlib.sha256(predecessor).hexdigest() != F9A_TRANSVERSE_OLD_SHA
+            or git_blob(F9A_TRANSVERSE_SOURCE + "^", F9A_TRANSVERSE) != predecessor
+            or blob != F9A_TRANSVERSE_BLOB or hashlib.sha256(successor).hexdigest() != F9A_TRANSVERSE_LIVE_SHA
+            or imported_modules(successor) != imported_modules(predecessor)):
+        raise ValueError("F9A transverse committed source differs from the frozen transition")
+    return predecessor, successor
+
+
+def f9a_pre_transverse(path, active):
+    if path != F9A_TRANSVERSE:
+        return active
+    predecessor, successor = f9a_transverse_record()
+    if active != successor or hashlib.sha256(active).hexdigest() != F9A_TRANSVERSE_LIVE_SHA:
+        raise ValueError("F9A transverse active source differs from the exact successor")
+    return predecessor
+
+
+def check_f9a_transverse_fixture():
+    predecessor = read_source(F9A_TRANSVERSE)
+    start = predecessor.index(b"def transverse (epsilon")
+    end = predecessor.index(b"\ndef shiftCell", start)
+    old_body = predecessor[start:end].replace(b"def transverse (", b"def archivedTransverse (", 1)
+    fixture = (ROOT / F9A_TRANSVERSE_FIXTURE).read_bytes()
+    start = fixture.index(b"def archivedTransverse (epsilon")
+    end = fixture.index(b"\ntheorem transverse_eq_archived", start)
+    if fixture[start:end].rstrip() != old_body.rstrip():
+        raise ValueError("F9A transverse equality fixture differs from the archived body")
+
+
+F9A_FOLD_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-quadrature-pin.md"
+F9A_FOLD_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Quadrature-Pin-Freeze.md"
+F9A_FOLD_FIXTURE = "scripts/F9QuadraturePin.lean"
+F9A_FOLD_SCOPE_SHA = "13c4150d9b85ad3910d28628389ef326ec925788bc6c09d31707577b74d80f37"
+F9A_FOLD_RECORD_SHA = "3127833040f572af609ff5f8bc7b42532aa5d1ad01c3be1b4748b6423beff5b6"
+F9A_FOLD_FREEZE = "aa0ab99bc177d31b051eeffeb4d472264fa4c350"
+F9A_FOLD_SOURCE = "1264eff20cfae0919502bf9c75766583675e6b49"
+F9A_FOLD_PINS = (
+    (F9A_TRANSVERSE_BLOB, F9A_TRANSVERSE_LIVE_SHA),
+    ("f65bf51bea2ae32bbc238915be078d4b81a29f49", "bf4133e73df3c1cc3ce9127578386cd094ec629deee6c0a1462bd27e906c6cfc"),
+)
+
+
+@lru_cache(maxsize=1)
+def f9a_fold_source_pair():
+    f9_native_transition(F9A_FOLD_SCOPE, F9A_FOLD_SCOPE_SHA, F9A_FOLD_RECORD, F9A_FOLD_RECORD_SHA,
+                         F9A_FOLD_SOURCE, F9A_FOLD_FREEZE)
+    if subprocess.run(["git", "merge-base", "--is-ancestor", F9A_TRANSVERSE_SOURCE, F9A_FOLD_FREEZE]).returncode != 0:
+        raise ValueError("F9A quadrature scope must follow the transverse source")
+    predecessor, successor = f9_native_source_pair(F9A_TRANSVERSE, F9A_FOLD_SOURCE, F9A_FOLD_PINS,
+                                                   base=F9A_TRANSVERSE_SOURCE)
+    if imported_modules(successor) != imported_modules(predecessor):
+        raise ValueError("F9A quadrature imports differ from the frozen predecessor")
+    return predecessor, successor
+
+
+def f9a_pre_fold(path, active):
+    if path != F9A_TRANSVERSE:
+        return active
+    predecessor, successor = f9a_fold_source_pair()
+    if active != successor:
+        raise ValueError("F9A quadrature active source differs from the exact successor")
+    return predecessor
+
+
+F9A_TRANSPARENCY_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-quadrature-transparency.md"
+F9A_TRANSPARENCY_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Quadrature-Transparency-Freeze.md"
+F9A_TRANSPARENCY_SCOPE_SHA = "04a2f402410bc38cc4bf762d652eaf1e85245501dbef1693081ff57c022375bd"
+F9A_TRANSPARENCY_RECORD_SHA = "7b7907ed3a40a42ca242cc84ae04560e5abf839f27d1196db93983ea8bf9ba7e"
+F9A_TRANSPARENCY_FREEZE = "a79b4bef0ffa6f590688cfbbac80d1064436bf03"
+F9A_TRANSPARENCY_SOURCE = "dda8e14b5cbb5a96f2a5d42dcf6f75771483f0ee"
+F9A_TRANSPARENCY_PINS = (
+    F9A_FOLD_PINS[1],
+    ("b4d5756c9bb5f89441cc953d22666cf7b2a725c6", "f616634ac5d52202fde02b0b228160f7e636050636874d7272a78accf89e2bcb"),
+)
+
+
+@lru_cache(maxsize=1)
+def f9a_fold_transparency_pair():
+    f9_native_transition(F9A_TRANSPARENCY_SCOPE, F9A_TRANSPARENCY_SCOPE_SHA, F9A_TRANSPARENCY_RECORD,
+                         F9A_TRANSPARENCY_RECORD_SHA, F9A_TRANSPARENCY_SOURCE, F9A_TRANSPARENCY_FREEZE)
+    if subprocess.run(["git", "merge-base", "--is-ancestor", F9A_FOLD_SOURCE, F9A_TRANSPARENCY_FREEZE]).returncode != 0:
+        raise ValueError("F9A quadrature transparency scope must follow the ordered fold source")
+    predecessor, successor = f9_native_source_pair(F9A_TRANSVERSE, F9A_TRANSPARENCY_SOURCE,
+                                                   F9A_TRANSPARENCY_PINS, base=F9A_FOLD_SOURCE)
+    if imported_modules(successor) != imported_modules(predecessor):
+        raise ValueError("F9A quadrature transparency changed frozen imports")
+    return predecessor, successor
+
+
+def f9a_pre_fold_transparency(path, active):
+    if path != F9A_TRANSVERSE:
+        return active
+    predecessor, successor = f9a_fold_transparency_pair()
+    if active != successor:
+        raise ValueError("F9A quadrature transparency active source differs from the exact successor")
+    return predecessor
+
+
+def check_f9a_fold_fixture():
+    predecessor, _ = f9a_fold_source_pair()
+    start = predecessor.index(b"def integrate (")
+    end = predecessor.index(b"\n/-- The oriented face transfers", start)
+    old_body = predecessor[start:end].replace(b"def integrate (", b"def archivedIntegrate (", 1)
+    fixture = (ROOT / F9A_FOLD_FIXTURE).read_bytes()
+    start = fixture.index(b"def archivedIntegrate (")
+    end = fixture.index(b"\ntheorem integrate_eq_archived", start)
+    if fixture[start:end].rstrip() != old_body.rstrip():
+        raise ValueError("F9A quadrature equality fixture differs from the archived body")
 
 
 def read_source(path):
-    return f7_pre_native(path, f8_pre_native(path, (ROOT / path).read_bytes()))
+    return f7_pre_native(path, f8_pre_native(path, live_source_for_history(path)))
 
 
 def check_f7_native_source_pins():
@@ -470,7 +764,7 @@ def check_f7_native_source_pins():
                                  (F7_NATIVE_SOURCE, "HEAD")):
         subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", ancestor, descendant], check=True)
     for path in F7_NATIVE_PINS:
-        active = f8_pre_native(path, (ROOT / path).read_bytes())
+        active = f8_pre_native(path, live_source_for_history(path))
         if active == git_blob(F7_NATIVE_BASE, path) or f7_pre_native(path, active) != git_blob(F7_NATIVE_BASE, path):
             raise ValueError(f"F7 native driver differs from its exact successor pin: {path}")
     for path in F7_RETAINED_SOURCES:
@@ -6024,6 +6318,9 @@ def check_fp3_run_acceptance(ledger, acceptance):
 
 
 def main(record_raw_types=False):
+    check_f9a_transverse_fixture()
+    check_f9a_fold_fixture()
+    check_f9_planner_fixture()
     check_md64_native_source_pins()
     check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
@@ -6099,10 +6396,15 @@ def main(record_raw_types=False):
         subprocess.run(["lake", "build"], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS if m != "E0"] + [JST1_SOLUTION]
-        subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        # Audit-only imports need object files even when the default targets do not reach them.
+        audit_imports = re.findall(r"^import (CFDLean\.[\w.]+)$", (ROOT / "KernelAudit.lean").read_text(),
+                                   re.MULTILINE)
+        subprocess.run(["lake", "build", *bridges, *("+" + module for module in audit_imports)],
+                       env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        check_f9_affine_fixture(env, log)
         c4_fixture = subprocess.check_output(
             ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
             cwd=ROOT, env=env, stderr=log)
@@ -6838,6 +7140,9 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "benchmarks/fv1d/burgers-uniform-case.txt",
                                      "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
                                      "CaseFile.lean", RAW_TYPES]]
+    files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9A_FOLD_RECORD, F9A_TRANSPARENCY_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD,
+        F9_DRIVER_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
+        ".github/scripts/test_f9_baseline_inventory.py", "docs/guides/f9-euler-stages.md"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,

@@ -152,12 +152,84 @@ private theorem integrate_fits {p n : Nat} (mesh : Values ℚ n) (values : Value
     (integrate mesh values).Fits (∑ i : Fin n, (mesh[i.val] : ℝ) * value i) :=
   sumEval_fits _ _ (fun i => Eval.fitsMul (Eval.fitsConstant p mesh[i]) (fit i))
 
-def patchTransfers {α : Type} [Zero α] [Add α] (c : PhysicalCase)
+/-- Entropy observations for one decoded cell and its weighted reconstruction samples. -/
+structure SampleEntropyEvaluation (p : Nat) where
+  meanEntropy : Eval p
+  averagedEntropy : Eval p
+  deficit : Eval p
+
+/-- Use the same outward logarithm and accumulation as the boundary ledger.
+This evaluates the supplied weights; mean reproduction is a separate reconstruction obligation. -/
+def evaluateSampleEntropy (p terms : Nat) (g : ℚ) {n : Nat}
+    (mean : CartesianEuler.State ℚ) (weights : Values ℚ n)
+    (samples : Values (CartesianEuler.State ℚ) n) : SampleEntropyEvaluation p :=
+  let center := (entropyEval p terms g mean).eta
+  let average := integrate weights (samples.map fun u => (entropyEval p terms g u).eta)
+  ⟨center, average, average - center⟩
+
+theorem evaluateSampleEntropy_sound (p terms : Nat) (g : ℚ) {n : Nat}
+    (mean : CartesianEuler.State ℚ) (weights : Values ℚ n)
+    (samples : Values (CartesianEuler.State ℚ) n) :
+    let observed := evaluateSampleEntropy p terms g mean weights samples
+    let entropy := fun u : CartesianEuler.State ℚ =>
+      Multidimensional.physicalEulerEntropy (g : ℝ) (EulerFace.castState u.get)
+    let average := ∑ i : Fin n, (weights[i.val] : ℝ) * entropy samples[i]
+    observed.meanEntropy.Fits (entropy mean) ∧ observed.averagedEntropy.Fits average ∧
+      observed.deficit.Fits (average - entropy mean) := by
+  dsimp only [evaluateSampleEntropy]
+  have center := (entropyEval_sound p terms g mean).1
+  have average := integrate_fits weights (samples.map fun q => (entropyEval p terms g q).eta)
+    (fun i => Multidimensional.physicalEulerEntropy (g : ℝ) (EulerFace.castState samples[i].get))
+    (fun i => by
+      change ((samples.map fun q => (entropyEval p terms g q).eta)[i.val]).Fits _
+      rw [Vector.getElem_map]
+      exact (entropyEval_sound p terms g samples[i]).1)
+  exact ⟨center, average, Eval.fitsSub average center⟩
+
+/-- Enclose the entropy observations of the supplied binary64 samples.
+The verifier decodes the words; it never replaces inadmissible samples with the mean. -/
+def nativeSampleEntropy (p terms : Nat) (gamma : Float) {n : Nat}
+    (mean : CartesianEuler.State Float) (weights : Values ℚ n)
+    (samples : Values (CartesianEuler.State Float) n) :
+    Except FaceFailure (SampleEntropyEvaluation p) := do
+  let g ← exactWord gamma
+  let center ← exactState mean
+  let points ← samples.mapM exactState
+  unless admissibleQ g center && points.toArray.all (admissibleQ g) do
+    throw { reason := "inadmissible-entropy-sample" }
+  unless weights.toArray.all (fun value => 0 ≤ value) &&
+      weights.toArray.foldl (· + ·) 0 == 1 do
+    throw { reason := "invalid-entropy-sample-weights" }
+  return evaluateSampleEntropy p terms g (CartesianEuler.pack center) weights (points.map CartesianEuler.pack)
+
+/-- State order used by the recorded quadrature weights and the entropy evaluator. -/
+def recordedSampleValues {S : Type} (lines : Array (HighOrderNative.Samples S)) : Array S :=
+  lines.flatMap fun line =>
+    match line.middle with
+    | none => #[line.left, line.right]
+    | some middle => #[line.left, middle, line.right]
+
+/-- Enclose the entropy of one recorded sample group in layout order. -/
+def recordedSampleEntropy (p terms : Nat) (gamma : Float)
+    (mean : CartesianEuler.State Float) (weights : Array ℚ)
+    (lines : Array (HighOrderNative.Samples (CartesianEuler.State Float))) :
+    Except FaceFailure (SampleEntropyEvaluation p) := do
+  let values := recordedSampleValues lines
+  if count : values.size = weights.size then
+    nativeSampleEntropy p terms gamma mean weights.toVector ⟨values, count⟩
+  else
+    throw {reason := "entropy-sample-count-mismatch"}
+
+def patchTransfersFor {α : Type} [Zero α] [Add α] (c : PhysicalConfig)
     (faces : Values (CartesianEuler.State α) c.mesh.outside) : Array (CartesianEuler.State α) :=
   c.patches.mapIdx fun p _ =>
     (List.finRange c.mesh.outside).foldl (fun acc f =>
       if c.patchIndex[f].val == p then Vector.zipWith (· + ·) acc faces[f] else acc)
       (Vector.replicate 4 0)
+
+def patchTransfers {α : Type} [Zero α] [Add α] (c : PhysicalCase)
+    (faces : Values (CartesianEuler.State α) c.mesh.outside) : Array (CartesianEuler.State α) :=
+  patchTransfersFor c.config faces
 
 def amounts {n : Nat} (volume : Values ℚ n) (u : Cells ℚ n) : CartesianEuler.State ℚ :=
   Vector.ofFn fun k => (List.finRange n).foldl (fun acc i => acc + volume[i]*u[i][k]) 0
@@ -198,24 +270,24 @@ structure StageEntropies (c : PhysicalCase) (stage : ReferenceForward c.mesh) wh
     (castCells (stage.inside.map (·.transfer))))
   precision : Nat
 
-private theorem etaIntegral_fits (p terms : Nat) (c : PhysicalCase) (g : ℚ) (u : Cells ℚ c.mesh.cells) :
-    (integrate c.mesh.exact.volume ((u.map (entropyEval p terms g)).map EntropyEval.eta)).Fits
-      (totalEntropy (castMesh c.mesh.exact) g (castCells u)) := by
-  have fit (i : Fin c.mesh.cells) :
+private theorem etaIntegral_fits (p terms : Nat) (mesh : PhysicalMesh) (g : ℚ) (u : Cells ℚ mesh.cells) :
+    (integrate mesh.exact.volume ((u.map (entropyEval p terms g)).map EntropyEval.eta)).Fits
+      (totalEntropy (castMesh mesh.exact) g (castCells u)) := by
+  have fit (i : Fin mesh.cells) :
       (((u.map (entropyEval p terms g)).map EntropyEval.eta).get i).Fits
         (Multidimensional.physicalEulerEntropy (g : ℝ) (EulerFace.castState u[i.val].get)) := by
     change ((u.map (entropyEval p terms g)).map EntropyEval.eta)[i.val].Fits _
     simp only [_root_.Vector.getElem_map]
     exact (entropyEval_sound p terms g (u.get i)).1
   simpa [totalEntropy, castMesh, castCells] using
-    integrate_fits c.mesh.exact.volume _ _ fit
+    integrate_fits mesh.exact.volume _ _ fit
 
 private def etaEnclosure (p terms : Nat) (c : PhysicalCase) (g : ℚ) (u : Cells ℚ c.mesh.cells)
     (evals : Values (EntropyEval p) c.mesh.cells) (same : evals = u.map (entropyEval p terms g)) :
     Except Failure (EntropyEnclosure (totalEntropy (castMesh c.mesh.exact) g (castCells u))) := do
   let eval := integrate c.mesh.exact.volume (evals.map EntropyEval.eta)
   have fitted : eval.Fits (totalEntropy (castMesh c.mesh.exact) g (castCells u)) := by
-    simpa [eval,same] using etaIntegral_fits p terms c g u
+    simpa [eval,same] using etaIntegral_fits p terms c.mesh g u
   match found : eval.result with
   | .error problem => throw problem
   | .ok bound => return ⟨bound, by simpa only [Eval.Fits, found, Encloses] using fitted⟩
@@ -339,6 +411,77 @@ private theorem patchSum_fits_aux {I : Type} {p : Nat} (xs : List I) (picked : I
 private theorem zeroEval_fits (p : Nat) : (0 : Eval p).Fits (0 : ℝ) := by
   change (C p 0).Fits (0 : ℝ)
   simpa only [C, Rat.cast_zero] using Eval.fitsConstant p 0
+
+/-- The entropy observation on decoded means and the applied component
+transfers. The mean flux and the nodal two-state entropy flux remain distinct. -/
+structure MeanStageEntropy (p ni nb : Nat) where
+  before : Eval p
+  after : Eval p
+  boundary : Values (Eval p) nb
+  interior : Values (Eval p) ni
+  dissipation : Eval p
+  remainder : Eval p
+  residual : Eval p
+
+def evaluateMeanStageEntropy (p terms : Nat) (c : PhysicalConfig) (dt : Rat)
+    (u v : Cells ℚ c.mesh.cells)
+    (inside : Cells ℚ c.mesh.inside) (outside : Cells ℚ c.mesh.outside) :
+    MeanStageEntropy p c.mesh.inside c.mesh.outside :=
+  let g := c.gammaExact
+  let mesh := c.mesh.exact
+  let old := u.map (entropyEval p terms g)
+  let new := v.map (entropyEval p terms g)
+  let before := integrate mesh.volume (old.map (·.eta))
+  let after := integrate mesh.volume (new.map (·.eta))
+  let boundary := Vector.ofFn fun f : Fin c.mesh.outside =>
+    let (owner, area) := mesh.boundary[f]
+    pairing old[owner].gradient outside[f] - C p (potential g area u[owner])
+  let interior := Vector.ofFn fun f : Fin c.mesh.inside =>
+    let record := mesh.interior[f]
+    let w := Vector.zipWith (fun a b => C p (1/2) * (a+b)) old[record.owner].gradient old[record.neighbor].gradient
+    let ψ := (potential g record.area u[record.owner] + potential g record.area u[record.neighbor])/2
+    pairing w inside[f] - C p ψ
+  let dissipation := (List.finRange c.mesh.inside).foldl (fun acc f =>
+    let record := mesh.interior[f]
+    let w := Vector.zipWith (· - ·) old[record.neighbor].gradient old[record.owner].gradient
+    let ψ := potential g record.area u[record.neighbor] - potential g record.area u[record.owner]
+    acc + C p ψ - pairing w inside[f]) 0
+  let remainder := integrate mesh.volume (Vector.ofFn fun i : Fin c.mesh.cells =>
+    remainderEval old[i] new[i] u[i] v[i])
+  let outward := (List.finRange c.mesh.outside).foldl (fun acc i => acc + boundary[i]) 0
+  ⟨before, after, boundary, interior, dissipation, remainder, after - before + C p dt * outward⟩
+
+/-- The measured stage entropy residual encloses the same expression on the
+decoded binary64 stage words. It has no assumed entropy sign. -/
+theorem evaluateMeanStageEntropy_residual_sound (p terms : Nat) (c : PhysicalConfig) (dt : Rat)
+    (u v : Cells ℚ c.mesh.cells) (inside : Cells ℚ c.mesh.inside) (outside : Cells ℚ c.mesh.outside)
+    (valid : ∀ i : Fin c.mesh.cells, admissibleQ c.gammaExact u[i].get = true) :
+    (evaluateMeanStageEntropy p terms c dt u v inside outside).residual.Fits
+      (totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells v) -
+        totalEntropy (castMesh c.mesh.exact) c.gammaExact (castCells u) +
+        (dt : ℝ) * entropyBoundarySum (castMesh c.mesh.exact) c.gammaExact (castCells u)
+          (castCells outside)) := by
+  let totals := etaIntegral_fits p terms c.mesh c.gammaExact
+  let boundary (f : Fin c.mesh.outside) :=
+    let cell := c.mesh.exact.boundary[f].1
+    let area := c.mesh.exact.boundary[f].2
+    pairing (entropyEval p terms c.gammaExact u[cell]).gradient outside[f] -
+      C p (potential c.gammaExact area u[cell])
+  have fits (f : Fin c.mesh.outside) :
+      (boundary f).Fits (boundaryEntropy c.gammaExact (castMesh c.mesh.exact).boundary[f].2
+        (castCells u)[(castMesh c.mesh.exact).boundary[f].1] (castCells outside)[f]) := by
+    unfold boundary boundaryEntropy
+    let cell := c.mesh.exact.boundary[f].1
+    let area := c.mesh.exact.boundary[f].2
+    have pairingFit := pairing_fits outside[f] (entropyEval_sound p terms c.gammaExact u[cell]).2
+    have pot := Eval.fitsConstant p (potential c.gammaExact area u[cell])
+    rw [potential_cast _ _ _ (valid cell)] at pot
+    simpa [cell, area, castMesh, castCells, C] using Eval.fitsSub pairingFit pot
+  have outward := sumEval_fits boundary _ fits
+  simpa only [evaluateMeanStageEntropy, boundary, entropyBoundarySum, C,
+    Fin.getElem_fin, _root_.Vector.getElem_ofFn, _root_.Vector.getElem_map] using
+    Eval.fitsAdd (Eval.fitsSub (totals v) (totals u))
+      (Eval.fitsMul (Eval.fitsConstant p dt) outward)
 
 set_option maxHeartbeats 650000 in
 private def patchEnclosures (p terms : Nat) (c : PhysicalCase) (stage : ReferenceForward c.mesh)
