@@ -7345,6 +7345,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/actions/f9-batch-checkpoints/package-lock.json",
         ".github/scripts/f9_batch_plan.py", ".github/scripts/f9_batch_evidence.py",
         ".github/scripts/f9_batch_audit_children.py", ".github/scripts/f9_batch_indices.py",
+        ".github/scripts/f9_batch_metadata.py", ".github/scripts/f9_amendment_inventory.py",
+        ".github/scripts/f9_compiled_amendment_routes.py",
         ".github/scripts/f9_batch_one_checkpoint.py", ".github/scripts/f9_batch_retry_select.py",
         ".github/scripts/f9_batch_companion_gates.py", ".github/scripts/test_f9_batch_plan.py",
         "scripts/f9_batch_cases.py", "scripts/f9_batch_shard.py",
