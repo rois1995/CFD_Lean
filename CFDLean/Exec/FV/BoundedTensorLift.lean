@@ -45,10 +45,10 @@ def TensorLift.direction (lift : TensorLift) : ChartAxis → TensorDirection
   | .alongColumns => lift.columns
   | .alongRows => lift.rows
 
-private def onLine {S : Type} (direction : TensorDirection) (values : Array S) (line : Nat) :
-    Except String (Array S) := do
-  let some cells := direction.indices[line]? | throw "invalid-tensor-line"
-  cells.mapM fun i => values[i]?.elim (.error "missing-tensor-cell") Except.ok
+private def gatherLines {S : Type} (direction : TensorDirection) (values : Array S) :
+    Except String (Array (Array S)) :=
+  direction.indices.mapM fun cells =>
+    cells.mapM fun i => values[i]?.elim (.error "missing-tensor-cell") Except.ok
 
 /-- Raw states are indexed by original cell order. Each directional group uses
 the same normal lift and transverse sample points for both endpoints and its mean. -/
@@ -58,27 +58,29 @@ def TensorLift.samples {S : Type} {q : Nat} (lift : TensorLift) (axis : ChartAxi
     Except String (Array (_root_.Vector (HighOrderNative.Samples S) q)) := do
   unless u.size == lift.chart.cells.size do throw "invalid-tensor-state-shape"
   let normal := lift.direction axis
+  let normalLines ← gatherLines normal u
   let raw ← lift.chart.cells.mapM fun cell => do
     let (line, i) := lineCoordinates cell axis
-    normal.normal.endpoints components Float.isFinite fromRat limit epsilon (← onLine normal u line) i
+    let some values := normalLines[line]? | throw "invalid-tensor-line"
+    normal.normal.endpoints components Float.isFinite fromRat limit epsilon values i
   let across := lift.direction (crossAxis axis)
-  let leftField := raw.map Prod.fst
-  let rightField := raw.map Prod.snd
-  (Array.range u.size).mapM fun i => do
-    let some position := lift.chart.cells[i]? | throw "missing-tensor-position"
-    let some (left, right) := raw[i]? | throw "missing-tensor-endpoints"
-    match across.transverse with
-    | none =>
-      unless points.size == 1 && points.toArray.all (· == 0) do throw "muscl-tensor-face-rule"
-      return _root_.Vector.replicate q (HighOrderNative.lineSamples components false left right
-        (fun () => left))
-    | some transverse =>
+  match across.transverse with
+  | none =>
+    unless points.size == 1 && points.toArray.all (· == 0) do throw "muscl-tensor-face-rule"
+    return raw.map fun (left, right) =>
+      _root_.Vector.replicate q (HighOrderNative.lineSamples components false left right (fun () => left))
+  | some transverse =>
+    let leftLines ← gatherLines across (raw.map Prod.fst)
+    let rightLines ← gatherLines across (raw.map Prod.snd)
+    let meanLines ← gatherLines across u
+    lift.chart.cells.mapM fun position => do
       let (line, cell) := lineCoordinates position (crossAxis axis)
-      let liftField (field : Array S) := do
-        transverse.lift components Float.isFinite fromRat epsilon points (← onLine across field line) cell
-      let left ← liftField leftField
-      let right ← liftField rightField
-      let means ← liftField u
+      let liftField (lines : Array (Array S)) := do
+        let some values := lines[line]? | throw "invalid-tensor-line"
+        transverse.lift components Float.isFinite fromRat epsilon points values cell
+      let left ← liftField leftLines
+      let right ← liftField rightLines
+      let means ← liftField meanLines
       return _root_.Vector.ofFn fun node => HighOrderNative.lineSamples components true
         (left.get node) (right.get node) (fun () => means.get node)
 
