@@ -45,7 +45,7 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
   let data ← (prepareWeakBudget c stage.input stage.output stage.inside stage.outside
     stage.prepared.applied).mapError fail
   let cache := weakBudgetCache data step weights
-  let accepted ← (checkWeakMeans data cache.ceiling).mapError fun (cell, problem) =>
+  let accepted ← (checkWeakMeans data cache.ceiling (some weights)).mapError fun (cell, problem) =>
     ⟨problem, stage.label, some cell.val, false⟩
   let rows := (guard.zip accepted.toArray).map fun (cell, precision, bound) =>
     let occurrences := cell.occurrences.map fun row =>
