@@ -2,7 +2,10 @@ import json
 import unittest
 from pathlib import Path
 
-from f9_baseline_inventory import classified, coverage_gaps, derive, proposed_keys, unaccounted, validate_catalog
+from f9_baseline_inventory import (
+    classified, coverage_gaps, derive, periodic_line_provider_gaps, periodic_line_provider_keys,
+    proposed_keys, unaccounted, validate_catalog,
+)
 
 
 class PhysicalSelectorInventory(unittest.TestCase):
@@ -88,6 +91,21 @@ class PhysicalSelectorInventory(unittest.TestCase):
             change(edited)
             with self.assertRaisesRegex(ValueError, "independent obligations"):
                 validate_catalog(Path(__file__).resolve().parents[2], edited)
+
+    def test_omitted_grading_provider_in_a_retained_group(self):
+        root = Path(__file__).resolve().parents[2]
+        matrix = json.loads((root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json").read_text())
+        expected = periodic_line_provider_keys(root)
+        omitted = "periodic-line-graded.map.muscl.f9-stage-v1"
+        self.assertIn(omitted, expected)
+        self.assertEqual(len(expected), 21)
+        self.assertEqual(periodic_line_provider_gaps(root, expected, expected), {})
+        retained = expected - {omitted}
+        self.assertEqual(periodic_line_provider_gaps(root, retained, retained),
+                         {"coverage": [omitted], "checks": [omitted]})
+        matrix["periodic_line_provider_groups"]["periodic-line-graded"].remove("map")
+        with self.assertRaisesRegex(ValueError, "independent obligations"):
+            validate_catalog(root, matrix)
 
     def test_removal_from_both_lists_is_detected(self):
         expected = {row["id"] for row in self.rows}

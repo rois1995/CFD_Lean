@@ -1,6 +1,10 @@
 # F9 · Composable high-order Euler
 
-Proposed scope on base `613ff99af464d836fc80233e1d79e3c9beba3ca9`.
+Proposed scope on base `98f84d28d085af39997b4497ff01f4873f573c86`.
+The historical source census stays pinned to `613ff99af464d836fc80233e1d79e3c9beba3ca9`.
+The [architecture alignment](https://github.com/rois1995/CFD_Lean/pull/420)
+changes contributor rules and coverage tooling. Verify source equivalence
+with `git diff --exit-code 613ff99af464d836fc80233e1d79e3c9beba3ca9 98f84d28d085af39997b4497ff01f4873f573c86 -- CaseFile CFDLean FVMain.lean FV1DUnifiedDriver.lean FV2Main.lean`.
 See the [baseline audit](CONTRACTS-FV-EULER-HO-coverage-audit.md), the
 [result map](CONTRACTS-FV-EULER-HO-results.json), the
 [joint acceptance matrix](CONTRACTS-FV-EULER-HO-matrix.json) and the
@@ -17,7 +21,12 @@ Geometry owns stencil and quadrature data. A patch evaluates prescribed
 physical data; a discrete realization consumes the final interior
 quadrature trace. A state-providing realization delegates to the selected
 fluid transfer. A direct realization provides a single signed transfer.
-The same face iteration and scatter apply those two results. The tableau
+The same face iteration and scatter apply those two results.
+Follow the sequencing for [non-uniform 1D geometry](../roadmap/SEQUENCING.md#3-non-uniform-fixed-1d-finite-volume),
+[physical boundaries](../roadmap/SEQUENCING.md#6-boundary-condition-framework),
+[admissibility](../roadmap/SEQUENCING.md#7-positivity--admissibility-framework),
+[geometry-aware reconstruction](../roadmap/SEQUENCING.md#8-geometry-aware-multidimensional-gradients-and-reconstruction)
+and [run provenance](../roadmap/SEQUENCING.md#14-run-provenance-output-and-deterministic-reference-mode). The tableau
 composes forward visits and affine combinations using actual stage times.
 Keep precision and trace encoding outside the arithmetic-polymorphic
 interface. Preserve the accepted F6–F8 statements, binary64 operation
@@ -32,8 +41,8 @@ obligation under the applicable guards. The groups share claims and
 acceptance expectations; any compatible combination still needs an
 executed receipt.
 
-- Inventory: 613ff99af464d836fc80233e1d79e3c9beba3ca9, baseline audit and python3 .github/scripts/f9_baseline_inventory.py .
-- Cases: F9-QUADRATURE, F9-STENCIL, F9-FACE, F9-TIME, F9-RADIAL, F9-BLEND, F9-REPLAY, F9-ORDER, F9-WINDOW, F9-REFUSE-LIMITER
+- Inventory: 98f84d28d085af39997b4497ff01f4873f573c86, baseline audit on 613ff99af464d836fc80233e1d79e3c9beba3ca9 and python3 .github/scripts/f9_baseline_inventory.py . --classify and --periodic-line-provider-keys
+- Cases: F9-QUADRATURE, F9-STENCIL, F9-FACE, F9-TIME, F9-RADIAL, F9-BLEND, F9-REPLAY, F9-ORDER, F9-WINDOW, F9-LINE-PROVIDERS, F9-REFUSE-LIMITER
 - Cover: F9-QUADRATURE | Blocks/HO ReconstructionContract and concrete positive weights | reconstruct the mean and verify the nodes and effective face traces
 - Cover: F9-STENCIL | geometry supplies stencil with explicit patch closure | first and last cells, corners and oblique normals, refuse periodic wrap and missing samples
 - Cover: F9-FACE | EulerFace preparation and EulerBoundary transfer through shared assembly | swap a compatible policy, verify actual coefficient and ledger, refuse a changed transfer
@@ -43,6 +52,7 @@ executed receipt.
 - Cover: F9-REPLAY | bind actual polynomial or verified regenerating data and realized transfers | audit 1D MUSCL and WENO, refuse altered polynomial coefficient or trace word
 - Cover: F9-ORDER | shared solver on smooth and discontinuous initial data | four refinements, interior and boundary-adjacent errors, isolate space and time contributions
 - Cover: F9-WINDOW | preserve F8 window semantics and refuse the historical window on F9 | check the pinned F8 FE window and reject measurement under f9-stage-v1
+- Cover: F9-LINE-PROVIDERS | uniform, geometric, explicit widths and mapped input reach the existing uniform or explicit-width periodic Euler provider | independently check realised mesh and replay each producer and width class, reject an omitted member or wrong mesh
 - Exclude: F9-REFUSE-LIMITER | a MUSCL slope limiter requires a MUSCL slope and cannot select a WENO nonlinear weight | reject the pair at decode
 
 The generated inventory enumerates model, dimension through its geometry,
@@ -54,6 +64,35 @@ in both directions before comparing with the catalog or execution records.
 Resolve geometry-specific joint constraints before counting dispositions.
 Run the independent derivation before showing the submitted matrix to the
 reviewer and repeat against actual dispatch before acceptance.
+
+### Grouped periodic line producers
+
+The decoder and resolver distinguish uniform, geometric, explicit widths
+and mapped grading. The driver joins the last three after producing the
+realized width array. Test the implicit uniform provider once per
+reconstruction and report profile. Test each explicit producer with
+equal widths and unequal widths, with first order, MUSCL and WENO and
+the applicable report profiles. For example, geometric uses ratio one
+and a positive ratio different from one, explicit uses positive
+normalized arrays, and mapped uses the identity and a strictly
+increasing endpoint-preserving nonlinear map. The numerical and replay
+obligations of the existing geometry keys still apply. Grouping follows
+only because subsequent numerical dispatch consumes the realized widths
+rather than the generator parameter. Show that swapping a generator
+which resolves to the same widths preserves the kernel geometry and
+the applicable numerical operations.
+
+Generate the member IDs with `--periodic-line-provider-keys` from the
+schema, resolver, driver and existing numerical profile axes. Compare
+them with both the declared and executed member IDs, including when a
+member is removed from both lists while its group survives. Each
+native receipt binds the request digest, producer route, realized width
+words and mesh identity, proof mode and binary, and a verified replay.
+Check the realized widths independently and verify the equal/unequal
+classification. Reject unsupported producer fields, invalid geometry
+for each explicit producer, and reuse of a receipt for a different
+producer case. The finite-volume evidence required for acceptance uses
+the installed executable, with independent recipient checks.
 
 ## Claims and hypotheses
 
