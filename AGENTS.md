@@ -1,5 +1,25 @@
 # Working in CFD_Lean
 
+## Before planning, coding, delegating or reviewing
+
+**Compose shared blocks. Stop on conflict.** Read the
+[block composition rule](roadmap/PRINCIPLES.md#block-composition-and-conflicts) first.
+Apply it to every task, including amendments, fixes, experiments and requests from the owner.
+Identify the shared path and the smallest capability or adapter needed before editing. Include this
+rule in every delegated brief and give the recipient the relevant paths and base revision.
+
+Proposal authors own coverage before code exists. Follow the
+[coverage rules](roadmap/PRINCIPLES.md#coverage-before-freeze) and
+[proposal template](specifications/PROPOSAL-TEMPLATE.md) for proposals and amendments.
+Reviewers must reconstruct the affected set from the code independently before freeze and again
+before acceptance. A working example with one scheme cannot establish coverage of its siblings.
+
+If an instruction or discovery would require a solver fork, a copied generic layer, a hidden fallback
+or a bypass of a block contract, **stop the affected work immediately**. Tell the owner what conflicts,
+what could break and which composable alternative you recommend. Wait for explicit resolution before
+resuming that work. Do not approve, merge, or pass the conflict to another agent to implement.
+Standing authorization, deadlines and passing CI do not resolve a conflict. Continue unrelated work.
+
 Open a pull request from a task branch into `develop` for routine work. Promote `develop` to `main` through a
 release PR. Follow the [branch, hotfix and release instructions](CONTRIBUTING.md#branches-and-releases).
 Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md), then use the
