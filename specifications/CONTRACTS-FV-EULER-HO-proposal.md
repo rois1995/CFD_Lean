@@ -33,7 +33,7 @@ acceptance expectations; any compatible combination still needs an
 executed receipt.
 
 - Inventory: 613ff99af464d836fc80233e1d79e3c9beba3ca9, baseline audit and python3 .github/scripts/f9_baseline_inventory.py .
-- Cases: F9-QUADRATURE, F9-STENCIL, F9-FACE, F9-TIME, F9-RADIAL, F9-BLEND, F9-REPLAY, F9-ORDER, F9-REFUSE-LIMITER
+- Cases: F9-QUADRATURE, F9-STENCIL, F9-FACE, F9-TIME, F9-RADIAL, F9-BLEND, F9-REPLAY, F9-ORDER, F9-WINDOW, F9-REFUSE-LIMITER
 - Cover: F9-QUADRATURE | Blocks/HO ReconstructionContract and concrete positive weights | reconstruct the mean and verify the nodes and effective face traces
 - Cover: F9-STENCIL | geometry supplies stencil with explicit patch closure | first and last cells, corners and oblique normals, refuse periodic wrap and missing samples
 - Cover: F9-FACE | EulerFace preparation and EulerBoundary transfer through shared assembly | swap a compatible policy, verify actual coefficient and ledger, refuse a changed transfer
@@ -42,6 +42,7 @@ executed receipt.
 - Cover: F9-BLEND | corrected single transfer per oriented face with joint cell budget | check cancellation and positivity on several incident limited faces, reject inconsistent factors
 - Cover: F9-REPLAY | bind actual polynomial or verified regenerating data and realized transfers | audit 1D MUSCL and WENO, refuse altered polynomial coefficient or trace word
 - Cover: F9-ORDER | shared solver on smooth and discontinuous initial data | four refinements, interior and boundary-adjacent errors, isolate space and time contributions
+- Cover: F9-WINDOW | preserve F8 window semantics and refuse the historical window on F9 | check the pinned F8 FE window and reject measurement under f9-stage-v1
 - Exclude: F9-REFUSE-LIMITER | a MUSCL slope limiter requires a MUSCL slope and cannot select a WENO nonlinear weight | reject the pair at decode
 
 The generated inventory enumerates model, dimension through its geometry,
@@ -87,8 +88,8 @@ Start with `Blocks/HO/{Interfaces,ExecutedTransfers,Step,Tableau}`,
 the `EulerFace` per-face preparation. Before updating dispatch,
 bind the historical realized transfers and stage visits to the extended
 implementation, including the prescribed SV25 pressure placement.
-Identify the new bindings and amendments and record statement-level
-coverage in the paired result map before freeze.
+Use the hypotheses and planned bindings specified in the paired result
+map. A change to an accepted statement still requires an amendment.
 
 ## Acceptance checks
 
@@ -119,19 +120,21 @@ The initial joint census is reproducible with
 `python3 .github/scripts/f9_baseline_inventory.py . --proposal-keys`.
 It expands the audited geometry/branch families with the Lean scheme,
 limiter, policy and tableau selectors and the four schedule forms.
-Its 58,212 keys are joint baseline-provider combinations to implement
-under the listed guards. The count excludes duplicate first-order
-identity corrections. It is not a count of existing executions.
-Use `--classify` to attach the shared proof and acceptance obligations
-from the matrix. The omission regression removes one joint key from both
-lists and expects the independent expansion to identify both gaps.
-The CI test validates the expansion, even while the installed commands
-for F9 remain to be built. In the cumulative candidate compare each
-positive expectation against executed receipts. A receipt must bind the
-actual selector, cases and all relevant stage occurrences. Compare the
-refusal obligations separately. Before ACCEPT derive the inventory
-again from the candidate and investigate any additional or disappeared
-provider or consumer.
+Run `--classify` for the acceptance inventory. It currently expands
+to 61,872 adapter-missing keys, 56 available historical evidence
+keys, 26 premise-violated refusal keys and 28,416 F12 prerequisites.
+Availability here refers to the published historical route under
+its accepted hypotheses. Each key carries an evidence version.
+Historical F6 segments, MD64 and F7/F8 verifiers stay on their
+own routes. Refuse replacing any of those historical replays
+with F9 evidence or using one for an F9 stage. Expanding keys
+does not create proofs or tests. The CI check deletes an actual
+refusal key together from the declared catalog and executed refusal
+IDs, and expects the independent source inventory to detect both
+gaps. Run the same check for positive keys when binding the real
+installed evidence. Before ACCEPT derive the inventory again
+from the actual candidate and investigate any additional or
+disappeared provider or consumer.
 
 ### Joint guards and disposition rules
 
@@ -165,9 +168,13 @@ provider or consumer.
   for a sheared chart where the required moments hold. A cell layout
   without the required chart or a uniquely determined admissible
   stencil must be refused for that reconstruction. Keep general
-  indexed geometry on its valid first-order or geometric MUSCL route.
-  A new general nonstructured WENO method needs its own F12
-  specification. No automatic WENO-to-first fallback is permitted on
+  indexed geometry on its valid first-order route. For triangular and
+  nonaffine polygonal copy-owner cells preserve the historical first-order
+  execution and use F12 for a new nonstructured reconstruction provider.
+  Physical F8 closures on those shapes need the F12 geometry adapter.
+  For structured rectangles or sheared quadrilaterals meeting the
+  required chart or geometric stencil hypotheses, the corresponding
+  MUSCL and WENO adapters remain in F9. No automatic WENO-to-first fallback is permitted on
   missing stencil inputs.
 - Direct wall and open branches do not consume a two-state Euler face
   selector. An interior or state-based boundary face uses the requested

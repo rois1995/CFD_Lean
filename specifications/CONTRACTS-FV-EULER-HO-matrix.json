@@ -2,32 +2,83 @@
   "schema_version": 1,
   "status": "proposed",
   "baseline": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
-  "key_fields": ["model", "geometry", "branch", "flux", "reconstruction", "limiter", "correction", "speed", "tableau", "schedule"],
-  "default_disposition": "implement-under-guards",
+  "key_fields": [
+    "model",
+    "geometry",
+    "shape",
+    "branch",
+    "flux",
+    "reconstruction",
+    "limiter",
+    "correction",
+    "speed",
+    "tableau",
+    "schedule",
+    "evidence"
+  ],
   "required": {
     "always": {
-      "claims": ["F9-FACE", "F9-TIME", "F9-REPLAY"],
-      "controls": ["realized-transfer", "stage-clock", "changed-trace-word"]
+      "claims": [
+        "F9-FACE",
+        "F9-TIME",
+        "F9-REPLAY"
+      ],
+      "controls": [
+        "realized-transfer",
+        "stage-clock",
+        "changed-trace-word"
+      ]
     },
     "reconstruction:muscl": {
-      "claims": ["F9-STENCIL", "F9-QUADRATURE"],
-      "controls": ["mean-and-face-polynomial", "effective-slope", "insufficient-stencil"]
+      "claims": [
+        "F9-STENCIL",
+        "F9-QUADRATURE"
+      ],
+      "controls": [
+        "mean-and-face-polynomial",
+        "effective-slope",
+        "insufficient-stencil"
+      ]
     },
     "reconstruction:weno-js5": {
-      "claims": ["F9-STENCIL", "F9-QUADRATURE"],
-      "controls": ["mean-and-face-polynomial", "interior-sample", "bad-moment", "insufficient-stencil"]
+      "claims": [
+        "F9-STENCIL",
+        "F9-QUADRATURE"
+      ],
+      "controls": [
+        "mean-and-face-polynomial",
+        "interior-sample",
+        "bad-moment",
+        "insufficient-stencil"
+      ]
     },
     "correction:epo": {
-      "claims": ["F9-RADIAL"],
-      "controls": ["active-radial-factor", "mean-over-budget"]
+      "claims": [
+        "F9-RADIAL"
+      ],
+      "controls": [
+        "active-radial-factor",
+        "mean-over-budget"
+      ]
     },
     "correction:check": {
-      "claims": ["F9-QUADRATURE", "F9-REPLAY"],
-      "controls": ["raw-euler-check-refuses", "historic-check-word-parity"]
+      "claims": [
+        "F9-QUADRATURE",
+        "F9-REPLAY"
+      ],
+      "controls": [
+        "raw-euler-check-refuses",
+        "historic-check-word-parity"
+      ]
     },
     "correction:blend": {
-      "claims": ["F9-BLEND"],
-      "controls": ["shared-face-factor", "simultaneous-cell-budget"]
+      "claims": [
+        "F9-BLEND"
+      ],
+      "controls": [
+        "shared-face-factor",
+        "simultaneous-cell-budget"
+      ]
     }
   },
   "boundary_contracts": {
@@ -43,20 +94,68 @@
     "supersonic-outflow": "direct-owner-outflow"
   },
   "refusals": {
-    "F9-REFUSE-LIMITER": ["weno-with-muscl-limiter", "first-order-with-muscl-limiter"],
-    "F9-STENCIL": ["periodic-wrap-at-patch", "insufficient-stencil", "missing-moment-witness", "invalid-affine-chart"],
-    "F9-FACE": ["invalid-wave-domain", "sonic-or-stagnant-open", "nonpositive-reflected-pressure", "outlet-pressure-in-energy", "changed-coefficient"],
-    "F9-TIME": ["adaptive-step-count", "changed-stage-time", "stage-cfl-exceeded"],
-    "F9-REPLAY": ["wrong-branch", "wrong-binary", "wrong-mesh", "unknown-fallback", "incorrect-window-radius"],
-    "F9-BLEND": ["mismatched-shared-factor", "simultaneous-overdraw"],
-    "F9-RADIAL": ["mean-over-budget", "altered-interior-sample", "altered-coefficient"]
+    "F9-REFUSE-LIMITER": [
+      "weno-with-muscl-limiter",
+      "first-order-with-muscl-limiter"
+    ],
+    "F9-STENCIL": [
+      "periodic-wrap-at-patch",
+      "insufficient-stencil",
+      "missing-moment-witness",
+      "invalid-affine-chart"
+    ],
+    "F9-FACE": [
+      "invalid-wave-domain",
+      "sonic-or-stagnant-open",
+      "nonpositive-reflected-pressure",
+      "outlet-pressure-in-energy",
+      "changed-coefficient"
+    ],
+    "F9-TIME": [
+      "adaptive-step-count",
+      "changed-stage-time",
+      "stage-cfl-exceeded"
+    ],
+    "F9-REPLAY": [
+      "wrong-branch",
+      "wrong-binary",
+      "wrong-mesh",
+      "unknown-fallback"
+    ],
+    "F9-BLEND": [
+      "mismatched-shared-factor",
+      "simultaneous-overdraw"
+    ],
+    "F9-RADIAL": [
+      "mean-over-budget",
+      "altered-interior-sample",
+      "altered-coefficient"
+    ],
+    "F9-WINDOW": [
+      "historical-window-on-f9-path"
+    ]
   },
   "deferred_providers": {
-    "F10": ["new Euler HLL and relaxation transfer", "Euler entropy-conservative and sign-compatible dissipative transfers"],
-    "F11": ["relaxation Runge-Kutta", "SSP multistep and its restart history"],
-    "F12": ["triangular and median-dual high-order geometry views", "new geometric stencils"],
-    "F13": ["unified cumulative arithmetic and boundary error report"],
-    "F14": ["NACA benchmark geometry and output functionals"],
-    "F15": ["continuum reconstruction and PDE estimators"]
+    "F10": [
+      "new Euler HLL and relaxation transfer",
+      "Euler entropy-conservative and sign-compatible dissipative transfers"
+    ],
+    "F11": [
+      "relaxation Runge-Kutta",
+      "SSP multistep and its restart history"
+    ],
+    "F12": [
+      "triangular and median-dual high-order geometry views",
+      "new geometric stencils"
+    ],
+    "F13": [
+      "unified cumulative arithmetic and boundary error report"
+    ],
+    "F14": [
+      "NACA benchmark geometry and output functionals"
+    ],
+    "F15": [
+      "continuum reconstruction and PDE estimators"
+    ]
   }
 }

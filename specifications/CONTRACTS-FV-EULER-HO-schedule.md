@@ -49,8 +49,8 @@ after F11 and F13 using the actual per-stage, per-case and packaging
 measurements. If a scientific or architecture minimum remains open,
 update the forecast and preserve the original acceptance obligations.
 
-For F9 CI planning, 58,212 executions at a hypothetical 1–10 seconds
-each would use about 16–162 core-hours plus boot/build and uploads.
+For F9 CI planning, 61,872 new executions at a hypothetical 1–10 seconds
+each would use about 17–172 core-hours plus boot/build and uploads.
 That calculation is a sensitivity check, not a measured cost.
 Measure separate solve/replay costs on the minimal installed matrix
 before selecting shard counts. Do not apply a constant-per-row

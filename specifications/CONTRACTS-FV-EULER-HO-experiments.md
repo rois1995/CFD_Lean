@@ -38,44 +38,95 @@ with their Shu–Osher weights and the convex entropy gaps of affine
 combinations. Report exact-real identities, verified inequalities and
 floating-point observations under separate statuses.
 
-For the local budget, use one entropy transfer for each integrated
-interior face, `G = ((v_left+v_right)/2) . F -
-(psi_left+psi_right)/2`, with the same area convention as `F`.
-Use the owning mean expression from `B` on exterior faces. Inventory
-`G` once and use opposite incidence signs on an interior face.
-The starting mean-level budget for a proposed stage is the sum of
-the old nodal entropy and a signed transfer allowance, with the
-volume factor explicit. For a stage certified only by the F8
-generalized identity, the allowance includes the independently
-enclosed temporal remainder for that cell. If an EPO local theorem
-applies, it may supply a stronger allowance under its checked
-hypotheses and with the transferred entropy flux identified. In either
-case certify the inequality on the actual proposed mean before
-testing the reconstructed nodal entropy. In the measured and
-certified reports include every term of the allowance, and retain
-positive upper bounds, including any positive temporal remainder.
+## EPO sample rule and mean budget
 
-For EPO certify the underlying mean budget first. Given corrected mean
-`m`, samples with weighted mean `m` and current entropy target `E`,
-search for the largest accepted dyadic trial on the ray
-`m + theta (sample - m)` by bracketed trial and verification. Use
-`theta = 1` unchanged when admissible, then bisect at most 24 times
-from an accepted zero endpoint. Require the candidate to meet the
-same positivity, entropy and local oscillation interval obligations at
-every used node. For the oscillation control, use each conservative
-coordinate separately. In a cell use the hull of the mean and
-the valid owner-side stencil means. Pad each end by the largest
-absolute centered second difference of that coordinate on an admitted
-stencil line, using local affine-exact width rescaling on graded data.
-Use zero padding if there is no such triple. Keep external physical
-transfer data separate from this stencil. Record the hull, padding and
-active constraints. This is a local nodal range bound, with no claim
-of updated-mean TVD or of a general order theorem. Label the factor and failed obligations including
-a trial that straddles a threshold. The 24-trial cap resolves changes
-in a dimensionless factor to at most `2^-24` for a monotone bracket.
-The right endpoint is an upper comparison only when monotonicity has
-been proved. Reject an infeasible mean for which no conservative repair
-has a witness.
+Use the raw conserved sample group before any legacy fallback, including
+the side-wide Cartesian WENO replacement. The blend's high-order
+candidate also uses the raw group. A legacy fallback run retains its own
+dispatch and is a comparison case, with no transfer of the EPO proof.
+Reject nonfinite samples. In the admissible-domain check require a
+feasible strict mean and find a common factor about that mean before
+using samples in a transfer.
+
+| Dimension and method | Locations and normalized cell weights |
+| --- | --- |
+| 1D MUSCL | Endpoints of the cell with weights 1/2, 1/2. |
+| 1D WENO | Endpoints and center with weights 1/6, 2/3, 1/6. Before correction the center is `(6*m-left-right)/4`, the value fixed by mean reproduction. |
+| 2D MUSCL | The midpoints of the four oriented sides, each with weight 1/4. The two line means together reproduce the cell mean with direction weights 1/2 each. |
+| 2D WENO | For each direction use three transverse Gauss nodes at reference coordinates `-sqrt(3/5)/2, 0, sqrt(3/5)/2`, with weights 5/18, 4/9, 5/18. Along each such line use the 1D WENO Lobatto triplet, with center derived using that line mean. Multiply the transverse and line weights by 1/2 for the direction. At each face sample evaluate its actual patch data at its point and time. |
+
+Use the accepted BLK-HO constructions `PeriodicSamples`,
+`CartesianSamples` and `lobattoMiddle`. In a graded line, use physical
+cell edges and centroid with the same normalized local weights and prove
+the width-dependent stencil moments. On an admissible affine chart
+transport the coordinates and use the exact Jacobian separately in the
+volume and face measures. For a different geometry, the same method is
+available only with proved moments and nonnegative weights. Validate
+mean reproduction before assigning the weights to the actual emitted
+samples. A derived Lobatto center is a quadrature value, with no claim
+that legacy WENO endpoint values define a unique continuum polynomial.
+For the 1D polynomial receipt construct the degree-at-most-two interpolant
+through the triplet on reference coordinates -1/2, 0, 1/2. Verify its
+cell mean and both realized faces, including after correction. Use the
+analogous affine interpolation for MUSCL.
+
+Use the actual subcell guard
+`dt * sum_{occ at j}(multiplier_occ * rate_occ) <= V * omega_j`,
+with positive weights for the used samples, oriented area in the rates,
+and auxiliary occurrences included. For a unit-normal 1D endpoint
+with two Rusanov split contributions bounded by alpha/2 each, this
+is `dt*alpha/dx <= omega_end`, with omega_end 1/2 or 1/6.
+For each oriented direction in 2D it is the line guard with the allocated
+direction weight 1/2 and the transverse factor on both volume and
+transfer sides. Use the full subcell formula on a sheared chart or
+whenever the rates differ. The smallest endpoint sample weight on
+the 2D WENO rule is 5/216. The nominal planner CFL is provisional
+and the actual subcell condition overrides it before considering
+an accepted forward stage. At direct laws check the contribution
+with a valid one-sided witness or verify the actual updated mean,
+explicitly as checked-stage evidence without that subcell theorem.
+
+For the local entropy budget use a single mean-level Tadmor
+entropy transfer for each integrated interior face,
+`G = ((v_left+v_right)/2) . F - (psi_left+psi_right)/2`.
+Use the owning mean expression from `B` on exterior faces. Inventory
+`G` once with opposite signs at the two interior occurrences.
+Let `A_i = sum_j omega_j eta(U_ij)` from the exact selected old samples,
+and `B_i = A_i - dt/V_i sum_f epsilon_if G_f + C_i`.
+The two-state subcell proof uses `C_i=0` only if each sample has
+the weak EPO entropy inequality under its rate and CFL, and the sample
+entropy fluxes sum to the same integrated `G`. If this bridge is
+absent, use only the directly checked allowance. Set
+`C_i = (R_i + max(0,Q_i))/V_i` for that allowance, where
+`R_i` is the cell Bregman remainder times volume and
+`Q_i = V_i v_i.(U_i^+-U_i) + dt sum_f epsilon_if G_f`.
+Compute its outward upper bound and retain the positive excess as an
+explicit part of the mean budget. This establishes a checked budget
+with reported temporal and spatial defects. It is not a no-increase
+claim. If neither budget can be verified, the stage refuses its
+requested guarantee. Never report the subcell proof for the direct
+allowance.
+
+From the actual updated mean `m_i`, a mean-reproducing reconstruction,
+and `B_i` fixed before testing candidates, check `eta(m_i) <= B_i`.
+For a feasible mean take trial samples `m_i + theta*(U_ij-m_i)`.
+Require every node to pass the domain and local coordinate range
+constraints, and require the **one weighted entropy sum**
+`sum_j omega_j eta(U_ij(theta)) <= B_i`. Do not impose that entropy
+bound on individual nodes. Test theta=1 first and preserve the original
+arithmetic when it passes. Otherwise maintain an accepted lower endpoint
+and bisect at most 24 times, retaining the lower factor. Convexity
+and both endpoint constraints justify the feasible interval; an
+inconclusive enclosure does not justify moving the accepted endpoint.
+Record the deficit `J_i=A_i-eta(mean_i)` before and after the
+correction and separate the raw rejected trial.
+For the local coordinate oscillation bound use the hull of the mean
+and the valid owner-side stencil means, padded each way by the largest
+absolute centered second difference on a valid stencil line (using
+local width rescaling). Use zero padding if there is no such triple.
+This tests nodal range and does not claim updated-mean TVD.
+An infeasible mean is refused unless a conservative repair with a
+separate accepted witness is supplied.
 
 For blending, build an admissible low-order complete update and the
 candidate high transfer. Try all high transfers first. If that trial
@@ -107,7 +158,7 @@ not imply that the low-order open-domain entropy decreases.
 | Suite | Frozen inputs and observations |
 | --- | --- |
 | Small signed controls | Gamma 1.5, pressure 1, density 1 and 5/4, owner and neighbor normal velocity 1/4. Use dyadic widths and the existing F8 channel, oblique wall and boundary-switch geometries. Use the existing F8 face oracle for all four open branches, plus independent recomputation at distinct owner mean and trace. Keep Euler 1D transverse momentum exactly zero. |
-| Smooth moving contact | On a unit line or square, density `1+sin(2*pi*(x-u*t))/8`, pressure 1, normal speed `u=1/4`, transverse speed zero. Integrate the density over each cell analytically to initialize and to form the independent exact average. Use the corresponding conservative momentum and energy. On a bounded line prescribe the exact exterior field for far-field. In 2D use exact exterior fields on the normal sides and pressure slip walls on the tangent sides. Check interior and the first two layers next to physical boundaries separately. |
+| Smooth moving contact | On a unit line or square, density `1+sin(2*pi*(x-u*t))/8`, pressure 1, velocity `u=1/4`. In 2D take `1+sin(2*pi*(x+y-(u+v)*t))/8` with `u=v=1/4` and all active sides exact far-field or periodic. Integrate the density over each cell analytically to initialize and to form the independent exact average. Use the corresponding conservative momentum and energy and select van Leer for the MUSCL order witness. Use pressure slip walls in the separate tangent-flow control. Check interior and the first two layers next to physical boundaries separately. |
 | Existing discontinuous inputs | Use the complete tagged F6 moving-shock fixture and the tagged shock-tube and contact initial states at their original gas constants and physical data. Keep the original tagged controls unchanged; use copies of the input fields for F9. Also use a 64-cell pressure/density jump, left `(rho,u,p)=(1,0,1)`, right `(2^-12,0,2^-12)`, jump at 1/2, gamma 1.5. Expose active factors and refusal reasons. |
 | Vortex | Use the frozen F8 vortex centre, strength, gas constant, exact exterior evaluator and ambient exterior policy. Treat refinement and transport as measured. Retain the uniform-state check and the original F8 positive and negative cases. |
 | Tagged regressions | Execute the 59 F6, 44 F7 and 54 F8 installed rows at the applicable integration or release level according to R3. Check native-word equality for preserved selections when step, input and binary64 arithmetic agree. |
@@ -127,18 +178,19 @@ use powers of two for prescribed dt after rounding the admissible
 trial step down. For legacy and explicit schedule substitutions
 keep their existing time control and record actual time.
 
-For the smooth required witness in each dimension and reconstruction,
-require decreasing resolved finest-three residual errors and an observed
-slope of at least 1.75 for MUSCL and 3.5 for WENO. These thresholds
+Require one smooth witness per dimension, reconstruction and correction.
+Require decreasing resolved finest-three residual errors and an observed
+interior slope of at least 1.75 for MUSCL and 3.5 for WENO. On
+boundary-adjacent cells require at least 1.5 for MUSCL and 3.0
+for WENO, allowing the one-sided closure to lose at most the
+explicitly budgeted rate relative to the interior acceptance threshold. These thresholds
 discriminate first-order degradation and leave margin below nominal
 second and fifth order at these mesh sizes. Also require an effective
 transfer different from first order at more than 90 percent of interior
 faces on that witness, using all interior faces as the denominator
 and the face-comparison tolerance to count a changed transfer. This avoids winning the slope test
-with mostly first-order updates. Report the boundary-adjacent rates
-independently. Any loss on an applicable boundary case requires a
-documented first failing stage and justification in the acceptance
-report. Do not silently relax the threshold. On shock, contact and
+with mostly first-order updates. A failure of either predeclared slope or active-transfer criterion
+leaves the required witness open. Report the first failing stage. Do not silently relax the threshold. On shock, contact and
 vortex cases compare the method and correction data, component budgets
 and peak density/pressure margins without imposing a smooth-solution rate.
 
@@ -167,7 +219,7 @@ Pin the final shard count and replay cost bound using a production
 pilot before accepting the implemented matrix. Never remove a tuple
 or reduce a scientific threshold to meet a queue or budget.
 
-The 58,212 keys specify conditional obligations and are not an execution
+The 61,872 adapter obligations specify conditional obligations and are not an execution
 time estimate. The audited baseline has 32 physical selectors across
 its two public mesh routes. Product cost estimates must include setup,
 stage/quadrature counts and crossover with run grouping. The large
@@ -176,3 +228,13 @@ ratio alone unsuitable. The independently reviewed proposal should
 use the short cases to separate dispatch cost, and the long runs to
 measure replay costs. Report any resource ceiling as a blocked
 acceptance obligation.
+
+For every EPO versus blend comparison include the C5-style global
+fallback on the **same mean entropy functional and signed transfer
+budget**. Port only the fallback decision pattern, without reusing the
+Burgers entropy theorem on Euler. Report both cases' degradation counts
+and high-order transfer activity. Separately report raw and corrected
+J, signed interior dissipation, outgoing patch entropy, wall clock,
+peak RSS, verification precision, number of cells by effective order and
+the first reason for fallback or refusal. Keep numerical values even
+when a run is inconclusive.

@@ -87,36 +87,57 @@ def proposed_keys(root):
     speeds = ["legacy", *names(speed, "SpeedPolicy.name", "structure Route")]
     if len(speeds) != len(set(speeds)) or len(speeds) < 2:
         raise ValueError("unrecognized speed selector")
+    planar = (root / "CaseFile/Planar.lean").read_text()
+    indexed = (root / "CaseFile/Indexed.lean").read_text()
+    physical = (root / "CFDLean/Exec/FV/Contracts/EulerBoundary/PhysicalCase.lean").read_text()
+    runtime = (root / "FV2Main.lean").read_text()
+    for source, anchors in [
+        (planar, ('["periodic-2d"]', '["kind", "cells", "shear"]')),
+        (indexed, ('["indexed-2d"]', "def copyOwner", '"fixed"', '"dt"')),
+        (physical, ('fitSize 4 records.cells', '"bounded-1d"', '"fixed"', '"dt"')),
+        (runtime, ('indexedEulerRun', 'periodicRun')),
+        (schema, ('["rusanov", "hll"]', 'flux selection is only available for Burgers',
+                  '["fixed", "adaptive"]', 'steps is only allowed with the fixed policy',
+                  '.finalTime', '.eulerCheck')),
+    ]:
+        if any(anchor not in source for anchor in anchors):
+            raise ValueError(f"baseline provider requires re-audit: {anchors}")
+    # High-order and physical routes share the numerical operator. A
+    # shape that needs a new nonstructured reconstruction is a future
+    # provider even if the historical decoder accepts the first order.
+    line = tuple(sorted({r["branch"] for r in historical if r["geometry"] == "bounded-1d"}))
+    quad = tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"}))
     geometries = {
-        "periodic-line": ("periodic",),
-        "periodic-line-equal-widths": ("periodic",),
-        "periodic-line-graded": ("periodic",),
-        "periodic-cartesian": ("periodic",),
-        # Planar.decode2 exposes shear for other models; that route supplies
-        # geometry to audit for Euler independently of its current gate.
-        "periodic-sheared": ("periodic",),
-        "indexed-copy-owner": ("copy-owner",),
-        "bounded-1d": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "bounded-1d"})),
-        "bounded-1d-graded": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "bounded-1d"})),
-        "indexed-rectangular": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"})),
-        "indexed-sheared": tuple(sorted({r["branch"] for r in historical if r["geometry"] == "indexed-2d"})),
+        "periodic-line": ("segment", ("periodic",)),
+        "periodic-line-equal-widths": ("segment", ("periodic",)),
+        "periodic-line-graded": ("segment", ("periodic",)),
+        "periodic-cartesian": ("rectangle", ("periodic",)),
+        "periodic-sheared": ("sheared-quad", ("periodic",)),
+        "indexed-copy-owner-rectangular": ("rectangle", ("copy-owner",)),
+        "indexed-copy-owner-sheared": ("sheared-quad", ("copy-owner",)),
+        "indexed-copy-owner-triangular": ("triangle", ("copy-owner",)),
+        "indexed-copy-owner-nonaffine": ("nonaffine-polygon", ("copy-owner",)),
+        "bounded-1d": ("segment", line),
+        "bounded-1d-graded": ("segment", line),
+        "indexed-rectangular": ("rectangle", quad),
+        "indexed-sheared": ("sheared-quad", quad),
+        "indexed-triangular": ("triangle", quad),
+        "indexed-nonaffine": ("nonaffine-polygon", quad),
     }
-    # Schema.decodeTime supports the three CFL schedules. decodePhysical
-    # additionally supplies its prescribed step, also present in indexed.
-    times = ("cfl-fixed-steps", "cfl-fixed-final", "cfl-adaptive-final")
+    times = ("cfl-fixed-steps", "cfl-fixed-final", "cfl-adaptive-final", "fixed-dt")
+
     keys = set()
-    for geometry, branches in geometries.items():
-        fixed_dt = geometry.startswith(("bounded", "indexed"))
+    for geometry, (shape, branches) in geometries.items():
         for branch, scheme, policy, method, schedule in product(
-            branches, schemes, speeds, methods, (*times, "fixed-dt") if fixed_dt else times
+            branches, schemes, speeds, methods, times
         ):
             choices = limiters if scheme == "muscl" else ("na",)
             # With first-order traces radial scaling is the identity and
             # blending has no high-order transfer. Count the baseline once.
             corrections = ("legacy",) if scheme == "first-order" else ("epo", "blend", "check", "legacy")
             for limiter, correction in product(choices, corrections):
-                keys.add(".".join(("euler", geometry, branch, "rusanov", scheme,
-                                  limiter, correction, policy, method, schedule)))
+                keys.add(".".join(("euler", geometry, shape, branch, "rusanov", scheme,
+                                  limiter, correction, policy, method, schedule, "f9-stage-v1")))
     return keys
 
 
@@ -129,8 +150,38 @@ def unaccounted(expected, declared, checked):
     }
 
 
+def historical_evidence_keys(root):
+    """Fixed evidence routes inherited from the accepted decoder/driver bindings."""
+    baseline = derive(root)["f8_selector_cases"]
+    for row in baseline:
+        yield (".".join(("f8-v1", row["id"])), "available", ())
+    for geometry, method, speed in product(
+        ("periodic-line", "periodic-cartesian"), ("fe", "ssprk3"), ("endpoints", "wave-bound", "greedy")
+    ):
+        yield (f"f7-v1.{geometry}.{method}.{speed}", "available", ())
+    for geometry, method in product(
+        ("periodic-line", "periodic-cartesian"), ("first-order", "muscl-vanleer", "weno-js5")
+    ):
+        for evidence in ("f6-segments", "md64"):
+            yield (f"{evidence}.{geometry}.{method}.ssprk3", "available", ())
+    for evidence in ("f8-v1", "f7-v1", "f6-segments", "md64"):
+        yield (f"{evidence}.f9-stage-v1", "premise-violated", ("wrong-replay-contract",))
+
+
+def refusal_keys(root):
+    schema = (root / "CaseFile/Schema.lean").read_text()
+    spellings, = re.findall(r'^def limiters : List String := \[([^]]+)\]', schema, re.M)
+    for scheme, limiter in product(("first-order", "weno-js5"), re.findall(r'"([^"]+)"', spellings)):
+        yield (f"f9-stage-v1.{scheme}.muscl-limiter.{limiter}", "F9-REFUSE-LIMITER")
+    for mode in ("epo", "blend", "check"):
+        for control in ("insufficient-stencil", "unmatched-geometry-moment"):
+            yield (f"f9-stage-v1.{mode}.{control}", "F9-STENCIL")
+    yield ("f9-stage-v1.adaptive.steps", "F9-TIME")
+    yield ("f9-stage-v1.f8-window", "F9-WINDOW")
+
+
 def classified(root, matrix):
-    """Expand group obligations using the audited axes, not a declared ID list."""
+    """Expand group obligations using audited axes, independently of coverage rows."""
     fields = matrix["key_fields"]
     required = matrix["required"]
     branches = matrix["boundary_contracts"]
@@ -143,10 +194,34 @@ def classified(root, matrix):
         seen_tags.update(selected)
         claims = sorted({claim for tag in selected for claim in required[tag]["claims"]})
         controls = sorted({control for tag in selected for control in required[tag]["controls"]})
-        yield {"id": key, "disposition": matrix["default_disposition"], "boundary": boundary,
-               "claims": claims, "controls": controls}
+        disposition = "adapter-missing"
+        prerequisite = None
+        if configuration["shape"] in {"triangle", "nonaffine-polygon"} and (
+            configuration["branch"] != "copy-owner" or configuration["reconstruction"] != "first-order"
+        ):
+            disposition = "prerequisite"
+            prerequisite = "F12"
+            controls.append("reject-unavailable-geometry-provider")
+        yield {"id": key, "disposition": disposition, "prerequisite": prerequisite,
+               "boundary": boundary, "claims": claims, "controls": controls}
     if set(required) - seen_tags:
         raise ValueError(f"unmatched coverage rules: {set(required) - seen_tags}")
+    for key, disposition, controls in historical_evidence_keys(root):
+        yield {"id": key, "disposition": disposition, "claims": ["F9-REPLAY"], "controls": controls}
+    for key, claim in refusal_keys(root):
+        yield {"id": key, "disposition": "premise-violated", "claims": [claim], "controls": [key]}
+
+
+def coverage_gaps(root, positive_checks, refusal_checks, declared):
+    """Compare independently expanded provider obligations to separately supplied sets."""
+    expected = proposed_keys(root)
+    expected.update(key for key, _, _ in historical_evidence_keys(root))
+    expected.update(key for key, _ in refusal_keys(root))
+    required_refusals = {key for key, _ in refusal_keys(root)}
+    required_refusals.update(key for key, level, _ in historical_evidence_keys(root) if level == "premise-violated")
+    return unaccounted(expected, declared, positive_checks | refusal_checks) | {
+        "refusal_checks": sorted(required_refusals - refusal_checks)
+    }
 
 
 if __name__ == "__main__":

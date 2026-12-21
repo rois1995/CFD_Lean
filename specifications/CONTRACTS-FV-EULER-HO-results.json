@@ -1,5 +1,5 @@
 {
-  "status": "draft-obligations",
+  "status": "proposed",
   "baseline": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
   "results": [
     {
@@ -7,7 +7,7 @@
       "stage": "9A",
       "level": "exact-real",
       "claim": "Nonnegative weights with sum one reproduce the actual cell mean and agree with every used oriented sample. On admissible states their entropy average bounds the entropy of the mean.",
-      "source": "EPO \u00a7\u00a73, 5 and CAD",
+      "source": "EPO Prop. 3.5, Assumptions 3.7\u20133.8, Thm. 8.4; BLK-HO CartesianSamples",
       "reuses": "ReconstructionContract; chain_reconstructionContract",
       "open_obligation": "Verify the moment identities and sample equality for actual uniform, graded and boundary closures.",
       "declarations": [],
@@ -18,14 +18,26 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "For all valid cells and all finite raw samples of the selected rule, the exact weights are nonnegative, their sum is one and their weighted state is the supplied mean; selected face samples match. Jensen then applies when all samples are in the convex Euler domain.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.quadrature_mean"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "ReconstructionContract; PeriodicSamples; CartesianSamples",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-STENCIL",
       "stage": "9A",
       "level": "exact-real refinement",
       "claim": "On valid geometry and sufficient nonperiodic stencil data each selected trace is the reconstruction at its physical quadrature node.",
-      "source": "BLK-HO and F8 geometry",
+      "source": "BLK-HO ExecutedTransfers; F8-GEOMETRY",
       "reuses": "FaceQuadrature; CheckedGeometry",
       "open_obligation": "Prove admissible stencil incidences and owner-only sampling, preserving periodic arithmetic.",
       "declarations": [],
@@ -36,14 +48,26 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "For every admitted patch quadrature point and valid stencil with the required moments and oriented geometry, its selected raw trace equals the declared reconstructed sample at the actual stage time.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.selected_trace_refines"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "FaceQuadrature; CheckedGeometry; reconstructedTransfer_gauss",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-FACE",
       "stage": "9A",
       "level": "checked exact-real reference stage",
       "claim": "The realized transfer and rate use the same coefficient and oriented geometry. A prescribed boundary transfer contributes once to the owning cell.",
-      "source": "EPO Theorem 3.3; F7-PHI; F8-OPEN",
+      "source": "EPO Thm. 3.3 only for a valid two-state pair; F8-WALL and F8-OPEN for direct laws",
       "reuses": "FluxContract; ReferenceForward",
       "open_obligation": "Supply a rate-specific partition or update witness and bind the actual final transfers to the ledger.",
       "declarations": [],
@@ -54,14 +78,26 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "For every visit with valid owner and neighbor or valid boundary realization, ordered scatter uses the same oriented applied transfer and rate as the recorded face event. A one-sided subcell admissibility consequence additionally requires the rate-specific split, subcell geometry and sample CFL. Direct laws use a resolved patch and outward transfer, with a separate final-mean check unless a one-sided witness is exhibited.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.applied_transfer_refines"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "FluxContract; ReferenceForward; physicalFE_entropy_budget",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-TIME",
       "stage": "9B",
       "level": "exact-real",
       "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
-      "source": "EPO \u00a77; F8-COMPONENTS; F8-ENTROPY",
+      "source": "EPO Thm. 7.2; F8-COMPONENTS and F8-ENTROPY",
       "reuses": "runTableau; ssprk2Tableau; StageSafety",
       "open_obligation": "Bind SSPRK2 as well as FE/SSPRK3 and give the admissible schedule and retry semantics.",
       "declarations": [],
@@ -72,14 +108,26 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "For every ordered legal tableau with all performed FE visits admissible, valid stage clocks and coefficients, the component balance telescopes with actual SSP weights and the signed entropy inequality includes the convex affine-combination terms.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ssprk_signed_balance"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "runTableau; ssprk2Tableau; StageSafety",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-RADIAL",
       "stage": "9B",
       "level": "exact-real",
       "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
-      "source": "EPO \u00a7\u00a75\u20137",
+      "source": "EPO Assumption 3.7 and Props. 5.4\u20135.5",
       "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
       "open_obligation": "Separate nodal entropy from the mean-level budget and bind positivity, factor selection and all sample checks.",
       "declarations": [],
@@ -90,14 +138,26 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "For all strict feasible means, nonnegative normalized mean-reproducing weights, and theta in [0,1], applying the same factor preserves the mean. Domain and range tests apply pointwise; the weighted entropy sum must satisfy the fixed B_i under the chosen checked allowance.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "ReconstructionSamples; HighOrderNative.Policy.scale",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-BLEND",
       "stage": "9C",
       "level": "exact-real",
       "claim": "A common face factor applied to low and high transfers preserves oriented balance. Admissibility and the claimed entropy budget follow from the complete accepted cell update.",
-      "source": "F8-COMPONENTS; C5",
+      "source": "F8-COMPONENTS; C5 comparison only",
       "reuses": "advanceFromTransfers; oriented scatter",
       "open_obligation": "Prove the simultaneous correction contract; add final admissibility and signed entropy checks.",
       "declarations": [],
@@ -108,7 +168,19 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "All low and high transfers share oriented incidences. Factors in [0,1] are shared by both incident cells and the applied boundary contribution appears once. For all cells, certified final-update tests establish admissibility and the chosen local budget after all incident corrections.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.blended_advance_signed_balance"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "advanceFromTransfers; oriented scatter",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-REPLAY",
@@ -126,14 +198,26 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words.",
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "Segments; F8Driver.verifyBoundaryRun_sound",
+      "exact_real": "Conditional theorem with the explicit hypotheses.",
+      "native_binary64": "Replay recomputes/checks the performed stage evidence on finite decoded words with outward intervals at at most 1024 bits. Does not extend an exact-real theorem to an entire machine trajectory."
     },
     {
       "id": "F9-ORDER",
       "stage": "9D",
       "level": "measured",
       "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
-      "source": "LIU Table 2; EPO \u00a77",
+      "source": "LIU observation 3.25 and Table 2; EPO Thm. 7.2",
       "reuses": "Installed acceptance harnesses",
       "open_obligation": "Freeze case data and thresholds, and verify that the high-order operation is active in the smooth run.",
       "declarations": [],
@@ -144,14 +228,24 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "Frozen test family, four refinements, exact manufactured averages and common time. Compare numerical errors and active method with the prospective rates.",
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "Installed acceptance harnesses",
+      "exact_real": "No new Lean theorem claimed.",
+      "native_binary64": "Measured installed convergence only."
     },
     {
       "id": "F9-REFUSE-LIMITER",
       "stage": "9D",
       "level": "executable refusal",
       "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight.",
-      "source": "Schema.decodeScheme",
+      "source": "CaseFile.Schema.decodeScheme",
       "reuses": "decodeScheme",
       "open_obligation": "Show refusal before stage execution and preserve the historical spelling and MC alias.",
       "declarations": [],
@@ -162,7 +256,42 @@
         11,
         14,
         18
-      ]
+      ],
+      "hypotheses": "WENO or first-order with a MUSCL-only slope selector is outside the decode contract and refused before execution.",
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "decodeScheme",
+      "exact_real": "No new Lean theorem claimed.",
+      "native_binary64": "Installed configuration and legacy regression refusal."
+    },
+    {
+      "id": "F9-WINDOW",
+      "stage": "9D",
+      "claim": "Historical window scope is preserved and refused on F9.",
+      "level": "executable refusal",
+      "open_obligation": "Regress the F8 window and refuse it on the versioned F9 route.",
+      "declarations": [],
+      "principles": [
+        6,
+        9,
+        10,
+        14
+      ],
+      "source": "F8-WINDOW historical contract",
+      "hypotheses": "F8 numerical dependency evidence is limited to the exact historical scheme, case and schedule; F9 rejects the F8 measurement selector and does not issue a window guarantee.",
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "f9-stage-v1 / euler-physical-v2; applicable geometries and guards in the joint matrix",
+      "prior_bindings": "EulerBoundary.Window.checkWindow",
+      "exact_real": "No new Lean theorem claimed.",
+      "native_binary64": "Installed configuration and legacy regression refusal."
     }
   ]
 }

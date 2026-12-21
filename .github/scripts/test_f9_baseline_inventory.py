@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from f9_baseline_inventory import classified, derive, proposed_keys, unaccounted
+from f9_baseline_inventory import classified, coverage_gaps, derive, proposed_keys, unaccounted
 
 
 class PhysicalSelectorInventory(unittest.TestCase):
@@ -25,8 +25,8 @@ class PhysicalSelectorInventory(unittest.TestCase):
     def test_joint_proposal_inventory_detects_double_omission(self):
         expected = proposed_keys(Path(__file__).resolve().parents[2])
         omitted = (
-            "euler.indexed-sheared.subsonic-outflow.rusanov.muscl."
-            "vanleer.blend.greedy.ssprk2.cfl-adaptive-final"
+            "euler.indexed-sheared.sheared-quad.subsonic-outflow.rusanov.muscl."
+            "vanleer.blend.greedy.ssprk2.cfl-adaptive-final.f9-stage-v1"
         )
         self.assertIn(omitted, expected)
         retained = expected - {omitted}
@@ -43,15 +43,28 @@ class PhysicalSelectorInventory(unittest.TestCase):
         ids = {row["id"] for row in results["results"]}
         rows = list(classified(root, matrix))
         self.assertEqual(len(rows), len({row["id"] for row in rows}))
-        self.assertEqual({row["id"] for row in rows}, proposed_keys(root))
-        self.assertEqual(set(matrix["boundary_contracts"]), {row["id"].split(".")[2] for row in rows})
+        from collections import Counter
+
+        self.assertEqual(Counter(row["disposition"] for row in rows), {
+            "adapter-missing": 61872, "available": 56, "premise-violated": 26, "prerequisite": 28416,
+        })
+        declared = {row["id"] for row in rows}
+        refusals = {row["id"] for row in rows if row["disposition"] == "premise-violated"}
+        positive = declared - refusals
         for row in rows:
-            self.assertTrue(row["controls"] and row["claims"])
+            self.assertTrue(row["claims"])
             self.assertLessEqual(set(row["claims"]), ids)
         self.assertLessEqual(set(matrix["refusals"]), ids)
-        pressure_cases = [row for row in rows if ".subsonic-outflow." in row["id"]]
+        pressure_cases = [row for row in rows if ".subsonic-outflow." in row["id"] and "boundary" in row]
         self.assertTrue(pressure_cases)
         self.assertTrue(all(row["boundary"] == "direct-open-momentum-pressure" for row in pressure_cases))
+        self.assertTrue(all(row.get("prerequisite") == "F12"
+                            for row in rows if ".triangle." in row["id"] and ".weno-js5." in row["id"]))
+        self.assertEqual(coverage_gaps(root, positive, refusals, declared), {"refusal_checks": []})
+        omitted = "f9-stage-v1.weno-js5.muscl-limiter.vanleer"
+        self.assertEqual(coverage_gaps(root, positive, refusals - {omitted}, declared - {omitted}), {
+            "coverage": [omitted], "checks": [omitted], "refusal_checks": [omitted],
+        })
 
     def test_removal_from_both_lists_is_detected(self):
         expected = {row["id"] for row in self.rows}

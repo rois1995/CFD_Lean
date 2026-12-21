@@ -162,3 +162,28 @@ The reviewer identified these additional scope checks.
 These findings refine the open proposal obligations. Full positive and
 refusal keys must still be derived independently of the submitted
 catalog and compared with execution receipts before acceptance.
+
+## PDE inputs to preserve and their future consumers
+
+The units below are those of the physical variables, with nondimensional
+values interpreted through the case's declared reference scales. The
+existing F6 shock run uses length and time maps multiplying the unit
+coordinates by 32. Match the laboratory normalization explicitly before
+using a result. The columns distinguish an input stored today, an input
+planned for the product, and a hypothesis supplied by the user or theorem.
+
+| Consumer and input | Producer | Unit | Availability and gap | Test | Owner |
+| --- | --- | --- | --- | --- | --- |
+| P1 initial conservative field | Case, decoder and analytical side data | density, momentum density, energy density | F6 stores the sampled binary64 states. Need exact side data and an explicit bridge to the reconstruction. | Compare decoded states against the analytically projected pieces; alter the initial datum. | F13/F15 |
+| P1 front position and speed | Analytic reference and separate tracked front | length and length/time | F6 reports the analytical front and one diffuse numerical field. Need separate reconstructed front and speed. | Mutate initial origin or speed and rerun Rankine–Hugoniot residual. | F15 |
+| P1 left/right traces and regular side reconstructions | F9 samples, F11 clocks and F15 continuous reconstruction | conservative state and state/length or state/time derivatives | Per-side C1 reconstruction and matching conditions are absent. A diffuse FV state is not a two-trace provider. | Alter a side trace or break one-sided closure. | F9/F11/F15 |
+| P1 moving-window endpoints | Case geometry and front trajectory | length over time | Fixed-schedule F6/F8 dependence checks do not prove the moving analytic window. | Reject trajectory whose window crosses an unaccounted external boundary. | F15 |
+| P1 signed volume/RH defects and exterior terms | F15 interval integration from the continuous reconstruction | state/time volume defect, conservative flux defect, energy exchange in theorem units | F8 has discrete patch flow data. Continuous residual terms and the entropy normalization bridge are absent. | Recompute signed terms and alter the pressure contribution. | F13/F15 |
+| P2 initial rarefaction and fan-edge speeds | Case and analytic ideal-gas branch | density, velocity, temperature; length/time | Ordinary case expressions exist. Need verified principal branch, temperature convention, fan endpoints and transcendental enclosures. | Alter a fan-edge value or gamma. | F15 |
+| P2 solver panel states and time slabs | F9 verified samples, F11 clock history and F15 reconstruction | primitive variables, length, time | Saved stage states are discrete, not a C1 field. Need regular panels and exact subdivision at crossings. | Reject a discontinuity or missed moving-edge crossing. | F9/F11/F15 |
+| P2 initial energy and forcing residual | F15 panel proof and interval arithmetic | relative energy integrated over length, energy production/time | No deployed producer. Need the signed continuous-time residual and compatible energy convention. | Independent rational panel oracle and altered initial energy. | F15 |
+| P2 net boundary term | F8/11 sampled boundary data and F15 continuous flux enclosure | energy/time before time integration | The stage ledger supplies sampled discrete flux; need the theorem's continuous sign and full time slab. | Swap outward orientation or alter the terminal panel. | F13/F15 |
+| P3 reconstructed primitive fields and gradients | F9 polynomial data, F11 temporal history and F15 verified reconstruction | density, temperature, absolute velocity and spatial/time derivatives | Need continuum inclusion at every point of the theorem's closed windows. | Alter one interval bound with an independent inclusion check. | F9/F11/F15 |
+| P3 initial front, side windows and speed | Analytic initial data and a separate tracked front | length, time, length/time | Need front certification and strict same-side tests over the entire segment. | Segment crossing the shock must fail, even if an endpoint is valid. | F15 |
+| P3 AB9q characteristic inputs and seven-component inequalities | F15 transformations and interval replay | normalized relative density and temperature quantities, absolute velocity and front quantities in theorem units | Compiled laboratory inequalities use external field inclusions. Need gas/entropy equivalence and audited transformations. | Force a near-threshold failure in a separate component; keep original radii when smaller radii lack a proof. | F15 |
+| P3 solution class | Explicit analytic premises recorded by verifier | logical proposition, no numerical unit | `SolClass4` remains a hypothesis. A residual or observed shock cannot establish it. | Reject a report that drops the premise or calls the bound unconditional. | F13/F15 |
