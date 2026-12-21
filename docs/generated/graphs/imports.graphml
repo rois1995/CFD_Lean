@@ -11207,7 +11207,22 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
     </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerFace.Driver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.Options">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
