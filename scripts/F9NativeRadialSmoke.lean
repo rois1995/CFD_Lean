@@ -45,3 +45,21 @@ private def uneven : CoordinateStencil :=
   #[⟨#v[(0 : Float) / 0, 0, 0, 2], none, mean⟩] with
   | .error problem => problem.reason == "nonfinite-epo-raw-sample"
   | .ok _ => false)
+
+-- The raw scale admits the momentum residual. The selected half step
+-- reduces the scale by more than half, so its scaled moment must refuse.
+private def edgeMean : CartesianEuler.State Float := #v[1, 1, 0, 16777216]
+private def highMomentum : Rat := 2003 + 4003 / 2^40
+private def edgeState (momentum : Rat) : CartesianEuler.State Float :=
+  #v[1, CFDLean.Exec.FV.Contracts.EulerBoundary.physicalFloat momentum, 0, 16777216]
+private def edgeRange : CoordinateRange :=
+  ⟨#v[1, -1000, 0, 16777216], #v[1, (1 + highMomentum)/2, 0, 16777216]⟩
+private def edgeGroups : Array (HighOrderNative.Samples (CartesianEuler.State Float)) :=
+  #[⟨edgeState (-1000), some (edgeState (-1000)), edgeState highMomentum⟩]
+private def edgeWeights : Array Rat := #[1/3, 1/3, 1/3]
+
+#guard ((ReconstructionBudgetInput.ofGroups #v[1, 1, 0, 16777216] edgeWeights edgeGroups).toOption.any
+  (·.withinMomentBound))
+#guard (match selectRadialWith (3/2) edgeMean edgeWeights edgeRange none edgeGroups with
+  | .error problem => problem.reason == "reconstruction-moment-mismatch"
+  | .ok _ => false)

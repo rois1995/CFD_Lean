@@ -107,7 +107,6 @@ theorem normalizedZeroEntropy_sound (gamma : ℚ) (u : CartesianEuler.State ℚ)
 private def checkRadialTrial (gamma : ℚ) (mean : CartesianEuler.State ℚ) (weights : Array ℚ)
     (range : CoordinateRange) (budget : Option EntropyCeiling) (groups : Groups) : Except FaceFailure RadialTrial := do
   let input ← ReconstructionBudgetInput.ofGroups mean weights groups
-  unless input.withinMomentBound do throw { reason := "reconstruction-moment-mismatch" }
   let points := input.samples
   unless points.toArray.all (fun u => admissibleQ gamma u.get) do throw { reason := "inadmissible-epo-node" }
   unless points.toArray.all range.contains do throw { reason := "epo-coordinate-range" }
@@ -135,10 +134,13 @@ def selectRadialWith (gamma : ℚ) (mean : CartesianEuler.State Float) (weights 
   let groups := raw.map fun g => ⟨mean, g.middle.map (fun _ => mean), mean⟩
   let trial := checkRadialTrial gamma exact weights range budget
   let zero ← trial groups
-  return selectFactor (fun t => do
+  let (selected, trials) := selectFactor (fun t => do
     let factor := physicalFloat t
     unless E1.value factor == some t do throw { reason := "invalid-epo-factor-word" }
     trial (if t == 1 then raw else scaledGroups mean factor raw)) zero
+  let applied ← ReconstructionBudgetInput.ofGroups exact weights selected.receipt.groups
+  unless applied.withinMomentBound do throw { reason := "reconstruction-moment-mismatch" }
+  return (selected, trials)
 
 def selectRadial (gamma : ℚ) (mean : CartesianEuler.State Float) (weights : Array ℚ)
     (range : CoordinateRange) (budget : EntropyCeiling) (raw : Groups) :

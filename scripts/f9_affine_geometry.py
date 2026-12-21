@@ -166,6 +166,7 @@ def validate_first_order_geometry(variant, companion, case, run, decode):
         assert words(mesh["centres"][i])==centre
         assert Fraction(decode(mesh["volumes"][i]))==determinant*Fraction(companion["mesh"]["cells"][i]["volume"])
 
+    copy_owner = case["boundary_condition"]["kind"] == "copy-owner"
     used = set()
     for key,field in (("inside","faces"),("outside","boundaries")):
         originals = companion["mesh"][field]
@@ -179,7 +180,9 @@ def validate_first_order_geometry(variant, companion, case, run, decode):
                 assert seen["neighbour"]==config["neighbour"]==original["neighbour"]
                 owners.append((seen["neighbour"],tuple(-v for v in oriented)))
             else:
-                assert seen["patch"]==config["name"]==original["name"]
+                assert config["name"] == original["name"]
+                expected_patch = "copy-owner" if copy_owner else config["name"]
+                assert seen["patch"] == expected_patch
             for cell,normal in owners:
                 edge, = [j for j in range(4) if edge_area(edge_at(actual,{"cell":cell,"side":j}))==normal]
                 assert (cell,edge) not in used

@@ -781,9 +781,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 22395,
+    "roots": 22396,
     "unsafe_reached": [],
-    "visited": 88657
+    "visited": 88658
   },
   "source_modules": {
     "CFDLean": {
@@ -1536,7 +1536,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeRadial.lean",
-      "sha256": "3a937725ea9f4e29d499225556c2fb2a2015ecefe96fd88d5dc0d5b05a59cc21"
+      "sha256": "03a10348fb004b8e010221c638d9e152b22b26aee2aee50a009c65a0aa2e288b"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/NativeReconstructionAllowance.lean",
@@ -238866,6 +238866,8 @@
         "CFDLean.Exec.Mesh2D.Euler.State",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
+        "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor.receipt",
+        "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith.match_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.selectFactor",
         "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange.contains",
         "CFDLean.Exec.FV.CartesianEuler.pack",
@@ -238875,6 +238877,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure.mk",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.recordedSampleValues",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.groups",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
         "CFDLean.Exec.FV.Contracts.EulerHO.CoordinateRange",
         "CFDLean.Exec.E1.value",
@@ -238979,6 +238982,28 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith._lam_0": {
       "axioms": [],
       "direct": [],
@@ -239055,6 +239080,25 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith.match_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor",
+        "CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.selectRadialWith.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive :\n    (CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor fun t => CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u00d7\n        Array (CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure) \u2192\n      Sort u_1) \u2192\n  (x :\n      (CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor fun t => CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u00d7\n        Array (CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure)) \u2192\n    ((selected :\n          CFDLean.Exec.FV.Contracts.EulerHO.CheckedFactor fun t => CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial) \u2192\n        (trials :\n            Array (CFDLean.Exec.FV.Contracts.EulerHO.FactorTrial CFDLean.Exec.FV.Contracts.EulerBoundary.FaceFailure)) \u2192\n          motive (selected, trials)) \u2192\n      motive x",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.selected_trace_refines": {
       "axioms": [
@@ -649349,7 +649393,6 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.epoLogTerms",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.SampleEntropyEvaluation.averagedEntropy",
         "CFDLean.Exec.FV.CartesianEuler.State",
-        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.withinMomentBound",
         "CFDLean.Exec.FV.Contracts.EulerBoundary.admissibleQ",
         "CFDLean.Exec.FV.Contracts.EulerHO.EntropyCeiling",
         "CFDLean.Exec.FV.Contracts.EulerHO.RadialTrial.mk",
@@ -649451,39 +649494,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_5",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_6": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_6",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_7": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_7",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_8": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
-      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial.0.CFDLean.Exec.FV.Contracts.EulerHO.checkRadialTrial._closed_8",
       "raw_type": null,
       "root": false,
       "type": null,
