@@ -14795,6 +14795,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native",
       "kind": "import",
       "source_layer": "Verification",

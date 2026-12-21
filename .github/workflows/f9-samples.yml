@@ -45,7 +45,9 @@ jobs:
           LEAN_NUM_THREADS: 2
           PYTHONPATH: scripts
         run: |
-          python3 -m unittest test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry
+          python3 -m unittest \
+            test_verify.AuditChecks.test_kernel_audit_imports_all_library_modules \
+            test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail \
             CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial \
