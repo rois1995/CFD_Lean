@@ -333,3 +333,21 @@ open. Include the producer and first-order variant shards in the
 same aggregate. The archived affine pilot's ambiguous entropy defect
 remains a refusal, with no credit for the positive tuple until an
 independently verified installed witness qualifies.
+
+### Skip a wholly empty checkpoint audit matrix
+
+The artifact pin requires two consecutive complete lists with
+matching IDs, names and expiry flags. Both checkpoint and plan
+markers count across all attempts. A successful pin that reports
+neither skips the audit job matrix. The aggregate still compares
+the complete assignment against the pinned metadata and any
+available independent indices. It emits the full open set and
+retry manifests if none have been verified. This result leaves the
+coverage gate failed and credits zero groups.
+
+The aggregate checks the live checkpoint and marker identities
+after writing the reconciliation output. A late publication fails
+the attempt. A retry derived from a stale remainder cannot earn
+credit for a foreign descendant and must use a clean run if its
+remainder has been invalidated. When any checkpoint or plan marker
+is available, the existing independent audit applies.

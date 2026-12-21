@@ -179,6 +179,14 @@ flux and the signed direct contribution at pressure and outflow laws.
 The direct contribution uses zero allowance. A direct-law result rests
 on the comparison for the updated mean.
 
+The Forward Euler receipt identifies an exact zero as
+`same-entropy-record` with no interval precision. The equality checks
+the decoded output, the weighted samples and the signed incident
+entropy flux. Other accepted residuals carry the interval precision.
+The replay regenerates the receipt, and the independent installed
+check rejects an exact identity whose decoded states or fluxes fail
+its premises.
+
 From the same isolated installation, run the pressure equality control
 or the nonconstant sheared case.
 
