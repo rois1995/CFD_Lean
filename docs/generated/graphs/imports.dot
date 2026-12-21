@@ -2112,6 +2112,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerFace.Driver" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.Options" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.HighOrderBinary64.Native" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.LongHorizon.Basis" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun" [kind="import", source_layer="Verification", target_layer="Exec"];

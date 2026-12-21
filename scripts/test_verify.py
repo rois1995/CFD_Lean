@@ -15,6 +15,23 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_kernel_audit_imports_all_library_modules(self):
+        from generate_import_graph import graph
+
+        data = graph()
+        edges = {}
+        for edge in data["edges"]:
+            edges.setdefault(edge["source"], set()).add(edge["target"])
+        expected = {node["module"] for node in data["nodes"] if node["module"].startswith("CFDLean.")}
+        covered = set()
+        pending = ["KernelAudit"]
+        while pending:
+            module = pending.pop()
+            if module not in covered:
+                covered.add(module)
+                pending.extend(edges.get(module, ()))
+        self.assertFalse(expected - covered, sorted(expected - covered))
+
     def test_f9a_transverse_projection_requires_exact_bytes_and_ancestry(self):
         from unittest.mock import patch
 
