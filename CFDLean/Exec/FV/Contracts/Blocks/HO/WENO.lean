@@ -130,6 +130,39 @@ theorem scaled_sample_mem (lo hi m low high x : ℝ) (hl : lo ≤ m) (hh : m ≤
         have g := mul_le_mul_of_nonneg_right θ1 (sub_nonneg.mpr (le_of_not_ge hx))
         linarith
 
+/-- The diagnostic polynomial reproduces the selected pair and its derived interior value. -/
+theorem lobattoPolynomial_samples (mean left right : ℝ) :
+    let polynomial := lobattoPolynomial mean left right
+    CartesianWeno.evaluate mean polynomial (-1 / 2) = left ∧
+      CartesianWeno.evaluate mean polynomial 0 = lobattoMiddle mean left right ∧
+      CartesianWeno.evaluate mean polynomial (1 / 2) = right := by
+  dsimp only
+  constructor
+  · norm_num [CartesianWeno.evaluate, CartesianWeno.square, lobattoPolynomial]
+    ring
+  constructor
+  · norm_num [CartesianWeno.evaluate, CartesianWeno.square, lobattoPolynomial, lobattoMiddle]
+    ring
+  · norm_num [CartesianWeno.evaluate, CartesianWeno.square, lobattoPolynomial]
+    ring
+
+/-- A mean-reproducing MUSCL pair gives the affine specialization of the same polynomial. -/
+theorem lobattoPolynomial_of_midpoint (mean left right : ℝ)
+    (h : (left + right) / 2 = mean) (x : ℝ) :
+    CartesianWeno.evaluate mean (lobattoPolynomial mean left right) x =
+      mean + (right - left) * x := by
+  have curvature : left + right - 2 * mean = 0 := by linarith
+  simp [CartesianWeno.evaluate, lobattoPolynomial, curvature]
+
+/-- With the mean fixed, the endpoint evidence determines both quadratic coefficients. -/
+theorem lobattoPolynomial_coefficients (mean left right : ℝ)
+    (p : CartesianWeno.Polynomial ℝ) (cubic : p[2] = 0) (quartic : p[3] = 0)
+    (hl : CartesianWeno.evaluate mean p (-1 / 2) = left)
+    (hr : CartesianWeno.evaluate mean p (1 / 2) = right) :
+    p[0] = right - left ∧ p[1] = 3 * (left + right - 2 * mean) := by
+  simp [CartesianWeno.evaluate, CartesianWeno.square, cubic, quartic] at hl hr
+  constructor <;> linarith
+
 /-- Applying the same factor to every sample preserves the conservative mean. -/
 theorem scaled_samples_mean {I : Type} [Fintype I] (w x : I → ℝ) (m θ : ℝ)
     (total : (∑ i, w i) = 1) (mean : (∑ i, w i * x i) = m) :
