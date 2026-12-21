@@ -278,7 +278,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "fd2b902ecf8ea91f06ed067be0d3f91de00ead88ef2ab109b380daef6438f0f4"
+RAW_TYPES_SHA256 = "507e28340af22773010c25a8932afb017b4839df56339cd0989762a258adca78"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2464,14 +2464,49 @@ F9_INDEXED_BINDINGS = {
     "F9-INDEXED-LEGACY-TOPOLOGY": "CaseFile.Indexed.indexed_topology_observations_eq",
 }
 
+F9_AMENDMENT_BINDINGS = {
+    "F9-QUAD-CHART-NORMALIZATION": (
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition",
+    ),
+    "F9-QUAD-AFFINE-ROTATION": (
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_area_map",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_volume",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_common_point",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_sample_moment_transport",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_barth_jespersen_projection",
+    ),
+    "F9-BLEND-RECON-BUDGET": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+    ),
+    "F9-BLEND-RECON-FE": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound",
+    ),
+    "F9-BLEND-RECON-SSP": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
+    ),
+}
+
 
 def f9_indexed_catalog_index(rows):
     results = {entry["id"]: entry["declarations"]
                for entry in json.loads(read_source(F9_INDEXED_RESULTS))["results"]}
-    for result, name in F9_INDEXED_BINDINGS.items():
-        if results.get(result) != [name] or name not in rows or not trusted_theorem(rows[name]):
-            raise ValueError(f"Invalid F9 indexed geometry theorem binding: {result}")
-    return {name: ("F9", result) for result, name in F9_INDEXED_BINDINGS.items()}
+    promised = {result: (name,) for result, name in F9_INDEXED_BINDINGS.items()} | F9_AMENDMENT_BINDINGS
+    index = {}
+    for result, names in promised.items():
+        if results.get(result) != list(names):
+            raise ValueError(f"Invalid F9 theorem binding list: {result}")
+        for name in names:
+            if name in index or name not in rows or not trusted_theorem(rows[name]):
+                raise ValueError(f"Invalid F9 theorem binding: {result} / {name}")
+            index[name] = ("F9", result)
+    return index
 
 
 def catalog_index(milestone, contract):

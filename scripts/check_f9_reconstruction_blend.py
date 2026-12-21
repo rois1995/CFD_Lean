@@ -1,6 +1,7 @@
 """Independent decoded-word oracle for the reconstruction-budget blend."""
 
 import argparse
+from copy import deepcopy
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from hashlib import sha256
@@ -98,6 +99,77 @@ def cell_check(gamma, stage, receipt):
     return means, after
 
 
+def check_trial_prefix(visit):
+    faces = [row for kind in ("interior", "boundary") for row in visit[kind]]
+    positions = {(kind, row["face"]): offset
+                 for kind, shift in (("interior",0),("boundary",len(visit["interior"])))
+                 for offset, row in enumerate(visit[kind],shift)}
+    final = [Fraction(row["factor"]) for row in faces]
+    trials = visit["trials"]
+    if visit["selection_reason"] == "high-unavailable":
+        assert not trials and not any(final) and visit["failure"]
+        return
+    assert trials and trials[0]["scope"] == "all-high" and trials[0]["face"] is None
+    share = [Fraction(0)]*len(faces)
+    seen = -1
+    best = Fraction(0)
+    for trial in trials:
+        fraction = Fraction(trial["factor"])
+        assert 0 < fraction <= 1
+        if trial["scope"] == "all-high":
+            values = [Fraction(1)]*len(faces)
+            assert fraction == 1
+        else:
+            assert trials[0]["status"] != "passed"
+            face = trial["face"]
+            index = positions[face["location"], face["index"]]
+            assert index in (seen, seen+1)
+            if index != seen:
+                if seen >= 0:
+                    share[seen] = best
+                seen, best = index, Fraction(0)
+            values = share.copy()
+            values[index] = fraction
+            if trial["status"] == "passed":
+                best = fraction
+        expected = [f"{q.numerator}/{q.denominator}" for q in values]
+        comparison = trial["comparison"]
+        assert comparison["factors_sha256"] == sha256(canonical(expected)).hexdigest()
+        if comparison["kind"] == "regime-refused":
+            assert comparison["representative"] is None and comparison["cells_sha256"] is None
+            assert trial["status"] == "illegal-fractional-regime"
+        else:
+            row = comparison["representative"]
+            assert comparison["location"] == {"cell": row["cell"]}
+            assert row["stage_label"] == comparison["label"]
+            assert (row["reason"] is None) == (trial["status"] == "passed")
+    if trials[0]["status"] == "passed":
+        assert len(trials) == 1 and final == [Fraction(1)]*len(faces)
+    else:
+        share[seen] = best
+        assert share == final
+
+
+def check_combination(gamma, initial, previous, visit, coefficients):
+    report = visit["combination_entropy_check"]
+    a, b = map(Fraction, report["coefficients"])
+    assert (a, b) == coefficients
+    assert report["label"] == visit["label"]
+    assert report["output_words"] == visit["output_words"]
+    assert report["input_word_digests"] == [sha256(canonical(x)).hexdigest() for x in (initial,previous)]
+    left, right, out = (list(map(state,x)) for x in (initial,previous,visit["output_words"]))
+    for i, (l, r, value, row) in enumerate(zip(left,right,out,report["cells"],strict=True)):
+        assert row["cell"] == i
+        assert tuple(map(Fraction,row["component_residual"])) == tuple(
+            actual - a*x - b*y for actual,x,y in zip(value,l,r,strict=True))
+        weighted = dec(a)*entropy(gamma,l)+dec(b)*entropy(gamma,r)
+        encloses(row["weighted_input_entropy"],weighted)
+        encloses(row["output_entropy"],entropy(gamma,value))
+        encloses(row["entropy_defect"],entropy(gamma,value)-weighted)
+        if row["entropy_defect"]["identity_id"] == "identical-combination":
+            assert l == r == value
+
+
 def stage_check(case, step, stage, mesh):
     visit = stage["reconstruction_blend"]
     assert visit["schema_version"] == 1 and visit["requested"] == CORRECTION
@@ -105,6 +177,7 @@ def stage_check(case, step, stage, mesh):
     gamma = Fraction(decoded(visit["gamma_word"]))
     assert gamma == Fraction(case["model"]["gamma"])
     means, after = cell_check(gamma, stage, visit)
+    check_trial_prefix(visit)
     outgoing = [(Fraction(0), Fraction(0)) for _ in means]
     patch_bounds = {}
     seen = set()
@@ -185,13 +258,29 @@ def check_trace(case, trace):
     assert sha256(canonical(run)).hexdigest() == trace["trace_sha256"]
     with localcontext() as context:
         context.prec = 400
+        initial = run["initial_words"]
+        gamma = Fraction(case["model"]["gamma"])
+        integrator = case["time"]["integrator"]
+        expected_weights = {"fe": (1,), "ssprk2": (Fraction(1,2),)*2,
+                            "ssprk3": (Fraction(1,6),Fraction(1,6),Fraction(2,3))}[integrator]
         for step in run["steps"]:
+            previous = initial
             for stage in step["stages"]:
                 if stage["kind"] == "forward":
                     stage_check(case, step, stage, run["mesh"])
                 else:
-                    assert stage["combination_entropy_check"]["label"] == stage["label"]
-            assert "reconstruction_blend_total" in step
+                    if integrator == "ssprk2":
+                        coefficients = (Fraction(1,2),)*2
+                    elif stage["label"] == 2:
+                        coefficients = (Fraction(3,4),Fraction(1,4))
+                    else:
+                        coefficients = (Fraction(1,3),Fraction(2,3))
+                    check_combination(gamma,initial,previous,stage,coefficients)
+                previous = stage["output_words"]
+            total = step["reconstruction_blend_total"]
+            assert tuple(map(Fraction,total["weights"])) == expected_weights
+            assert total["component_residual"] == step["components"]["signed_component_defect"]
+            initial = previous
     return len(run["steps"])
 
 
@@ -207,9 +296,116 @@ def example_cases():
                 yield f"f9-reconstruction-blend-{dimension}d-{scheme}-{profile}", case
 
 
+def refusal_cases():
+    from itertools import product
+    from check_f8_installed import conserved, fields, indexed_mesh, patch, word
+    from f9_smooth_contact import make_case
+
+    for geometry, trigger, profile in product(
+        ("bounded-1d","indexed-rectangular","indexed-sheared"),
+        ("missing-high-only-inflow-data","fatal-after-recoverable"),
+        ("f9-stage-v1","f9-stage-compact-v1","f9-spatial-v1"),
+    ):
+        dimension = 1 if geometry == "bounded-1d" else 2
+        if dimension == 1 and profile == "f9-spatial-v1":
+            continue
+        calls = ("visit",) if profile == "f9-spatial-v1" else ("visit","planning")
+        for call in calls:
+            case = make_case(dimension,8,"muscl",CORRECTION,1/4096)
+            case["evidence"]["kind"] = profile
+            if geometry == "indexed-sheared":
+                case["mesh"] = indexed_mesh((8,8),(("0","1"),("0","1")),shear="1/4")
+            if trigger == "missing-high-only-inflow-data":
+                velocity = [1/4-8*(i+0.5)/8 for i in range(8)]
+                west = fields(None,1,None)
+                east = fields(1,1,[-8]+[0]*(dimension-1))
+                face = 0
+            else:
+                velocity = [-1/8,-3/8,-5/8,-7/8,7/8,9/8,5/8,1/8]
+                west = fields(1,1,[1/4]+[0]*(dimension-1))
+                east = fields(None,1,None)
+                face = 1 if dimension==1 else 8
+            rows = 1 if dimension==1 else 8
+            case["initial_condition"]["words"] = [
+                list(map(word,conserved(1,[u]+[0]*(dimension-1),1,1.5)))
+                for _ in range(rows) for u in velocity
+            ]
+            patches = [patch("west","open",west),patch("east","open",east)]
+            if dimension==2:
+                patches.extend(patch(name,"symmetry") for name in ("south","north"))
+            case["boundary_condition"]["patches"] = patches
+            if call=="planning":
+                case["time"] = {"policy":"fixed","integrator":"fe","cfl":1/256,"cfl_max":1/8,"steps":1}
+            name = ".".join(("refusal",trigger,geometry,call,profile))
+            yield name, case, face, trigger=="fatal-after-recoverable"
+
+
+def mixed_gauss_cases():
+    from itertools import product
+    from check_f8_installed import conserved, fields, indexed_mesh, patch, word
+    from f9_smooth_contact import make_case
+
+    for shape,profile in product(("rectangular","sheared"),
+        ("f9-stage-v1","f9-stage-compact-v1","f9-spatial-v1")):
+        case = make_case(2,8,"weno-js5",CORRECTION,1/4096)
+        case["evidence"]["kind"] = profile
+        case["mesh"] = indexed_mesh((8,8),(("0","1"),("0","1")),shear="1/4" if shape=="sheared" else "0")
+        # Only the first Gauss node of the lowest west face crosses the
+        # zero normal velocity; piecewise-constant owner means are outflow.
+        velocity = [(Fraction(1,64)-Fraction(2*j+1,16))/16 for j in range(8)]
+        case["initial_condition"]["words"] = [
+            list(map(word,conserved(1,[float(u),0],1,1.5))) for u in velocity for _ in range(8)
+        ]
+        case["boundary_condition"]["patches"] = [
+            patch("west","open",fields(2**20,1,[1/4096,0])),patch("east","open",fields(1,1,[-1/16,0])),
+            patch("north","symmetry"),patch("south","symmetry"),
+        ]
+        yield f"refusal.mixed-node-gauss.indexed-{shape}.visit.{profile}",case
+
+
 def stage_cases(cases):
     for name, case in example_cases():
         (cases/f"{name}.json").write_bytes(canonical(case))
+    for name, case, _, earlier in refusal_cases():
+        (cases/f"{name}.json").write_bytes(canonical(case))
+        if earlier:
+            case["scheme"]["correction"] = "check"
+            (cases/f"{name}.earlier.json").write_bytes(canonical(case))
+    for name, case in mixed_gauss_cases():
+        (cases/f"{name}.json").write_bytes(canonical(case))
+
+
+def require_mutation_refusal(binary, target, case, run, trace):
+    from check_f9_installed import invoke
+    native = run/"f9-trace.json"
+    original = native.read_bytes()
+    trace["trace_sha256"] = sha256(canonical(trace["run"])).hexdigest()
+    try:
+        native.write_bytes(canonical(trace))
+        refused = invoke(binary, target, case, "--f9-verify", run, status=2)
+        assert refused["reason"] == "f9-stage-ledger-mismatch"
+    finally:
+        native.write_bytes(original)
+
+
+def probe_mutations(trace):
+    def forward(report):
+        return report["run"]["steps"][0]["stages"][0]["reconstruction_blend"]
+
+    for field in ("mean_correction","allowance"):
+        changed = deepcopy(trace)
+        del forward(changed)["cells"][0][field]
+        yield changed
+    for field in ("factors_sha256","cells_sha256"):
+        changed = deepcopy(trace)
+        forward(changed)["trials"][0]["comparison"][field] = "0"*64
+        yield changed
+    changed = deepcopy(trace)
+    del forward(changed)["low_seed_check"]
+    yield changed
+    changed = deepcopy(trace)
+    forward(changed)["plan_ref"] = 0
+    yield changed
 
 
 def check_installed(install, target):
@@ -226,26 +422,83 @@ def check_installed(install, target):
         trace = json.loads(original)
         if config["evidence"]["kind"] == "f9-stage-v1":
             check_trace(config, trace)
-            stage = trace["run"]["steps"][0]["stages"][0]
-            del stage["reconstruction_blend"]["cells"][0]["mean_correction"]
+            for changed in probe_mutations(trace):
+                require_mutation_refusal(binary,target,case,run,changed)
         else:
             expanded_dir = target/(name+"-expanded")
             assert invoke(binary,target,case,"--f9-verify",run,"--f9-expand-step","0","--output",expanded_dir)["status"] == "verified"
             expanded = json.loads((expanded_dir/"f9-expanded-step.json").read_bytes())
             with localcontext() as context:
                 context.prec = 400
+                previous = initial = trace["run"]["initial_words"]
                 for visit in expanded["step"]["stages"]:
                     if visit["kind"] == "forward":
                         stage_check(config, expanded["step"], visit, trace["run"]["mesh"])
-            stage = trace["run"]["steps"][0]["stages"][0]
+                    else:
+                        weights = ((Fraction(3,4),Fraction(1,4)) if visit["label"]==2
+                                   else (Fraction(1,3),Fraction(2,3)))
+                        check_combination(Fraction(config["model"]["gamma"]),initial,previous,visit,weights)
+                    previous = visit["output_words"]
+            changed = deepcopy(trace)
+            stage = changed["run"]["steps"][0]["stages"][0]
             stage["regenerated_stage_sha256"] = "0"*64
-        trace["trace_sha256"] = sha256(canonical(trace["run"])).hexdigest()
-        try:
-            native.write_bytes(canonical(trace))
-            refused = invoke(binary, target, case, "--f9-verify", run, status=2)
-            assert refused["reason"] == "f9-stage-ledger-mismatch"
-        finally:
-            native.write_bytes(original)
+            require_mutation_refusal(binary,target,case,run,changed)
+
+
+def check_mixed_gauss(install,target):
+    from check_f9_affine_open import full_receipt
+    from check_f9_installed import invoke
+    target.mkdir(parents=True,exist_ok=True)
+    records = {}
+    binary = install/"bin/fv2d"
+    for name,config in mixed_gauss_cases():
+        path = install/"share/cfdlean/f9"/f"{name}.json"
+        run = target/name
+        flags = ("--f9-spatial",) if config["evidence"]["kind"]=="f9-spatial-v1" else ()
+        assert invoke(binary,target,path,*flags,"--output",run)["status"]=="complete"
+        assert invoke(binary,target,path,"--f9-verify",run)["status"]=="verified"
+        native,full = full_receipt(binary,target,path,run)
+        visit = full["run"]["steps"][0]["stages"][0]["reconstruction_blend"]
+        check_trial_prefix(visit)
+        low,high = ([node["regime"] for node in visit["boundary"][0][choice]["node_records"]]
+                    for choice in ("low","high"))
+        assert low==["subsonic-outflow"]*3 and high==["subsonic-inflow","subsonic-outflow","subsonic-outflow"]
+        rejected = [t for t in visit["trials"] if t["status"]=="illegal-fractional-regime"]
+        assert rejected and all(t["reason"]=="illegal-fractional-regime" for t in rejected)
+        for trial in rejected:
+            location = trial["comparison"]["location"]
+            assert location=={"face":0,"node":0,"patch":"west"}
+        assert Fraction(visit["boundary"][0]["factor"])==0
+        records[name] = dict(case_sha256=digest_path(path),executable_sha256=digest_path(binary),
+                             trace_sha256=native["trace_sha256"],reason="illegal-fractional-regime",
+                             branch_low=low,branch_high=high)
+    (target/"receipt.json").write_bytes(canonical(records))
+    return records
+
+
+def check_located_refusals(install,target):
+    from check_f9_installed import invoke
+    target.mkdir(parents=True,exist_ok=True)
+    records = {}
+    fixtures = install/"share/cfdlean/f9"
+    for name, config, face, earlier in refusal_cases():
+        binary = install/"bin"/f"fv{config['schema_version']}d"
+        options = ("--f9-spatial",) if config["evidence"]["kind"]=="f9-spatial-v1" else ()
+        path = fixtures/f"{name}.json"
+        negative = target/name
+        receipt = invoke(binary,target,path,*options,"--output",negative,status=2)
+        assert not negative.exists()
+        assert receipt["reason"]=="missing-inflow-data" and receipt["external"],receipt
+        assert (receipt["incidence"],receipt["node"],receipt["step"],receipt["fe_label"])==(face,0,0,0),receipt
+        original = None
+        if earlier:
+            original = invoke(binary,target,fixtures/f"{name}.earlier.json",*options,
+                              "--output",target/(name+".earlier"),status=2)
+            assert original["reason"]=="stagnant-open" and original["incidence"]==0,original
+        records[name] = {"case_sha256":digest_path(path),"executable_sha256":digest_path(binary),
+                         "reason":receipt,"earlier":original}
+    (target/"receipt.json").write_bytes(canonical(records))
+    return records
 
 
 def main():

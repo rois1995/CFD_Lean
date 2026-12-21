@@ -10,9 +10,9 @@ private def input (rho : Rat) : ReconstructionBudgetInput 2 :=
 
 #guard ((input 1).evaluate (3/2) 160).constantReconstruction
 
-#guard (let displaced := input (1 + shift)
-  displaced.validate (3/2) |>.isOk &&
-    !(displaced.evaluate (3/2) 160).constantReconstruction &&
-      ((displaced.evaluate (3/2) 160).budget.result.toOption.any fun box => 0 < box.lo))
+private def displaced := input (1 + shift)
 
-#guard !(input (1 + 1/2^30)).validate (3/2) |>.isOk
+#guard (displaced.validate (3/2)).isOk
+#guard !(displaced.evaluate (3/2) 160).constantReconstruction
+#guard (((displaced.evaluate (3/2) 160).budget.result.toOption).any fun box => 0 < box.lo)
+#guard !((input (1 + 1/2^30)).validate (3/2)).isOk

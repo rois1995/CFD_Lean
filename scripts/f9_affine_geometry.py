@@ -117,6 +117,12 @@ def variant_selectors(variant, companion, case, replayed, decode):
     companion_raw = vertices_of(companion)
     shape = indexed_shape(companion_raw, Fraction)
     assert shape[0] == base
+    shear = Fraction(1,4) if base == "sheared" else Fraction(0)
+    coordinates = {(x-shear*y,y) for cell in companion_raw for x,y in cell}
+    for axis in (0,1):
+        edges = sorted({q[axis] for q in coordinates})
+        widths = {r-l for l,r in zip(edges, edges[1:])}
+        assert (len(widths)==1) == (spacing=="uniform")
     matrix = {"identity": ((1, 0), (0, 1)), "quarter-turn": ((0, -1), (1, 0)),
               "oblique": ((Fraction(3, 4), -1), (1, Fraction(3, 4)))}[form]
     target = vertices_of(case)

@@ -15987,6 +15987,214 @@
       ],
       "summary": "The shared indexed topology preserves the legacy node locations, cell node order and face edge index.",
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition",
+      "id": "F9-QUAD-CHART-NORMALIZATION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked logical edge partition has exactly one occurrence after transporting each side to its raw corner label.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_area_map",
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An affine chart transports an edge area vector by the cofactor matrix.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_volume",
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed quadrilateral volume scales by the determinant of its affine chart.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_common_point",
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two checked incidences share the mapped quadrature point at the same transverse abscissa.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_sample_moment_transport",
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Affine coordinates preserve the weighted point on a segment.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_barth_jespersen_projection",
+      "id": "F9-QUAD-AFFINE-ROTATION",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Projection of a logical covector equals the physical inverse-transpose projection on the mapped displacement.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
+      "id": "F9-BLEND-RECON-BUDGET",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Positive reconstruction weights and the Euler supporting tangent give a nonnegative entropy allowance.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
+      "id": "F9-BLEND-RECON-BUDGET",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "With normalized weights the reconstruction allowance equals the entropy gap minus the signed moment correction.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+      "id": "F9-BLEND-RECON-BUDGET",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The outward decoded reconstruction calculation encloses the exact-real allowance under the normalized weights.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The sum of the checked local budgets cancels interior entropy transfers and retains the signed boundary term.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Entropy framework",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Admissible endpoints and an affine signed charge yield a convex exact-real cell constraint.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward arithmetic encloses the decoded entropy change plus the signed incident entropy transfer.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct boundary charge enclosure uses the actual conserved transfer and the owner entropy variables.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One factor interpolates the two outward entropy transfer enclosures with the exact real weights.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The SSPRK2 inequality weights the signed boundary terms and stage allowances by one half.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The SSPRK3 inequality weights the signed boundary terms and stage allowances by one sixth, one sixth and two thirds.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     }
   ]
 }

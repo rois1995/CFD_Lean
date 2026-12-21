@@ -188,7 +188,10 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
 
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
+    from check_f9_affine_open import stage_cases as stage_affine_open_cases
     from check_f9_blend import stage_cases as stage_blend_cases
+    from check_f9_blend_grading import stage_cases as stage_blend_grading_cases
+    from check_f9_blend_regimes import stage_cases as stage_blend_regime_cases
     from check_f9_boundary_routes import stage_cases as stage_boundary_cases
     from check_f9_compact import stage_cases as stage_compact_cases
     from check_f9_epo import EPO_CASES, stage_cases
@@ -214,12 +217,15 @@ def stage(destination, binaries):
         shutil.copy2(path, cases)
     stage_cases(cases)
     stage_blend_cases(cases)
+    stage_affine_open_cases(cases)
     stage_boundary_cases(cases)
     stage_polygon_controls(cases)
     stage_closure_cases(cases)
     stage_periodic_first_order_cases(cases)
     stage_periodic_reconstruction_cases(cases)
     stage_reconstruction_blend_cases(cases)
+    stage_blend_grading_cases(cases)
+    stage_blend_regime_cases(cases)
     stage_clock_cases(cases)
     stage_speed_cases(cases)
     stage_compact_cases(cases)
@@ -243,7 +249,10 @@ def check_f8_selectors(install, target):
 
 
 def check_install(install, target, *, core_only=False):
+    from check_f9_affine_open import check_install as check_affine_open
     from check_f9_blend import check_install as check_blend
+    from check_f9_blend_grading import check_install as check_blend_grading
+    from check_f9_blend_regimes import check_install as check_blend_regimes
     from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
     from check_f9_boundary_routes import check_legacy_shapes
     from check_f9_compact import check_install as check_compact
@@ -251,12 +260,18 @@ def check_install(install, target, *, core_only=False):
     from check_f9_muscl_closure import check_install as check_closure
     from check_f9_periodic_first_order import check_install as check_periodic_first_order
     from check_f9_reconstruction_blend import check_installed as check_reconstruction_blend
+    from check_f9_reconstruction_blend import check_located_refusals, check_mixed_gauss
     from check_f9_periodic_first_order import matrix_rows
     from check_f9_schedule_routes import check_install as check_clocks
     from check_f9_speed_routes import check_install as check_speeds
     from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
 
     check_reconstruction_blend(install, target/"reconstruction-blend")
+    check_located_refusals(install,target/"reconstruction-blend"/"located-refusals")
+    check_mixed_gauss(install,target/"reconstruction-blend"/"mixed-gauss")
+    check_blend_grading(install,target/"reconstruction-blend"/"grading")
+    check_blend_regimes(install,target/"reconstruction-blend"/"regimes")
+    check_affine_open(install, target/"affine-open")
     check_f8_selectors(install, target)
     check_epo(install, target)
     check_blend(install, target)

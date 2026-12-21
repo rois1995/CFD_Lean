@@ -441,16 +441,18 @@
       "id": "F9-QUAD-CHART-NORMALIZATION",
       "stage": "9D",
       "claim": "Structured high-order chart normalization preserves the checked stencil.",
-      "level": "open",
-      "source": "F9 checked indexed first-order geometry amendment",
+      "level": "exact-real",
+      "source": "F9 affine-variant scope and oblique-contact fixture amendment",
       "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
       "hypotheses": "Cyclic and quarter-turn permutations of rectangular and sheared cells.",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition"
+      ],
       "planned_declarations": [],
       "route": [
         "fv2d"
       ],
-      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "configuration": "fv2d indexed-2d ordinary, compact or prescribed FE spatial",
       "principles": [
         6,
         7,
@@ -459,24 +461,30 @@
         14,
         18
       ],
-      "open_obligation": "Exact equivalence and installed high-order variants remain mandatory before cumulative acceptance.",
-      "exact_real": "The structured-chart claim remains open.",
-      "native_binary64": "First-order parity does not cover the MUSCL and WENO chart obligation."
+      "open_obligation": "Independent cumulative review, complete installed variant coverage and final native refinement pending.",
+      "exact_real": "Checked logical incidence partition and exact affine geometry, covector and site transport under the stated premises.",
+      "native_binary64": "Installed checks exercise cyclic, quarter-turn and oblique charts. The scoped exact-pressure open contact and its original diagnostic cases remain separate."
     },
     {
       "id": "F9-QUAD-AFFINE-ROTATION",
       "stage": "9D",
       "claim": "A general affine chart supplies the same high-order moments on a rotated tensor mesh.",
-      "level": "open",
-      "source": "F9 checked indexed first-order geometry amendment",
+      "level": "exact-real",
+      "source": "F9 affine-variant scope and oblique-contact fixture amendment",
       "prior_bindings": "CheckedGeometry; Indexed2D.Topology; first-order point integration",
       "hypotheses": "Obliquely rotated structured tensor meshes with verified affine incidences, quadrature and stencils.",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_area_map",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_volume",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_common_point",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_sample_moment_transport",
+        "CFDLean.Exec.FV.Contracts.EulerBoundary.affine_barth_jespersen_projection"
+      ],
       "planned_declarations": [],
       "route": [
         "fv2d"
       ],
-      "configuration": "f9-stage-v1 or f9-stage-compact-v1; indexed-2d",
+      "configuration": "fv2d indexed-2d ordinary, compact or prescribed FE spatial",
       "principles": [
         6,
         7,
@@ -485,19 +493,23 @@
         14,
         18
       ],
-      "open_obligation": "Prove the general affine transformation and run rotated nonconstant MUSCL and WENO with a wrong-chart refusal.",
-      "exact_real": "The structured-chart claim remains open.",
-      "native_binary64": "Current unsupported oblique high-order requests refuse at the chart or geometry check."
+      "open_obligation": "Independent cumulative review, complete installed variant coverage and final native refinement pending.",
+      "exact_real": "Checked logical incidence partition and exact affine geometry, covector and site transport under the stated premises.",
+      "native_binary64": "Installed checks exercise cyclic, quarter-turn and oblique charts. The scoped exact-pressure open contact and its original diagnostic cases remain separate."
     },
     {
       "id": "F9-BLEND-RECON-BUDGET",
       "stage": "9D",
       "claim": "Decoded reconstruction allowance with exact moment correction",
-      "level": "open",
+      "level": "exact-real refinement",
       "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
       "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
       "hypotheses": "Admissible mean and nodes, positive normalized weights, checked decoded moment.",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound"
+      ],
       "planned_declarations": [],
       "route": [
         "fv1d",
@@ -512,7 +524,7 @@
         14,
         18
       ],
-      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "open_obligation": "Independent cumulative review and complete installed evidence pending.",
       "exact_real": "Conditional mathematical budget and signed conservation.",
       "native_binary64": "Attempted only on the line and checked tensor providers."
     },
@@ -520,11 +532,17 @@
       "id": "F9-BLEND-RECON-FE",
       "stage": "9D",
       "claim": "Shared conservative face factor with a signed local entropy comparison",
-      "level": "open",
+      "level": "exact-real",
       "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
-      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
+      "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY; EulerHO.blended_advance_signed_balance; EulerHO.localState_refines",
       "hypotheses": "Positive physical volumes, complete paired incidences, admissible outputs and accepted cell inequalities.",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound"
+      ],
       "planned_declarations": [],
       "route": [
         "fv1d",
@@ -539,7 +557,7 @@
         14,
         18
       ],
-      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "open_obligation": "Independent cumulative review and complete installed evidence pending.",
       "exact_real": "Conditional mathematical budget and signed conservation.",
       "native_binary64": "Attempted only on the line and checked tensor providers."
     },
@@ -547,11 +565,14 @@
       "id": "F9-BLEND-RECON-SSP",
       "stage": "9D",
       "claim": "Signed reconstruction allowance through the actual SSP tableau",
-      "level": "open",
+      "level": "exact-real",
       "source": "specifications/CONTRACTS-FV-EULER-HO-blend-reconstruction.md",
       "prior_bindings": "F9-BLEND; F9-QUADRATURE; F9-REPLAY",
       "hypotheses": "Applicable tableau, checked FE budgets, weighted actual rounded combinations and boundary transfers.",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3"
+      ],
       "planned_declarations": [],
       "route": [
         "fv1d",
@@ -566,7 +587,7 @@
         14,
         18
       ],
-      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "open_obligation": "Independent cumulative review and complete installed evidence pending.",
       "exact_real": "Conditional mathematical budget and signed conservation.",
       "native_binary64": "Attempted only on the line and checked tensor providers."
     },

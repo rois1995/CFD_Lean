@@ -48,6 +48,11 @@ def ReconstructionEntropyNode.isDirect : ReconstructionEntropyNode → Bool
   | .direct .. => true
   | .paired .. => false
 
+def ReconstructionEntropyNode.zeroEntropy (gamma : ℚ) (mean : ExactState) :
+    ReconstructionEntropyNode → Bool
+  | .paired data => normalizedZeroEntropy gamma data.left && normalizedZeroEntropy gamma data.right
+  | .direct area _ transfer => zeroDirect gamma area mean transfer
+
 private def ReconstructionEntropyNode.evaluate (p terms : Nat) (gamma : ℚ) (mean : ExactState) :
     ReconstructionEntropyNode → Eval p
   | .paired data => data.flux p terms gamma

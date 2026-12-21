@@ -33,6 +33,19 @@ def ReconstructionEntropyFace.entropy {q : Nat} (face : ReconstructionEntropyFac
       (reconstructionPairedFlux p terms gamma face.area face.anchor face.lowTransfer face.low)
       (reconstructionPairedFlux p terms gamma face.area face.anchor face.highTransfer face.high)
 
+def ReconstructionEntropyFace.zeroAt {q : Nat} (face : ReconstructionEntropyFace q)
+    (gamma factor : ℚ) (applied : ExactState) : Bool :=
+  let zero := fun nodes : Values ReconstructionEntropyNode q =>
+    nodes.toArray.all (ReconstructionEntropyNode.zeroEntropy gamma face.anchor)
+  let direct := fun nodes : Values ReconstructionEntropyNode q =>
+    nodes.toArray.all ReconstructionEntropyNode.isDirect
+  if (factor == 0 && direct face.low) || (factor == 1 && direct face.high) ||
+      (direct face.low && direct face.high) then
+    zeroDirect gamma face.area face.anchor applied
+  else if factor == 0 then zero face.low
+  else if factor == 1 then zero face.high
+  else zero face.low && zero face.high
+
 structure ReconstructionTrialData (c : PhysicalConfig) (q n : Nat) where
   base : LocalBlendBase c
   high : BlendTransfers c Float
@@ -75,7 +88,7 @@ private def cellRow (label cell : Nat) (row : ReconstructionCellCheck) : Json :=
     else if row.identity.isSome then "exact-identity" else "outward-interval"
   Json.mkObj [("cell", toJson cell), ("stage_label", toJson label),
     ("density", toJson (rationalString row.density)), ("pressure", toJson (rationalString row.pressure)),
-    ("allowance", blendIntervalJson row.precision row.budget),
+    ("allowance", blendIntervalJson row.precision row.budget (row.identity.map fun _ => "constant-reconstruction")),
     ("unbudgeted_residual", blendIntervalJson row.precision row.unbudgeted row.identity),
     ("budget_residual", blendIntervalJson row.precision row.residual row.identity),
     ("witness", Json.mkObj [("kind", toJson witness), ("precision_bits", toJson row.precision),
@@ -123,7 +136,8 @@ def checkReconstructionTrial {c : PhysicalConfig} {q n : Nat} (data : Reconstruc
     let seed := if data.base.rows[i].all (fun (f, _) => factors.get f == 0) then some data.lowSeed[i]
       else none
     let row ← checkReconstructionBlendCell data.base data.input[i] (data.transfer factors)
-      (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied) i seed
+      (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied)
+      (fun f applied => (data.face f).zeroAt c.gammaExact (factors.get f) applied) i seed
     checked := checked.push (i, row)
     let upper := fun (row : ReconstructionCellCheck) => row.residual.map (·.hi)
     if let some reason := row.reason then

@@ -58,6 +58,7 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
     (transfer : BlendFace c → NativeState)
     (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
+    (zeroEntropy : BlendFace c → CartesianEuler.State ℚ → Bool)
     (cell : Fin c.mesh.cells) (lowSeed : Option (Nat × E1.Interval.Dyadic)) :
     Except FaceFailure ReconstructionCellCheck := do
   let next := localBlendState base transfer cell
@@ -67,6 +68,14 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
   let row : ReconstructionCellCheck := ⟨next, rho, pressure, none, none, none, none, none, none⟩
   unless admissibleQ c.gammaExact exact.get && admissibleFloat c.gamma next do
     return { row with reason := some "inadmissible-blended-update" }
+  let incident ← base.rows[cell].mapM fun (face, incoming) => do
+    let transfer ← CartesianEuler.pack <$> exactState (transfer face)
+    return (face, incoming, transfer)
+  if exact == data.mean && data.samples == Vector.replicate n data.mean &&
+      incident.all (fun (face, _, applied) => zeroEntropy face applied) then
+    let .ok zero := round 160 0 0 | throw { reason := "interval-inconclusive-entropy-budget" }
+    return { row with budget := some zero, unbudgeted := some zero, residual := some zero,
+                      identity := some "same-entropy-record" }
   if let some (p, bound) := lowSeed then
     let .ok allowance := (data.evaluate c.gammaExact p).budget.result
       | throw { reason := "interval-inconclusive-entropy-budget" }
@@ -75,9 +84,6 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     let comparison := ((⟨.ok bound⟩ : Eval p) - ⟨.ok budget⟩).result.toOption
     return { row with
       precision := some p, budget := some budget, unbudgeted := some bound, residual := comparison }
-  let incident ← base.rows[cell].mapM fun (face, incoming) => do
-    let transfer ← CartesianEuler.pack <$> exactState (transfer face)
-    return (face, incoming, transfer)
   let inconclusive := { row with reason := some "interval-inconclusive-entropy-budget" }
   let mut last := inconclusive
   for p in [160, 320, 640, 1024] do

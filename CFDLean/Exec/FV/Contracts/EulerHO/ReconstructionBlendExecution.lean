@@ -239,12 +239,15 @@ private def nativeReceipt {c : PhysicalConfig} {q n : Nat} (data : Reconstructio
       record.area record.anchor exact
     let difference := paired - interpolateEntropyFlux factor (ideal record.lowTransfer) (ideal record.highTransfer)
     let charge := if direct then paired else zero
+    let identity := if direct && zeroDirect c.gammaExact record.area record.anchor exact then
+      some "zero-direct-charge" else none
+    let pairedJson := blendIntervalJson (some p) paired.result.toOption identity
     let some (sum, numerical, directSum, physical) := patches[patchId.val]?
       | throw { reason := "missing-blend-reconstruction-patch" }
     patches := patches.set! patchId.val (sum + exact, numerical + paired, directSum + charge, physical + advective)
     outside := outside.push (faceRow (.inr f) .null (toJson patch.name) geometry factor low high used.transfer
-      used.rate (intervalJson paired) (intervalJson advective)
-      (if direct then intervalJson charge else .null) (if direct then intervalJson difference else .null))
+      used.rate pairedJson (intervalJson advective)
+      (if direct then pairedJson else .null) (if direct then intervalJson difference else .null))
   let cells := checked.map fun (i, row) =>
     let input := data.input[i]
     let precision := row.precision.getD p

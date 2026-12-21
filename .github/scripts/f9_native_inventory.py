@@ -268,12 +268,136 @@ def check_polygon_receipts(receipts, product):
         raise ValueError("Missing or unequal historical polygon schedule parity")
 
 
+def observed_affine_open(receipts, product):
+    from itertools import product as combinations
+    from check_f9_installed import canonical, decoded, digest_path
+    from f9_affine_geometry import variant_selectors
+
+    target = receipts/"affine-open"
+    supplied = {row["case"]: row for row in json.loads((target/"receipt.json").read_bytes())}
+    root = product/"share/cfdlean/f9"
+    binary = digest_path(product/"bin/fv2d")
+    declared, verified = set(), set()
+    for regime, method, correction, profile in combinations(
+        ("subsonic","supersonic"),("muscl","weno-js5"),("check","epo","blend"),
+        ("f9-stage-v1","f9-stage-compact-v1"),
+    ):
+        suffix = "-".join((regime,method,correction,profile))
+        name = f"oblique-contact-{suffix}.json"
+        companion_name = f"mapped-canonical-{suffix}.json"
+        row = supplied.pop(name)
+        case, companion = root/name, root/companion_name
+        run = target/case.stem
+        trace = json.loads((run/"f9-trace.json").read_bytes())
+        payload = trace["run"]
+        assert trace["kind"] == row["profile"] == profile
+        assert row["companion"] == companion_name and row["companion_sha256"] == digest_path(companion)
+        assert binary == payload["executable_sha256"] == row["executable_sha256"]
+        assert row["case_sha256"] == payload["case_sha256"] == digest_path(case)
+        assert sha256_json(canonical, payload) == row["trace_sha256"] == trace["trace_sha256"]
+        if profile == "f9-stage-compact-v1":
+            path = target/(case.stem+"-expanded")/"f9-expanded-step.json"
+            expanded = json.loads(path.read_bytes())
+            assert expanded["trace_sha256"] == trace["trace_sha256"]
+            assert expanded["step_sha256"] == sha256_json(canonical, expanded["step"])
+            trace = dict(trace, kind="f9-stage-v1",run=dict(payload,steps=[expanded["step"]]))
+        selected = variant_selectors("rectangular.uniform.oblique.ordered",
+                                     json.loads(companion.read_bytes()),json.loads(case.read_bytes()),trace,decoded)
+        actual = {key.rsplit(".",1)[0]+"."+profile for key in selected}
+        primary = {regime+"-inflow",regime+"-outflow","symmetry"}
+        independently_required = {
+            "rectangular.uniform.oblique.ordered|euler.indexed-rectangular.rectangle."
+            f"{branch}.rusanov.{method}.{'vanleer' if method == 'muscl' else 'na'}."
+            f"{correction}.endpoints.fe.fixed-dt.{profile}" for branch in primary
+        }
+        if not independently_required <= actual or set(row["selectors"]) != actual:
+            raise ValueError(f"{name}: verified affine open selectors differ from the expected native visits")
+        declared.update(row["selectors"])
+        verified.update(actual)
+    if supplied:
+        raise ValueError(f"unrecognized affine-open records: {sorted(supplied)}")
+    return declared, verified
+
+
+def observed_affine_shards(directory, product):
+    expected_revision = (product/"revision.txt").read_bytes()
+    binary = hashlib.sha256((product/"bin/fv2d").read_bytes()).hexdigest()
+    declared, checked = set(), set()
+    seen = set()
+    for path in sorted(directory.rglob("coverage.jsonl")):
+        if (path.parent/"revision.txt").read_bytes()!=expected_revision:
+            raise ValueError(f"{path}: affine shard came from a different installed candidate")
+        with path.open() as file:
+            for line in file:
+                record = json.loads(line)
+                config = tuple(record["configuration"])
+                if config in seen:
+                    raise ValueError(f"{path}: duplicate affine shard case {config}")
+                seen.add(config)
+                declared.update(record["declared"])
+                if not record["selectors"]:
+                    continue
+                if record["executable_sha256"]!=binary:
+                    raise ValueError(f"{path}: affine replay used a different executable")
+                for field in ("case_sha256","companion_sha256","trace_sha256"):
+                    digest = record[field]
+                    if len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):
+                        raise ValueError(f"{path}: malformed {field}")
+                checked.update(record["selectors"])
+    return declared,checked
+
+
+def sha256_json(canonical, payload):
+    return hashlib.sha256(canonical(payload)).hexdigest()
+
+
+def check_reconstruction_special_receipts(receipts, product):
+    from check_f9_installed import digest_path
+    from f9_amendment_inventory import members, refusal_keys as new_refusals
+
+    target = receipts/"reconstruction-blend"
+    locations = ("located-refusals","mixed-gauss","grading","regimes")
+    grouped = {kind:json.loads((target/kind/"receipt.json").read_bytes()) for kind in locations}
+    keys = set(grouped["located-refusals"]) | set(grouped["mixed-gauss"])
+    expected = set(new_refusals())
+    assert len(expected)==34 and keys==expected
+    expected_grading = {key for key in members() if key.startswith("grading.")}
+    assert len(expected_grading)==28 and set(grouped["grading"])==expected_grading
+    expected_regimes = {key for key in members() if key.startswith("regime.")}
+    assert len(expected_regimes)==128 and set(grouped["regimes"])==expected_regimes
+    for kind, data in grouped.items():
+        for key,row in data.items():
+            path = product/"share/cfdlean/f9"/f"{key}.json"
+            case = json.loads(path.read_bytes())
+            assert row["case_sha256"]==digest_path(path)
+            assert row["executable_sha256"]==digest_path(product/"bin"/f"fv{case['schema_version']}d")
+            if kind=="located-refusals":
+                reason = row["reason"]
+                assert reason["reason"]=="missing-inflow-data" and reason["node"]==0 and reason["external"]
+                if ".fatal-after-recoverable." in key:
+                    assert row["earlier"]["incidence"]==0 and row["earlier"]["reason"]=="stagnant-open"
+            elif kind=="mixed-gauss":
+                assert row["reason"]=="illegal-fractional-regime"
+                assert row["branch_low"]==["subsonic-outflow"]*3
+                assert row["branch_high"]==["subsonic-inflow","subsonic-outflow","subsonic-outflow"]
+    return set(grouped["grading"]) | set(grouped["regimes"])
+
+
+def summarize_amendment(report):
+    return {family: {
+        "profile_counts": value["profile_counts"],
+        **{field: {"count":len(value.get(field, [])), "sample":value.get(field, [])[:16]}
+           for field in ("coverage","checks","unexpected")},
+    } for family,value in report.items()}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("receipts", type=Path)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
+    parser.add_argument("--affine-shards",type=Path)
     args = parser.parse_args()
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"]:set(row["controls"]) for row in classified(args.root, json.loads(catalog.read_bytes()))
@@ -294,10 +418,29 @@ if __name__ == "__main__":
         if {record["dimension"] for record in records} != refusal_dimensions(key):
             raise ValueError(f"{key}: refusal missing on an installed driver")
     coverage["refusals"] = report(all_refusals, set(refused))
+    from f9_amendment_inventory import amendment_coverage
+    affine_declared, affine_verified = observed_affine_open(args.receipts, args.install)
+    if args.affine_shards is not None:
+        declared_shards,verified_shards = observed_affine_shards(args.affine_shards,args.install)
+        affine_declared.update(declared_shards)
+        affine_verified.update(verified_shards)
+    blend_declared = {key for key in obligation if ".blend-reconstruction." in key}
+    blend_verified = {key for key in blend_declared
+                      if obligation[key] <= observed.get(key, set())}
+    amendments = amendment_coverage(args.root, {"affine":affine_declared,"blend":blend_declared},
+                                    {"affine":affine_verified,"blend":blend_verified})
+    from f9_amendment_inventory import members
+    observed_members = check_reconstruction_special_receipts(args.receipts,args.install)
+    member_gap = sorted(set(members()) - observed_members)
+    coverage["reconstruction_blend_members"] = {"missing":member_gap,"observed":len(observed_members)}
+    coverage["amendments"] = summarize_amendment(amendments)
+    amendments_pending = any(row.get("coverage") or row.get("checks") for row in amendments.values())
+    amendments_unexpected = any(row["unexpected"] for row in amendments.values())
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
     missing = coverage["missing"] or coverage["missing_controls"]
     raise SystemExit(1 if unexpected or coverage["refusals"]["missing"] or
                      coverage["missing_supported_first_order"] or coverage["missing_periodic_reconstruction"] or
                      coverage["missing_compact_overlap"] or
-                     (args.require_complete and missing) else 0)
+                     amendments_unexpected or
+                     (args.require_complete and (missing or amendments_pending or member_gap)) else 0)

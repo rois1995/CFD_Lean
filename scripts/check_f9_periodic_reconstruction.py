@@ -144,7 +144,8 @@ def check_install(install, target, group):
             checks.extend(("shared-face-factor", "simultaneous-cell-budget"))
         elif correction == "blend-reconstruction":
             inspect_reconstruction_blend(case, trace)
-            checks.extend(("shared-face-factor", "reconstruction-moment-budget", "paired-entropy-transfer"))
+            checks.extend(("shared-face-factor", "reconstruction-moment-budget", "paired-entropy-transfer",
+                           "actual-probe-prefix", "rounded-tableau-ledger"))
         elif correction == "epo":
             if any(0 < factor < 1 for factor in inspect_epo(case, body)):
                 checks.append("active-radial-factor")

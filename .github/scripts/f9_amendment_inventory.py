@@ -1,7 +1,10 @@
 """Derive applicable F9 amendment obligations directly from stage capabilities."""
 
+import json
+from argparse import ArgumentParser
 from collections import Counter
 from itertools import product
+from pathlib import Path
 
 from f9_baseline_inventory import proposed_keys, unaccounted
 
@@ -51,6 +54,37 @@ def derive(root):
     return affine_keys, blend
 
 
+def members():
+    spellings = {
+        "periodic-line": ("uniform",),
+        "periodic-line-equal-widths": ("widths-equal","geometric-one","map-identity"),
+        "periodic-line-graded": ("widths-graded","geometric-graded","map-graded"),
+        "bounded-1d": ("uniform","widths-equal","geometric-one","map-identity"),
+        "bounded-1d-graded": ("widths-graded","geometric-graded","map-graded"),
+    }
+    for geometry, variants in spellings.items():
+        for variant, profile in product(variants,PROFILES[:2]):
+            yield f"grading.{geometry}.{variant}.{profile}"
+    regimes = ("subsonic-inflow","supersonic-inflow","subsonic-outflow","supersonic-outflow")
+    for geometry, low, high in product(("bounded-1d","indexed-rectangular","indexed-sheared"),regimes,regimes):
+        for profile in PROFILES[:2 if geometry=="bounded-1d" else 3]:
+            yield f"regime.{geometry}.{low}.{high}.{profile}"
+
+
+def refusal_keys():
+    geometries = ("bounded-1d","indexed-rectangular","indexed-sheared")
+    for geometry, trigger, profile in product(
+        geometries, ("missing-high-only-inflow-data","fatal-after-recoverable"), PROFILES,
+    ):
+        if geometry=="bounded-1d" and profile==PROFILES[2]:
+            continue
+        calls = ("visit",) if profile==PROFILES[2] else ("visit","planning")
+        for call in calls:
+            yield ".".join(("refusal",trigger,geometry,call,profile))
+    for geometry,profile in product(geometries[1:], PROFILES):
+        yield ".".join(("refusal","mixed-node-gauss",geometry,"visit",profile))
+
+
 def amendment_coverage(root, declared, observed):
     affine, blend = derive(root)
     return {
@@ -61,3 +95,12 @@ def amendment_coverage(root, declared, observed):
         }
         for family, expected in (("affine", affine), ("blend", blend))
     }
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("root",type=Path)
+    parser.add_argument("--family",choices=("affine","blend"),required=True)
+    args = parser.parse_args()
+    affine, blend = derive(args.root)
+    print(json.dumps(sorted(affine if args.family=="affine" else blend)))
