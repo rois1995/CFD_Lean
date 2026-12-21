@@ -37,16 +37,18 @@ private def groupJson (line : HighOrderNative.Samples NativeState) : Json :=
   Json.mkObj [("left_words", toJson (nativeWords line.left)),
     ("middle_words", toJson (line.middle.map nativeWords)), ("right_words", toJson (nativeWords line.right))]
 
+def nodeGroupWords {q : Nat} (groups : Array (Values (HighOrderNative.Samples NativeState) q)) : Json :=
+  toJson (groups.map (·.toArray.map groupJson))
+
 def nativeQuadratureStageJson {q : Nat} {E : Type} (c : PhysicalConfig) (selectionJson : E → Json)
     (stage : NativeForward c.mesh (IntegratedFace c.mesh.cells q (InteriorNode E))
       (IntegratedFace c.mesh.cells q (BoundaryNode E)) (PhysicalSamples NativeState q)) : Json :=
-  let columnGroups := stage.prepared.columns.map (·.toArray.map groupJson)
-  let rowGroups := stage.prepared.rows.map (·.toArray.map groupJson)
   Json.mkObj [
     ("label", toJson stage.label), ("kind", toJson "forward"), ("time_word", toJson (CaseFile.word stage.time)),
     ("input_words", statesJson stage.input), ("output_words", statesJson stage.output),
     ("cell_rate_words", toJson (stage.rates.toArray.map CaseFile.word)),
-    ("column_samples", toJson columnGroups), ("row_samples", toJson rowGroups),
+    ("column_samples", nodeGroupWords stage.prepared.columns),
+    ("row_samples", nodeGroupWords stage.prepared.rows),
     ("interior", .arr (Array.ofFn fun f : Fin c.mesh.inside => faceJson stage.inside[f]
       (fun _ record => [
         ("left_words", toJson (nativeWords record.left)), ("right_words", toJson (nativeWords record.right)),
@@ -63,7 +65,7 @@ def nativeQuadratureStageJson {q : Nat} {E : Type} (c : PhysicalConfig) (selecti
 
 /-- The selected sample rule uses the same normal groups for entropy and the
 mean residual, with a separate half weight for each planar direction. -/
-private def sampleWeights (dimension q : Nat) (lobatto : Bool) : Array Rat :=
+def sampleWeights (dimension q : Nat) (lobatto : Bool) : Array Rat :=
   let axis : Rat := if dimension == 2 then 1/2 else 1
   let transverse : Array Rat := if q == 3 then #[5/18, 4/9, 5/18] else #[1]
   let normal : Array Rat := if lobatto then #[1/6, 2/3, 1/6] else #[1/2, 1/2]

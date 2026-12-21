@@ -22,6 +22,16 @@ import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun
 import CFDLean.Exec.FV.Contracts.EulerHO.Driver
 import CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy
 import CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans
+import CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch
+import CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples
+import CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils
+import CFDLean.Exec.FV.Contracts.EulerHO.EpoStage
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget
+import CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection
+import CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy
+import CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure
 import CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial

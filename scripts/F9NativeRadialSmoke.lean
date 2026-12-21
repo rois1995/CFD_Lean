@@ -1,0 +1,47 @@
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial
+
+open CFDLean.Exec
+open CFDLean.Exec.FV
+open CFDLean.Exec.FV.Contracts.EulerHO
+
+private def mean : CartesianEuler.State Float := #v[1, 0, 0, 2]
+
+private def range : CoordinateRange := ⟨#v[1, 0, 0, 7/4], #v[1, 0, 0, 9/4]⟩
+
+private def budget (q : Rat) : EntropyCeiling :=
+  ⟨fun p => ⟨E1.Interval.round p q q⟩⟩
+
+private def dispatch (q : Rat) :=
+  selectRadial (3/2) mean #[1/2, 1/2] range (budget q) #[⟨#v[1, 0, 0, 1.5], none, #v[1, 0, 0, 2.5]⟩]
+
+#guard ((dispatch (1/100)).toOption.map (·.1.value)) == some (1/2)
+#guard ((dispatch (1/100)).toOption.map (·.2.size)) == some 25
+#guard (match dispatch (-1/100) with
+  | .error problem => problem.reason == "entropy-budget-exceeded"
+  | .ok _ => false)
+
+-- Decoded final mean and fixed weak budget of the frozen pressure-outlet witness.
+private def outletTrial (changed : Bool) :=
+  let u : CartesianEuler.State Float := #v[1, if changed then 127/512 else 1/4, 0, 65/32]
+  let values : _root_.Vector Rat 4 := #v[1, if changed then 127/512 else 1/4, 0, 65/32]
+  let hull : CoordinateRange := ⟨values, values⟩
+  let fixed := if changed then -1/4096 else 0
+  selectRadial (3/2) u #[1/2, 1/2] hull (budget fixed) #[⟨u, none, u⟩]
+
+#guard (match outletTrial true with
+  | .error problem => problem.reason == "entropy-budget-exceeded"
+  | .ok _ => false)
+#guard ((outletTrial false).toOption.map (·.1.value)) == some 1
+
+private def uneven : CoordinateStencil :=
+  ⟨some (3/2, #v[1, 0, 0, 5/4]), some (5/2, #v[1, 0, 0, 13/4]), 2⟩
+
+#guard (uneven.padding #v[1, 0, 0, 2]).toArray == #[0, 0, 0, 0]
+#guard (match CoordinateRange.fromStencils (3/2) #v[1, 0, 0, 2] #[uneven] with
+  | .error _ => false
+  | .ok r => r.contains #v[1, 0, 0, 13/4] && !r.contains #v[1, 0, 0, 2/3])
+
+#guard (match selectRadialWith (3/2) mean #[1/2, 1/2] range none
+  #[⟨#v[(0 : Float) / 0, 0, 0, 2], none, mean⟩] with
+  | .error problem => problem.reason == "nonfinite-epo-raw-sample"
+  | .ok _ => false)

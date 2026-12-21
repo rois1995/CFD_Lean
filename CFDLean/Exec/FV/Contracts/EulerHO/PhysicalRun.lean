@@ -1,6 +1,6 @@
 import CFDLean.Exec.FV.Contracts.EulerHO.Options
 import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed
-import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalReport
+import CFDLean.Exec.FV.Contracts.EulerHO.EpoStage
 import Driver
 
 /-! Case-selected physical execution through a single stage and scatter implementation. -/
@@ -65,14 +65,28 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     (sites : PhysicalSites requested.config.mesh q)
     (lift : Cells Float requested.config.mesh.cells → Except String (PhysicalSamples NativeState q))
     (integrate : FaceIntegration q) (lobatto : Bool)
-    (reference : Float → Except String (Option Json) := fun _ => .ok none) :
+    (reference : Float → Except String (Option Json) := fun _ => .ok none)
+    (epoRange : Option (EpoRange requested.config.mesh.cells) := none) :
     Except PhysicalRunFailure Json := do
   let c := requested.config
   let tableau := stageTableau (α := Float) requested.method
   let weights := tableauTransferWeights (stageTableau requested.method)
-  let prepare := preparePhysicalFaces c sites lift (physicalSpeed requested.scheme.speed c.gammaExact) integrate
-  let inspect (time : Float) (u : Cells Float c.mesh.cells) :=
-    prepareNativeForward c prepare IntegratedFace.access IntegratedFace.access 0 time u
+  let select := physicalSpeed requested.scheme.speed c.gammaExact
+  let epo := requested.scheme.correction == .epo
+  let quadrature := sampleWeights c.dimension q lobatto
+  if epo && epoRange.isNone then throw (refuse "missing-epo-stencil")
+  let prepare (ledger : EpoLedger c.mesh.cells) := match epoRange.filter (fun _ => epo) with
+    | some range => prepareEpoStage c sites lift select integrate quadrature range ledger
+    | none => fun model label time u => do
+      let (inside, outside, samples) ← preparePhysicalFaces c sites lift select integrate model label time u
+      return (inside, outside, ⟨samples, samples, #[]⟩)
+  let inspect (ledger : EpoLedger c.mesh.cells) (time : Float) (u : Cells Float c.mesh.cells) :=
+    prepareNativeForward c (prepare ledger) IntegratedFace.access IntegratedFace.access 0 time u
+  let forwardLedger dt ledger stage :=
+    if epo then advanceEpoLedger c quadrature sites lobatto requested.scheme.speed dt ledger stage
+    else .ok ledger
+  let blendLedger label a left b right output :=
+    if epo then blendEpoLedger c requested.method label a left b right output else .ok right.2
   unless requested.initial.toArray.all (fun u =>
       admissibleFloat c.gamma u && (exactState u).toOption.any (admissibleQ c.gammaExact)) do
     throw (refuse "inadmissible-initial-state")
@@ -84,7 +98,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     | some options =>
       match options.schedule with
       | .fixedSteps 0 => pure none
-      | _ => some <$> (inspect 0 requested.initial).mapError (fun stage => ⟨0, stage⟩)
+      | _ => some <$> (inspect {} 0 requested.initial).mapError (fun stage => ⟨0, stage⟩)
   let plan ← match fixed, options with
     | some fixed, _ => pure fixed
     | none, some options => plannedFromStage options fun _ =>
@@ -93,6 +107,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
       | none => .error (refuse "missing-initial-stage-rate")
     | _, _ => throw (refuse "missing-schedule")
   let mut u := requested.initial
+  let mut ledger : EpoLedger c.mesh.cells := {}
   let mut time : Float := 0
   let mut log := #[]
   let mut totalBytes := 0
@@ -109,7 +124,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
         let some options := options | throw (refuse "missing-adaptive-schedule")
         let current ← match cache with
           | some prepared => pure prepared
-          | none => (inspect time u).mapError (fun stage => ⟨i, stage⟩)
+          | none => (inspect ledger time u).mapError (fun stage => ⟨i, stage⟩)
         let rate := preparedRate current.rates
         unless rate.isFinite && 0 ≤ rate do throw ⟨i, ⟨{ reason := "invalid-planned-stage-rate" }, 0, none, false⟩⟩
         cache := some current
@@ -118,25 +133,39 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     unless dt.isFinite && dt > 0 && nextTime.isFinite && nextTime > time do
       throw ⟨i, ⟨{ reason := "physical-time-stagnation" }, 0, none, false⟩⟩
     let dtExact ← (exactWord dt).mapError fun problem => ⟨i, ⟨problem, 0, none, false⟩⟩
-    let (out, visits) ← (nativeStepWith c prepare IntegratedFace.access IntegratedFace.access
-      time dt cflMax tableau u cache).mapError (fun stage => ⟨i, stage⟩)
+    let ((out, nextLedger), visits) ← (nativeStepWithPayload c prepare IntegratedFace.access IntegratedFace.access
+      forwardLedger blendLedger time dt cflMax tableau u ledger cache).mapError (fun stage => ⟨i, stage⟩)
+    let receipt (label : Nat) : Json :=
+      ((nextLedger.visits.find? (fun row => row.1 == label)).map (·.2)).getD .null
     let mut stageRows := #[]
     let mut transfers := #[]
     for visit in visits do
       match visit with
       | .forward stage =>
         let fail problem : PhysicalRunFailure := ⟨i, ⟨problem, stage.label, none, false⟩⟩
-        let observation ← (physicalSampleAudit c.gamma c.dimension lobatto stage.input stage.prepared).mapError fail
-        let ledger ← (nativeMeanEntropyLedger c dtExact stage.input stage.output
+        let samples := stage.prepared
+        let applied := { stage with prepared := samples.applied }
+        let observation ← (physicalSampleAudit c.gamma c.dimension lobatto stage.input samples.applied).mapError fail
+        let meanEntropy ← (nativeMeanEntropyLedger c dtExact stage.input stage.output
           (stage.inside.map (·.transfer)) (stage.outside.map (·.transfer))).mapError fail
-        let recorded := (nativeQuadratureStageJson c speedEvidence stage).setObjVal!
-          "sample_observations" observation
-        stageRows := stageRows.push (recorded.setObjVal! "mean_entropy_ledger" ledger)
+        let recorded := ((nativeQuadratureStageJson c speedEvidence applied).setObjVal!
+          "sample_observations" observation).setObjVal! "mean_entropy_ledger" meanEntropy
+        let row := if epo then
+          let raw := match physicalSampleAudit c.gamma c.dimension lobatto stage.input samples.raw with
+            | .ok row => row
+            | .error problem => Json.mkObj [("refusal", toJson problem.reason)]
+          let recorded := recorded.setObjVal! "raw_column_samples" (nodeGroupWords samples.raw.columns)
+          let recorded := recorded.setObjVal! "raw_row_samples" (nodeGroupWords samples.raw.rows)
+          ((recorded.setObjVal! "raw_sample_observations" raw).setObjVal!
+            "epo_factors" (.arr samples.corrections)).setObjVal! "epo_stage_checks" (receipt stage.label)
+          else recorded
+        stageRows := stageRows.push row
         let some weight := weights[stage.label]? | throw (fail { reason := "missing-tableau-weight" })
         transfers := transfers.push (weight, stage.outside.map (·.transfer))
       | .blend label output =>
-        stageRows := stageRows.push <| Json.mkObj [
+        let row := Json.mkObj [
           ("label", toJson label), ("kind", toJson "blend"), ("output_words", statesJson output)]
+        stageRows := stageRows.push (if epo then row.setObjVal! "epo_stage_checks" (receipt label) else row)
     let budget ← (nativeComponentLedger c u out dtExact transfers).mapError fun problem =>
       ⟨i, ⟨problem, 0, none, false⟩⟩
     let record := Json.mkObj [
@@ -146,6 +175,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     if totalBytes > reportCap then throw ⟨i, ⟨{ reason := "report-limit" }, 0, none, false⟩⟩
     log := log.push record
     u := out
+    ledger := { nextLedger with visits := #[] }
     time := nextTime
   if adaptiveTarget.any (time < ·) then
     throw ⟨log.size, ⟨{ reason := "physical-step-scope" }, 0, none, false⟩⟩
@@ -177,8 +207,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
 def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
     Except PhysicalRunFailure Json := do
   let c := requested.config
-  unless requested.scheme.correction == .none || requested.scheme.correction == .check do
-    throw (refuse "unavailable-f9-correction")
+  if requested.scheme.correction == .blend then throw (refuse "unavailable-f9-correction")
   match requested.scheme.reconstruction with
   | .firstOrder =>
     let sites ← (if c.dimension == 1 then PhysicalSites.line c.mesh
@@ -191,12 +220,14 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         | throw (refuse "invalid-geometric-line")
       let sites ← (PhysicalSites.line c.mesh).mapError refuse
       runScheduled requested sites (liftGeometricLineSamples line) integratePoint false
+        (epoRange := some (boundedLineRange c.gammaExact (.muscl line)))
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
       let some chart := inferAffineChart vertices.toArray | throw (refuse "inapplicable-affine-chart")
       let lift ← (BoundedReconstruction.TensorLift.prepare chart.val false).mapError refuse
       let sites ← (PhysicalSites.tensor c.mesh chart.val midpointRule).mapError refuse
       runScheduled requested sites (liftGeometricTensorSamples lift) integratePoint false
+        (epoRange := some (boundedTensorRange c.gammaExact lift))
   | reconstruction =>
     let (weno, limiter, epsilon) ← match reconstruction with
       | .muscl name =>
@@ -208,6 +239,7 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       let line ← (BoundedReconstruction.NormalLine.prepare weno c.mesh.exact.volume.toArray).mapError refuse
       let sites ← (PhysicalSites.line c.mesh).mapError refuse
       runScheduled requested sites (liftLineSamples line limiter epsilon) integratePoint weno
+        (epoRange := some (boundedLineRange c.gammaExact line))
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
       let some chart := inferAffineChart vertices.toArray | throw (refuse "inapplicable-affine-chart")
@@ -215,10 +247,10 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       if weno then
         let sites ← (PhysicalSites.tensor c.mesh chart.val gaussRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift gaussRule limiter epsilon)
-          integrateGauss true
+          integrateGauss true (epoRange := some (boundedTensorRange c.gammaExact lift))
       else
         let sites ← (PhysicalSites.tensor c.mesh chart.val midpointRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift midpointRule limiter epsilon)
-          integratePoint false
+          integratePoint false (epoRange := some (boundedTensorRange c.gammaExact lift))
 
 end CFDLean.Exec.FV.Contracts.EulerHO

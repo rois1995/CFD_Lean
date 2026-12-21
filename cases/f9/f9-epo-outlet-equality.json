@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "description": "F9 EPO weak-budget equality control at a subsonic outlet.",
+  "model": {"name": "euler", "gamma": 1.5},
+  "mesh": {"kind": "bounded-1d", "left": 0, "right": 1, "cells": 8, "patches": ["west", "east"]},
+  "initial_condition": {"fields": {"rho": 1, "p": 1, "vx": 0.25}},
+  "boundary_condition": {
+    "kind": "euler-physical-v2",
+    "patches": [
+      {"name": "west", "kind": "far-field", "fields": {"rho": 1, "p": 1, "vx": 0.25}},
+      {"name": "east", "kind": "open", "fields": {"p": 1}}
+    ]
+  },
+  "scheme": {"reconstruction": "weno-js5", "correction": "epo"},
+  "time": {"policy": "fixed", "integrator": "fe", "dt": 0.001953125, "steps": 1, "cfl_max": 0.125},
+  "evidence": {"kind": "f9-stage-v1"}
+}

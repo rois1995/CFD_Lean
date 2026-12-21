@@ -185,6 +185,7 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
 
 def stage(destination, binaries):
     from check_f8_installed import ROWS as F8_ROWS, case as f8_case
+    from check_f9_epo import EPO_CASES, stage_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
     cases.mkdir(parents=True, exist_ok=True)
@@ -193,11 +194,12 @@ def stage(destination, binaries):
         binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binaries / binary.name, binary)
     fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
-    expected = {key for _, key in ROWS}
+    expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None}
     if set(fixtures) != expected:
         raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
     for path in fixtures.values():
         shutil.copy2(path, cases)
+    stage_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
@@ -218,7 +220,10 @@ def check_f8_selectors(install, target):
 
 
 def check_install(install, target):
+    from check_f9_epo import check_install as check_epo
+
     check_f8_selectors(install, target)
+    check_epo(install, target)
     window = target / "mobile-shock-1d"
     legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
     changed = json.loads(legacy_case.read_bytes())
