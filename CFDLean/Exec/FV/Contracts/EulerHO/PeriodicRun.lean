@@ -13,7 +13,8 @@ open CaseFile (D Obj)
 private def refusal (reason : String) : PhysicalRunFailure :=
   ⟨0, ⟨{ reason }, 0, none, false⟩⟩
 
-private def inputJson (root : Obj) (method : FV1D.TimeIntegrator) (schedule : Schedule) : D Json := do
+private def inputJson (root : Obj) (method : FV1D.TimeIntegrator) (schedule : Schedule)
+    (geometricLine : Bool) : D Json := do
   let scheme ← root.req "scheme"
   let fields ← scheme.getObj?
   let methodName := match method with
@@ -26,7 +27,10 @@ private def inputJson (root : Obj) (method : FV1D.TimeIntegrator) (schedule : Sc
       pure <| Json.mkObj [("policy", toJson "fixed"), ("integrator", toJson methodName),
         ("steps", toJson count), ("cfl", toJson cfl), ("cfl_max", toJson cfl)]
   let inputKeys := root.kvs.filter fun (key, _) => key != "evidence" && key != "scheme" && key != "time"
-  let sampledScheme := Json.obj ((((fields.erase "correction").erase "rusanov_speed").erase "invariant_domain").erase "flux")
+  -- The line sampler needs only geometry and data. Its legacy limiter guard does not describe the F9 operator.
+  let sampledScheme := if geometricLine then
+    Json.mkObj [("reconstruction", toJson "first-order")]
+    else Json.obj ((((fields.erase "correction").erase "rusanov_speed").erase "invariant_domain").erase "flux")
   return Json.mkObj (inputKeys ++ [("scheme", sampledScheme), ("time", time)])
 
 private def periodicConfig (dimension : Nat) (mesh : PhysicalMesh) (gamma : Float)
@@ -157,7 +161,10 @@ def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) 
     let _ ← (CaseFile.choice (evidence.at "kind") [profile.evidence] kind).mapError refusal
   let scheme ← ((root.req "scheme").bind decodeSchemeOptions).mapError refusal
   let (method, schedule) ← ((root.req "time").bind decodeSchedule).mapError refusal
-  let input ← (inputJson root method schedule).mapError refusal
+  let geometricLine := dimension == 1 && (match scheme.reconstruction with
+    | .muscl "barth-jespersen" => true
+    | _ => false)
+  let input ← (inputJson root method schedule geometricLine).mapError refusal
   let result ← if dimension == 1 then periodicLine input scheme method schedule profile expansion
     else periodicPlane readPlanar input scheme method schedule integrateGauss profile expansion
   return { result with body := result.body.setObjVal! "boundary_mode" (toJson "periodic") }

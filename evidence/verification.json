@@ -772,9 +772,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 21702,
+    "roots": 21704,
     "unsafe_reached": [],
-    "visited": 87892
+    "visited": 87894
   },
   "source_modules": {
     "CFDLean": {
@@ -1543,7 +1543,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PeriodicRun.lean",
-      "sha256": "e17cbf3a07080849083c412f381922efedaf06b10582098c7fef063c3a24c52c"
+      "sha256": "c9b5d359097332bc861050678cbf8f7285e0f87e07a1e32f021949211125d160"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalLift.lean",
@@ -222539,7 +222539,9 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.decodeSchedule",
+        "CFDLean.Exec.FV.Contracts.EulerHO.Scheme.reconstruction",
         "CFDLean.Exec.FV.Contracts.EulerHO.decodeSchemeOptions",
+        "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_6",
         "CFDLean.Exec.FV.Contracts.EulerHO.StageProfile.evidence",
         "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_1",
         "CFDLean.Exec.FV.Contracts.EulerHO.Schedule",
@@ -222863,6 +222865,19 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._sparseCasesOn_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._sparseCasesOn_3",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CaseFile.Reconstruction \u2192 Sort u} \u2192\n  (t : CaseFile.Reconstruction) \u2192\n    ((limiter : String) \u2192 motive (CaseFile.Reconstruction.muscl limiter)) \u2192\n      (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_1": {
       "axioms": [
         "propext",
@@ -222880,6 +222895,21 @@
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic._sparseCasesOn_3"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_3",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CaseFile.Reconstruction \u2192 Sort u_1) \u2192\n  (x : CaseFile.Reconstruction) \u2192\n    (Unit \u2192 motive (CaseFile.Reconstruction.muscl \"barth-jespersen\")) \u2192\n      ((x : CaseFile.Reconstruction) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_6": {
       "axioms": [],
       "direct": [
         "CFDLean.Exec.FV.Contracts.EulerHO.Schedule",
@@ -222887,7 +222917,7 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_3",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.runPeriodic.match_6",
       "raw_type": null,
       "root": true,
       "type": "(motive : CFDLean.Exec.FV1D.TimeIntegrator \u00d7 CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV1D.TimeIntegrator \u00d7 CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192\n    ((method : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n        (schedule : CFDLean.Exec.FV.Contracts.EulerHO.Schedule) \u2192 motive (method, schedule)) \u2192\n      motive x",
@@ -634986,7 +635016,7 @@
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson",
       "raw_type": null,
       "root": true,
-      "type": "CaseFile.Obj \u2192 CFDLean.Exec.FV1D.TimeIntegrator \u2192 CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192 CaseFile.D Json",
+      "type": "CaseFile.Obj \u2192 CFDLean.Exec.FV1D.TimeIntegrator \u2192 CFDLean.Exec.FV.Contracts.EulerHO.Schedule \u2192 Bool \u2192 CaseFile.D Json",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._boxed": {
@@ -635077,12 +635107,78 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_15": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_15",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_16": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_16",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_17": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_17",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_18": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_18",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_19": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_19",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
       "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_20": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun.0.CFDLean.Exec.FV.Contracts.EulerHO.inputJson._closed_20",
       "raw_type": null,
       "root": false,
       "type": null,

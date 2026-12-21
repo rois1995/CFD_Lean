@@ -28,6 +28,10 @@ quadrilaterals with physical patches. The isolated test bundle also
 includes `f9-periodic-line.json` for `fv1d` and
 `f9-periodic-affine.json` for `fv2d`. Both periodic cases evaluate the
 sampled reference at the final executed clock.
+The F9 periodic line path supports geometric Barth–Jespersen with uniform,
+explicit equal-width and graded meshes. The installed test bundle includes
+`f9-barth-jespersen-periodic-line-graded-raw.json`. Use it in the `fv1d`
+capture and replay commands above to inspect the reconstructed samples.
 The `f9-indexed-copy-owner.json` fixture uses the owner trace as the
 exterior state for the selected Rusanov flux, including the requested
 wave policy. It can be captured and replayed with the `fv2d` commands above.
