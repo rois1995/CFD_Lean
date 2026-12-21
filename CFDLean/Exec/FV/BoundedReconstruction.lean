@@ -149,4 +149,53 @@ def AuxiliaryRule.apply {α : Type} [Add α] [Mul α] [Zero α] {count : Nat}
   let inside ← rule.sources.mapM fun i => values[i]?
   return extendAverage (rule.coefficients.map fromRat) inside
 
+
+/-- The reconstruction view of one bounded line. It owns only geometric
+widths and exact auxiliary averages, leaving the physical patch laws separate. -/
+structure LineStencil (order reach : Nat) where
+  widths : Array Rat
+  left : Vector (AuxiliaryRule order) reach
+  right : Vector (AuxiliaryRule order) reach
+
+def LineStencil.prepare (order reach : Nat) (widths : Array Rat) :
+    Option (LineStencil order reach) := do
+  if widths.isEmpty || !widths.all (fun width => decide (0 < width)) then none else
+    let offsets := Vector.ofFn fun i : Fin reach => i.val + 1
+    let left ← offsets.mapM (endRule (count := order) widths .left)
+    let right ← offsets.mapM (endRule (count := order) widths .right)
+    return ⟨widths, left, right⟩
+
+/-- Arithmetic-specific evaluation of a line view at an explicit signed index. -/
+def LineStencil.read {α : Type} [Add α] [Mul α] [Zero α] {order reach : Nat}
+    (line : LineStencil order reach) (fromRat : Rat → α) (values : Array α)
+    (index : Int) : Except Int (α × α) := do
+  unless values.size == line.widths.size do throw index
+  let read (rule : AuxiliaryRule order) := do
+    let value ← rule.apply fromRat values
+    return (fromRat rule.width, value)
+  let value := if index < 0 then
+    line.left.toArray[index.natAbs - 1]?.bind read
+  else if h : index.toNat < line.widths.size then
+    values[index.toNat]?.map (fun value => (fromRat (line.widths[index.toNat]'h), value))
+  else
+    line.right.toArray[index.toNat - line.widths.size]?.bind read
+  match value with
+  | .some pair => .ok pair
+  | .none => .error index
+
+/-- Use the same graded WENO operator in a bounded normal or transverse line.
+Validate converted widths before evaluating the existing candidate formula. -/
+def LineStencil.wenoCell {α : Type} [Add α] [Sub α] [Mul α] [Div α] [Zero α]
+    [LT α] [DecidableLT α] [∀ k, OfNat α k]
+    (line : LineStencil 5 2) (valid : α → Bool) (fromRat : Rat → α)
+    (epsilon : α) (values : Array α) (cell : Nat) : Except Int (α × α) := do
+  unless cell < line.widths.size && valid epsilon && 0 < epsilon do throw (Int.ofNat cell)
+  let read (i : Int) := do
+    let pair ← line.read fromRat values i
+    unless valid pair.1 && 0 < pair.1 && valid pair.2 do throw i
+    return pair
+  let output := wenoTraces epsilon (← wenoStencil read cell)
+  unless valid output.1 && valid output.2 do throw (Int.ofNat cell)
+  return output
+
 end CFDLean.Exec.FV.BoundedReconstruction

@@ -57,4 +57,15 @@ def main : IO Unit := do
       | throw (IO.userError "missing checked end rule")
     unless rule.apply id linearCellAverages == some expected do
       throw (IO.userError "end rule does not reproduce affine cell averages")
+  for widths in [unitWidths, gradedWidths] do
+    let edges := BoundedReconstruction.prefixEdges widths
+    let averages := (Vector.ofFn fun i : Fin 5 => (edges[i.castSucc] + edges[i.succ]) / 2).toArray
+    let some line := BoundedReconstruction.LineStencil.prepare 5 2 widths.toArray
+      | throw (IO.userError "admissible bounded WENO geometry refused")
+    for cell in List.finRange 5 do
+      match line.wenoCell (fun _ => true) id (1/1000000 : Rat) averages cell.val with
+      | .ok (left, right) =>
+        unless left == edges[cell.castSucc] && right == edges[cell.succ] do
+          throw (IO.userError "bounded WENO failed to reproduce an affine field")
+      | .error i => throw (IO.userError s!"bounded WENO refused affine data at index {i}")
   IO.println "sample entropy, boundary substitution and exact stencil moment controls passed"
