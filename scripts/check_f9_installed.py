@@ -204,6 +204,7 @@ def stage(destination, binaries):
     from check_f9_polygons import stage_controls as stage_polygon_controls
     from check_f9_schedule_routes import stage_cases as stage_clock_cases
     from check_f9_speed_routes import stage_cases as stage_speed_cases
+    from f9_discontinuity_campaign import stage_cases as stage_discontinuity_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
     cases.mkdir(parents=True, exist_ok=True)
@@ -232,6 +233,7 @@ def stage(destination, binaries):
     stage_clock_cases(cases)
     stage_speed_cases(cases)
     stage_compact_cases(cases)
+    stage_discontinuity_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"

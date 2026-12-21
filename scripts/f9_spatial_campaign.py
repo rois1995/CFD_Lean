@@ -19,7 +19,7 @@ FROZEN = Path(__file__).resolve().parents[1] / "specifications/fixtures/f09"
 MAPPED_GENERATOR = Path(__file__).with_name("f09-affine-refinement-fixtures.py")
 
 
-def run_visit(binary, case, run, action, scope):
+def run_visit(binary, case, run, action, scope, limit=3600):
     source = json.loads(case.read_bytes())
     capture = action == "capture"
     if capture:
@@ -29,7 +29,7 @@ def run_visit(binary, case, run, action, scope):
     else:
         args = ["--f9-verify", str(run)]
     command = [*scope, "/bin/bash", "-c",
-        '/usr/bin/time -f "max_rss_kib %M" /usr/bin/timeout 3600 "$@"; rc=$?; '
+        f'/usr/bin/time -f "max_rss_kib %M" /usr/bin/timeout {limit} "$@"; rc=$?; '
         'path=$(cut -d: -f3 /proc/self/cgroup); cat "/sys/fs/cgroup$path/memory.peak"; exit "$rc"',
         "f9", str(binary), "--case", str(case), *args]
     log = case.with_suffix(f".{action}.log")
@@ -57,8 +57,8 @@ def same_site_fraction(stage):
                for applied, low in pairs) / len(faces)
 
 
-def scope_command(user):
-    limit = ["--scope", "--quiet", "--expand-environment=no", "-p", "MemoryMax=8192M", "-p", "MemorySwapMax=0"]
+def scope_command(user, memory=8192):
+    limit = ["--scope", "--quiet", "--expand-environment=no", "-p", f"MemoryMax={memory}M", "-p", "MemorySwapMax=0"]
     if user:
         return ["systemd-run", "--user", *limit]
     return ["sudo", "systemd-run", *limit, "sudo", "-u", getpass.getuser()]

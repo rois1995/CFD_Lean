@@ -16377,6 +16377,97 @@
       ],
       "summary": "The ledger encloses the output entropy minus the weighted input entropies of the recorded decoded states.",
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound",
+      "id": "F9-BLEND-RECON-BUDGET",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A validated reconstruction has positive normalized weights and admissible decoded means and nodes.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A checked uniform weak endpoint gives equality of the observed entropy and the existing weak target.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weak comparator encloses its residual on the certified equality and the ordinary interval path.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted cell comparison validates the actual decoded output state.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound",
+      "id": "F9-BLEND-RECON-FE",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed trial comparator bounds the signed cell residual and validates the decoded output under its checked input and anchor premises.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The native tableau accumulation encloses the weighted sum of its cell defects in the recorded order.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "status": "candidate",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The volume-weighted cell defects sum to the signed difference of the corresponding total entropies.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     }
   ]
 }

@@ -165,7 +165,7 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
     (transfer : BlendFace c → NativeState)
     (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
-    (zeroEntropy : BlendFace c → CartesianEuler.State ℚ → Bool)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
     (cell : Fin c.mesh.cells) : Except FaceFailure ReconstructionCellCheck := do
   let next := localBlendState base transfer cell
   let exact ← CartesianEuler.pack <$> exactState next
@@ -178,7 +178,7 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     let transfer ← CartesianEuler.pack <$> exactState (transfer face)
     return (face, incoming, transfer)
   if exact == data.mean && data.samples == Vector.replicate n data.mean &&
-      incident.all (fun (face, _, applied) => zeroEntropy face applied) then
+      zeroOutgoing data.mean incident then
     let .ok zero := round 160 0 0 | throw { reason := "interval-inconclusive-entropy-budget" }
     return { row with budget := some zero, unbudgeted := some zero, residual := some zero,
                       identity := some "same-entropy-record" }
@@ -198,7 +198,7 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
     (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
     (transfer : BlendFace c → NativeState)
     (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
-    (zeroEntropy : BlendFace c → CartesianEuler.State ℚ → Bool)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
     (realTransfer : BlendFace c → CartesianEuler.State ℚ → ℝ)
     (cell : Fin c.mesh.cells)
     (decoded : Mesh2D.Euler.State ℚ)
@@ -209,9 +209,11 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
       return (face, incoming, value)) = .ok incident)
     (normalized : ∑ j : Fin n, (data.weights[j] : ℝ) = 1)
     (fluxFits : ∀ p f t, (entropy p f t).Fits (realTransfer f t))
-    (zeroSound : ∀ f t, zeroEntropy f t = true → realTransfer f t = 0)
+    (zeroSound : ∀ mean items, zeroOutgoing mean items = true →
+      items.foldl (fun (sum : ℝ) (face, incoming, state) =>
+        if incoming then sum - realTransfer face state else sum + realTransfer face state) 0 = 0)
     (receipt : ReconstructionCellCheck)
-    (successful : checkReconstructionBlendCell base data transfer entropy zeroEntropy cell = .ok receipt)
+    (successful : checkReconstructionBlendCell base data transfer entropy zeroOutgoing cell = .ok receipt)
     (accepted : receipt.reason = none) :
     let outgoing := incident.foldl (fun (sum : ℝ) (face, incoming, state) =>
       if incoming then sum - realTransfer face state else sum + realTransfer face state) 0
@@ -233,21 +235,7 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
     · rename_i same
       simp only [Bool.and_eq_true, beq_iff_eq] at same
       obtain ⟨⟨exact, raw⟩, z⟩ := same
-      have allzero (items : List (BlendFace c × Bool × CartesianEuler.State ℚ)) (total : ℝ)
-          (all : ∀ it ∈ items, zeroEntropy it.1 it.2.2 = true) :
-          items.foldl (fun sum (face, incoming, value) =>
-            if incoming then sum - realTransfer face value else sum + realTransfer face value) total = total := by
-        induction items generalizing total with
-        | nil => rfl
-        | cons hd tail ih =>
-          rw [List.foldl_cons, ih _ (fun it hit => all it (List.mem_cons_of_mem _ hit))]
-          rcases hd with ⟨face,incoming,value⟩
-          have none := zeroSound face value (all (face, incoming, value) List.mem_cons_self)
-          cases incoming <;> simp [none]
-      rw [← Array.foldl_toList]
-      have zeroList : ∀ it ∈ incident.toList, zeroEntropy it.1 it.2.2 = true := by
-        simpa only [← Array.all_toList, List.all_eq_true] using z
-      rw [allzero incident.toList 0 zeroList]
+      rw [zeroSound data.mean incident z]
       exact le_of_eq (reconstructionSameRecord_sound data c.gammaExact _ (CartesianEuler.pack decoded) 0 exact raw rfl)
     · have checked := congrArg ReconstructionCellCheck.reason (Except.ok.inj successful)
       rw [accepted] at checked
@@ -259,5 +247,27 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
           (fun it => entropy p it.1 it.2.2) (fun it => realTransfer it.1 it.2.2) (fun it => fluxFits p it.1 it.2.2))
   · cases successful
     cases accepted
+
+theorem checkReconstructionBlendCell_admissible {c : PhysicalConfig} {n : Nat}
+    (base : LocalBlendBase c) (data : ReconstructionBudgetInput n) (transfer : BlendFace c → NativeState)
+    (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → E1.Interval.Eval p)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
+    (cell : Fin c.mesh.cells) (decoded : Mesh2D.Euler.State ℚ)
+    (updateDecoded : exactState (localBlendState base transfer cell) = .ok decoded)
+    (receipt : ReconstructionCellCheck)
+    (success : checkReconstructionBlendCell base data transfer entropy zeroOutgoing cell = .ok receipt)
+    (accepted : receipt.reason = none) :
+    EulerFace.castState decoded ∈ Blocks.euler2DDomain (c.gammaExact : ℝ) := by
+  apply admissibleQ_real
+  unfold checkReconstructionBlendCell at success
+  dsimp only at success
+  rw [updateDecoded] at success
+  simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure] at success
+  split at success
+  · rename_i valid
+    simp only [Bool.and_eq_true] at valid
+    exact valid.1
+  · cases success
+    simp at accepted
 
 end CFDLean.Exec.FV.Contracts.EulerHO

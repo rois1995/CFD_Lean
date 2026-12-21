@@ -4,6 +4,7 @@ import argparse
 from copy import deepcopy
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from functools import cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -181,22 +182,26 @@ def direct_charge(gamma, area, mean, transfer):
     return sum(v*dec(f) for v,f in zip(variables,transfer,strict=True)) - (gas-1)*(mx*dec(area[0])+my*dec(area[1]))
 
 
-def paired_entropy(gamma, area, rate, left, right):
+def paired_entropy(eta, area, rate, left, right):
     def velocity(row):
         return sum(a*m for a,m in zip(area,row[1:3],strict=True))/row[0]
-    l, r = entropy(gamma,left), entropy(gamma,right)
+    l, r = eta(left), eta(right)
     return (dec(velocity(left))*l+dec(velocity(right))*r-dec(rate)*(r-l))/2
 
 
 def check_low_seed(gamma, means, stage, visit, run):
-    from check_f8_installed import conserved, word
+    from check_f8_installed import conserved, physical, word
+
+    @cache
+    def eta(value):
+        return entropy(gamma,value)
 
     receipt = visit["low_seed_check"]
     assert receipt["status"] == "verified" and receipt["dt_word"] == visit["dt_word"]
     assert receipt["input_sha256"] == sha256(canonical(stage["input_words"])).hexdigest()
     component = [[0.0]*4 for _ in means]
     outgoing = [Decimal(0) for _ in means]
-    mixed = set()
+    symbolic = [Fraction(0) for _ in means]
     for group in ("interior", "boundary"):
         for face in visit[group]:
             low = face["low"]
@@ -211,14 +216,16 @@ def check_low_seed(gamma, means, stage, visit, run):
             branches = [node["regime"] for node in nodes]
             direct = [node["speed_ref"]["source"] == "direct" for node in nodes]
             flux = state(low["transfer_words"])
+            identity = None
             if all(direct):
                 numerical = direct_charge(gamma,area,left,flux)
-            elif any(direct):
-                # Replay supplies per-node prescribed words when the aggregate combines different laws.
-                mixed.add(owner)
-                numerical = Decimal(0)
+                if left[0] == gas_pressure(gamma,left) == 1 and flux == physical(gamma,area,left):
+                    identity = Fraction(0)
             else:
-                numerical = Decimal(0)
+                # The patch policy fixes direct versus state-based at every site of one face.
+                assert not any(direct)
+                numerical, multiplier = Decimal(0), Fraction(0)
+                same = zero = True
                 for weight,node,branch in zip(face["face_weight_words"],nodes,branches,strict=True):
                     if branch == "interior":
                         right = means[neighbor]
@@ -229,10 +236,21 @@ def check_low_seed(gamma, means, stage, visit, run):
                         fields = {v["field"]:decoded(v["word"]) for v in node["fields"]}
                         right = state([word(v) for v in conserved(fields["rho"],(fields["vx"],fields["vy"]),
                                                                   fields["p"],float(gamma))])
-                    numerical += dec(Fraction(decoded(weight))) * paired_entropy(
-                        gamma,area,Fraction(decoded(node["rate_word"])),left,right)
+                    w = Fraction(decoded(weight))
+                    numerical += dec(w) * paired_entropy(eta,area,Fraction(decoded(node["rate_word"])),left,right)
+                    zero &= all(u[0] == gas_pressure(gamma,u) == 1 for u in (left,right))
+                    same &= left == right
+                    multiplier += w*sum(a*m for a,m in zip(area,left[1:3],strict=True))/left[0]
+                if zero:
+                    identity = Fraction(0)
+                elif same:
+                    identity = multiplier
             for cell,sign in incidence:
                 outgoing[cell] += sign*numerical
+                if identity is None or symbolic[cell] is None:
+                    symbolic[cell] = None
+                else:
+                    symbolic[cell] += sign*identity
                 for k, transfer in enumerate(flux):
                     component[cell][k] += sign*float(transfer)
     dt = decoded(visit["dt_word"])
@@ -246,9 +264,10 @@ def check_low_seed(gamma, means, stage, visit, run):
         assert final == tuple(Fraction(float(u)-rate*f) for u,f in zip(mean,flow,strict=True))
         bounds = row["zero_credit_residual"]
         assert bound(bounds)[1] <= 0
-        if i not in mixed:
-            value = entropy(gamma,final)-entropy(gamma,mean)+dec(Fraction(dt)/Fraction(reference[i]))*q
-            encloses(bounds,value)
+        if bounds["identity_id"] == "same-entropy-record":
+            assert final == mean and symbolic[i] == 0
+        value = eta(final)-eta(mean)+dec(Fraction(dt)/Fraction(reference[i]))*q
+        encloses(bounds,value)
 
 
 def stage_check(case, step, stage, run):

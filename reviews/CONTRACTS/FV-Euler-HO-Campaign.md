@@ -309,3 +309,39 @@ measure active transfers. The independent `first_visit`,
 density transfers with the analytic derivative and the frozen
 thresholds. For a common-time comparison they are paired with the
 actual executed clocks from `f9_temporal_contact.py`.
+
+
+## Nonzero uniform identity and discontinuity control
+
+The installed tests with nonzero entropy captured and replayed all
+four Euler combinations of periodic line or affine plane with MUSCL
+or WENO-JS5. The recorded low endpoints use exact zero on eight line
+cells and 64 planar cells, and the final words match the initial
+words. The binaries of this pilot have SHA-256 digests
+`d6e91070874a80d76adf22cf7af8f6d865e3462294880f17a5ee04163db23c5b`
+for fv1d and
+`67027121614032cdc7b3fe19885d77a2c016013ef5176044230304fc02b4efeb`
+for fv2d.
+
+Both mandatory low-endpoint checks remain active. The weak checker
+encloses its own residual, and the direct comparator checks the
+separately decoded update and oriented charge. The zero identity
+requires coincident arguments and a zero exact signed contraction.
+
+All six aligned periodic step controls and their six uniform twins
+captured and replayed on the isolated pilot. The three MUSCL steps
+kept all factors one. The three WENO steps reduced factors on nearby
+faces and retained active high-order transfers, while both prescribed
+jump interfaces kept factor one. The localized gate therefore found
+zero qualifying aligned runs. The Gauss and overdraw controls are
+retained in the same artifact family. The criteria and frozen scope
+are recorded in the [discontinuity control](../../specifications/CONTRACTS-FV-EULER-HO-discontinuity-control.md).
+
+The [cut-cell supplement](../../specifications/CONTRACTS-FV-EULER-HO-discontinuity-projection.md)
+used the same 1D pilot executable. All 18 cases captured and replayed.
+All 18 decoded cut-cell states matched their rational projections at
+the existing tolerance. No case reduced a factor on a prescribed
+jump face. The four nonzero uniform controls also passed. The full
+pilot outcome ledger has SHA-256
+`e71b2a92d8b7ae241709af341e2dfa57a97afc18227e68a02992fcc69c9ecf09`.
+The localized-limiting gate remains open.

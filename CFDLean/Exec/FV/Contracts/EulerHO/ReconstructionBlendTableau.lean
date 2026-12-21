@@ -5,7 +5,7 @@ import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution
 namespace CFDLean.Exec.FV.Contracts.EulerHO
 
 open Lean EulerBoundary E1.Interval
-open scoped E1
+open scoped E1 BigOperators
 
 private def interval (p : Nat) (q : ℚ) : Eval p := ⟨round p q q⟩
 
@@ -103,6 +103,45 @@ private def combinationWeights (tab : ShuOsherTableau ℚ) : Array ℚ :=
     (fun id a l b r => (l.zipWith (fun x y => a*x + b*y) r).modify id.val (· + 1))
     () () (Array.replicate tab.count 0) : Array ℚ)
 
+private def sumWeighted (p : Nat) (initial : Eval p)
+    (terms : Array (ℚ × Eval p)) : Eval p :=
+  terms.foldl (fun s (weight, value) => s + (⟨round p weight weight⟩ : Eval p) * value) initial
+
+theorem sumWeighted_sound {p : Nat} {n : Nat} (initial : Eval p) (prior : ℝ)
+    (volumes : Mesh2D.Values ℚ n) (boxes : Mesh2D.Values (Eval p) n) (value : Fin n → ℝ)
+    (weight : ℚ) (start : initial.Fits prior) (children : ∀ i : Fin n, (boxes[i]).Fits (value i)) :
+    (sumWeighted p initial (Vector.ofFn (fun i : Fin n => (weight * volumes[i], boxes[i]))).toArray).Fits
+      (prior + (weight : ℝ) * ∑ i : Fin n, (volumes[i] : ℝ) * value i) := by
+  let enclose := fun i : Fin n =>
+    (⟨round p (weight * volumes[i]) (weight * volumes[i])⟩ : Eval p) * boxes[i]
+  let exactTerm := fun i : Fin n => (weight : ℝ) * ((volumes[i] : ℝ) * value i)
+  have fits (i : Fin n) : (enclose i).Fits (exactTerm i) := by
+    have result := Eval.fitsMul (Eval.fitsConstant p (weight * volumes[i])) (children i)
+    simpa [enclose, exactTerm, mul_assoc] using result
+  have sound (rows : List (Fin n)) (acc : Eval p) (real : ℝ) (hw : acc.Fits real) :
+      (rows.foldl (fun s i => s + enclose i) acc).Fits (real + (rows.map exactTerm).sum) := by
+    induction rows generalizing acc real with
+    | nil => simpa using hw
+    | cons hd tail ih =>
+      have bound := ih (acc + enclose hd) (real + exactTerm hd) (Eval.fitsAdd hw (fits hd))
+      simpa only [List.foldl_cons, List.map_cons, List.sum_cons, add_assoc] using bound
+  unfold sumWeighted
+  rw [← Array.foldl_toList, Vector.toArray_ofFn, Array.toList_ofFn]
+  rw [List.ofFn_eq_map, List.foldl_map]
+  have result := sound (List.finRange n) initial prior start
+  rw [← List.ofFn_eq_map, List.sum_ofFn, ← Finset.mul_sum] at result
+  exact result
+
+theorem combinationEntropyWeighted_closed {n : Nat}
+    (volume : Mesh2D.Values ℝ n) (before after output : Fin n → ℝ) (a b : ℝ) :
+    (∑ i : Fin n, volume[i] * (output i - (a*before i + b*after i))) =
+      (∑ i : Fin n, volume[i] * output i) -
+        (a * (∑ i : Fin n, volume[i] * before i) + b * (∑ i : Fin n, volume[i] * after i)) := by
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
 def reconstructionStepTotal (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
     (step : ℚ) (rows : Array Json) (components : Json) : Except String Json := do
   let p := 160
@@ -137,9 +176,10 @@ def reconstructionStepTotal (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
       let receipt ← row.getObjVal? "combination_entropy_check"
       let cells ← (← receipt.getObjVal? "cells").getArr?
       unless cells.size == c.mesh.cells do throw "blend-reconstruction-cell-count"
-      for i in List.finRange c.mesh.cells do
-        let child ← enclosure p (← cells[i.val]!.getObjVal? "entropy_defect")
-        defect := defect + interval p (weight * c.mesh.exact.volume[i]) * child
+      let children ← Vector.ofFnM fun i : Fin c.mesh.cells => do
+        enclosure p (← cells[i.val]!.getObjVal? "entropy_defect")
+      defect := sumWeighted p defect
+        (Vector.ofFn fun i : Fin c.mesh.cells => (weight * c.mesh.exact.volume[i], children[i])).toArray
     else throw "blend-reconstruction-visit-kind"
   let byPatch (values : Array (Eval p)) := (List.finRange c.patches.size).toArray.mapM fun i => do
     let some value := values[i.val]? | throw "blend-reconstruction-patch-count"

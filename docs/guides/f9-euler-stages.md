@@ -74,6 +74,11 @@ subtracts the exact decoded mean-moment correction from the entropy
 gap. The piecewise-constant low endpoint must pass both the weak
 face check and a zero-allowance comparison using its decoded update and
 actual signed transfers before the algorithm tests any candidate factor.
+For an unchanged decoded mean, the checks can certify cancellation
+even when each outgoing or incoming entropy transfer is nonzero.
+They require the registered constant samples, matching decoded pair
+arguments and a zero sum of the signed rational multipliers. The
+receipt uses the existing `same-entropy-record` identity.
 
 Use the same native command and replay contract as other F9 selectors.
 The examples from the installed F9 test package can be run outside the

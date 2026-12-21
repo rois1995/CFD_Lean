@@ -315,9 +315,10 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
     let base ← (prepareLocalBase c u (endpointTransfer lowIn lowOut) step).mapError fail
     let weak ← (prepareWeakBudget c u base.lowState lowIn lowOut lowSamples).mapError fail
     let cache := weakBudgetCache weak base.step weights
-    let _ ← (checkWeakMeans weak cache.ceiling).mapError fun (cell, problem) =>
+    let _ ← (checkWeakMeans weak cache.ceiling (exactWeights := some weights)).mapError fun (cell, problem) =>
       ⟨{ problem with cell := some cell.val }, label, none, false⟩
     let data ← (prepareTrial c base input lowIn highIn lowOut highOut).mapError fail
+    unless data.validateAnchors do throw (fail { reason := "inadmissible-blend-reconstruction-anchor" })
     let zero := FaceFactors.uniform c.mesh.inside c.mesh.outside 0
     let lowChecked ← Vector.ofFnM fun i : Fin c.mesh.cells => do
       let record := input[i]

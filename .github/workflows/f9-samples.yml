@@ -14,6 +14,8 @@ on:
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
+      - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-control.md'
+      - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-projection.md'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'benchmarks/fv2d/f9-copy-owner-stage-parity.json'
@@ -36,6 +38,8 @@ on:
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
       - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
+      - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-control.md'
+      - 'specifications/CONTRACTS-FV-EULER-HO-discontinuity-projection.md'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'benchmarks/fv2d/f9-copy-owner-stage-parity.json'
@@ -354,6 +358,7 @@ jobs:
           - { chart: time, method: weno-js5, correction: blend }
           - { chart: time, method: muscl, correction: blend-reconstruction }
           - { chart: time, method: weno-js5, correction: blend-reconstruction }
+          - { chart: discontinuity, method: frozen, correction: blend-reconstruction }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -380,6 +385,10 @@ jobs:
           args=(--install "$product" --evidence "$receipts/run" --method "$METHOD" --correction "$CORRECTION")
           if [[ "$CHART" == time ]]; then
             python3 scripts/f9_temporal_campaign.py "${args[@]}"
+          elif [[ "$CHART" == discontinuity ]]; then
+            sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
+              sudo -u "$(id -un)" /usr/bin/python3 scripts/f9_discontinuity_campaign.py --install "$product" \
+              --evidence "$receipts/run"
           else
             python3 scripts/f9_spatial_campaign.py "${args[@]}" --chart "$CHART"
           fi

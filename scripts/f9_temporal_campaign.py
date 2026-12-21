@@ -11,9 +11,9 @@ from f9_spatial_campaign import run_visit, scope_command
 from f9_temporal_contact import COMPACT, compact_scale, read_run, weighted_l1
 
 
-def replay(binary, case, run, scope):
+def replay(binary, case, run, scope, limit=3600):
     for action in ("capture", "replay"):
-        result, cost = run_visit(binary, case, run, action, scope)
+        result, cost = run_visit(binary, case, run, action, scope, limit)
         if cost is None:
             raise RuntimeError(f"{case} {action}: {result}")
     (run / "replay-status.json").write_bytes(canonical(result))
@@ -43,7 +43,7 @@ def compare(install, target, method, correction, user_scope):
     config = make_case(2, 8, method, correction, 1/256)
     case = target / "scale-input.json"
     case.write_bytes(canonical(config))
-    replay(binary, case, scale_dir, scope)
+    replay(binary, case, scale_dir, scope_command(user_scope, 4096), 600)
     (scale_dir / "case.json").write_bytes(case.read_bytes())
     scale_trace = scale_dir / "f9-trace.json"
     run, stage = first_visit(case, scale_trace)

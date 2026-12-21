@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1257 promised theorems, grouped by layer.
+1264 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -83,14 +83,14 @@ that this file equals the generated text. Do not edit by hand.
 | Entropy framework | 62 | 0 | 52 | 0 | 10 |
 | Physics models | 104 | 0 | 5 | 0 | 99 |
 | Schemes | 175 | 7 | 150 | 7 | 11 |
-| Time | 151 | 0 | 124 | 0 | 27 |
-| Execution | 498 | 0 | 476 | 0 | 22 |
-| **Total** | 1257 | 17 | 1001 | 30 | 209 |
+| Time | 152 | 0 | 125 | 0 | 27 |
+| Execution | 504 | 0 | 482 | 0 | 22 |
+| **Total** | 1264 | 17 | 1008 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 1031 |
+| FVM | 1038 |
 | method-free | 209 |
 
 | Milestone | Status | Theorems |
@@ -143,7 +143,7 @@ that this file equals the generated text. Do not edit by hand.
 | MD64 | accepted | 25 |
 | F7 | candidate | 24 |
 | F8 | candidate | 32 |
-| F9 | candidate | 34 |
+| F9 | candidate | 41 |
 
 ## Foundations (12)
 
@@ -783,7 +783,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.uniformPhysical_consistent` | F8-OPEN | FVM | candidate | All four open regimes return the physical transfer for matching uniform data. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.physicalLineTransfer_transverse` | F8-GEOMETRY | FVM | candidate | The physical boundary transfer preserves zero transverse momentum for line data. |
 
-## Time (151)
+## Time (152)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -938,8 +938,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK3 inequality weights the signed boundary terms and stage allowances by one sixth, one sixth and two thirds. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK2 bound includes the signed arithmetic defect of its actual final combination. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK3 bound weights its actual combination defects by two thirds and one. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed` | F9-BLEND-RECON-SSP | FVM | candidate | The volume-weighted cell defects sum to the signed difference of the corresponding total entropies. |
 
-## Execution (498)
+## Execution (504)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1441,3 +1442,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound` | F9-BLEND-RECON-FE | FVM | candidate | A zero face classification gives an exact zero entropy value under the endpoint directness condition. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | An accepted decoded cell comparison gives its signed real inequality under the prepared flux and exact-zero hypotheses. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The ledger encloses the output entropy minus the weighted input entropies of the recorded decoded states. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound` | F9-BLEND-RECON-BUDGET | FVM | candidate | A validated reconstruction has positive normalized weights and admissible decoded means and nodes. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound` | F9-BLEND-RECON-FE | FVM | candidate | A checked uniform weak endpoint gives equality of the observed entropy and the existing weak target. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound` | F9-BLEND-RECON-FE | FVM | candidate | The weak comparator encloses its residual on the certified equality and the ordinary interval path. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible` | F9-BLEND-RECON-FE | FVM | candidate | An accepted cell comparison validates the actual decoded output state. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | The executed trial comparator bounds the signed cell residual and validates the decoded output under its checked input and anchor premises. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The native tableau accumulation encloses the weighted sum of its cell defects in the recorded order. |

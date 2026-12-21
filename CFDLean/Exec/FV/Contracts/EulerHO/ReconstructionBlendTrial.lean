@@ -103,6 +103,74 @@ theorem ReconstructionEntropyFace.zeroAt_sound {q : Nat} (face : ReconstructionE
                 (by simpa using zero.2) (fun yes => False.elim (right yes))]
           ring
 
+private def nodeMultiplier (mean : ExactState) : ReconstructionEntropyNode → Option ℚ
+  | .paired node => node.constantMultiplier mean
+  | .direct .. => none
+
+private theorem nodeMultiplier_sound (gamma : ℚ) (mean anchor : ExactState)
+    (node : ReconstructionEntropyNode) (coefficient : ℚ)
+    (checked : nodeMultiplier mean node = some coefficient) :
+    node.value gamma anchor = (coefficient : ℝ) *
+      Multidimensional.physicalEulerEntropy gamma (EulerFace.castState mean.get) := by
+  cases node with
+  | direct => simp [nodeMultiplier] at checked
+  | paired node => exact node.constantMultiplier_sound gamma mean coefficient checked
+
+private def pairedMultiplier {q : Nat} (mean : ExactState)
+    (nodes : Values ReconstructionEntropyNode q) : Option ℚ :=
+  if allDirect nodes then none else entropyMultiplierSum (nodeMultiplier mean) nodes.toArray.toList
+
+private theorem pairedMultiplier_sound {q : Nat} (gamma : ℚ) (mean anchor transfer : ExactState)
+    (area : Area ℚ) (nodes : Values ReconstructionEntropyNode q) (coefficient : ℚ)
+    (checked : pairedMultiplier mean nodes = some coefficient) :
+    reconstructionPairedValue gamma area anchor transfer nodes = (coefficient : ℝ) *
+      Multidimensional.physicalEulerEntropy gamma (EulerFace.castState mean.get) := by
+  unfold pairedMultiplier at checked
+  split at checked
+  · cases checked
+  · unfold reconstructionPairedValue
+    rw [show nodes.toArray.all ReconstructionEntropyNode.isDirect = false from Bool.eq_false_iff.mpr ‹_›]
+    simp only [Bool.false_eq_true, ite_false]
+    rw [← Array.foldl_toList]
+    exact entropyMultiplierSum_sound (nodeMultiplier mean) (·.value gamma anchor) _
+      (nodeMultiplier_sound gamma mean anchor) nodes.toArray.toList coefficient checked
+
+private def ReconstructionEntropyFace.entropyMultiplier {q : Nat} (face : ReconstructionEntropyFace q)
+    (gamma factor : ℚ) (mean applied : ExactState) : Option ℚ :=
+  if face.zeroAt gamma factor applied then some 0
+  else if factor == 0 then pairedMultiplier mean face.low
+  else if factor == 1 then pairedMultiplier mean face.high
+  else none
+
+private theorem ReconstructionEntropyFace.entropyMultiplier_sound {q : Nat} (face : ReconstructionEntropyFace q)
+    (gamma factor : ℚ) (mean applied : ExactState) (coefficient : ℚ)
+    (checked : face.entropyMultiplier gamma factor mean applied = some coefficient) :
+    face.value gamma factor applied = (coefficient : ℝ) *
+      Multidimensional.physicalEulerEntropy gamma (EulerFace.castState mean.get) := by
+  unfold ReconstructionEntropyFace.entropyMultiplier at checked
+  split at checked
+  · rw [← Option.some.inj checked, face.zeroAt_sound gamma factor applied ‹_›]
+    simp
+  · split at checked
+    · have f₀ : factor = 0 := beq_iff_eq.mp ‹_›
+      have low : allDirect face.low = false := by
+        cases h : allDirect face.low
+        · rfl
+        · simp [pairedMultiplier, h] at checked
+      simp only [ReconstructionEntropyFace.value, f₀, low, Rat.cast_zero, sub_zero, one_mul, zero_mul,
+        add_zero, beq_self_eq_true, Bool.and_false, Bool.false_and, Bool.false_or]
+      exact pairedMultiplier_sound gamma mean face.anchor face.lowTransfer face.area face.low _ checked
+    · split at checked
+      · have f₁ : factor = 1 := beq_iff_eq.mp ‹_›
+        have high : allDirect face.high = false := by
+          cases h : allDirect face.high
+          · rfl
+          · simp [pairedMultiplier, h] at checked
+        simp only [ReconstructionEntropyFace.value, f₁, high, Rat.cast_one, sub_self, zero_mul, one_mul,
+          zero_add, Bool.and_false, Bool.or_false]
+        exact pairedMultiplier_sound gamma mean face.anchor face.highTransfer face.area face.high _ checked
+      · cases checked
+
 structure ReconstructionTrialData (c : PhysicalConfig) (q n : Nat) where
   base : LocalBlendBase c
   high : BlendTransfers c Float
@@ -115,6 +183,19 @@ def ReconstructionTrialData.face {c : PhysicalConfig} {q n : Nat}
   | .inl id => data.interior[id]
   | .inr id => data.exterior[id]
 
+def ReconstructionTrialData.validateAnchors {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) : Bool :=
+  data.interior.toArray.all (fun f => admissibleQ c.gammaExact f.anchor.get) &&
+    data.exterior.toArray.all (fun f => admissibleQ c.gammaExact f.anchor.get)
+
+private theorem ReconstructionTrialData.validateAnchors_sound {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (checked : data.validateAnchors = true)
+    (face : BlendFace c) : admissibleQ c.gammaExact (data.face face).anchor.get = true := by
+  simp only [ReconstructionTrialData.validateAnchors, Bool.and_eq_true, Array.all_eq_true] at checked
+  cases face with
+  | inl f => exact checked.1 f.val (by simp)
+  | inr f => exact checked.2 f.val (by simp)
+
 def ReconstructionTrialData.transfer {c : PhysicalConfig} {q n : Nat}
     (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
     (face : BlendFace c) : NativeState :=
@@ -122,13 +203,105 @@ def ReconstructionTrialData.transfer {c : PhysicalConfig} {q n : Nat}
   | .inl f => mixedTransfer (factors.get face) data.base.low.inside[f] data.high.inside[f]
   | .inr f => mixedTransfer (factors.get face) data.base.low.outside[f] data.high.outside[f]
 
+private def ReconstructionTrialData.incidentMultiplier {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (mean : ExactState) (incident : BlendFace c × Bool × ExactState) : Option ℚ :=
+  let (face, incoming, applied) := incident
+  ((data.face face).entropyMultiplier c.gammaExact (factors.get face) mean applied).map
+    (fun coefficient => if incoming then -coefficient else coefficient)
+
+private def ReconstructionTrialData.zeroOutgoing {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (mean : ExactState) (incident : Array (BlendFace c × Bool × ExactState)) : Bool :=
+  entropyMultiplierSum (data.incidentMultiplier factors mean) incident.toList == some 0
+
+private theorem ReconstructionTrialData.zeroOutgoing_sound {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (mean : ExactState) (incident : Array (BlendFace c × Bool × ExactState))
+    (checked : data.zeroOutgoing factors mean incident = true) :
+    incident.foldl (fun (sum : ℝ) (face, incoming, applied) =>
+      let charge := (data.face face).value c.gammaExact (factors.get face) applied
+      if incoming then sum - charge else sum + charge) 0 = 0 := by
+  let value : BlendFace c × Bool × ExactState → ℝ := fun (face, incoming, applied) =>
+    let charge := (data.face face).value c.gammaExact (factors.get face) applied
+    if incoming then -charge else charge
+  have item (row : BlendFace c × Bool × ExactState) (a : ℚ)
+      (good : data.incidentMultiplier factors mean row = some a) :
+      value row = (a : ℝ) * Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState mean.get) := by
+    rcases row with ⟨face, incoming, applied⟩
+    unfold ReconstructionTrialData.incidentMultiplier at good
+    dsimp only at good
+    cases hm : (data.face face).entropyMultiplier c.gammaExact (factors.get face) mean applied with
+    | none => simp [hm] at good
+    | some multiplier =>
+      have equal : (if incoming then -multiplier else multiplier) = a := by
+        simpa [hm] using good
+      have semantic := (data.face face).entropyMultiplier_sound c.gammaExact
+        (factors.get face) mean applied multiplier hm
+      cases incoming <;> simp [value, ← equal, semantic, neg_mul]
+  have zero : entropyMultiplierSum (data.incidentMultiplier factors mean) incident.toList = some 0 :=
+    beq_iff_eq.mp checked
+  have result := entropyMultiplierSum_sound (data.incidentMultiplier factors mean) value _
+    item incident.toList 0 zero
+  have step (sum : ℝ) (row : BlendFace c × Bool × ExactState) :
+      (let (face, incoming, applied) := row
+        let charge := (data.face face).value c.gammaExact (factors.get face) applied
+        if incoming then sum - charge else sum + charge) = sum + value row := by
+    rcases row with ⟨face, incoming, applied⟩
+    cases incoming <;> simp [value, sub_eq_add_neg]
+  simp_rw [step]
+  rw [← Array.foldl_toList, result]
+  simp
+
 def ReconstructionTrialData.checkCell {c : PhysicalConfig} {q n : Nat}
     (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
     (input : ReconstructionBudgetInput n) (cell : Fin c.mesh.cells) :
     Except FaceFailure ReconstructionCellCheck :=
   checkReconstructionBlendCell data.base input (data.transfer factors)
     (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied)
-    (fun f applied => (data.face f).zeroAt c.gammaExact (factors.get f) applied) cell
+    (data.zeroOutgoing factors) cell
+
+theorem ReconstructionTrialData.checkCell_sound {c : PhysicalConfig} {q n : Nat} (data : ReconstructionTrialData c q n)
+    (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (input : ReconstructionBudgetInput n) (cell : Fin c.mesh.cells)
+    (validated : input.validate c.gammaExact = .ok ())
+    (anchors : data.validateAnchors = true)
+    (decoded : Mesh2D.Euler.State ℚ) (incident : Array (BlendFace c × Bool × CartesianEuler.State ℚ))
+    (updateDecoded : exactState (localBlendState data.base (data.transfer factors) cell) = .ok decoded)
+    (incidencesDecoded : data.base.rows[cell].mapM (fun (face, incoming) => do
+      let value ← CartesianEuler.pack <$> exactState (data.transfer factors face)
+      return (face, incoming, value)) = .ok incident)
+    (receipt : ReconstructionCellCheck) (successful : data.checkCell factors input cell = .ok receipt)
+    (accepted : receipt.reason = none) :
+    let transfer := fun f t => (data.face f).value c.gammaExact (factors.get f) t
+    let outgoing := incident.foldl (fun (sum : ℝ) (face, incoming, state) =>
+      if incoming then sum - transfer face state else sum + transfer face state) 0
+    let residue := Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState decoded) -
+      Multidimensional.physicalEulerEntropy c.gammaExact (EulerFace.castState input.mean.get) +
+        ((data.base.step / c.mesh.exact.volume[cell] : ℚ) : ℝ) * outgoing
+    let budget := reconstructionAllowance c.gammaExact (EulerFace.castState input.mean.get)
+      (fun j : Fin n => (input.weights[j] : ℝ)) (fun j => EulerFace.castState input.samples[j].get)
+    EulerFace.castState decoded ∈ Blocks.euler2DDomain (c.gammaExact : ℝ) ∧ 0 ≤ budget ∧ residue ≤ budget := by
+  dsimp only
+  rcases input.validate_sound c.gammaExact validated with ⟨positive, normalized, mean, samples⟩
+  have gas : (1 : ℝ) < (c.gammaExact : ℝ) := by
+    have rationalGas : (1 : ℚ) < c.gammaExact := by
+      simp [admissibleQ] at mean
+      exact mean.1.1
+    exact_mod_cast rationalGas
+  let estimate := fun p f t => (data.face f).entropy c.gammaExact p (factors.get f) t
+  let zero := data.zeroOutgoing factors
+  let transfer := fun f t => (data.face f).value c.gammaExact (factors.get f) t
+  have ready : checkReconstructionBlendCell data.base input (data.transfer factors)
+      estimate zero cell = .ok receipt := successful
+  refine ⟨checkReconstructionBlendCell_admissible data.base input _ estimate zero cell decoded updateDecoded receipt ready accepted, ?_, ?_⟩
+  · exact reconstructionAllowance_nonneg gas (admissibleQ_real mean)
+      (fun j => admissibleQ_real (samples j)) (fun j => by exact_mod_cast (positive j).le)
+  · exact checkReconstructionBlendCell_sound data.base input _ estimate zero transfer cell decoded
+      incident updateDecoded incidencesDecoded normalized
+      (fun p f t => (data.face f).entropy_sound c.gammaExact p (factors.get f) t (data.validateAnchors_sound anchors f))
+      (data.zeroOutgoing_sound factors)
+      receipt ready accepted
 
 def rationalString (x : ℚ) : String := s!"{x.num}/{x.den}"
 

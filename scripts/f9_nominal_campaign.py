@@ -1,10 +1,12 @@
 """Generate installed runs for the nominal F9 reconstruction keys."""
 
 from copy import deepcopy
+from fractions import Fraction
 import json
+from math import isqrt
 from pathlib import Path
 
-from check_f8_installed import fields, patch, word
+from check_f8_installed import conserved, fields, indexed_mesh, patch, word
 from check_f9_boundary_routes import case_for
 from check_f9_periodic_first_order import GRADINGS
 from check_f9_periodic_reconstruction import name_for
@@ -60,6 +62,63 @@ def cases(keys, product):
             branches = FAMILIES[family] if family in ('pressure','reflected') else FAMILIES[family]-{'symmetry'}
         row = key.split('.')
         yield case, {'.'.join(row[:3]+[branch]+row[4:]) for branch in branches}
+
+
+def short_stencil(case, geometry):
+    reduced = deepcopy(case)
+    weno = case["scheme"]["reconstruction"] == "weno-js5"
+    counts = 4 if weno else 1
+    mesh = reduced["mesh"]
+    if isinstance(mesh["cells"], int):
+        mesh["cells"] = counts
+        if mesh.get("grading", {}).get("kind") == "widths":
+            mesh["grading"]["values"] = [1] if counts == 1 else [1/8,1/8,1/4,1/2]
+    else:
+        indices = indexed_mesh((counts,counts), (("0","1"),("0","1")),
+                               shear="1/4" if geometry.endswith("sheared") else "0")
+        reduced["mesh"] = indices
+        reduced["initial_condition"]["words"] = reduced["initial_condition"]["words"][:counts**2]
+        for face in indices["faces"]:
+            face.pop("center", None)
+        if geometry.startswith("indexed-copy-owner"):
+            for face in indices["boundaries"]:
+                face.pop("center", None)
+    if geometry.startswith("periodic"):
+        if weno:
+            return reduced, "insufficient-periodic-weno-cells"
+        if case["schema_version"] == 2:
+            return reduced, "$.mesh.cells: must be an integer >= 2"
+        return reduced, "insufficient-periodic-line-cells"
+    if weno:
+        return reduced, "invalid-bounded-weno-line"
+    if case["schema_version"] == 1 and case["scheme"].get("limiter") == "barth-jespersen":
+        return reduced, "invalid-geometric-line"
+    return reduced, "invalid-bounded-muscl-line"
+
+
+def inadmissible_reconstruction(case):
+    damaged = deepcopy(case)
+    dimension = case["schema_version"]
+    mesh = case["mesh"]
+    n = mesh["cells"] if isinstance(mesh["cells"],int) else isqrt(len(mesh["cells"]))
+    middle = n//2
+    # Positive mean pressures with rising momentum and flat energy to the left of the central cell.
+    # A nonzero componentwise momentum slope can then produce a negative reconstructed pressure.
+    if "boundary_condition" not in case:
+        widths = list(map(Fraction,mesh.get("grading",{}).get("values",[Fraction(1,n)]*n)))
+        left,right = [sum(widths[:j]) for j in (middle,middle+1)]
+        x = "x" if dimension == 1 else f"(x-({Fraction(mesh.get('shear',0))})*y)"
+        vel = f"if {x} < ({left}) then -1 else if {x} < ({right}) then 1 else 3"
+        damaged["initial_condition"] = {"density":"1", "pressure":"1/1024",
+            "velocity":vel if dimension==1 else [vel,"0"], "sampling":{"kind":"center"}}
+    else:
+        def words(column):
+            u = -1 if column < middle else 1 if column == middle else 3
+            velocity = [u] if dimension == 1 else [u,0]
+            return list(map(word,conserved(1,velocity,1/1024,case["model"]["gamma"])))
+
+        damaged["initial_condition"] = {"words":[words(i) for _ in range(n if dimension==2 else 1) for i in range(n)]}
+    return damaged
 
 
 def verify_case(install, target, case, expected):
@@ -162,6 +221,16 @@ def verify_case(install, target, case, expected):
                     for face,reference in zip(visit.get(group,[]),other.get(group,[]),strict=True):
                         assert face["transfer_words"]==reference["transfer_words"]
         checks.add("historic-check-word-parity")
+        invalid_path = target/"inadmissible-raw.json"
+        invalid_path.write_bytes(canonical(inadmissible_reconstruction(case)))
+        invalid_output = target/"inadmissible-raw"
+        refusal = invoke(binary,target,invalid_path,*opts,"--output",invalid_output,status=2)
+        assert refusal["reason"].endswith(": inadmissible-columns-sample") and (
+            refusal["step"],refusal["fe_label"]) == (0,0), refusal
+        assert not invalid_output.exists()
+        (target/"inadmissible-raw-result.json").write_bytes(canonical(refusal | {
+            "case_sha256":digest_path(invalid_path), "executable_sha256":digest_path(binary)}))
+        checks.add("raw-euler-check-refuses")
     if profile != "f9-spatial-v1":
         tampered = deepcopy(native)
         stage = tampered["run"]["steps"][0]["stages"][0]
@@ -169,6 +238,18 @@ def verify_case(install, target, case, expected):
         stage["time_word"] = str(clock ^ 1)
         require_mutation_refusal(binary,target,path,output,tampered)
         checks.add("changed-trace-word")
+    if profile == "f9-stage-v1":
+        geometry, = {key.split(".")[1] for key in expected}
+        config, reason = short_stencil(case,geometry)
+        short_path = target/"short-stencil.json"
+        short_path.write_bytes(canonical(config))
+        short_output = target/"short-stencil"
+        refusal = invoke(binary,target,short_path,"--output",short_output,status=2)
+        assert refusal["reason"]==reason and (refusal["step"],refusal["fe_label"])==(0,0), refusal
+        assert not short_output.exists()
+        (target/"short-stencil-result.json").write_bytes(canonical(refusal | {
+            "case_sha256":digest_path(short_path), "executable_sha256":digest_path(binary)}))
+        checks.add("insufficient-stencil")
     if profile == "f9-stage-v1" and order == "weno-js5":
         tampered = deepcopy(native)
         stage = tampered["run"]["steps"][0]["stages"][0]

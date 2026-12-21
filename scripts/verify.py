@@ -278,7 +278,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "266f1ed119746b497b52082e3771a5a2ef64c9d21624f5d535ed71caa41bc089"
+RAW_TYPES_SHA256 = "9884e728dbc0d01b279373bfa76827dbe2ddbbded0c2ec5a7e51dd81a1c58785"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2479,6 +2479,7 @@ F9_AMENDMENT_BINDINGS = {
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound",
     ),
     "F9-BLEND-RECON-FE": (
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget",
@@ -2497,6 +2498,10 @@ F9_AMENDMENT_BINDINGS = {
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound",
     ),
     "F9-BLEND-RECON-SSP": (
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2",
@@ -2504,6 +2509,8 @@ F9_AMENDMENT_BINDINGS = {
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
         "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed",
     ),
 }
 

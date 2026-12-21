@@ -508,7 +508,8 @@
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment",
-        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound"
       ],
       "planned_declarations": [],
       "route": [
@@ -552,7 +553,11 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound",
-        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible",
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound"
       ],
       "planned_declarations": [],
       "route": [
@@ -585,7 +590,9 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3",
-        "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed"
       ],
       "planned_declarations": [],
       "route": [

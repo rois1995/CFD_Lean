@@ -33,6 +33,33 @@ def ReconstructionBudgetInput.validate {n : Nat} (data : ReconstructionBudgetInp
       |residual[k]| ≤ max 1 (max |data.mean[k]| scale) / (2^40 : ℚ)) do
     throw { reason := "blend-reconstruction-moment-mismatch" }
 
+theorem ReconstructionBudgetInput.validate_sound {n : Nat} (data : ReconstructionBudgetInput n) (gamma : ℚ)
+    (accepted : data.validate gamma = .ok ()) :
+    (∀ j : Fin n, 0 < data.weights[j]) ∧ (∑ j : Fin n, (data.weights[j] : ℝ)) = 1 ∧
+      admissibleQ gamma data.mean.get = true ∧
+      ∀ j : Fin n, admissibleQ gamma data.samples[j].get = true := by
+  unfold ReconstructionBudgetInput.validate at accepted
+  simp only [Bind.bind, Except.bind] at accepted
+  split at accepted
+  · rename_i weights
+    split at accepted
+    · rename_i admitted
+      simp only [Bool.and_eq_true, beq_iff_eq] at weights admitted
+      refine ⟨?_, ?_, admitted.1, ?_⟩
+      · intro j
+        exact of_decide_eq_true (Array.all_eq_true.mp weights.1 j.val (by simp))
+      · have total := weights.2
+        rw [← Array.foldl_toList, ← List.sum_eq_foldl] at total
+        have listEq : data.weights.toArray.toList = List.ofFn (fun j : Fin n => data.weights[j]) := by
+          apply List.ext_get <;> simp
+        rw [listEq, List.sum_ofFn] at total
+        exact_mod_cast total
+      · intro j
+        exact Array.all_eq_true.mp admitted.2 j.val (by simp)
+    · cases accepted
+  · cases accepted
+
+
 structure ReconstructionAllowanceEvaluation (p : Nat) where
   entropyGap : Eval p
   signedMoment : Eval p
