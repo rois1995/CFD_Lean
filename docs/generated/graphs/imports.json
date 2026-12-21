@@ -13122,13 +13122,6 @@
     },
     {
       "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.BoundedReconstruction",
-      "kind": "import",
-      "source_layer": "Library",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.CartesianWeno",
       "kind": "import",
       "source_layer": "Library",
@@ -13144,13 +13137,6 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Contracts.Blocks",
-      "kind": "import",
-      "source_layer": "Library",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"

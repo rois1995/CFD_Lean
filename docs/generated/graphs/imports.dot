@@ -1873,11 +1873,9 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.AdvectionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
-  "CFDLean" -> "CFDLean.Exec.FV.BoundedReconstruction" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Contracts.Blocks" [kind="import", source_layer="Library", target_layer="Exec"];
-  "CFDLean" -> "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];

@@ -38,4 +38,23 @@ def main : IO Unit := do
   | .ok s => unless s.farLeft == 2 && s.left == 4 && s.center == 10 && s.right == 20 && s.farRight == 30 do
       throw (IO.userError "bounded stencil read the wrong cells")
   | .error _ => throw (IO.userError "explicit boundary stencil refused")
-  IO.println "positive sample entropy, malformed weights, inadmissible state, and boundary substitution passed"
+  let unitWidths : Vector Rat 5 := #v[1, 1, 1, 1, 1]
+  let gradedWidths : Vector Rat 5 := #v[1, 1/2, 3/2, 2, 1]
+  for widths in [unitWidths, gradedWidths] do
+    for (lo, hi) in [((-1 : Rat), 0), ((-2 : Rat), -1)] do
+      let some checked := BoundedReconstruction.checkedExtensionWeights widths lo hi
+        | throw (IO.userError "admissible extension refused")
+      let altered := checked.val.set 0 (checked.val[0] + 1/16)
+      if BoundedReconstruction.extensionMomentsMatch altered widths lo hi then
+        throw (IO.userError "altered extension coefficient accepted")
+  let degenerate : Vector Rat 2 := #v[0, 1]
+  if (BoundedReconstruction.checkedExtensionWeights degenerate (-1) 0).isSome then
+    throw (IO.userError "degenerate extension geometry accepted")
+  let linearCellAverages : Array Rat := #[1/2, 3/2, 5/2, 7/2, 9/2]
+  for (side, expected) in [(BoundedReconstruction.End.left, (-1/2 : Rat)),
+                           (BoundedReconstruction.End.right, (11/2 : Rat))] do
+    let some rule := BoundedReconstruction.endRule (count := 5) unitWidths.toArray side 1
+      | throw (IO.userError "missing checked end rule")
+    unless rule.apply id linearCellAverages == some expected do
+      throw (IO.userError "end rule does not reproduce affine cell averages")
+  IO.println "sample entropy, boundary substitution and exact stencil moment controls passed"
