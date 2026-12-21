@@ -3,10 +3,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from f9_native_inventory import native_keys, report
+from f9_native_inventory import check_active_options, native_keys, report
 
 
 class NativeInventory(unittest.TestCase):
+    def test_new_compiled_correction_cannot_disappear_from_both_lists(self):
+        root = Path(__file__).resolve().parents[2]
+        source = (root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean").read_text()
+        expected = {".".join(("euler","bounded-1d","segment","periodic","rusanov","muscl","vanleer",
+                              correction,"legacy",method,"fixed-dt","f9-stage-v1"))
+                    for correction in ("legacy","check","epo","blend") for method in ("fe","ssprk2","ssprk3")}
+        check_active_options(source, expected)
+        changed = source.replace('["check", "epo", "blend"]', '["check", "epo", "blend", "new-rule"]', 1)
+        with self.assertRaisesRegex(ValueError, "correction.*new-rule"):
+            check_active_options(changed, expected)
+
     def test_partial_execution_does_not_cover_a_missing_selector(self):
         executed = "euler.indexed-sheared.sheared-quad.far-field.rusanov.muscl.vanleer.blend.greedy.fe.fixed-dt.f9-stage-v1"
         missing = executed.replace("far-field", "subsonic-outflow")

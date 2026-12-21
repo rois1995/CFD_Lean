@@ -15,9 +15,9 @@ MEASUREMENT = re.compile(
 )
 
 
-def measurements(path):
+def measurements(path, methods=METHODS):
     blocks = re.split(r"^(first-order|muscl|weno-js5)$", path.read_text(), flags=re.M)
-    if blocks[1::2] != list(METHODS):
+    if blocks[1::2] != list(methods):
         raise ValueError(f"{path}: missing, duplicate or reordered method")
     readings = {}
     for method, block in zip(blocks[1::2], blocks[2::2], strict=True):
@@ -52,7 +52,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("grid32", type=Path)
     parser.add_argument("grid64", type=Path)
+    parser.add_argument("--method", choices=METHODS, action="append")
     args = parser.parse_args()
-    allocation = allocate(measurements(args.grid32), measurements(args.grid64))
+    methods = args.method or METHODS
+    allocation = allocate(measurements(args.grid32, methods), measurements(args.grid64, methods))
     print(json.dumps(allocation, sort_keys=True, indent=2))
     raise SystemExit(0 if allocation["allowed"] else 4)

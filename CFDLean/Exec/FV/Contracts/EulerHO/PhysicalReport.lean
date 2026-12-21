@@ -15,6 +15,28 @@ private def axisName : ChartAxis → String
   | .alongColumns => "columns"
   | .alongRows => "rows"
 
+private def auxiliaryAverageJson {order : Nat} (rule : BoundedReconstruction.AuxiliaryRule order) : Json :=
+  Json.mkObj [("source_indices", toJson rule.sources.toArray),
+    ("width", toJson (toString rule.width)),
+    ("interval", toJson [toString (-rule.width), "0"]),
+    ("moment_weights", toJson (rule.coefficients.toArray.map toString))]
+
+/-- These plans are constant across visits. Record the coefficients of the
+actual normal lift once per direction, in the inward coordinate of each end. -/
+def musclClosureJson (columns : BoundedReconstruction.NormalLine)
+    (rows : Option BoundedReconstruction.NormalLine := none) : Array Json :=
+  let axis (direction : ChartAxis) : BoundedReconstruction.NormalLine → Option Json
+    | .weno _ => none
+    | .muscl line => some (Json.mkObj [
+      ("axis", toJson (axisName direction)),
+      ("configured_degree", toJson (2 : Nat)),
+      ("degree", toJson (line.order - 1)),
+      ("selection", toJson (if line.order == 2 then "two-cell-direction" else "quadratic-moments")),
+      ("coordinate", toJson "inward-from-end"),
+      ("left", auxiliaryAverageJson line.stencil.left[0]),
+      ("right", auxiliaryAverageJson line.stencil.right[0])])
+  #[axis .alongColumns columns, rows.bind (axis .alongRows)].filterMap id
+
 private def siteJson {n : Nat} (site : Side n) : Json :=
   Json.mkObj [("cell", toJson site.cell.val), ("axis", toJson (axisName site.axis)),
     ("upper", toJson site.upper)]

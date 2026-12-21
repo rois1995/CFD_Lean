@@ -11,6 +11,7 @@ on:
       - 'scripts/f9_*.py'
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
+      - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'FVMain.lean'
@@ -28,6 +29,7 @@ on:
       - 'scripts/f9_*.py'
       - '.github/scripts/*f9*'
       - 'specifications/CONTRACTS-FV-EULER-HO-matrix.json'
+      - 'specifications/CONTRACTS-FV-EULER-HO-muscl-closure.md'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'FVMain.lean'
@@ -122,6 +124,7 @@ jobs:
             ${{ runner.temp }}/f9-receipts/selector-coverage.json
             ${{ runner.temp }}/f9-receipts/**/receipt.json
             ${{ runner.temp }}/f9-receipts/selector-refusals/*.json
+            ${{ runner.temp }}/f9-receipts/muscl-closure-refusals/*.json
             ${{ runner.temp }}/f9-product/share/cfdlean/f9/*.json
             ${{ runner.temp }}/f9-receipts/spatial/overlap-*.json
             ${{ runner.temp }}/f9-receipts/**/f9-trace.json

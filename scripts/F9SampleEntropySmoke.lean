@@ -112,12 +112,12 @@ def main : IO Unit := do
   for widths in [unitWidths, gradedWidths] do
     let edges := BoundedReconstruction.prefixEdges widths
     let averages := (_root_.Vector.ofFn fun i : Fin 5 => cast ((edges[i.castSucc] + edges[i.succ]) / 2)).toArray
-    let some line := BoundedReconstruction.LineStencil.prepare 2 1 widths.toArray
+    let some line := BoundedReconstruction.MUSCLLine.prepare widths.toArray
       | throw (IO.userError "admissible bounded MUSCL geometry refused")
     let limiters : List Exec.Limiter := [.none, .minmod, .mc, .superbee, .vanLeer, .vanAlbada]
     for limiter in limiters do
       for cell in List.finRange 5 do
-        match line.musclCell Float.isFinite cast (Exec.limiterSlope limiter) averages cell.val with
+        match line.stencil.musclCell Float.isFinite cast (Exec.limiterSlope limiter) averages cell.val with
         | .ok (left, right) =>
           unless Float.abs (left - cast edges[cell.castSucc]) < 1e-12 &&
               Float.abs (right - cast edges[cell.succ]) < 1e-12 do
@@ -275,3 +275,10 @@ def main : IO Unit := do
       throw (IO.userError e.problem.reason)
   | .ok _ => throw (IO.userError "the physical stage accepted an invalid interior Lobatto node")
   IO.println "sample entropy, boundary substitution and exact stencil moment controls passed"
+
+#guard (BoundedReconstruction.MUSCLLine.prepare #[1]).isNone
+#guard (BoundedReconstruction.MUSCLLine.prepare #[1, 2]).map (·.order) == some 2
+#guard (BoundedReconstruction.MUSCLLine.prepare #[1, 1, 1]).map
+  (fun plan => plan.stencil.left[0].coefficients.toArray) == some #[3, -3, 1]
+#guard (BoundedReconstruction.MUSCLLine.prepare #[4, 2, 1]).map
+  (fun plan => plan.stencil.left[0].coefficients.toArray) == some #[89/21, -148/21, 80/21]

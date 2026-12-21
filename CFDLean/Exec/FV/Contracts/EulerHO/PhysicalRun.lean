@@ -66,7 +66,8 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     (lift : Cells Float requested.config.mesh.cells → Except String (PhysicalSamples NativeState q))
     (integrate : FaceIntegration q) (lobatto : Bool)
     (reference : Float → Except String (Option Json) := fun _ => .ok none)
-    (epoRange : Option (EpoRange requested.config.mesh.cells) := none) :
+    (epoRange : Option (EpoRange requested.config.mesh.cells) := none)
+    (musclClosure : Array Json := #[]) :
     Except PhysicalRunFailure Json := do
   let c := requested.config
   let tableau := stageTableau (α := Float) requested.method
@@ -201,7 +202,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
         ("planned_dt_word", toJson (plan.dt.map CaseFile.word))]
   let speed := requested.scheme.speed.elim "legacy-endpoints" (·.name)
   let exact ← (reference time).mapError refuse
-  return Json.mkObj [
+  let body := Json.mkObj [
     ("dimension", toJson c.dimension), ("mesh_sha256", toJson (CaseFile.Sha256.hash (meshConfigJson c).compress.toUTF8)),
     ("reconstruction", toJson (reconstructionName requested.scheme.reconstruction)),
     ("limiter", toJson limiter), ("speed", toJson speed),
@@ -212,6 +213,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     ("reference_line_faces", toJson (c.mesh.exactLineFaces.map toString)),
     ("initial_words", statesJson requested.initial), ("final_words", statesJson u),
     ("sampled_reference", exact.getD .null), ("steps", .arr log)]
+  return if musclClosure.isEmpty then body else body.setObjVal! "muscl_closure" (.arr musclClosure)
 
 def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
     Except PhysicalRunFailure Json := do
@@ -224,11 +226,11 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
   | .muscl "barth-jespersen" =>
     if c.dimension == 1 then
       let widths := c.mesh.exact.volume.toArray
-      let some line := BoundedReconstruction.LineStencil.prepare 2 1 widths
+      let some line := BoundedReconstruction.MUSCLLine.prepare widths
         | throw (refuse "invalid-geometric-line")
       let sites ← (PhysicalSites.line c.mesh).mapError refuse
       runScheduled requested sites (liftGeometricLineSamples line) integratePoint false
-        (epoRange := some (boundedLineRange c.gammaExact (.muscl line)))
+        (epoRange := some (boundedLineRange c.gammaExact (.muscl line))) (musclClosure := musclClosureJson (.muscl line))
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
       let some chart := requested.chart.orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val))
@@ -237,6 +239,7 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       let sites ← (PhysicalSites.tensor c.mesh chart midpointRule).mapError refuse
       runScheduled requested sites (liftGeometricTensorSamples lift) integratePoint false
         (epoRange := some (boundedTensorRange c.gammaExact lift))
+        (musclClosure := musclClosureJson lift.columns.normal (some lift.rows.normal))
   | reconstruction =>
     let (weno, limiter, epsilon) ← match reconstruction with
       | .muscl name =>
@@ -248,7 +251,7 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       let line ← (BoundedReconstruction.NormalLine.prepare weno c.mesh.exact.volume.toArray).mapError refuse
       let sites ← (PhysicalSites.line c.mesh).mapError refuse
       runScheduled requested sites (liftLineSamples line limiter epsilon) integratePoint weno
-        (epoRange := some (boundedLineRange c.gammaExact line))
+        (epoRange := some (boundedLineRange c.gammaExact line)) (musclClosure := musclClosureJson line)
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
       let some chart := requested.chart.orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val))
@@ -262,5 +265,6 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         let sites ← (PhysicalSites.tensor c.mesh chart midpointRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift midpointRule limiter epsilon)
           integratePoint false (epoRange := some (boundedTensorRange c.gammaExact lift))
+          (musclClosure := musclClosureJson lift.columns.normal (some lift.rows.normal))
 
 end CFDLean.Exec.FV.Contracts.EulerHO

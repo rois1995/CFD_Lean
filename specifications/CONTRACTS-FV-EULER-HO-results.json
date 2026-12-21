@@ -46,9 +46,10 @@
       "claim": "On valid geometry and sufficient nonperiodic stencil data each selected trace is the reconstruction at its physical quadrature node.",
       "source": "BLK-HO ExecutedTransfers; F8-GEOMETRY",
       "reuses": "FaceQuadrature; CheckedGeometry",
-      "open_obligation": "Installed graded, sheared and periodic traces passed selected checks. The remaining admitted geometry and stencil combinations need installed receipts.",
+      "open_obligation": "The frozen bounded MUSCL auxiliary continuation has an exact checked moment witness and a native independent sample oracle. The entire applicable selector inventory still needs installed receipts.",
       "declarations": [
-        "CFDLean.Exec.FV.Contracts.EulerHO.selected_trace_refines"
+        "CFDLean.Exec.FV.Contracts.EulerHO.selected_trace_refines",
+        "CFDLean.Exec.FV.BoundedReconstruction.extensionMomentsMatch_sound"
       ],
       "principles": [
         6,

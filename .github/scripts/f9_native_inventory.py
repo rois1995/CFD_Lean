@@ -3,9 +3,34 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from f9_baseline_inventory import classified, refusal_keys
+
+
+def active_options(source):
+    def choices(key):
+        groups = re.findall(rf'choice \(scheme\.at "{key}"\) \[([^]]+)\]', source)
+        if len(groups) != 1:
+            raise ValueError(f"unrecognized F9 option declaration for {key}")
+        return set(re.findall(r'"([^"]+)"', groups[0]))
+
+    methods = source.split("private def methodOf ", 1)[1].split("\ndef stageTableau ", 1)[0]
+    profiles = source.split("def StageProfile.evidence ", 1)[1].split("\ndef StageProfile.diskLimit ", 1)[0]
+    return {"flux": choices("flux"), "correction": choices("correction") | {"legacy"},
+            "tableau": set(re.findall(r'^  \| "([^"]+)" => pure', methods, re.M)),
+            "evidence": set(re.findall(r'^  \| .* => "(f9-[^"]+)"$', profiles, re.M))}
+
+
+def check_active_options(source, expected):
+    options = active_options(source)
+    for axis, column in (("flux", 4), ("correction", 7), ("tableau", 9)):
+        frozen = {key.split(".")[column] for key in expected}
+        if options[axis] != frozen:
+            raise ValueError(f"installed F9 option perimeter differs on {axis}: {sorted(options[axis] ^ frozen)}")
+    if options["evidence"] != {"f9-stage-v1", "f9-spatial-v1"}:
+        raise ValueError("the active F9 evidence profiles require a fresh route audit")
 
 
 def selected_candidate_paths(receipts):
@@ -78,6 +103,8 @@ if __name__ == "__main__":
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"] for row in classified(args.root, json.loads(catalog.read_bytes()))
                   if row["disposition"] == "adapter-missing"}
+    source = args.root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean"
+    check_active_options(source.read_text(), obligation)
     coverage = report(obligation, native_keys(args.receipts, args.install))
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"

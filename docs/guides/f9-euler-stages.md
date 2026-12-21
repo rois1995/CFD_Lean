@@ -137,3 +137,13 @@ terminating newline. The ordinary stage profile retains its own limits
 and selects its existing capture command. To reproduce a spatial
 refinement study, compare the signed density transfers from independent
 visits against the analytic cell-average derivative.
+
+For bounded MUSCL, `run.muscl_closure` records the actual one-sided
+auxiliary average plan in each reconstructed direction. It includes
+source indices, exact moment weights, the interval in inward end
+coordinates, and the degree selected from the available cells.
+Three or more consecutive intervals admit the quadratic moment
+rule. A two-cell direction uses its checked linear rule.
+The boundary law still evaluates its own data at the stage point
+and clock. The plan is covered by the case, binary and replay
+comparison.

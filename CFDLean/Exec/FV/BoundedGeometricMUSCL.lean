@@ -15,8 +15,8 @@ structure GeometricLineSample (α : Type) where
   halfWidth : α
   forwardDistance : α
 
-def GeometricLineSample.read {α : Type} [Scalar α] [OfNat α 1] [LT α] [DecidableLT α]
-    (line : LineStencil 2 1) (valid : α → Bool) (fromRat : Rat → α)
+def GeometricLineSample.read {α : Type} {order : Nat} [Scalar α] [OfNat α 1] [LT α] [DecidableLT α]
+    (line : LineStencil order 1) (valid : α → Bool) (fromRat : Rat → α)
     (values : Array α) (cell : Nat) : Except String (GeometricLineSample α) := do
   unless cell < line.widths.size do throw "invalid-geometric-cell"
   let read (i : Int) := do
@@ -58,10 +58,10 @@ def geometricTensorCandidates {α : Type} [Scalar α] [OfNat α 1] [LT α] [Deci
 
 private def geometricLine (direction : TensorDirection) (line cell : Nat) (fromRat : Rat → Float)
     (values : Array Float) : Except String (GeometricLineSample Float) := do
-  let .muscl stencil := direction.normal | throw "geometric-muscl-requires-linear-stencil"
+  let .muscl lineView := direction.normal | throw "geometric-muscl-requires-muscl-stencil"
   let some sources := direction.indices[line]? | throw "missing-geometric-line"
   let states ← sources.mapM fun i => values[i]?.elim (.error "missing-geometric-cell") Except.ok
-  GeometricLineSample.read stencil Float.isFinite fromRat states cell
+  GeometricLineSample.read lineView.stencil Float.isFinite fromRat states cell
 
 def TensorLift.geometricSamples {S : Type} (lift : TensorLift) (coordinates : Components Float S)
     (fromRat : Rat → Float) (u : Array S) :

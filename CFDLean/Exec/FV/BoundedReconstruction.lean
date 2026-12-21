@@ -215,8 +215,8 @@ def LineStencil.wenoCell {α : Type} [Add α] [Sub α] [Mul α] [Div α] [Zero �
 
 /-- Reuse the width-aware MUSCL kernel at the center of the supplied
 three-cell stencil. Both neighboring indices are internal to that local view. -/
-def LineStencil.musclCell {α : Type} [Scalar α] [LT α] [DecidableLT α]
-    (line : LineStencil 2 1) (valid : α → Bool) (fromRat : Rat → α)
+def LineStencil.musclCell {α : Type} {order : Nat} [Scalar α] [LT α] [DecidableLT α]
+    (line : LineStencil order 1) (valid : α → Bool) (fromRat : Rat → α)
     (limit : α → α → α) (values : Array α) (cell : Nat) : Except Int (α × α) := do
   unless cell < line.widths.size do throw (Int.ofNat cell)
   let read (index : Int) := do

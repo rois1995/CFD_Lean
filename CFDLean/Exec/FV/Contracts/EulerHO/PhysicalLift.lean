@@ -163,13 +163,13 @@ def liftLineSamples (line : NormalLine) (limit : Float → Float → Float)
     return #v[HighOrderNative.lineSamples components weno left right (fun () => center)]
   return ⟨columns, #[]⟩
 
-def liftGeometricLineSamples (line : LineStencil 2 1) {n : Nat} (u : Cells Float n) :
+def liftGeometricLineSamples (line : MUSCLLine) {n : Nat} (u : Cells Float n) :
     Except String (PhysicalSamples (CartesianEuler.State Float) 1) := do
   let coordinates := CartesianEuler.components Float
   let fields := Vector.ofFn fun k : Fin coordinates.count => u.toArray.map (fun x => coordinates.unpack x k)
   let groups ← (Array.range n).mapM fun cell => do
     let traces ← fields.mapM fun values => do
-      let sample ← GeometricLineSample.read line Float.isFinite physicalFloat values cell
+      let sample ← GeometricLineSample.read line.stencil Float.isFinite physicalFloat values cell
       let (left, right) := sample.endpoints
       unless left.isFinite && right.isFinite do throw "nonfinite-geometric-trace"
       return (left, right)
