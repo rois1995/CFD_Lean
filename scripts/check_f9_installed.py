@@ -192,6 +192,7 @@ def stage(destination, binaries):
     from check_f9_blend import stage_cases as stage_blend_cases
     from check_f9_blend_grading import stage_cases as stage_blend_grading_cases
     from check_f9_blend_regimes import stage_cases as stage_blend_regime_cases
+    from check_f9_high_open import stage_cases as stage_high_open_cases
     from check_f9_boundary_routes import stage_cases as stage_boundary_cases
     from check_f9_compact import stage_cases as stage_compact_cases
     from check_f9_epo import EPO_CASES, stage_cases
@@ -226,6 +227,7 @@ def stage(destination, binaries):
     stage_reconstruction_blend_cases(cases)
     stage_blend_grading_cases(cases)
     stage_blend_regime_cases(cases)
+    stage_high_open_cases(cases)
     stage_clock_cases(cases)
     stage_speed_cases(cases)
     stage_compact_cases(cases)
@@ -253,6 +255,7 @@ def check_install(install, target, *, core_only=False):
     from check_f9_blend import check_install as check_blend
     from check_f9_blend_grading import check_install as check_blend_grading
     from check_f9_blend_regimes import check_install as check_blend_regimes
+    from check_f9_high_open import check_install as check_high_open
     from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
     from check_f9_boundary_routes import check_legacy_shapes
     from check_f9_compact import check_install as check_compact
@@ -271,6 +274,7 @@ def check_install(install, target, *, core_only=False):
     check_mixed_gauss(install,target/"reconstruction-blend"/"mixed-gauss")
     check_blend_grading(install,target/"reconstruction-blend"/"grading")
     check_blend_regimes(install,target/"reconstruction-blend"/"regimes")
+    check_high_open(install,target/"reconstruction-blend"/"high-only-open")
     check_affine_open(install, target/"affine-open")
     check_f8_selectors(install, target)
     check_epo(install, target)

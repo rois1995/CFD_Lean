@@ -69,6 +69,9 @@ def members():
     for geometry, low, high in product(("bounded-1d","indexed-rectangular","indexed-sheared"),regimes,regimes):
         for profile in PROFILES[:2 if geometry=="bounded-1d" else 3]:
             yield f"regime.{geometry}.{low}.{high}.{profile}"
+    for provider,reason in product(("line","rectangle","shear"),("stagnant-open","sonic-open")):
+        for profile in PROFILES[:2 if provider=="line" else 3]:
+            yield f"high-only.{provider}.{reason}.{profile}"
 
 
 def refusal_keys():

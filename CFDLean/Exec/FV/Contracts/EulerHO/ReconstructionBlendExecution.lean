@@ -348,6 +348,6 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
       lowIn highIn lowOut highOut checked probes selection highFailure).mapError fail
     let proof := Json.mkObj [("candidate_words", toJson words), ("visit", visit)]
     let actual := if selection == "high-unavailable" || selection == "all-zero-certified" then lowSamples else raw
-    return (inside, outside, ⟨raw, actual, #[], some proof⟩)
+    return (inside, outside, { applied := actual, raw, corrections := #[], blendEvidence := some proof })
 
 end CFDLean.Exec.FV.Contracts.EulerHO

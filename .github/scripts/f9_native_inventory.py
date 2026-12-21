@@ -385,7 +385,7 @@ def check_reconstruction_special_receipts(receipts, product):
     from f9_amendment_inventory import members, refusal_keys as new_refusals
 
     target = receipts/"reconstruction-blend"
-    locations = ("located-refusals","mixed-gauss","grading","regimes")
+    locations = ("located-refusals","mixed-gauss","grading","regimes","high-only-open")
     grouped = {kind:json.loads((target/kind/"receipt.json").read_bytes()) for kind in locations}
     keys = set(grouped["located-refusals"]) | set(grouped["mixed-gauss"])
     expected = set(new_refusals())
@@ -394,6 +394,8 @@ def check_reconstruction_special_receipts(receipts, product):
     assert len(expected_grading)==28 and set(grouped["grading"])==expected_grading
     expected_regimes = {key for key in members() if key.startswith("regime.")}
     assert len(expected_regimes)==128 and set(grouped["regimes"])==expected_regimes
+    expected_high = {key for key in members() if key.startswith("high-only.")}
+    assert len(expected_high)==16 and set(grouped["high-only-open"])==expected_high
     for kind, data in grouped.items():
         for key,row in data.items():
             path = product/"share/cfdlean/f9"/f"{key}.json"
@@ -409,7 +411,18 @@ def check_reconstruction_special_receipts(receipts, product):
                 assert row["reason"]=="illegal-fractional-regime"
                 assert row["branch_low"]==["subsonic-outflow"]*3
                 assert row["branch_high"]==["subsonic-inflow","subsonic-outflow","subsonic-outflow"]
-    return set(grouped["grading"]) | set(grouped["regimes"])
+            elif kind=="high-only-open":
+                reason = key.split(".")[2]
+                raw_case = path.with_stem(f"{key}-raw")
+                assert digest_path(raw_case)==row["raw_case_sha256"]
+                assert row["failure"] == {
+                    "class":"high-unavailable","face":0,"label":0,"node":0,"patch":"west","reason":reason}
+                assert row["raw_refusal"]["reason"]==reason and row["raw_refusal"]["external"]
+                trace = json.loads((target/kind/key/"f9-trace.json").read_bytes())
+                assert trace["run"]["case_sha256"]==row["case_sha256"]
+                assert trace["run"]["executable_sha256"]==row["executable_sha256"]
+                assert trace["trace_sha256"]==row["trace_sha256"]
+    return set(grouped["grading"]) | set(grouped["regimes"]) | set(grouped["high-only-open"])
 
 
 def summarize_amendment(report):
