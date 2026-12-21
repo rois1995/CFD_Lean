@@ -6582,7 +6582,7 @@ def main(record_raw_types=False):
                for line in result.stdout.splitlines() if "CFDLEAN_MODULES " in line]
     closures = [json.loads(line.split("CFDLEAN_CLOSURE ", 1)[1])
                 for line in result.stdout.splitlines() if "CFDLEAN_CLOSURE " in line]
-    expected_modules = {"CFDLean", "Integrity"} | {
+    expected_modules = {"CFDLean", "Integrity", "CaseFile.IndexedTopology"} | {
         ".".join(path.relative_to(ROOT).with_suffix("").parts)
         for path in (ROOT / "CFDLean").rglob("*.lean")}
     if len(modules) != 1 or set(modules[0]) != expected_modules or len(closures) != 1:
