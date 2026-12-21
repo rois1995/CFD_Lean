@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch
-import CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeSampleMoment
 
 /-! The radial trial checks the actual scaled binary64 sample words. -/
 
@@ -106,10 +106,9 @@ theorem normalizedZeroEntropy_sound (gamma : ℚ) (u : CartesianEuler.State ℚ)
 
 private def checkRadialTrial (gamma : ℚ) (mean : CartesianEuler.State ℚ) (weights : Array ℚ)
     (range : CoordinateRange) (budget : Option EntropyCeiling) (groups : Groups) : Except FaceFailure RadialTrial := do
-  let points ← (recordedSampleValues groups).mapM fun u => CartesianEuler.pack <$> exactState u
-  let Decidable.isTrue count := (inferInstance : Decidable (points.size = weights.size))
-    | throw { reason := "entropy-sample-count-mismatch" }
-  let points : _root_.Vector (CartesianEuler.State ℚ) weights.size := ⟨points, count⟩
+  let input ← ReconstructionBudgetInput.ofGroups mean weights groups
+  unless input.withinMomentBound do throw { reason := "reconstruction-moment-mismatch" }
+  let points := input.samples
   unless points.toArray.all (fun u => admissibleQ gamma u.get) do throw { reason := "inadmissible-epo-node" }
   unless points.toArray.all range.contains do throw { reason := "epo-coordinate-range" }
   let zero := points.toArray.all (normalizedZeroEntropy gamma)
@@ -131,6 +130,8 @@ def selectRadialWith (gamma : ℚ) (mean : CartesianEuler.State Float) (weights 
   unless admissibleQ gamma exact.get && range.contains exact do throw { reason := "infeasible-epo-mean" }
   unless weights.all (fun w => 0 ≤ w) && weights.foldl (· + ·) 0 == 1 do
     throw { reason := "invalid-entropy-sample-weights" }
+  let input ← ReconstructionBudgetInput.ofGroups exact weights raw
+  unless input.withinMomentBound do throw { reason := "reconstruction-moment-mismatch" }
   let groups := raw.map fun g => ⟨mean, g.middle.map (fun _ => mean), mean⟩
   let trial := checkRadialTrial gamma exact weights range budget
   let zero ← trial groups

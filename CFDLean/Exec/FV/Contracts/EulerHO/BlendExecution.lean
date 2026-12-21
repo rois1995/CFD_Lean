@@ -54,7 +54,20 @@ def prepareBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.me
       (IntegratedFace c.mesh.cells q (BoundaryNode ChosenSpeed)) (RadialSelection (q := q)) :=
   fun model label time u => do
     let fail (problem : FaceFailure) : StageFailure := ⟨problem, label, none, false⟩
-    let (highInside, highOutside, highSamples) ← preparePhysicalFaces c sites lift select integrate model label time u
+    let checkedLift (means : Cells Float c.mesh.cells) := do
+      let samples ← lift means
+      unless weights.all (fun w => 0 < w) && weights.foldl (· + ·) 0 == 1 do
+        throw "invalid-entropy-sample-weights"
+      for i in List.finRange c.mesh.cells do
+        let some columns := samples.columns[i.val]? | throw "missing-sample-column"
+        let rows := samples.rows[i.val]?.map (·.toArray) |>.getD #[]
+        let input ← (do
+          let mean ← CartesianEuler.pack <$> exactState means[i]
+          ReconstructionBudgetInput.ofGroups mean weights (columns.toArray ++ rows)
+          ).mapError FaceFailure.reason
+        unless input.withinMomentBound do throw "reconstruction-moment-mismatch"
+      return samples
+    let (highInside, highOutside, highSamples) ← preparePhysicalFaces c sites checkedLift select integrate model label time u
     let lowLift := pure ∘ piecewiseConstantSamples (q := q) c.dimension lobatto
     let (lowInside, lowOutside, lowSamples) ← preparePhysicalFaces c sites lowLift select integrate model label time u
     let high : BlendTransfers c Float := ⟨highInside.map (·.transfer), highOutside.map (·.transfer)⟩

@@ -45,11 +45,7 @@ private def inputBudget {c : PhysicalConfig} {q : Nat}
     (i : Fin c.mesh.cells) : Except FaceFailure (ReconstructionBudgetInput weights.size) := do
   let some x := columns.columns[i.val]? | throw { reason := "missing-sample-column" }
   let y := columns.rows[i.val]?.map (·.toArray) |>.getD #[]
-  let nodes ← (recordedSampleValues (x.toArray ++ y)).mapM fun state =>
-    CartesianEuler.pack <$> exactState state
-  let Decidable.isTrue count := (inferInstance : Decidable (nodes.size = weights.size))
-    | throw { reason := "entropy-sample-count-mismatch" }
-  let input : ReconstructionBudgetInput weights.size := ⟨base[i], weights.toVector, ⟨nodes, count⟩⟩
+  let input ← ReconstructionBudgetInput.ofGroups base[i] weights (x.toArray ++ y)
   input.validate c.gammaExact
   return input
 

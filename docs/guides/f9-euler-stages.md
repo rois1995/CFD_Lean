@@ -233,6 +233,31 @@ checks the exact signed bounds for the isolated and joint changes
 and requires exit 2 with `f9-stage-ledger-mismatch` after substituting
 the refused factor in the rehashed trace.
 
+## Reconstruction mean and quadrature
+
+For EPO and conservative face blending, the driver checks the weighted
+moment of the native samples before using them in a correction. EPO
+also checks the selected samples after binary64 radial scaling.
+Reconstruction-budget blending uses the same moment predicate and
+keeps its existing signed moment correction. Every component is
+checked in exact rational arithmetic against the frozen scale
+`2^-40 max(1, |mean|, Σ weight * |sample|)`. The residual stays in the
+stage report. The finite-word bound does not establish exact equality
+of the decoded samples or supply extra entropy allowance. The ideal
+mean identity remains a hypothesis of the real-arithmetic theorems.
+Layout or moment mismatches refuse the candidate rather than changing
+its reconstruction or stage arithmetic.
+
+The driver registers only its built-in reconstructions. The shared
+stage can consume another compatible lift after provider selection.
+A new public provider needs a registered dispatch and provenance,
+its stencil and geometry checks, and a proof of the moment and trace
+associations for its quadrature. The native layout admits two normal
+endpoints or a Lobatto triplet, with the established midpoint and
+three-point transverse Gauss rules. More interior nodes or a new
+quadrature need explicit weights, trace indices and EPO incidences,
+plus a compatible versioned sample record and replay.
+
 ## Checked first-order indexed polygons
 
 Use `fv2d` with `mesh.kind = "indexed-2d"`, first-order Rusanov

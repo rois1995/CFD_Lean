@@ -148,7 +148,11 @@ MD-BURGERS-2D bindings and their [shared successors](../specifications/CONTRACTS
 ## F9 integration candidate
 
 These entries describe capabilities exercised in the F9 draft chain.
-Cumulative acceptance and release are pending.
+Cumulative acceptance and release are pending. EPO and both blend
+policies check the decoded reconstruction moment at entry against
+the frozen binary64 bound. EPO checks the selected samples again
+after scaling. The [stage guide](../docs/guides/f9-euler-stages.md#reconstruction-mean-and-quadrature)
+describes the registered layouts and provider limits.
 
 | Candidate route | Installed evidence and remaining coverage |
 | --- | --- |
