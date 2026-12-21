@@ -11,7 +11,7 @@ class ProposalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             proposal = Path(work) / "sample-proposal.md"
             for hidden in ["```markdown\n## Principles compliance\n```", "    ## Principles compliance"]:
-                proposal.write_text(hidden + "\n## Block coverage\n- No block impact: historical notes\n")
+                proposal.write_text(hidden + "\n## Block coverage\n- No block impact: clarifies typography in the contributor guide\n")
                 self.assertEqual(len(list(issues(proposal))), 1)
             proposal.write_text("## Principles compliance\n## Block coverage\n- No block impact: notes only\n")
             self.assertEqual(list(issues(proposal)), [])
@@ -36,6 +36,23 @@ class ProposalTests(unittest.TestCase):
                                 inventory + first + excluded + "```\n" + second + "```"]:
                     path.write_text(intro + invalid)
                     self.assertTrue(list(issues(path)), (filename, invalid))
+
+    def test_historical_edit_and_coverage_adoption(self):
+        historical = "# Wall proposal\n\nOriginal design text.\n"
+        adopted = historical + ("\n## Principles compliance\n\n## Block coverage\n"
+                                "- Inventory: audit wall dispatch\n- Cases: muscl\n"
+                                "- Cover: muscl | wall reconstruction | replay\n")
+        with tempfile.TemporaryDirectory() as work:
+            for name in ("wall-proposal.md", "wall-amendment.md"):
+                path = Path(work) / name
+                path.write_text(historical + "\nEditorial note.\n")
+                self.assertEqual(list(issues(path, historical)), [])
+                self.assertTrue(list(issues(path)))
+                self.assertTrue(list(issues(path, adopted)))
+                path.write_text(adopted.removesuffix("- Cover: muscl | wall reconstruction | replay\n"))
+                self.assertTrue(list(issues(path, historical)))
+                path.write_text(adopted)
+                self.assertEqual(list(issues(path, historical)), [])
 
     def test_every_result_requires_principles(self):
         with tempfile.TemporaryDirectory() as work:

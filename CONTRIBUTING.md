@@ -93,8 +93,11 @@ instantiates or extends, cite each affected [principle](roadmap/PRINCIPLES.md) a
 change submitted for review. Where no generic layer is affected, record why.
 Use the [proposal template](specifications/PROPOSAL-TEMPLATE.md) and follow
 [coverage before freeze](roadmap/PRINCIPLES.md#coverage-before-freeze). Under `specifications/`,
-use `*-proposal.md` or `*-amendment[-N].md`. Integration CI checks coverage records on added
-or edited proposals and amendments and a non-empty `principles` list on each new result-map entry.
+use `*-proposal.md` or `*-amendment[-N].md`. Integration CI checks coverage records on new
+proposals and amendments, on edits to records that already contain a coverage section, and when
+a historical record adopts one. Historical proposals and amendments without a coverage section
+may receive editorial maintenance. Changes to frozen scope still require a new amendment.
+Integration CI also checks for a non-empty `principles` list on each new result-map entry.
 It checks declared sets only. The reviewer must independently verify completeness and applicability.
 
 Before recording any independent freeze, the reviewer must complete these checklist items in the freeze record.

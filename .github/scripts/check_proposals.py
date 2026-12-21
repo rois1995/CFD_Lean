@@ -6,11 +6,22 @@ from pathlib import Path
 import re
 import sys
 
-from check_docs import git, markdown_lines
+from check_docs import git, markdown_content_lines
+
+
+BLOCK_COVERAGE = "## Block coverage"
+
+
+def is_proposal(path):
+    return re.search(r"-(?:proposal|amendment(?:-\d+)?)\.md$", path.name, re.I) is not None
+
+
+def proposal_lines(text):
+    return [line.strip() for line in markdown_content_lines(text) if not line.startswith(("    ", "\t"))]
 
 
 def coverage(lines):
-    heading = "## Block coverage"
+    heading = BLOCK_COVERAGE
     if lines.count(heading) != 1:
         yield "expected one Block coverage section"
         return
@@ -46,9 +57,13 @@ def coverage(lines):
         yield "missing coverage for " + ", ".join(sorted(missing))
 
 
-def issues(path):
-    if re.search(r"-(?:proposal|amendment(?:-\d+)?)\.md$", path.name, re.I):
-        lines = [line.strip() for line in markdown_lines(path) if not line.startswith(("    ", "\t"))]
+def issues(path, predecessor=None):
+    if is_proposal(path):
+        lines = proposal_lines(path.read_text(encoding="utf-8"))
+        # Historical records can receive editorial maintenance without retroactive coverage.
+        if (predecessor is not None and BLOCK_COVERAGE not in lines
+                and BLOCK_COVERAGE not in proposal_lines(predecessor)):
+            return
         if path.name.lower().endswith("-proposal.md") and not any(
                 re.fullmatch(r"#{1,6}\s+Principles compliance(?:\s+#+)?", line) for line in lines):
             yield f"{path}: missing Principles compliance heading"
@@ -70,15 +85,22 @@ def issues(path):
 
 
 def main(base, head):
-    changes = git("diff", "--name-status", "--no-renames", "--diff-filter=AM", "-z",
+    changes = git("diff", "--name-status", "--find-renames", "--diff-filter=AMR", "-z",
                 base, head, "--", "specifications/")
     entries = iter(changes.split(b"\0")[:-1])
     errors = []
     for status in entries:
         name = next(entries)
         path = Path(os.fsdecode(name))
-        if status == b"A" or path.suffix.lower() == ".md":
-            errors.extend(issues(path))
+        before = None
+        if status.startswith(b"R"):
+            before, path = path, Path(os.fsdecode(next(entries)))
+        elif status == b"M":
+            before = path
+        predecessor = (git("show", f"{base}:{before.as_posix()}").decode("utf-8")
+                       if before is not None and is_proposal(before) and is_proposal(path) else None)
+        if status != b"M" or is_proposal(path):
+            errors.extend(issues(path, predecessor))
     if errors:
         sys.exit("\n".join(errors))
 
