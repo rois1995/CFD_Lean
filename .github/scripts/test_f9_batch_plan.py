@@ -128,22 +128,50 @@ class SharedAffineProducer(unittest.TestCase):
     def test_complete_source_partition(self):
         check_affine_compact_partition(Path(__file__).resolve().parents[2])
 
+    def test_partition_rejects_omitted_duplicated_or_changed_recipe(self):
+        variant = "rectangular.uniform.oblique.ordered"
+        base = f"{variant}|euler.indexed-rectangular.rectangle"
+        suffix = "rusanov.muscl.vanleer.check.endpoints.fe.fixed-dt.f9-stage-compact-v1"
+        pressure, symmetry = (f"{base}.{branch}.{suffix}" for branch in ("slip-wall-pressure","symmetry"))
+        recipe = ("affine.build", variant, "muscl", "vanleer", "check", "endpoints", "fe",
+                  "fixed-dt", "f9-stage-compact-v1", "pressure")
+        keys = [pressure, symmetry]
+        with patch("f9_amendment_inventory.variant_classes", return_value=[("rectangular",variant)]), \
+                patch("f9_amendment_inventory.campaign_keys", return_value=set(keys)), \
+                patch("f9_batch_plan.obligations", return_value=[(recipe,keys)]) as groups:
+            check_affine_compact_partition(Path("."))
+            for changed in ([pressure], [pressure,symmetry,symmetry]):
+                groups.return_value = [(recipe,changed)]
+                with self.assertRaisesRegex(ValueError, "exactly once"):
+                    check_affine_compact_partition(Path("."))
+            groups.return_value = [(recipe[:-1]+("reflected",),keys)]
+            with self.assertRaisesRegex(ValueError, "recipes differ"):
+                check_affine_compact_partition(Path("."))
+
     def test_batch_coverage_rejects_missing_or_foreign_credit(self):
         identity = ("a"*40, "b"*40, "c"*40)
         symmetry = "symmetry.f9-stage-compact-v1"
         pressure = {"id": "p", "selectors": ["pressure.f9-stage-compact-v1", symmetry]}
         reflected = {"id": "r", "selectors": ["reflected.f9-stage-compact-v1"]}
         roots = [{"sha256": "manifest", "groups": [pressure, reflected]}]
-        valid = {"schema_version": 1, "candidate": identity, "checked": {"manifest": ["p","r"]}}
+        closed = {"checked": ["p","r"], "open": [], "terminal": []}
+        valid = {"schema_version": 1, "candidate": identity, "groups": {"manifest": closed}}
         self.assertEqual(affine_batch_keys(valid, identity, roots),
                          {symmetry, pressure["selectors"][0], reflected["selectors"][0]})
-        for row in (valid | {"candidate": ("d"*40, *identity[1:])},
-                    valid | {"checked": {}},
-                    valid | {"checked": {"manifest": ["p","foreign"]}},
-                    valid | {"checked": {"manifest": ["p","p"]}}):
-            with self.assertRaises(ValueError):
-                affine_batch_keys(row, identity, roots)
-        self.assertEqual(affine_batch_keys(valid | {"checked": {"manifest": []}}, identity, roots), set())
+        for axis in range(3):
+            foreign = identity[:axis]+("d"*40,)+identity[axis+1:]
+            with self.assertRaisesRegex(ValueError, "different candidate"):
+                affine_batch_keys(valid | {"candidate":foreign}, identity, roots)
+        for groups in ({}, {"manifest":closed, "foreign":closed},
+                       {"manifest":closed | {"checked":["p","foreign"]}},
+                       {"manifest":closed | {"checked":["p","p"]}}):
+            with self.assertRaisesRegex(ValueError, "root assignment|omitted or added a group"):
+                affine_batch_keys(valid | {"groups":groups}, identity, roots)
+        with self.assertRaisesRegex(ValueError, "wrong profile"):
+            changed_profile = [roots[0] | {"groups": [pressure | {"selectors":["pressure.f9-stage-v1"]}, reflected]}]
+            affine_batch_keys(valid, identity, changed_profile)
+        partial = {"checked": [], "open": ["p"], "terminal": ["r"]}
+        self.assertEqual(affine_batch_keys(valid | {"groups": {"manifest":partial}}, identity, roots), set())
         wrong = {"committed": {"p": pressure["selectors"][:-1],
                                "r": [*reflected["selectors"], symmetry]}, "terminal": []}
         with self.assertRaisesRegex(ValueError, "different selector"):

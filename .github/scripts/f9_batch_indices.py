@@ -95,7 +95,11 @@ def reconcile(root, identity, uploads, retries, affine_coverage=None):
         checked,terminal = visit(manifest)
         family = manifest["family"]
         if affine_coverage is not None and family == "affine":
-            affine_coverage[manifest["sha256"]] = sorted(checked)
+            assigned = {group["id"] for group in manifest["groups"]}
+            affine_coverage[manifest["sha256"]] = {
+                "checked": sorted(checked), "open": sorted(assigned - checked - terminal),
+                "terminal": sorted(terminal),
+            }
         open_count[family] += len(manifest["groups"]) - len(checked)
         terminal_count[family] += len(terminal)
         counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
@@ -122,6 +126,6 @@ if __name__=="__main__":
     result=reconcile(Path(__file__).resolve().parents[2],identity,
                      records(args.indices,artifacts),args.retries,affine)
     if args.affine_coverage is not None:
-        args.affine_coverage.write_bytes(canonical({"schema_version": 1, "candidate": identity, "checked": affine}) + b"\n")
+        args.affine_coverage.write_bytes(canonical({"schema_version": 1, "candidate": identity, "groups": affine}) + b"\n")
     print(canonical(result).decode())
     sys.exit(int(any(result["open_groups"].values())))

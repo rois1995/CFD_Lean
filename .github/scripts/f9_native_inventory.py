@@ -429,18 +429,21 @@ def observed_affine_shards(directory, product, *, batch_owns_compact=False):
 def affine_batch_keys(evidence, identity, manifests):
     if evidence["schema_version"] != 1 or tuple(evidence["candidate"]) != identity:
         raise ValueError("compact affine coverage came from a different candidate")
-    checked = evidence["checked"]
-    if set(checked) != {manifest["sha256"] for manifest in manifests}:
+    recorded = evidence["groups"]
+    if set(recorded) != {manifest["sha256"] for manifest in manifests}:
         raise ValueError("compact affine coverage omitted or added a root assignment")
     complete = True
     keys = set()
     for manifest in manifests:
-        saved = checked[manifest["sha256"]]
+        status = recorded[manifest["sha256"]]
         groups = {group["id"]: group["selectors"] for group in manifest["groups"]}
-        if len(saved) != len(set(saved)) or not set(saved) <= groups.keys():
-            raise ValueError("compact affine coverage repeated or added a group")
-        complete &= len(saved) == len(groups)
-        for group in saved:
+        if set(status) != {"checked","open","terminal"} or not all(isinstance(ids, list) for ids in status.values()):
+            raise ValueError("compact affine group outcomes are invalid")
+        classified = [group for ids in status.values() for group in ids]
+        if len(classified) != len(set(classified)) or set(classified) != groups.keys():
+            raise ValueError("compact affine coverage repeated, omitted or added a group")
+        complete &= not (status["open"] or status["terminal"])
+        for group in status["checked"]:
             for key in groups[group]:
                 if not key.endswith(".f9-stage-compact-v1") or key in keys:
                     raise ValueError("compact affine coverage repeated a selector or used the wrong profile")
@@ -538,7 +541,7 @@ def summarize_amendment(report):
     } for family,value in report.items()}
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("receipts", type=Path)
@@ -548,7 +551,7 @@ if __name__ == "__main__":
     parser.add_argument("--batch-affine-coverage",type=Path)
     parser.add_argument("--candidate-base")
     parser.add_argument("--nominal-shards",type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"]:set(row["controls"]) for row in classified(args.root, json.loads(catalog.read_bytes()))
                   if row["disposition"] == "adapter-missing"}
@@ -617,3 +620,7 @@ if __name__ == "__main__":
                      coverage["missing_compact_overlap"] or
                      amendments_unexpected or
                      (args.require_complete and (missing or amendments_pending or member_gap)) else 0)
+
+
+if __name__ == "__main__":
+    main()
