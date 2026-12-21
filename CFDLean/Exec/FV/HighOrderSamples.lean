@@ -10,11 +10,6 @@ variable {α : Type} [Scalar α] [∀ k, OfNat α k]
 def lobattoMiddle (mean left right : α) : α :=
   (6 * mean - left - right) / 4
 
-/-- The conservative quadratic represented by the two actual traces and the mean.
-The transverse evaluator already uses a zero-mean polynomial basis. -/
-def lobattoPolynomial (mean left right : α) : CartesianWeno.Polynomial α :=
-  #v[right - left, 3 * (left + right - 2 * mean), 0, 0]
-
 variable [LT α] [DecidableLT α]
 
 /-- One factor for all samples of a cell, including the interior quadrature nodes. -/

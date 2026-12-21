@@ -27,7 +27,7 @@ structure NativeInterior where
   transfer : CartesianEuler.State Float
 
 structure NativeForward (mesh : PhysicalMesh)
-    (I : Type := NativeInterior) (B : Type := NativeBoundary) where
+    (I : Type := NativeInterior) (B : Type := NativeBoundary) (P : Type := Unit) where
   label : Nat
   time : Float
   input : Cells Float mesh.cells
@@ -35,10 +35,11 @@ structure NativeForward (mesh : PhysicalMesh)
   outside : Values B mesh.outside
   rates : Values Float mesh.cells
   output : Cells Float mesh.cells
+  prepared : P
 
 inductive NativeVisit (mesh : PhysicalMesh)
-    (I : Type := NativeInterior) (B : Type := NativeBoundary) where
-  | forward (stage : NativeForward mesh I B)
+    (I : Type := NativeInterior) (B : Type := NativeBoundary) (P : Type := Unit) where
+  | forward (stage : NativeForward mesh I B P)
   | blend (label : Nat) (output : Cells Float mesh.cells)
 
 structure ReferenceInterior where
@@ -156,14 +157,20 @@ private def nativeModel (gamma : Float) : Model Float (Area Float) (CartesianEul
   CartesianEuler.model gamma Float.abs Float.sqrt max (admissibleFloat gamma)
 
 
-private def nativeInterior (model : Model Float (Area Float) (CartesianEuler.State Float))
-    (area : Area Float) (left right : CartesianEuler.State Float) : Except FaceFailure NativeInterior := do
-  let rate := model.speed area left right
+def nativeInteriorWith {E : Type} (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (select : Area Float → CartesianEuler.State Float → CartesianEuler.State Float →
+      Except FaceFailure (Float × E))
+    (area : Area Float) (left right : CartesianEuler.State Float) : Except FaceFailure (NativeInterior × E) := do
+  let (rate, evidence) ← select area left right
   let exact ← exactWord rate
   unless 0 < exact do throw { reason := "nonpositive-face-rate" }
   let transfer := fixedRusanov model rate area left right
   unless transfer.toArray.all Float.isFinite do throw { reason := "nonfinite-transfer" }
-  return ⟨rate, transfer⟩
+  return (⟨rate, transfer⟩, evidence)
+
+private def nativeInterior (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (area : Area Float) (left right : CartesianEuler.State Float) : Except FaceFailure NativeInterior :=
+  Prod.fst <$> nativeInteriorWith model (fun a l r => pure (model.speed a l r, ())) area left right
 
 private def admissibleWords (gamma : ℚ) (u : CartesianEuler.State Float) : Bool :=
   (exactState u).toOption.any (admissibleQ gamma)
@@ -174,11 +181,11 @@ structure NativeFaceAccess (Face : Type) where
   rate : Face → Float
   transfer : Face → CartesianEuler.State Float
 
-abbrev NativeFacePreparation (c : PhysicalCase) (I B : Type) :=
+abbrev NativeFacePreparation (c : PhysicalCase) (I B P : Type) :=
   Model Float (Area Float) (CartesianEuler.State Float) → Nat → Float →
-    Cells Float c.mesh.cells → Except StageFailure (Values I c.mesh.inside × Values B c.mesh.outside)
+    Cells Float c.mesh.cells → Except StageFailure (Values I c.mesh.inside × Values B c.mesh.outside × P)
 
-private def firstOrderNativeFaces (c : PhysicalCase) : NativeFacePreparation c NativeInterior NativeBoundary :=
+private def firstOrderNativeFaces (c : PhysicalCase) : NativeFacePreparation c NativeInterior NativeBoundary Unit :=
   fun model label time u => do
     let mesh := c.mesh.native
     let view := c.mesh.nativeTopology
@@ -189,18 +196,18 @@ private def firstOrderNativeFaces (c : PhysicalCase) : NativeFacePreparation c N
     let outside ← Vector.ofFnM fun f : Fin c.mesh.outside => do
       (prepareNativeBoundary model c.gamma mesh.boundary[f].2 (traces (.inr f))
         (c.patch f).policy (c.sample f time)).mapError fun problem => ⟨problem, label, some f.val, true⟩
-    return (inside, outside)
+    return (inside, outside, ())
 
-private def nativeForward {I B : Type} (c : PhysicalCase) (prepare : NativeFacePreparation c I B)
+private def nativeForward {I B P : Type} (c : PhysicalCase) (prepare : NativeFacePreparation c I B P)
     (internal : NativeFaceAccess I) (boundary : NativeFaceAccess B)
     (label : Nat) (time dt : Float) (u : Cells Float c.mesh.cells) :
-    Except StageFailure (NativeForward c.mesh I B) := do
+    Except StageFailure (NativeForward c.mesh I B P) := do
   let mesh := c.mesh.native
   let view := c.mesh.nativeTopology
   let model := nativeModel c.gamma
   unless u.toArray.all (fun cell => model.testAdmissible cell && admissibleWords c.gammaExact cell) do
     throw (stageFail label "inadmissible-fe-input")
-  let (inside, outside) ← prepare model label time u
+  let (inside, outside, prepared) ← prepare model label time u
   if c.dimension == 1 then
     unless u.toArray.all (fun value => value[2] == 0) &&
       inside.toArray.all (fun face => (internal.transfer face)[2] == 0) &&
@@ -216,13 +223,14 @@ private def nativeForward {I B : Type} (c : PhysicalCase) (prepare : NativeFaceP
     throw (stageFail label "inadmissible-fe-output")
   if c.dimension == 1 && !output.toArray.all (fun value => value[2] == 0) then
     throw (stageFail label "native-line-transverse-output")
-  return ⟨label, time, u, inside, outside, rates, output⟩
+  return ⟨label, time, u, inside, outside, rates, output, prepared⟩
 
-def nativeStepWith {I B : Type} (c : PhysicalCase) (prepare : NativeFacePreparation c I B)
+def nativeStepWith {I B P : Type} (c : PhysicalCase) (prepare : NativeFacePreparation c I B P)
     (internal : NativeFaceAccess I) (boundary : NativeFaceAccess B)
-    (time : Float) (u : Cells Float c.mesh.cells) :
-    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh I B)) :=
-  (runTableau (M := StateT (Array (NativeVisit c.mesh I B)) (Except StageFailure)) c.method.tableau
+    (time : Float) (u : Cells Float c.mesh.cells)
+    (tableau : ShuOsherTableau Float := c.method.tableau) :
+    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh I B P)) :=
+  (runTableau (M := StateT (Array (NativeVisit c.mesh I B P)) (Except StageFailure)) tableau
     (fun a t dt => t + a*dt)
     (fun label t dt state => do
       let stage ← liftM (nativeForward c prepare internal boundary label.val t dt state)

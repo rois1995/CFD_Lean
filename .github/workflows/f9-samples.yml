@@ -1,0 +1,56 @@
+name: F9 reconstruction samples
+
+on:
+  pull_request:
+    branches: [develop, 'feat/**', 'proposal/**']
+    paths:
+      - '.github/workflows/f9-samples.yml'
+      - 'CFDLean/Exec/FV/**'
+      - 'scripts/F9*'
+      - 'scripts/verify.py'
+      - 'scripts/test_verify.py'
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/f9-samples.yml'
+      - 'CFDLean/Exec/FV/**'
+      - 'scripts/F9*'
+      - 'scripts/verify.py'
+      - 'scripts/test_verify.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f9-samples-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  samples:
+    name: Transverse arithmetic identity and F9 sample moments
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Check samples and pinned predecessor
+        env:
+          LEAN_NUM_THREADS: 2
+          PYTHONPATH: scripts
+        run: |
+          python3 -m unittest test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail \
+            CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial \
+            CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage CFDLean.Exec.FV.Contracts.EulerHO.Options
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9TransversePin.lean
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true --run scripts/F9SampleEntropySmoke.lean

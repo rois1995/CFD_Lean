@@ -1,4 +1,4 @@
-import CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces
+import CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity
 import CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy
 
 /-! Convex entropy of the selected Euler reconstruction samples. -/

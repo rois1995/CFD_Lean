@@ -128,9 +128,13 @@ structure NativeBoundary where
   effectivePressure : Option Float
   transfer : CartesianEuler.State Float
 
-def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.State Float))
+/-- A flux selector may supply a coefficient only for a state-providing boundary.
+Direct transfers retain their wall or open-boundary rate, with no selector evidence. -/
+def prepareNativeBoundaryWith {E : Type} (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (select : Area Float → CartesianEuler.State Float → CartesianEuler.State Float →
+      Except FaceFailure (Float × E))
     (gamma : Float) (area : Area Float) (owner : CartesianEuler.State Float)
-    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure NativeBoundary := do
+    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure (NativeBoundary × Option E) := do
   let g ← exactWord gamma
   let a ← exactArea area
   let u ← exactState owner
@@ -140,7 +144,11 @@ def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.Stat
   let oppositeExact ← exactState opposite
   unless admissibleFloat gamma opposite && admissibleQ g oppositeExact do
     throw { reason := "inadmissible-native-boundary-exterior", attempts := resolved.samples.map Prod.fst }
-  let rate := model.speed area owner opposite
+  let (rate, selected) ← match resolved with
+    | .farField _ =>
+      let (rate, evidence) ← select area owner opposite
+      pure (rate, some evidence)
+    | _ => pure (model.speed area owner opposite, none)
   let exactRate ← exactWord rate
   unless 0 < exactRate do throw { reason := "nonpositive-face-rate" }
   let effective ← match resolved with
@@ -155,7 +163,13 @@ def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.Stat
     | some p => pack (pressureWall p area)
     | none => realizedTransfer model gamma area owner rate resolved
   unless transfer.toArray.all Float.isFinite do throw { reason := "nonfinite-transfer" }
-  return ⟨policy, resolved, rate, effective, transfer⟩
+  return (⟨policy, resolved, rate, effective, transfer⟩, selected)
+
+def prepareNativeBoundary (model : Model Float (Area Float) (CartesianEuler.State Float))
+    (gamma : Float) (area : Area Float) (owner : CartesianEuler.State Float)
+    (policy : Policy) (sample : ExteriorField → Option Float) : Except FaceFailure NativeBoundary :=
+  Prod.fst <$> prepareNativeBoundaryWith model (fun a l r => pure (model.speed a l r, ()))
+    gamma area owner policy sample
 
 structure ReferenceBoundary where
   resolved : ResolvedBoundary ℚ

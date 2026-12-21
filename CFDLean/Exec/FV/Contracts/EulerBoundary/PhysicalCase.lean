@@ -213,9 +213,18 @@ private def readInitial (dimension : Nat) (scope : Expr.Scope) (constants : Arra
   unless values.toArray.all (admissibleFloat gamma) do throw "inadmissible-initial-state"
   return values
 
-def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
-  let root : Obj ← obj "$" json ["schema_version", "description", "constants", "model", "mesh",
-    "initial_condition", "boundary_condition", "scheme", "time", "evidence", "measurement"]
+/-- Validated inputs common to the historical and quadrature case versions. -/
+structure PhysicalHeader where
+  dimension : Nat
+  mesh : PhysicalMesh
+  patches : Array Patch
+  patchIndex : Values (Fin patches.size) mesh.outside
+  constants : Array Float
+  gamma : Float
+  gammaExact : ℚ
+  initialScope : Expr.Scope
+
+def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) : D PhysicalHeader := do
   let version ← natAtLeast (root.at "schema_version") 1 (← root.req "schema_version")
   unless version == dimension && (dimension == 1 || dimension == 2) do throw "physical-schema-version"
   let _ ← (root.get? "description").mapM (str (root.at "description"))
@@ -235,7 +244,7 @@ def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
   let _ ← (geometry.get? "name").mapM (str (geometry.at "name"))
   let mesh ← if dimension == 1 then boundedMesh geometry else indexedMesh geometry
   let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") ["kind", "patches"]
-  let _ ← choice (boundary.at "kind") ["euler-physical-v1"] (← boundary.req "kind")
+  let _ ← choice (boundary.at "kind") [boundaryKind] (← boundary.req "kind")
   let patches ← array (boundary.at "patches") (← boundary.req "patches") (readPatch dimension boundaryScope)
   let patchNames := patches.map (·.name)
   unless decide patchNames.toList.Nodup && patchNames.all (fun name => mesh.patchNames.toArray.contains name) do
@@ -243,6 +252,16 @@ def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
   let ids : Values (Fin patches.size) mesh.outside ← mesh.patchNames.mapM fun name => do
     let some i := patchNames.findIdx? (· == name) | throw "unknown-boundary-patch"
     if h : i < patches.size then pure (⟨i, h⟩ : Fin patches.size) else throw "unknown-boundary-patch"
+  return ⟨dimension, mesh, patches, ids, constants.map (·.value), gamma, g, initialScope⟩
+
+def PhysicalHeader.decodeInitial (h : PhysicalHeader) (root : Obj) :
+    D (Values (CartesianEuler.State Float) h.mesh.cells) := do
+  readInitial h.dimension h.initialScope h.constants h.gamma h.mesh.centres (← root.req "initial_condition")
+
+def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
+  let root : Obj ← obj "$" json ["schema_version", "description", "constants", "model", "mesh",
+    "initial_condition", "boundary_condition", "scheme", "time", "evidence", "measurement"]
+  let h ← decodePhysicalHeader dimension root "euler-physical-v1"
   let scheme ← obj "$.scheme" (← root.req "scheme") ["reconstruction", "flux"]
   let _ ← choice (scheme.at "reconstruction") ["first-order"] (← scheme.req "reconstruction")
   let _ ← (scheme.get? "flux").mapM (choice (scheme.at "flux") ["rusanov"])
@@ -255,7 +274,7 @@ def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
   let cflMax ← positive (time.at "cfl_max") (← time.req "cfl_max")
   let cfl ← decodeWord cflMax
   unless cfl ≤ 1/2 do throw "physical-cfl-scope"
-  let initial ← readInitial dimension initialScope (constants.map (·.value)) gamma mesh.centres (← root.req "initial_condition")
+  let initial ← h.decodeInitial root
   let evidence ← (root.get? "evidence").elim (pure "certified")
     (choice (root.at "evidence") ["certified", "empirical"])
   let window : Option Window ← (root.get? "measurement").mapM fun j => do
@@ -265,15 +284,18 @@ def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
     return ⟨← natAtLeast (o.at "first_face") 0 (← o.req "first_face"),
       ← natAtLeast (o.at "last_face") 1 (← o.req "last_face")⟩
   let dtExact ← decodeWord dt
-  return ⟨dimension, mesh, patches, ids, constants.map (·.value), gamma, g,
+  return ⟨dimension, h.mesh, h.patches, h.patchIndex, h.constants, h.gamma, h.gammaExact,
     (if method == "fe" then .fe else .ssprk3), dt, dtExact, steps, cflMax, cfl, initial, evidence == "empirical", window⟩
 
 def PhysicalCase.patch (c : PhysicalCase) (face : Fin c.mesh.outside) : Patch :=
   c.patches[c.patchIndex[face]]
 
+def PhysicalCase.sampleAt (c : PhysicalCase) (face : Fin c.mesh.outside)
+    (point : Area Float) (time : Float) (field : ExteriorField) : Option Float :=
+  ((c.patch face).fields field).map (Expr.eval ⟨point.1, point.2, time, 0, c.constants⟩)
+
 def PhysicalCase.sample (c : PhysicalCase) (face : Fin c.mesh.outside) (time : Float)
     (field : ExteriorField) : Option Float :=
-  let point := c.mesh.sampling[face]
-  ((c.patch face).fields field).map (Expr.eval ⟨point.1, point.2, time, 0, c.constants⟩)
+  c.sampleAt face c.mesh.sampling[face] time field
 
 end CFDLean.Exec.FV.Contracts.EulerBoundary

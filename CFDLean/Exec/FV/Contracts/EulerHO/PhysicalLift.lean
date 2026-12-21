@@ -1,0 +1,127 @@
+import CFDLean.Exec.FV.BoundedTensorLift
+import CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase
+import CaseFile.Sample
+
+import CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution
+/-! Reconstruction and quadrature occurrences for the physical Euler execution path. -/
+
+namespace CFDLean.Exec.FV.Contracts.EulerHO
+
+open Mesh2D (Area Values)
+open EulerBoundary BoundedReconstruction
+
+private def roundedRatio (q : Rat) : Float :=
+  let x := CaseFile.ofRatio q.num.natAbs q.den
+  if q.num < 0 then -x else x
+
+structure Side (cells : Nat) where
+  cell : Fin cells
+  axis : ChartAxis
+  upper : Bool
+
+def Side.opposite {n : Nat} (side : Side n) (cell : Fin n) : Side n :=
+  ⟨cell, side.axis, !side.upper⟩
+
+/-- Executed face nodes carry the full oriented area and explicit multiplier.
+The owner is present for every face. The indexed interior face has a separate neighbor. -/
+structure FaceNodes (cells q : Nat) where
+  owner : Side cells
+  area : Area Float
+  locations : Values (Area Float) q
+  weights : Values Float q
+
+structure PhysicalSites (mesh : PhysicalMesh) (q : Nat) where
+  interior : Values (FaceNodes mesh.cells q × Side mesh.cells) mesh.inside
+  boundary : Values (FaceNodes mesh.cells q) mesh.outside
+
+def midpointRule : Values (Float × Float) 1 := #v[(0, 1)]
+
+def gaussRule : Values (Float × Float) 3 :=
+  Vector.ofFn fun i : Fin 3 =>
+    let p := (CaseFile.gaussRule 3)[i.val]!
+    (p.1 / 2, p.2 / 2)
+
+private def chartFace {n q : Nat} (chart : AffineChart) (rule : Values (Float × Float) q)
+    (cell : Fin n) (axis : ChartAxis) (upper : Bool) (area : Area Float) :
+    Except String (FaceNodes n q) := do
+  let locations ← rule.mapM fun node =>
+    (chart.facePoint roundedRatio cell.val axis upper node.1).elim (.error "missing-face-node") Except.ok
+  unless locations.toArray.all (fun (x, y) => x.isFinite && y.isFinite) do throw "nonfinite-face-node"
+  return ⟨⟨cell, axis, upper⟩, area, locations, rule.map Prod.snd⟩
+
+def PhysicalSites.tensor {q : Nat} (mesh : PhysicalMesh) (chart : AffineChart)
+    (rule : Values (Float × Float) q) : Except String (PhysicalSites mesh q) := do
+  let interior ← Vector.ofFnM fun f : Fin mesh.inside => do
+    let edge := mesh.exact.interior[f]
+    let some (axis, upper) := chart.interiorSide edge.owner.val edge.neighbor.val edge.area
+      | throw "invalid-chart-interior"
+    let nodes ← chartFace chart rule edge.owner axis upper mesh.native.interior[f].area
+    return (nodes, nodes.owner.opposite edge.neighbor)
+  let boundary ← Vector.ofFnM fun f : Fin mesh.outside => do
+    let (owner, area) := mesh.exact.boundary[f]
+    let some (axis, upper) := chart.boundarySide owner.val area | throw "invalid-chart-boundary"
+    chartFace chart rule owner axis upper mesh.native.boundary[f].2
+  return ⟨interior, boundary⟩
+
+def PhysicalSites.line (mesh : PhysicalMesh) : Except String (PhysicalSites mesh 1) := do
+  let interior ← Vector.ofFnM fun f : Fin mesh.inside => do
+    let edge := mesh.exact.interior[f]
+    unless edge.area == (1, 0) && edge.owner.val == f.val && edge.neighbor.val == f.val+1 do
+      throw "invalid-line-interior"
+    let some x := mesh.lineFaces[f.val+1]? | throw "missing-line-face"
+    let nodes : FaceNodes mesh.cells 1 :=
+      ⟨⟨edge.owner, .alongColumns, true⟩, mesh.native.interior[f].area, #v[(x, 0)], #v[1]⟩
+    return (nodes, nodes.owner.opposite edge.neighbor)
+  let boundary ← Vector.ofFnM fun f : Fin mesh.outside => do
+    let (owner, area) := mesh.exact.boundary[f]
+    let upper := area == (1, 0)
+    unless (upper && owner.val+1 == mesh.cells) || (area == (-1, 0) && owner.val == 0) do
+      throw "invalid-line-boundary"
+    return ⟨⟨owner, .alongColumns, upper⟩, mesh.native.boundary[f].2, #v[mesh.sampling[f]], #v[1]⟩
+  return ⟨interior, boundary⟩
+
+structure PhysicalSamples (S : Type) (q : Nat) where
+  columns : Array (Values (HighOrderNative.Samples S) q)
+  rows : Array (Values (HighOrderNative.Samples S) q)
+
+def PhysicalSamples.trace {S : Type} {q n : Nat} (samples : PhysicalSamples S q)
+    (side : Side n) : Except String (Values S q) := do
+  let groups := match side.axis with
+    | .alongColumns => samples.columns
+    | .alongRows => samples.rows
+  let some group := groups[side.cell.val]? | throw "missing-owner-samples"
+  return group.map fun s => if side.upper then s.right else s.left
+
+/-- Use the same group guard as periodic preparation, including interior nodes. -/
+def PhysicalSamples.check {S : Type} [Inhabited S] {q : Nat}
+    (samples : PhysicalSamples S q) (dimension cellCount : Nat) (accept : S → Bool) :
+    Except String Unit := do
+  unless samples.columns.size == cellCount &&
+      samples.rows.size == (if dimension == 2 then cellCount else 0) do
+    throw "invalid-physical-sample-shape"
+  for (groups, axis) in #[(samples.columns, "columns"), (samples.rows, "rows")] do
+    for cell in [:groups.size] do
+      let some group := groups[cell]? | throw "missing-physical-sample-group"
+      HighOrderNative.checkedSamples accept cell group.toArray s!"inadmissible-{axis}-sample"
+
+def liftTensorSamples (lift : TensorLift) {q n : Nat}
+    (rule : Values (Float × Float) q) (limit : Float → Float → Float) (epsilon : Float)
+    (u : Cells Float n) : Except String (PhysicalSamples (CartesianEuler.State Float) q) :=
+  let evaluate axis := lift.samples axis (CartesianEuler.components Float) roundedRatio limit epsilon
+    (rule.map Prod.fst) u.toArray
+  return ⟨← evaluate .alongColumns, ← evaluate .alongRows⟩
+
+def liftLineSamples (line : NormalLine) (limit : Float → Float → Float)
+    (epsilon : Float) {n : Nat} (u : Cells Float n) :
+    Except String (PhysicalSamples (CartesianEuler.State Float) 1) := do
+  let components := CartesianEuler.components Float
+  let weno := match line with
+    | .weno _ => true
+    | .muscl _ => false
+  let columns ← (Array.range n).mapM fun i => do
+    let (left, right) ← line.endpoints components Float.isFinite roundedRatio limit epsilon u.toArray i
+    let some center := u.toArray[i]? | throw "missing-line-mean"
+    return #v[HighOrderNative.lineSamples components weno left right (fun () => center)]
+  return ⟨columns, #[]⟩
+
+end CFDLean.Exec.FV.Contracts.EulerHO

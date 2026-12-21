@@ -15,6 +15,25 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_f9a_transverse_projection_requires_exact_bytes_and_ancestry(self):
+        from unittest.mock import patch
+
+        path = verify.F9A_TRANSVERSE
+        active = (verify.ROOT / path).read_bytes()
+        predecessor = verify.git_blob(verify.F9A_TRANSVERSE_BASE, path)
+        self.assertEqual(verify.read_source(path), predecessor)
+        verify.check_f9a_transverse_fixture()
+        for changed in (active + b"\n", predecessor):
+            with self.assertRaisesRegex(ValueError, "exact successor"):
+                verify.f9a_pre_transverse(path, changed)
+        verify.f9a_transverse_record.cache_clear()
+        try:
+            with patch.object(verify, "F9A_TRANSVERSE_SOURCE", verify.F9A_TRANSVERSE_BASE):
+                with self.assertRaisesRegex(ValueError, "source ancestry"):
+                    verify.f9a_pre_transverse(path, active)
+        finally:
+            verify.f9a_transverse_record.cache_clear()
+
     def test_f6_dyadic_source_projection_is_exact(self):
         from unittest.mock import patch
 

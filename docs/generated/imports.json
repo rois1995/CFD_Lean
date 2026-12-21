@@ -172,7 +172,7 @@
       "source": "Exec",
       "target": "Entry points",
       "kind": "import",
-      "count": 21
+      "count": 22
     },
     {
       "source": "Exec",
@@ -340,7 +340,7 @@
       "source": "Tooling",
       "target": "Exec",
       "kind": "import",
-      "count": 6
+      "count": 10
     },
     {
       "source": "Tooling",

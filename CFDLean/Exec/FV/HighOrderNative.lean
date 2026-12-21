@@ -57,7 +57,7 @@ structure Prepared (S : Type) where
   limitedCells : Nat
   forward : Float → Array S
 
-private def checkedSamples {S : Type} [Inhabited S] (accept : S → Bool) (cell : Nat) (lines : Array (Samples S))
+def checkedSamples {S : Type} [Inhabited S] (accept : S → Bool) (cell : Nat) (lines : Array (Samples S))
     (message : String) : Except String Unit := do
   for i in [:lines.size] do
     let line := lines[i]!
@@ -71,6 +71,16 @@ private def checkedRate (rate : Float) (cell line : Nat) (sample : String) : Exc
     throw s!"cell {cell} line {line} {sample}: invalid sample CFL rate"
   return rate
 
+/-- Complete one line of selected samples with the conservative Lobatto middle when used. -/
+def lineSamples {S : Type} (coordinates : Components Float S) (lobatto : Bool)
+    (left right : S) (lineMean : Unit → S) : Samples S :=
+  let middle := if lobatto then
+    let center := lineMean ()
+    some (coordinates.materialize (coordinates.pack fun k =>
+      HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
+        (coordinates.unpack left k) (coordinates.unpack right k))) else none
+  ⟨left, middle, right⟩
+
 /-- Construct the samples of the executed raw reconstruction in layout order. -/
 def cellSamples {A S : Type} [Inhabited S] (layout : Layout A)
     (coordinates : Components Float S) (raw : Array (Array (S × S)))
@@ -78,12 +88,7 @@ def cellSamples {A S : Type} [Inhabited S] (layout : Layout A)
   (layout.lines cell).mapIdx fun direction line =>
     let left := ((raw[line.incoming]!)[line.node]!).2
     let right := ((raw[line.outgoing]!)[line.node]!).1
-    let middle := if layout.lobatto then
-      let center := lineMean cell direction line
-      some (coordinates.materialize (coordinates.pack fun k =>
-        HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
-          (coordinates.unpack left k) (coordinates.unpack right k))) else none
-    ({ left, middle, right } : Samples S)
+    lineSamples coordinates layout.lobatto left right (fun () => lineMean cell direction line)
 
 /-- The selected samples and the uncorrected group from the same preparation. -/
 structure CellSampleRecord (S : Type) where

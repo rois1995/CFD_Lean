@@ -458,8 +458,70 @@ def check_f8_native_source_pins():
         f8_pre_native(path, (ROOT / path).read_bytes())
 
 
+F9A_TRANSVERSE = "CFDLean/Exec/FV/CartesianWeno.lean"
+F9A_TRANSVERSE_BASE = "63e28d2408a7b99d66547f4e7f07aa731c15415e"
+F9A_TRANSVERSE_FREEZE = "a01099cd70a3415496058d52343f63bc460ba2e6"
+F9A_TRANSVERSE_SOURCE = "27116a1733562b2084a408cce45a64c096ef121b"
+F9A_TRANSVERSE_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-transverse-pin.md"
+F9A_TRANSVERSE_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Transverse-Pin-Freeze.md"
+F9A_TRANSVERSE_FIXTURE = "scripts/F9TransversePin.lean"
+F9A_TRANSVERSE_SCOPE_SHA = "cc4e896540ef6881f2633b7b4ff6c0df09da840de2731ff81309df56c214b489"
+F9A_TRANSVERSE_RECORD_SHA = "4dc7ee0836ae1393645c9e2c2ca4b25d57e34cefc09bf78cf5db47f22dadc676"
+F9A_TRANSVERSE_OLD_SHA = "d6fa843c9a81aeef2f1d34ce46ed9d16d038722172d6ba96954705c410b9cdbc"
+F9A_TRANSVERSE_LIVE_SHA = "dff641a929436f82d1246e3e0c689978ef49d8271b8bfb033b97062fdcf8c947"
+F9A_TRANSVERSE_BLOB = "2c727516ba2581375ebe9ac113fe3c8f33a8046b"
+
+
+@lru_cache(maxsize=1)
+def f9a_transverse_record():
+    scope = (ROOT / F9A_TRANSVERSE_SCOPE).read_bytes()
+    record = (ROOT / F9A_TRANSVERSE_RECORD).read_bytes()
+    if (hashlib.sha256(scope).hexdigest() != F9A_TRANSVERSE_SCOPE_SHA
+            or scope != git_blob(F9A_TRANSVERSE_FREEZE, F9A_TRANSVERSE_SCOPE)
+            or hashlib.sha256(record).hexdigest() != F9A_TRANSVERSE_RECORD_SHA
+            or F9A_TRANSVERSE_FREEZE.encode() not in record):
+        raise ValueError("F9A transverse source scope differs from its independent freeze")
+    ancestry = ("f271122ae9506fe69ee49ac2a81943f84a1570d7", F9A_TRANSVERSE_BASE,
+                F9A_TRANSVERSE_FREEZE, F9A_TRANSVERSE_SOURCE, "HEAD")
+    for ancestor, descendant in zip(ancestry, ancestry[1:]):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant]).returncode != 0:
+            raise ValueError("F9A transverse source ancestry differs from the frozen transition")
+    predecessor = git_blob(F9A_TRANSVERSE_BASE, F9A_TRANSVERSE)
+    successor = git_blob(F9A_TRANSVERSE_SOURCE, F9A_TRANSVERSE)
+    blob = subprocess.check_output(
+        ["git", "rev-parse", f"{F9A_TRANSVERSE_SOURCE}:{F9A_TRANSVERSE}"], text=True).strip()
+    if (hashlib.sha256(predecessor).hexdigest() != F9A_TRANSVERSE_OLD_SHA
+            or git_blob(F9A_TRANSVERSE_SOURCE + "^", F9A_TRANSVERSE) != predecessor
+            or blob != F9A_TRANSVERSE_BLOB or hashlib.sha256(successor).hexdigest() != F9A_TRANSVERSE_LIVE_SHA
+            or imported_modules(successor) != imported_modules(predecessor)):
+        raise ValueError("F9A transverse committed source differs from the frozen transition")
+    return predecessor, successor
+
+
+def f9a_pre_transverse(path, active):
+    if path != F9A_TRANSVERSE:
+        return active
+    predecessor, successor = f9a_transverse_record()
+    if active != successor or hashlib.sha256(active).hexdigest() != F9A_TRANSVERSE_LIVE_SHA:
+        raise ValueError("F9A transverse active source differs from the exact successor")
+    return predecessor
+
+
+def check_f9a_transverse_fixture():
+    predecessor = read_source(F9A_TRANSVERSE)
+    start = predecessor.index(b"def transverse (epsilon")
+    end = predecessor.index(b"\ndef shiftCell", start)
+    old_body = predecessor[start:end].replace(b"def transverse (", b"def archivedTransverse (", 1)
+    fixture = (ROOT / F9A_TRANSVERSE_FIXTURE).read_bytes()
+    start = fixture.index(b"def archivedTransverse (epsilon")
+    end = fixture.index(b"\ntheorem transverse_eq_archived", start)
+    if fixture[start:end].rstrip() != old_body.rstrip():
+        raise ValueError("F9A transverse equality fixture differs from the archived body")
+
+
 def read_source(path):
-    return f7_pre_native(path, f8_pre_native(path, (ROOT / path).read_bytes()))
+    active = f9a_pre_transverse(path, (ROOT / path).read_bytes())
+    return f7_pre_native(path, f8_pre_native(path, active))
 
 
 def check_f7_native_source_pins():
@@ -6024,6 +6086,7 @@ def check_fp3_run_acceptance(ledger, acceptance):
 
 
 def main(record_raw_types=False):
+    check_f9a_transverse_fixture()
     check_md64_native_source_pins()
     check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
@@ -6838,6 +6901,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "benchmarks/fv1d/burgers-uniform-case.txt",
                                      "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
                                      "CaseFile.lean", RAW_TYPES]]
+    files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, ".github/workflows/f9-samples.yml"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,

@@ -488,11 +488,23 @@
       <data key="node_module">CFDLean.Exec.FV.BoundaryTransfer</data>
       <data key="node_path">CFDLean/Exec/FV/BoundaryTransfer.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.BoundedLineLift">
+      <data key="node_label">CFDLean.Exec.FV.BoundedLineLift</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.BoundedLineLift</data>
+      <data key="node_path">CFDLean/Exec/FV/BoundedLineLift.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.BoundedReconstruction">
       <data key="node_label">CFDLean.Exec.FV.BoundedReconstruction</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.BoundedReconstruction</data>
       <data key="node_path">CFDLean/Exec/FV/BoundedReconstruction.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.BoundedTensorLift">
+      <data key="node_label">CFDLean.Exec.FV.BoundedTensorLift</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.BoundedTensorLift</data>
+      <data key="node_path">CFDLean/Exec/FV/BoundedTensorLift.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.CartesianBurgers">
       <data key="node_label">CFDLean.Exec.FV.CartesianBurgers</data>
@@ -667,6 +679,18 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/SampleConvexity.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/HO/SamplePolynomial.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.Blocks.HO.Step">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks.HO.Step</data>
@@ -997,6 +1021,24 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.WaveNative</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.Options">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.Options</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.Options</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/Options.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/PhysicalLift.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/PhysicalStage.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy</data>
@@ -3860,6 +3902,12 @@
       <data key="node_module">scripts.F9SampleEntropySmoke</data>
       <data key="node_path">scripts/F9SampleEntropySmoke.lean</data>
     </node>
+    <node id="scripts.F9TransversePin">
+      <data key="node_label">scripts.F9TransversePin</data>
+      <data key="node_layer">Tooling</data>
+      <data key="node_module">scripts.F9TransversePin</data>
+      <data key="node_path">scripts/F9TransversePin.lean</data>
+    </node>
     <node id="scripts.FV1DSmoke">
       <data key="node_label">scripts.FV1DSmoke</data>
       <data key="node_layer">Tooling</data>
@@ -4589,12 +4637,32 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.BoundedLineLift" target="CFDLean.Exec.FV.HighOrderNative">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.BoundedLineLift" target="CFDLean.Exec.FV.TransverseMoments">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.BoundedReconstruction" target="CFDLean.Exec.FV.CartesianWeno">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.BoundedReconstruction" target="CFDLean.Exec.FV.Reconstruction1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.BoundedTensorLift" target="CFDLean.Exec.FV.AffineChart">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.BoundedTensorLift" target="CFDLean.Exec.FV.BoundedLineLift">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4935,6 +5003,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial" target="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5709,7 +5787,42 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.Options" target="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.Options" target="CFDLean.Exec.FV.Contracts.EulerFace.Driver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" target="CFDLean.Exec.FV.BoundedTensorLift">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" target="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" target="CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" target="CaseFile.Sample">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" target="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" target="CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -12084,7 +12197,27 @@
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="scripts.F9SampleEntropySmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.Options">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="scripts.F9SampleEntropySmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="scripts.F9SampleEntropySmoke" target="CFDLean.Exec.FV.TransverseMoments">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="scripts.F9TransversePin" target="CFDLean.Exec.FV.CartesianWeno">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="scripts.F9TransversePin" target="CFDLean.Exec.RealScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>

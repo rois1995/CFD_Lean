@@ -166,23 +166,36 @@ def LineStencil.prepare (order reach : Nat) (widths : Array Rat) :
     let right ← offsets.mapM (endRule (count := order) widths .right)
     return ⟨widths, left, right⟩
 
+/-- Resolve an index in the geometric view once for both the width and state readers. -/
+private def LineStencil.source {order reach : Nat} (line : LineStencil order reach)
+    (index : Int) : Option (Sum (Nat × Rat) (AuxiliaryRule order)) :=
+  if index < 0 then
+    line.left.toArray[index.natAbs - 1]?.map Sum.inr
+  else if h : index.toNat < line.widths.size then
+    some (.inl (index.toNat, line.widths[index.toNat]'h))
+  else
+    line.right.toArray[index.toNat - line.widths.size]?.map Sum.inr
+
+def LineStencil.widthAt {order reach : Nat} (line : LineStencil order reach) (index : Int) :
+    Except Int Rat :=
+  match line.source index with
+  | some (.inl (_, width)) => .ok width
+  | some (.inr rule) => .ok rule.width
+  | none => .error index
+
 /-- Arithmetic-specific evaluation of a line view at an explicit signed index. -/
 def LineStencil.read {α : Type} [Add α] [Mul α] [Zero α] {order reach : Nat}
     (line : LineStencil order reach) (fromRat : Rat → α) (values : Array α)
     (index : Int) : Except Int (α × α) := do
   unless values.size == line.widths.size do throw index
-  let read (rule : AuxiliaryRule order) := do
-    let value ← rule.apply fromRat values
+  let some source := line.source index | throw index
+  match source with
+  | .inl (i, width) =>
+    let some value := values[i]? | throw index
+    return (fromRat width, value)
+  | .inr rule =>
+    let some value := rule.apply fromRat values | throw index
     return (fromRat rule.width, value)
-  let value := if index < 0 then
-    line.left.toArray[index.natAbs - 1]?.bind read
-  else if h : index.toNat < line.widths.size then
-    values[index.toNat]?.map (fun value => (fromRat (line.widths[index.toNat]'h), value))
-  else
-    line.right.toArray[index.toNat - line.widths.size]?.bind read
-  match value with
-  | .some pair => .ok pair
-  | .none => .error index
 
 /-- Use the same graded WENO operator in a bounded normal or transverse line.
 Validate converted widths before evaluating the existing candidate formula. -/

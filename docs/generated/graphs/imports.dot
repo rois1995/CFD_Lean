@@ -79,7 +79,9 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.AffineChart" [label="CFDLean.Exec.FV.AffineChart", layer="Exec", module="CFDLean.Exec.FV.AffineChart", path="CFDLean/Exec/FV/AffineChart.lean"];
   "CFDLean.Exec.FV.BoundaryTransfer" [label="CFDLean.Exec.FV.BoundaryTransfer", layer="Exec", module="CFDLean.Exec.FV.BoundaryTransfer", path="CFDLean/Exec/FV/BoundaryTransfer.lean"];
+  "CFDLean.Exec.FV.BoundedLineLift" [label="CFDLean.Exec.FV.BoundedLineLift", layer="Exec", module="CFDLean.Exec.FV.BoundedLineLift", path="CFDLean/Exec/FV/BoundedLineLift.lean"];
   "CFDLean.Exec.FV.BoundedReconstruction" [label="CFDLean.Exec.FV.BoundedReconstruction", layer="Exec", module="CFDLean.Exec.FV.BoundedReconstruction", path="CFDLean/Exec/FV/BoundedReconstruction.lean"];
+  "CFDLean.Exec.FV.BoundedTensorLift" [label="CFDLean.Exec.FV.BoundedTensorLift", layer="Exec", module="CFDLean.Exec.FV.BoundedTensorLift", path="CFDLean/Exec/FV/BoundedTensorLift.lean"];
   "CFDLean.Exec.FV.CartesianBurgers" [label="CFDLean.Exec.FV.CartesianBurgers", layer="Exec", module="CFDLean.Exec.FV.CartesianBurgers", path="CFDLean/Exec/FV/CartesianBurgers.lean"];
   "CFDLean.Exec.FV.CartesianEuler" [label="CFDLean.Exec.FV.CartesianEuler", layer="Exec", module="CFDLean.Exec.FV.CartesianEuler", path="CFDLean/Exec/FV/CartesianEuler.lean"];
   "CFDLean.Exec.FV.CartesianWeno" [label="CFDLean.Exec.FV.CartesianWeno", layer="Exec", module="CFDLean.Exec.FV.CartesianWeno", path="CFDLean/Exec/FV/CartesianWeno.lean"];
@@ -109,6 +111,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL", path="CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains", path="CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicChains.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples", path="CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean"];
+  "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity", path="CFDLean/Exec/FV/Contracts/Blocks/HO/SampleConvexity.lean"];
+  "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial", path="CFDLean/Exec/FV/Contracts/Blocks/HO/SamplePolynomial.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Step" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.Step", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.Step", path="CFDLean/Exec/FV/Contracts/Blocks/HO/Step.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau", path="CFDLean/Exec/FV/Contracts/Blocks/HO/Tableau.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" [label="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.HO.WENO", path="CFDLean/Exec/FV/Contracts/Blocks/HO/WENO.lean"];
@@ -164,6 +168,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [label="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", path="CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.Options" [label="CFDLean.Exec.FV.Contracts.EulerHO.Options", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.Options", path="CFDLean/Exec/FV/Contracts/EulerHO/Options.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" [label="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift", path="CFDLean/Exec/FV/Contracts/EulerHO/PhysicalLift.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" [label="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage", path="CFDLean/Exec/FV/Contracts/EulerHO/PhysicalStage.lean"];
   "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" [label="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy", path="CFDLean/Exec/FV/Contracts/EulerHO/SampleEntropy.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
@@ -641,6 +648,7 @@ digraph {
   "benchmarks.U4EulerCost" [label="benchmarks.U4EulerCost", layer="Benchmarks", module="benchmarks.U4EulerCost", path="benchmarks/U4EulerCost.lean"];
   "scripts.F8ReportLimit" [label="scripts.F8ReportLimit", layer="Tooling", module="scripts.F8ReportLimit", path="scripts/F8ReportLimit.lean"];
   "scripts.F9SampleEntropySmoke" [label="scripts.F9SampleEntropySmoke", layer="Tooling", module="scripts.F9SampleEntropySmoke", path="scripts/F9SampleEntropySmoke.lean"];
+  "scripts.F9TransversePin" [label="scripts.F9TransversePin", layer="Tooling", module="scripts.F9TransversePin", path="scripts/F9TransversePin.lean"];
   "scripts.FV1DSmoke" [label="scripts.FV1DSmoke", layer="Tooling", module="scripts.FV1DSmoke", path="scripts/FV1DSmoke.lean"];
   "scripts.JST1Dump" [label="scripts.JST1Dump", layer="Tooling", module="scripts.JST1Dump", path="scripts/JST1Dump.lean"];
   "scripts.MCNStatementDump" [label="scripts.MCNStatementDump", layer="Tooling", module="scripts.MCNStatementDump", path="scripts/MCNStatementDump.lean"];
@@ -786,8 +794,12 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AffineChart" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.BoundaryTransfer" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.BoundedLineLift" -> "CFDLean.Exec.FV.HighOrderNative" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.BoundedLineLift" -> "CFDLean.Exec.FV.TransverseMoments" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.BoundedReconstruction" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.BoundedReconstruction" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.BoundedTensorLift" -> "CFDLean.Exec.FV.AffineChart" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.BoundedTensorLift" -> "CFDLean.Exec.FV.BoundedLineLift" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -856,6 +868,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Step" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Local" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Step" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau" -> "CFDLean.Exec.FV.Contracts.Blocks.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1010,7 +1024,14 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.Options" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.Options" -> "CFDLean.Exec.FV.Contracts.EulerFace.Driver" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" -> "CFDLean.Exec.FV.BoundedTensorLift" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" -> "CaseFile.Sample" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -2285,7 +2306,11 @@ digraph {
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.AffineChart" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.BoundedReconstruction" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.Options" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.TransverseMoments" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.F9TransversePin" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.F9TransversePin" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.FV1DSmoke" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.JST1Dump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.MCNStatementDump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];

@@ -561,11 +561,25 @@
       "path": "CFDLean/Exec/FV/BoundaryTransfer.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.BoundedLineLift",
+      "label": "CFDLean.Exec.FV.BoundedLineLift",
+      "module": "CFDLean.Exec.FV.BoundedLineLift",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/BoundedLineLift.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.BoundedReconstruction",
       "label": "CFDLean.Exec.FV.BoundedReconstruction",
       "module": "CFDLean.Exec.FV.BoundedReconstruction",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/BoundedReconstruction.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.BoundedTensorLift",
+      "label": "CFDLean.Exec.FV.BoundedTensorLift",
+      "module": "CFDLean.Exec.FV.BoundedTensorLift",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/BoundedTensorLift.lean"
     },
     {
       "id": "CFDLean.Exec.FV.CartesianBurgers",
@@ -769,6 +783,20 @@
       "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/SampleConvexity.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/SamplePolynomial.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
@@ -1154,6 +1182,27 @@
       "module": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalLift.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalStage.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
@@ -4495,6 +4544,13 @@
       "path": "scripts/F9SampleEntropySmoke.lean"
     },
     {
+      "id": "scripts.F9TransversePin",
+      "label": "scripts.F9TransversePin",
+      "module": "scripts.F9TransversePin",
+      "layer": "Tooling",
+      "path": "scripts/F9TransversePin.lean"
+    },
+    {
       "id": "scripts.FV1DSmoke",
       "label": "scripts.FV1DSmoke",
       "module": "scripts.FV1DSmoke",
@@ -5512,6 +5568,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.BoundedLineLift",
+      "target": "CFDLean.Exec.FV.HighOrderNative",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.BoundedLineLift",
+      "target": "CFDLean.Exec.FV.TransverseMoments",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.BoundedReconstruction",
       "target": "CFDLean.Exec.FV.CartesianWeno",
       "kind": "import",
@@ -5521,6 +5591,20 @@
     {
       "source": "CFDLean.Exec.FV.BoundedReconstruction",
       "target": "CFDLean.Exec.FV.Reconstruction1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.BoundedTensorLift",
+      "target": "CFDLean.Exec.FV.AffineChart",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.BoundedTensorLift",
+      "target": "CFDLean.Exec.FV.BoundedLineLift",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5997,6 +6081,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7080,8 +7178,57 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "target": "CFDLean.Exec.FV.Contracts.EulerFace.Driver",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "target": "CFDLean.Exec.FV.BoundedTensorLift",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "target": "CaseFile.Sample",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalLift",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
-      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.SampleConvexity",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -16006,7 +16153,35 @@
     },
     {
       "source": "scripts.F9SampleEntropySmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SampleEntropySmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SampleEntropySmoke",
       "target": "CFDLean.Exec.FV.TransverseMoments",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9TransversePin",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9TransversePin",
+      "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Tooling",
       "target_layer": "Exec"

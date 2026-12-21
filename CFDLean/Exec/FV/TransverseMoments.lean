@@ -72,4 +72,37 @@ def TransverseFits.prepare (widths : GradedWeno.Stencil Rat) : Option Transverse
     return (← checkedPolynomialWeights (n := 3) edges).val
   return ⟨optimal.val, candidates⟩
 
+/-- Cache the moment fits for a graded normal/transverse stencil at its owner. -/
+def LineStencil.transverseFits (line : LineStencil 5 2) (cell : Nat) : Except String TransverseFits := do
+  unless cell < line.widths.size do throw "transverse-cell-outside-line"
+  let widths ← (wenoStencil line.widthAt cell).mapError fun i => s!"missing-transverse-width-{i}"
+  let some fit := TransverseFits.prepare widths | throw "invalid-transverse-moments"
+  return fit
+
+/-- Fit the graded cell averages, then apply the same nonlinear blend as the uniform chart. -/
+def TransverseFits.evaluate {α : Type} [Scalar α] [∀ k, OfNat α k]
+    (fit : TransverseFits) (fromRat : Rat → α) (epsilon : α) (u : GradedWeno.Stencil α) :
+    CartesianWeno.Polynomial α :=
+  let optimal := applyPolynomialWeights fit.optimal fromRat u.center
+    #v[u.farLeft, u.left, u.center, u.right, u.farRight]
+  let left := applyPolynomialWeights fit.candidates[0] fromRat u.center #v[u.farLeft, u.left, u.center]
+  let middle := applyPolynomialWeights fit.candidates[1] fromRat u.center #v[u.left, u.center, u.right]
+  let right := applyPolynomialWeights fit.candidates[2] fromRat u.center #v[u.center, u.right, u.farRight]
+  CartesianWeno.blendTransverse epsilon optimal left middle right
+
+def LineStencil.gradedWenoTransverse {α : Type} [Scalar α] [∀ k, OfNat α k]
+    [LT α] [DecidableLT α]
+    (line : LineStencil 5 2) (fit : TransverseFits) (valid : α → Bool) (fromRat : Rat → α)
+    (epsilon : α) (values : Array α) (cell : Nat) :
+    Except String (α × CartesianWeno.Polynomial α) := do
+  unless valid epsilon && 0 < epsilon do throw "invalid-transverse-epsilon"
+  let read (i : Int) := do
+    let pair ← line.read fromRat values i
+    unless valid pair.2 do throw i
+    return pair.2
+  let stencil ← (wenoStencil read cell).mapError fun i => s!"invalid-transverse-sample-{i}"
+  let polynomial := fit.evaluate fromRat epsilon stencil
+  unless polynomial.toArray.all valid do throw "nonfinite-transverse-polynomial"
+  return (stencil.center, polynomial)
+
 end CFDLean.Exec.FV.BoundedReconstruction
