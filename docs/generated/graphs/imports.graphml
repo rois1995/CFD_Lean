@@ -4118,6 +4118,12 @@
       <data key="node_module">scripts.F9SelectorSmoke</data>
       <data key="node_path">scripts/F9SelectorSmoke.lean</data>
     </node>
+    <node id="scripts.F9SpatialLimitSmoke">
+      <data key="node_label">scripts.F9SpatialLimitSmoke</data>
+      <data key="node_layer">Tooling</data>
+      <data key="node_module">scripts.F9SpatialLimitSmoke</data>
+      <data key="node_path">scripts/F9SpatialLimitSmoke.lean</data>
+    </node>
     <node id="scripts.F9TransversePin">
       <data key="node_label">scripts.F9TransversePin</data>
       <data key="node_layer">Tooling</data>
@@ -6203,7 +6209,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.Options" target="CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase">
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.Options" target="CFDLean.Exec.FV.AffineChart">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.Options" target="CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -12904,6 +12915,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="scripts.F9SelectorSmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.Driver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="scripts.F9SpatialLimitSmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.Driver">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>

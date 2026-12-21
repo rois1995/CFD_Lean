@@ -181,7 +181,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
       ("step", toJson i), ("time_word", toJson (CaseFile.word time)), ("dt_word", toJson (CaseFile.word dt)),
       ("next_time_word", toJson (CaseFile.word nextTime)), ("components", budget), ("stages", .arr stageRows)]
     totalBytes := totalBytes + record.compress.utf8ByteSize
-    if totalBytes > reportCap then throw ⟨i, ⟨{ reason := "report-limit" }, 0, none, false⟩⟩
+    if totalBytes + 1 > requested.profile.diskLimit then throw ⟨i, ⟨{ reason := "report-limit" }, 0, none, false⟩⟩
     log := log.push record
     u := out
     ledger := { nextLedger with visits := #[] }
@@ -231,9 +231,10 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         (epoRange := some (boundedLineRange c.gammaExact (.muscl line)))
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
-      let some chart := inferAffineChart vertices.toArray | throw (refuse "inapplicable-affine-chart")
-      let lift ← (BoundedReconstruction.TensorLift.prepare chart.val false).mapError refuse
-      let sites ← (PhysicalSites.tensor c.mesh chart.val midpointRule).mapError refuse
+      let some chart := requested.chart.orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val))
+        | throw (refuse "inapplicable-affine-chart")
+      let lift ← (BoundedReconstruction.TensorLift.prepare chart false).mapError refuse
+      let sites ← (PhysicalSites.tensor c.mesh chart midpointRule).mapError refuse
       runScheduled requested sites (liftGeometricTensorSamples lift) integratePoint false
         (epoRange := some (boundedTensorRange c.gammaExact lift))
   | reconstruction =>
@@ -250,14 +251,15 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         (epoRange := some (boundedLineRange c.gammaExact line))
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
-      let some chart := inferAffineChart vertices.toArray | throw (refuse "inapplicable-affine-chart")
-      let lift ← (BoundedReconstruction.TensorLift.prepare chart.val weno).mapError refuse
+      let some chart := requested.chart.orElse (fun _ => (inferAffineChart vertices.toArray).map (·.val))
+        | throw (refuse "inapplicable-affine-chart")
+      let lift ← (BoundedReconstruction.TensorLift.prepare chart weno).mapError refuse
       if weno then
-        let sites ← (PhysicalSites.tensor c.mesh chart.val gaussRule).mapError refuse
+        let sites ← (PhysicalSites.tensor c.mesh chart gaussRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift gaussRule limiter epsilon)
           integrateGauss true (epoRange := some (boundedTensorRange c.gammaExact lift))
       else
-        let sites ← (PhysicalSites.tensor c.mesh chart.val midpointRule).mapError refuse
+        let sites ← (PhysicalSites.tensor c.mesh chart midpointRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift midpointRule limiter epsilon)
           integratePoint false (epoRange := some (boundedTensorRange c.gammaExact lift))
 

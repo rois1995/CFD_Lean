@@ -4796,6 +4796,13 @@
       "path": "scripts/F9SelectorSmoke.lean"
     },
     {
+      "id": "scripts.F9SpatialLimitSmoke",
+      "label": "scripts.F9SpatialLimitSmoke",
+      "module": "scripts.F9SpatialLimitSmoke",
+      "layer": "Tooling",
+      "path": "scripts/F9SpatialLimitSmoke.lean"
+    },
+    {
       "id": "scripts.F9TransversePin",
       "label": "scripts.F9TransversePin",
       "module": "scripts.F9TransversePin",
@@ -7711,7 +7718,14 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
-      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.PhysicalCase",
+      "target": "CFDLean.Exec.FV.AffineChart",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.Options",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -17091,6 +17105,13 @@
     },
     {
       "source": "scripts.F9SelectorSmoke",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SpatialLimitSmoke",
       "target": "CFDLean.Exec.FV.Contracts.EulerHO.Driver",
       "kind": "import",
       "source_layer": "Tooling",

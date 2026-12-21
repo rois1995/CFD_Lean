@@ -71,7 +71,7 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
   let initial ← (resolved.initial.mapM embed).mapError refusal
   let initial ← (Multidimensional.NativeReplay.fitSize config.mesh.cells initial).mapError refusal
   let sites ← (periodicLineSites config.mesh).mapError refusal
-  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule⟩
+  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule, .stage, none⟩
   match scheme.reconstruction with
   | .firstOrder =>
     runScheduled requested sites (pure ∘ liftFirstSamples 1) integratePoint false reference
@@ -107,7 +107,7 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
   let config ← (periodicConfig 2 mesh gamma c.constants).mapError refusal
   let some values := native.initial.euler? | throw (refusal "f9-euler-required")
   let initial ← (Multidimensional.NativeReplay.fitSize config.mesh.cells values).mapError refusal
-  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule⟩
+  let requested : PhysicalOptions := ⟨config, initial, scheme, method, schedule, .stage, none⟩
   let reference (time : Float) : D (Option Json) := do
     let samples ← CaseFile.Planar.reference c native (some time)
     samples.mapM fun samples => do

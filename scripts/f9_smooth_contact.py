@@ -64,7 +64,7 @@ def first_visit(case_file, report):
     assert run["case_sha256"] == hashlib.sha256(case_bytes).hexdigest()
     assert run["reconstruction"] == source["scheme"]["reconstruction"]
     assert run["correction"] == source["scheme"].get("correction", "none")
-    assert trace["kind"] == "f9-stage-v1" and trace["schema_version"] == 1
+    assert trace["kind"] == source["evidence"]["kind"] and trace["schema_version"] == 1
     stage = run["steps"][0]["stages"][0]
     assert stage["label"] == 0 and decoded(stage["time_word"]) == 0
     return run, stage

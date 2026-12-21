@@ -100,9 +100,12 @@ def physicalFloat (q : Rat) : Float :=
   let magnitude := CaseFile.ofRatio q.num.natAbs q.den
   if q.num < 0 then -magnitude else magnitude
 
-private def indexedMesh (geometry : Obj) (copyOwner : Bool := false) : D PhysicalMesh := do
+private def indexedMesh (geometry : Obj) (limit : Nat) (copyOwner : Bool := false) : D PhysicalMesh := do
+  if limit != 256 then
+    let cells ← (← geometry.req "cells").getArr?
+    unless cells.size ≤ limit do throw "physical-mesh-scope"
   let records ← readRecords geometry (sampleCentres := !copyOwner)
-  unless records.cells.size ≤ 256 && records.faces.size ≤ 4 * records.cells.size &&
+  unless records.cells.size ≤ limit && records.faces.size ≤ 4 * records.cells.size &&
     records.boundaries.size ≤ 4 * records.cells.size do
     throw "physical-mesh-scope"
   let mesh : CaseFile.Indexed.Records.Decoded records ← decodeRecords records
@@ -279,7 +282,8 @@ def PhysicalCase.config (c : PhysicalCase) : PhysicalConfig :=
 structure PhysicalHeader extends PhysicalConfig where
   initialScope : Expr.Scope
 
-def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) : D PhysicalHeader := do
+def decodePhysicalHeaderWithLimit (dimension : Nat) (root : Obj) (boundaryKind : String)
+    (indexedLimit : Nat) : D PhysicalHeader := do
   let version ← natAtLeast (root.at "schema_version") 1 (← root.req "schema_version")
   unless version == dimension && (dimension == 1 || dimension == 2) do throw "physical-schema-version"
   let _ ← (root.get? "description").mapM (str (root.at "description"))
@@ -305,7 +309,7 @@ def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) 
       let grading ← (geometry.get? "grading").elim (pure Grading.uniform) (decodeGrading names)
       gradedBoundedMesh geometry grading (constants.map (·.value))
     else boundedMesh geometry
-    else indexedMesh geometry copyOwner
+    else indexedMesh geometry indexedLimit copyOwner
   let keys := if copyOwner then ["kind"] else ["kind", "patches"]
   let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") keys
   let _ ← choice (boundary.at "kind") [boundaryKind] (← boundary.req "kind")
@@ -323,6 +327,9 @@ def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) 
 def PhysicalHeader.decodeInitial (h : PhysicalHeader) (root : Obj) :
     D (Values (CartesianEuler.State Float) h.mesh.cells) := do
   readInitial h.dimension h.initialScope h.constants h.gamma h.mesh.centres (← root.req "initial_condition")
+
+def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) : D PhysicalHeader :=
+  decodePhysicalHeaderWithLimit dimension root boundaryKind 256
 
 def decodePhysical (dimension : Nat) (json : Json) : D PhysicalCase := do
   let root : Obj ← obj "$" json ["schema_version", "description", "constants", "model", "mesh",
