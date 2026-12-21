@@ -11,6 +11,7 @@ from f9_executed_keys import executed_keys
 
 
 KIND = "f9-stage-compact-v1"
+GRADED_BJ_EXPANSION = "f9-reconstructed-periodic-line-graded-muscl-barth-jespersen-epo-legacy-ssprk3-fixed-dt"
 OVERLAP = (
     "f9-blend-muscl-sheared", "f9-bc-1d-pressure-blend-muscl",
     "f9-first-order-periodic-cartesian-endpoints-ssprk2-cfl-adaptive-final",
@@ -19,6 +20,8 @@ OVERLAP = (
     "f9-bc-1d-subsonic-epo-muscl", "f9-bc-2d-supersonic-epo-muscl",
     "f9-first-order-periodic-line-graded-wave-bound-fe-cfl-fixed-steps",
     "f9-first-order-periodic-sheared-greedy-fe-cfl-fixed-steps",
+    "f9-barth-jespersen-periodic-line-raw", "f9-barth-jespersen-periodic-line-equal-widths-blend",
+    GRADED_BJ_EXPANSION,
     "f9-bc-1d-supersonic-blend-muscl", "f9-indexed-copy-owner",
     "f9-muscl-closure-line-barth-jespersen-blend", "f9-bc-1d-reflected-blend-muscl",
     "f9-bc-2d-reflected-blend-muscl", "f9-bc-2d-subsonic-blend-muscl",
@@ -204,7 +207,7 @@ def check_install(install, target):
         assert run["executable_sha256"] == binary_digests[dimension]
         body = run | {"steps": projected_steps(run), "case_sha256": digest_path(compact_path)}
         assert compact == ordinary | {"kind": KIND, "run": body, "trace_sha256": digest(body)}
-        if name == shape_name(dimension, "ssprk3", "epo"):
+        if name in (shape_name(dimension, "ssprk3", "epo"), GRADED_BJ_EXPANSION):
             check_expansion(command, compact_path, case_path, work, ordinary, compact)
         (work/"receipt.json").write_bytes(canonical({
             "case": name, "executed_selectors": executed_keys(config, ordinary, decoded),

@@ -205,30 +205,34 @@ def closure_case(geometry, limiter, mode):
             "evidence":{"kind":"f9-stage-v1"}}
 
 
-def stage_cases(cases):
+def periodic_barth_cases():
     from check_f9_periodic_first_order import GRADINGS
 
+    for (geometry, grading), mode in product(GRADINGS.items(), (None, "check", "epo", "blend")):
+        yield geometry, grading, mode, f"f9-barth-jespersen-{geometry}-{mode or 'raw'}"
+
+
+def stage_cases(cases):
     for row in CONTROL_ROWS:
         (cases/f"{name_for(*row)}.json").write_bytes(canonical(closure_case(*row)))
     case = json.loads((cases/"f9-periodic-line.json").read_bytes())
     case["description"] = "Periodic geometric Barth–Jespersen on a checked line mesh."
     case["time"]["integrator"] = "fe"
-    for geometry, mode in product(GRADINGS, (None, "check", "epo", "blend")):
-        case["mesh"]["grading"] = GRADINGS[geometry]
+    for _, grading, mode, name in periodic_barth_cases():
+        case["mesh"]["grading"] = grading
         case["scheme"] = {"reconstruction": "muscl", "limiter": "barth-jespersen"}
         if mode:
             case["scheme"]["correction"] = mode
-        name = f"f9-barth-jespersen-{geometry}-{mode or 'raw'}"
         (cases/f"{name}.json").write_bytes(canonical(case))
 
 
 def check_periodic_barth_jespersen(install, target):
-    from check_f9_periodic_first_order import GRADINGS
+    from check_f9_periodic_reconstruction import check_endpoints
 
     binary = install/"bin/fv1d"
+    executable_sha = digest_path(binary)
     cases = install/"share/cfdlean/f9"
-    for geometry, mode in product(GRADINGS, (None, "check", "epo", "blend")):
-        name = f"f9-barth-jespersen-{geometry}-{mode or 'raw'}"
+    for geometry, grading, mode, name in periodic_barth_cases():
         case_path = cases/f"{name}.json"
         config = json.loads(case_path.read_bytes())
         work = target/name
@@ -240,24 +244,10 @@ def check_periodic_barth_jespersen(install, target):
         trace = json.loads((output/"f9-trace.json").read_bytes())
         run = trace["run"]
         widths = list(map(Q, run["reference_volumes"]))
-        expected_widths = config["mesh"]["grading"].get("values", [1/8] * 8)
+        expected_widths = grading.get("values", [1/8] * 8)
         assert widths == expected_widths and run["sampled_reference"]["time_word"] == run["t_final_word"]
         stage, = run["steps"][0]["stages"]
-        means = list(zip(*(map(decoded, row) for row in stage["input_words"]), strict=True))
-        samples = stage.get("raw_column_samples", stage["column_samples"])
-        changed = False
-        for i, groups in enumerate(samples):
-            group, = groups
-            previous, following = (i-1) % len(widths), (i+1) % len(widths)
-            half = float(widths[i])/2
-            distance = float(widths[i]+widths[following])/2
-            for component, values in enumerate(means):
-                cell = (values[previous], values[i], values[following], half, None, distance)
-                expected = expected_for_cell("barth-jespersen", [cell], 0)
-                for side, value in zip(("left", "right"), expected, strict=True):
-                    close(decoded(group[f"{side}_words"][component]), value, "raw periodic Barth–Jespersen sample")
-                    changed |= value != values[i]
-        assert changed
+        assert check_endpoints(config, run, stage)
         controls = ["nonconstant-geometric-limiter"]
         if geometry == "periodic-line-graded" and mode is None:
             config_invalid = copy.deepcopy(config)
@@ -267,7 +257,7 @@ def check_periodic_barth_jespersen(install, target):
             refusal = command(invalid, "--output", work/"invalid", status=2)
             assert "positive" in refusal["reason"] and not (work/"invalid/f9-trace.json").exists()
             controls.append("zero-width-refused")
-        receipt = {"case": name, "case_sha256": digest_path(case_path), "executable_sha256": digest_path(binary),
+        receipt = {"case": name, "case_sha256": digest_path(case_path), "executable_sha256": executable_sha,
                    "trace_sha256": trace["trace_sha256"], "status": "verified",
                    "executed_selectors": executed_keys(config, trace, decoded), "checked_controls": controls}
         (work/"receipt.json").write_bytes(canonical(receipt))

@@ -194,6 +194,7 @@ def stage(destination, binaries):
     from check_f9_epo import EPO_CASES, stage_cases
     from check_f9_muscl_closure import stage_cases as stage_closure_cases
     from check_f9_periodic_first_order import stage_cases as stage_periodic_first_order_cases
+    from check_f9_periodic_reconstruction import stage_cases as stage_periodic_reconstruction_cases
     from check_f9_polygons import stage_controls as stage_polygon_controls
     from check_f9_schedule_routes import stage_cases as stage_clock_cases
     from check_f9_speed_routes import stage_cases as stage_speed_cases
@@ -216,6 +217,7 @@ def stage(destination, binaries):
     stage_polygon_controls(cases)
     stage_closure_cases(cases)
     stage_periodic_first_order_cases(cases)
+    stage_periodic_reconstruction_cases(cases)
     stage_clock_cases(cases)
     stage_speed_cases(cases)
     stage_compact_cases(cases)
@@ -367,14 +369,21 @@ if __name__ == "__main__":
     parser.add_argument("--binaries", type=Path, default=ROOT / ".lake/build/bin")
     parser.add_argument("--install", type=Path)
     parser.add_argument("--evidence", type=Path)
-    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed"),
+    from check_f9_periodic_first_order import GRADINGS
+    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed", *GRADINGS),
                         default="all")
     args = parser.parse_args()
     if args.stage:
         stage(args.stage.resolve(), args.binaries.resolve())
     elif args.install and args.evidence:
-        if args.group in {"all", "core"}:
+        if args.group in GRADINGS:
+            from check_f9_periodic_reconstruction import check_install as check_periodic_reconstruction
+            check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), (args.group,))
+        elif args.group in {"all", "core"}:
             check_install(args.install.resolve(), args.evidence.resolve(), core_only=args.group == "core")
+            if args.group == "all":
+                from check_f9_periodic_reconstruction import check_install as check_periodic_reconstruction
+                check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), GRADINGS)
         else:
             from check_f9_periodic_first_order import check_install as check_first_order, matrix_rows
             check_first_order(args.install.resolve(), args.evidence.resolve(), matrix_rows(args.group))

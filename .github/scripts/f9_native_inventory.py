@@ -123,6 +123,13 @@ def supported_first_order_gaps(expected, observed):
     return sorted(key for key in family if expected[key] - observed.get(key, set()))
 
 
+def periodic_line_reconstruction_gaps(expected, observed):
+    return sorted(key for key in expected if key.startswith("euler.periodic-line")
+                  and key.split(".")[5] != "first-order"
+                  and {"realized-transfer", "stage-clock", "changed-trace-word", "mean-and-face-polynomial"}
+                  - observed.get(key, set()))
+
+
 def refusal_dimensions(key):
     family = key.split(".")[1]
     return {"historical-window-on-f9-path": {1}, "invalid-affine-chart": {2}}.get(family, {1, 2})
@@ -277,6 +284,7 @@ if __name__ == "__main__":
     coverage = report(set(obligation), set(observed))
     coverage["missing_controls"] = missing_controls(obligation, observed)
     coverage["missing_supported_first_order"] = supported_first_order_gaps(obligation, observed)
+    coverage["missing_periodic_line_reconstruction"] = periodic_line_reconstruction_gaps(obligation, observed)
     coverage["missing_compact_overlap"] = compact_coverage(set(obligation), args.receipts, args.install)
     check_polygon_receipts(args.receipts, args.install)
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
@@ -290,5 +298,6 @@ if __name__ == "__main__":
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
     missing = coverage["missing"] or coverage["missing_controls"]
     raise SystemExit(1 if unexpected or coverage["refusals"]["missing"] or
-                     coverage["missing_supported_first_order"] or coverage["missing_compact_overlap"] or
+                     coverage["missing_supported_first_order"] or coverage["missing_periodic_line_reconstruction"] or
+                     coverage["missing_compact_overlap"] or
                      (args.require_complete and missing) else 0)

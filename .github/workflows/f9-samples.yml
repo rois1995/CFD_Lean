@@ -69,6 +69,7 @@ jobs:
           LEAN_NUM_THREADS: 2
           PYTHONPATH: scripts
         run: |
+          PYTHONPATH=.github/scripts:scripts python3 -m unittest test_f9_baseline_inventory test_f9_native_inventory
           python3 -m unittest \
             test_verify.AuditChecks.test_kernel_audit_imports_all_library_modules \
             test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry \
@@ -136,15 +137,15 @@ jobs:
           path: ${{ runner.temp }}/f9-receipts/
           if-no-files-found: warn
 
-  first-order:
-    name: Installed Euler first order / ${{ matrix.group }}
+  geometry:
+    name: Installed Euler geometry / ${{ matrix.group }}
     runs-on: ubuntu-latest
     needs: samples
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        group: [physical, triangular, nonaffine, mixed]
+        group: [physical, triangular, nonaffine, mixed, periodic-line, periodic-line-equal-widths, periodic-line-graded]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -178,7 +179,7 @@ jobs:
   coverage:
     name: F9 installed composition coverage
     runs-on: ubuntu-latest
-    needs: [samples, first-order]
+    needs: [samples, geometry]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -205,7 +206,7 @@ jobs:
           git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
           cmp "$product/revision.txt" "$receipts/revision.txt"
           (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
-          for group in core physical triangular nonaffine mixed; do
+          for group in core physical triangular nonaffine mixed periodic-line periodic-line-equal-widths periodic-line-graded; do
             part="$RUNNER_TEMP/f9-groups/f9-installed-stage-$group"
             cmp "$receipts/revision.txt" "$part/revision.txt"
             cp -a "$part/." "$receipts"
