@@ -83,14 +83,17 @@ def decodeSchedule (json : Json) : D (FV1D.TimeIntegrator × Schedule) := do
     checkContractCfl time
     return (← methodOf time.integrator, .cfl time)
 
-def requirePhysicalStage (root : Obj) : D Unit := do
+def physicalStageKind (root : Obj) : D String := do
   let boundary ← root.req "boundary_condition"
   let kind ← (← boundary.getObjVal? "kind").getStr?
-  unless kind == "euler-physical-v2" do throw "f9-physical-schema"
-  let some evidence := root.get? "evidence" | throw "f9-stage-evidence-required"
-  let evidence ← obj (root.at "evidence") evidence ["kind"]
-  let _ ← choice (evidence.at "kind") ["f9-stage-v1"] (← evidence.req "kind")
+  unless kind == "euler-physical-v2" || kind == "copy-owner" do throw "f9-physical-schema"
+  if let some raw := root.get? "evidence" then
+    let evidence ← obj (root.at "evidence") raw ["kind"]
+    let _ ← choice (evidence.at "kind") ["f9-stage-v1"] (← evidence.req "kind")
+  else if kind == "euler-physical-v2" then
+    throw "f9-stage-evidence-required"
   if (root.get? "measurement").isSome then throw "f9-measurement-window"
+  return kind
 
 structure PhysicalOptions where
   config : EulerBoundary.PhysicalConfig
@@ -102,8 +105,8 @@ structure PhysicalOptions where
 def decodePhysicalStage (dimension : Nat) (json : Json) : D PhysicalOptions := do
   let root ← obj "$" json ["schema_version", "description", "constants", "model", "mesh",
     "initial_condition", "boundary_condition", "scheme", "time", "evidence", "measurement"]
-  requirePhysicalStage root
-  let header ← EulerBoundary.decodePhysicalHeader dimension root "euler-physical-v2"
+  let kind ← physicalStageKind root
+  let header ← EulerBoundary.decodePhysicalHeader dimension root kind
   let scheme ← decodeSchemeOptions (← root.req "scheme")
   let (method, schedule) ← decodeSchedule (← root.req "time")
   let initial ← header.decodeInitial root

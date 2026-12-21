@@ -33,6 +33,7 @@ inductive ResolvedBoundary (α : Type) where
   | symmetry
   | openBoundary (data : OpenData α)
   | farField (data : BoundaryPrimitive α)
+  | copyOwner
 
 def ResolvedBoundary.name {α : Type} : ResolvedBoundary α → String
   | .slipWall .pressure => "slip-wall-pressure"
@@ -40,6 +41,7 @@ def ResolvedBoundary.name {α : Type} : ResolvedBoundary α → String
   | .symmetry => "symmetry"
   | .openBoundary data => data.name
   | .farField _ => "far-field"
+  | .copyOwner => "copy-owner"
 
 def ResolvedBoundary.reflected {α : Type} : ResolvedBoundary α → Bool
   | .slipWall .reflectedRusanov | .symmetry => true
@@ -71,6 +73,7 @@ def resolveBoundary {α : Type} (gamma : ℚ) (area : Area ℚ) (owner : State �
     | .symmetry => pure .symmetry
     | .openBoundary => ResolvedBoundary.openBoundary <$> prepareOpen gamma area owner sample decode
     | .farField => ResolvedBoundary.farField <$> prepareFarField sample decode
+    | .copyOwner => pure .copyOwner
   let (result, attempts) := resolved.run.run #[]
   result.mapError fun error => ⟨sampleReason error.reason, error.field, attempts⟩
 
@@ -98,6 +101,7 @@ def boundaryTransfer (gamma : α) (area : Area α) (owner : CartesianEuler.State
     .prescribed (pack (reflectedWall gamma area wallRate owner.get))
   | .openBoundary data => .prescribed (pack (openTransfer gamma area owner.get data))
   | .farField w => .exterior (pack (w.conserved gamma))
+  | .copyOwner => .exterior owner
 
 def realizedTransfer (model : Model α (Area α) (CartesianEuler.State α))
     (gamma : α) (area : Area α) (owner : CartesianEuler.State α) (rate : α)
@@ -145,7 +149,7 @@ def prepareNativeBoundaryWith {E : Type} (model : Model Float (Area Float) (Cart
   unless admissibleFloat gamma opposite && admissibleQ g oppositeExact do
     throw { reason := "inadmissible-native-boundary-exterior", attempts := resolved.samples.map Prod.fst }
   let (rate, selected) ← match resolved with
-    | .farField _ =>
+    | .farField _ | .copyOwner =>
       let (rate, evidence) ← select area owner opposite
       pure (rate, some evidence)
     | _ => pure (model.speed area owner opposite, none)

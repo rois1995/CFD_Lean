@@ -24,6 +24,9 @@ quadrilaterals with physical patches. The isolated test bundle also
 includes `f9-periodic-line.json` for `fv1d` and
 `f9-periodic-affine.json` for `fv2d`. Both periodic cases evaluate the
 sampled reference at the final executed clock.
+The `f9-indexed-copy-owner.json` fixture uses the owner trace as the
+exterior state for the selected Rusanov flux, including the requested
+wave policy. It can be captured and replayed with the `fv2d` commands above.
 
 Capture writes `f9-trace.json` under the requested output directory.
 Its versioned run record contains the selected reconstruction and

@@ -256,6 +256,10 @@ theorem physicalLineTransfer_transverse (g a rate : ℚ) (u : CartesianEuler.Sta
       Mesh2D.Euler.physical g (a,0) (w.conserved g) 2) -
       (rate*(1/2)) * (w.conserved g 2 - u.get 2) = 0
     simp [zero, ext, extState, state]
+  | copyOwner =>
+    change (1/2 : ℚ) * (Mesh2D.Euler.physical g (a,0) u.get 2 +
+      Mesh2D.Euler.physical g (a,0) u.get 2) - (rate*(1/2)) * (u.get 2 - u.get 2) = 0
+    simp [physicalY _ state]
 
 theorem castCells_blend {n : Nat} (g a b : ℚ) (u v : Cells ℚ n) :
     castCells (blendPacked (referenceModel g) a u b v) =

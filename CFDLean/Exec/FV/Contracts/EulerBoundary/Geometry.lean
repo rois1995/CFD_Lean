@@ -52,6 +52,10 @@ inductive GeometryRefusal where
 private def pickSide (q : Quad) (a : Area ℚ) : Fin 4 :=
   ((List.finRange 4).find? fun e => (edgeOf q e).outward == a).getD 0
 
+/-- At a copy-owner face the sampling position is supplied by its checked owner edge. -/
+def ownerMidpoint (q : Quad) (area : Area ℚ) : Point :=
+  (edgeOf q (pickSide q area)).midpoint
+
 private def uses {n : Nat} (quad : Fin n → Quad) (e : Edge) : Nat :=
   (List.finRange n).foldl (fun count i =>
     count + ((List.finRange 4).filter fun side =>

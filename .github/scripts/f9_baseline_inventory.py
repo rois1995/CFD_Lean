@@ -17,6 +17,17 @@ def names(source, start, end):
     return re.findall(r'^  \| .* => "([^"]+)"$', body, re.M)
 
 
+def physical_v1_branches(physical_case, resolved, open_boundary):
+    branch_names = names(resolved, "ResolvedBoundary.name", "def ResolvedBoundary.reflected")
+    patch = physical_case.split("private def readPatch ", 1)[1].split("\nprivate def readInitial ", 1)[0]
+    kinds = re.search(r'choice \(patch.at "kind"\) \[([^]]+)\]', patch)
+    if kinds is None:
+        raise ValueError("unrecognized historical patch selector")
+    if "copy-owner" in branch_names and '"copy-owner"' not in kinds[1]:
+        branch_names.remove("copy-owner")
+    return branch_names + names(open_boundary, "OpenData.name", "def dotArea")
+
+
 def derive(root):
     boundary = root / "CFDLean/Exec/FV/Contracts/EulerBoundary"
     physical_case = (boundary / "PhysicalCase.lean").read_text()
@@ -31,10 +42,7 @@ def derive(root):
             raise ValueError(f"cannot identify unique physical selector {key}")
         return re.findall(r'"([^"]+)"', matches[0])
 
-    branch_names = (
-        names(resolved, "ResolvedBoundary.name", "def ResolvedBoundary.reflected")
-        + names(open_boundary, "OpenData.name", "def dotArea")
-    )
+    branch_names = physical_v1_branches(physical_case, resolved, open_boundary)
     mesh = re.search(
         r'\[if dimension == 1 then "([^"]+)" else "([^"]+)"\]', physical_case
     )
@@ -212,10 +220,11 @@ def boundary_contracts(root):
     for pattern in patterns:
         if not re.search(pattern, transfer):
             raise ValueError(f"boundary transfer requires re-audit: {pattern}")
-    historical = {
-        *names(semantics, "ResolvedBoundary.name", "def ResolvedBoundary.reflected"),
-        *names(open_boundary, "OpenData.name", "def dotArea"),
-    }
+    if "copy-owner" in names(semantics, "ResolvedBoundary.name", "def ResolvedBoundary.reflected"):
+        if not re.search(r"\.copyOwner => \.exterior owner", transfer):
+            raise ValueError("copy-owner must supply the actual owner state to the selected transfer")
+    historical = set(physical_v1_branches((boundary / "PhysicalCase.lean").read_text(),
+                                          semantics, open_boundary))
     laws = {
         "slip-wall-pressure": "direct-pressure",
         "slip-wall-reflected": "direct-reflected-rusanov-pressure",

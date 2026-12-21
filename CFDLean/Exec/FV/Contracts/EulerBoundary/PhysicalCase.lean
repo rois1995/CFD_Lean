@@ -96,8 +96,12 @@ def PhysicalMesh.exactTopology (mesh : PhysicalMesh) :
     Indexed2D.Topology ℚ mesh.cells mesh.inside mesh.outside :=
   physicalTopology mesh.exactVertices mesh.exactLineFaces
 
-private def indexedMesh (geometry : Obj) : D PhysicalMesh := do
-  let records ← readRecords geometry (sampleCentres := true)
+def physicalFloat (q : Rat) : Float :=
+  let magnitude := CaseFile.ofRatio q.num.natAbs q.den
+  if q.num < 0 then -magnitude else magnitude
+
+private def indexedMesh (geometry : Obj) (copyOwner : Bool := false) : D PhysicalMesh := do
+  let records ← readRecords geometry (sampleCentres := !copyOwner)
   unless records.cells.size ≤ 256 && records.faces.size ≤ 4 * records.cells.size &&
     records.boundaries.size ≤ 4 * records.cells.size do
     throw "physical-mesh-scope"
@@ -107,12 +111,18 @@ private def indexedMesh (geometry : Obj) : D PhysicalMesh := do
   let rational ← vertices.mapM fun v => v.mapM areaWords
   let centres := vertices.map fun v =>
     ((v[0].1 + v[1].1 + v[2].1 + v[3].1)/4, (v[0].2 + v[1].2 + v[2].2 + v[3].2)/4)
-  let raw ← array (geometry.at "boundaries") (← geometry.req "boundaries") fun path j => do
-    point (path ++ ".center") (← j.getObjVal? "center")
-  let samples ← fitSize records.boundaries.size raw
-  let exactSamples ← samples.mapM areaWords
-  let tags ← Vector.ofFnM fun i : Fin records.boundaries.size =>
-    records.boundaries[i].name.elim (.error "missing-boundary-patch") Except.ok
+  let (samples, exactSamples) ← if copyOwner then do
+    let points := exact.boundary.map fun (owner, area) => ownerMidpoint rational[owner].get area
+    pure (points.map fun (x, y) => (physicalFloat x, physicalFloat y), points)
+  else do
+    let raw ← array (geometry.at "boundaries") (← geometry.req "boundaries") fun path j => do
+      point (path ++ ".center") (← j.getObjVal? "center")
+    let samples ← fitSize records.boundaries.size raw
+    let exactSamples ← samples.mapM areaWords
+    pure (samples, exactSamples)
+  let tags ← if copyOwner then pure (Vector.replicate records.boundaries.size "copy-owner") else
+    Vector.ofFnM fun i : Fin records.boundaries.size =>
+      records.boundaries[i].name.elim (.error "missing-boundary-patch") Except.ok
   let checked ← (checkGeometry exact (fun i j => rational[i][j]) exactSamples.get).mapError fun
     | .invalidCell => "invalid-boundary-cell"
     | .duplicateIncidence => "duplicate-boundary-incidence"
@@ -146,10 +156,6 @@ private def boundedMesh (geometry : Obj) : D PhysicalMesh := do
   return ⟨n+1, n, 2, lineRecords n dx, exact,
     (fun i => by simpa [exact, lineRecords] using positive), closed, none, none,
     centres, #v[(lo, 0), (hi, 0)], tags, edges.toArray, exactEdges.toArray⟩
-
-def physicalFloat (q : Rat) : Float :=
-  let magnitude := CaseFile.ofRatio q.num.natAbs q.den
-  if q.num < 0 then -magnitude else magnitude
 
 /-- The selected grading defines the exact physical edges, and each native
 location and width is rounded from that geometry. -/
@@ -292,15 +298,20 @@ def decodePhysicalHeader (dimension : Nat) (root : Obj) (boundaryKind : String) 
   let geometry ← obj "$.mesh" (← root.req "mesh") geometricFields
   let _ ← choice (geometry.at "kind") [if dimension == 1 then "bounded-1d" else "indexed-2d"] (← geometry.req "kind")
   let _ ← (geometry.get? "name").mapM (str (geometry.at "name"))
+  let copyOwner := boundaryKind == "copy-owner"
+  if copyOwner && dimension != 2 then throw "copy-owner-requires-indexed-2d"
   let mesh ← if dimension == 1 then
     if boundaryKind == "euler-physical-v2" then do
       let grading ← (geometry.get? "grading").elim (pure Grading.uniform) (decodeGrading names)
       gradedBoundedMesh geometry grading (constants.map (·.value))
     else boundedMesh geometry
-    else indexedMesh geometry
-  let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") ["kind", "patches"]
+    else indexedMesh geometry copyOwner
+  let keys := if copyOwner then ["kind"] else ["kind", "patches"]
+  let boundary ← obj "$.boundary_condition" (← root.req "boundary_condition") keys
   let _ ← choice (boundary.at "kind") [boundaryKind] (← boundary.req "kind")
-  let patches ← array (boundary.at "patches") (← boundary.req "patches") (readPatch dimension boundaryScope)
+  let patches ← if copyOwner then
+    pure (if mesh.outside == 0 then #[] else #[⟨"copy-owner", Policy.copyOwner, fun _ => none⟩])
+  else array (boundary.at "patches") (← boundary.req "patches") (readPatch dimension boundaryScope)
   let patchNames := patches.map (·.name)
   unless decide patchNames.toList.Nodup && patchNames.all (fun name => mesh.patchNames.toArray.contains name) do
     throw "invalid-boundary-patch-coverage"

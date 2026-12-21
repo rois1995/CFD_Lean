@@ -20,6 +20,7 @@ inductive Policy where
   | symmetry
   | openBoundary
   | farField
+  | copyOwner
   deriving DecidableEq, Repr
 
 section Transfer

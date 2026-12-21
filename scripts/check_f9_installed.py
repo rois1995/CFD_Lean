@@ -7,13 +7,14 @@ import json
 import math
 import shutil
 import struct
+from fractions import Fraction
 import subprocess
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
-        (1, "f9-periodic-line"), (2, "f9-periodic-affine"))
+        (1, "f9-periodic-line"), (2, "f9-periodic-affine"), (2, "f9-indexed-copy-owner"))
 F8_SELECTOR_ROWS = ((1, "mobile-shock-1d"), (2, "channel-2d-ssprk3"))
 TOL = 2 ** -40
 
@@ -46,6 +47,31 @@ def physical(u, area, gamma):
     return (rho * vn, mx * vn + pressure * area[0], my * vn + pressure * area[1], (energy + pressure) * vn)
 
 
+def check_samples(stage, means):
+    for i, receipt in enumerate(stage["sample_observations"]):
+        assert receipt["cell"] == i
+        groups = list(stage["column_samples"][i])
+        if stage["row_samples"]:
+            groups.extend(stage["row_samples"][i])
+        points = []
+        for group in groups:
+            points.append(state(group["left_words"]))
+            if group["middle_words"] is not None:
+                points.append(state(group["middle_words"]))
+            points.append(state(group["right_words"]))
+        weights = list(map(Fraction, receipt["sample_weights"]))
+        assert sum(weights) == 1 and all(weight > 0 for weight in weights)
+        decoded_states = [list(map(Fraction, point)) for point in points]
+        columns = zip(*decoded_states, strict=True)
+        for actual, component, mean in zip(receipt["mean_residual"], columns, means[i], strict=True):
+            expected = sum(w * v for w, v in zip(weights, component, strict=True)) - Fraction(mean)
+            assert Fraction(actual) == expected
+        for key in ("mean_entropy", "sample_entropy", "jensen_deficit"):
+            lower, upper = [Fraction(receipt[key][bound]) for bound in ("lower", "upper")]
+            assert lower <= upper
+    assert len(stage["sample_observations"]) == len(means)
+
+
 def inspect(report, case, case_file, binary):
     result = report["run"]
     assert report["trace_sha256"] == hashlib.sha256(canonical(result)).hexdigest()
@@ -56,7 +82,8 @@ def inspect(report, case, case_file, binary):
     assert result["mesh_sha256"] == hashlib.sha256(canonical(result["mesh"])).hexdigest()
     volume = list(map(decoded, result["mesh"]["volumes"]))
     gamma = case["model"]["gamma"]
-    periodic = "boundary_condition" not in case
+    boundary = case.get("boundary_condition", {}).get("kind", "periodic")
+    assert result["speed"] == case["scheme"].get("rusanov_speed", "legacy-endpoints")
     if "exact_solution" in case:
         ref = result["sampled_reference"]
         assert ref["time_word"] == result["t_final_word"]
@@ -76,8 +103,9 @@ def inspect(report, case, case_file, binary):
             stage_labels.append(stage["label"])
             assert decoded(stage["time_word"]) == expected_times[stage["label"]]
             input_states = [state(words) for words in stage["input_words"]]
+            check_samples(stage, input_states)
             residual = [[0.0] * 4 for _ in volume]
-            if periodic:
+            if boundary == "periodic":
                 assert not stage["boundary"]
             for kind in ("interior", "boundary"):
                 for entry in stage[kind]:
@@ -101,6 +129,12 @@ def inspect(report, case, case_file, binary):
                             details = node["realized"]
                             realized = state(details["transfer_words"])
                             branch = details["branch"]
+                            if boundary == "copy-owner":
+                                assert branch == "copy-owner" and entry["patch"] == "copy-owner"
+                                assert node["selection"] is not None and not details["samples"]
+                                assert decoded(details["coefficient_word"]) > 0
+                                for observed, expected in zip(realized, physical(at_node, area, gamma), strict=True):
+                                    close(observed, expected, "copy-owner Rusanov transfer")
                             if branch == "slip-wall-pressure":
                                 direct.add(branch)
                                 assert node["selection"] is None
@@ -129,7 +163,7 @@ def inspect(report, case, case_file, binary):
         time += dt
         assert decoded(step["next_time_word"]) == time
     assert nonconstant_trace
-    if not periodic:
+    if boundary == "euler-physical-v2":
         assert "slip-wall-pressure" in direct
     return {"time": time, "max_independent_advance_defect": max_advance_defect}
 
@@ -175,6 +209,15 @@ def check_f8_selectors(install, target):
 
 def check_install(install, target):
     check_f8_selectors(install, target)
+    window = target / "mobile-shock-1d"
+    legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
+    changed = json.loads(legacy_case.read_bytes())
+    changed["boundary_condition"]["kind"] = "euler-physical-v2"
+    changed["evidence"] = {"kind": "f9-stage-v1"}
+    window_case = window / "f9-window-refusal.json"
+    window_case.write_bytes(canonical(changed))
+    assert invoke(install / "bin/fv1d", window, window_case, "--output", window / "f9-run",
+                  status=2)["reason"] == "f9-measurement-window"
     for dimension, key in ROWS:
         case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
         binary = install / "bin" / f"fv{dimension}d"
@@ -197,7 +240,8 @@ def check_install(install, target):
         invalid_config.pop("evidence")
         invalid_config["scheme"]["correction"] = None
         invalid.write_bytes(canonical(invalid_config))
-        expected = "scheme.correction" if "boundary_condition" not in config else "f9-stage-evidence-required"
+        physical = config.get("boundary_condition", {}).get("kind") == "euler-physical-v2"
+        expected = "f9-stage-evidence-required" if physical else "scheme.correction"
         assert expected in invoke(binary, work, invalid, "--output", work / "invalid", status=2)["reason"]
 
         broken = copy.deepcopy(report)
@@ -208,10 +252,9 @@ def check_install(install, target):
 
         broken = copy.deepcopy(report)
         visit = broken["run"]["steps"][0]["stages"][0]
-        if "boundary_condition" not in config:
-            entry = visit["interior"][0]
-            component = 0
-            assert decoded(entry["transfer_words"][component]) != 0
+        if not physical:
+            entry, component = next((face, k) for face in visit["interior"]
+                                    for k, word in enumerate(face["transfer_words"]) if decoded(word) != 0)
         else:
             entry = next(entry for entry in visit["boundary"]
                          if entry["nodes"][0]["realized"]["branch"] == "slip-wall-pressure")
@@ -221,9 +264,17 @@ def check_install(install, target):
         broken["trace_sha256"] = hashlib.sha256(canonical(broken["run"])).hexdigest()
         trace.write_bytes(canonical(broken))
         assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
+        altered_sample = copy.deepcopy(report)
+        group = altered_sample["run"]["steps"][0]["stages"][0]["column_samples"][0][0]
+        if group["middle_words"] is not None:
+            word = int(group["middle_words"][0])
+            group["middle_words"][0] = str(word ^ 1)
+            altered_sample["trace_sha256"] = hashlib.sha256(canonical(altered_sample["run"])).hexdigest()
+            trace.write_bytes(canonical(altered_sample))
+            assert invoke(binary, work, case, "--f9-verify", good, status=2)["reason"] == "f9-stage-ledger-mismatch"
         trace.write_bytes(canonical(report))
 
-        if "boundary_condition" in config:
+        if physical:
             invalid = work / "missing-evidence.json"
             missing = {k: v for k, v in config.items() if k != "evidence"}
             invalid.write_bytes(canonical(missing))
