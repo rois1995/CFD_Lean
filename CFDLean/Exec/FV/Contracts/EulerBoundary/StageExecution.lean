@@ -26,17 +26,19 @@ structure NativeInterior where
   rate : Float
   transfer : CartesianEuler.State Float
 
-structure NativeForward (mesh : PhysicalMesh) where
+structure NativeForward (mesh : PhysicalMesh)
+    (I : Type := NativeInterior) (B : Type := NativeBoundary) where
   label : Nat
   time : Float
   input : Cells Float mesh.cells
-  inside : Values NativeInterior mesh.inside
-  outside : Values NativeBoundary mesh.outside
+  inside : Values I mesh.inside
+  outside : Values B mesh.outside
   rates : Values Float mesh.cells
   output : Cells Float mesh.cells
 
-inductive NativeVisit (mesh : PhysicalMesh) where
-  | forward (stage : NativeForward mesh)
+inductive NativeVisit (mesh : PhysicalMesh)
+    (I : Type := NativeInterior) (B : Type := NativeBoundary) where
+  | forward (stage : NativeForward mesh I B)
   | blend (label : Nat) (output : Cells Float mesh.cells)
 
 structure ReferenceInterior where
@@ -166,43 +168,64 @@ private def nativeInterior (model : Model Float (Area Float) (CartesianEuler.Sta
 private def admissibleWords (gamma : ℚ) (u : CartesianEuler.State Float) : Bool :=
   (exactState u).toOption.any (admissibleQ gamma)
 
-private def nativeForward (c : PhysicalCase) (label : Nat) (time dt : Float)
-    (u : Cells Float c.mesh.cells) : Except StageFailure (NativeForward c.mesh) := do
+/-- The two values consumed by the shared CFL check and scatter. The preparation
+may retain a richer witness, such as the branch and transfer at each boundary node. -/
+structure NativeFaceAccess (Face : Type) where
+  rate : Face → Float
+  transfer : Face → CartesianEuler.State Float
+
+abbrev NativeFacePreparation (c : PhysicalCase) (I B : Type) :=
+  Model Float (Area Float) (CartesianEuler.State Float) → Nat → Float →
+    Cells Float c.mesh.cells → Except StageFailure (Values I c.mesh.inside × Values B c.mesh.outside)
+
+private def firstOrderNativeFaces (c : PhysicalCase) : NativeFacePreparation c NativeInterior NativeBoundary :=
+  fun model label time u => do
+    let mesh := c.mesh.native
+    let view := c.mesh.nativeTopology
+    let traces := Fixed2D.firstTraces mesh view model (CartesianEuler.components Float) u
+    let inside ← Vector.ofFnM fun f : Fin c.mesh.inside => do
+      (nativeInterior model mesh.interior[f].area (traces (.inl (f, false))) (traces (.inl (f, true)))).mapError
+        fun problem => ⟨problem, label, some f.val, false⟩
+    let outside ← Vector.ofFnM fun f : Fin c.mesh.outside => do
+      (prepareNativeBoundary model c.gamma mesh.boundary[f].2 (traces (.inr f))
+        (c.patch f).policy (c.sample f time)).mapError fun problem => ⟨problem, label, some f.val, true⟩
+    return (inside, outside)
+
+private def nativeForward {I B : Type} (c : PhysicalCase) (prepare : NativeFacePreparation c I B)
+    (internal : NativeFaceAccess I) (boundary : NativeFaceAccess B)
+    (label : Nat) (time dt : Float) (u : Cells Float c.mesh.cells) :
+    Except StageFailure (NativeForward c.mesh I B) := do
   let mesh := c.mesh.native
   let view := c.mesh.nativeTopology
   let model := nativeModel c.gamma
   unless u.toArray.all (fun cell => model.testAdmissible cell && admissibleWords c.gammaExact cell) do
     throw (stageFail label "inadmissible-fe-input")
-  let traces := Fixed2D.firstTraces mesh view model (CartesianEuler.components Float) u
-  let inside ← Vector.ofFnM fun f : Fin c.mesh.inside => do
-    (nativeInterior model mesh.interior[f].area (traces (.inl (f, false))) (traces (.inl (f, true)))).mapError
-      fun problem => ⟨problem, label, some f.val, false⟩
-  let outside ← Vector.ofFnM fun f : Fin c.mesh.outside => do
-    (prepareNativeBoundary model c.gamma mesh.boundary[f].2 (traces (.inr f))
-      (c.patch f).policy (c.sample f time)).mapError fun problem => ⟨problem, label, some f.val, true⟩
+  let (inside, outside) ← prepare model label time u
   if c.dimension == 1 then
     unless u.toArray.all (fun value => value[2] == 0) &&
-      inside.toArray.all (fun face => face.transfer[2] == 0) &&
-      outside.toArray.all (fun face => face.transfer[2] == 0) do
+      inside.toArray.all (fun face => (internal.transfer face)[2] == 0) &&
+      outside.toArray.all (fun face => (boundary.transfer face)[2] == 0) do
       throw (stageFail label "native-line-transverse-transfer")
-  let rates := selectedRates mesh view (inside.map (·.rate)) (outside.map (·.coefficient))
+  let rates := selectedRates mesh view (inside.map internal.rate) (outside.map boundary.rate)
   let maximum := (maximumCellRate rates).1
   unless rates.toArray.all Float.isFinite && dt*maximum ≤ c.cflMax do
     throw (stageFail label "stage-cfl-mismatch")
   let output := Fixed2D.advanceFromTransfers mesh view model 1 dt u
-    (inside.map (·.transfer)) (outside.map (·.transfer))
+    (inside.map internal.transfer) (outside.map boundary.transfer)
   unless output.toArray.all (fun cell => model.testAdmissible cell && admissibleWords c.gammaExact cell) do
     throw (stageFail label "inadmissible-fe-output")
   if c.dimension == 1 && !output.toArray.all (fun value => value[2] == 0) then
     throw (stageFail label "native-line-transverse-output")
   return ⟨label, time, u, inside, outside, rates, output⟩
 
-def nativeStep (c : PhysicalCase) (time : Float) (u : Cells Float c.mesh.cells) :
-    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh)) :=
-  (runTableau (M := StateT (Array (NativeVisit c.mesh)) (Except StageFailure)) c.method.tableau
+def nativeStepWith {I B : Type} (c : PhysicalCase) (prepare : NativeFacePreparation c I B)
+    (internal : NativeFaceAccess I) (boundary : NativeFaceAccess B)
+    (time : Float) (u : Cells Float c.mesh.cells) :
+    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh I B)) :=
+  (runTableau (M := StateT (Array (NativeVisit c.mesh I B)) (Except StageFailure)) c.method.tableau
     (fun a t dt => t + a*dt)
     (fun label t dt state => do
-      let stage ← liftM (nativeForward c label.val t dt state)
+      let stage ← liftM (nativeForward c prepare internal boundary label.val t dt state)
       modify (·.push (.forward stage))
       return stage.output)
     (fun label a left b right => do
@@ -212,6 +235,11 @@ def nativeStep (c : PhysicalCase) (time : Float) (u : Cells Float c.mesh.cells) 
       modify (·.push (.blend label.val blended))
       return blended)
     time c.dt u).run #[]
+
+def nativeStep (c : PhysicalCase) (time : Float) (u : Cells Float c.mesh.cells) :
+    Except StageFailure (Cells Float c.mesh.cells × Array (NativeVisit c.mesh)) :=
+  nativeStepWith c (firstOrderNativeFaces c) ⟨NativeInterior.rate, NativeInterior.transfer⟩
+    ⟨NativeBoundary.coefficient, NativeBoundary.transfer⟩ time u
 
 private def faceCheckReason : EulerFace.FaceRefusal → String
   | .ambiguousAdmissibility | .ambiguousDefect _ => "interval-inconclusive"

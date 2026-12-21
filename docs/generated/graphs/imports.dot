@@ -274,6 +274,7 @@ digraph {
   "CFDLean.Exec.FV.TableauRelation" [label="CFDLean.Exec.FV.TableauRelation", layer="Exec", module="CFDLean.Exec.FV.TableauRelation", path="CFDLean/Exec/FV/TableauRelation.lean"];
   "CFDLean.Exec.FV.TimeCompatibility" [label="CFDLean.Exec.FV.TimeCompatibility", layer="Exec", module="CFDLean.Exec.FV.TimeCompatibility", path="CFDLean/Exec/FV/TimeCompatibility.lean"];
   "CFDLean.Exec.FV.TimeLegacyProofs" [label="CFDLean.Exec.FV.TimeLegacyProofs", layer="Exec", module="CFDLean.Exec.FV.TimeLegacyProofs", path="CFDLean/Exec/FV/TimeLegacyProofs.lean"];
+  "CFDLean.Exec.FV.TransverseMoments" [label="CFDLean.Exec.FV.TransverseMoments", layer="Exec", module="CFDLean.Exec.FV.TransverseMoments", path="CFDLean/Exec/FV/TransverseMoments.lean"];
   "CFDLean.Exec.FV1D" [label="CFDLean.Exec.FV1D", layer="Exec", module="CFDLean.Exec.FV1D", path="CFDLean/Exec/FV1D.lean"];
   "CFDLean.Exec.FV1DControls" [label="CFDLean.Exec.FV1DControls", layer="Exec", module="CFDLean.Exec.FV1DControls", path="CFDLean/Exec/FV1DControls.lean"];
   "CFDLean.Exec.FV1DRefinement" [label="CFDLean.Exec.FV1DRefinement", layer="Exec", module="CFDLean.Exec.FV1DRefinement", path="CFDLean/Exec/FV1DRefinement.lean"];
@@ -785,6 +786,7 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AffineChart" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.BoundaryTransfer" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.BoundedReconstruction" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.BoundedReconstruction" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1225,6 +1227,7 @@ digraph {
   "CFDLean.Exec.FV.TimeCompatibility" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.TimeLegacyProofs" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.TimeLegacyProofs" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.TransverseMoments" -> "CFDLean.Exec.FV.BoundedReconstruction" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1D" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DControls" -> "CFDLean.Exec.FV1DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -2282,6 +2285,7 @@ digraph {
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.AffineChart" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.BoundedReconstruction" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.F9SampleEntropySmoke" -> "CFDLean.Exec.FV.TransverseMoments" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.FV1DSmoke" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.JST1Dump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.MCNStatementDump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];

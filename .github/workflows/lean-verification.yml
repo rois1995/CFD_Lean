@@ -291,7 +291,7 @@ jobs:
         run: |
           ./.lake/build/bin/fv1d --case cases/burgers-sine.json
           ~/.elan/bin/lake env lean --run scripts/FV1DSmoke.lean
-          ~/.elan/bin/lake build --wfail CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy CFDLean.Exec.FV.BoundedReconstruction CFDLean.Exec.FV.AffineChart
+          ~/.elan/bin/lake build --wfail CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy CFDLean.Exec.FV.TransverseMoments CFDLean.Exec.FV.AffineChart
           ~/.elan/bin/lake env lean --run scripts/F9SampleEntropySmoke.lean
           ./.lake/build/bin/fv1d --case cases/burgers-sine-unlimited-fixed.json
           ./.lake/build/bin/fv1d --case cases/burgers-sine-unlimited-time.json

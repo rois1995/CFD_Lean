@@ -1926,6 +1926,13 @@
       "path": "CFDLean/Exec/FV/TimeLegacyProofs.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.TransverseMoments",
+      "label": "CFDLean.Exec.FV.TransverseMoments",
+      "module": "CFDLean.Exec.FV.TransverseMoments",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/TransverseMoments.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV1D",
       "label": "CFDLean.Exec.FV1D",
       "module": "CFDLean.Exec.FV1D",
@@ -5506,6 +5513,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.BoundedReconstruction",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.BoundedReconstruction",
       "target": "CFDLean.Exec.FV.Reconstruction1D",
       "kind": "import",
       "source_layer": "Exec",
@@ -8580,6 +8594,13 @@
     {
       "source": "CFDLean.Exec.FV.TimeLegacyProofs",
       "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.TransverseMoments",
+      "target": "CFDLean.Exec.FV.BoundedReconstruction",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -15979,6 +16000,13 @@
     {
       "source": "scripts.F9SampleEntropySmoke",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SampleEntropySmoke",
+      "target": "CFDLean.Exec.FV.TransverseMoments",
       "kind": "import",
       "source_layer": "Tooling",
       "target_layer": "Exec"

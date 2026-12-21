@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Reconstruction1D
+import CFDLean.Exec.FV.CartesianWeno
 
 /-! Reconstruction stencil access for lines with physical ends. -/
 
@@ -59,15 +60,15 @@ def wenoTraces {α : Type} [Add α] [Sub α] [Mul α] [Div α] [∀ k, OfNat α 
 
 /-- Physical edge coordinates local to the supplied side of the line. -/
 def prefixEdges {α : Type} [Add α] [Zero α] {n : Nat}
-    (widths : Vector α n) : Vector α (n + 1) :=
-  Vector.ofFn fun j => (widths.toArray.take j.val).foldl (· + ·) 0
+    (widths : _root_.Vector α n) : _root_.Vector α (n + 1) :=
+  _root_.Vector.ofFn fun j => (widths.toArray.take j.val).foldl (· + ·) 0
 
 /-- Extend interior cell averages to one auxiliary interval using the primitive
 interpolant at the interior edges. Coordinates increase into the domain,
 starting at zero, at either physical end. This constructs no exterior flux state. -/
 def extensionWeights {α : Type} [Add α] [Sub α] [Mul α] [Div α] [Zero α] [OfNat α 1]
     [LT α] [DecidableLT α] {n : Nat}
-    (valid : α → Bool) (widths : Vector α n) (lo hi : α) : Option (Vector α n) := do
+    (valid : α → Bool) (widths : _root_.Vector α n) (lo hi : α) : Option (_root_.Vector α n) := do
   if n == 0 || !valid lo || !valid hi || !(decide (lo < hi)) || decide (0 < hi) then none else
     let edges := prefixEdges widths
     if !(List.finRange n).all (fun i =>
@@ -75,15 +76,15 @@ def extensionWeights {α : Type} [Add α] [Sub α] [Mul α] [Div α] [Zero α] [
       let basis (x : α) (j : Fin (n+1)) :=
         (List.finRange (n+1)).foldl (fun value k =>
           if k == j then value else value * ((x-edges[k]) / (edges[j]-edges[k]))) 1
-      let primitive := Vector.ofFn fun j : Fin (n+1) => (basis hi j - basis lo j) / (hi-lo)
-      let coefficients := Vector.ofFn fun i : Fin n =>
+      let primitive := _root_.Vector.ofFn fun j : Fin (n+1) => (basis hi j - basis lo j) / (hi-lo)
+      let coefficients := _root_.Vector.ofFn fun i : Fin n =>
         widths[i] * ((List.finRange (n+1)).foldl
           (fun value j => if i.val < j.val then value + primitive[j] else value) 0)
       if coefficients.toArray.all valid then some coefficients else none
 
 /-- Apply one verified geometric extension to a line's cell averages. -/
 def extendAverage {α : Type} [Add α] [Mul α] [Zero α] {n : Nat}
-    (coefficients means : Vector α n) : α :=
+    (coefficients means : _root_.Vector α n) : α :=
   (List.finRange n).foldl (fun value i => value + coefficients[i] * means[i]) 0
 
 
@@ -91,17 +92,17 @@ def extendAverage {α : Type} [Add α] [Mul α] [Zero α] {n : Nat}
 def averageMoment (lo hi : Rat) (degree : Nat) : Rat :=
   (hi ^ (degree + 1) - lo ^ (degree + 1)) / (((degree + 1 : Nat) : Rat) * (hi - lo))
 
-def lineMoments {n : Nat} (edges : Vector Rat (n + 1)) (degree : Nat) : Vector Rat n :=
-  Vector.ofFn fun i => averageMoment (edges[i.castSucc]) (edges[i.succ]) degree
+def lineMoments {n : Nat} (edges : _root_.Vector Rat (n + 1)) (degree : Nat) : _root_.Vector Rat n :=
+  _root_.Vector.ofFn fun i => averageMoment (edges[i.castSucc]) (edges[i.succ]) degree
 
 /-- Verify the proposed geometric coefficients against every required
 polynomial moment before accepting them as reconstruction evidence. -/
-def extensionMomentsMatch {n : Nat} (coefficients widths : Vector Rat n) (lo hi : Rat) : Bool :=
+def extensionMomentsMatch {n : Nat} (coefficients widths : _root_.Vector Rat n) (lo hi : Rat) : Bool :=
   let edges := prefixEdges widths
   (List.range n).all fun degree =>
     extendAverage coefficients (lineMoments edges degree) == averageMoment lo hi degree
 
-theorem extensionMomentsMatch_sound {n : Nat} {coefficients widths : Vector Rat n} {lo hi : Rat}
+theorem extensionMomentsMatch_sound {n : Nat} {coefficients widths : _root_.Vector Rat n} {lo hi : Rat}
     (passed : extensionMomentsMatch coefficients widths lo hi = true) {degree : Nat}
     (inRange : degree < n) :
     extendAverage coefficients (lineMoments (prefixEdges widths) degree) = averageMoment lo hi degree := by
@@ -110,8 +111,8 @@ theorem extensionMomentsMatch_sound {n : Nat} {coefficients widths : Vector Rat 
 
 
 /-- Keep the exact moment witness with coefficients computed from decoded geometry. -/
-def checkedExtensionWeights {n : Nat} (widths : Vector Rat n) (lo hi : Rat) :
-    Option {coefficients : Vector Rat n // extensionMomentsMatch coefficients widths lo hi = true} := do
+def checkedExtensionWeights {n : Nat} (widths : _root_.Vector Rat n) (lo hi : Rat) :
+    Option {coefficients : _root_.Vector Rat n // extensionMomentsMatch coefficients widths lo hi = true} := do
   let coefficients ← extensionWeights (fun _ => true) widths lo hi
   if witness : extensionMomentsMatch coefficients widths lo hi = true then
     some ⟨coefficients, witness⟩
@@ -125,14 +126,14 @@ inductive End where
 /-- Precompute an extension from the specified end, indexing only cells of that line.
 Distance one denotes the first auxiliary cell across the patch. -/
 structure AuxiliaryRule (count : Nat) where
-  sources : Vector Nat count
+  sources : _root_.Vector Nat count
   width : Rat
-  coefficients : Vector Rat count
+  coefficients : _root_.Vector Rat count
 
 def endRule {count : Nat} (widths : Array Rat) (side : End) (distance : Nat) :
     Option (AuxiliaryRule count) := do
   if count == 0 || count > widths.size || distance == 0 then none else
-    let sources : Vector Nat count := Vector.ofFn fun i =>
+    let sources : _root_.Vector Nat count := _root_.Vector.ofFn fun i =>
       match side with
       | .left => i.val
       | .right => widths.size - 1 - i.val
@@ -154,13 +155,13 @@ def AuxiliaryRule.apply {α : Type} [Add α] [Mul α] [Zero α] {count : Nat}
 widths and exact auxiliary averages, leaving the physical patch laws separate. -/
 structure LineStencil (order reach : Nat) where
   widths : Array Rat
-  left : Vector (AuxiliaryRule order) reach
-  right : Vector (AuxiliaryRule order) reach
+  left : _root_.Vector (AuxiliaryRule order) reach
+  right : _root_.Vector (AuxiliaryRule order) reach
 
 def LineStencil.prepare (order reach : Nat) (widths : Array Rat) :
     Option (LineStencil order reach) := do
   if widths.isEmpty || !widths.all (fun width => decide (0 < width)) then none else
-    let offsets := Vector.ofFn fun i : Fin reach => i.val + 1
+    let offsets := _root_.Vector.ofFn fun i : Fin reach => i.val + 1
     let left ← offsets.mapM (endRule (count := order) widths .left)
     let right ← offsets.mapM (endRule (count := order) widths .right)
     return ⟨widths, left, right⟩
@@ -218,5 +219,25 @@ def LineStencil.musclCell {α : Type} [Scalar α] [LT α] [DecidableLT α]
   let right := reconstruct states 1 (1, true)
   unless valid left && valid right do throw i
   return (left, right)
+
+
+/-- Use the existing uniform transverse polynomial only on a uniformly spaced
+logical line, with its missing averages supplied by the checked bounded view. -/
+def LineStencil.uniformWenoTransverse {α : Type} [Scalar α] [∀ k, OfNat α k]
+    [LT α] [DecidableLT α]
+    (line : LineStencil 5 2) (valid : α → Bool) (fromRat : Rat → α)
+    (epsilon : α) (values : Array α) (cell : Nat) :
+    Except String (α × CartesianWeno.Polynomial α) := do
+  let some width := line.widths[cell]? | throw "transverse-cell-outside-line"
+  unless line.widths.all (· == width) do throw "transverse-widths-not-uniform"
+  unless valid epsilon && 0 < epsilon do throw "invalid-transverse-epsilon"
+  let read (i : Int) := do
+    let pair ← line.read fromRat values i
+    unless valid pair.1 && 0 < pair.1 && valid pair.2 do throw i
+    return pair.2
+  let stencil ← (wenoStencil read cell).mapError fun i => s!"invalid-transverse-sample-{i}"
+  let polynomial := CartesianWeno.transverse epsilon stencil
+  unless polynomial.toArray.all valid do throw "nonfinite-transverse-polynomial"
+  return (stencil.center, polynomial)
 
 end CFDLean.Exec.FV.BoundedReconstruction
