@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from f9_baseline_inventory import classified, refusal_keys
+from f9_baseline_inventory import classified, periodic_line_provider_gaps, refusal_keys
 
 
 def active_options(source):
@@ -94,6 +94,44 @@ def native_coverage(receipts, product=None):
 
 def native_keys(receipts, product=None):
     return set(native_coverage(receipts, product))
+
+
+def line_provider_coverage(root, receipts, install):
+    from check_f9_installed import canonical, digest_path
+    from check_f9_periodic_reconstruction import INVALID_GRADING, inspect_line_provider, line_provider_cases
+
+    paths = install/"share/cfdlean/f9"
+    directory = receipts/"periodic-line-providers"
+    declared = {key: config for key,config in line_provider_cases(paths)}
+    record = json.loads((directory/"producer-receipts.json").read_bytes())
+    executable = digest_path(install/"bin/fv1d")
+    negatives = json.loads((directory/"producer-controls.json").read_bytes())
+    assert negatives["executable_sha256"] == executable
+    assert set(negatives["controls"]) == INVALID_GRADING.keys() | {"cross-provider"}
+    for kind, row in negatives["controls"].items():
+        if kind == "cross-provider":
+            path = paths/"f9-line-provider-periodic-line-equal-widths.map.first-order.f9-stage-v1.json"
+            reason = "case-mismatch"
+        else:
+            grading, reason = INVALID_GRADING[kind]
+            path = directory/f"invalid-{kind}.json"
+            assert json.loads(path.read_bytes())["mesh"]["grading"] == grading
+        assert row["case_sha256"] == digest_path(path)
+        assert row["result"]["exit"] == 2 and row["result"]["status"] == "refused"
+        assert row["result"]["reason"].startswith(reason)
+    observed = set()
+    for key, row in record.items():
+        config = declared[key]
+        case = paths/f"f9-line-provider-{key}.json"
+        assert case.read_bytes() == canonical(config)
+        trace = json.loads((directory/key/"f9-trace.json").read_bytes())
+        assert (row["capture"]["exit"],row["capture"]["status"],
+                row["replay"]["exit"],row["replay"]["status"]) == (0,"complete",0,"verified")
+        for field, value in (("case_sha256",digest_path(case)),("executable_sha256",executable)):
+            assert row[field] == trace["run"][field] == value
+        assert all(row[field] == value for field,value in inspect_line_provider(key,config,trace).items())
+        observed.add(key)
+    return periodic_line_provider_gaps(root,set(declared),observed)
 
 
 def report(expected, observed):
@@ -476,6 +514,7 @@ if __name__ == "__main__":
             if key.endswith(".f9-stage-v1"):
                 observed.setdefault(key,set()).update(controls)
     coverage = report(set(obligation), set(observed))
+    coverage["periodic_line_provider_gaps"] = line_provider_coverage(args.root,args.receipts,args.install)
     coverage["missing_controls"] = missing_controls(obligation, observed)
     coverage["missing_supported_first_order"] = supported_first_order_gaps(obligation, observed)
     coverage["missing_periodic_reconstruction"] = periodic_reconstruction_gaps(obligation, observed)
@@ -506,7 +545,7 @@ if __name__ == "__main__":
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
     missing = coverage["missing"] or coverage["missing_controls"]
-    raise SystemExit(1 if unexpected or coverage["refusals"]["missing"] or
+    raise SystemExit(1 if unexpected or coverage["refusals"]["missing"] or coverage["periodic_line_provider_gaps"] or
                      coverage["missing_supported_first_order"] or coverage["missing_periodic_reconstruction"] or
                      coverage["missing_compact_overlap"] or
                      amendments_unexpected or

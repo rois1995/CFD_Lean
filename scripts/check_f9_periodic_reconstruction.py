@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from functools import partial
-from itertools import product
+from itertools import accumulate, product
 import json
 import re
 from time import monotonic
@@ -65,6 +65,131 @@ def stage_cases(cases):
             base["scheme"]["rusanov_speed"] = speed
         base["time"] = SCHEDULES[schedule] | {"integrator": integrator, "cfl_max": 1/8}
         (cases/f"{name_for(*row)}.json").write_bytes(canonical(base))
+
+    for key, config in line_provider_cases(cases):
+        (cases/f"f9-line-provider-{key}.json").write_bytes(canonical(config))
+
+
+LINE_PROVIDERS = {
+    "periodic-line": (GRADINGS["periodic-line"],),
+    "periodic-line-equal-widths": (
+        {"kind":"geometric","ratio":1}, {"kind":"map","expression":"xi"}, GRADINGS["periodic-line-equal-widths"]),
+    "periodic-line-graded": (
+        {"kind":"geometric","ratio":2}, {"kind":"map","expression":"xi+xi*(1-xi)/2"}, GRADINGS["periodic-line-graded"]),
+}
+INVALID_GRADING = {
+    "uniform": ({"kind":"uniform","ratio":1}, "$.mesh.grading.ratio: unknown key"),
+    "geometric": ({"kind":"geometric","ratio":0}, "$.mesh.grading.ratio:"),
+    "map": ({"kind":"map","expression":"xi+1"}, "$.mesh.grading.expression: g(0) must be 0"),
+    "widths": ({"kind":"widths","values":[1]}, "$.mesh.grading.values: expected one width per cell"),
+}
+
+
+def line_provider_cases(cases):
+    prototype = (cases/"f9-periodic-line.json").read_bytes()
+    for geometry, gradings in LINE_PROVIDERS.items():
+        for grading, method in product(gradings, ("first-order","muscl","weno-js5")):
+            config = json.loads(prototype)
+            config.pop("exact_solution", None)
+            config["initial_condition"]["pressure"] = "1+cos(2*pi*x)/64"
+            config["mesh"]["grading"] = grading
+            config["scheme"] = {"reconstruction":method}
+            if method == "muscl":
+                config["scheme"]["limiter"] = "vanleer"
+            config["time"] = {"integrator":"fe","policy":"fixed","dt":1/4096,"steps":1,"cfl_max":1/8}
+            key = f"{geometry}.{grading['kind']}.{method}.f9-stage-v1"
+            yield key, config
+
+
+def expected_widths(grading, n):
+    kind = grading["kind"]
+    if kind == "uniform":
+        return [Fraction(1,n)]*n
+    if kind == "widths":
+        return list(map(Fraction,grading["values"]))
+    if kind == "geometric":
+        terms = [Fraction(grading["ratio"])**i for i in range(n)]
+        return [term/sum(terms) for term in terms]
+    coordinates = [Fraction(i,n) for i in range(n+1)]
+    if grading["expression"] == "xi+xi*(1-xi)/2":
+        coordinates = [x+x*(1-x)/2 for x in coordinates]
+    return [b-a for a,b in zip(coordinates,coordinates[1:])]
+
+
+def inspect_line_provider(key, config, trace):
+    from check_f9_compact import digest
+
+    body = trace["run"]
+    geometry, kind, method, profile = key.split(".")
+    grading = config["mesh"]["grading"]
+    assert trace["kind"] == profile and trace["trace_sha256"] == digest(body)
+    assert body["boundary_mode"] == "periodic" and body["dimension"] == 1
+    assert grading["kind"] == kind and body["reconstruction"] == method
+    words = body["mesh"]["volumes"]
+    widths = list(map(decoded,words))
+    reference = expected_widths(grading, config["mesh"]["cells"])
+    edges = list(accumulate(reference,initial=Fraction(0)))
+    for i, (actual, exact) in enumerate(zip(widths,reference,strict=True)):
+        close(actual,float(exact),"resolved periodic line width")
+        center = body["mesh"]["centres"][i]
+        close(decoded(center[0]),float(edges[i]+exact/2),"resolved periodic line center")
+        assert decoded(center[1]) == 0
+    assert (len(set(widths)) == 1) == (geometry != "periodic-line-graded")
+    assert not body["mesh"]["outside"]
+    for i, face in enumerate(body["mesh"]["inside"]):
+        assert (face["owner"],face["neighbour"]) == (i,(i+1)%len(widths))
+        assert tuple(map(decoded,face["area_words"])) == (1,0)
+    assert len(body["mesh"]["inside"]) == len(widths)
+    assert list(map(Fraction,body["reference_volumes"])) == list(map(Fraction,widths))
+    check_clocks(config,body)
+    step, = body["steps"]
+    visit, = step["stages"]
+    if method != "first-order":
+        assert check_endpoints(config,body,visit)
+    check_stage(visit,body["mesh"],Fraction(config["model"]["gamma"]),"legacy",
+                config["time"]["cfl_max"],decoded(step["dt_word"]))
+    return {"mesh_sha256":body["mesh_sha256"],"width_words":words,
+            "trace_sha256":trace["trace_sha256"]}
+
+
+def check_line_providers(install, target):
+    binary = install/"bin/fv1d"
+    cases = install/"share/cfdlean/f9"
+    target.mkdir(parents=True)
+    records, uniform = {}, {}
+    for key, config in line_provider_cases(cases):
+        path = cases/f"f9-line-provider-{key}.json"
+        assert path.read_bytes() == canonical(config)
+        run = target/key
+        capture = invoke(binary,target,path,"--output",run)
+        replay = invoke(binary,target,path,"--f9-verify",run)
+        assert capture["status"] == "complete" and replay["status"] == "verified"
+        trace = json.loads((run/"f9-trace.json").read_bytes())
+        identity = {"case_sha256":digest_path(path),"executable_sha256":digest_path(binary)}
+        assert all(trace["run"][key] == value for key,value in identity.items())
+        records[key] = inspect_line_provider(key,config,trace) | identity | {
+            "capture":capture | {"exit":0}, "replay":replay | {"exit":0}}
+        if key.startswith(("periodic-line.","periodic-line-equal-widths.")):
+            body = {k:v for k,v in trace["run"].items() if k != "case_sha256"}
+            method = config["scheme"]["reconstruction"]
+            assert uniform.setdefault(method,(body,path,run))[0] == body
+
+    uniform_run = uniform["first-order"][2]
+    foreign = cases/"f9-line-provider-periodic-line-equal-widths.map.first-order.f9-stage-v1.json"
+    refused = invoke(binary,target,foreign,"--f9-verify",uniform_run,status=2)
+    assert refused["reason"] == "case-mismatch"
+    controls = {"cross-provider":{"case_sha256":digest_path(foreign),"result":refused | {"exit":2}}}
+    original = json.loads(uniform["first-order"][1].read_bytes())
+    for name,(grading,reason) in INVALID_GRADING.items():
+        path = target/f"invalid-{name}.json"
+        original["mesh"]["grading"] = grading
+        path.write_bytes(canonical(original))
+        refused = invoke(binary,target,path,"--output",target/f"rejected-{name}",status=2)
+        assert refused["reason"].startswith(reason)
+        controls[name] = {"case_sha256":digest_path(path),"result":refused | {"exit":2}}
+    (target/"producer-receipts.json").write_bytes(canonical(records))
+    (target/"producer-controls.json").write_bytes(canonical({
+        "executable_sha256":digest_path(binary),"controls":controls}))
 
 
 def check_endpoints(case, body, stage):

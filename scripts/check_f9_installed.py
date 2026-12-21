@@ -267,11 +267,13 @@ def check_install(install, target, *, core_only=False):
     from check_f9_periodic_first_order import check_install as check_periodic_first_order
     from check_f9_reconstruction_blend import check_installed as check_reconstruction_blend
     from check_f9_reconstruction_blend import check_located_refusals, check_mixed_gauss
+    from check_f9_periodic_reconstruction import check_line_providers
     from check_f9_periodic_first_order import matrix_rows
     from check_f9_schedule_routes import check_install as check_clocks
     from check_f9_speed_routes import check_install as check_speeds
     from check_f9_polygons import GEOMETRY_SUITE, check_install as check_polygons
 
+    check_line_providers(install, target/"periodic-line-providers")
     check_reconstruction_blend(install, target/"reconstruction-blend")
     check_located_refusals(install,target/"reconstruction-blend"/"located-refusals")
     check_mixed_gauss(install,target/"reconstruction-blend"/"mixed-gauss")
