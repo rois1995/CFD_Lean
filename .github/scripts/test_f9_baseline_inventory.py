@@ -46,7 +46,7 @@ class PhysicalSelectorInventory(unittest.TestCase):
         from collections import Counter
 
         self.assertEqual(Counter(row["disposition"] for row in rows), {
-            "adapter-missing": 61872, "available": 56, "premise-violated": 46, "prerequisite": 28416,
+            "adapter-missing": 61872, "available": 56, "premise-violated": 47, "prerequisite": 28416,
         })
         declared = {row["id"] for row in rows}
         refusals = {row["id"] for row in rows if row["disposition"] == "premise-violated"}
@@ -73,11 +73,13 @@ class PhysicalSelectorInventory(unittest.TestCase):
             lambda m: m["refusals"]["F9-STENCIL"].remove("periodic-wrap-at-patch"),
             lambda m: m["required"]["correction:blend"]["controls"].remove("simultaneous-cell-budget"),
             lambda m: m["required"].pop("correction:check"),
+            lambda m: m["required"]["always"]["claims"].remove("F9-FACE"),
+            lambda m: m["boundary_contracts"].update({"slip-wall-pressure": "oriented-interior-pair"}),
         ):
             edited = json.loads(original)
             change(edited)
             with self.assertRaisesRegex(ValueError, "independent obligations"):
-                validate_catalog(edited)
+                validate_catalog(Path(__file__).resolve().parents[2], edited)
 
     def test_removal_from_both_lists_is_detected(self):
         expected = {row["id"] for row in self.rows}

@@ -179,6 +179,48 @@ REQUIRED_CONTROLS = {
     "correction:blend": {"shared-face-factor", "simultaneous-cell-budget"},
 }
 
+REQUIRED_CLAIMS = {
+    "always": {"F9-FACE", "F9-TIME", "F9-REPLAY"},
+    "reconstruction:muscl": {"F9-STENCIL", "F9-QUADRATURE"},
+    "reconstruction:weno-js5": {"F9-STENCIL", "F9-QUADRATURE"},
+    "correction:epo": {"F9-RADIAL"},
+    "correction:check": {"F9-QUADRATURE", "F9-REPLAY"},
+    "correction:blend": {"F9-BLEND"},
+}
+
+
+def boundary_contracts(root):
+    boundary = root / "CFDLean/Exec/FV/Contracts/EulerBoundary"
+    semantics = (boundary / "BoundaryExecution.lean").read_text()
+    open_boundary = (boundary / "Open.lean").read_text()
+    transfer = semantics.split("def realizedTransfer ", 1)[1].split("private def boundaryEndpoint ", 1)[0]
+    for pattern in (
+        r"\.slipWall \.pressure => pack \(pressureWall ",
+        r"\.slipWall \.reflectedRusanov \| \.symmetry => pack \(reflectedWall ",
+        r"\.openBoundary data => pack \(openTransfer ",
+        r"\.farField w => fixedRusanov .*pack \(w.conserved ",
+    ):
+        if not re.search(pattern, transfer):
+            raise ValueError(f"boundary transfer requires re-audit: {pattern}")
+    historical = {
+        *names(semantics, "ResolvedBoundary.name", "def ResolvedBoundary.reflected"),
+        *names(open_boundary, "OpenData.name", "def dotArea"),
+    }
+    laws = {
+        "slip-wall-pressure": "direct-pressure",
+        "slip-wall-reflected": "direct-reflected-rusanov-pressure",
+        "symmetry": "direct-reflected-rusanov-pressure",
+        "subsonic-inflow": "direct-open-inflow",
+        "supersonic-inflow": "direct-open-inflow",
+        "subsonic-outflow": "direct-open-momentum-pressure",
+        "supersonic-outflow": "direct-owner-outflow",
+        "far-field": "prescribed-exterior-state",
+    }
+    if set(laws) != historical:
+        raise ValueError("unclassified source boundary branch")
+    return {"periodic": "oriented-interior-pair", "copy-owner": "owner-exterior-state", **laws}
+
+
 REFUSALS = {
     "F9-REFUSE-LIMITER": {"weno-with-muscl-limiter", "first-order-with-muscl-limiter",
                           "first-order-with-correction"},
@@ -188,20 +230,23 @@ REFUSALS = {
                  "outlet-pressure-in-energy", "changed-coefficient"},
     "F9-TIME": {"adaptive-step-count", "changed-stage-time", "stage-cfl-exceeded"},
     "F9-REPLAY": {"wrong-branch", "wrong-binary", "wrong-mesh", "unknown-fallback",
-                   "physical-v2-without-stage-evidence"},
+                   "physical-v2-without-stage-evidence", "historical-v1-with-f9-selection"},
     "F9-BLEND": {"mismatched-shared-factor", "simultaneous-overdraw"},
     "F9-RADIAL": {"mean-over-budget", "altered-interior-sample", "altered-coefficient"},
     "F9-WINDOW": {"historical-window-on-f9-path"},
 }
 
 
-def validate_catalog(matrix):
+def validate_catalog(root, matrix):
     required = {tag: set(row["controls"]) for tag, row in matrix["required"].items()}
+    claims = {tag: set(row["claims"]) for tag, row in matrix["required"].items()}
     refused = {claim: set(controls) for claim, controls in matrix["refusals"].items()}
-    if required != REQUIRED_CONTROLS:
+    if required != REQUIRED_CONTROLS or claims != REQUIRED_CLAIMS:
         raise ValueError("coverage rules differ from the independent obligations")
     if refused != REFUSALS:
         raise ValueError("refusal controls differ from the independent obligations")
+    if matrix["boundary_contracts"] != boundary_contracts(root):
+        raise ValueError("boundary semantics differ from the independent obligations")
 
 
 def refusal_keys(root):
@@ -222,7 +267,7 @@ def refusal_keys(root):
 
 def classified(root, matrix):
     """Expand group obligations using audited axes, independently of coverage rows."""
-    validate_catalog(matrix)
+    validate_catalog(root, matrix)
     fields = matrix["key_fields"]
     required = matrix["required"]
     branches = matrix["boundary_contracts"]

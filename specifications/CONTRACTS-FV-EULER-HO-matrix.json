@@ -122,7 +122,8 @@
       "wrong-binary",
       "wrong-mesh",
       "unknown-fallback",
-      "physical-v2-without-stage-evidence"
+      "physical-v2-without-stage-evidence",
+      "historical-v1-with-f9-selection"
     ],
     "F9-BLEND": [
       "mismatched-shared-factor",

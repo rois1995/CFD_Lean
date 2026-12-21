@@ -28,7 +28,16 @@ Use the F8 entropy variables and potential evaluated on stage means for
 the mean budget, and report the nodal budget separately. Define for an FE
 visit `H = sum V eta(U)`, `B = sum_boundary (v_owner . F - psi_owner)`,
 and `D = sum_internal (psi_neighbor - psi_owner - (v_neighbor-v_owner) . F)`,
-using the actually applied integrated transfer. Each area and time weight
+using the actually applied integrated transfer.
+For the local mean-entropy ledger and blend check, define one oriented
+interior entropy transfer
+`G_f = ((v_left+v_right)/2).F_f - (psi_left+psi_right)/2`.
+On a boundary use `G_f = v_owner.F_f - psi_owner`. Here `v` and
+`psi` are evaluated on stage means, and `F_f` is the actual
+integrated component transfer for the corresponding low-order or
+candidate update. With opposite incidence signs on an interior face,
+the domain sum of these local entropy transfers is exactly `B`.
+Each area and time weight
 appears once. By closure and the update, `H_new - H + dt B = R - dt D`,
 where `R` is the volume-weighted Bregman remainder for that visit. The
 identity uses strict admissibility and geometry; `D >= 0` is a separate
@@ -93,7 +102,7 @@ coefficient. Integrate exactly the same quadrature occurrences as
 for the physical Rusanov transfer. Use EPO (3.10)–(3.11) in 1D
 and (8.19)–(8.20) in 2D with the proved subcell hypotheses, including
 the applicable speed and CFL condition. This is a separate entropy
-flux from the mean-level Tadmor `G` that appears in the F8 identity.
+flux from the mean-level `G_f` used for the blend and boundary sum `B`.
 At the boundary integrate `Qhat` for a compatible exterior-state
 realization. At a direct law substitute the mean-based signed
 physical-transfer contribution already used by the F8 ledger,
@@ -191,7 +200,7 @@ not imply that the low-order open-domain entropy decreases.
 | Suite | Frozen inputs and observations |
 | --- | --- |
 | Small signed controls | Gamma 1.5, pressure 1, density 1 and 5/4, owner and neighbor normal velocity 1/4. Use dyadic widths and the existing F8 channel, oblique wall and boundary-switch geometries. Use the existing F8 face oracle for all four open branches, plus independent recomputation at distinct owner mean and trace. Keep Euler 1D transverse momentum exactly zero. |
-| Smooth moving contact | On a unit line or square, density `1+sin(2*pi*(x-u*t))/8`, pressure 1, velocity `u=1/4`. In 2D take `1+sin(2*pi*(x+y-(u+v)*t))/8` with `u=v=1/4`. Every required 1D and 2D order witness uses exact time-dependent far-field data on all physical sides. Periodic runs are additional controls. Integrate the density over each cell analytically to initialize and to form the independent exact average. Use the corresponding conservative momentum and energy and select van Leer for the MUSCL order witness. Use pressure slip walls in the separate tangent-flow control. Check interior and the first two layers next to physical boundaries separately. |
+| Smooth moving contact | On a unit line or square, density `1+sin(2*pi*(x-u*t))/8`, pressure 1, velocity `u=1/4`. In 2D take `1+sin(2*pi*(x+y-(u+v)*t))/8` with `u=v=1/4`. Every required 1D and 2D order witness uses exact time-dependent far-field data on both ends in 1D and all four sides in 2D. Periodic runs are additional controls. Integrate the density over each cell analytically to initialize and to form the independent exact average. Use the corresponding conservative momentum and energy and select van Leer for the MUSCL order witness. Use pressure slip walls in the separate tangent-flow control. Check interior and the first two layers next to physical boundaries separately. |
 | Existing discontinuous inputs | Use the complete tagged F6 moving-shock fixture and the tagged shock-tube and contact initial states at their original gas constants and physical data. Keep the original tagged controls unchanged; use copies of the input fields for F9. Also use a 64-cell pressure/density jump, left `(rho,u,p)=(1,0,1)`, right `(2^-12,0,2^-12)`, jump at 1/2, gamma 1.5. Expose active factors and refusal reasons. |
 | Vortex | Use the frozen F8 vortex centre, strength, gas constant, exact exterior evaluator and ambient exterior policy. Treat refinement and transport as measured. Retain the uniform-state check and the original F8 positive and negative cases. |
 | Tagged regressions | Execute the 59 F6, 44 F7 and 54 F8 installed rows at the applicable integration or release level according to R3. Check native-word equality for preserved selections when step, input and binary64 arithmetic agree. |

@@ -199,7 +199,7 @@
         14,
         18
       ],
-      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words.",
+      "hypotheses": "Given matching case, mesh, binary, format, ordered stage labels and exact evaluation clocks within a checked tableau, raw and selected samples and applied transfers, an accepted replay establishes only the labelled properties of those stages and trace words. A v2 physical run requires explicit f9-stage-v1 evidence. A v1 physical case refuses an F9 selector.",
       "planned_declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound"
       ],
@@ -244,7 +244,7 @@
       "id": "F9-REFUSE-LIMITER",
       "stage": "9D",
       "level": "executable refusal",
-      "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight.",
+      "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight. First order also refuses an explicit epo, blend or check.",
       "source": "CaseFile.Schema.decodeScheme",
       "reuses": "decodeScheme",
       "open_obligation": "Show refusal before stage execution and preserve the historical spelling and MC alias.",

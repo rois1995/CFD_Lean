@@ -122,7 +122,7 @@ It expands the audited geometry/branch families with the Lean scheme,
 limiter, policy and tableau selectors and the four schedule forms.
 Run `--classify` for the acceptance inventory. It currently expands
 to 61,872 adapter-missing keys, 56 available historical evidence
-keys, 46 premise-violated refusal keys and 28,416 F12 prerequisites.
+keys, 47 premise-violated refusal keys and 28,416 F12 prerequisites.
 Availability here refers to the published historical route under
 its accepted hypotheses. Each key carries an evidence version.
 Historical F6 segments, MD64 and F7/F8 verifiers stay on their
@@ -213,7 +213,8 @@ accepted dispatch. In a physical case use
 trace semantics. Require the explicit `evidence.kind = "f9-stage-v1"`
 on a v2 physical case, including a case with no correction. A v2
 case without that evidence is refused before execution for every
-reconstruction or correction. Preserve the v1 meanings and commands. Version the
+reconstruction or correction. The v1 schema refuses a new F9
+correction or evidence selector and preserves the historical commands. Version the
 saved output because v1 has neither quadrature occurrences nor raw and
 applied transfers. Reuse patch laws and all shared execution layers
 across both versions.
