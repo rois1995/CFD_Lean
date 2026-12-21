@@ -254,15 +254,6 @@ def check_install(install, target):
     check_clocks(install, target)
     check_speeds(install, target)
     check_periodic_first_order(install, target)
-    window = target / "mobile-shock-1d"
-    legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
-    changed = json.loads(legacy_case.read_bytes())
-    changed["boundary_condition"]["kind"] = "euler-physical-v2"
-    changed["evidence"] = {"kind": "f9-stage-v1"}
-    window_case = window / "f9-window-refusal.json"
-    window_case.write_bytes(canonical(changed))
-    assert invoke(install / "bin/fv1d", window, window_case, "--output", window / "f9-run",
-                  status=2)["reason"] == "f9-measurement-window"
     for dimension, key in ROWS:
         case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
         binary = install / "bin" / f"fv{dimension}d"

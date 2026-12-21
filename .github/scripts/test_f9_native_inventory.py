@@ -4,10 +4,15 @@ import unittest
 from pathlib import Path
 
 from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
-from f9_native_inventory import periodic_first_order_gaps, report
+from f9_native_inventory import periodic_first_order_gaps, refusal_dimensions, report
 
 
 class NativeInventory(unittest.TestCase):
+    def test_refusal_scope_follows_the_underlying_feature(self):
+        self.assertEqual(refusal_dimensions("f9-stage-v1.historical-window-on-f9-path.na"), {1})
+        self.assertEqual(refusal_dimensions("f9-stage-v1.invalid-affine-chart.na"), {2})
+        self.assertEqual(refusal_dimensions("f9-stage-v1.insufficient-stencil.na"), {1, 2})
+
     def test_completed_periodic_family_rejects_missing_case_or_control(self):
         used = "euler.periodic-line.segment.periodic.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
         graded = used.replace("periodic-line", "periodic-line-graded")

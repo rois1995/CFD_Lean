@@ -157,7 +157,9 @@ eight cells with implicit uniform, explicit equal or graded widths,
 all four speed routes, all three tableaux and all four time schedules.
 The installed sizing pilot took 240 seconds in total, including
 capture, positive replay and the refused clock mutation.
-The two drivers exercised 33 of the 43 explicit refusal keys.
+The installed controls exercised 38 of the 43 explicit refusal keys.
+The historical shock-window refusal applies to the line and the
+invalid affine chart refusal applies to the plane.
 The 251 remaining executed positive keys still lack one or more
 required controls. The cumulative gate refuses the incomplete matrix.
 

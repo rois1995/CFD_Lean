@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check_refused_selectors(install, target):
+    from check_f9_muscl_closure import closure_case
+
     schema = (ROOT / "CaseFile/Schema.lean").read_text()
     limiters, = re.findall(r'^def limiters : List String := \[([^]]+)\]', schema, re.M)
     cases = [(f"{family}-with-muscl-limiter", limiter, {"reconstruction": order, "limiter": limiter},
@@ -101,6 +103,32 @@ def check_refused_selectors(install, target):
         config = case_for(dimension, "pressure", "epo", "weno-js5")
         verify_refusal("mean-over-budget", "na", config, "entropy-budget-exceeded", first_visit=True)
 
+        config = case_for(dimension, "reflected", "check")
+        config["initial_condition"]["fields"] = fields(1, 1, [2] + [0] * (dimension - 1))
+        verify_refusal("nonpositive-reflected-pressure", "na", config, "nonpositive-wall-pressure", first_visit=True)
+
+        config = closure_case("line" if dimension == 1 else "mixed-sheared", "vanleer", None)
+        config["mesh"] = (line_mesh({"domain": ("0", "1"), "cells": 1}) if dimension == 1
+                          else indexed_mesh((1, 4), (("0", "1"), ("0", "1")), shear="1/4"))
+        verify_refusal("insufficient-stencil", "na", config, "invalid-bounded-muscl-line", first_visit=True)
+
+        if dimension == 1:
+            path = install / "share/cfdlean/f9/mobile-shock-1d.json"
+            config = json.loads(path.read_bytes())
+            config["boundary_condition"]["kind"] = "euler-physical-v2"
+            config["evidence"] = {"kind": "f9-stage-v1"}
+            verify_refusal("historical-window-on-f9-path", "na", config, "f9-measurement-window")
+        else:
+            config = case_for(2, "pressure", "check")
+            mesh = indexed_mesh((1, 1), (("0", "1/2"), ("0", "1/2")))
+            cell, = mesh["cells"]
+            mesh["cells"].append(cell | {"vertices": [[x+1/2, y+1/2] for x, y in cell["vertices"]]})
+            mesh["boundaries"] += [
+                edge | {"owner":1, "center": [x+1/2 for x in edge["center"]]} for edge in mesh["boundaries"]
+            ]
+            config["mesh"] = mesh
+            verify_refusal("invalid-affine-chart", "na", config, "inapplicable-affine-chart")
+
         config = case_for(dimension, "subsonic", "check", "weno-js5")
         case = target / f"{dimension}d-replay-mutations.json"
         case.write_bytes(canonical(config))
@@ -110,7 +138,7 @@ def check_refused_selectors(install, target):
         native = output / "f9-trace.json"
         original = native.read_bytes()
         for control in ("wrong-branch", "wrong-binary", "wrong-mesh", "changed-stage-time",
-                        "changed-coefficient", "altered-interior-sample"):
+                        "changed-coefficient", "altered-interior-sample", "outlet-pressure-in-energy"):
             trace = json.loads(original)
             body = trace["run"]
             stage = body["steps"][0]["stages"][0]
@@ -132,9 +160,11 @@ def check_refused_selectors(install, target):
             elif control == "changed-coefficient":
                 node = stage["interior"][0]["nodes"][0]
                 node["coefficient_word"] = str(int(node["coefficient_word"]) ^ 1)
-            else:
+            elif control == "altered-interior-sample":
                 middle = stage["column_samples"][0][0]["middle_words"]
                 middle[0] = str(int(middle[0]) ^ 1)
+            else:
+                put_outlet_pressure_in_energy(stage)
             trace["trace_sha256"] = hashlib.sha256(canonical(body)).hexdigest()
             mutation = canonical(trace)
             try:
@@ -262,6 +292,23 @@ def check_transfers(config, stage):
     return observed
 
 
+def put_outlet_pressure_in_energy(stage):
+    face = next(face for face in stage["boundary"] if face["patch"] == "east")
+    area = exact_words(face["area_words"])
+    energy_change = 0.0
+    for node in face["nodes"]:
+        realized = node["realized"]
+        owner = exact_words(node["owner_words"])
+        normal = sum(a*m for a, m in zip(area, owner[1:-1], strict=True)) / owner[0]
+        pressure_difference = Fraction(9, 8) - pressure(Fraction(3, 2), owner)
+        change = float(pressure_difference * normal)
+        assert change
+        realized["transfer_words"][-1] = word(decoded(realized["transfer_words"][-1]) + change)
+        energy_change += decoded(node["weight_word"]) * change
+    assert energy_change
+    face["transfer_words"][-1] = word(decoded(face["transfer_words"][-1]) + energy_change)
+
+
 def check_install(install, target):
     refused = {}
     for dimension, regime, correction, method in ROWS:
@@ -297,17 +344,7 @@ def check_install(install, target):
             expected = expected | {"symmetry"}
         assert check_transfers(config, stage) == expected
         if regime == "subsonic" and correction == "check" and method == "muscl":
-            face = next(face for face in stage["boundary"] if face["patch"] == "east")
-            node, = face["nodes"]
-            realized = node["realized"]
-            owner = exact_words(node["owner_words"])
-            area = exact_words(face["area_words"])
-            normal = sum(a*m for a, m in zip(area, owner[1:-1], strict=True)) / owner[0]
-            pressure_difference = Fraction(9, 8) - pressure(Fraction(3, 2), owner)
-            wrong_energy = decoded(realized["transfer_words"][-1]) + float(pressure_difference * normal)
-            assert wrong_energy != decoded(realized["transfer_words"][-1])
-            realized["transfer_words"][-1] = word(wrong_energy)
-            face["transfer_words"][-1] = word(wrong_energy)
+            put_outlet_pressure_in_energy(stage)
             trace["trace_sha256"] = hashlib.sha256(canonical(run)).hexdigest()
             trace_file.write_bytes(canonical(trace))
             try:

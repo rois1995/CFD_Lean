@@ -112,6 +112,11 @@ def periodic_first_order_gaps(expected, observed):
     return sorted(key for key in family if expected[key] - observed.get(key, set()))
 
 
+def refusal_dimensions(key):
+    family = key.split(".")[1]
+    return {"historical-window-on-f9-path": {1}, "invalid-affine-chart": {2}}.get(family, {1, 2})
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -132,7 +137,7 @@ if __name__ == "__main__":
     refused_path = args.receipts / "selector-refusals/receipt.json"
     refused = json.loads(refused_path.read_bytes())["refused_selectors"]
     for key, records in refused.items():
-        if {record["dimension"] for record in records} != {1, 2}:
+        if {record["dimension"] for record in records} != refusal_dimensions(key):
             raise ValueError(f"{key}: refusal missing on an installed driver")
     coverage["refusals"] = report(all_refusals, set(refused))
     print(json.dumps(coverage, indent=2, sort_keys=True))
