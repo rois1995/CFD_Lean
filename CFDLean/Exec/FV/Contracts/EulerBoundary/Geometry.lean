@@ -188,6 +188,17 @@ def incidenceAreaSum {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb) (i : Fin n
       ∑ f : Fin nb, if (boundary f).1 = i then component (boundary f).2 else 0
   (measure Prod.fst, measure Prod.snd)
 
+private theorem readFoldAdd {X : Type} {S : Type} [AddCommMonoid S]
+    (read : X → S) (x : X) (k : Nat) (update : X → Fin k → X) (delta : Fin k → S)
+    (step : ∀ a i, read (update a i) = read a + delta i) :
+    read (Fin.foldl k update x) = read x + ∑ i, delta i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Fin.foldl_succ_last, step, Fin.sum_univ_castSucc, ← add_assoc]
+    congr 1
+    exact ih _ _ (fun a i => step a i.castSucc)
+
 private theorem areaScatter_component {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n ni nb)
     (component : Point → ℚ) (i : Fin n) :
     let inside := mesh.interior.map fun f => component f.area
@@ -202,8 +213,8 @@ private theorem areaScatter_component {n ni nb : Nat} (mesh : Mesh2D.Mesh ℚ n 
     (if mesh.interior[f].owner = i then component mesh.interior[f].area else 0) -
     (if mesh.interior[f].neighbor = i then component mesh.interior[f].area else 0)
   rw [show ∀ x : Mesh2D.Values ℚ n, x[i] = read x from fun _ => rfl]
-  rw [Mesh2D.read_fold read _ nb _ (fun f => if mesh.boundary[f].1 = i then component mesh.boundary[f].2 else 0)]
-  · rw [Mesh2D.read_fold read _ ni _ delta]
+  rw [readFoldAdd read _ nb _ (fun f => if mesh.boundary[f].1 = i then component mesh.boundary[f].2 else 0)]
+  · rw [readFoldAdd read _ ni _ delta]
     · simp [read, delta, Finset.sum_sub_distrib]
     · intro r j
       have distinct := mesh.interior[j].distinct

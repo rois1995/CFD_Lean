@@ -59,7 +59,11 @@ jobs:
         run: |
           python3 -m unittest \
             test_verify.AuditChecks.test_kernel_audit_imports_all_library_modules \
-            test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry
+            test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry \
+            test_verify.AuditChecks.test_f9a_quadrature_projection_requires_exact_bytes_blob_imports_and_ancestry \
+            test_verify.AuditChecks.test_f9_compiled_entry_projection_requires_exact_bytes_and_ancestry \
+            test_verify.AuditChecks.test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry \
+            test_verify.AuditChecks.test_f9_planner_projection_requires_exact_bytes_and_ancestry
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail \
             CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial \
@@ -71,6 +75,8 @@ jobs:
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake build --wfail \
             CFDLean.Exec.FV.Contracts.EulerHO.Driver
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9QuadraturePin.lean
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9SelectorSmoke.lean
       - name: Build and verify the installed F9 stage routes

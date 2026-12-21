@@ -16,8 +16,7 @@ def geometry (m : Mesh ℝ n ni nb) : FixedMesh.Geometry 2 (Fin n) (Fin ni) (Fin
   interiorArea j := areaVector m.interior[j].area
   boundaryArea j := areaVector m.boundary[j].2
 
-/-- Project an additive update from a fold onto one accumulated quantity. -/
-theorem read_fold {X : Type} [AddCommMonoid S] (read : X → S) (x : X)
+private theorem read_fold {X : Type} [AddCommMonoid S] (read : X → S) (x : X)
     (k : Nat) (update : X → Fin k → X) (delta : Fin k → S)
     (h : ∀ a j, read (update a j) = read a + delta j) :
     read (Fin.foldl k update x) = read x + ∑ j, delta j := by

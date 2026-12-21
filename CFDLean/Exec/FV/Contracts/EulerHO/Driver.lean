@@ -124,4 +124,15 @@ def commandWith (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     else verifyWith readPlanar gauss dimension ⟨file⟩ ⟨dir⟩
   | _ => fail "incompatible-options"
 
+private def productionReadPlanar (root : CaseFile.Obj) : CaseFile.D CaseFile.Planar.Case :=
+  CaseFile.Planar.decode2With root true
+
+private def productionQuadrature : FaceIntegration 3 :=
+  fun model weights transfers =>
+    CFDLean.Exec.FV.CartesianWeno.integratePoints model weights.get transfers.get
+
+def generate := generateWith productionReadPlanar productionQuadrature
+
+def command := commandWith productionReadPlanar productionQuadrature
+
 end F9Driver
