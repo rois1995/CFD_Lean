@@ -547,6 +547,13 @@
       "path": "CFDLean/Exec/FV/AdvectionRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.AffineChart",
+      "label": "CFDLean.Exec.FV.AffineChart",
+      "module": "CFDLean.Exec.FV.AffineChart",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/AffineChart.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.BoundaryTransfer",
       "label": "CFDLean.Exec.FV.BoundaryTransfer",
       "module": "CFDLean.Exec.FV.BoundaryTransfer",
@@ -5479,6 +5486,13 @@
     {
       "source": "CFDLean.Exec.FV.AdvectionRefinement",
       "target": "CFDLean.Exec.FV.PeriodicConservation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.AffineChart",
+      "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.Geometry",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -15944,6 +15958,13 @@
     {
       "source": "scripts.F8ReportLimit",
       "target": "CFDLean.Exec.FV.Contracts.EulerBoundary.RunReport",
+      "kind": "import",
+      "source_layer": "Tooling",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "scripts.F9SampleEntropySmoke",
+      "target": "CFDLean.Exec.FV.AffineChart",
       "kind": "import",
       "source_layer": "Tooling",
       "target_layer": "Exec"

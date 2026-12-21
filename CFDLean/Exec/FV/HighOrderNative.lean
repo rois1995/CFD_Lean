@@ -85,14 +85,22 @@ def cellSamples {A S : Type} [Inhabited S] (layout : Layout A)
           (coordinates.unpack left k) (coordinates.unpack right k))) else none
     ({ left, middle, right } : Samples S)
 
+/-- The selected samples and the uncorrected group from the same preparation. -/
+structure CellSampleRecord (S : Type) where
+  mean : S
+  raw : Array (Samples S)
+  selected : Array (Samples S)
+
 /-- Form the pairs used by both the CFL check and the original ordered scatter. -/
-def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
+private def prepareInternal {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
     (coordinates : Components Float S) (policy : Policy S)
     (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
     (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
     (lineMean : Nat → Nat → Line → S)
-    (advance : Float → Array S → Array S) : Except String (Prepared S) := do
+    (advance : Float → Array S → Array S) (captureSamples : Bool) :
+    Except String (Prepared S × Array (CellSampleRecord S)) := do
   let mut selected := #[]
+  let mut samples := #[]
   let mut scaledCells := 0
   let mut limitedCells := 0
   for cell in [:u.size] do
@@ -118,6 +126,7 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
     if active then scaledCells := scaledCells + 1
     checkedSamples policy.valid cell candidates "inadmissible reconstruction sample"
     selected := selected.push candidates
+    if captureSamples then samples := samples.push ⟨mean, localLines, candidates⟩
 
   let qCount := layout.multipliers.size
   let pair (face : Face A) (q : Nat) :=
@@ -157,8 +166,27 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
         let rate ← checkedRate rate cell j sample
         if best.1 < rate then best := (rate, cell, s!"line {j} {sample}")
 
-  return ⟨best.1, best.2.1, best.2.2, scaledCells, limitedCells, fun dt =>
+  let prepared : Prepared S := ⟨best.1, best.2.1, best.2.2, scaledCells, limitedCells, fun dt =>
     let transfers := layout.faces.map fun face => integrate face.area (pair face)
     advance dt transfers⟩
+  return (prepared, samples)
+
+/-- Preserve the existing native stage entry point and omit sample capture. -/
+def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
+    (coordinates : Components Float S) (policy : Policy S)
+    (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
+    (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
+    (lineMean : Nat → Nat → Line → S)
+    (advance : Float → Array S → Array S) : Except String (Prepared S) :=
+  Prod.fst <$> prepareInternal layout coordinates policy rate integrate u raw unlimited lineMean advance false
+
+/-- Capture the exact native samples consumed by the ordinary stage preparation. -/
+def prepareWithSamples {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
+    (coordinates : Components Float S) (policy : Policy S)
+    (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
+    (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
+    (lineMean : Nat → Nat → Line → S)
+    (advance : Float → Array S → Array S) : Except String (Prepared S × Array (CellSampleRecord S)) :=
+  prepareInternal layout coordinates policy rate integrate u raw unlimited lineMean advance true
 
 end CFDLean.Exec.FV.HighOrderNative

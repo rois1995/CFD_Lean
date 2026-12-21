@@ -202,6 +202,20 @@ def nativeSampleEntropy (p terms : Nat) (gamma : Float) {n : Nat}
     throw { reason := "invalid-entropy-sample-weights" }
   return evaluateSampleEntropy p terms g (CartesianEuler.pack center) weights (points.map CartesianEuler.pack)
 
+/-- Enclose the entropy of one recorded sample group in layout order. -/
+def recordedSampleEntropy (p terms : Nat) (gamma : Float)
+    (mean : CartesianEuler.State Float) (weights : Array ℚ)
+    (lines : Array (HighOrderNative.Samples (CartesianEuler.State Float))) :
+    Except FaceFailure (SampleEntropyEvaluation p) := do
+  let values := lines.flatMap fun line =>
+    match line.middle with
+    | none => #[line.left, line.right]
+    | some middle => #[line.left, middle, line.right]
+  if count : values.size = weights.size then
+    nativeSampleEntropy p terms gamma mean weights.toVector ⟨values, count⟩
+  else
+    throw {reason := "entropy-sample-count-mismatch"}
+
 def patchTransfers {α : Type} [Zero α] [Add α] (c : PhysicalCase)
     (faces : Values (CartesianEuler.State α) c.mesh.outside) : Array (CartesianEuler.State α) :=
   c.patches.mapIdx fun p _ =>

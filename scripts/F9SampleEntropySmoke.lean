@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics
 import CFDLean.Exec.FV.BoundedReconstruction
+import CFDLean.Exec.FV.AffineChart
 
 open CFDLean CFDLean.Exec.FV
 open CFDLean.Exec.FV.Contracts.EulerBoundary
@@ -14,6 +15,37 @@ def main : IO Unit := do
     match observation.deficit.result with
     | .error e => throw (IO.userError (reprStr e))
     | .ok interval => unless interval.lo > 0 do throw (IO.userError "expected positive Jensen deficit")
+  let face (owner neighbor : Nat) : HighOrderNative.Face Unit :=
+    ⟨owner, neighbor, 0, ()⟩
+  let lines (cell : Nat) : Array HighOrderNative.Line :=
+    if cell == 0 then #[⟨1, 0, 0⟩] else #[⟨0, 1, 0⟩]
+  let layout : HighOrderNative.Layout Unit :=
+    ⟨fun _ => 1, #[face 0 1, face 1 0], lines, #[1], false⟩
+  let coordinates : Components Float (CartesianEuler.State Float) := ⟨4, Vector.ofFn, Vector.get⟩
+  let policy : HighOrderNative.Policy (CartesianEuler.State Float) :=
+    { finite := fun s => s.toArray.all Float.isFinite, valid := admissibleFloat 1.5 }
+  let raw := #[#[(samples[1], samples[0])], #[(samples[1], samples[0])]]
+  let rate (_ : Unit) (_ _ : CartesianEuler.State Float) : Float := 1
+  let integrate (_ : Unit) (pair : Nat → CartesianEuler.State Float × CartesianEuler.State Float) :=
+    (pair 0).1
+  let advance (_ : Float) (transfers : Array (CartesianEuler.State Float)) := transfers
+  let stageWithSamples := HighOrderNative.prepareWithSamples layout coordinates policy rate integrate
+    #[mean, mean] raw none (fun _ _ _ => mean) advance
+  let stage := HighOrderNative.prepare layout coordinates policy rate integrate
+    #[mean, mean] raw none (fun _ _ _ => mean) advance
+  match stageWithSamples, stage with
+  | .ok (observed, traces), .ok plain =>
+    unless traces.size == 2 && observed.rate == plain.rate &&
+        (observed.forward 0.125).map Vector.toArray == (plain.forward 0.125).map Vector.toArray do
+      throw (IO.userError "sample capture changed the prepared transfer")
+    let some record := traces[0]? | throw (IO.userError "missing sample record")
+    match recordedSampleEntropy 160 24 1.5 record.mean #[1/2, 1/2] record.selected with
+    | .error e => throw (IO.userError e.reason)
+    | .ok recorded =>
+      match recorded.deficit.result with
+      | .error e => throw (IO.userError (reprStr e))
+      | .ok interval => unless interval.lo > 0 do throw (IO.userError "missing recorded Jensen deficit")
+  | _, _ => throw (IO.userError "sample preparation failed")
   let badWeights : Vector ℚ 2 := #v[1/2, 1/4]
   match nativeSampleEntropy 160 24 1.5 mean badWeights samples with
   | .error e => unless e.reason == "invalid-entropy-sample-weights" do throw (IO.userError e.reason)
@@ -85,4 +117,20 @@ def main : IO Unit := do
               Float.abs (right - cast edges[cell.succ]) < 1e-12 do
             throw (IO.userError "bounded MUSCL failed to reproduce an affine field")
         | .error i => throw (IO.userError s!"bounded MUSCL refused affine data at index {i}")
+  let quad (shear i j : Rat) : Vector (Rat × Rat) 4 :=
+    let p (x y : Rat) := (x + shear*y, y)
+    #v[p i j, p (i+1) j, p (i+1) (j+1), p i (j+1)]
+  for shear in [(0 : Rat), 1/2] do
+    let quads := #[quad shear 1 1, quad shear 0 0, quad shear 1 0, quad shear 0 1]
+    let some inferred := inferAffineChart quads | throw (IO.userError "valid affine chart refused")
+    let chart := inferred.val
+    unless chart.shear == shear &&
+        chart.line .alongColumns 0 == some #[(1, 1), (2, 1)] &&
+        chart.line .alongRows 0 == some #[(1, 1), (3, 1)] do
+      throw (IO.userError "affine chart does not retain original cell indices")
+    if (inferAffineChart (quads.set! 3 quads[0]!)).isSome then
+      throw (IO.userError "duplicate chart cell accepted")
+    let altered := quads[0]!.set 2 (3, 3)
+    if (inferAffineChart (quads.set! 0 altered)).isSome then
+      throw (IO.userError "non-affine chart accepted")
   IO.println "sample entropy, boundary substitution and exact stencil moment controls passed"
