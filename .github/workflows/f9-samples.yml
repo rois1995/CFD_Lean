@@ -8,6 +8,7 @@ on:
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
+      - 'scripts/f9_smooth_contact.py'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'FVMain.lean'
@@ -22,6 +23,7 @@ on:
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
+      - 'scripts/f9_smooth_contact.py'
       - 'CaseFile/**'
       - 'cases/f9/**'
       - 'FVMain.lean'
@@ -62,6 +64,7 @@ jobs:
             test_verify.AuditChecks.test_f9a_transverse_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9a_quadrature_projection_requires_exact_bytes_blob_imports_and_ancestry \
             test_verify.AuditChecks.test_f9a_transparency_requires_reviewed_blob_and_ancestry \
+            test_verify.AuditChecks.test_f9_spatial_entry_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_compiled_entry_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_affine_decoder_projection_requires_exact_bytes_and_ancestry \
             test_verify.AuditChecks.test_f9_planner_projection_requires_exact_bytes_and_ancestry
@@ -80,7 +83,7 @@ jobs:
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9QuadraturePin.lean
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true scripts/F9SelectorSmoke.lean
-          for fixture in F9CorrectionSearchSmoke F9NativeRadialSmoke F9NativeSubcellRateSmoke F9FaceFactorPassSmoke; do
+          for fixture in F9CorrectionSearchSmoke F9NativeRadialSmoke F9NativeSubcellRateSmoke F9FaceFactorPassSmoke F9SpatialLimitSmoke; do
             sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
               sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true "scripts/$fixture.lean"
           done
@@ -99,6 +102,8 @@ jobs:
           git rev-parse HEAD HEAD^{tree} "$CANDIDATE_HEAD" "$CANDIDATE_HEAD^{tree}" > "$receipts/revision.txt"
           sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts"
+          sudo systemd-run --scope --quiet -p MemoryMax=8192M -p MemorySwapMax=0 \
+            sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_spatial.py --install "$product" --evidence "$receipts/spatial"
       - name: Upload the installed stage receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -107,5 +112,6 @@ jobs:
           path: |
             ${{ runner.temp }}/f9-receipts/revision.txt
             ${{ runner.temp }}/f9-receipts/**/receipt.json
+            ${{ runner.temp }}/f9-receipts/spatial/overlap-*.json
             ${{ runner.temp }}/f9-receipts/**/f9-trace.json
           if-no-files-found: warn

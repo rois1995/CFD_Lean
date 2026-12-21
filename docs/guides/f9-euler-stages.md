@@ -112,3 +112,28 @@ case1="$prefix/share/cfdlean/f9/f9-blend-periodic-line.json"
 At the strict first-order entropy budget, the short moving contact
 can retain the entire first-order update. The factor and effective
 transfer counts in the trace give the measured result for each case.
+
+## One-stage spatial studies
+
+Use a 2D affine quadrilateral chart, prescribed Forward Euler with one
+positive step, and `evidence.kind = "f9-spatial-v1"`. Use the separate
+explicit command for this profile.
+
+```sh
+study="$prefix/share/cfdlean/f9/f9-spatial-smooth-square.json"
+"$prefix/bin/fv2d" --case "$study" --f9-spatial --output run-spatial
+"$prefix/bin/fv2d" --case "$study" --f9-verify run-spatial
+```
+
+Successful verification reports `kind: "f9-spatial-v1"`,
+`level: "binary64-replay"` and `status: "verified"`. The packaged
+case uses a smooth moving contact with MUSCL and EPO. The trace
+contains the actual input, face transfers, corrected samples and
+updated state for the single visit.
+
+The chart is limited to 128 cells per axis and 16,384 cells total.
+Input is limited to 64 MiB. The trace limit is 384 MiB including the
+terminating newline. The ordinary stage profile retains its own limits
+and selects its existing capture command. To reproduce a spatial
+refinement study, compare the signed density transfers from independent
+visits against the analytic cell-average derivative.

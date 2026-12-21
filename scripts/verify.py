@@ -604,8 +604,51 @@ def f9_pre_native(path, active):
     return predecessor
 
 
+F9D_ENTRY_PATH = "FV2Main.lean"
+F9D_ENTRY_BASE = "8a24f00eabb2c0bc5ba03c3890432e5f7814d44c"
+F9D_ENTRY_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-spatial-entry.md"
+F9D_ENTRY_RECORD = "reviews/CONTRACTS/FV-Euler-HO-Spatial-Entry-Freeze.md"
+F9D_ENTRY_SCOPE_SHA = "4bfe7a2fa8039d9b65c4832baf89cdcf890dba3c6f1e140b35f9af94a8bb7c39"
+F9D_ENTRY_RECORD_SHA = "e72381ac38fd6adf79c122b34556be73d0ccf5be62c30ff3eb42a0c4a2356067"
+F9D_ENTRY_FREEZE = "6eef8d13327a7bdbc289151e5489a0a31c8c548c"
+F9D_ENTRY_SOURCE = "97c84ba8e4080df22b4b3bbbcfa9b0b1251d3613"
+F9D_ENTRY_PINS = (
+    F9_DRIVER_PINS[F9D_ENTRY_PATH][1],
+    ("354956b12dbb8984cbaaf9ad0bd8589e5dfcff56", "e4442f42c3f2f562d7a79eb0f82826d074cb6be10c374cfa290734901cd1c7d7"),
+)
+F9D_ENTRY_START = b"def main (args : List String) : IO UInt32 := do\n"
+F9D_ENTRY_DISPATCH = ('  if args.contains "--f9-spatial" then\n'
+                     '    return ← F9Driver.spatialCommand args\n').encode()
+
+
+@lru_cache(maxsize=1)
+def f9d_entry_source_pair():
+    f9_native_transition(F9D_ENTRY_SCOPE, F9D_ENTRY_SCOPE_SHA, F9D_ENTRY_RECORD, F9D_ENTRY_RECORD_SHA,
+                         F9D_ENTRY_SOURCE, F9D_ENTRY_FREEZE)
+    for child, parent in ((F9D_ENTRY_SOURCE, F9D_ENTRY_FREEZE), (F9D_ENTRY_FREEZE, F9D_ENTRY_BASE)):
+        if subprocess.check_output(["git", "rev-parse", child + "^"], text=True).strip() != parent:
+            raise ValueError("F9 spatial source ancestry differs from the reviewed predecessor")
+    predecessor, successor = f9_native_source_pair(F9D_ENTRY_PATH, F9D_ENTRY_SOURCE, F9D_ENTRY_PINS,
+                                                   base=F9_DRIVER_SOURCE)
+    if (predecessor != git_blob(F9D_ENTRY_BASE, F9D_ENTRY_PATH)
+            or predecessor.count(F9D_ENTRY_START) != 1
+            or successor != predecessor.replace(F9D_ENTRY_START, F9D_ENTRY_START + F9D_ENTRY_DISPATCH, 1)
+            or imported_modules(successor) != imported_modules(predecessor)):
+        raise ValueError("F9 spatial dispatch does not match the reviewed placement and imports")
+    return predecessor, successor
+
+
+def f9d_pre_entry(path, active):
+    if path != F9D_ENTRY_PATH:
+        return active
+    predecessor, successor = f9d_entry_source_pair()
+    if active != successor:
+        raise ValueError("F9 spatial active source differs from the exact successor")
+    return predecessor
+
+
 def live_source_for_history(path):
-    live = f9a_pre_fold_transparency(path, (ROOT / path).read_bytes())
+    live = f9a_pre_fold_transparency(path, f9d_pre_entry(path, (ROOT / path).read_bytes()))
     active = f9a_pre_fold(path, live)
     return f9_pre_native(path, f9a_pre_transverse(path, active))
 
@@ -7141,7 +7184,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                                      "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
                                      "CaseFile.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (F9A_TRANSVERSE_RECORD, F9A_FOLD_RECORD, F9A_TRANSPARENCY_RECORD, F9_PLANNER_RECORD, F9_AFFINE_RECORD,
-        F9_DRIVER_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
+        F9_DRIVER_RECORD, F9D_ENTRY_RECORD, ".github/workflows/f9-samples.yml", ".github/scripts/f9_baseline_inventory.py",
         ".github/scripts/test_f9_baseline_inventory.py", "docs/guides/f9-euler-stages.md"))
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,

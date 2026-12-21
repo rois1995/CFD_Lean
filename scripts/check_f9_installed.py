@@ -17,6 +17,7 @@ from time import monotonic
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
         (1, "f9-periodic-line"), (2, "f9-periodic-affine"), (2, "f9-indexed-copy-owner"))
+SPATIAL_FIXTURE = "f9-spatial-smooth-square"
 F8_SELECTOR_ROWS = ((1, "mobile-shock-1d"), (2, "channel-2d-ssprk3"))
 TOL = 2 ** -40
 
@@ -195,7 +196,7 @@ def stage(destination, binaries):
         binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binaries / binary.name, binary)
     fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
-    expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None}
+    expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None} | {SPATIAL_FIXTURE}
     if set(fixtures) != expected:
         raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
     for path in fixtures.values():

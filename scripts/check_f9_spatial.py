@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 from check_f8_installed import indexed_mesh
-from check_f9_installed import canonical
+from check_f9_installed import SPATIAL_FIXTURE, canonical
 from f9_smooth_contact import make_case
 
 
@@ -23,17 +23,21 @@ def write_case(target, name, config):
     return path
 
 
-def invoke(binary, target, case, *args, status=0, reason=None, passes_size=False):
-    result = subprocess.run([str(binary), "--case", str(case), *map(str, args)], cwd=target,
-                            capture_output=True, text=True, timeout=3600, check=False)
+def invoke_cli(binary, target, args, *, status=0, reason=None, passes_size=False):
+    command = [str(binary), *map(str, args)]
+    result = subprocess.run(command, cwd=target, capture_output=True, text=True, timeout=3600, check=False)
     if result.returncode != status:
-        raise ValueError(f"{case.name}: exit {result.returncode} {result.stdout}{result.stderr}")
+        raise ValueError(f"{command}: exit {result.returncode} {result.stdout}{result.stderr}")
     report = json.loads(result.stdout)
     if reason is not None:
         assert report["reason"] == reason, report
     if passes_size:
         assert report["reason"] != "report-limit", report
     return report
+
+
+def invoke(binary, target, case, *args, **expect):
+    return invoke_cli(binary, target, ("--case", case, *args), **expect)
 
 
 def config_for(size, order, correction, spatial):
@@ -54,20 +58,37 @@ def displace_vertex(config):
         vertices[vertices.index(original)] = moved
         cell["volume"] = sum(x*y_next - y*x_next for (x,y), (x_next,y_next) in
                              zip(vertices, vertices[1:] + vertices[:1], strict=True)) / 2
+    update_areas(mesh, n)
+
+
+def update_areas(mesh, n):
+    def points(owner, side):
+        vertices = mesh["cells"][owner]["vertices"]
+        return vertices[side], vertices[(side + 1) % 4]
+
     for face in mesh["faces"]:
         owner, neighbor = face["owner"], face["neighbour"]
         side = 1 if neighbor == owner + 1 else 2
         if side == 2:
             assert neighbor == owner + n
-        vertices = mesh["cells"][owner]["vertices"]
-        a, b = vertices[side], vertices[side + 1]
+        a, b = points(owner, side)
         face["area"] = [b[1] - a[1], a[0] - b[0]]
+    for face in mesh["boundaries"]:
+        dx, dy = face["area"]
+        side = (1 if dx > 0 else 3) if dx else (2 if dy > 0 else 0)
+        a, b = points(face["owner"], side)
+        face["area"] = [b[1] - a[1], a[0] - b[0]]
+        face["center"] = [(a[0]+b[0])/2, (a[1]+b[1])/2]
 
 
 def check_install(install, target):
     binary = install / "bin/fv2d"
     line = install / "bin/fv1d"
     target.mkdir(parents=True, exist_ok=True)
+    packaged_case = install / "share/cfdlean/f9" / (SPATIAL_FIXTURE + ".json")
+    packaged_run = target / "packaged-smooth-square"
+    assert invoke(binary, target, packaged_case, "--f9-spatial", "--output", packaged_run)["status"] == "complete"
+    assert invoke(binary, target, packaged_case, "--f9-verify", packaged_run)["status"] == "verified"
     for order, correction in (("first-order", None), ("muscl", "epo"), ("weno-js5", "epo")):
         variants = []
         for spatial in (False, True):
@@ -90,6 +111,23 @@ def check_install(install, target):
     study_case = target / "overlap-first-order-study.json"
     stage_trace = target / "overlap-first-order-stage"
     study_trace = target / "overlap-first-order-study"
+    bad_output = target / "incompatible"
+    for arguments in (
+        ("--f9-spatial", "--case", study_case, "--output", bad_output),
+        ("--case", study_case, "--f9-spatial", "--output", bad_output, "--extra"),
+        ("--case", study_case, "--f9-spatial"),
+        ("--case", study_case, "--f9-spatial", "--f9-verify", study_trace),
+        ("--case", study_case, "--f9-spatial", "--f8-verify", study_trace),
+    ):
+        refusal = invoke_cli(binary, target, arguments, status=2, reason="incompatible-options")
+        assert refusal["kind"] == "f9-spatial-v1"
+        assert not bad_output.exists()
+    invoke(binary, target, stage_case, "--f9-spatial", "--output", bad_output, status=2, reason="f9-report-schema")
+    ordinary = config_for(16, "first-order", None, False)
+    del ordinary["evidence"]
+    ordinary["boundary_condition"]["kind"] = "euler-physical-v1"
+    case = write_case(target, "ordinary-case", ordinary)
+    invoke(binary, target, case, "--f9-spatial", "--output", bad_output, status=2, reason="f9-case-required")
     invoke(binary, target, study_case, "--output", target / "ordinary", status=2,
            reason="f9-spatial-requires-command")
     invoke(line, target, study_case, "--f9-verify", study_trace, status=2,
@@ -151,6 +189,14 @@ def check_install(install, target):
     displace_vertex(nonaffine)
     case = write_case(target, "nonaffine", nonaffine)
     invoke(binary, target, case, "--f9-spatial", "--output", target / "nonaffine",
+           status=2, reason="invalid-boundary-cell")
+    piecewise = config_for(32, "first-order", None, True)
+    for cell in piecewise["mesh"]["cells"]:
+        for vertex in cell["vertices"]:
+            vertex[0] += max(0, (vertex[1] - 1/2) / 4)
+    update_areas(piecewise["mesh"], 32)
+    case = write_case(target, "piecewise-affine", piecewise)
+    invoke(binary, target, case, "--f9-spatial", "--output", target / "piecewise-affine",
            status=2, reason="f9-spatial-chart-required")
 
     old_physical = config_for(32, "first-order", None, False)
@@ -176,6 +222,7 @@ def check_install(install, target):
         stream.truncate(CASE_LIMIT + 1)
     invoke(binary, target, bytes_case, "--f9-spatial", "--output", target / "case-limit",
            status=4, reason="report-limit")
+    bytes_case.unlink()
     for profile, case, bound in (("stage", stage_case, STAGE_LIMIT), ("study", study_case, STUDY_LIMIT)):
         directory = target / f"report-byte-{profile}"
         directory.mkdir()
@@ -187,6 +234,15 @@ def check_install(install, target):
             stream.write(b"\0")
         invoke(binary, target, case, "--f9-verify", directory, status=4, reason="report-limit")
         path.unlink()
+
+    traces = {}
+    for path in sorted(target.glob("*/f9-trace.json")):
+        with path.open("rb") as stream:
+            traces[str(path.relative_to(target))] = hashlib.file_digest(stream, "sha256").hexdigest()
+    receipt = {"status": "verified", "kind": "f9-spatial-control-v1", "traces": traces,
+               "executables": {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in (line, binary)}}
+    (target / "receipt.json").write_bytes(canonical(receipt))
+    print(json.dumps(receipt, sort_keys=True))
 
 
 if __name__ == "__main__":
