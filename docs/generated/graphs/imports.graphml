@@ -4572,10 +4572,10 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.BoundedReconstruction" target="CFDLean.Discrete.Periodic.WenoStencil">
+    <edge source="CFDLean.Exec.FV.BoundedReconstruction" target="CFDLean.Exec.FV.Reconstruction1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Discrete</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.CartesianBurgers" target="CFDLean.Exec.FV.CartesianWeno">
       <data key="edge_kind">import</data>

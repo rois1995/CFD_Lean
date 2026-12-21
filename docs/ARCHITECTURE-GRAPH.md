@@ -95,7 +95,7 @@ flowchart TD
 | Entropy | Schemes | 3 |
 | Entropy | Time | 1 |
 | Entry points | Exec | 34 |
-| Exec | Discrete | 10 |
+| Exec | Discrete | 9 |
 | Exec | Entropy | 4 |
 | Exec | Entry points | 21 |
 | Exec | Physics | 3 |

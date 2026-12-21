@@ -68,4 +68,21 @@ def main : IO Unit := do
         unless left == edges[cell.castSucc] && right == edges[cell.succ] do
           throw (IO.userError "bounded WENO failed to reproduce an affine field")
       | .error i => throw (IO.userError s!"bounded WENO refused affine data at index {i}")
+  let cast (q : Rat) : Float :=
+    let magnitude := q.num.natAbs.toFloat / q.den.toFloat
+    if q.num < 0 then -magnitude else magnitude
+  for widths in [unitWidths, gradedWidths] do
+    let edges := BoundedReconstruction.prefixEdges widths
+    let averages := (Vector.ofFn fun i : Fin 5 => cast ((edges[i.castSucc] + edges[i.succ]) / 2)).toArray
+    let some line := BoundedReconstruction.LineStencil.prepare 2 1 widths.toArray
+      | throw (IO.userError "admissible bounded MUSCL geometry refused")
+    let limiters : List Exec.Limiter := [.none, .minmod, .mc, .superbee, .vanLeer, .vanAlbada]
+    for limiter in limiters do
+      for cell in List.finRange 5 do
+        match line.musclCell Float.isFinite cast (Exec.limiterSlope limiter) averages cell.val with
+        | .ok (left, right) =>
+          unless Float.abs (left - cast edges[cell.castSucc]) < 1e-12 &&
+              Float.abs (right - cast edges[cell.succ]) < 1e-12 do
+            throw (IO.userError "bounded MUSCL failed to reproduce an affine field")
+        | .error i => throw (IO.userError s!"bounded MUSCL refused affine data at index {i}")
   IO.println "sample entropy, boundary substitution and exact stencil moment controls passed"

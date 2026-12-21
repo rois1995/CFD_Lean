@@ -5492,10 +5492,10 @@
     },
     {
       "source": "CFDLean.Exec.FV.BoundedReconstruction",
-      "target": "CFDLean.Discrete.Periodic.WenoStencil",
+      "target": "CFDLean.Exec.FV.Reconstruction1D",
       "kind": "import",
       "source_layer": "Exec",
-      "target_layer": "Discrete"
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.CartesianBurgers",

@@ -1,4 +1,4 @@
-import CFDLean.Discrete.Periodic.WenoStencil
+import CFDLean.Exec.FV.Reconstruction1D
 
 /-! Reconstruction stencil access for lines with physical ends. -/
 
@@ -197,5 +197,26 @@ def LineStencil.wenoCell {α : Type} [Add α] [Sub α] [Mul α] [Div α] [Zero �
   let output := wenoTraces epsilon (← wenoStencil read cell)
   unless valid output.1 && valid output.2 do throw (Int.ofNat cell)
   return output
+
+
+/-- Reuse the width-aware MUSCL kernel at the center of the supplied
+three-cell stencil. Both neighboring indices are internal to that local view. -/
+def LineStencil.musclCell {α : Type} [Scalar α] [LT α] [DecidableLT α]
+    (line : LineStencil 2 1) (valid : α → Bool) (fromRat : Rat → α)
+    (limit : α → α → α) (values : Array α) (cell : Nat) : Except Int (α × α) := do
+  unless cell < line.widths.size do throw (Int.ofNat cell)
+  let read (index : Int) := do
+    let pair ← line.read fromRat values index
+    unless valid pair.1 && 0 < pair.1 && valid pair.2 do throw index
+    return pair
+  let i := Int.ofNat cell
+  let samples := #v[← read (i-1), ← read i, ← read (i+1)]
+  let widths := (samples.map Prod.fst).get
+  let states := (samples.map Prod.snd).get
+  let reconstruct := Internal.muscl1D (width := widths) (unitArea := fromRat 1) .canonical limit
+  let left := reconstruct states 1 (1, false)
+  let right := reconstruct states 1 (1, true)
+  unless valid left && valid right do throw i
+  return (left, right)
 
 end CFDLean.Exec.FV.BoundedReconstruction
