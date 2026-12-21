@@ -30,6 +30,28 @@ For changes with no impact on numerical blocks use only `- No block impact: <spe
 An unimplemented compatible combination belongs in Cover. Include its missing work in scope.
 Do not declare a subset complete. Stop and report any conflicting mandate before freeze.
 
+## CI budget
+
+Follow [CI cost and coverage](../roadmap/PRINCIPLES.md#ci-cost-and-coverage). Replace the example
+with records outside code fences. Cite measured baseline costs and the evidence map, grouping,
+invalidation rules and planning check. Use whole per-event ceilings for all triggered workflows,
+including unchanged checks. Round estimates up. Use zero only for an absent stage or cost and
+explain it. Active stages require positive job and minute limits. The candidate stage is mandatory.
+Include the total across concurrent PRs, expected elapsed time, peak memory and storage.
+
+```text
+- Baseline: <run or bounded pilot, jobs, executions and runner-minutes>
+- Evidence: <coverage map, reused proofs, new controls and invalidation>
+- Preflight: <planning command, cost model and overrun test>
+- Push: jobs=N runs=N runner-min=N
+- Component: jobs=N runs=N runner-min=N
+- Candidate: jobs=N runs=N runner-min=N
+- Release: jobs=N runs=N runner-min=N
+```
+
+Here runs counts solver invocations including replay. For a change with no block impact and no change
+to CI work, use only `- Unchanged CI: <specific reason>` in this section.
+
 ## Claims and hypotheses
 
 List each result ID with its hypotheses, arithmetic setting and evidence.

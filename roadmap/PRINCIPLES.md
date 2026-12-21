@@ -52,6 +52,58 @@ the physical boundary policies separately from interior fluxes, limiter stencils
 A scalar-only HLL implementation does not prove Euler compatibility. A parser whitelist alone does not
 prove incompatibility. If the assignment forces partial coverage, follow the stop procedure below.
 
+### CI cost and coverage
+
+Cover every applicable obligation. A configuration ID does not imply a separate simulation, job or
+workflow. Extend the existing checks first. Apply this rule to changes in selectors, proofs, tooling,
+workflows and release checks, even when the new implementation adds no workflow file.
+
+**Before freeze.** Pair the independent block inventory with an evidence map. For each ID and claim
+identify the responsible layer, assumptions, test or theorem, concrete executable binding, negative
+control, earliest required stage and dependencies that invalidate the evidence. A generic theorem may
+cover multiple instances only after checking its hypotheses for each. A shared implementation may
+justify grouping when the reviewed equivalence covers the claimed property. Retain checks of dispatch,
+parameters, boundaries, arithmetic and refusal behavior wherever they differ. Sampling alone cannot
+discharge a universal claim. Keep any explicitly required exhaustive campaign until its contract changes.
+
+**Plan the smallest sufficient run.** Count jobs after matrix expansion across all triggered workflows,
+including build, retry allowance, replay, independent audit and aggregation. Separately estimate solver
+invocations, total runner-minutes, elapsed time, peak memory and artifact bytes. Compare against a
+pinned run or a bounded pilot on comparable runners. Show the marginal cost of adding one more
+instance. Justify every new axis by a distinct failure it detects. For example, adding a flux requires
+checking compatible consumers, not multiplying every historical mesh refinement by the new flux.
+
+| Decision point | Default placement, subject to existing required checks |
+|---|---|
+| Push | Validate the plan, changed contracts, fast refusal and dispatch checks. Cancel superseded work only where safe. |
+| Component PR | Exercise the changed block and affected consumers, including interactions that can break composition. |
+| Cumulative candidate | Reconcile the entire inventory with proofs, installed evidence and required regressions on the reviewed candidate. Include independent verification. |
+| Release | Verify the actual packaged binaries, migration, provenance and release-specific campaigns. Never postpone a merge requirement to release. |
+
+A schedule may provide extra exploration. Its success cannot replace evidence required on a specific
+candidate. Count a push to a component PR under the component event, including all workflows it starts.
+For stacked PRs also report the combined cost of simultaneous events, with any duplicate work identified.
+
+**Before dispatch.** For new or expanded matrices derive the job and execution counts from the actual
+plan before launching heavy work. Compare them and estimated runner-minutes with the reviewed limits.
+Add a cheap check in an existing planning step and a negative test for excess expansion. Bound batches
+by measured runtime, memory and artifact limits. Group short checks and reuse one build per identical
+target when safe. Keep independent audit separate from production of evidence. On missing inputs,
+unknown cost or excess, stop the expansion and report it. Use a bounded pilot or a reviewed amendment.
+Never truncate a matrix, grant a success on timeout or drop scientific thresholds to meet a budget.
+
+**Reuse across runs.** Treat a cache hit as an optimization only. Reuse an accepted result only when
+the contract permits it and the consumer verifies trusted provenance, source tree, executable digest,
+toolchain, platform, arithmetic, input, verifier, workflow and scope. Check the base, head and merge
+identity whenever relevant. A matching head alone is insufficient. Re-run affected checks on mismatches,
+missing artifacts or uncertain dependencies. Preserve independent review and required PR statuses.
+
+**Before acceptance.** Publish measured totals versus plan, including retries, waiting time and reasons
+for skipped or reused work. Compare expected IDs from source against the evidence map. Reject missing,
+stale or conflicting evidence. Report an overrun and obtain independent review of a revised plan before
+repeating it. A cost exception cannot waive a scientific obligation. Use the stop procedure for any
+request to weaken coverage.
+
 ### Stop and report
 
 If the requested approach conflicts with this rule, or compliance becomes uncertain for a concrete reason,

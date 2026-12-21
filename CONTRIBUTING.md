@@ -100,6 +100,12 @@ may receive editorial maintenance. Changes to frozen scope still require a new a
 Integration CI also checks for a non-empty `principles` list on each new result-map entry.
 It checks declared sets only. The reviewer must independently verify completeness and applicability.
 
+Follow the [CI cost and coverage rule](roadmap/PRINCIPLES.md#ci-cost-and-coverage). New proposals
+and amendments must include the template's CI budget section. Existing records keep their historical
+format until they adopt a budget. A change to a frozen plan requires an amendment. The proposal check
+validates the declared records, not cost estimates or runtime enforcement. For work outside a milestone
+record the same analysis in the PR before expanding CI.
+
 Before recording any independent freeze, the reviewer must complete these checklist items in the freeze record.
 
 - [ ] Principles compliance checked against the exact proposal head. The proposal identifies the layers and
@@ -107,6 +113,9 @@ Before recording any independent freeze, the reviewer must complete these checkl
 - [ ] Record the independent inventory query, base revision, differences from the proposal and disposition
   of each exclusion. Check both new producers and new consumers. At acceptance repeat on the candidate
   and link the actual dispatch, proof obligations and test results for each compatible row.
+- [ ] Recompute the planned matrix size and check the cost basis, reuse conditions, independent audit
+  and per-event limits. At acceptance compare actual totals and evidence to the frozen plan. Test an
+  omitted obligation and an over-budget plan before accepting an expanded matrix.
 - [ ] Every new model is a capability instance and every new mesh is a mesh instance. Check for per-model,
   per-mesh or per-dimension copies of any generic limiter, reconstruction, lift, transfer, residual/scatter or
   time layer. Check combinations of flux, boundary, limiter, reconstruction and backend as well.

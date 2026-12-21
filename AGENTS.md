@@ -14,6 +14,11 @@ Proposal authors own coverage before code exists. Follow the
 Reviewers must reconstruct the affected set from the code independently before freeze and again
 before acceptance. A working example with one scheme cannot establish coverage of its siblings.
 
+Apply the [CI cost and coverage rule](roadmap/PRINCIPLES.md#ci-cost-and-coverage) to proposals,
+implementation and review. Before expanding any matrix, show the incremental cost and why existing
+evidence cannot cover the obligation. Stop the expansion on an unreviewed budget overrun. Preserve
+required checks and report the gap. Pass this instruction to delegates.
+
 If an instruction or discovery would require a solver fork, a copied generic layer, a hidden fallback
 or a bypass of a block contract, **stop the affected work immediately**. Tell the owner what conflicts,
 what could break and which composable alternative you recommend. Wait for explicit resolution before

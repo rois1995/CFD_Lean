@@ -1,4 +1,4 @@
-"""Check declared block coverage and milestone principle references."""
+"""Check declared block coverage, CI budgets and milestone principle references."""
 
 import json
 import os
@@ -10,6 +10,7 @@ from check_docs import git, markdown_content_lines
 
 
 BLOCK_COVERAGE = "## Block coverage"
+CI_BUDGET = "## CI budget"
 
 
 def is_proposal(path):
@@ -20,18 +21,46 @@ def proposal_lines(text):
     return [line.strip() for line in markdown_content_lines(text) if not line.startswith(("    ", "\t"))]
 
 
-def coverage(lines):
-    heading = BLOCK_COVERAGE
-    if lines.count(heading) != 1:
-        yield "expected one Block coverage section"
-        return
+def section_records(lines, heading):
     records = []
     for line in lines[lines.index(heading) + 1:]:
         if re.match(r"^#{1,2} ", line):
             break
         if line.startswith("- "):
             records.append(line)
-    if len(records) == 1 and re.fullmatch(r"- No block impact: (?!<)\S.*", records[0]):
+    return records
+
+
+def no_block_impact(records):
+    return len(records) == 1 and re.fullmatch(r"- No block impact: (?!<)\S.*", records[0])
+
+
+def ci_budget(lines, blocks):
+    if lines.count(CI_BUDGET) != 1:
+        yield "expected one CI budget section"
+        return
+    records = section_records(lines, CI_BUDGET)
+    if (no_block_impact(blocks) and len(records) == 1
+            and re.fullmatch(r"- Unchanged CI: (?!<)\S.*", records[0])):
+        return
+    for field in ("Baseline", "Evidence", "Preflight"):
+        if sum(bool(re.fullmatch(rf"- {field}: (?!<)\S.*", line)) for line in records) != 1:
+            yield f"expected one CI {field} record"
+    for stage in ("Push", "Component", "Candidate", "Release"):
+        pattern = rf"- {stage}: jobs=([0-9]+) runs=([0-9]+) runner-min=([0-9]+)"
+        limits = [m.groups() for line in records if (m := re.fullmatch(pattern, line))]
+        if len(limits) != 1:
+            yield f"expected one CI limit for {stage}"
+            continue
+        jobs, runs, minutes = (bool(value.strip("0")) for value in limits[0])
+        if jobs != minutes or (not jobs and (runs or stage == "Candidate")):
+            yield f"inconsistent CI limits for {stage}"
+    if len(records) != 7:
+        yield "expected three CI planning records and four limits"
+
+
+def coverage(records):
+    if no_block_impact(records):
         return
     sources = [line for line in records if re.fullmatch(r"- Inventory: (?!BASE_SHA)\S.*", line)]
     cases = [line.removeprefix("- Cases: ") for line in records if line.startswith("- Cases: ")]
@@ -61,14 +90,21 @@ def issues(path, predecessor=None):
     if is_proposal(path):
         lines = proposal_lines(path.read_text(encoding="utf-8"))
         # Historical records can receive editorial maintenance without retroactive coverage.
-        if (predecessor is not None and BLOCK_COVERAGE not in lines
-                and BLOCK_COVERAGE not in proposal_lines(predecessor)):
+        old = proposal_lines(predecessor) if predecessor is not None else []
+        if predecessor is not None and not {BLOCK_COVERAGE, CI_BUDGET}.intersection(lines + old):
             return
         if path.name.lower().endswith("-proposal.md") and not any(
                 re.fullmatch(r"#{1,6}\s+Principles compliance(?:\s+#+)?", line) for line in lines):
             yield f"{path}: missing Principles compliance heading"
-        for error in coverage(lines):
+        if lines.count(BLOCK_COVERAGE) != 1:
+            yield f"{path}: expected one Block coverage section"
+            return
+        blocks = section_records(lines, BLOCK_COVERAGE)
+        for error in coverage(blocks):
             yield f"{path}: {error}"
+        if predecessor is None or CI_BUDGET in lines or CI_BUDGET in old:
+            for error in ci_budget(lines, blocks):
+                yield f"{path}: {error}"
     elif path.name.endswith("-results.json"):
         try:
             rows = json.loads(path.read_text(encoding="utf-8"))["results"]
