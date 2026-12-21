@@ -347,6 +347,35 @@ def observed_affine_shards(directory, product):
     return declared,checked
 
 
+
+def observed_nominal_shards(directory, product):
+    from check_f9_installed import digest_path
+
+    revision = (product/"revision.txt").read_bytes()
+    executables = {d:digest_path(product/"bin"/f"fv{d}d") for d in (1,2)}
+    declared, checked, indices = set(), set(), set()
+    for path in sorted(directory.rglob("coverage.jsonl")):
+        if (path.parent/"revision.txt").read_bytes() != revision:
+            raise ValueError(f"{path}: nominal shard came from a different installed candidate")
+        with path.open() as stream:
+            for line in stream:
+                row = json.loads(line)
+                if row["index"] in indices:
+                    raise ValueError(f"{path}: duplicate nominal case {row['index']}")
+                indices.add(row["index"])
+                declared.update(row["declared"])
+                if not row["selectors"]:
+                    continue
+                if row["executable_sha256"] != executables[row["dimension"]]:
+                    raise ValueError(f"{path}: nominal replay used a different executable")
+                if sorted(set(row["selectors"])) != row["declared"]:
+                    raise ValueError(f"{path}: nominal receipt selector mismatch")
+                for field in ("case_sha256","trace_sha256"):
+                    if re.fullmatch(r"[a-f0-9]{64}",row[field]) is None:
+                        raise ValueError(f"{path}: malformed {field}")
+                checked.update(row["selectors"])
+    return declared,checked
+
 def sha256_json(canonical, payload):
     return hashlib.sha256(canonical(payload)).hexdigest()
 
@@ -398,6 +427,7 @@ if __name__ == "__main__":
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     parser.add_argument("--affine-shards",type=Path)
+    parser.add_argument("--nominal-shards",type=Path)
     args = parser.parse_args()
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"]:set(row["controls"]) for row in classified(args.root, json.loads(catalog.read_bytes()))
@@ -427,6 +457,10 @@ if __name__ == "__main__":
     blend_declared = {key for key in obligation if ".blend-reconstruction." in key}
     blend_verified = {key for key in blend_declared
                       if obligation[key] <= observed.get(key, set())}
+    if args.nominal_shards is not None:
+        declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
+        blend_declared.update(declared_shards)
+        blend_verified.update(verified_shards)
     amendments = amendment_coverage(args.root, {"affine":affine_declared,"blend":blend_declared},
                                     {"affine":affine_verified,"blend":blend_verified})
     from f9_amendment_inventory import members

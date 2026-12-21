@@ -122,6 +122,8 @@ def build(variant, scheme, limiter, correction, speed, integrator, schedule, pro
 
 def check_boundary_sites(case,stage):
     from check_f8_installed import check_branch, exact_words, flux_oracle, physical
+    if not stage["boundary"]:
+        return
     gamma = Fraction(case["model"]["gamma"])
     policies = {p["name"]:p for p in case["boundary_condition"].get("patches",[])}
     for face in stage["boundary"]:

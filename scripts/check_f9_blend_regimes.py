@@ -35,31 +35,52 @@ def controls():
                 case["mesh"] = indexed_mesh((8,8),(("0","1"),("0","1")),shear="1/4")
             transverse = [] if dimension==1 else [0]
             rows = 1 if dimension==1 else 8
-            case["initial_condition"]["words"] = [
-                list(map(word,conserved(1,[float(u)]+transverse,1,1.5)))
-                for _ in range(rows) for u in velocities
-            ]
-            west,east = fields(1,1,[float(exterior)]+transverse),fields(1,1,[float(velocities[-1])]+transverse)
-            laws = [patch("west","open",west),patch("east","open",east)]
-            if dimension==2:
-                laws.extend(patch(name,"symmetry") for name in ("south","north"))
-            case["boundary_condition"]["patches"] = laws
-            yield f"regime.{geometry}.{low}.{high}.{profile}",case,low,high
+            def boundary_data(case, densities):
+                case["initial_condition"] = {"words":[
+                    list(map(word,conserved(rho,[float(u)]+transverse,1,1.5)))
+                    for _ in range(rows) for rho,u in zip(densities,velocities,strict=True)
+                ]}
+                west = fields(1,1,[float(exterior)]+transverse)
+                east = fields(densities[-1],1,[float(velocities[-1])]+transverse)
+                laws = [patch("west","open",west),patch("east","open",east)]
+                if dimension==2:
+                    laws.extend(patch(name,"symmetry") for name in ("south","north"))
+                return case | {"boundary_condition":case["boundary_condition"] | {"patches":laws}}
+
+            original = None
+            density = [1]*8
+            if dimension==2 and (low,high)==("supersonic-outflow","subsonic-inflow"):
+                original = boundary_data(dict(case),density)
+                # The last three columns vary while west stencils retain the same data.
+                density = [1+max(0,i-4)/64 for i in range(8)]
+            case = boundary_data(case,density)
+            yield f"regime.{geometry}.{low}.{high}.{profile}",case,low,high,original
 
 
 def stage_cases(target):
-    for name,case,_,_ in controls():
+    for name,case,_,_,original in controls():
         (target/f"{name}.json").write_bytes(canonical(case))
+        if original is not None:
+            (target/f"{name}-original.json").write_bytes(canonical(original))
 
 
 def check_install(install,target):
     target.mkdir(parents=True,exist_ok=True)
     records = {}
-    for name,config,low,high in controls():
+    for name,config,low,high,original in controls():
         path = install/"share/cfdlean/f9"/f"{name}.json"
         binary = install/"bin"/f"fv{config['schema_version']}d"
         run = target/name
         flags = ("--f9-spatial",) if config["evidence"]["kind"]=="f9-spatial-v1" else ()
+        refusal = None
+        if original is not None:
+            previous = path.with_stem(f"{name}-original")
+            assert json.loads(previous.read_bytes())==original
+            refused = invoke(binary,target,previous,*flags,"--output",target/previous.stem,status=2)
+            assert (refused["reason"],refused["step"],refused["fe_label"],
+                    refused["incidence"],refused["external"]) == ("entropy-budget-exceeded",0,0,7,False)
+            assert not (target/previous.stem/"f9-trace.json").exists()
+            refusal = {"case_sha256":digest_path(previous),"status":refused}
         assert invoke(binary,target,path,*flags,"--output",run)["status"]=="complete"
         assert invoke(binary,target,path,"--f9-verify",run)["status"]=="verified"
         native,full = full_receipt(binary,target,path,run)
@@ -69,7 +90,7 @@ def check_install(install,target):
         stage, = step["stages"]
         with localcontext() as context:
             context.prec = 400
-            stage_check(case,step,stage,full["run"]["mesh"])
+            stage_check(case,step,stage,full["run"])
         boundary = stage["reconstruction_blend"]["boundary"][0]
         assert boundary["patch"]=="west"
         recorded = [[node["regime"] for node in boundary[key]["node_records"]] for key in ("low","high")]
@@ -79,5 +100,5 @@ def check_install(install,target):
         if low!=high:
             assert factor in (0,1)
         records[name] = dict(case_sha256=digest_path(path),executable_sha256=digest_path(binary),
-                             trace_sha256=native["trace_sha256"],low=low,high=high,factor=str(factor))
+                             trace_sha256=native["trace_sha256"],low=low,high=high,factor=str(factor),original_refusal=refusal)
     (target/"receipt.json").write_bytes(canonical(records))

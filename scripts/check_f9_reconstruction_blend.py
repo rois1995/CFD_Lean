@@ -170,7 +170,8 @@ def check_combination(gamma, initial, previous, visit, coefficients):
             assert l == r == value
 
 
-def stage_check(case, step, stage, mesh):
+def stage_check(case, step, stage, run):
+    mesh = run["mesh"]
     visit = stage["reconstruction_blend"]
     assert visit["schema_version"] == 1 and visit["requested"] == CORRECTION
     assert visit["time_word"] == stage["time_word"] and visit["dt_word"] == step["dt_word"]
@@ -241,7 +242,7 @@ def stage_check(case, step, stage, mesh):
     assert len(evidence) == len(verified) and verified == seen
     h = Fraction(decoded(step["dt_word"]))
     for i, ((lo, hi), row) in enumerate(zip(outgoing, visit["cells"], strict=True)):
-        mass = Fraction(decoded(mesh["volumes"][i]))
+        mass = Fraction(run["reference_volumes"][i])
         increment = entropy(gamma, after[i]) - entropy(gamma, means[i])
         interval = (increment+dec(h*lo/mass), increment+dec(h*hi/mass))
         recorded = tuple(map(dec, bound(row["unbudgeted_residual"])))
@@ -267,7 +268,7 @@ def check_trace(case, trace):
             previous = initial
             for stage in step["stages"]:
                 if stage["kind"] == "forward":
-                    stage_check(case, step, stage, run["mesh"])
+                    stage_check(case, step, stage, run)
                 else:
                     if integrator == "ssprk2":
                         coefficients = (Fraction(1,2),)*2
@@ -373,6 +374,11 @@ def stage_cases(cases):
             (cases/f"{name}.earlier.json").write_bytes(canonical(case))
     for name, case in mixed_gauss_cases():
         (cases/f"{name}.json").write_bytes(canonical(case))
+    case = json.loads((cases/"f9-epo-outlet-equality.json").read_bytes())
+    case["scheme"]["correction"] = CORRECTION
+    for name,pressure in (("equality",1),("over-budget",9/8)):
+        case["boundary_condition"]["patches"][1]["fields"]["p"] = pressure
+        (cases/f"f9-reconstruction-blend-outlet-{name}.json").write_bytes(canonical(case))
 
 
 def require_mutation_refusal(binary, target, case, run, trace):
@@ -406,10 +412,37 @@ def probe_mutations(trace):
     changed = deepcopy(trace)
     forward(changed)["plan_ref"] = 0
     yield changed
+    for field in ("paired_entropy","factor"):
+        changed = deepcopy(trace)
+        face = forward(changed)["interior"][0]
+        if field == "paired_entropy":
+            face[field]["upper"] = "1/1"
+        else:
+            face[field] = "1/2" if face[field] == "1/1" else "1/1"
+        yield changed
+    changed = deepcopy(trace)
+    forward(changed)["boundary"][0]["high"]["node_records"][0]["regime"] = "slip-wall-pressure"
+    yield changed
+    changed = deepcopy(trace)
+    visit = forward(changed)
+    visit["patches"].append(deepcopy(visit["patches"][0]))
+    yield changed
+    changed = deepcopy(trace)
+    weights = forward(changed)["sample_weights"]
+    weights[0] = "1/1"
+    yield changed
+    changed = deepcopy(trace)
+    stage = changed["run"]["steps"][0]["stages"][0]
+    middle = stage["raw_column_samples"][0][0]["middle_words"]
+    if middle is not None:
+        middle[0] = str(int(middle[0]) ^ 1)
+        yield changed
 
 
 def check_installed(install, target):
+    from check_f9_affine_open import full_receipt
     from check_f9_installed import invoke
+
     target.mkdir(parents=True, exist_ok=True)
     for name, config in example_cases():
         case = install/"share/cfdlean/f9"/f"{name}.json"
@@ -425,24 +458,30 @@ def check_installed(install, target):
             for changed in probe_mutations(trace):
                 require_mutation_refusal(binary,target,case,run,changed)
         else:
-            expanded_dir = target/(name+"-expanded")
-            assert invoke(binary,target,case,"--f9-verify",run,"--f9-expand-step","0","--output",expanded_dir)["status"] == "verified"
-            expanded = json.loads((expanded_dir/"f9-expanded-step.json").read_bytes())
-            with localcontext() as context:
-                context.prec = 400
-                previous = initial = trace["run"]["initial_words"]
-                for visit in expanded["step"]["stages"]:
-                    if visit["kind"] == "forward":
-                        stage_check(config, expanded["step"], visit, trace["run"]["mesh"])
-                    else:
-                        weights = ((Fraction(3,4),Fraction(1,4)) if visit["label"]==2
-                                   else (Fraction(1,3),Fraction(2,3)))
-                        check_combination(Fraction(config["model"]["gamma"]),initial,previous,visit,weights)
-                    previous = visit["output_words"]
+            _,expanded = full_receipt(binary,target,case,run)
+            assert check_trace(config,expanded) == len(trace["run"]["steps"])
             changed = deepcopy(trace)
             stage = changed["run"]["steps"][0]["stages"][0]
             stage["regenerated_stage_sha256"] = "0"*64
             require_mutation_refusal(binary,target,case,run,changed)
+
+    binary = install/"bin/fv1d"
+    examples = install/"share/cfdlean/f9"
+    for name,status in (("equality",0),("over-budget",2)):
+        case = examples/f"f9-reconstruction-blend-outlet-{name}.json"
+        run = target/case.stem
+        record = invoke(binary,target,case,"--output",run,status=status)
+        if status:
+            assert (record["reason"],record["fe_label"],record["incidence"]) == ("entropy-budget-exceeded",0,7)
+            assert not (run/"f9-trace.json").exists()
+        else:
+            assert record["status"]=="complete"
+            assert invoke(binary,target,case,"--f9-verify",run)["status"]=="verified"
+            _,trace = full_receipt(binary,target,case,run)
+            check_trace(json.loads(case.read_bytes()),trace)
+            face = trace["run"]["steps"][0]["stages"][0]["reconstruction_blend"]["boundary"][1]
+            assert face["direct_charge"]["identity_id"]=="zero-direct-charge"
+            assert bound(face["direct_charge"])==(0,0)
 
 
 def check_mixed_gauss(install,target):

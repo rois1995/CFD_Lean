@@ -98,7 +98,7 @@ def check_install(install,target):
         stage, = step["stages"]
         with localcontext() as context:
             context.prec = 400
-            stage_check(case,step,stage,result["mesh"])
+            stage_check(case,step,stage,result)
         if provider.startswith("periodic"):
             assert check_endpoints(case,result,stage)
         if label not in ("widths-graded","geometric-graded","map-graded"):

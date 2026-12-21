@@ -61,6 +61,14 @@ class NativeInventory(unittest.TestCase):
         retained = affine - {omitted}
         self.assertEqual(unaccounted(affine, retained, retained),
                          {"coverage": [omitted], "checks": [omitted]})
+        nominal = (
+            "euler.periodic-sheared.sheared-quad.periodic.rusanov.weno-js5.na."
+            "blend-reconstruction.greedy.ssprk3.cfl-fixed-final.f9-stage-compact-v1"
+        )
+        self.assertIn(nominal, blend)
+        retained = blend - {nominal}
+        self.assertEqual(unaccounted(blend, retained, retained),
+                         {"coverage": [nominal], "checks": [nominal]})
 
     def test_periodic_mesh_requires_independently_derived_reconstructed_cases(self):
         root = Path(__file__).resolve().parents[2]
