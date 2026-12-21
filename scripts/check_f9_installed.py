@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
         (1, "f9-periodic-line"), (2, "f9-periodic-affine"))
+F8_SELECTOR_ROWS = ((1, "mobile-shock-1d"), (2, "channel-2d-ssprk3"))
 TOL = 2 ** -40
 
 
@@ -144,16 +145,36 @@ def invoke(binary, directory, case, *args, status=0):
 
 
 def stage(destination, binaries):
-    for dimension, key in ROWS:
+    from check_f8_installed import ROWS as F8_ROWS, case as f8_case
+
+    cases = destination / "share" / "cfdlean" / "f9"
+    cases.mkdir(parents=True, exist_ok=True)
+    for dimension in sorted({dimension for dimension, _ in ROWS}):
         binary = destination / "bin" / f"fv{dimension}d"
         binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binaries / binary.name, binary)
-        cases = destination / "share" / "cfdlean" / "f9"
-        cases.mkdir(parents=True, exist_ok=True)
+    for _, key in ROWS:
         shutil.copy2(ROOT / "cases" / f"{key}.json", cases)
+    for _, key in F8_SELECTOR_ROWS:
+        config = f8_case(F8_ROWS[key])
+        config["evidence"] = "certified"
+        (cases / f"{key}.json").write_bytes(canonical(config))
+
+
+def check_f8_selectors(install, target):
+    for dimension, key in F8_SELECTOR_ROWS:
+        case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
+        binary = install / "bin" / f"fv{dimension}d"
+        work = target / key
+        work.mkdir(parents=True)
+        out = work / "run"
+        assert invoke(binary, work, case, "--output", out)["status"] == "complete"
+        assert (out / "f8-trace.json").is_file()
+        assert invoke(binary, work, case, "--f8-verify", out)["status"] == "verified"
 
 
 def check_install(install, target):
+    check_f8_selectors(install, target)
     for dimension, key in ROWS:
         case = install / "share" / "cfdlean" / "f9" / f"{key}.json"
         binary = install / "bin" / f"fv{dimension}d"
@@ -166,6 +187,18 @@ def check_install(install, target):
         report = json.loads(trace.read_bytes())
         receipt = inspect(report, config, case, binary)
         assert invoke(binary, work, case, "--f9-verify", good)["status"] == "verified"
+        assert invoke(binary, work, case, "--f9-verify", good, "--dump-case", status=2)["reason"] == "incompatible-options"
+
+        invalid = work / "invalid-selector.json"
+        invalid_config = copy.deepcopy(config)
+        invalid_config["evidence"] = {"kind": "invalid"}
+        invalid.write_bytes(canonical(invalid_config))
+        assert "evidence.kind" in invoke(binary, work, invalid, "--output", work / "invalid", status=2)["reason"]
+        invalid_config.pop("evidence")
+        invalid_config["scheme"]["correction"] = None
+        invalid.write_bytes(canonical(invalid_config))
+        expected = "scheme.correction" if "boundary_condition" not in config else "f9-stage-evidence-required"
+        assert expected in invoke(binary, work, invalid, "--output", work / "invalid", status=2)["reason"]
 
         broken = copy.deepcopy(report)
         broken["run"]["executable_sha256"] = "0" * 64

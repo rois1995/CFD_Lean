@@ -1,0 +1,51 @@
+# Euler stage traces
+
+Select `evidence.kind = "f9-stage-v1"` to save a trace of the Euler Rusanov
+stages. For physical boundaries use `boundary_condition.kind =
+"euler-physical-v2"`. Use the same input bytes and executable for capture
+and replay. The case and binary digests in the trace identify both.
+
+From a writable directory outside the source checkout, use the binaries
+and fixtures from an isolated F9 installation.
+
+```sh
+prefix=/absolute/path/to/installation
+case1="$prefix/share/cfdlean/f9/f9-physical-graded-line.json"
+case2="$prefix/share/cfdlean/f9/f9-physical-graded-sheared.json"
+"$prefix/bin/fv1d" --case "$case1" --output run-line
+"$prefix/bin/fv1d" --case "$case1" --f9-verify run-line
+"$prefix/bin/fv2d" --case "$case2" --output run-plane
+"$prefix/bin/fv2d" --case "$case2" --f9-verify run-plane
+```
+
+The first case uses WENO-JS5 on a graded line, with a pressure wall and
+far-field samples. The second uses WENO-JS5 on graded sheared
+quadrilaterals with physical patches. The isolated test bundle also
+includes `f9-periodic-line.json` for `fv1d` and
+`f9-periodic-affine.json` for `fv2d`. Both periodic cases evaluate the
+sampled reference at the final executed clock.
+
+Capture writes `f9-trace.json` under the requested output directory.
+Its versioned run record contains the selected reconstruction and
+schedule, stage clocks and binary64 words, the column and row sample
+groups, the signed face transfers, and the selected boundary branch at
+each quadrature point. The mean entropy ledger encloses the observed
+residual, boundary transport and temporal remainder on the decoded
+words. Component reports include the separate balance defect. The
+`sampled_reference` record is a numerical observation.
+
+A completed replay returns an observation receipt such as
+
+```json
+{"guarantee":false,"kind":"f9-stage-v1","level":"binary64-replay","schema_version":1,"status":"verified"}
+```
+
+Exit 2 marks a refused input or mismatched replay. Exit 3 marks an
+interval-inconclusive check. Exit 4 marks an exhausted configured
+resource limit. The refusal object records the reason and, when
+applicable, the step, Forward Euler label and incidence.
+
+The historical physical profile uses `euler-physical-v1` and
+`--f8-verify`. See the [physical boundary guide](f8-euler-boundaries.md)
+for its guarantees and measurement-window controls. Its empirical and
+certified evidence strings retain their historical dispatch.
