@@ -178,10 +178,17 @@ and all four time schedules. The line pilot took 240 seconds in
 total for capture, positive replay and the refused clock mutation.
 The planar pilot used two workers, with 932 seconds of summed
 per-case wall time and a maximum of 28.2 seconds per case.
-The installed controls exercised 42 of the 43 explicit refusal keys.
-The historical shock-window refusal applies to the line and the
-invalid affine chart refusal applies to the plane.
-The joint simultaneous-overdraw input remains an open native control.
+A renewed installed refusal suite exercised all 43 explicit refusal
+keys. The historical shock-window refusal applies to the line and the
+invalid affine chart refusal applies to the plane. In both dimensions,
+the strict MUSCL fixture on the oriented faces 1→2 and 2→3 admits
+each correction individually. The independent rational interval for
+their joint signed residual at cell 2 has a positive lower bound of
+approximately 1.90310e-6. The native factor-1 probe on 2→3 refuses
+with `blend-entropy-budget-exceeded`. The accepted trace replays.
+Substituting the refused factor in the rehashed trace gives refused
+exit 2 with `f9-stage-ledger-mismatch`. The suite retains the exact
+bounds in the receipt. [Frozen fixture](../../specifications/CONTRACTS-FV-EULER-HO-overdraw.md).
 The 251 remaining executed positive keys still lack one or more
 required controls. The cumulative gate refuses the incomplete matrix.
 

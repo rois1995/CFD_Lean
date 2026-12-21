@@ -107,9 +107,12 @@ def missing_controls(expected, observed):
 
 
 def supported_first_order_gaps(expected, observed):
+    supported = {
+        "bounded-1d", "bounded-1d-graded", "indexed-rectangular", "indexed-sheared",
+        "indexed-copy-owner-rectangular", "indexed-copy-owner-sheared",
+    }
     family = (key for key in expected if ".rusanov.first-order." in key and
-              key.startswith(("euler.periodic-", "euler.indexed-copy-owner-rectangular.",
-                              "euler.indexed-copy-owner-sheared.")))
+              (key.startswith("euler.periodic-") or key.split(".")[1] in supported))
     return sorted(key for key in family if expected[key] - observed.get(key, set()))
 
 

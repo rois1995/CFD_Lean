@@ -145,6 +145,17 @@ At the strict first-order entropy budget, the short moving contact
 can retain the entire first-order update. The factor and effective
 transfer counts in the trace give the measured result for each case.
 
+The installed `f9-blend-overdraw-1d.json` and
+`f9-blend-overdraw-2d.json` cases exercise two corrections incident
+on cell 2. Run the same capture and replay with `fv1d` or `fv2d`
+and a fresh output directory. In `face_blend_checks.probes`, the
+first trial for the interior face from cell 2 to cell 3 has factor
+1 and refusal `blend-entropy-budget-exceeded`. The stage completes
+with the accepted smaller factor. The installed control separately
+checks the exact signed bounds for the isolated and joint changes
+and requires exit 2 with `f9-stage-ledger-mismatch` after substituting
+the refused factor in the rehashed trace.
+
 ## One-stage spatial studies
 
 Use a 2D affine quadrilateral chart, prescribed Forward Euler with one

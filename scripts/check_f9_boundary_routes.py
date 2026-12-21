@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check_refused_selectors(install, target):
+    from check_f9_blend import check_joint_budget
     from check_f9_muscl_closure import closure_case
     from fv1d_reference import weno
 
@@ -65,18 +66,18 @@ def check_refused_selectors(install, target):
             assert not output.exists()
             record(family, choice, case, refusal)
 
-        def reject_trace(control, case, output, original, trace, reason="f9-stage-ledger-mismatch"):
+        def reject_trace(control, case, output, original, trace, reason="f9-stage-ledger-mismatch", *, deadline=None, **evidence):
             trace["trace_sha256"] = hashlib.sha256(canonical(trace["run"])).hexdigest()
             mutation = canonical(trace)
             native = output/"f9-trace.json"
             try:
                 native.write_bytes(mutation)
-                refusal = invoke(binary, target, case, "--f9-verify", output, status=2)
+                refusal = invoke(binary, target, case, "--f9-verify", output, status=2, deadline=deadline)
                 assert refusal["reason"] == reason, refusal
             finally:
                 native.write_bytes(original)
             (target/f"{dimension}d-{control}.json").write_bytes(mutation)
-            record(control, "na", case, refusal, trace_sha256=trace["trace_sha256"])
+            record(control, "na", case, refusal, trace_sha256=trace["trace_sha256"], **evidence)
 
         for family, choice, scheme, reason in cases:
             config = case_for(dimension, "pressure", "check")
@@ -231,6 +232,24 @@ def check_refused_selectors(install, target):
         assert abs(decoded(sample[0])-wrapped) > 2**-25
         sample[0] = owner_words[0] = word(wrapped)
         reject_trace("periodic-wrap-at-patch", case, output, original, trace)
+
+        case = packaged / f"f9-blend-overdraw-{dimension}d.json"
+        output = target / f"{dimension}d-overdraw"
+        deadline = monotonic() + 600
+        assert invoke(binary, target, case, "--output", output, deadline=deadline)["status"] == "complete"
+        assert invoke(binary, target, case, "--f9-verify", output, deadline=deadline)["status"] == "verified"
+        original = (output / "f9-trace.json").read_bytes()
+        trace = json.loads(original)
+        body = trace["run"]
+        assert body["case_sha256"] == digest_path(case)
+        assert body["executable_sha256"] == binary_sha
+        accepted_digest = trace["trace_sha256"]
+        assert accepted_digest == hashlib.sha256(canonical(body)).hexdigest()
+        index, evidence = check_joint_budget(trace)
+        factor = body["steps"][0]["stages"][0]["face_blend_checks"]["interior"][index]
+        factor["factor"] = "1"
+        reject_trace("simultaneous-overdraw", case, output, original, trace,
+                     deadline=deadline, accepted_trace_sha256=accepted_digest, **evidence)
     (target / "receipt.json").write_bytes(canonical({"refused_selectors": observed}))
 
 

@@ -36,7 +36,7 @@ def stage_cases(cases):
         (cases/f"{name}.json").write_bytes(canonical(case))
 
 
-def check_clocks(config, run):
+def check_clocks(config, run, *, check_exterior=True):
     time = config["time"]
     current = 0.0
     boundary_count = 0
@@ -58,7 +58,7 @@ def check_clocks(config, run):
                     actual = node["realized"]
                     if boundary == "copy-owner":
                         assert actual["branch"] == "copy-owner" and not actual["samples"]
-                    else:
+                    elif check_exterior:
                         assert actual["branch"] == "far-field"
                         samples = {f["field"]: decoded(f["word"]) for f in actual["samples"]}
                         x,y = map(decoded,node["point_words"])

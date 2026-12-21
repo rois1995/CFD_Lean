@@ -22,6 +22,10 @@ class NativeInventory(unittest.TestCase):
         self.assertEqual(supported_first_order_gaps(expected, {used: controls, graded: controls}), [])
         indexed = "euler.indexed-copy-owner-sheared.sheared-quad.copy-owner.rusanov.first-order.na.legacy.greedy.fe.fixed-dt.f9-stage-v1"
         self.assertEqual(supported_first_order_gaps({indexed: controls}, {}), [indexed])
+        physical = indexed.replace("indexed-copy-owner-sheared", "indexed-sheared").replace(
+            ".copy-owner.", ".subsonic-outflow.")
+        self.assertEqual(supported_first_order_gaps({physical: controls}, {}), [physical])
+        self.assertEqual(supported_first_order_gaps({physical: controls}, {physical: controls}), [])
 
     def test_new_compiled_correction_cannot_disappear_from_both_lists(self):
         root = Path(__file__).resolve().parents[2]

@@ -3,12 +3,13 @@
 import copy
 import hashlib
 import json
+import math
 from decimal import localcontext
 from fractions import Fraction as Q
 from functools import partial
 from itertools import product
 
-from check_f8_installed import conserved, exact_words, fields, patch
+from check_f8_installed import conserved, exact_words, fields, flux_oracle, patch
 from check_f9_installed import canonical, close, decoded, digest_path, invoke
 from f7_matrix import check_bounds, pressure, transfers
 from f9_executed_keys import executed_keys
@@ -58,6 +59,21 @@ def decoded_pair(node, external, gamma):
     return exact_words(node["owner_words"]),right,actual["coefficient_word"],actual["transfer_words"]
 
 
+def direct_rate(gamma, area, owner, branch, samples):
+    area_squared = sum(component**2 for component in area)
+
+    def wave(rho, normal_velocity, p):
+        return abs(float(normal_velocity)) + math.sqrt(float(area_squared * gamma * p / rho))
+
+    normal_velocity = sum(a * m for a, m in zip(area, owner[1:3], strict=True)) / owner[0]
+    owner_rate = wave(owner[0], normal_velocity, pressure(gamma, owner))
+    if branch not in {"subsonic-inflow", "supersonic-inflow"}:
+        return owner_rate
+    outside_velocity = normal_velocity if branch == "subsonic-inflow" else (
+        area[0] * samples["vx"] + area[1] * samples["vy"])
+    return max(owner_rate, wave(samples["rho"], outside_velocity, samples["p"]))
+
+
 def check_stage(stage, mesh, gamma, policy, cfl_max, dt):
     volumes = list(map(decoded,mesh["volumes"]))
     rates = [0.0]*len(volumes)
@@ -72,27 +88,41 @@ def check_stage(stage, mesh, gamma, policy, cfl_max, dt):
             largest = 0.0
             integrated = [0.0]*4
             for node in face["nodes"]:
-                left,right,coefficient_word,transfer_words = decoded_pair(node,external,gamma)
-                noncontact |= abs(pressure(gamma,left)-pressure(gamma,right)) > Q(1,2**30)
-                a, = exact_words((coefficient_word,))
-                largest = max(largest,float(a))
                 selected = node["selection"]
-                if policy=="legacy":
+                if external and node["realized"]["branch"] not in {"far-field", "copy-owner"}:
+                    realized = node["realized"]
+                    coefficient_word = realized["coefficient_word"]
+                    a, = exact_words((coefficient_word,))
+                    owner = exact_words(node["owner_words"])
+                    samples = {sample["field"]: exact_words((sample["word"],))[0]
+                               for sample in realized["samples"]}
+                    branch = realized["branch"]
                     assert selected is None
+                    close(float(a), direct_rate(gamma, area, owner, branch, samples), "direct boundary rate")
+                    expected_flux = flux_oracle(gamma, area, owner, branch, samples, a)
+                    transfer_words = realized["transfer_words"]
                 else:
-                    assert selected["coefficient_word"] == coefficient_word
-                    normal = tuple(map(Q,selected["normal"]))
-                    factor = Q(selected["face_factor"])
-                    speed = Q(selected["effective_speed"])
-                    assert factor > 0 and tuple(factor*v for v in normal) == outward
-                    assert factor*speed == a
-                    l,r = (right,left) if reversed_normal else (left,right)
-                    with localcontext() as context:
-                        context.prec = 85
-                        check_bounds(gamma,normal,speed,l,r,selected["bounds"])
-                    assert (selected["wave_seed"] is not None)==(policy!="endpoints")
+                    left,right,coefficient_word,transfer_words = decoded_pair(node,external,gamma)
+                    noncontact |= abs(pressure(gamma,left)-pressure(gamma,right)) > Q(1,2**30)
+                    a, = exact_words((coefficient_word,))
+                    if policy=="legacy":
+                        assert selected is None
+                    else:
+                        assert selected["coefficient_word"] == coefficient_word
+                        normal = tuple(map(Q,selected["normal"]))
+                        factor = Q(selected["face_factor"])
+                        speed = Q(selected["effective_speed"])
+                        assert factor > 0 and tuple(factor*v for v in normal) == outward
+                        assert factor*speed == a
+                        l,r = (right,left) if reversed_normal else (left,right)
+                        with localcontext() as context:
+                            context.prec = 85
+                            check_bounds(gamma,normal,speed,l,r,selected["bounds"])
+                        assert (selected["wave_seed"] is not None)==(policy!="endpoints")
+                    expected_flux = transfers(gamma,area,a,left,right)
+                largest = max(largest,float(a))
                 actual = exact_words(transfer_words)
-                for component,(value,expected) in enumerate(zip(actual,transfers(gamma,area,a,left,right),strict=True)):
+                for component,(value,expected) in enumerate(zip(actual,expected_flux,strict=True)):
                     close(float(value),float(expected),"actual Rusanov transfer coefficient")
                     integrated[component] += decoded(node["weight_word"])*float(value)
                 coefficients.append(coefficient_word)
