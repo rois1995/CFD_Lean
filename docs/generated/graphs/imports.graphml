@@ -980,6 +980,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerFace.WaveNative</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/SampleEntropy.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerMinmodTraces">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerMinmodTraces</data>
       <data key="node_layer">Exec</data>
@@ -5648,6 +5654,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" target="CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" target="CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerMinmodTraces" target="CFDLean.Exec.EulerTraces">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -9984,6 +10000,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.Blocks">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>

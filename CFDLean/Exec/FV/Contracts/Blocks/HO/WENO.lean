@@ -134,16 +134,8 @@ theorem scaled_sample_mem (lo hi m low high x : ℝ) (hl : lo ≤ m) (hh : m ≤
 theorem scaled_samples_mean {I : Type} [Fintype I] (w x : I → ℝ) (m θ : ℝ)
     (total : (∑ i, w i) = 1) (mean : (∑ i, w i * x i) = m) :
     (∑ i, w i * scaleSample m θ (x i)) = m := by
-  calc
-    _ = ∑ i, (w i * m + θ * (w i * x i - w i * m)) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      unfold scaleSample
-      ring
-    _ = m := by
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
-        ← Finset.sum_mul, total, mean]
-      ring
+  simpa only [scaleSample, smul_eq_mul] using
+    (radial_sample_mean w x m θ total (by simpa only [smul_eq_mul] using mean))
 
 end CFDLean.Exec.FV.Contracts.Blocks
 

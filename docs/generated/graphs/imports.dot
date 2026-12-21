@@ -161,6 +161,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [label="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics", path="CFDLean/Exec/FV/Contracts/EulerFace/Thermodynamics.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveBounds.lean"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" [label="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerFace.WaveNative", path="CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" [label="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy", path="CFDLean/Exec/FV/Contracts/EulerHO/SampleEntropy.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [label="CFDLean.Exec.FV.Contracts.GuaranteeRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.GuaranteeRequest", path="CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"];
@@ -999,6 +1000,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.NativeCheck" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.Thermodynamics" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative" -> "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" -> "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" -> "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1867,6 +1870,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Contracts.Blocks" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];

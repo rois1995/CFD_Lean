@@ -1135,6 +1135,13 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/WaveNative.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
+      "label": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerHO/SampleEntropy.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
       "label": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
       "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
@@ -6998,6 +7005,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.EulerFace.WaveNative",
       "target": "CFDLean.Exec.FV.Contracts.EulerFace.WaveBounds",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
+      "target": "CFDLean.Exec.FV.Contracts.Multidimensional.EulerEntropy",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -13074,6 +13095,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Contracts.Blocks",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"

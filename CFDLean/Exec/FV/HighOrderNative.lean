@@ -71,6 +71,20 @@ private def checkedRate (rate : Float) (cell line : Nat) (sample : String) : Exc
     throw s!"cell {cell} line {line} {sample}: invalid sample CFL rate"
   return rate
 
+/-- Construct the samples of the executed raw reconstruction in layout order. -/
+def cellSamples {A S : Type} [Inhabited S] (layout : Layout A)
+    (coordinates : Components Float S) (raw : Array (Array (S × S)))
+    (lineMean : Nat → Nat → Line → S) (cell : Nat) : Array (Samples S) :=
+  (layout.lines cell).mapIdx fun direction line =>
+    let left := ((raw[line.incoming]!)[line.node]!).2
+    let right := ((raw[line.outgoing]!)[line.node]!).1
+    let middle := if layout.lobatto then
+      let center := lineMean cell direction line
+      some (coordinates.materialize (coordinates.pack fun k =>
+        HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
+          (coordinates.unpack left k) (coordinates.unpack right k))) else none
+    ({ left, middle, right } : Samples S)
+
 /-- Form the pairs used by both the CFL check and the original ordered scatter. -/
 def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
     (coordinates : Components Float S) (policy : Policy S)
@@ -84,15 +98,7 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
   for cell in [:u.size] do
     let mean := u[cell]!
     unless policy.valid mean do throw s!"cell {cell} mean: inadmissible state"
-    let localLines := (layout.lines cell).mapIdx fun direction line =>
-      let left := ((raw[line.incoming]!)[line.node]!).2
-      let right := ((raw[line.outgoing]!)[line.node]!).1
-      let middle := if layout.lobatto then
-        let center := lineMean cell direction line
-        some (coordinates.materialize (coordinates.pack fun k =>
-          HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
-            (coordinates.unpack left k) (coordinates.unpack right k))) else none
-      ({ left, middle, right } : Samples S)
+    let localLines := cellSamples layout coordinates raw lineMean cell
     if let some unrestricted := unlimited then
       let differs (limited unlim : S) :=
         (List.finRange coordinates.count).any fun k =>
