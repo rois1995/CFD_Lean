@@ -193,13 +193,23 @@ def boundary_contracts(root):
     boundary = root / "CFDLean/Exec/FV/Contracts/EulerBoundary"
     semantics = (boundary / "BoundaryExecution.lean").read_text()
     open_boundary = (boundary / "Open.lean").read_text()
-    transfer = semantics.split("def realizedTransfer ", 1)[1].split("private def boundaryEndpoint ", 1)[0]
-    for pattern in (
-        r"\.slipWall \.pressure => pack \(pressureWall ",
-        r"\.slipWall \.reflectedRusanov \| \.symmetry => pack \(reflectedWall ",
-        r"\.openBoundary data => pack \(openTransfer ",
-        r"\.farField w => fixedRusanov .*pack \(w.conserved ",
-    ):
+    if "def boundaryTransfer " in semantics:
+        transfer = semantics.split("def boundaryTransfer ", 1)[1].split("def realizedTransfer ", 1)[0]
+        patterns = (
+            r"\.slipWall \.pressure => \.prescribed \(pack \(pressureWall ",
+            r"\.slipWall \.reflectedRusanov \| \.symmetry =>\s+\.prescribed \(pack \(reflectedWall ",
+            r"\.openBoundary data => \.prescribed \(pack \(openTransfer ",
+            r"\.farField w => \.exterior \(pack \(w.conserved ",
+        )
+    else:
+        transfer = semantics.split("def realizedTransfer ", 1)[1].split("private def boundaryEndpoint ", 1)[0]
+        patterns = (
+            r"\.slipWall \.pressure => pack \(pressureWall ",
+            r"\.slipWall \.reflectedRusanov \| \.symmetry => pack \(reflectedWall ",
+            r"\.openBoundary data => pack \(openTransfer ",
+            r"\.farField w => fixedRusanov .*pack \(w.conserved ",
+        )
+    for pattern in patterns:
         if not re.search(pattern, transfer):
             raise ValueError(f"boundary transfer requires re-audit: {pattern}")
     historical = {

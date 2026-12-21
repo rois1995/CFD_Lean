@@ -77,6 +77,7 @@ digraph {
   "CFDLean.Exec.EulerReconstructionRefinement" [label="CFDLean.Exec.EulerReconstructionRefinement", layer="Exec", module="CFDLean.Exec.EulerReconstructionRefinement", path="CFDLean/Exec/EulerReconstructionRefinement.lean"];
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
+  "CFDLean.Exec.FV.BoundaryTransfer" [label="CFDLean.Exec.FV.BoundaryTransfer", layer="Exec", module="CFDLean.Exec.FV.BoundaryTransfer", path="CFDLean/Exec/FV/BoundaryTransfer.lean"];
   "CFDLean.Exec.FV.CartesianBurgers" [label="CFDLean.Exec.FV.CartesianBurgers", layer="Exec", module="CFDLean.Exec.FV.CartesianBurgers", path="CFDLean/Exec/FV/CartesianBurgers.lean"];
   "CFDLean.Exec.FV.CartesianEuler" [label="CFDLean.Exec.FV.CartesianEuler", layer="Exec", module="CFDLean.Exec.FV.CartesianEuler", path="CFDLean/Exec/FV/CartesianEuler.lean"];
   "CFDLean.Exec.FV.CartesianWeno" [label="CFDLean.Exec.FV.CartesianWeno", layer="Exec", module="CFDLean.Exec.FV.CartesianWeno", path="CFDLean/Exec/FV/CartesianWeno.lean"];
@@ -779,6 +780,7 @@ digraph {
   "CFDLean.Exec.EulerTraces" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.BoundaryTransfer" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Contracts.Multidimensional.MaterializedTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CartesianBurgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -937,6 +939,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Schemes.Euler.FV1DPositivity" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.FV.BoundaryTransfer" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.Open" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution" -> "CFDLean.Exec.FV.Contracts.EulerFace.CellReplay" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics" -> "CFDLean.Exec.FV.Contracts.EulerBoundary.ReferenceSemantics" [kind="import", source_layer="Exec", target_layer="Exec"];

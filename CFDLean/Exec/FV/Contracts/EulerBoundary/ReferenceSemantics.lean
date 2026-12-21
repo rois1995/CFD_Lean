@@ -231,18 +231,18 @@ theorem physicalLineTransfer_transverse (g a rate : ℚ) (u : CartesianEuler.Sta
   | openBoundary regime =>
     cases regime with
     | subsonicOutflow p =>
-      rw [realizedTransfer, CartesianEuler.unpack_pack]
+      rw [realizedTransfer, boundaryTransfer, BoundaryTransfer.evaluate, CartesianEuler.unpack_pack]
       change u.get 2 * (Mesh2D.Euler.normalMomentum u.get (a,0) / u.get 0) + p*0 = 0
       simp [state]
     | supersonicOutflow =>
       exact physicalY u.get state
     | supersonicInflow w =>
-      rw [realizedTransfer, CartesianEuler.unpack_pack]
+      rw [realizedTransfer, boundaryTransfer, BoundaryTransfer.evaluate, CartesianEuler.unpack_pack]
       apply physicalY
       change w.density * w.velocity.2 = 0
       simp [show w.velocity.2 = 0 from sample]
     | subsonicInflow w =>
-      rw [realizedTransfer, CartesianEuler.unpack_pack]
+      rw [realizedTransfer, boundaryTransfer, BoundaryTransfer.evaluate, CartesianEuler.unpack_pack]
       apply physicalY
       change w.density * (incomingVelocity (a,0) _ w.velocity).2 = 0
       simp [incomingVelocity, show w.velocity.2 = 0 from sample]

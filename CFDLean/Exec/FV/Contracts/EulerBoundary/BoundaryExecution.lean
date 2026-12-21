@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.BoundaryTransfer
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Open
 import CFDLean.Exec.FV.Contracts.EulerFace.CellReplay
 import CFDLean.Exec.E1.ExactStep
@@ -88,14 +89,20 @@ def fixedRusanov (model : Model α (Area α) (CartesianEuler.State α)) (rate : 
     (area : Area α) (left right : CartesianEuler.State α) : CartesianEuler.State α :=
   rusanov { model with speed := fun _ _ _ => rate } (1/2) area left right
 
+/-- Preserve the physical law independently of the selected two-state flux. -/
+def boundaryTransfer (gamma : α) (area : Area α) (owner : CartesianEuler.State α)
+    (wallRate : α) (resolved : ResolvedBoundary α) : BoundaryTransfer (CartesianEuler.State α) :=
+  match resolved with
+  | .slipWall .pressure => .prescribed (pack (pressureWall (pressure gamma owner.get) area))
+  | .slipWall .reflectedRusanov | .symmetry =>
+    .prescribed (pack (reflectedWall gamma area wallRate owner.get))
+  | .openBoundary data => .prescribed (pack (openTransfer gamma area owner.get data))
+  | .farField w => .exterior (pack (w.conserved gamma))
+
 def realizedTransfer (model : Model α (Area α) (CartesianEuler.State α))
     (gamma : α) (area : Area α) (owner : CartesianEuler.State α) (rate : α)
     (resolved : ResolvedBoundary α) : CartesianEuler.State α :=
-  match resolved with
-  | .slipWall .pressure => pack (pressureWall (pressure gamma owner.get) area)
-  | .slipWall .reflectedRusanov | .symmetry => pack (reflectedWall gamma area rate owner.get)
-  | .openBoundary data => pack (openTransfer gamma area owner.get data)
-  | .farField w => fixedRusanov model rate area owner (pack (w.conserved gamma))
+  (boundaryTransfer gamma area owner rate resolved).evaluate (fixedRusanov model rate) area owner
 
 private def boundaryEndpoint (gamma : α) (area : Area α)
     (owner : CartesianEuler.State α) (resolved : ResolvedBoundary α) :
