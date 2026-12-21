@@ -127,7 +127,7 @@
       "stage": "9B",
       "level": "exact-real",
       "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
-      "source": "EPO Assumption 3.7 and Props. 5.4\u20135.5",
+      "source": "EPO Thm. 3.3, equations (3.10)\u2013(3.11) and (8.19)\u2013(8.20), Assumption 3.7 and Props. 5.4\u20135.5",
       "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
       "open_obligation": "Separate nodal entropy from the mean-level budget and bind positivity, factor selection and all sample checks.",
       "declarations": [],
@@ -139,7 +139,7 @@
         14,
         18
       ],
-      "hypotheses": "For all strict feasible means, nonnegative normalized mean-reproducing weights, and theta in [0,1], applying the same factor preserves the mean. Domain and range tests apply pointwise; the weighted entropy sum must satisfy the fixed B_i under the chosen checked allowance.",
+      "hypotheses": "For all strict feasible means, nonnegative normalized mean-reproducing weights, and theta in [0,1], applying the same factor preserves the mean. Domain and range tests apply pointwise; the weighted entropy sum must satisfy the fixed B_i under the chosen checked allowance. B_i uses the oriented EPO sample entropy flux on two-state faces and the direct checked contribution on owner-only transfers. The allowed excess is fixed before updating, and mean infeasibility is tested before changing samples.",
       "planned_declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean"
       ],

@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from f9_baseline_inventory import classified, coverage_gaps, derive, proposed_keys, unaccounted
+from f9_baseline_inventory import classified, coverage_gaps, derive, proposed_keys, unaccounted, validate_catalog
 
 
 class PhysicalSelectorInventory(unittest.TestCase):
@@ -46,7 +46,7 @@ class PhysicalSelectorInventory(unittest.TestCase):
         from collections import Counter
 
         self.assertEqual(Counter(row["disposition"] for row in rows), {
-            "adapter-missing": 61872, "available": 56, "premise-violated": 26, "prerequisite": 28416,
+            "adapter-missing": 61872, "available": 56, "premise-violated": 46, "prerequisite": 28416,
         })
         declared = {row["id"] for row in rows}
         refusals = {row["id"] for row in rows if row["disposition"] == "premise-violated"}
@@ -61,10 +61,23 @@ class PhysicalSelectorInventory(unittest.TestCase):
         self.assertTrue(all(row.get("prerequisite") == "F12"
                             for row in rows if ".triangle." in row["id"] and ".weno-js5." in row["id"]))
         self.assertEqual(coverage_gaps(root, positive, refusals, declared), {"refusal_checks": []})
-        omitted = "f9-stage-v1.weno-js5.muscl-limiter.vanleer"
+        omitted = "f9-stage-v1.weno-with-muscl-limiter.vanleer"
         self.assertEqual(coverage_gaps(root, positive, refusals - {omitted}, declared - {omitted}), {
             "coverage": [omitted], "checks": [omitted], "refusal_checks": [omitted],
         })
+
+    def test_deleting_a_catalog_control_or_rule_is_detected(self):
+        matrix = Path(__file__).resolve().parents[2] / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
+        original = matrix.read_text()
+        for change in (
+            lambda m: m["refusals"]["F9-STENCIL"].remove("periodic-wrap-at-patch"),
+            lambda m: m["required"]["correction:blend"]["controls"].remove("simultaneous-cell-budget"),
+            lambda m: m["required"].pop("correction:check"),
+        ):
+            edited = json.loads(original)
+            change(edited)
+            with self.assertRaisesRegex(ValueError, "independent obligations"):
+                validate_catalog(edited)
 
     def test_removal_from_both_lists_is_detected(self):
         expected = {row["id"] for row in self.rows}

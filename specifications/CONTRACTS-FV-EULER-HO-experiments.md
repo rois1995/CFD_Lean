@@ -86,26 +86,59 @@ an accepted forward stage. At direct laws check the contribution
 with a valid one-sided witness or verify the actual updated mean,
 explicitly as checked-stage evidence without that subcell theorem.
 
-For the local entropy budget use a single mean-level Tadmor
-entropy transfer for each integrated interior face,
-`G = ((v_left+v_right)/2) . F - (psi_left+psi_right)/2`.
-Use the owning mean expression from `B` on exterior faces. Inventory
-`G` once with opposite signs at the two interior occurrences.
-Let `A_i = sum_j omega_j eta(U_ij)` from the exact selected old samples,
-and `B_i = A_i - dt/V_i sum_f epsilon_if G_f + C_i`.
-The two-state subcell proof uses `C_i=0` only if each sample has
-the weak EPO entropy inequality under its rate and CFL, and the sample
-entropy fluxes sum to the same integrated `G`. If this bridge is
-absent, use only the directly checked allowance. Set
-`C_i = (R_i + max(0,Q_i))/V_i` for that allowance, where
-`R_i` is the cell Bregman remainder times volume and
-`Q_i = V_i v_i.(U_i^+-U_i) + dt sum_f epsilon_if G_f`.
-Compute its outward upper bound and retain the positive excess as an
-explicit part of the mean budget. This establishes a checked budget
-with reported temporal and spatial defects. It is not a no-increase
-claim. If neither budget can be verified, the stage refuses its
-requested guarantee. Never report the subcell proof for the direct
-allowance.
+For the EPO weak budget in the two-state path use its sample entropy
+flux `Qhat(L,R;A,a) = (q(L;A)+q(R;A)-a*(eta(R)-eta(L)))/2`,
+where `A` is the oriented area and `a` is the actual area-weighted
+coefficient. Integrate exactly the same quadrature occurrences as
+for the physical Rusanov transfer. Use EPO (3.10)–(3.11) in 1D
+and (8.19)–(8.20) in 2D with the proved subcell hypotheses, including
+the applicable speed and CFL condition. This is a separate entropy
+flux from the mean-level Tadmor `G` that appears in the F8 identity.
+At the boundary integrate `Qhat` for a compatible exterior-state
+realization. At a direct law substitute the mean-based signed
+physical-transfer contribution already used by the F8 ledger,
+and certify the weak **mean inequality by a direct check** for
+the affected cell. Do not extend EPO's two-state proof to those
+cells. At all interior faces the EPO entropy flux still cancels
+by sharing one oriented value between owner and neighbor.
+
+Let `A_i = sum_j omega_j eta(U_ij)` of the selected admissible old
+samples. Fix the new mean's target before checking it:
+`B_i = A_i - dt/V_i sum_f epsilon_if Qhat_f + C_i`.
+Here the direct contribution replaces only that occurrence of
+`Qhat_f`. The two-state theorem has `C_i=0`; at direct laws the
+required F9 profile also sets the explicitly declared allowance
+`C_i=0`, and the comparator can refuse the mean. Do not derive
+a positive allowance from the candidate mean or from its residual.
+A future relaxed direct-budget selection needs an amended contract
+and a case-bound allowance frozen in advance. Accumulate the signed
+direct-law transfers and checked allowance separately. Report
+`R`, `D` and any positive measured entropy defect from the F8
+ledger separately, with no promotion to a two-state proof.
+An excessive requested dt cannot qualify through a direct-law
+entropy diagnostic. Its failed CFL or direct admissibility check
+retains its own refusal status.
+
+**Weak-budget refusal witness.** Use eight uniform bounded cells on
+[0,1], gamma 3/2, rho 1, velocity 1/4 and pressure 1, all samples constant
+including their one-sided closure. Prescribe the identical state on the
+left far field and a subsonic outlet on the right with pressure 9/8.
+Use one FE visit with dt 1/512 and the EPO zero direct allowance.
+All internal faces have equal states. Only the last cell differs
+from the constant update, by a nonzero momentum decrement
+`(dt/V)*(1/8)`; its mass and energy are unchanged. The actual
+mean remains admissible. At that cell the linear entropy term in
+the weak budget is exactly the first derivative evaluated at the
+old mean, because the altered outward flux enters the momentum
+pairing. Strict convexity along that momentum segment makes its
+entropy exceed the fixed budget. The direct-law mean check must
+refuse before attempting a nodal correction. The independent
+oracle checks this inequality on the exact decoded data, separately
+from any native arithmetic tolerance. Here the exact updated pressure
+is `1+255/1048576` and the target entropy is `-1/4096`.
+The inequality `log(1+x)<x` for `x>0` gives a strict entropy
+excess greater than `1/1048576`. Use the same case with
+outlet pressure 1 as the equality control.
 
 From the actual updated mean `m_i`, a mean-reproducing reconstruction,
 and `B_i` fixed before testing candidates, check `eta(m_i) <= B_i`.
@@ -158,7 +191,7 @@ not imply that the low-order open-domain entropy decreases.
 | Suite | Frozen inputs and observations |
 | --- | --- |
 | Small signed controls | Gamma 1.5, pressure 1, density 1 and 5/4, owner and neighbor normal velocity 1/4. Use dyadic widths and the existing F8 channel, oblique wall and boundary-switch geometries. Use the existing F8 face oracle for all four open branches, plus independent recomputation at distinct owner mean and trace. Keep Euler 1D transverse momentum exactly zero. |
-| Smooth moving contact | On a unit line or square, density `1+sin(2*pi*(x-u*t))/8`, pressure 1, velocity `u=1/4`. In 2D take `1+sin(2*pi*(x+y-(u+v)*t))/8` with `u=v=1/4` and all active sides exact far-field or periodic. Integrate the density over each cell analytically to initialize and to form the independent exact average. Use the corresponding conservative momentum and energy and select van Leer for the MUSCL order witness. Use pressure slip walls in the separate tangent-flow control. Check interior and the first two layers next to physical boundaries separately. |
+| Smooth moving contact | On a unit line or square, density `1+sin(2*pi*(x-u*t))/8`, pressure 1, velocity `u=1/4`. In 2D take `1+sin(2*pi*(x+y-(u+v)*t))/8` with `u=v=1/4`. Every required 1D and 2D order witness uses exact time-dependent far-field data on all physical sides. Periodic runs are additional controls. Integrate the density over each cell analytically to initialize and to form the independent exact average. Use the corresponding conservative momentum and energy and select van Leer for the MUSCL order witness. Use pressure slip walls in the separate tangent-flow control. Check interior and the first two layers next to physical boundaries separately. |
 | Existing discontinuous inputs | Use the complete tagged F6 moving-shock fixture and the tagged shock-tube and contact initial states at their original gas constants and physical data. Keep the original tagged controls unchanged; use copies of the input fields for F9. Also use a 64-cell pressure/density jump, left `(rho,u,p)=(1,0,1)`, right `(2^-12,0,2^-12)`, jump at 1/2, gamma 1.5. Expose active factors and refusal reasons. |
 | Vortex | Use the frozen F8 vortex centre, strength, gas constant, exact exterior evaluator and ambient exterior policy. Treat refinement and transport as measured. Retain the uniform-state check and the original F8 positive and negative cases. |
 | Tagged regressions | Execute the 59 F6, 44 F7 and 54 F8 installed rows at the applicable integration or release level according to R3. Check native-word equality for preserved selections when step, input and binary64 arithmetic agree. |

@@ -168,20 +168,61 @@ def historical_evidence_keys(root):
         yield (f"{evidence}.f9-stage-v1", "premise-violated", ("wrong-replay-contract",))
 
 
+# Independent contract obligations. The user-facing matrix is checked
+# against this catalog before it can assign a key to an installed check.
+REQUIRED_CONTROLS = {
+    "always": {"realized-transfer", "stage-clock", "changed-trace-word"},
+    "reconstruction:muscl": {"mean-and-face-polynomial", "effective-slope", "insufficient-stencil"},
+    "reconstruction:weno-js5": {"mean-and-face-polynomial", "interior-sample", "bad-moment", "insufficient-stencil"},
+    "correction:epo": {"active-radial-factor", "mean-over-budget"},
+    "correction:check": {"raw-euler-check-refuses", "historic-check-word-parity"},
+    "correction:blend": {"shared-face-factor", "simultaneous-cell-budget"},
+}
+
+REFUSALS = {
+    "F9-REFUSE-LIMITER": {"weno-with-muscl-limiter", "first-order-with-muscl-limiter",
+                          "first-order-with-correction"},
+    "F9-STENCIL": {"periodic-wrap-at-patch", "insufficient-stencil", "missing-moment-witness",
+                   "invalid-affine-chart"},
+    "F9-FACE": {"invalid-wave-domain", "sonic-or-stagnant-open", "nonpositive-reflected-pressure",
+                 "outlet-pressure-in-energy", "changed-coefficient"},
+    "F9-TIME": {"adaptive-step-count", "changed-stage-time", "stage-cfl-exceeded"},
+    "F9-REPLAY": {"wrong-branch", "wrong-binary", "wrong-mesh", "unknown-fallback",
+                   "physical-v2-without-stage-evidence"},
+    "F9-BLEND": {"mismatched-shared-factor", "simultaneous-overdraw"},
+    "F9-RADIAL": {"mean-over-budget", "altered-interior-sample", "altered-coefficient"},
+    "F9-WINDOW": {"historical-window-on-f9-path"},
+}
+
+
+def validate_catalog(matrix):
+    required = {tag: set(row["controls"]) for tag, row in matrix["required"].items()}
+    refused = {claim: set(controls) for claim, controls in matrix["refusals"].items()}
+    if required != REQUIRED_CONTROLS:
+        raise ValueError("coverage rules differ from the independent obligations")
+    if refused != REFUSALS:
+        raise ValueError("refusal controls differ from the independent obligations")
+
+
 def refusal_keys(root):
     schema = (root / "CaseFile/Schema.lean").read_text()
     spellings, = re.findall(r'^def limiters : List String := \[([^]]+)\]', schema, re.M)
-    for scheme, limiter in product(("first-order", "weno-js5"), re.findall(r'"([^"]+)"', spellings)):
-        yield (f"f9-stage-v1.{scheme}.muscl-limiter.{limiter}", "F9-REFUSE-LIMITER")
-    for mode in ("epo", "blend", "check"):
-        for control in ("insufficient-stencil", "unmatched-geometry-moment"):
-            yield (f"f9-stage-v1.{mode}.{control}", "F9-STENCIL")
-    yield ("f9-stage-v1.adaptive.steps", "F9-TIME")
-    yield ("f9-stage-v1.f8-window", "F9-WINDOW")
+    for result, controls in REFUSALS.items():
+        for control in sorted(controls):
+            modes = ("na",)
+            if control in {"weno-with-muscl-limiter", "first-order-with-muscl-limiter"}:
+                modes = re.findall(r'"([^"]+)"', spellings)
+            elif control == "first-order-with-correction":
+                modes = ("epo", "blend", "check")
+            elif control == "physical-v2-without-stage-evidence":
+                modes = ("first-order", "muscl", "weno-js5")
+            for mode in modes:
+                yield (f"f9-stage-v1.{control}.{mode}", result, control)
 
 
 def classified(root, matrix):
     """Expand group obligations using audited axes, independently of coverage rows."""
+    validate_catalog(matrix)
     fields = matrix["key_fields"]
     required = matrix["required"]
     branches = matrix["boundary_contracts"]
@@ -208,16 +249,16 @@ def classified(root, matrix):
         raise ValueError(f"unmatched coverage rules: {set(required) - seen_tags}")
     for key, disposition, controls in historical_evidence_keys(root):
         yield {"id": key, "disposition": disposition, "claims": ["F9-REPLAY"], "controls": controls}
-    for key, claim in refusal_keys(root):
-        yield {"id": key, "disposition": "premise-violated", "claims": [claim], "controls": [key]}
+    for key, claim, control in refusal_keys(root):
+        yield {"id": key, "disposition": "premise-violated", "claims": [claim], "controls": [control]}
 
 
 def coverage_gaps(root, positive_checks, refusal_checks, declared):
     """Compare independently expanded provider obligations to separately supplied sets."""
     expected = proposed_keys(root)
     expected.update(key for key, _, _ in historical_evidence_keys(root))
-    expected.update(key for key, _ in refusal_keys(root))
-    required_refusals = {key for key, _ in refusal_keys(root)}
+    expected.update(key for key, _, _ in refusal_keys(root))
+    required_refusals = {key for key, _, _ in refusal_keys(root)}
     required_refusals.update(key for key, level, _ in historical_evidence_keys(root) if level == "premise-violated")
     return unaccounted(expected, declared, positive_checks | refusal_checks) | {
         "refusal_checks": sorted(required_refusals - refusal_checks)

@@ -96,7 +96,8 @@
   "refusals": {
     "F9-REFUSE-LIMITER": [
       "weno-with-muscl-limiter",
-      "first-order-with-muscl-limiter"
+      "first-order-with-muscl-limiter",
+      "first-order-with-correction"
     ],
     "F9-STENCIL": [
       "periodic-wrap-at-patch",
@@ -120,7 +121,8 @@
       "wrong-branch",
       "wrong-binary",
       "wrong-mesh",
-      "unknown-fallback"
+      "unknown-fallback",
+      "physical-v2-without-stage-evidence"
     ],
     "F9-BLEND": [
       "mismatched-shared-factor",
