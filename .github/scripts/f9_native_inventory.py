@@ -62,13 +62,13 @@ def check_trace(receipt_path, receipt, product, executables):
         raise ValueError(f"{receipt_path}: reported selectors differ from verified trace visits")
 
 
-def native_keys(receipts, product=None):
+def native_coverage(receipts, product=None):
     executables = {}
     if product is not None:
         for dimension in (1, 2):
             with (product / "bin" / f"fv{dimension}d").open("rb") as binary:
                 executables[dimension] = hashlib.file_digest(binary, "sha256").hexdigest()
-    keys = set()
+    keys = {}
     for path in selected_candidate_paths(receipts):
         receipt = json.loads(path.read_bytes())
         if receipt["case"] != path.parent.name:
@@ -82,15 +82,28 @@ def native_keys(receipts, product=None):
                 raise ValueError(f"{path}: malformed {field}")
         if product is not None:
             check_trace(path, receipt, product, executables)
-        keys.update(observed)
+        controls = receipt.get("checked_controls", [])
+        if not isinstance(controls,list) or any(not isinstance(control,str) for control in controls):
+            raise ValueError(f"{path}: invalid list of checked control IDs")
+        for key in observed:
+            keys.setdefault(key,set()).update(controls)
     if not keys:
         raise ValueError("no installed F9 selector receipts")
     return keys
 
 
+def native_keys(receipts, product=None):
+    return set(native_coverage(receipts, product))
+
+
 def report(expected, observed):
     return {"required": len(expected), "observed": len(observed & expected),
             "missing": sorted(expected - observed), "unexpected": sorted(observed - expected)}
+
+
+def missing_controls(expected, observed):
+    return {key: sorted(expected[key] - observed[key])
+            for key in sorted(expected.keys() & observed.keys()) if expected[key] - observed[key]}
 
 
 if __name__ == "__main__":
@@ -101,11 +114,13 @@ if __name__ == "__main__":
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
-    obligation = {row["id"] for row in classified(args.root, json.loads(catalog.read_bytes()))
+    obligation = {row["id"]:set(row["controls"]) for row in classified(args.root, json.loads(catalog.read_bytes()))
                   if row["disposition"] == "adapter-missing"}
     source = args.root / "CFDLean/Exec/FV/Contracts/EulerHO/Options.lean"
     check_active_options(source.read_text(), obligation)
-    coverage = report(obligation, native_keys(args.receipts, args.install))
+    observed = native_coverage(args.receipts, args.install)
+    coverage = report(set(obligation), set(observed))
+    coverage["missing_controls"] = missing_controls(obligation, observed)
     all_refusals = {key for key, _, _ in refusal_keys(args.root)}
     refused_path = args.receipts / "selector-refusals/receipt.json"
     refused = json.loads(refused_path.read_bytes())["refused_selectors"]
@@ -115,5 +130,5 @@ if __name__ == "__main__":
     coverage["refusals"] = report(all_refusals, set(refused))
     print(json.dumps(coverage, indent=2, sort_keys=True))
     unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
-    missing = coverage["missing"] or coverage["refusals"]["missing"]
+    missing = coverage["missing"] or coverage["refusals"]["missing"] or coverage["missing_controls"]
     raise SystemExit(1 if unexpected or (args.require_complete and missing) else 0)

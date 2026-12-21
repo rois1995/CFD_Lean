@@ -192,6 +192,8 @@ def stage(destination, binaries):
     from check_f9_boundary_routes import stage_cases as stage_boundary_cases
     from check_f9_epo import EPO_CASES, stage_cases
     from check_f9_muscl_closure import stage_cases as stage_closure_cases
+    from check_f9_schedule_routes import stage_cases as stage_clock_cases
+    from check_f9_speed_routes import stage_cases as stage_speed_cases
 
     cases = destination / "share" / "cfdlean" / "f9"
     cases.mkdir(parents=True, exist_ok=True)
@@ -209,6 +211,8 @@ def stage(destination, binaries):
     stage_blend_cases(cases)
     stage_boundary_cases(cases)
     stage_closure_cases(cases)
+    stage_clock_cases(cases)
+    stage_speed_cases(cases)
     for _, key in F8_SELECTOR_ROWS:
         config = f8_case(F8_ROWS[key])
         config["evidence"] = "certified"
@@ -231,15 +235,21 @@ def check_f8_selectors(install, target):
 def check_install(install, target):
     from check_f9_blend import check_install as check_blend
     from check_f9_boundary_routes import check_install as check_boundaries, check_refused_selectors
+    from check_f9_boundary_routes import check_legacy_shapes
     from check_f9_epo import check_install as check_epo
     from check_f9_muscl_closure import check_install as check_closure
+    from check_f9_schedule_routes import check_install as check_clocks
+    from check_f9_speed_routes import check_install as check_speeds
 
     check_f8_selectors(install, target)
     check_epo(install, target)
     check_blend(install, target)
     check_boundaries(install, target)
+    check_legacy_shapes(install, target / "legacy-shapes")
     check_refused_selectors(install, target / "selector-refusals")
     check_closure(install, target)
+    check_clocks(install, target)
+    check_speeds(install, target)
     window = target / "mobile-shock-1d"
     legacy_case = install / "share" / "cfdlean" / "f9" / "mobile-shock-1d.json"
     changed = json.loads(legacy_case.read_bytes())
@@ -335,7 +345,10 @@ def check_install(install, target):
             rejected = run(invalid, "--output", work / "duplicate", status=2)
             assert rejected["reason"] == "duplicate-boundary-incidence"
 
-        receipt.update({"wall_seconds": monotonic() - start,
+        checked = ["realized-transfer", "stage-clock", "changed-trace-word"]
+        if config["scheme"]["reconstruction"] == "weno-js5":
+            checked.append("interior-sample")
+        receipt.update({"wall_seconds": monotonic() - start, "checked_controls": checked,
                         "executed_selectors": executed_keys(config, report, decoded),
                         "trace_sha256": digest_path(trace), "case_sha256": digest_path(case),
                         "executable_sha256": digest_path(binary), "case": key})

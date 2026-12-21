@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from f9_native_inventory import check_active_options, native_keys, report
+from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys, report
 
 
 class NativeInventory(unittest.TestCase):
@@ -31,6 +31,10 @@ class NativeInventory(unittest.TestCase):
             observed = native_keys(root)
             self.assertEqual(report({executed, missing}, observed),
                              {"required": 2, "observed": 1, "missing": [missing], "unexpected": []})
+            controls = native_coverage(root)
+            self.assertEqual(missing_controls({executed: {"stage-clock"}}, controls), {executed:["stage-clock"]})
+            (row / "receipt.json").write_text(json.dumps(receipt | {"checked_controls":["stage-clock"]}))
+            self.assertEqual(missing_controls({executed: {"stage-clock"}}, native_coverage(root)), {})
             (row / "receipt.json").unlink()
             with self.assertRaisesRegex(ValueError, "missing installed selection receipt"):
                 native_keys(root)

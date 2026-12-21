@@ -125,6 +125,8 @@ jobs:
             ${{ runner.temp }}/f9-receipts/**/receipt.json
             ${{ runner.temp }}/f9-receipts/selector-refusals/*.json
             ${{ runner.temp }}/f9-receipts/muscl-closure-refusals/*.json
+            ${{ runner.temp }}/f9-receipts/speed-domain-refusals/*.json
+            ${{ runner.temp }}/f9-receipts/legacy-shapes/**/*.json
             ${{ runner.temp }}/f9-product/share/cfdlean/f9/*.json
             ${{ runner.temp }}/f9-receipts/spatial/overlap-*.json
             ${{ runner.temp }}/f9-receipts/**/f9-trace.json

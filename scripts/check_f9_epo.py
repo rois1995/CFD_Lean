@@ -208,8 +208,13 @@ def check_install(install, target):
             trace.write_bytes(canonical(changed))
             assert run(case, "--f9-verify", directory, status=2)["reason"] == "f9-stage-ledger-mismatch"
             trace.write_bytes(canonical(report))
+        checked = ["active-radial-factor"] if any(0 < factor < 1 for factor in factors) else []
+        if name == "f9-epo-outlet-equality":
+            checked.append("mean-over-budget")
+        if name == "f9-epo-periodic-line":
+            checked.append("changed-trace-word")
         (work / "receipt.json").write_bytes(canonical({
             "case": name, "trace_sha256": report["trace_sha256"], "case_sha256": digest_path(case),
-            "executed_selectors": executed_keys(config, report, decoded),
+            "executed_selectors": executed_keys(config, report, decoded), "checked_controls": checked,
             "executable_sha256": digest_path(binary), "radial_factors": len(factors),
         }))

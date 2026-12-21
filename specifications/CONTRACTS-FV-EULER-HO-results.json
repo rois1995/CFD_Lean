@@ -112,7 +112,7 @@
       "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
       "source": "EPO Thm. 7.2; F8-COMPONENTS and F8-ENTROPY",
       "reuses": "runTableau; ssprk2Tableau; StageSafety",
-      "open_obligation": "Installed FE, SSPRK2 and SSPRK3 controls have native clocks. Retry and adaptive schedule coverage across applicable physical selectors remains open.",
+      "open_obligation": "Both high-order methods and dimensions exercised all three tableaux and all four time policies with independently checked exterior sampling and mutation. The full composition matrix and 8\u00d78 equal-time refinement remain open.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.signedTableau_state",
         "CFDLean.Exec.FV.Contracts.EulerHO.ssprk_signed_balance"
@@ -251,7 +251,7 @@
       "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
       "source": "LIU observation 3.25 and Table 2; EPO Thm. 7.2",
       "reuses": "Installed acceptance harnesses",
-      "open_obligation": "The 1D EPO witnesses passed. The strict 1D blend witnesses failed. The complete 2D smooth and equal-time campaign remains open.",
+      "open_obligation": "The EPO line and 2D smooth four-grid spatial witnesses pass both methods. Strict 1D blend witnesses fail the frozen order and transfer-activity conditions. The 8\u00d78 equal-time comparison and the full 2D strict-blend refinement remain open.",
       "declarations": [],
       "principles": [
         6,
@@ -279,7 +279,7 @@
       "claim": "A limiter on MUSCL slopes cannot be selected as a WENO nonlinear weight. First order also refuses an explicit epo, blend or check.",
       "source": "CaseFile.Schema.decodeScheme",
       "reuses": "decodeScheme",
-      "open_obligation": "The decoder guards the invalid pair. Installed denial and preserved alias cases remain to be reconciled with all independently enumerated refusal keys.",
+      "open_obligation": "All 17 limiter and first-order correction refusal keys were observed on both drivers. Other explicit catalogue refusals and legacy parities still need reconciliation in the full matrix.",
       "declarations": [],
       "principles": [
         6,

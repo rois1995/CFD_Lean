@@ -25,6 +25,10 @@ boundary. The slope uses the finest three resolved levels.
 
 The blend fails the frozen interior and boundary order criteria and
 the requirement to change more than 90 percent of interior transfers.
+The independently frozen bounded MUSCL closure was retested on all
+four line grids. EPO kept an interior slope of 2.020543 and had a
+boundary slope of 2.011343. The strict MUSCL blend still had slopes
+1.047324 and 0.050661 and changed 0/127 interior transfers.
 The independent tangent calculation and the replayable counterexample
 are recorded in [the strict budget obstruction](FV-Euler-HO-Blend-Obstruction.md).
 
@@ -80,13 +84,35 @@ grid. Replacing the physical boundary flux by the analytic integrated
 mass transfer in a diagnostic still left an approximately first-order
 second-layer error. The auxiliary-closure experiment keeps the actual
 boundary sampling fixed and isolates the difference between degree-one
-and degree-two continuation. The amended closure remains subject to
-independent freeze and installed verification. The 128² WENO replay
-campaign is still in progress.
+and degree-two continuation. After independent freeze, the shared quadratic auxiliary
+continuation was installed and the same 2D MUSCL inputs were rerun
+with EPO. Its measured slopes were 1.904731 interior and 1.748229
+in the first two layers, with every interior transfer active at
+128². Capture and replay verified the active 128² visit. The
+outermost-layer asymptotic limitation remains documented in the
+closure contract. The 128² WENO capture took 923.84 seconds for 264,119,867
+bytes. Replay took 989.14 seconds with a cgroup peak of 3,253,788,672
+bytes and returned verified. The observed four-grid WENO slopes
+were 5.059970 interior and 4.457219 boundary, with every interior
+transfer active on the finest grid.
 
-The first SSPRK3 2D EPO MUSCL control with 32 steps reached time 1/8
-and replayed. The 64-step control exhausted the ordinary report limit
-at step 50. The equal-time two-step-size comparison remains open.
+The first SSPRK3 2D EPO MUSCL and strict MUSCL blend controls with
+32 steps reached time 1/8 and replayed. Their 64-step refinements
+exhausted the ordinary report limit at steps 50 and 41 respectively.
+EPO WENO-JS5 and strict WENO blend exhausted the limit at steps 20
+and 28 of their requested 32 steps. Later halvings following those
+resource failures were not attempted in that ordinary report.
+The 8×8 equal-time obligation remains open. On the separate
+5×5 graded diagnostic, EPO MUSCL at 32 and 64 steps captured and
+replayed, with a final-state pair difference of 1.418e-5 against
+one tenth of the measured spatial scale, 0.0034899.
+The supplementary result cannot discharge the old-chart obligation.
+
+The older strict 2D MUSCL blend profile captured and replayed at
+32² and 64². Its 128² execution was excluded by the frozen
+allocation rule. Projected capture and replay were 3324.50 and
+3533.37 seconds, respectively, above the 3240-second allocation
+threshold. The failed forecast is a resource result.
 
 ## Physical branches and refusal controls
 
@@ -108,9 +134,30 @@ inventory expands expected obligations from the source separately.
 The cumulative branch requires complete receipt coverage. The
 15 original staged cases exercised 32 of 61,872 conditional adapter
 obligations. Including the 24 physical branch controls brings the
-observed positive tuple count to 107. The installed limiter and
+observed positive tuple count to 107. The bounded MUSCL auxiliary oracle
+and the 48 additional clock cases together bring the observed count to
+179. The clock oracle covers both dimensions and methods
+with FE, SSPRK2 and SSPRK3 over prescribed steps, CFL-fixed step
+count or final time, and adaptive final time. It checks each evaluated
+far-field sample against the input at its actual stage clock.
+A mutated, rehashed stage clock is refused. The three explicit F7
+speed policies are distinct on non-contact reconstructed pairs in each
+dimension. The independent face oracle recalculates the integrated
+transfer, the cell CFL contribution and the signed bound using the
+speed actually used. It checks refusal at gamma 7/4 on the
+wave-bound and greedy routes. The legacy speed is included for each
+geometry and reconstruction. The installed limiter and
 first-order correction guards cover 17 of the 43 explicit F9
 refusal keys on both drivers. Neither set fills the full matrix.
+
+The historical indexed first-order triangle is bitwise identical to
+the archived mesh, diagnostics and solution snapshots. The single
+nonaffine trapezoid retains its constant Euler state through the
+historical copy-owner route. The explicit F9 stage requests on
+these shapes refuse at the applicable checked geometry guard.
+The checked F9 stage adapter still requires a quadrilateral chart
+capability in these cases. No native F9 receipt is counted for
+the first-order refusal.
 
 The tagged moving-shock inputs and the near-vacuum pressure jump
 are retained as attempted runs. They can refuse a mean entropy

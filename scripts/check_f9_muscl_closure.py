@@ -6,6 +6,7 @@ import json
 import math
 from fractions import Fraction as Q
 from functools import partial
+from itertools import product
 from time import monotonic
 
 from check_f8_installed import fields, indexed_mesh, line_mesh, patch
@@ -15,8 +16,9 @@ from f9_executed_keys import executed_keys
 
 LIMITERS = ("none", "minmod", "mc", "superbee", "vanleer", "vanalbada", "barth-jespersen")
 GEOMETRIES = ("line", "graded-square", "mixed-sheared")
-CONTROL_ROWS = [(geometry, limiter, None) for geometry in GEOMETRIES for limiter in LIMITERS]
-CONTROL_ROWS += [("graded-square", "vanleer", mode) for mode in ("check", "epo", "blend", "copy-owner")]
+CONTROL_ROWS = tuple(product(GEOMETRIES,LIMITERS,(None,"check","epo","blend"))) + (
+    ("graded-square","vanleer","copy-owner"),
+)
 
 
 def moment(left, right, degree):
@@ -224,7 +226,9 @@ def check_install(install, target):
         original = native.read_bytes()
         trace = json.loads(original)
         check_closure(trace["run"])
+        checked = ["mean-and-face-polynomial"]
         if geometry == "line" and limiter == "vanleer" and not mode:
+            checked.append("changed-trace-word")
             mutant = copy.deepcopy(trace)
             mutant["run"]["muscl_closure"][0]["right"]["moment_weights"][0] = "0"
             mutant["trace_sha256"] = hashlib.sha256(canonical(mutant["run"])).hexdigest()
@@ -242,7 +246,8 @@ def check_install(install, target):
                 native.write_bytes(original)
         receipt = {"case":name,"case_sha256":digest_path(case),"executable_sha256":digest_path(binary),
                    "trace_sha256":trace["trace_sha256"],"status":"verified",
-                   "executed_selectors":executed_keys(json.loads(case.read_bytes()),trace,decoded)}
+                   "executed_selectors":executed_keys(json.loads(case.read_bytes()),trace,decoded),
+                   "checked_controls":checked}
         (work/"receipt.json").write_bytes(canonical(receipt))
 
     refused = target/"muscl-closure-refusals"

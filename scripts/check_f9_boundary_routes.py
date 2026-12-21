@@ -1,8 +1,10 @@
 """Check the realized physical branches on short installed F9 correction routes."""
 
+import csv
 import hashlib
 import json
 import re
+import subprocess
 from fractions import Fraction
 from functools import partial
 from itertools import product
@@ -87,10 +89,61 @@ def case_for(dimension, regime, correction, method="muscl"):
     }
 
 
+def legacy_shape_cases():
+    triangle = json.loads((ROOT/"cases/fixed-euler-triangles.json").read_bytes())
+    trapezoid = dict(triangle)
+    trapezoid["description"] = "One nonaffine copy-owner trapezoid on the historical Euler route."
+    trapezoid["mesh"] = {"kind": "indexed-2d",
+        "cells":[{"volume":7/8,"vertices":[[0,0],[1,0],[.75,1],[0,1]]}],
+        "faces":[], "boundaries":[{"owner":0,"area":area} for area in ((0,-1),(1,1/4),(0,3/4),(-1,0))]}
+    trapezoid["initial_condition"] = {"values":triangle["initial_condition"]["values"][:1]}
+    trapezoid["time"] = triangle["time"] | {"dt":1/4096}
+    return {"triangle":triangle,"trapezoid":trapezoid}
+
+
+def check_legacy_shapes(install, target):
+    binary = install/"bin/fv2d"
+    baselines = json.loads((ROOT/"benchmarks/fv2d/indexed-case-output-baseline.json").read_bytes())
+    for name in legacy_shape_cases():
+        case = install/"share/cfdlean/f9"/f"legacy-shape-{name}.json"
+        work = target/name
+        work.mkdir(parents=True)
+        output = work/"historical"
+        subprocess.run([str(binary),"--case",str(case),"--output",str(output)], cwd=work, check=True,
+                       capture_output=True, timeout=600)
+        if name == "triangle":
+            for relative, expected in baselines["runs"]["euler-triangles"].items():
+                if relative != "manifest_without_arguments":
+                    assert digest_path(output/relative) == expected
+        else:
+            states = []
+            for label in (0,1):
+                with (output/"snapshots"/f"solution_{label:06d}.csv").open() as stream:
+                    row, = csv.DictReader(stream)
+                states.append(tuple(row[key] for key in ("density","x_momentum_density",
+                                                         "y_momentum_density","total_energy_density")))
+            assert states[0] == states[1]
+        configuration = json.loads(case.read_bytes())
+        configuration["evidence"] = {"kind":"f9-stage-v1"}
+        refused = {}
+        for method in ("first-order","muscl","weno-js5"):
+            configuration["scheme"]["reconstruction"] = method
+            invalid = work/f"{method}.json"
+            invalid.write_bytes(canonical(configuration))
+            record = invoke(binary,work,invalid,"--output",work/"f9-request",status=2)
+            assert record["reason"] == ("shape" if name == "triangle" else "invalid-boundary-cell")
+            assert not (work/"f9-request/f9-trace.json").exists()
+            refused[method] = record
+        receipt = {"historical":"passed","f9_stage_requests":refused,"executable_sha256":digest_path(binary)}
+        (work/"receipt.json").write_bytes(canonical(receipt))
+
+
 def stage_cases(cases):
     for row in ROWS:
         case = cases / f"{fixture_name(*row)}.json"
         case.write_bytes(canonical(case_for(*row)))
+    for name, config in legacy_shape_cases().items():
+        (cases/f"legacy-shape-{name}.json").write_bytes(canonical(config))
 
 
 def check_transfers(config, stage):
