@@ -780,9 +780,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 22378,
+    "roots": 22381,
     "unsafe_reached": [],
-    "visited": 88640
+    "visited": 88643
   },
   "source_modules": {
     "CFDLean": {
@@ -1603,7 +1603,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTableau.lean",
-      "sha256": "6baab2fb80f11a6dcd2d7d4d6bf099817b073ee97c6a2d058b4bec2d535ca77d"
+      "sha256": "5efb7650b768d494b1d0c9a8a3b54dae5578d417891733978507c25b6689832a"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendTrial.lean",
@@ -223639,6 +223639,92 @@
       "type": "(motive : String \u2192 Sort u_1) \u2192\n  (kind : String) \u2192 (Unit \u2192 motive \"forward\") \u2192 (Unit \u2192 motive \"blend\") \u2192 ((x : String) \u2192 motive x) \u2192 motive kind",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.toAdd",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal",
+      "raw_type": null,
+      "root": true,
+      "type": "{p : \u2115} \u2192\n  Json \u2192\n    Json \u2192 Json \u2192 Json \u2192 Json \u2192 CFDLean.Exec.E1.Interval.Eval p \u2192 CFDLean.Exec.E1.Interval.Eval p \u2192 Except String Json",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Contracts.EulerHO.correctPhysicalSamples": {
       "axioms": [
         "propext",
@@ -235335,6 +235421,7 @@
         "CFDLean.Exec.FV.Contracts.EulerBoundary.Patch",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal.match_1",
         "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.enclosure",
+        "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal",
         "CFDLean.Exec.FV.ShuOsherTableau",
         "CFDLean.Exec.E1.ratScalar",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._proof_1",
@@ -235365,61 +235452,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_4": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_4",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_5": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
-      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal._closed_5",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -235515,6 +235547,36 @@
       "raw_type": null,
       "root": true,
       "type": "(p : \u2115) \u2192\n  (motive : Option (CFDLean.Exec.E1.Interval.Eval p) \u2192 Sort u_1) \u2192\n    (x : Option (CFDLean.Exec.E1.Interval.Eval p)) \u2192\n      ((value : CFDLean.Exec.E1.Interval.Eval p) \u2192 motive (some value)) \u2192\n        ((x : Option (CFDLean.Exec.E1.Interval.Eval p)) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit.match_1",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound",
+      "raw_type": "\u2200 {p : Nat} (weights allowed paired direct components : Json) (allowance defect : CFDLean.Exec.E1.Interval.Eval p)\n  (a d residual : Real),\n  LE.le residual (HAdd.hAdd a d) \u2192\n    allowance.Fits a \u2192\n      defect.Fits d \u2192\n        \u2200 (record : Json),\n          Eq\n              (CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal weights allowed paired direct\n                components allowance defect)\n              (Except.ok record) \u2192\n            Exists fun box =>\n              And\n                (Eq (record.getObjVal? \"entropy_upper_bound\")\n                  (Except.ok (CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson (some p) (some box))))\n                (LE.le residual box.hi.cast)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (weights allowed paired direct components : Json) (allowance defect : CFDLean.Exec.E1.Interval.Eval p)\n  (a d residual : \u211d),\n  residual \u2264 a + d \u2192\n    allowance.Fits a \u2192\n      defect.Fits d \u2192\n        \u2200 (record : Json),\n          CFDLean.Exec.FV.Contracts.EulerHO.completeReconstructionStepTotal weights allowed paired direct components\n                allowance defect =\n              Except.ok record \u2192\n            \u2203 box,\n              record.getObjVal? \"entropy_upper_bound\" =\n                  Except.ok (CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson (some p) (some box)) \u2227\n                residual \u2264 \u2191box.hi",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound": {
@@ -658662,6 +658724,30 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit.match_1",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "name": "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit.eq_1",
+      "raw_type": "\u2200 {p : Nat} (value : CFDLean.Exec.E1.Interval.Eval p) (identity : Option String),\n  Eq (CFDLean.Exec.FV.Contracts.EulerHO.emit\u271d value identity)\n    (CFDLean.Exec.FV.Contracts.EulerHO.emit.match_1\u271d (fun x => Except String Json) value.result\n      (fun a => Except.error \"interval-inconclusive-reconstruction-tableau\") fun bound =>\n      Except.ok (CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson (some p) (some bound) identity))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (value : CFDLean.Exec.E1.Interval.Eval p) (identity : Option String),\n  CFDLean.Exec.FV.Contracts.EulerHO.emit\u271d value identity =\n    match value.result with\n    | Except.error a => Except.error \"interval-inconclusive-reconstruction-tableau\"\n    | Except.ok bound => Except.ok (CFDLean.Exec.FV.Contracts.EulerHO.blendIntervalJson (some p) (some bound) identity)",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau.0.CFDLean.Exec.FV.Contracts.EulerHO.emit.match_1": {
       "axioms": [],
       "direct": [
@@ -711727,17 +711813,6 @@
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal.spec_3._lam_2._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
-      "name": "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepTotal.spec_3._lam_2._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.CFDLean.Exec.FV.Contracts.EulerHO.runScheduled.spec_1": {
       "axioms": [],
       "direct": [],
@@ -729013,7 +729088,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1270,
+  "catalog_entries": 1271,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
     "CFDLean.Exec.FV1D.burgers_stepArray_refines",
@@ -729607,5 +729682,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1270
+  "raw_types_checked": 1271
 }

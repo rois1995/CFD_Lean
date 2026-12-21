@@ -278,7 +278,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "6272770f4738a8e99aff14a782a0f61e9da57e21eb8a4dc2aa50d08ce908f307"
+RAW_TYPES_SHA256 = "501955346218d866c4aa45ca4aade6f32f7ae3a8073b9751d6c5fb33fe4890c7"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2516,6 +2516,7 @@ F9_AMENDMENT_BINDINGS = {
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionCombinationWeights_exact",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPatchAddition_sound",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound",
     ),
     "F9-BLEND-RECON-NATIVE": (
         "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding",

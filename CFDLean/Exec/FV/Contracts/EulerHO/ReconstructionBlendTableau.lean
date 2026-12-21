@@ -184,6 +184,41 @@ theorem reconstructionStepUpper_sound {p : Nat} (allowance defect : Eval p)
   rw [Eval.Fits, reported] at fit
   exact budget.trans fit.2
 
+def completeReconstructionStepTotal {p : Nat}
+    (weights allowed paired direct components : Json)
+    (allowance defect : Eval p) : Except String Json := do
+  return Json.mkObj [("weights", weights), ("allowance", allowed),
+    ("paired_patch_entropy", paired), ("direct_numerical_charge", direct),
+    ("component_residual", components), ("combination_entropy_defect", ← emit defect),
+    ("entropy_upper_bound", ← emit (allowance + defect))]
+
+/-- The completed native record contains the certified endpoint of the same
+two interval accumulators that account for reconstruction and rounding. -/
+theorem reconstructionStepUpperJson_sound {p : Nat}
+    (weights allowed paired direct components : Json)
+    (allowance defect : Eval p) (a d residual : ℝ)
+    (budget : residual ≤ a + d) (allowanceFit : allowance.Fits a) (defectFit : defect.Fits d)
+    (record : Json)
+    (emitted : completeReconstructionStepTotal weights allowed paired direct components
+      allowance defect = .ok record) :
+    ∃ box : E1.Interval.Dyadic,
+      record.getObjVal? "entropy_upper_bound" = .ok (blendIntervalJson (some p) (some box)) ∧
+        residual ≤ (box.hi : ℝ) := by
+  unfold completeReconstructionStepTotal at emitted
+  generalize he : emit defect = ed at emitted
+  cases ed with
+  | error e =>
+    change Except.error e = Except.ok record at emitted
+    cases emitted
+  | ok value =>
+    cases h : (allowance + defect).result with
+    | error e => simp [emit, h, bind, Except.bind] at emitted
+    | ok box =>
+      simp [emit, h, bind, Except.bind, pure, Except.pure] at emitted
+      subst record
+      exact ⟨box, rfl, reconstructionStepUpper_sound allowance defect a d residual budget
+        allowanceFit defectFit box h⟩
+
 def reconstructionStepTotal (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
     (step : ℚ) (rows : Array Json) (components : Json) : Except String Json := do
   let p := 160
@@ -227,10 +262,11 @@ def reconstructionStepTotal (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
   let byPatch (values : Array (Eval p)) := (List.finRange c.patches.size).toArray.mapM fun i => do
     let some value := values[i.val]? | throw "blend-reconstruction-patch-count"
     return Json.mkObj [("patch", toJson c.patches[i].name), ("interval", ← emit value)]
-  return Json.mkObj [("weights", toJson (fe.filter (0 < ·) |>.map rationalString)),
-    ("allowance", ← emit allowance), ("paired_patch_entropy", .arr (← byPatch paired)),
-    ("direct_numerical_charge", .arr (← byPatch direct)),
-    ("component_residual", ← components.getObjVal? "signed_component_defect"),
-    ("combination_entropy_defect", ← emit defect), ("entropy_upper_bound", ← emit (allowance + defect))]
+  let allowed ← emit allowance
+  let pairedRows ← byPatch paired
+  let directRows ← byPatch direct
+  let residual ← components.getObjVal? "signed_component_defect"
+  completeReconstructionStepTotal (toJson (fe.filter (0 < ·) |>.map rationalString))
+    allowed (.arr pairedRows) (.arr directRows) residual allowance defect
 
 end CFDLean.Exec.FV.Contracts.EulerHO

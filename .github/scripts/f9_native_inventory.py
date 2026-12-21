@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from f9_baseline_inventory import classified, periodic_line_provider_gaps, refusal_keys
+from f9_baseline_inventory import classified, periodic_line_provider_gaps, periodic_line_provider_profiles, refusal_keys
 
 
 def active_options(source):
@@ -107,15 +107,19 @@ def line_provider_coverage(root, receipts, install):
     executable = digest_path(install/"bin/fv1d")
     negatives = json.loads((directory/"producer-controls.json").read_bytes())
     assert negatives["executable_sha256"] == executable
-    assert set(negatives["controls"]) == INVALID_GRADING.keys() | {"cross-provider"}
-    for kind, row in negatives["controls"].items():
+    profiles = periodic_line_provider_profiles(root)
+    assert set(negatives["controls"]) == {
+        f"{kind}.{profile}" for kind in INVALID_GRADING.keys() | {"cross-provider"} for profile in profiles}
+    for control, row in negatives["controls"].items():
+        kind, profile = control.split(".",1)
         if kind == "cross-provider":
-            path = paths/"f9-line-provider-periodic-line-equal-widths.map.first-order.f9-stage-v1.json"
+            path = paths/f"f9-line-provider-periodic-line-equal-widths.map.first-order.{profile}.json"
             reason = "case-mismatch"
         else:
             grading, reason = INVALID_GRADING[kind]
-            path = directory/f"invalid-{kind}.json"
-            assert json.loads(path.read_bytes())["mesh"]["grading"] == grading
+            path = directory/f"invalid-{control}.json"
+            config = json.loads(path.read_bytes())
+            assert config["mesh"]["grading"] == grading and config["evidence"]["kind"] == profile
         assert row["case_sha256"] == digest_path(path)
         assert row["result"]["exit"] == 2 and row["result"]["status"] == "refused"
         assert row["result"]["reason"].startswith(reason)
@@ -129,7 +133,14 @@ def line_provider_coverage(root, receipts, install):
                 row["replay"]["exit"],row["replay"]["status"]) == (0,"complete",0,"verified")
         for field, value in (("case_sha256",digest_path(case)),("executable_sha256",executable)):
             assert row[field] == trace["run"][field] == value
-        assert all(row[field] == value for field,value in inspect_line_provider(key,config,trace).items())
+        profile = config["evidence"]["kind"]
+        assert row["capture"]["kind"] == row["replay"]["kind"] == profile
+        ordinary, expanded = None, None
+        if profile == profiles[1]:
+            base = key.rsplit(".",1)[0]+"."+profiles[0]
+            ordinary = json.loads((directory/base/"f9-trace.json").read_bytes())
+            expanded = json.loads((directory/key/"f9-expanded-step.json").read_bytes())
+        assert all(row[field] == value for field,value in inspect_line_provider(key,config,trace,ordinary,expanded).items())
         observed.add(key)
     return periodic_line_provider_gaps(root,set(declared),observed)
 

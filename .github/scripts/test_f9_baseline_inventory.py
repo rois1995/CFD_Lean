@@ -96,9 +96,10 @@ class PhysicalSelectorInventory(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         matrix = json.loads((root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json").read_text())
         expected = periodic_line_provider_keys(root)
-        omitted = "periodic-line-graded.map.muscl.f9-stage-v1"
+        self.assertEqual(len(expected), 42)
+        self.assertIn("periodic-line-graded.map.muscl.f9-stage-v1", expected)
+        omitted = "periodic-line-graded.map.muscl.f9-stage-compact-v1"
         self.assertIn(omitted, expected)
-        self.assertEqual(len(expected), 21)
         self.assertEqual(periodic_line_provider_gaps(root, expected, expected), {})
         retained = expected - {omitted}
         self.assertEqual(periodic_line_provider_gaps(root, retained, retained),

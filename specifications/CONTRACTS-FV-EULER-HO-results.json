@@ -597,7 +597,8 @@
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionFEWeights_exact",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionCombinationWeights_exact",
         "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPatchAddition_sound",
-        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound"
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound"
       ],
       "planned_declarations": [],
       "route": [

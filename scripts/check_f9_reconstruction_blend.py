@@ -101,6 +101,18 @@ def cell_check(gamma, stage, receipt):
     return means, after
 
 
+def comparator_cell(label, row):
+    residual = row["budget_residual"]
+    zero = residual["identity_id"]
+    precision = residual["precision_bits"]
+    allowance = row["allowance"]
+    if zero is None:
+        allowance = allowance | {"identity_id":None,"precision_bits":precision,"witness":"outward-interval"}
+    return {key:row[key] for key in ("cell","density","pressure","unbudgeted_residual","budget_residual")} | {
+        "stage_label":label,"allowance":allowance,"reason":None,
+        "witness":{"kind":residual["witness"],"precision_bits":precision,"identity_id":zero}}
+
+
 def check_trial_prefix(visit):
     faces = [row for kind in ("interior", "boundary") for row in visit[kind]]
     positions = {(kind, row["face"]): offset
@@ -108,6 +120,7 @@ def check_trial_prefix(visit):
                  for offset, row in enumerate(visit[kind],shift)}
     final = [Fraction(row["factor"]) for row in faces]
     trials = visit["trials"]
+    accepted_rows = {row["cell"]:row for row in visit["cells"]}
     if visit["selection_reason"] == "high-unavailable":
         assert not trials and not any(final) and visit["failure"]
         return
@@ -145,6 +158,21 @@ def check_trial_prefix(visit):
             assert comparison["location"] == {"cell": row["cell"]}
             assert row["stage_label"] == comparison["label"]
             assert (row["reason"] is None) == (trial["status"] == "passed")
+            if trial["scope"] == "all-high":
+                cells = sorted(accepted_rows)
+            else:
+                face = faces[index]
+                cells = [face["owner"]["cell"]]
+                if trial["face"]["location"] == "interior":
+                    cells.append(face["neighbor"]["cell"])
+                cells.sort()
+            assert row["cell"] in cells
+            if len(cells)==1 or (row["reason"] is not None and row["cell"]==cells[0]):
+                assert comparison["cells_sha256"] == sha256(canonical([row])).hexdigest()
+            elif row["reason"] is None and final == values:
+                rows = [comparator_cell(comparison["label"],accepted_rows[i]) for i in cells]
+                assert row in rows
+                assert comparison["cells_sha256"] == sha256(canonical(rows)).hexdigest()
     if trials[0]["status"] == "passed":
         assert len(trials) == 1 and final == [Fraction(1)]*len(faces)
     else:
@@ -329,6 +357,28 @@ def check_low_seed(gamma, means, stage, visit, run):
         check_weak_mean_bounds(row["weak_mean_residual"],weak_value,final == mean,weak_symbolic[i])
 
 
+def check_stage_rates(case, step, stage, visit, mesh):
+    rates = [0.0]*len(mesh["volumes"])
+    for kind in ("interior","boundary"):
+        for face,applied in zip(visit[kind],stage[kind],strict=True):
+            endpoints = []
+            for name in ("low","high"):
+                branch = face[name]
+                if branch["status"] == "available":
+                    rate = max(decoded(node["rate_word"]) for node in branch["node_records"])
+                    assert decoded(branch["rate_word"]) == rate, "integrated reconstruction endpoint rate"
+                    endpoints.append(rate)
+            accepted = max(endpoints)
+            assert accepted == decoded(applied["rate_word"]) == decoded(face["accepted_rate_word"]), (
+                "applied reconstruction face rate")
+            rates[face["owner"]["cell"]] += accepted
+            if kind=="interior":
+                rates[face["neighbor"]["cell"]] += accepted
+    checked = [q/(2*decoded(v)) for q,v in zip(rates,mesh["volumes"],strict=True)]
+    assert checked == list(map(decoded,stage["cell_rate_words"])), "assembled reconstruction cell rates"
+    assert decoded(step["dt_word"])*max(checked) <= case["time"].get("cfl_max",1), "checked actual stage CFL"
+
+
 def stage_check(case, step, stage, run):
     mesh = run["mesh"]
     visit = stage["reconstruction_blend"]
@@ -338,9 +388,10 @@ def stage_check(case, step, stage, run):
     assert gamma == Fraction(case["model"]["gamma"])
     means, after = cell_check(gamma, stage, visit)
     check_trial_prefix(visit)
+    check_stage_rates(case,step,stage,visit,mesh)
     check_low_seed(gamma,means,stage,visit,run)
     outgoing = [(Fraction(0), Fraction(0)) for _ in means]
-    patch_bounds = {}
+    patch_bounds, direct_bounds = {}, {}
     seen = set()
     for group in ("interior", "boundary"):
         for face, applied in zip(visit[group], stage[group], strict=True):
@@ -380,7 +431,11 @@ def stage_check(case, step, stage, run):
                 before = patch_bounds.get(patch, (0, 0))
                 patch_bounds[patch] = before[0]+lo, before[1]+hi
                 direct = face["direct_charge"]
+                old_direct = direct_bounds.get(patch,(0,0))
+                direct_bounds[patch] = old_direct
                 if direct is not None:
+                    d0,d1 = bound(direct)
+                    direct_bounds[patch] = (old_direct[0]+d0,old_direct[1]+d1)
                     u = means[face["owner"]["cell"]]
                     area = tuple(Fraction(decoded(w)) for w in face["area_words"])
                     flux = state(face["applied_transfer_words"])
@@ -398,10 +453,13 @@ def stage_check(case, step, stage, run):
         interval = (increment+dec(h*lo/mass), increment+dec(h*hi/mass))
         recorded = tuple(map(dec, bound(row["unbudgeted_residual"])))
         assert max(recorded[0],interval[0]) <= min(recorded[1],interval[1])+Decimal("1e-360")
+    patch_names = [p["patch"] for p in visit["patches"]]
+    assert len(set(patch_names)) == len(patch_names) and set(patch_bounds) <= set(patch_names)
     for patch in visit["patches"]:
-        lo, hi = patch_bounds[patch["patch"]]
-        a, b = bound(patch["paired_entropy"])
-        assert a <= lo <= hi <= b
+        for key,by_name in (("paired_entropy",patch_bounds),("direct_charge",direct_bounds)):
+            lo,hi = by_name.get(patch["patch"],(0,0))
+            a,b = bound(patch[key])
+            assert a <= lo <= hi <= b
 
 
 def high_transfer_visits(trace):
@@ -446,6 +504,59 @@ def check_weak_seed_trace(case, run):
                     check_low_seed(gamma,means,stage,visit,run)
 
 
+def check_step_total(integrator,step,run):
+    forward,combinations = {
+        "fe":({0:1},{}),
+        "ssprk2":({0:Fraction(1,2),1:Fraction(1,2)},{2:1}),
+        "ssprk3":({0:Fraction(1,6),1:Fraction(1,6),3:Fraction(2,3)},{2:Fraction(2,3),4:1}),
+    }[integrator]
+    zero = (0,0)
+    allowance,defect = zero,zero
+    paired,direct = {},{}
+    volumes = list(map(Fraction,run["reference_volumes"]))
+    dt = Fraction(decoded(step["dt_word"]))
+    seen_forward,seen_combination = [],[]
+
+    def weighted(total,coefficient,row):
+        lo,hi = bound(row)
+        return total[0]+coefficient*lo,total[1]+coefficient*hi
+
+    def covers(expected,row):
+        a,b = bound(row)
+        assert a <= expected[0] <= expected[1] <= b, "completed reconstruction entropy ledger"
+
+    for visit in step["stages"]:
+        label = visit["label"]
+        if visit["kind"] == "forward":
+            weight = forward[label]
+            seen_forward.append(label)
+            receipt = visit["reconstruction_blend"]
+            for v,cell in zip(volumes,receipt["cells"],strict=True):
+                allowance = weighted(allowance,weight*v,cell["allowance"])
+            for p in receipt["patches"]:
+                name = p["patch"]
+                paired[name] = weighted(paired.get(name,zero),weight*dt,p["paired_entropy"])
+                direct[name] = weighted(direct.get(name,zero),weight*dt,p["direct_charge"])
+        else:
+            assert visit["kind"] == "blend"
+            weight = combinations[label]
+            seen_combination.append(label)
+            for v,cell in zip(volumes,visit["combination_entropy_check"]["cells"],strict=True):
+                defect = weighted(defect,weight*v,cell["entropy_defect"])
+    assert seen_forward == list(forward) and seen_combination == list(combinations)
+    total = step["reconstruction_blend_total"]
+    assert tuple(map(Fraction,total["weights"])) == tuple(forward.values())
+    assert total["component_residual"] == step["components"]["signed_component_defect"]
+    covers(allowance,total["allowance"])
+    covers(defect,total["combination_entropy_defect"])
+    covers(tuple(a+b for a,b in zip(allowance,defect,strict=True)),total["entropy_upper_bound"])
+    for field,computed in (("paired_patch_entropy",paired),("direct_numerical_charge",direct)):
+        rows = total[field]
+        assert [p["patch"] for p in rows] == list(computed)
+        for row in rows:
+            covers(computed[row["patch"]],row["interval"])
+
+
 def check_trace(case, trace):
     run = trace["run"]
     assert run["correction"] == CORRECTION
@@ -455,8 +566,6 @@ def check_trace(case, trace):
         initial = run["initial_words"]
         gamma = Fraction(case["model"]["gamma"])
         integrator = case["time"]["integrator"]
-        expected_weights = {"fe": (1,), "ssprk2": (Fraction(1,2),)*2,
-                            "ssprk3": (Fraction(1,6),Fraction(1,6),Fraction(2,3))}[integrator]
         for step in run["steps"]:
             previous = initial
             for stage in step["stages"]:
@@ -471,9 +580,7 @@ def check_trace(case, trace):
                         coefficients = (Fraction(1,3),Fraction(2,3))
                     check_combination(gamma,initial,previous,stage,coefficients)
                 previous = stage["output_words"]
-            total = step["reconstruction_blend_total"]
-            assert tuple(map(Fraction,total["weights"])) == expected_weights
-            assert total["component_residual"] == step["components"]["signed_component_defect"]
+            check_step_total(integrator,step,run)
             initial = previous
     return len(run["steps"])
 
@@ -654,6 +761,25 @@ def probe_mutations(trace):
         yield changed
 
 
+def ledger_mutations(trace):
+    for control in ("accepted-face-rate","cell-rate","completed-entropy","trial-cell-digest"):
+        bad = deepcopy(trace)
+        step = bad["run"]["steps"][0]
+        stage = step["stages"][0]
+        visit = stage["reconstruction_blend"]
+        if control == "accepted-face-rate":
+            stage["interior"][0]["rate_word"] = visit["interior"][0]["accepted_rate_word"] = "0"
+        elif control == "cell-rate":
+            stage["cell_rate_words"][0] = "0"
+        elif control == "completed-entropy":
+            step["reconstruction_blend_total"]["entropy_upper_bound"].update(lower="-1/1", upper="-1/1")
+        else:
+            visit["trials"][0]["comparison"]["cells_sha256"] = "0"*64
+        bad["trace_sha256"] = sha256(canonical(bad["run"])).hexdigest()
+        yield control,bad
+
+
+
 def check_weak_boundary(install, target):
     from check_f9_affine_open import full_receipt
     from check_f9_compact import projected_steps
@@ -702,9 +828,23 @@ def check_weak_boundary(install, target):
                 if compact:
                     bad = deepcopy(native) | {"run": native_run | {"steps":projected_steps(bad["run"])}}
                 require_mutation_refusal(binary,target,case,run,bad)
+        ledger_checks = []
+        if changed and config["scheme"]["reconstruction"] == "muscl":
+            for control,bad in ledger_mutations(full):
+                try:
+                    check_trace(config,bad)
+                except AssertionError:
+                    pass
+                else:
+                    raise AssertionError(f"independent reconstruction oracle accepted {control}")
+                if compact:
+                    bad = deepcopy(native) | {"run": native_run | {"steps":projected_steps(bad["run"])}}
+                require_mutation_refusal(binary,target,case,run,bad)
+                ledger_checks.append(control)
         records[name] = {"case_sha256":digest_path(case),"executable_sha256":digest_path(binary),
                          "trace_sha256":native["trace_sha256"],"weak_mean_residual":observed,
-                         "report_bytes":(run/"f9-trace.json").stat().st_size,"mutations":changed}
+                         "report_bytes":(run/"f9-trace.json").stat().st_size,"mutations":changed,
+                         "ledger_mutations":ledger_checks}
     (target/"weak-boundary.json").write_bytes(canonical(records))
 
 

@@ -16535,6 +16535,19 @@
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     },
     {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound",
+      "id": "F9-BLEND-RECON-SSP",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The completed step JSON binds its entropy upper endpoint to the two checked accumulators.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
       "name": "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding",
       "id": "F9-BLEND-RECON-NATIVE",
       "milestone": "F9",

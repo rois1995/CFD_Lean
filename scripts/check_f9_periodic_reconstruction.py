@@ -77,6 +77,7 @@ LINE_PROVIDERS = {
     "periodic-line-graded": (
         {"kind":"geometric","ratio":2}, {"kind":"map","expression":"xi+xi*(1-xi)/2"}, GRADINGS["periodic-line-graded"]),
 }
+LINE_PROFILES = ("f9-stage-v1", "f9-stage-compact-v1")
 INVALID_GRADING = {
     "uniform": ({"kind":"uniform","ratio":1}, "$.mesh.grading.ratio: unknown key"),
     "geometric": ({"kind":"geometric","ratio":0}, "$.mesh.grading.ratio:"),
@@ -88,7 +89,7 @@ INVALID_GRADING = {
 def line_provider_cases(cases):
     prototype = (cases/"f9-periodic-line.json").read_bytes()
     for geometry, gradings in LINE_PROVIDERS.items():
-        for grading, method in product(gradings, ("first-order","muscl","weno-js5")):
+        for grading, method, profile in product(gradings, ("first-order","muscl","weno-js5"), LINE_PROFILES):
             config = json.loads(prototype)
             config.pop("exact_solution", None)
             config["initial_condition"]["pressure"] = "1+cos(2*pi*x)/64"
@@ -97,7 +98,8 @@ def line_provider_cases(cases):
             if method == "muscl":
                 config["scheme"]["limiter"] = "vanleer"
             config["time"] = {"integrator":"fe","policy":"fixed","dt":1/4096,"steps":1,"cfl_max":1/8}
-            key = f"{geometry}.{grading['kind']}.{method}.f9-stage-v1"
+            config["evidence"] = {"kind":profile}
+            key = f"{geometry}.{grading['kind']}.{method}.{profile}"
             yield key, config
 
 
@@ -116,8 +118,8 @@ def expected_widths(grading, n):
     return [b-a for a,b in zip(coordinates,coordinates[1:])]
 
 
-def inspect_line_provider(key, config, trace):
-    from check_f9_compact import digest
+def inspect_line_provider(key, config, trace, ordinary=None, expanded=None):
+    from check_f9_compact import digest, projected_steps
 
     body = trace["run"]
     geometry, kind, method, profile = key.split(".")
@@ -142,7 +144,19 @@ def inspect_line_provider(key, config, trace):
     assert len(body["mesh"]["inside"]) == len(widths)
     assert list(map(Fraction,body["reference_volumes"])) == list(map(Fraction,widths))
     check_clocks(config,body)
-    step, = body["steps"]
+    if profile == LINE_PROFILES[1]:
+        assert ordinary["kind"] == LINE_PROFILES[0]
+        base = ordinary["run"]
+        assert {k:v for k,v in body.items() if k not in ("case_sha256","steps")} == {
+            k:v for k,v in base.items() if k not in ("case_sha256","steps")}
+        assert body["steps"] == projected_steps(base)
+        step, = base["steps"]
+        assert expanded == {"schema_version":1,"kind":"f9-stage-expanded-v1",
+                            "level":"binary64-replay","guarantee":False,"step_index":0,
+                            "trace_sha256":trace["trace_sha256"],"step_sha256":digest(step),"step":step,
+                            "case_sha256":body["case_sha256"],"executable_sha256":body["executable_sha256"]}
+    else:
+        step, = body["steps"]
     visit, = step["stages"]
     if method != "first-order":
         assert check_endpoints(config,body,visit)
@@ -161,32 +175,43 @@ def check_line_providers(install, target):
         path = cases/f"f9-line-provider-{key}.json"
         assert path.read_bytes() == canonical(config)
         run = target/key
+        method = config["scheme"]["reconstruction"]
+        profile = config["evidence"]["kind"]
         capture = invoke(binary,target,path,"--output",run)
-        replay = invoke(binary,target,path,"--f9-verify",run)
+        ordinary, expanded = None, None
+        if profile == LINE_PROFILES[1]:
+            replay = invoke(binary,target,path,"--f9-verify",run,"--f9-expand-step","0","--output",run)
+            base = key.rsplit(".",1)[0]+"."+LINE_PROFILES[0]
+            ordinary = json.loads((target/base/"f9-trace.json").read_bytes())
+            expanded = json.loads((run/"f9-expanded-step.json").read_bytes())
+        else:
+            replay = invoke(binary,target,path,"--f9-verify",run)
+        assert capture["kind"] == replay["kind"] == profile
         assert capture["status"] == "complete" and replay["status"] == "verified"
         trace = json.loads((run/"f9-trace.json").read_bytes())
         identity = {"case_sha256":digest_path(path),"executable_sha256":digest_path(binary)}
         assert all(trace["run"][key] == value for key,value in identity.items())
-        records[key] = inspect_line_provider(key,config,trace) | identity | {
+        records[key] = inspect_line_provider(key,config,trace,ordinary,expanded) | identity | {
             "capture":capture | {"exit":0}, "replay":replay | {"exit":0}}
         if key.startswith(("periodic-line.","periodic-line-equal-widths.")):
             body = {k:v for k,v in trace["run"].items() if k != "case_sha256"}
-            method = config["scheme"]["reconstruction"]
-            assert uniform.setdefault(method,(body,path,run))[0] == body
+            assert uniform.setdefault((method,profile),(body,path,run))[0] == body
 
-    uniform_run = uniform["first-order"][2]
-    foreign = cases/"f9-line-provider-periodic-line-equal-widths.map.first-order.f9-stage-v1.json"
-    refused = invoke(binary,target,foreign,"--f9-verify",uniform_run,status=2)
-    assert refused["reason"] == "case-mismatch"
-    controls = {"cross-provider":{"case_sha256":digest_path(foreign),"result":refused | {"exit":2}}}
-    original = json.loads(uniform["first-order"][1].read_bytes())
-    for name,(grading,reason) in INVALID_GRADING.items():
-        path = target/f"invalid-{name}.json"
-        original["mesh"]["grading"] = grading
-        path.write_bytes(canonical(original))
-        refused = invoke(binary,target,path,"--output",target/f"rejected-{name}",status=2)
-        assert refused["reason"].startswith(reason)
-        controls[name] = {"case_sha256":digest_path(path),"result":refused | {"exit":2}}
+    controls = {}
+    for profile in LINE_PROFILES:
+        _,path,uniform_run = uniform["first-order",profile]
+        foreign = cases/f"f9-line-provider-periodic-line-equal-widths.map.first-order.{profile}.json"
+        refused = invoke(binary,target,foreign,"--f9-verify",uniform_run,status=2)
+        assert refused["reason"] == "case-mismatch"
+        controls[f"cross-provider.{profile}"] = {"case_sha256":digest_path(foreign),"result":refused | {"exit":2}}
+        stage = json.loads(path.read_bytes())
+        for name,(grading,reason) in INVALID_GRADING.items():
+            case = target/f"invalid-{name}.{profile}.json"
+            stage["mesh"]["grading"] = grading
+            case.write_bytes(canonical(stage))
+            refused = invoke(binary,target,case,"--output",target/f"rejected-{name}.{profile}",status=2)
+            assert refused["reason"].startswith(reason)
+            controls[f"{name}.{profile}"] = {"case_sha256":digest_path(case),"result":refused | {"exit":2}}
     (target/"producer-receipts.json").write_bytes(canonical(records))
     (target/"producer-controls.json").write_bytes(canonical({
         "executable_sha256":digest_path(binary),"controls":controls}))

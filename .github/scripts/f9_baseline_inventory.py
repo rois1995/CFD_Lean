@@ -286,12 +286,33 @@ def periodic_line_provider_groups(root):
     return {"periodic-line": ["uniform"], "periodic-line-equal-widths": explicit, "periodic-line-graded": explicit}
 
 
+def periodic_line_provider_profiles(root):
+    ho = root / "CFDLean/Exec/FV/Contracts/EulerHO"
+    options = (ho / "Options.lean").read_text()
+    driver = (ho / "Driver.lean").read_text()
+    cli = (root / "FVMain.lean").read_text()
+    if any(token not in driver for token in (
+        "let profile := if profile == .stage then selected else profile",
+        "let profile := requestedStageProfile config",
+        'if profile == .spatial && (dimension != 2 || !(json.getObjVal? "boundary_condition").isOk)',
+        "runPeriodic readPlanar dimension json gauss profile expansion",
+    )) or any(token not in cli for token in ("F9Driver.generate 1", "F9Driver.command 1")):
+        raise ValueError("re-audit periodic line capture and replay profiles")
+    body = options.split("def StageProfile.evidence ", 1)[1].split("\ndef StageProfile.diskLimit ", 1)[0]
+    profiles = dict(re.findall(r'^  \| \.(\w+) => "([^"]+)"$', body, re.M))
+    if (set(profiles) != {"stage", "compact", "spatial"}
+            or "else if evidence == some StageProfile.compact.evidence then .compact" not in options):
+        raise ValueError("re-audit the periodic line profile selector")
+    return profiles["stage"], profiles["compact"]
+
+
 def periodic_line_provider_keys(root):
     groups = periodic_line_provider_groups(root)
-    method_groups = {(parts[1], parts[5], parts[-1]) for key in proposed_keys(root)
+    profiles = periodic_line_provider_profiles(root)
+    method_groups = {(parts[1], parts[5]) for key in proposed_keys(root)
                      for parts in (key.split("."),) if parts[1] in groups}
-    return {f"{geometry}.{provider}.{method}.{profile}" for geometry, method, profile in method_groups
-            for provider in groups[geometry]}
+    return {f"{geometry}.{provider}.{method}.{profile}" for geometry, method in method_groups
+            for provider, profile in product(groups[geometry], profiles)}
 
 
 def periodic_line_provider_gaps(root, declared, observed):
