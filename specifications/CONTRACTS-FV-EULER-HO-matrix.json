@@ -1,7 +1,13 @@
 {
   "schema_version": 1,
   "status": "proposed",
-  "baseline": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
+  "baseline": "98f84d28d085af39997b4497ff01f4873f573c86",
+  "historical_source_census": "613ff99af464d836fc80233e1d79e3c9beba3ca9",
+  "periodic_line_provider_groups": {
+    "periodic-line": ["uniform"],
+    "periodic-line-equal-widths": ["geometric", "map", "widths"],
+    "periodic-line-graded": ["geometric", "map", "widths"]
+  },
   "key_fields": [
     "model",
     "geometry",
