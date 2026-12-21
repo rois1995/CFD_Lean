@@ -16,6 +16,9 @@ import CFDLean.Verification.MD64Verify
 import CFDLean.Verification.F6Verify
 import CFDLean.Verification.F7Verify
 import CFDLean.Verification.F8Verify
+import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage
+import CFDLean.Exec.FV.Contracts.EulerHO.Options
+import CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import CFDLean.Verification.FVLongHorizon
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun
