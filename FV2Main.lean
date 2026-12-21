@@ -5,7 +5,7 @@ import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import FV2Burgers
 import RunOutput
 import CFDLean.Exec.PeriodicMUSCL
-import CaseFile.Indexed
+import CaseFile.IndexedTopology
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.CartesianBurgers
 import CFDLean.Exec.FV.CartesianEuler
@@ -19,12 +19,8 @@ open CFDLean.Exec.FV
 open CFDLean.Exec.FV.Contracts.Multidimensional
 
 private def indexedTopology (r : CaseFile.Indexed.Records) :
-    Indexed2D.Topology Float r.cells.size r.faces.size r.boundaries.size where
-  Node := Fin r.cells.size × Nat
-  Edge := Indexed2D.Face r.faces.size r.boundaries.size
-  nodePosition := fun (cell, vertex) => r.cells[cell].vertices[vertex]!
-  cellNodes := fun cell => Array.ofFn fun vertex : Fin r.cells[cell].vertices.size => (cell, vertex.val)
-  faceEdges := fun face => #[face]
+    Indexed2D.Topology Float r.cells.size r.faces.size r.boundaries.size :=
+  r.topology
 
 private def line (label : String) (xs : List Float) : IO Unit :=
   IO.println (String.intercalate " " (label :: xs.map toString))
