@@ -45,11 +45,7 @@ private def inputBudget {c : PhysicalConfig} {q : Nat}
     (i : Fin c.mesh.cells) : Except FaceFailure (ReconstructionBudgetInput weights.size) := do
   let some x := columns.columns[i.val]? | throw { reason := "missing-sample-column" }
   let y := columns.rows[i.val]?.map (·.toArray) |>.getD #[]
-  let nodes ← (recordedSampleValues (x.toArray ++ y)).mapM fun state =>
-    CartesianEuler.pack <$> exactState state
-  let Decidable.isTrue count := (inferInstance : Decidable (nodes.size = weights.size))
-    | throw { reason := "entropy-sample-count-mismatch" }
-  let input : ReconstructionBudgetInput weights.size := ⟨base[i], weights.toVector, ⟨nodes, count⟩⟩
+  let input ← ReconstructionBudgetInput.ofGroups base[i] weights (x.toArray ++ y)
   input.validate c.gammaExact
   return input
 
@@ -186,10 +182,6 @@ private def faceRow {c : PhysicalConfig} {q : Nat} (face : BlendFace c) (neighbo
 
 private def constantBox (p : Nat) (value : ℚ) : E1.Interval.Eval p :=
   ⟨E1.Interval.round p value value⟩
-
-def weakMeanResidualJson (row : WeakMeanEvidence) : Json :=
-  blendIntervalJson (some row.precision) (some row.box)
-    (if row.exactIdentity then some "same-entropy-record" else none)
 
 def lowSeedCellJson (cell : Nat) (seed : ReconstructionCellCheck) (weak : WeakMeanEvidence) : Json :=
   Json.mkObj [("cell", toJson cell), ("density", toJson (rationalString seed.density)),

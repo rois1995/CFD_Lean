@@ -219,6 +219,7 @@ def main():
     parser.add_argument("--receipts",type=Path,required=True)
     parser.add_argument("--limit",type=int)
     parser.add_argument("--variant")
+    parser.add_argument("--batch-owns-compact", action="store_true")
     parser.add_argument("--shard-count",type=int,default=1)
     parser.add_argument("--shard-index",type=int,default=0)
     args=parser.parse_args()
@@ -228,6 +229,8 @@ def main():
     keys=json.loads(args.keys.read_bytes())
     if args.variant:
         keys=[key for key in keys if key.startswith(args.variant+"|")]
+    if args.batch_owns_compact:
+        keys = [key for key in keys if not key.endswith(".f9-stage-compact-v1")]
     rows=list(rows_from_keys(keys))
     shard = list(enumerate(rows))[args.shard_index::args.shard_count][:args.limit]
     assert shard

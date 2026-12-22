@@ -8,11 +8,12 @@ import re
 import sys
 
 from f9_amendment_inventory import variant_classes
-from f9_batch_plan import SHARDS, canonical, initial, retry
+from f9_batch_metadata import artifacts_by_id, published_checkpoints
+from f9_batch_plan import PAIR_FAMILIES, REFUSAL_FAMILIES, SHARDS, canonical, initial, retry, verified_pair_keys
 
 
 def roots(root, identity):
-    for family in ("nominal","producer","affine","affine-first-order"):
+    for family in ("nominal", *PAIR_FAMILIES, "producer", "affine", "affine-first-order"):
         variants = [variant for _,variant in variant_classes()] if family.startswith("affine") else [""]
         for variant in sorted(variants):
             for slot in range(SHARDS[family]):
@@ -42,14 +43,13 @@ def records(directory, artifacts):
                 prior = uploads[identity].setdefault(checkpoint,entry["result"])
                 if prior!=entry["result"]:
                     raise ValueError(f"{path}: conflicting results from repeated checkpoint")
-    published = {identity for identity,artifact in artifacts.items()
-                 if not artifact["expired"] and re.fullmatch(r"f9-batch-[0-9a-f]{64}-\d+-a\d+",artifact["name"])}
+    published = published_checkpoints(artifacts)
     if published != seen.keys():
         raise ValueError(f"{len(published-seen.keys())} published checkpoints lack independent recheck evidence")
     return uploads
 
 
-def verified(manifest, uploads):
+def verified(manifest, uploads, role_controls=None):
     checked,terminal = set(),set()
     for number,result in sorted(uploads.items()):
         assigned = manifest["groups"][number*16:(number+1)*16]
@@ -62,29 +62,41 @@ def verified(manifest, uploads):
             raise ValueError("checkpoint has duplicate, missing, or foreign group outcomes")
         for group in assigned:
             if group["id"] in result["committed"]:
-                if result["committed"][group["id"]]!=group["selectors"]:
+                record = result["committed"][group["id"]]
+                if manifest.get("family") in REFUSAL_FAMILIES:
+                    if set(record) != {"selectors", "controls"}:
+                        raise ValueError("invalid nominal refusal witness control receipt")
+                    controls = record["controls"]
+                    if (not isinstance(controls,list) or controls != sorted(set(controls))
+                            or bool(controls) != (group["role"] == "positive")):
+                        raise ValueError("invalid controls for nominal refusal witness role")
+                    if role_controls is not None:
+                        role_controls[group["id"]] = controls
+                    record = record["selectors"]
+                if record != group["selectors"]:
                     raise ValueError("downloaded checkpoint credited a different selector")
                 checked.add(group["id"])
         terminal.update(result["terminal"])
     return checked,terminal
 
 
-def reconcile(root, identity, uploads, retries):
+def reconcile(root, identity, uploads, retries, affine_coverage=None, muscl_coverage=None):
     seen = set()
     counts = defaultdict(int)
     open_count = defaultdict(int)
     terminal_count = defaultdict(int)
+    paired_keys = defaultdict(set)
 
-    def visit(manifest):
+    def visit(manifest, role_controls):
         identity = manifest["sha256"]
         if identity in seen:
             raise ValueError("duplicate assignment identity")
         seen.add(identity)
-        checked,terminal = verified(manifest,uploads.get(identity,{}))
+        checked,terminal = verified(manifest,uploads.get(identity,{}),role_controls)
         children = retry(manifest,checked,terminal)
         for child in children:
             if child["sha256"] in uploads:
-                passed,failed = visit(child)
+                passed,failed = visit(child,role_controls)
                 checked.update(passed)
                 terminal.update(failed)
             else:
@@ -92,11 +104,31 @@ def reconcile(root, identity, uploads, retries):
         return checked,terminal
 
     for manifest in roots(root,identity):
-        checked,terminal = visit(manifest)
+        role_controls = {}
+        checked,terminal = visit(manifest,role_controls)
         family = manifest["family"]
+        output = {"affine": affine_coverage}.get(family)
+        if family in PAIR_FAMILIES:
+            output = muscl_coverage
+        if output is not None:
+            assigned = {group["id"] for group in manifest["groups"]}
+            output[manifest["sha256"]] = {
+                "checked": sorted(checked), "open": sorted(assigned - checked - terminal),
+                "terminal": sorted(terminal),
+            }
+            if family in REFUSAL_FAMILIES:
+                output[manifest["sha256"]]["controls"] = role_controls
         open_count[family] += len(manifest["groups"]) - len(checked)
         terminal_count[family] += len(terminal)
-        counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
+        if family in PAIR_FAMILIES:
+            roles = None
+            if family in REFUSAL_FAMILIES:
+                from f9_refusal_witness import ROLES
+                roles = ROLES
+            paired_keys[family].update(verified_pair_keys(manifest["groups"], checked, roles, unique_selectors=roles is not None))
+        else:
+            counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
+    counts.update({family: len(keys) for family, keys in paired_keys.items()})
     if uploads.keys()-seen:
         raise ValueError("an upload does not descend from the current source-derived assignment")
     return dict(covered=counts,open_groups=open_count,terminal=terminal_count)
@@ -107,14 +139,22 @@ if __name__=="__main__":
     parser.add_argument("--indices",required=True,type=Path)
     parser.add_argument("--artifact-metadata",required=True,type=Path)
     parser.add_argument("--retries",required=True,type=Path)
+    parser.add_argument("--affine-coverage",type=Path)
+    parser.add_argument("--muscl-coverage", type=Path)
     parser.add_argument("--base",required=True)
     parser.add_argument("--head",required=True)
     parser.add_argument("--tree",required=True)
     args=parser.parse_args()
     args.retries.mkdir(parents=True)
     pages=json.loads(args.artifact_metadata.read_bytes())
-    artifacts={artifact["id"]:artifact for page in pages for artifact in page["artifacts"]}
-    result=reconcile(Path(__file__).resolve().parents[2],(args.base,args.head,args.tree),
-                     records(args.indices,artifacts),args.retries)
+    artifacts=artifacts_by_id(pages)
+    identity = (args.base,args.head,args.tree)
+    affine = {} if args.affine_coverage is not None else None
+    muscl = {} if args.muscl_coverage is not None else None
+    result=reconcile(Path(__file__).resolve().parents[2],identity,
+                     records(args.indices,artifacts),args.retries,affine,muscl)
+    for path, groups in ((args.affine_coverage, affine), (args.muscl_coverage, muscl)):
+        if path is not None:
+            path.write_bytes(canonical({"schema_version": 1, "candidate": identity, "groups": groups}) + b"\n")
     print(canonical(result).decode())
     sys.exit(int(any(result["open_groups"].values())))

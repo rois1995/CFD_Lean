@@ -179,6 +179,22 @@ flux and the signed direct contribution at pressure and outflow laws.
 The direct contribution uses zero allowance. A direct-law result rests
 on the comparison for the updated mean.
 
+The Forward Euler receipt identifies an exact zero as
+`same-entropy-record` with no interval precision. The equality checks
+the decoded output, the weighted samples and the signed incident
+entropy flux. Other accepted residuals carry the interval precision.
+The replay regenerates the receipt, and the independent installed
+check rejects an exact identity whose decoded states or fluxes fail
+its premises.
+
+At later visits, the radial comparison can reuse the previous entropy
+record when all decoded samples equal the current mean, their exact
+weights sum to one, and that mean matches the inherited identity.
+An SSP blend can retain the identity when both parent records and
+the decoded blend output refer to the same state. The identity can
+then cross a step boundary, including in compact replay. The accepted
+interval path remains in use when these equalities fail.
+
 From the same isolated installation, run the pressure equality control
 or the nonconstant sheared case.
 
@@ -232,6 +248,31 @@ with the accepted smaller factor. The installed control separately
 checks the exact signed bounds for the isolated and joint changes
 and requires exit 2 with `f9-stage-ledger-mismatch` after substituting
 the refused factor in the rehashed trace.
+
+## Reconstruction mean and quadrature
+
+For EPO and conservative face blending, the driver checks the weighted
+moment of the native samples before using them in a correction. EPO
+also checks the selected samples after binary64 radial scaling.
+Reconstruction-budget blending uses the same moment predicate and
+keeps its existing signed moment correction. Every component is
+checked in exact rational arithmetic against the frozen scale
+`2^-40 max(1, |mean|, Σ weight * |sample|)`. The residual stays in the
+stage report. The finite-word bound does not establish exact equality
+of the decoded samples or supply extra entropy allowance. The ideal
+mean identity remains a hypothesis of the real-arithmetic theorems.
+Layout or moment mismatches refuse the candidate rather than changing
+its reconstruction or stage arithmetic.
+
+The driver registers only its built-in reconstructions. The shared
+stage can consume another compatible lift after provider selection.
+A new public provider needs a registered dispatch and provenance,
+its stencil and geometry checks, and a proof of the moment and trace
+associations for its quadrature. The native layout admits two normal
+endpoints or a Lobatto triplet, with the established midpoint and
+three-point transverse Gauss rules. More interior nodes or a new
+quadrature need explicit weights, trace indices and EPO incidences,
+plus a compatible versioned sample record and replay.
 
 ## Checked first-order indexed polygons
 

@@ -708,6 +708,7 @@ def require_mutation_refusal(binary, target, case, run, trace):
         native.write_bytes(canonical(trace))
         refused = invoke(binary, target, case, "--f9-verify", run, status=2)
         assert refused["reason"] == "f9-stage-ledger-mismatch"
+        return refused
     finally:
         native.write_bytes(original)
 

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1273 promised theorems, grouped by layer.
+1282 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -84,13 +84,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 104 | 0 | 5 | 0 | 99 |
 | Schemes | 175 | 7 | 150 | 7 | 11 |
 | Time | 152 | 0 | 125 | 0 | 27 |
-| Execution | 513 | 0 | 491 | 0 | 22 |
-| **Total** | 1273 | 17 | 1017 | 30 | 209 |
+| Execution | 522 | 0 | 500 | 0 | 22 |
+| **Total** | 1282 | 17 | 1026 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 1047 |
+| FVM | 1056 |
 | method-free | 209 |
 
 | Milestone | Status | Theorems |
@@ -143,7 +143,7 @@ that this file equals the generated text. Do not edit by hand.
 | MD64 | accepted | 25 |
 | F7 | candidate | 24 |
 | F8 | candidate | 32 |
-| F9 | candidate | 50 |
+| F9 | candidate | 59 |
 
 ## Foundations (12)
 
@@ -940,7 +940,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK3 bound weights its actual combination defects by two thirds and one. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed` | F9-BLEND-RECON-SSP | FVM | candidate | The volume-weighted cell defects sum to the signed difference of the corresponding total entropies. |
 
-## Execution (513)
+## Execution (522)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1457,3 +1457,12 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound` | F9-REPLAY | FVM | candidate | The verified batch accumulator appends the unchanged full step before compact projection. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The completed step JSON binds its entropy upper endpoint to the two checked accumulators. |
 | `CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding` | F9-BLEND-RECON-NATIVE | FVM | candidate | The native low seed field serializes the box, precision and branch of the accepted weak comparison. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean` | F9-RADIAL | FVM | candidate | A common radial factor preserves the reconstructed mean. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.radial_feasible_prefix` | F9-RADIAL | FVM | candidate | Every tested radial contraction inside the feasible prefix satisfies the radial hypotheses. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget` | F9-RADIAL | FVM | candidate | The subcell composition gives its signed entropy budget under the checked conditions. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetAt_sound` | F9-RADIAL | FVM | candidate | The computed weak budget encloses the sample and oriented face contributions. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound` | F9-RADIAL | FVM | candidate | The cached per-cell enclosures contain the same real weak budget. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound` | F9-RADIAL | FVM | candidate | The checked weak residual bounds the entropy of the decoded updated mean. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound` | F9-RADIAL | FVM | candidate | A checked weak step carries the same budget enclosure and its exact equality witness. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound` | F9-RADIAL | FVM | candidate | The paired enclosure and exact identity describe the rational SSP combination budget. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound` | F9-RADIAL | FVM | candidate | A valid inherited identity and matching normalized trial samples give an exactly zero radial residual. |

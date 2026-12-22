@@ -1,0 +1,153 @@
+"""Negative controls at the original-refusal assignment and artifact interfaces."""
+
+from copy import deepcopy
+from fractions import Fraction
+
+import json
+from pathlib import Path
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from f9_test_support import add_f9_script_path
+
+add_f9_script_path()
+
+from check_f8_installed import word
+from check_f9_installed import ROOT, canonical, digest_path
+from f9_batch_evidence import observed, verify_checkpoint
+from f9_batch_plan import REFUSAL_FAMILIES, initial, signed
+from f9_nominal_campaign import cases, main
+from f9_refusal_witness import capture_negative, check_positive_data, density, expected_negative, registry
+
+
+def representative(family, install):
+    plans = (initial(ROOT,"b"*40,"a"*40,"c"*40,family,"",slot) for slot in range(32))
+    manifest = next(plan for plan in plans if plan["groups"] and
+                    any(".far-field." in key for key in plan["groups"][0]["selectors"]) and
+                    ".segment." in plan["groups"][0]["selectors"][0])
+    negative,positive = manifest["groups"]
+    (case, expected), = cases(negative["selectors"],install)
+    assert expected==set(negative["selectors"])
+    return manifest, negative, positive, case, registry(ROOT)[negative["pair"]]
+
+
+class RefusalWitness(unittest.TestCase):
+    def test_negative_archive_identity_and_role_are_checked_in_both_profiles(self):
+        for family in REFUSAL_FAMILIES:
+            with self.subTest(family=family), TemporaryDirectory() as work:
+                tmp = Path(work)
+                (tmp/"bin").mkdir()
+                binary=tmp/"bin/fv1d"
+                binary.write_bytes(b"test-binary")
+                manifest,negative,_,case,row = representative(family,tmp)
+                target=tmp/"receipt"
+                target.mkdir()
+                status=expected_negative(row,digest_path(binary))
+                expected={"selectors":negative["selectors"], "pair":negative["pair"], "role":"negative",
+                          "case_sha256":status["case_sha256"],"executable_sha256":status["executable_sha256"]}
+                archive=target/f'{negative["id"]}.tar.gz'
+
+                def receipt(payload, case_input, evidence, *, include_status=True, forge=False):
+                    (tmp/"case.json").write_bytes(canonical(case_input))
+                    sealed_status=tmp/"negative-status.json"
+                    sealed_status.write_bytes(canonical(payload))
+                    with tarfile.open(archive,"w:gz") as spool:
+                        spool.add(tmp/"case.json",arcname="case.json")
+                        if include_status:
+                            spool.add(sealed_status,arcname=sealed_status.name)
+                    identity = negative["id"]
+                    record=target/f"{identity}.json"
+                    native=evidence|{"negative_status_sha256":digest_path(sealed_status)}
+                    record.write_bytes(canonical(signed({"manifest_sha256":manifest["sha256"],"group":identity,
+                        "archive_sha256":digest_path(archive),"status":"committed","phase":"recipient",
+                        "command_exit":0,"native":"verified","recipient":"checked","evidence":native})))
+                    wanted = "0"*64 if forge else digest_path(record)
+                    (target/"checkpoint.json").write_bytes(canonical(signed({"manifest_sha256":manifest["sha256"],
+                        "number":0,"receipts":[[identity,wanted]]})))
+                    return verify_checkpoint(tmp,manifest,target)
+
+                self.assertEqual(receipt(status,case,expected)[0],
+                                 {negative["id"]:{"selectors":negative["selectors"],"controls":[]}})
+                foreign_profile = ("f9-stage-v1" if case["evidence"]["kind"].endswith("compact-v1")
+                                   else "f9-stage-compact-v1")
+                for name,payload,datum,evidence,options in (
+                        ("swapped role",status,case,expected|{"role":"positive"},{}),
+                        ("swapped profile",status|{"native":status["native"]|{"kind":foreign_profile}},case,expected,{}),
+                        ("wrong refusal",status|{"native":status["native"]|{"reason":"changed"}},case,expected,{}),
+                        ("missing refusal",status,case,expected,{"include_status":False}),
+                        ("wrong exit",status|{"exit_code":3},case,expected,{}),
+                        ("wrong case",status,case|{"scheme":{}},expected,{}),
+                        ("wrong binary",status|{"executable_sha256":"0"*64},case,expected,{}),
+                        ("forged receipt",status,case,expected,{"forge":True})):
+                    with self.subTest(mutation=name), self.assertRaises((AssertionError,ValueError)):
+                        receipt(payload,datum,evidence,**options)
+
+    def test_positive_profile_and_prescribed_word_changes_are_rejected(self):
+        for family in REFUSAL_FAMILIES:
+            with self.subTest(family=family), TemporaryDirectory() as work:
+                tmp=Path(work)
+                (tmp/"bin").mkdir()
+                binary=tmp/"bin/fv1d"
+                binary.write_bytes(b"test-binary")
+                manifest,_,positive,_,row=representative(family,tmp)
+                case=row["positive_case"]
+                profile=case["evidence"]["kind"]
+                foreign = "f9-stage-v1" if profile.endswith("compact-v1") else "f9-stage-compact-v1"
+                (tmp/"case.json").write_bytes(canonical(case))
+                (tmp/"f9-trace.json").write_bytes(canonical({"kind":foreign}))
+                archive=tmp/"positive.tar.gz"
+                with tarfile.open(archive,"w:gz") as spool:
+                    spool.add(tmp/"case.json",arcname="case.json")
+                    spool.add(tmp/"f9-trace.json",arcname="run/f9-trace.json")
+                evidence={"pair":positive["pair"],"role":"positive","executable_sha256":digest_path(binary),
+                          "case_sha256":row["positive_sha256"]}
+                with self.assertRaisesRegex(AssertionError,"profile differs"):
+                    observed(tmp,manifest,positive,{"evidence":evidence},archive)
+                faces=[Fraction(0)]
+                widths=case["mesh"]["grading"].get("values") or [Fraction(1,case["mesh"]["cells"])]*case["mesh"]["cells"]
+                for width in widths:
+                    faces.append(faces[-1]+Fraction(width))
+                initial_words=[]
+                for lo,hi in zip(faces[:-1],faces[1:],strict=True):
+                    rho=density(row["recipe"],(lo+hi)/2,Fraction(0),Fraction(0),exterior=False)
+                    initial_words.append([word(float(x)) for x in (rho,rho/4,0,2+rho/32)])
+                sample={"field":"rho","word":word(1.0)}
+                stage={"kind":"forward","time_word":word(0.0),"boundary":[{"nodes":[
+                    {"point_words":[word(0.0),word(0.0)],"realized":{"samples":[sample]}}]}]}
+                run={"mesh":{"line_faces":[word(float(x)) for x in faces]},
+                     "initial_words":initial_words,"steps":[{"stages":[stage]}]}
+                check_positive_data(row,case,run)
+                sample["word"]=word(1.25)
+                with self.assertRaisesRegex(ValueError,"prescribed refusal witness field"):
+                    check_positive_data(row,case,run)
+
+    def test_producer_observed_refusal_and_redirect_are_checked(self):
+        for family in REFUSAL_FAMILIES:
+            with self.subTest(family=family), TemporaryDirectory() as work:
+                tmp=Path(work)
+                (tmp/"bin").mkdir()
+                (tmp/"bin/fv1d").write_bytes(b"test-binary")
+                _,negative,_,case,row=representative(family,tmp)
+                keys=negative["selectors"]
+                with patch("f9_refusal_witness.invoke",return_value=(2,row["expected_status"])):
+                    capture_negative(tmp,tmp,case,row,keys)
+                with patch("f9_refusal_witness.invoke",return_value=(3,row["expected_status"])):
+                    with self.assertRaisesRegex(ValueError,"frozen refusal"):
+                        capture_negative(tmp,tmp,case,row,keys)
+                with patch("f9_refusal_witness.invoke",return_value=(2,row["expected_status"]|{"fe_label":99})):
+                    with self.assertRaisesRegex(ValueError,"frozen refusal"):
+                        capture_negative(tmp,tmp,case,row,keys)
+                altered=deepcopy(case)
+                altered["model"]["gamma"]=1.625
+                key_file=tmp/"keys.json"
+                key_file.write_bytes(canonical(keys))
+                argv=["campaign","--install",str(tmp),"--keys",str(key_file),"--receipts",str(tmp/"output"),
+                      "--shard-count","1","--shard-index","0","--batch-owns-refusal-pairs"]
+                with patch.object(sys,"argv",argv),patch("f9_nominal_campaign.cases",return_value=[(altered,set(keys))]):
+                    with patch("f9_nominal_campaign.verify_case") as verify:
+                        with self.assertRaisesRegex(ValueError,"different original datum"):
+                            main()
+                        verify.assert_not_called()

@@ -23,11 +23,54 @@ def edge_area(edge):
     return right[1] - left[1], left[0] - right[0]
 
 
+def ordered_geometry(case, mesh, raw, decode):
+    """Derive checking data for the legacy ordered-quad report profile."""
+    for q in raw:
+        (a, y), (b, y1), (c, y2), (d, y3) = q
+        if not (a < b and y == y1 and y1 < y2 and y2 == y3 and c-d == b-a):
+            raise ValueError("the ordered quadrilateral report requires a native tensor witness")
+    (x, y), _, _, (top_x, top_y) = raw[0]
+    shear = (top_x-x)/(top_y-y)
+    columns = sorted({u-shear*v for q in raw for u, v in q})
+    rows = sorted({v for q in raw for _, v in q})
+
+    def location(cell, normal):
+        side, = [j for j in range(4) if edge_area(edge_at(raw, {"cell": cell, "side": j})) == normal]
+        return {"cell": cell, "side": side, "reverse_transverse_nodes": side >= 2}
+
+    def face_data(group, raw_faces):
+        records = []
+        for i, (face, source) in enumerate(zip(mesh[group], raw_faces, strict=True)):
+            normal = tuple(Fraction(decode(word)) for word in face["area_words"])
+            assert normal == tuple(map(Fraction, source["area"]))
+            assert face["owner"] == source["owner"]
+            owner = location(face["owner"], normal)
+            entry = {"face": i, "owner": owner, "logical_area": normal}
+            if group == "inside":
+                assert face["neighbour"] == source["neighbour"]
+                entry["neighbor"] = location(face["neighbour"], tuple(-v for v in normal))
+            else:
+                patch = "copy-owner" if case["boundary_condition"]["kind"] == "copy-owner" else source["name"]
+                assert face["patch"] == patch
+                midpoint = tuple((l+r)/2 for l, r in zip(*edge_at(raw, owner), strict=True))
+                if "center" in source:
+                    assert midpoint == tuple(map(Fraction, source["center"]))
+                entry.update(patch=patch, logical_midpoint=midpoint)
+            records.append(entry)
+        return records
+
+    return {"frame": None, "corner_offsets": [0]*len(raw), "chart_shear": shear,
+            "logical_columns": columns, "logical_rows": rows,
+            "logical_volumes": [Fraction(cell["volume"]) for cell in case["mesh"]["cells"]],
+            "interior": face_data("inside", case["mesh"]["faces"]),
+            "boundary": face_data("outside", case["mesh"]["boundaries"])}
+
+
 def validate_geometry(case, replayed, decode):
     run = replayed["run"]
     mesh = run["mesh"]
-    witness = mesh["tensor_geometry"]
     raw = vertices_of(case)
+    witness = mesh["tensor_geometry"] if "tensor_geometry" in mesh else ordered_geometry(case, mesh, raw, decode)
     words = lambda pairs: tuple(tuple(Fraction(decode(w)) for w in point) for point in pairs)
     assert [words(pairs) for pairs in mesh["vertices"]] == raw
     frame = witness["frame"]
@@ -166,6 +209,7 @@ def validate_first_order_geometry(variant, companion, case, run, decode):
         assert words(mesh["centres"][i])==centre
         assert Fraction(decode(mesh["volumes"][i]))==determinant*Fraction(companion["mesh"]["cells"][i]["volume"])
 
+    copy_owner = case["boundary_condition"]["kind"] == "copy-owner"
     used = set()
     for key,field in (("inside","faces"),("outside","boundaries")):
         originals = companion["mesh"][field]
@@ -179,7 +223,9 @@ def validate_first_order_geometry(variant, companion, case, run, decode):
                 assert seen["neighbour"]==config["neighbour"]==original["neighbour"]
                 owners.append((seen["neighbour"],tuple(-v for v in oriented)))
             else:
-                assert seen["patch"]==config["name"]==original["name"]
+                assert config["name"] == original["name"]
+                expected_patch = "copy-owner" if copy_owner else config["name"]
+                assert seen["patch"] == expected_patch
             for cell,normal in owners:
                 edge, = [j for j in range(4) if edge_area(edge_at(actual,{"cell":cell,"side":j}))==normal]
                 assert (cell,edge) not in used

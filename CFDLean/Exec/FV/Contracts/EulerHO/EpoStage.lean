@@ -13,7 +13,7 @@ open E1.Interval
 open scoped E1
 
 structure EpoLedger (n : Nat) where
-  ceiling : Option (Fin n → EntropyCeiling) := none
+  ceiling : Option (Fin n → InheritedEntropyBudget) := none
   visits : Array (Nat × Json) := #[]
 
 def prepareEpoStage {q : Nat} {E : Type} (c : PhysicalConfig) (sites : PhysicalSites c.mesh q)
@@ -44,24 +44,51 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
       ⟨problem, stage.label, cell, false⟩
   let data ← (prepareWeakBudget c stage.input stage.output stage.inside stage.outside
     stage.prepared.applied).mapError fail
-  let cache := weakBudgetCache data step weights
-  let accepted ← (checkWeakMeans data cache.ceiling).mapError fun (cell, problem) =>
+  let (cache, accepted) ← (checkWeakSeedEvidenceWithCache data step weights).mapError fun (cell, problem) =>
     ⟨problem, stage.label, some cell.val, false⟩
-  let rows := (guard.zip accepted.toArray).map fun (cell, precision, bound) =>
+  let rows := (guard.zip accepted.toArray).map fun (cell, evidence) =>
     let occurrences := cell.occurrences.map fun row =>
       Json.mkObj [("node", toJson row.node.val), ("weight", toJson (toString row.multiplier)),
         ("half_rate", toJson (toString row.rate))]
     Json.mkObj [("subcell_margins", toJson (cell.margins.map toString)),
       ("subcell_occurrences", .arr occurrences),
       ("direct_boundary", toJson cell.directBoundary), ("pair_precision_bits", toJson cell.pairPrecision),
-      ("precision_bits", toJson precision),
-      ("budget_residual", boundsJson bound)]
+      ("precision_bits", toJson (if evidence.exactIdentity then none else some evidence.precision)),
+      ("budget_residual", weakMeanResidualJson evidence)]
   let exterior := stage.outside.toArray.map fun face => face.nodes.toArray.map fun node =>
     match boundaryTransfer c.gamma face.geometry.area node.owner node.realized.coefficient node.realized.resolved with
     | .exterior state => toJson (nativeWords state)
     | .prescribed _ => .null
   let receipt := Json.mkObj [("cells", .arr rows), ("exterior_words", toJson exterior)]
-  return ⟨some cache.ceiling, previous.visits.push (stage.label, receipt)⟩
+  let inherited (i : Fin c.mesh.cells) : InheritedEntropyBudget :=
+    ⟨cache.ceiling i, if accepted[i].exactIdentity then some data.output[i] else none⟩
+  return ⟨some inherited, previous.visits.push (stage.label, receipt)⟩
+
+def combineInheritedEntropy (a b : ℚ) (left right : InheritedEntropyBudget)
+    (out : CartesianEuler.State ℚ) (sameOutput : Bool) : InheritedEntropyBudget :=
+  ⟨⟨fun p => (⟨round p a a⟩ : Eval p) * left.ceiling.evaluate p +
+    (⟨round p b b⟩ : Eval p) * right.ceiling.evaluate p⟩,
+    if sameOutput && left.exactState == some out && right.exactState == some out then some out else none⟩
+
+theorem combineInheritedEntropy_sound (gamma a b : ℚ) (left right : InheritedEntropyBudget)
+    (out : CartesianEuler.State ℚ) (sameOutput : Bool) (vL vR : ℝ)
+    (hL : left.Sound gamma vL) (hR : right.Sound gamma vR) (normalized : a + b = 1) :
+    (combineInheritedEntropy a b left right out sameOutput).Sound gamma
+      ((a : ℝ) * vL + (b : ℝ) * vR) := by
+  refine ⟨fun p => Eval.fitsAdd (Eval.fitsMul (Eval.fitsConstant p a) (hL.1 p))
+    (Eval.fitsMul (Eval.fitsConstant p b) (hR.1 p)), ?_⟩
+  intro state same
+  unfold combineInheritedEntropy at same
+  dsimp only at same
+  split at same
+  · rename_i h
+    obtain ⟨⟨_, exactL⟩, exactR⟩ : (sameOutput = true ∧ left.exactState = some out) ∧
+        right.exactState = some out := by
+      simpa only [Bool.and_eq_true, beq_iff_eq] using h
+    cases same
+    have coeff : (a : ℝ) + (b : ℝ) = 1 := by exact_mod_cast normalized
+    rw [hL.2 out exactL, hR.2 out exactR, ← add_mul, coeff, one_mul]
+  · contradiction
 
 def blendEpoLedger (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
     (label : Nat) (_a : Float) (left : Cells Float c.mesh.cells × EpoLedger c.mesh.cells)
@@ -77,20 +104,24 @@ def blendEpoLedger (c : PhysicalConfig) (method : FV1D.TimeIntegrator)
   let r ← (decodedCells right.1).mapError (fun p => fail p.reason)
   let new ← (decodedCells output).mapError (fun p => fail p.reason)
   let input (means : Cells ℚ c.mesh.cells) (ledger : EpoLedger c.mesh.cells)
-      (i : Fin c.mesh.cells) (p : Nat) : Eval p :=
+      (i : Fin c.mesh.cells) : InheritedEntropyBudget :=
     match ledger.ceiling with
-    | none => stateEntropy p (epoLogTerms p) c.gammaExact means[i]
-    | some budget => (budget i).evaluate p
-  let budget (i : Fin c.mesh.cells) : EntropyCeiling :=
-    ⟨fun p => (⟨round p a a⟩ : Eval p) * input l left.2 i p +
-      (⟨round p b b⟩ : Eval p) * input r right.2 i p⟩
+    | none => ⟨⟨fun p => stateEntropy p (epoLogTerms p) c.gammaExact means[i]⟩, some means[i]⟩
+    | some budget => budget i
+  let budget (i : Fin c.mesh.cells) : InheritedEntropyBudget :=
+    combineInheritedEntropy a b (input l left.2 i) (input r right.2 i) new[i]
+      (l[i] == new[i] && r[i] == new[i])
   let mut receipt := #[]
   for i in List.finRange c.mesh.cells do
-    let checked ← (checkNonpositive ⟨fun p =>
-      stateEntropy p (epoLogTerms p) c.gammaExact new[i] - (budget i).evaluate p⟩).mapError fun problem =>
+    let inherited := budget i
+    let (exact, residual) := entropyIdentityBranch (inherited.exactState == some new[i])
+      ⟨fun p => stateEntropy p (epoLogTerms p) c.gammaExact new[i] - inherited.ceiling.evaluate p⟩
+    let checked ← (checkNonpositive residual).mapError fun problem =>
       ⟨problem, label, some i.val, false⟩
-    receipt := receipt.push (Json.mkObj [("precision_bits", toJson checked.precision),
-      ("budget_residual", boundsJson checked.box)])
+    let row := if exact then weakMeanResidualJson ⟨checked.precision, checked.box, exact⟩
+      else boundsJson checked.box
+    receipt := receipt.push (Json.mkObj [
+      ("precision_bits", toJson (if exact then none else some checked.precision)), ("budget_residual", row)])
   let rows := right.2.visits ++ left.2.visits.filter (fun (id, _) =>
     !right.2.visits.any (fun (other, _) => id == other))
   return ⟨some budget, rows.push (label, .arr receipt)⟩

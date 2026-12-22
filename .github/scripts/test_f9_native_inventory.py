@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import sys
 import tempfile
@@ -6,11 +8,50 @@ from pathlib import Path
 from unittest.mock import patch
 
 from f9_baseline_inventory import proposed_keys
+import f9_native_inventory as inventory
+from f9_test_support import add_f9_script_path
+
+add_f9_script_path()
+
 from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
 from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions, report, supported_first_order_gaps
 
 
 class NativeInventory(unittest.TestCase):
+    def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
+        from fractions import Fraction
+        from check_f8_installed import indexed_mesh, word
+        from check_f9_installed import decoded
+        from f9_affine_geometry import validate_geometry
+
+        mesh = indexed_mesh((2, 2), (("0", "1"), ("0", "1")), shear="1/4")
+        case = {"mesh": mesh, "boundary_condition": {"kind": "euler-physical-v2"}}
+
+        def words(values):
+            return [word(float(Fraction(value))) for value in values]
+
+        report = {"vertices": [[words(vertex) for vertex in cell["vertices"]] for cell in mesh["cells"]],
+                  "volumes": [words([cell["volume"]])[0] for cell in mesh["cells"]],
+                  "inside": [{"owner": face["owner"], "neighbour": face["neighbour"],
+                              "area_words": words(face["area"])} for face in mesh["faces"]],
+                  "outside": [{"owner": face["owner"], "patch": face["name"],
+                               "area_words": words(face["area"]), "sample_words": words(face["center"])}
+                              for face in mesh["boundaries"]]}
+        trace = {"run": {"mesh": report, "steps": []}}
+        self.assertEqual(validate_geometry(case, trace, decoded)["chart_shear"], Fraction(1, 4))
+        face = report["outside"][0]
+        area = face["area_words"]
+        face["area_words"] = words((9, 0))
+        with self.assertRaises(AssertionError):
+            validate_geometry(case, trace, decoded)
+        face["area_words"] = area
+        corners = mesh["cells"][0]["vertices"]
+        mesh["cells"][0]["vertices"] = corners[1:] + corners[:1]
+        corners = report["vertices"][0]
+        report["vertices"][0] = corners[1:] + corners[:1]
+        with self.assertRaisesRegex(ValueError, "requires a native tensor witness"):
+            validate_geometry(case, trace, decoded)
+
     def test_refusal_scope_follows_the_underlying_feature(self):
         self.assertEqual(refusal_dimensions("f9-stage-v1.historical-window-on-f9-path.na"), {1})
         self.assertEqual(refusal_dimensions("f9-stage-v1.invalid-affine-chart.na"), {2})
@@ -122,3 +163,42 @@ class NativeInventory(unittest.TestCase):
             (row / "receipt.json").unlink()
             with self.assertRaisesRegex(ValueError, "missing installed selection receipt"):
                 native_keys(root)
+
+
+    def test_complete_cli_requires_the_compact_batch_receipt(self):
+        root = Path(__file__).resolve().parents[2]
+        identity = ("a"*40,"b"*40,"c"*40)
+        keys = ["pressure.f9-stage-compact-v1","symmetry.f9-stage-compact-v1"]
+        manifest = {"sha256":"root", "groups":[{"id":"visit","selectors":keys}]}
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            (folder/"selector-refusals").mkdir()
+            (folder/"selector-refusals/receipt.json").write_text('{"refused_selectors": {}}')
+            (folder/"revision.txt").write_text("merge\ntree\n"+"\n".join(identity[1:])+"\n")
+            receipt = folder/"affine-batch.json"
+            args = [str(root), str(folder), "--install", str(folder), "--require-complete",
+                    "--batch-affine-coverage", str(receipt), "--candidate-base", identity[0]]
+            for status, expected_exit in [
+                    (None,1), ({"checked":[],"open":[],"terminal":["visit"]},1),
+                    ({"checked":["visit"],"open":[],"terminal":[]},0)]:
+                if status is not None:
+                    receipt.write_text(json.dumps({"schema_version":1,"candidate":identity,"groups":{"root":status}}))
+                stdout = StringIO()
+                with patch.multiple(inventory, classified=lambda *_: [], check_active_options=lambda *_: None,
+                                    native_coverage=lambda *_: {}, compact_coverage=lambda *_: [],
+                                    check_polygon_receipts=lambda *_: None,
+                                    line_provider_coverage=lambda *_: [], refusal_keys=lambda *_: [],
+                                    observed_affine_open=lambda *_: (set(),set()),
+                                    check_reconstruction_special_receipts=lambda *_: set()), \
+                        patch("f9_amendment_inventory.derive", return_value=(set(keys),set())), \
+                        patch("f9_amendment_inventory.members", return_value=[]), \
+                        patch("f9_amendment_inventory.check_affine_compact_partition"), \
+                        patch("f9_amendment_inventory.variant_classes", return_value=[("rectangle","variant")]), \
+                        patch("f9_batch_plan.initial", return_value=manifest), \
+                        patch.dict("f9_batch_plan.SHARDS", {"affine":1}), \
+                        redirect_stdout(stdout), self.assertRaises(SystemExit) as result:
+                    inventory.main(args)
+                self.assertEqual(result.exception.code,expected_exit)
+                report = json.loads(stdout.getvalue())["amendments"]["affine"]
+                self.assertEqual(report["coverage"]["sample"], keys if expected_exit else [])
+                self.assertEqual(report["checks"]["sample"], keys if expected_exit else [])

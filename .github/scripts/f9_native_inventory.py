@@ -209,29 +209,25 @@ def compact_coverage(expected, receipts, product):
     compact_root = receipts/"compact"
     published = product/"share/cfdlean/f9"
     binary = {d: digest_path(product/"bin"/f"fv{d}d") for d in (1, 2)}
-    for directory in sorted(compact_root.glob("f9-*")):
-        receipt = json.loads((directory/"receipt.json").read_bytes())
-        name = directory.name
-        ordinary_case = published/f"{name}.json"
-        compact_case = published/f"{compact_name(name)}.json"
+    def observe_overlap(ordinary_case, compact_case, ordinary, compact, receipt=None):
+        name = ordinary_case.stem
         config = json.loads(ordinary_case.read_bytes())
         dimension = config["schema_version"]
         if json.loads(compact_case.read_bytes()) != config | {"evidence": {"kind": KIND}}:
             raise ValueError(f"{name}: compact case changed the numerical input")
-        ordinary = json.loads((directory/"ordinary/f9-trace.json").read_bytes())
-        compact = json.loads((directory/"compact/f9-trace.json").read_bytes())
         run = ordinary["run"]
-        if (run["case_sha256"] != digest_path(ordinary_case) or ordinary["trace_sha256"] != digest(run)
+        if (ordinary["kind"] != "f9-stage-v1" or run["case_sha256"] != digest_path(ordinary_case)
+                or ordinary["trace_sha256"] != digest(run)
                 or run["executable_sha256"] != binary[dimension]):
             raise ValueError(f"{name}: ordinary overlap identity mismatch")
         body = run | {"steps": projected_steps(run), "case_sha256": digest_path(compact_case)}
         if compact != ordinary | {"kind": KIND, "run": body, "trace_sha256": digest(body)}:
             raise ValueError(f"{name}: ordinary and compact overlap mismatch")
         keys = executed_keys(config, ordinary, decoded)
-        if receipt["executed_selectors"] != keys or set(keys) - expected:
+        if set(keys) - expected or (receipt is not None and receipt["executed_selectors"] != keys):
             raise ValueError(f"{name}: compact overlap has an unrecognized ordinary selector")
         observed.update(set().union(*(compact_axes(key) for key in keys)))
-        if first_order_polygon_keys(keys) and "capture" in receipt:
+        if first_order_polygon_keys(keys) and receipt is not None and "capture" in receipt:
             if (receipt["capture"]["exit"], receipt["capture"]["status"],
                 receipt["replay"]["exit"], receipt["replay"]["status"]) != (0, "complete", 0, "verified"):
                 raise ValueError(f"{name}: no successful compact polygon execution receipt")
@@ -247,6 +243,34 @@ def compact_coverage(expected, receipts, product):
                 else:
                     mode = "epo" if "epo_stage_checks" in visit else "other"
                     observed.add((dimension, method, mode))
+
+    for directory in sorted(compact_root.glob("f9-*")):
+        name = directory.name
+        observe_overlap(
+            published/f"{name}.json", published/f"{compact_name(name)}.json",
+            json.loads((directory/"ordinary/f9-trace.json").read_bytes()),
+            json.loads((directory/"compact/f9-trace.json").read_bytes()),
+            json.loads((directory/"receipt.json").read_bytes()),
+        )
+
+    # The regime producer already captures and verifies both profiles on the same input.
+    regimes = receipts/"reconstruction-blend"/"regimes"
+    records = json.loads((regimes/"receipt.json").read_bytes())
+    for geometry in ("bounded-1d", "indexed-rectangular"):
+        prefix = f"regime.{geometry}.subsonic-inflow.supersonic-inflow"
+        ordinary_name, compact_case_name = f"{prefix}.f9-stage-v1", f"{prefix}.{KIND}"
+        ordinary, compact = (
+            json.loads((regimes/name/"f9-trace.json").read_bytes())
+            for name in (ordinary_name, compact_case_name)
+        )
+        for name, trace in ((ordinary_name, ordinary), (compact_case_name, compact)):
+            binding = {"trace_sha256": trace["trace_sha256"]}
+            binding.update({field: trace["run"][field] for field in ("case_sha256", "executable_sha256")})
+            if any(records[name][field] != value for field, value in binding.items()):
+                raise ValueError(f"{name}: compact overlap regime receipt identity mismatch")
+        observe_overlap(published/f"{ordinary_name}.json", published/f"{compact_case_name}.json",
+                        ordinary, compact)
+
     return sorted(required - observed, key=str) + sorted(polygon_keys - verified_polygons)
 
 
@@ -392,7 +416,7 @@ def check_batch_fingerprints(row, path):
         raise ValueError(f"{path}: noncompact case claims compact batch evidence")
 
 
-def observed_affine_shards(directory, product):
+def observed_affine_shards(directory, product, *, batch_owns_compact=False):
     expected_revision = (product/"revision.txt").read_bytes()
     binary = hashlib.sha256((product/"bin/fv2d").read_bytes()).hexdigest()
     declared, checked = set(), set()
@@ -405,6 +429,9 @@ def observed_affine_shards(directory, product):
             for line in file:
                 record = json.loads(line)
                 config = tuple(record["configuration"])
+                if batch_owns_compact and (config[7] == "f9-stage-compact-v1" or any(
+                        key.endswith(".f9-stage-compact-v1") for key in record["declared"] + record["selectors"])):
+                    raise ValueError(f"{path}: ordinary affine shard duplicated a compact assignment")
                 if config in seen:
                     raise ValueError(f"{path}: duplicate affine shard case {config}")
                 seen.add(config)
@@ -421,6 +448,71 @@ def observed_affine_shards(directory, product):
                 checked.update(record["selectors"])
     return declared,checked
 
+
+
+def batch_outcomes(evidence, identity, manifests, description):
+    if evidence["schema_version"] != 1 or tuple(evidence["candidate"]) != identity:
+        raise ValueError(f"{description} coverage came from a different candidate")
+    recorded = evidence["groups"]
+    if set(recorded) != {manifest["sha256"] for manifest in manifests}:
+        raise ValueError(f"{description} coverage omitted or added a root assignment")
+    for manifest in manifests:
+        status = recorded[manifest["sha256"]]
+        groups = {group["id"] for group in manifest["groups"]}
+        if set(status) != {"checked", "open", "terminal"} or not all(isinstance(ids, list) for ids in status.values()):
+            raise ValueError(f"{description} group outcomes are invalid")
+        classified = [group for ids in status.values() for group in ids]
+        if len(classified) != len(set(classified)) or set(classified) != groups:
+            raise ValueError(f"{description} coverage repeated, omitted or added a group")
+        yield manifest["groups"], set(status["checked"])
+
+
+def affine_batch_keys(evidence, identity, manifests):
+    complete = True
+    keys = set()
+    for groups, checked in batch_outcomes(evidence, identity, manifests, "compact affine"):
+        complete &= len(checked) == len(groups)
+        for group in groups:
+            if group["id"] not in checked:
+                continue
+            for key in group["selectors"]:
+                if not key.endswith(".f9-stage-compact-v1") or key in keys:
+                    raise ValueError("compact affine coverage repeated a selector or used the wrong profile")
+                keys.add(key)
+    return keys if complete else set()
+
+
+def muscl_batch_keys(evidence, identity, manifests):
+    from f9_batch_plan import verified_pair_keys
+
+    keys = set()
+    for groups, checked in batch_outcomes(evidence, identity, manifests, "nominal MUSCL pair"):
+        keys.update(verified_pair_keys(groups, checked))
+    return keys
+
+
+def refusal_batch_controls(evidence, identity, manifests):
+    from f9_batch_plan import verified_pair_keys
+    from f9_refusal_witness import ROLES
+
+    statuses = {key: {name: value for name, value in status.items() if name != "controls"}
+                for key, status in evidence["groups"].items()}
+    output = {}
+    for manifest, (groups, checked) in zip(
+            manifests, batch_outcomes(evidence | {"groups":statuses}, identity, manifests, "nominal refusal pair"),
+            strict=True):
+        controls = evidence["groups"][manifest["sha256"]]["controls"]
+        if set(controls) != checked:
+            raise ValueError("nominal refusal pair omitted or repeated checked role controls")
+        keys = verified_pair_keys(groups, checked, ROLES, unique_selectors=True)
+        for group in groups:
+            if group["role"] != "positive" or not set(group["selectors"]) <= keys:
+                continue
+            for key in group["selectors"]:
+                if key in output or not controls[group["id"]]:
+                    raise ValueError("nominal refusal pair duplicated or omitted positive controls")
+                output[key] = set(controls[group["id"]])
+    return output
 
 
 def observed_nominal_shards(directory, product):
@@ -512,15 +604,18 @@ def summarize_amendment(report):
     } for family,value in report.items()}
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("receipts", type=Path)
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     parser.add_argument("--affine-shards",type=Path)
+    parser.add_argument("--batch-affine-coverage",type=Path)
+    parser.add_argument("--candidate-base")
     parser.add_argument("--nominal-shards",type=Path)
-    args = parser.parse_args()
+    parser.add_argument("--batch-muscl-coverage", type=Path)
+    args = parser.parse_args(argv)
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"]:set(row["controls"]) for row in classified(args.root, json.loads(catalog.read_bytes()))
                   if row["disposition"] == "adapter-missing"}
@@ -531,6 +626,33 @@ if __name__ == "__main__":
     blend_verified = set()
     if args.nominal_shards is not None:
         declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
+        if args.batch_muscl_coverage is not None:
+            from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, SHARDS, initial
+            from f9_muscl_activity import STAGE_CONTROLS
+
+            if args.candidate_base is None:
+                parser.error("--batch-muscl-coverage requires --candidate-base")
+            _, _, head, tree = (args.install/"revision.txt").read_text().splitlines()
+            identity = (args.candidate_base, head, tree)
+            manifests = [initial(args.root, *identity, family, "", slot)
+                         for family in MUSCL_FAMILIES for slot in range(SHARDS[family])]
+            refusal_manifests = [initial(args.root, *identity, family, "", slot)
+                                 for family in REFUSAL_FAMILIES for slot in range(SHARDS[family])]
+            paired = {key for manifest in manifests + refusal_manifests
+                      for task in manifest["groups"] for key in task["selectors"]}
+            if paired & declared_shards:
+                raise ValueError("nominal shard duplicated a paired assignment")
+            declared_shards.update(paired)
+            if args.batch_muscl_coverage.exists():
+                audited = json.loads(args.batch_muscl_coverage.read_bytes())
+                old_roots = {manifest["sha256"] for manifest in manifests}
+                new_roots = {manifest["sha256"] for manifest in refusal_manifests}
+                if set(audited["groups"]) != old_roots | new_roots:
+                    raise ValueError("nominal pair audit omitted or added root assignments")
+                activity = audited | {"groups":{key:audited["groups"][key] for key in old_roots}}
+                refusals = audited | {"groups":{key:audited["groups"][key] for key in new_roots}}
+                verified_shards.update({key: STAGE_CONTROLS for key in muscl_batch_keys(activity, identity, manifests)})
+                verified_shards.update(refusal_batch_controls(refusals, identity, refusal_manifests))
         blend_declared = {key for key in declared_shards if ".blend-reconstruction." in key}
         blend_verified = {key for key in verified_shards if ".blend-reconstruction." in key}
         for key,controls in verified_shards.items():
@@ -553,9 +675,25 @@ if __name__ == "__main__":
     from f9_amendment_inventory import amendment_coverage
     affine_declared, affine_verified = observed_affine_open(args.receipts, args.install)
     if args.affine_shards is not None:
-        declared_shards,verified_shards = observed_affine_shards(args.affine_shards,args.install)
+        declared_shards,verified_shards = observed_affine_shards(
+            args.affine_shards, args.install, batch_owns_compact=args.batch_affine_coverage is not None)
         affine_declared.update(declared_shards)
         affine_verified.update(verified_shards)
+    if args.batch_affine_coverage is not None:
+        from f9_amendment_inventory import check_affine_compact_partition, variant_classes
+        from f9_batch_plan import SHARDS, initial
+
+        if args.candidate_base is None:
+            parser.error("--batch-affine-coverage requires --candidate-base")
+        check_affine_compact_partition(args.root)
+        _, _, head, tree = (args.install/"revision.txt").read_text().splitlines()
+        identity = (args.candidate_base, head, tree)
+        manifests = [initial(args.root, *identity, "affine", variant, slot)
+                     for _, variant in variant_classes() for slot in range(SHARDS["affine"])]
+        if args.batch_affine_coverage.exists():
+            batch = affine_batch_keys(json.loads(args.batch_affine_coverage.read_bytes()), identity, manifests)
+            affine_declared.update(batch)
+            affine_verified.update(batch)
     amendments = amendment_coverage(args.root, {"affine":affine_declared,"blend":blend_declared},
                                     {"affine":affine_verified,"blend":blend_verified})
     from f9_amendment_inventory import members
@@ -573,3 +711,7 @@ if __name__ == "__main__":
                      coverage["missing_compact_overlap"] or
                      amendments_unexpected or
                      (args.require_complete and (missing or amendments_pending or member_gap)) else 0)
+
+
+if __name__ == "__main__":
+    main()

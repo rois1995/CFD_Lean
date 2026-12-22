@@ -16585,6 +16585,123 @@
       ],
       "summary": "The native low seed field serializes the box, precision and branch of the accepted weak comparison.",
       "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A common radial factor preserves the reconstructed mean.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radial_feasible_prefix",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every tested radial contraction inside the feasible prefix satisfies the radial hypotheses.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The subcell composition gives its signed entropy budget under the checked conditions.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetAt_sound",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The computed weak budget encloses the sample and oriented face contributions.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The cached per-cell enclosures contain the same real weak budget.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The checked weak residual bounds the entropy of the decoded updated mean.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A checked weak step carries the same budget enclosure and its exact equality witness.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The paired enclosure and exact identity describe the rational SSP combination budget.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound",
+      "id": "F9-RADIAL",
+      "milestone": "F9",
+      "module": "CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A valid inherited identity and matching normalized trial samples give an exactly zero radial residual.",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-results.json"
     }
   ]
 }

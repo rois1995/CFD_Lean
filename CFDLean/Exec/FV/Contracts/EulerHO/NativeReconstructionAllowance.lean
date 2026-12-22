@@ -10,15 +10,6 @@ open E1.Interval
 open Mesh2D (Values)
 open scoped BigOperators
 
-structure ReconstructionBudgetInput (n : Nat) where
-  mean : CartesianEuler.State ℚ
-  weights : Values ℚ n
-  samples : Values (CartesianEuler.State ℚ) n
-
-def ReconstructionBudgetInput.moment {n : Nat} (data : ReconstructionBudgetInput n) :
-    CartesianEuler.State ℚ :=
-  Vector.ofFn fun k => (∑ j : Fin n, data.weights[j] * data.samples[j][k]) - data.mean[k]
-
 def ReconstructionBudgetInput.validate {n : Nat} (data : ReconstructionBudgetInput n)
     (gamma : ℚ) : Except FaceFailure Unit := do
   unless data.weights.toArray.all (fun w => 0 < w) &&
@@ -27,10 +18,7 @@ def ReconstructionBudgetInput.validate {n : Nat} (data : ReconstructionBudgetInp
   unless admissibleQ gamma data.mean.get &&
       data.samples.toArray.all (fun z => admissibleQ gamma z.get) do
     throw { reason := "inadmissible-blend-reconstruction-sample" }
-  let residual := data.moment
-  unless (List.finRange 4).all (fun k =>
-      let scale := ∑ j : Fin n, data.weights[j] * |data.samples[j][k]|
-      |residual[k]| ≤ max 1 (max |data.mean[k]| scale) / (2^40 : ℚ)) do
+  unless data.withinMomentBound do
     throw { reason := "blend-reconstruction-moment-mismatch" }
 
 theorem ReconstructionBudgetInput.validate_sound {n : Nat} (data : ReconstructionBudgetInput n) (gamma : ℚ)

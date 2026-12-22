@@ -1136,6 +1136,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/NativeReconstructionAllowance.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.EulerHO.NativeSampleMoment">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.NativeSampleMoment</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.EulerHO.NativeSampleMoment</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/EulerHO/NativeSampleMoment.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate">
       <data key="node_label">CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate</data>
       <data key="node_layer">Exec</data>
@@ -4166,6 +4172,12 @@
       <data key="node_module">scripts.F9SampleEntropySmoke</data>
       <data key="node_path">scripts/F9SampleEntropySmoke.lean</data>
     </node>
+    <node id="scripts.F9SampleMomentSmoke">
+      <data key="node_label">scripts.F9SampleMomentSmoke</data>
+      <data key="node_layer">Tooling</data>
+      <data key="node_module">scripts.F9SampleMomentSmoke</data>
+      <data key="node_path">scripts/F9SampleMomentSmoke.lean</data>
+    </node>
     <node id="scripts.F9ScheduleSmoke">
       <data key="node_label">scripts.F9ScheduleSmoke</data>
       <data key="node_layer">Tooling</data>
@@ -6164,6 +6176,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples" target="CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -6259,12 +6276,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" target="CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics">
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" target="CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" target="CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch">
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeSampleMoment">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6275,6 +6292,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance" target="CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.EulerHO.NativeSampleMoment" target="CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -13044,7 +13066,7 @@
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="scripts.F9NativeRadialSmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial">
+    <edge source="scripts.F9NativeRadialSmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>
@@ -13110,6 +13132,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="scripts.F9SampleEntropySmoke" target="CFDLean.Exec.FV.TransverseMoments">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Tooling</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="scripts.F9SampleMomentSmoke" target="CFDLean.Exec.FV.Contracts.EulerHO.Driver">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Tooling</data>
       <data key="edge_target_layer">Exec</data>
