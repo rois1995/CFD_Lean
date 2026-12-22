@@ -37,7 +37,10 @@ class BatchPlan(unittest.TestCase):
                                   for task in initial(root,"b"*40,"a"*40,"c"*40,family,"",i)["groups"]]
                          for family in REFUSAL_FAMILIES}
         self.assertEqual({family:len(tasks) for family,tasks in refusal_pairs.items()},
-                         {"nominal-refusal-compact":4,"nominal-refusal-stage":36})
+                         {"nominal-refusal-compact":4,"nominal-refusal-stage":120})
+        stage = refusal_pairs["nominal-refusal-stage"]
+        self.assertEqual(len(verified_pair_keys(stage, {task["id"] for task in stage},
+                                                ("negative", "positive"), unique_selectors=True)), 102)
         refusal_compact = [task for task in refusal_pairs["nominal-refusal-compact"] if task["role"]=="negative"]
         combined = groups + compact + refusal_compact
         self.assertEqual(len(combined), 54000)
@@ -84,6 +87,29 @@ class BatchPlan(unittest.TestCase):
             roles[manifest["sha256"]]["controls"].pop("positive")
             with self.assertRaises(ValueError):
                 refusal_batch_controls({"schema_version":1,"candidate":identity,"groups":roles},identity,[manifest])
+
+    def test_epo_mean_control_is_joined_only_from_the_checked_negative_role(self):
+        from f9_native_inventory import refusal_batch_controls
+
+        negative = {"id": "neg", "role": "negative", "pair": "matched", "selectors": ["wall"],
+                    "mean_budget_diagnosis_sha256": "a"*64}
+        positive = {"id": "pos", "role": "positive", "pair": "matched", "selectors": ["wall"]}
+        manifest = signed({"family": "nominal-refusal-stage", "groups": [negative, positive]})
+        identity = ("b", "h", "t")
+        role_controls = {"neg": ["mean-over-budget"], "pos": ["active-radial-factor"]}
+
+        def verify(controls, remaining=()):
+            status = {"checked": sorted(controls), "open": list(remaining), "terminal": [], "controls": controls}
+            evidence = {"schema_version": 1, "candidate": identity, "groups": {manifest["sha256"]: status}}
+            return refusal_batch_controls(evidence, identity, [manifest])
+
+        self.assertEqual(verify(role_controls), {"wall": {"active-radial-factor", "mean-over-budget"}})
+        self.assertEqual(verify({"neg": role_controls["neg"]}, ("pos",)), {})
+        self.assertEqual(verify({"pos": role_controls["pos"]}, ("neg",)), {})
+        with self.assertRaisesRegex(ValueError, "independently verified negative role"):
+            verify({"neg": [], "pos": ["active-radial-factor", "mean-over-budget"]})
+        with self.assertRaisesRegex(ValueError, "omitted the active radial factor"):
+            verify({"neg": ["mean-over-budget"], "pos": ["stage-clock"]})
 
     def test_paired_reconciliation_credits_only_a_checked_pair(self):
         def task(role):

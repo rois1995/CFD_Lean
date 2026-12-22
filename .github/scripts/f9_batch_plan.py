@@ -104,7 +104,7 @@ def nominal_partition(root):
 @cache
 def nominal_refusal_partition(root):
     from f9_amendment_inventory import campaign_keys
-    from f9_refusal_witness import ROLES, registry
+    from f9_refusal_witness import ROLES, registry, role_binding
     plain, activity_pairs = nominal_partition(root)
     from assignments import recipe
     compact = {tuple(group["selectors"]): group["recipe"] for group in plain}
@@ -113,18 +113,23 @@ def nominal_refusal_partition(root):
     families = {suffix: name for name, suffix in REFUSAL_FAMILIES.items()}
     tasks = {family: [] for family in REFUSAL_FAMILIES}
     moved = set()
-    for identity, entry in sorted(registry(root).items(), key=lambda item: item[1]["keys"]):
+    def assignment_order(item):
+        return "credited_keys" in item[1], item[1]["keys"]
+
+    for identity, entry in sorted(registry(root).items(), key=assignment_order):
         keys = entry["keys"]
+        credited = entry.get("credited_keys", keys)
         family = families["."+entry["positive_case"]["evidence"]["kind"]]
-        if not set(keys) <= ordinary or activity.intersection(keys) or moved.intersection(keys):
+        if not set(keys) <= ordinary or activity.intersection(keys) or moved.intersection(credited):
             raise ValueError("nominal refusal witness overlaps or escapes its native assignment")
         if entry["positive_case"]["evidence"]["kind"] == "f9-stage-compact-v1":
             factory = compact.pop(tuple(keys))
         else:
             primary = primary_selector(keys).removesuffix(".f9-stage-v1")
             factory = recipe("nominal", primary+".f9-stage-compact-v1")
-        moved.update(keys)
-        tasks[family].append([{"recipe": factory, "selectors": keys, "pair": identity, "role": role}
+        moved.update(credited)
+        tasks[family].append([{"recipe": factory, "selectors": credited, "pair": identity, "role": role}
+                              | role_binding(entry, role)
                               for role in ROLES])
     return [group for group in plain if tuple(group["selectors"]) in compact], tasks
 

@@ -67,8 +67,9 @@ def verified(manifest, uploads, role_controls=None):
                     if set(record) != {"selectors", "controls"}:
                         raise ValueError("invalid nominal refusal witness control receipt")
                     controls = record["controls"]
+                    negative = ["mean-over-budget"] if "mean_budget_diagnosis_sha256" in group else []
                     if (not isinstance(controls,list) or controls != sorted(set(controls))
-                            or bool(controls) != (group["role"] == "positive")):
+                            or (not controls if group["role"] == "positive" else controls != negative)):
                         raise ValueError("invalid controls for nominal refusal witness role")
                     if role_controls is not None:
                         role_controls[group["id"]] = controls

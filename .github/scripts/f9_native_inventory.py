@@ -505,13 +505,21 @@ def refusal_batch_controls(evidence, identity, manifests):
         if set(controls) != checked:
             raise ValueError("nominal refusal pair omitted or repeated checked role controls")
         keys = verified_pair_keys(groups, checked, ROLES, unique_selectors=True)
+        negatives = {group["pair"]: group for group in groups if group["role"] == "negative"}
         for group in groups:
             if group["role"] != "positive" or not set(group["selectors"]) <= keys:
                 continue
+            negative = negatives[group["pair"]]
+            expected_negative = ["mean-over-budget"] if "mean_budget_diagnosis_sha256" in negative else []
+            positive_controls = set(controls[group["id"]])
+            if controls[negative["id"]] != expected_negative or positive_controls.intersection(expected_negative):
+                raise ValueError("nominal refusal witness guard lacks its independently verified negative role")
+            if expected_negative and "active-radial-factor" not in positive_controls:
+                raise ValueError("nominal EPO refusal witness omitted the active radial factor")
             for key in group["selectors"]:
-                if key in output or not controls[group["id"]]:
+                if key in output or not positive_controls:
                     raise ValueError("nominal refusal pair duplicated or omitted positive controls")
-                output[key] = set(controls[group["id"]])
+                output[key] = positive_controls.union(expected_negative)
     return output
 
 

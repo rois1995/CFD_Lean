@@ -154,7 +154,7 @@ def observed(install, manifest, group, receipt, path):
         refusal = None
         if family in REFUSAL_FAMILIES:
             from check_f9_installed import ROOT
-            from f9_refusal_witness import check_positive_data, expected_negative, registry
+            from f9_refusal_witness import check_positive_data, expected_negative, registry, role_binding
             refusal = registry(ROOT)[group["pair"]]
             if group["role"] == "negative":
                 executable = binary_digest(binary,executable_identity(binary))
@@ -162,11 +162,12 @@ def observed(install, manifest, group, receipt, path):
                 extract_one(archive,"negative-status.json",status,1024**2)
                 assert config.read_bytes()==canonical(case) and digest_path(config)==expected["case_sha256"]
                 assert json.loads(status.read_bytes())==expected
-                assert evidence=={"selectors":keys, "pair":group["pair"], "role":"negative",
+                binding = role_binding(refusal, "negative")
+                assert evidence==({"selectors":keys, "pair":group["pair"], "role":"negative",
                                   "case_sha256":expected["case_sha256"], "executable_sha256":executable,
-                                  "negative_status_sha256":digest_path(status)}
+                                  "negative_status_sha256":digest_path(status)} | binding)
                 assert not any(member.name == source+"/f9-trace.json" for member in archive.getmembers())
-                return {"selectors":keys, "controls":[]}
+                return {"selectors":group["selectors"], "controls":["mean-over-budget"] if binding else []}
         extract_one(archive,source+"/f9-trace.json",native,64*1024**2+1)
         if companion is not None:
             saved = target/"companion.json"
@@ -247,6 +248,7 @@ def observed(install, manifest, group, receipt, path):
         assert set(evidence["realized_selectors"])==found
         assert set(group["selectors"]) <= found
         if refusal:
+            assert found == set(keys), "nominal refusal witness omitted a required realized branch"
             return {"selectors":group["selectors"],
                     "controls":refusal_positive_controls(archive,target,case,run,keys,evidence,replayed)}
         return group["selectors"]
