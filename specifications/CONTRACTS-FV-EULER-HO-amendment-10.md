@@ -8,10 +8,10 @@ analogous refusals on 22 December 2026. Reuse
 original as a mandatory negative and checks the positive case on its
 own trajectory. Keep the two scopes disjoint. The base is the local
 F9 amendment 9 implementation candidate
-d6fa6ce536043d137eaa0694734f270406a750af, tree
-202653766e213c2c12561ab10eba1177340d199d, over develop
-98f84d28d085af39997b4497ff01f4873f573c86. This is a draft until the
-independent amendment 9 implementation review is resolved.
+d01a0cb081e7797e0c4cffba8c7b599c4ade3409, tree
+10b4acfeb7317aed81358ab31bcfe03ea6c438e0, over develop
+98f84d28d085af39997b4497ff01f4873f573c86. The predecessor has focused independent acceptance with exact CI pending.
+The full F9 candidate still requires cumulative acceptance.
 
 ## Principles compliance
 
@@ -29,7 +29,7 @@ execute and report their own realized visits.
 
 ## Block coverage
 
-- Inventory: d6fa6ce536043d137eaa0694734f270406a750af, reconstruct historical nominal stage ownership using f9_amendment_inventory.campaign_keys and f9_nominal_campaign.cases, derive the joint native scope through f9_compiled_amendment_routes.installed_rows, and join 45 original archived shard 25 cases and their signed diagnoses by index, full key set, input digest and native location.
+- Inventory: d01a0cb081e7797e0c4cffba8c7b599c4ade3409, reconstruct historical nominal stage ownership using f9_amendment_inventory.campaign_keys and f9_nominal_campaign.cases, derive the joint native scope through f9_compiled_amendment_routes.installed_rows, and join 45 original archived shard 25 cases and their signed diagnoses by index, full key set, input digest and native location.
 - Cases: line-wall, line-open, line-supersonic, plane-far-field, plane-supersonic, unchanged-assignments
 - Cover: line-wall | 14 bounded fv1d cases with original pressure or reflected wall and symmetry, MUSCL or WENO and native EulerHO tableau | pinned historical rounding refusal, realized original law and transfer, ordinary replay with independent initial and wall data checks
 - Cover: line-open | 18 bounded fv1d cases with original far-field or subsonic open laws and the original solver options | pinned historical update or transfer arithmetic refusal, original physical branch set and clock, positive ordinary replay
