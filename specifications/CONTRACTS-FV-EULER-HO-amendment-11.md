@@ -127,9 +127,18 @@ Check the new cause and expected status against the pinned archival
 records. The combined registry contains 65 pairs. The
 `nominal-refusal-stage` family rises from 60 to 63 pairs
 (120 to 126 roles), and `nominal-refusal-compact` retains two pairs.
-Append the three pairs after the existing ordering in their stage
-family. The 32 nominal slots still receive at most four stage
-roles each. Preserve the existing separate checkpoint identities.
+Prepend to the existing `assignment_order` sort key a discriminator
+that sorts A11 rows after every A9 and A10 row. Keep the existing
+fields and order within those groups. The A11 stage pairs then
+occupy positions 60, 61 and 62 (zero-based), in slots 28, 29 and
+30. The 32 nominal slots still receive at most four stage roles each.
+The `test_f9_batch_plan.py` count increases from 120 to 126. A
+regression recomputes the ordered `[slot, original_sha256]` vector
+of the first 60 stage pairs, where slot is ordinal modulo 32.
+Reject any difference from the pinned baseline, including changes
+that keep the aggregate count. Preserve existing group identities
+and their separate roles. Candidate-scoped manifest digests retain
+their normal base, head and tree binding.
 
 Extend the independent density oracle to the preregistered
 `advected-affine-subsonic-contact` data with initial density
@@ -165,6 +174,7 @@ assignment ownership and preregistration independently.
 | --- | --- |
 | `SHARD25-EXACT-FLUX-SHA256SUMS` | `4accd174128076a8b678f9669002473c69d20519e3853e23b714b6561ade68f1` |
 | `f9-three-current-ordinary-assignment.json` | `0603e3bdc8dc5dc03e7fb86b6c8eb1408a1c25c1cb2091900518c15df2ab2f11` |
+| `a11-prior-stage-slots.json` (canonical vector with final newline) | `881c8a19cea12f1a46eefdd71014e259792b6925ec9835d967114d6d01766f02` |
 | `SHARD25-TRANSFER-ROUNDING-FREEZE-SHA256SUMS` | `7c23a10b57a82ec34a80c7464a5a4645fff690c6f550e4c010e0baa77c203a45` |
 | `check-three-frozen-originals-installed-cgroup.py` | `47027fd96e26177d27fd5dd8dd5ffd78904b3d1b578c8143ea1b95bb11243915` |
 | Canonical encoding in `scripts/check_f9_installed.py` at B | `62bd08d3e043865f36cf584fdafbf1352c29f89f23ea748201faf6d26a3cfbab` |
