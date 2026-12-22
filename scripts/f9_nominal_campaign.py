@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from fractions import Fraction
+from itertools import count, islice
 import json
 from math import isqrt
 from pathlib import Path
@@ -16,11 +17,12 @@ BRANCH_FAMILY = {branch: family for family, branches in FAMILIES.items()
                  for branch in branches if branch != 'symmetry'}
 
 
-def cases(keys, product):
-    for key in sorted(keys):
-        _, geo, _, branch, _, scheme, limiter, correction, speed, integrator, schedule, profile = key.split('.')
-        if branch in {'symmetry', 'subsonic-outflow', 'supersonic-outflow'}:
-            continue
+def cases(keys, product, *, start=0, stride=1):
+    rows = ((key, key.split('.')) for key in sorted(keys))
+    primary = ((key, row) for key, row in rows
+               if row[3] not in {'symmetry', 'subsonic-outflow', 'supersonic-outflow'})
+    for key, row in islice(primary, start, None, stride):
+        _, geo, _, branch, _, scheme, limiter, correction, speed, integrator, schedule, profile = row
         if geo.startswith('periodic-'):
             name = name_for(geo,(scheme,limiter),correction,speed,integrator,schedule)
             case = json.loads((product/'share/cfdlean/f9'/f'{name}.json').read_bytes())
@@ -60,7 +62,6 @@ def cases(keys, product):
             case['time'] = SCHEDULES[schedule] | {'integrator':integrator}
             case['evidence']['kind'] = profile
             branches = FAMILIES[family] if family in ('pressure','reflected') else FAMILIES[family]-{'symmetry'}
-        row = key.split('.')
         yield case, {'.'.join(row[:3]+[branch]+row[4:]) for branch in branches}
 
 
@@ -288,7 +289,6 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
 
 def main():
     from argparse import ArgumentParser
-    from itertools import islice
     from subprocess import TimeoutExpired
     from tempfile import TemporaryDirectory
     import tarfile
@@ -310,13 +310,13 @@ def main():
         from check_f9_installed import ROOT, canonical
         from f9_refusal_witness import registry
         refused = {tuple(row["keys"]): identity for identity, row in registry(ROOT).items()}
-    rows = cases(json.loads(args.keys.read_bytes()),install)
+    rows = cases(json.loads(args.keys.read_bytes()), install, start=args.shard_index, stride=args.shard_count)
     failures = 0
-    count = 0
+    executed = 0
     receipts.mkdir(exist_ok=True,parents=True)
     with ((receipts/'coverage.jsonl').open('w') as stream,
           tarfile.open(receipts/'native-runs.tar.gz','w:gz',compresslevel=3) as archive):
-        for index,(case,expected) in islice(enumerate(rows),args.shard_index,None,args.shard_count):
+        for index,(case,expected) in zip(count(args.shard_index, args.shard_count), rows):
             identity = refused.get(tuple(sorted(expected)))
             if identity is not None:
                 from hashlib import sha256
@@ -334,14 +334,14 @@ def main():
                     record = {'selectors': [], 'error': f'{type(error).__name__}: {error}'}
                     failures += 1
                 archive.add(scratch,arcname=f'case-{index}')
-            count += 1
+            executed += 1
             print(json.dumps(record | {'declared':sorted(expected),'dimension':case['schema_version'],
                                       'index':index}),file=stream,flush=True)
     from check_f9_installed import canonical, digest_path
     stored = {name:digest_path(receipts/name) for name in ("coverage.jsonl","native-runs.tar.gz")}
     (receipts/"artifact-sha256.json").write_bytes(canonical(stored))
-    if not count or failures:
-        raise SystemExit(f'{failures} nominal cases remain open out of {count} executed')
+    if not executed or failures:
+        raise SystemExit(f'{failures} nominal cases remain open out of {executed} executed')
 
 
 if __name__=='__main__':
