@@ -56,6 +56,20 @@ def read_run(case_file, report, kind="f9-stage-v1"):
     return run, dt
 
 
+def legacy_epo_scale_stage(stage):
+    cells = []
+    receipt = stage["epo_stage_checks"]
+    for row in receipt["cells"]:
+        budget = row["budget_residual"]
+        assert set(budget) == {"lower", "upper", "precision_bits", "witness", "identity_id"}
+        assert budget["witness"] == "outward-interval" and budget["identity_id"] is None
+        assert type(budget["precision_bits"]) is int
+        assert budget["precision_bits"] == row["precision_bits"]
+        bounds = {"lower": budget["lower"], "upper": budget["upper"]}
+        cells.append(row | {"budget_residual": bounds})
+    return stage | {"epo_stage_checks": receipt | {"cells": cells}}
+
+
 def compact_scale(suite, correction, method, trajectory):
     scale, case_sha, stage_sha = COMPACT_SCALES[correction, method]
     directory = suite/f"{correction}-{method}-scale"
@@ -72,7 +86,13 @@ def compact_scale(suite, correction, method, trajectory):
     assert run["correction"] == correction and run["reconstruction"] == method
     step, = run["steps"]
     stage, = step["stages"]
-    assert stage_sha == hashlib.sha256(canonical(stage)).hexdigest()
+    observed = hashlib.sha256(canonical(stage)).hexdigest()
+    if observed != stage_sha and correction == "epo":
+        from check_f9_epo import inspect
+
+        inspect(json.loads(case.read_bytes()), run)
+        observed = hashlib.sha256(canonical(legacy_epo_scale_stage(stage))).hexdigest()
+    assert observed == stage_sha
     return scale
 
 

@@ -50,6 +50,33 @@ class NativeInventory(unittest.TestCase):
                 self.assertTrue(shards[0].isdisjoint(shards[1]))
                 self.assertEqual(shards[0] | shards[1], set(whole))
 
+    def test_legacy_epo_scale_projection_preserves_the_stage_and_rejects_other_metadata(self):
+        from f9_temporal_contact import legacy_epo_scale_stage
+
+        bounds = {"lower": "-2", "upper": "-1"}
+        metadata = {"precision_bits": 160, "witness": "outward-interval", "identity_id": None}
+        budget = bounds | metadata
+        row = {"budget_residual": budget, "precision_bits": 160, "density": "1"}
+        stage = {"input_words": ["1"], "epo_stage_checks": {"cells": [row], "factor": "1"}}
+        projected = legacy_epo_scale_stage(stage)
+        expected = stage | {"epo_stage_checks": stage["epo_stage_checks"] | {
+            "cells": [row | {"budget_residual": bounds}]
+        }}
+        self.assertEqual(projected, expected)
+        self.assertEqual(stage["epo_stage_checks"]["cells"][0]["budget_residual"], bounds | metadata)
+        malformed = (
+            budget | {"extra": "unexpected"},
+            budget | {"witness": "exact-identity"},
+            budget | {"identity_id": "same-entropy-record"},
+            budget | {"precision_bits": 320},
+            budget | {"precision_bits": 160.0},
+            {key: value for key, value in budget.items() if key != "identity_id"},
+        )
+        for bad in malformed:
+            with self.subTest(budget=bad), self.assertRaises(AssertionError):
+                altered = stage | {"epo_stage_checks": {"cells": [row | {"budget_residual": bad}]}}
+                legacy_epo_scale_stage(altered)
+
     def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
         from fractions import Fraction
         from check_f8_installed import indexed_mesh, word
