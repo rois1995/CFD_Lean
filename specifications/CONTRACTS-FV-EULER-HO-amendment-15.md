@@ -56,14 +56,24 @@ branch and checked pass when relevant, raw binary64 state and
 coefficient words, original area and orientation, the normalized
 pair (including effective speed) used by the checker, computed
 precision information and native typed bounds when available.
+The normalization identifies the axis-aligned route with unit normal
+and wave seed, or the oblique route with raw area and area seed.
+Location is a tagged interior face and node, boundary face and node,
+or chain cell, axis, sample, and edge. Obtain it at the check site.
+Do not infer it from the historical incidence field, which may contain
+a cell number in an EPO failure. Determine the real site for all four
+EPO+endpoints refusals with historical incidence 1.
 Use explicit absent data when a field is inapplicable or never
 computed. In particular a pure wave-search refusal or a cell-budget
 failure must not be reported as a checked pair. Retain the already
 computed bounds and attempt sequence on the error path. Do not
 retry the checks to obtain a different precision or coefficient.
 
-For the same binary and input, enabling the report must leave the
-first refusal, exit code and stdout unchanged. For successful
+A terminal refusal is the failure returned to the current driver
+printer. A recoverable face earlier in a scan must not replace the
+terminal error from a later check. Record only the terminal refusal.
+For the same binary and input, enabling the report must leave that
+refusal, exit code and stdout unchanged. For successful
 captures the complete native trace must match with the flag enabled
 and disabled in that same binary. Across rebuilt binaries, keep each
 actual digest and compare decoded stage words and trace content
@@ -76,12 +86,25 @@ existing raw outcome mapping is outside this amendment.
 ## Executable crosswalk and pins
 
 Provide an explicit F9 capture option `--f9-refusal-evidence FILE`
-in both compiled drivers, through the common F9 driver path.
-Use the existing checked, atomic artifact writing mechanism.
-The sidecar is independent of the native capture path and is
-never accepted as an ordinary or compact trajectory by
-`--f9-verify`. Preserve the existing failure if the sidecar
-cannot be written and diagnose the sidecar I/O separately.
+in the `fv1d` and `fv2d` standard capture paths and the `fv2d`
+`--f9-spatial` capture path, through the shared F9 driver. Reject
+combinations with `--f9-verify`, either expand mode, F7/F8 cases or
+other non-F9 cases with the existing incompatible-options reason.
+When the option is absent, keep the same parsing and outputs.
+
+Use the existing checked atomic artifact writing mechanism. Reject
+a sidecar path that resolves to the case file or a native trace
+destination. Write only after the refusal tuple has been fixed,
+with a separate error handler. On I/O failure report to stderr and
+clean up a possible partial sidecar. Retain the original stdout and
+exit status. Version the sidecar as `f9-refusal-evidence-v1` with
+`guarantee:false`. It is independent of the native capture and
+must never be treated as an ordinary or compact trajectory.
+
+The typed diagnostic payload sits under the existing String API.
+Keep faceReason, waveReason, probeError and greedy probe outcomes,
+the replay trace refusal, F7/F8 prepareStage and existing proof
+statements verbatim. Keep the existing successful path and records.
 The 28 diagnostic inputs are bound by the exact original digest
 map above. Root cause, access to the actual operands, and archived
 positive/negative evidence are distinct. No change to a theorem
@@ -106,5 +129,10 @@ that distinction and use the exact same mathematical bound with an
 independent control that covers the declared precision. Do not
 claim a checker result for a case without sufficient evidence.
 Check altered binary binding, case digest, raw/effective coefficient
-and stage clock. Any scope outside the 28 original diagnostics
+and stage clock. Verify that native replay, receipt and coverage
+readers, and the selector credit tools reject the sidecar and grant
+no credit from it. Its inconclusive classification must not change
+the old receipt status. Check that the added CLI option obeys the
+incompatible-options and I/O behavior above.
+Any scope outside the 28 original diagnostics
 requires separate authorization as applicable and independent freeze.
