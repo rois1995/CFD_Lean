@@ -9,6 +9,7 @@ from hashlib import sha256
 from itertools import product
 import json
 from pathlib import Path
+import subprocess
 
 from check_f9_installed import canonical, decoded, digest_path
 
@@ -942,6 +943,32 @@ def check_located_refusals(install,target):
         assert not negative.exists()
         assert receipt["reason"]=="missing-inflow-data" and receipt["external"],receipt
         assert (receipt["incidence"],receipt["node"],receipt["step"],receipt["fe_label"])==(face,0,0,0),receipt
+        if not records:
+            sidecar = target / "refusal.json"
+            command = [str(binary), "--case", str(path), *options, "--output", str(negative),
+                       "--f9-refusal-evidence"]
+            plain = canonical(receipt) + b"\n"
+            result = subprocess.run([*command, str(sidecar)], cwd=target, capture_output=True, timeout=600)
+            assert (result.returncode, result.stdout, result.stderr) == (2, plain, b"")
+            report = json.loads(sidecar.read_bytes())
+            payload = report["refusal_evidence"]
+            assert report["kind"] == "f9-refusal-evidence-v1" and report["guarantee"] is False
+            assert report["refusal_evidence_sha256"] == sha256(canonical(payload)).hexdigest()
+            assert payload["case_sha256"] == digest_path(path)
+            assert payload["executable_sha256"] == digest_path(binary) and decoded(payload["time_word"]) == 0
+            assert payload["site"] == {"kind": "boundary", "face": face, "node": 0}
+            assert payload["pair"] is None
+            rejected = target / "sidecar-as-trace"
+            rejected.mkdir()
+            (rejected / "f9-trace.json").write_bytes(sidecar.read_bytes())
+            assert invoke(binary, target, path, "--f9-verify", rejected, status=2)["reason"] == "f9-report-schema"
+            occupied = target / "occupied-parent"
+            occupied.write_bytes(b"keep")
+            bad = occupied / "report.json"
+            result = subprocess.run([*command, str(bad)], cwd=target, capture_output=True, timeout=600)
+            assert (result.returncode, result.stdout) == (2, plain)
+            assert b"f9-refusal-evidence:" in result.stderr and occupied.read_bytes() == b"keep"
+            assert not negative.exists() and not Path(str(sidecar) + ".part").exists()
         original = None
         if earlier:
             original = invoke(binary,target,fixtures/f"{name}.earlier.json",*options,

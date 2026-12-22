@@ -267,6 +267,8 @@ and bounds when available. It has kind `f9-refusal-evidence-v1` and
 `guarantee:false`. A successful capture uses the ordinary output and
 writes no diagnostic file. Use `--f9-verify` with the original
 trajectory directory to verify a completed run.
+Use a destination on a filesystem that supports hard links. An occupied
+destination or a write error leaves the existing files intact.
 
 ## Reconstruction mean and quadrature
 

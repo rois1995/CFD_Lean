@@ -75,17 +75,23 @@ private def writeRefusalEvidence (path : FilePath) (profile : StageProfile) (err
     ("guarantee", toJson false), ("refusal_evidence", payload),
     ("refusal_evidence_sha256", toJson (CaseFile.Sha256.hash payload.compress.toUTF8))]
   let temporary : FilePath := ⟨path.toString ++ ".part"⟩
-  let present (path : FilePath) : IO Bool := return (← path.symlinkMetadata.toBaseIO).isOk
-  if (← present path) || (← present temporary) then
-    IO.eprintln "f9-refusal-evidence: output path occupied"
-    return
   try
-    discard <| F8Driver.writeCaptureAt path report
+    if let some parent := path.parent then IO.FS.createDirAll parent
+    IO.FS.createDir temporary
+    let staging := temporary / "report"
+    try
+      discard <| F8Driver.writeCaptureAt staging report
+      -- Publish complete bytes without replacing a file created after validation.
+      IO.FS.hardLink staging path
+    finally
+      let partialFile : FilePath := ⟨staging.toString ++ ".part"⟩
+      if ← partialFile.pathExists then IO.FS.removeFile partialFile
+      if ← staging.pathExists then IO.FS.removeFile staging
+      IO.FS.removeDir temporary
   catch error =>
     try
-      if (← temporary.pathExists) then IO.FS.removeFile temporary
+      IO.eprintln s!"f9-refusal-evidence: {error}"
     catch _ => pure ()
-    IO.eprintln s!"f9-refusal-evidence: {error}"
 
 private def captureFile (directory : FilePath) : FilePath := directory / "f9-trace.json"
 

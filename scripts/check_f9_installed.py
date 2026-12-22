@@ -320,6 +320,11 @@ def check_install(install, target, *, core_only=False):
         run = partial(invoke, binary, work, deadline=start + 600)
         assert run(case, "--output", good)["status"] == "complete"
         trace = good / "f9-trace.json"
+        if key in {ROWS[0][1], ROWS[1][1]}:
+            original = digest_path(trace)
+            sidecar = work / "successful-run-refusal.json"
+            assert run(case, "--output", good, "--f9-refusal-evidence", sidecar)["status"] == "complete"
+            assert digest_path(trace) == original and not sidecar.exists()
         report = json.loads(trace.read_bytes())
         receipt = inspect(report, config, case, binary)
         assert run(case, "--f9-verify", good)["status"] == "verified"

@@ -88,6 +88,12 @@ def check_install(install, target):
     packaged_case = install / "share/cfdlean/f9" / (SPATIAL_FIXTURE + ".json")
     packaged_run = target / "packaged-smooth-square"
     assert invoke(binary, target, packaged_case, "--f9-spatial", "--output", packaged_run)["status"] == "complete"
+    trace = packaged_run / "f9-trace.json"
+    original = hashlib.sha256(trace.read_bytes()).hexdigest()
+    sidecar = target / "successful-spatial-refusal.json"
+    assert invoke(binary, target, packaged_case, "--f9-spatial", "--output", packaged_run,
+                  "--f9-refusal-evidence", sidecar)["status"] == "complete"
+    assert hashlib.sha256(trace.read_bytes()).hexdigest() == original and not sidecar.exists()
     assert invoke(binary, target, packaged_case, "--f9-verify", packaged_run)["status"] == "verified"
     for order, correction in (("first-order", None), ("muscl", "epo"), ("weno-js5", "epo")):
         variants = []
