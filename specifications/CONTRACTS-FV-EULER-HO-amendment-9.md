@@ -173,7 +173,10 @@ Schedule these small manifests before the plain nominal workload.
 No new job family is needed. Derive and verify the removal of the
 redirected cases from their original execution streams and preserve
 the exact same obligations in their original coverage aggregators.
-Preserve all owners of distinct provider, geometry and affine runs. Both independently verified roles must match case, profile,
+Preserve all owners of distinct provider, geometry and affine runs.
+In particular, preserve the geometric-graded and map-graded producer
+rows that share the two compact selector suffixes. Their provider
+recipes differ and neither consumer may use the nominal role receipt. Both independently verified roles must match case, profile,
 selector group, executable, candidate tree, environment, assignment
 and audit identity before credit is granted. One passing role leaves
 the other role explicitly open. Keep the two case digests distinct.
@@ -197,15 +200,27 @@ separately. The 1,738 other archived rows remain open.
 
 The private preregistered JSONL holds all original digests, expected
 negative statuses, selector groups and canonical positive cases.
-Its SHA-256 is 5f95b8ff310b469493c6027bb29c551afb587148e32dd22b3a8720d48ab431b9.
+Its SHA-256 is fed9764d55fd4e0e92e0a388f0454e057b5b9dceb5d357a0393fedd0cfac6802.
 The generator prepare-refusal-amendment.py has SHA-256
-5a9177350e523b24cb44329c7fbba16290d834fda8fcd0881ca3c9b5053bd3a1.
+a176f12ee6041981094412179374a7c75a22624a1c23029199e0be1d3ed64c7a.
 The index of the 1,741 prior residual rows has SHA-256
 34b68e4dcc0a27513bef1def6b421966a4627247fab790be26ea602828be1ff6.
 The post-generation inventory verifier, which queries both current
 owners from source, has SHA-256
 64d6cf194d1a99e6a9c12403ba8df3cebadb94c3440d69ef04030763ebe9fab2.
-No positive input in the registry was run before this proposal.
+The registry pins each original process exit code separately from
+the native JSON tuple. Each historical archive confirms code 2.
+The auditor checks both, including the actual exit code independently
+of any producer role classification.
+
+The diagnostic manifest AMENDMENT-9-DIAGNOSTIC-SHA256SUMS has SHA-256
+2da2f74994281cd0773512641e773a69c393f1c5b1b77cac50464e831ab11efe.
+It pins the archived shard 25 native bundle, original case bytes,
+reproduction records, signed arithmetic inputs, checker, outputs and
+cross-case identity checks, and links the separate manifest for the
+17 later cases. Use both manifests to reconstruct the cohort before
+running any witness. No positive input in the registry was run
+before this proposal.
 
 ## Acceptance checks
 
