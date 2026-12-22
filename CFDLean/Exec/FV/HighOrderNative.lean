@@ -57,7 +57,7 @@ structure Prepared (S : Type) where
   limitedCells : Nat
   forward : Float → Array S
 
-private def checkedSamples {S : Type} [Inhabited S] (accept : S → Bool) (cell : Nat) (lines : Array (Samples S))
+def checkedSamples {S : Type} [Inhabited S] (accept : S → Bool) (cell : Nat) (lines : Array (Samples S))
     (message : String) : Except String Unit := do
   for i in [:lines.size] do
     let line := lines[i]!
@@ -71,28 +71,47 @@ private def checkedRate (rate : Float) (cell line : Nat) (sample : String) : Exc
     throw s!"cell {cell} line {line} {sample}: invalid sample CFL rate"
   return rate
 
+/-- Complete one line of selected samples with the conservative Lobatto middle when used. -/
+def lineSamples {S : Type} (coordinates : Components Float S) (lobatto : Bool)
+    (left right : S) (lineMean : Unit → S) : Samples S :=
+  let middle := if lobatto then
+    let center := lineMean ()
+    some (coordinates.materialize (coordinates.pack fun k =>
+      HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
+        (coordinates.unpack left k) (coordinates.unpack right k))) else none
+  ⟨left, middle, right⟩
+
+/-- Construct the samples of the executed raw reconstruction in layout order. -/
+def cellSamples {A S : Type} [Inhabited S] (layout : Layout A)
+    (coordinates : Components Float S) (raw : Array (Array (S × S)))
+    (lineMean : Nat → Nat → Line → S) (cell : Nat) : Array (Samples S) :=
+  (layout.lines cell).mapIdx fun direction line =>
+    let left := ((raw[line.incoming]!)[line.node]!).2
+    let right := ((raw[line.outgoing]!)[line.node]!).1
+    lineSamples coordinates layout.lobatto left right (fun () => lineMean cell direction line)
+
+/-- The selected samples and the uncorrected group from the same preparation. -/
+structure CellSampleRecord (S : Type) where
+  mean : S
+  raw : Array (Samples S)
+  selected : Array (Samples S)
+
 /-- Form the pairs used by both the CFL check and the original ordered scatter. -/
-def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
+private def prepareInternal {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
     (coordinates : Components Float S) (policy : Policy S)
     (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
     (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
     (lineMean : Nat → Nat → Line → S)
-    (advance : Float → Array S → Array S) : Except String (Prepared S) := do
+    (advance : Float → Array S → Array S) (captureSamples : Bool) :
+    Except String (Prepared S × Array (CellSampleRecord S)) := do
   let mut selected := #[]
+  let mut samples := #[]
   let mut scaledCells := 0
   let mut limitedCells := 0
   for cell in [:u.size] do
     let mean := u[cell]!
     unless policy.valid mean do throw s!"cell {cell} mean: inadmissible state"
-    let localLines := (layout.lines cell).mapIdx fun direction line =>
-      let left := ((raw[line.incoming]!)[line.node]!).2
-      let right := ((raw[line.outgoing]!)[line.node]!).1
-      let middle := if layout.lobatto then
-        let center := lineMean cell direction line
-        some (coordinates.materialize (coordinates.pack fun k =>
-          HighOrderSamples.lobattoMiddle (coordinates.unpack center k)
-            (coordinates.unpack left k) (coordinates.unpack right k))) else none
-      ({ left, middle, right } : Samples S)
+    let localLines := cellSamples layout coordinates raw lineMean cell
     if let some unrestricted := unlimited then
       let differs (limited unlim : S) :=
         (List.finRange coordinates.count).any fun k =>
@@ -112,6 +131,7 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
     if active then scaledCells := scaledCells + 1
     checkedSamples policy.valid cell candidates "inadmissible reconstruction sample"
     selected := selected.push candidates
+    if captureSamples then samples := samples.push ⟨mean, localLines, candidates⟩
 
   let qCount := layout.multipliers.size
   let pair (face : Face A) (q : Nat) :=
@@ -151,8 +171,27 @@ def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
         let rate ← checkedRate rate cell j sample
         if best.1 < rate then best := (rate, cell, s!"line {j} {sample}")
 
-  return ⟨best.1, best.2.1, best.2.2, scaledCells, limitedCells, fun dt =>
+  let prepared : Prepared S := ⟨best.1, best.2.1, best.2.2, scaledCells, limitedCells, fun dt =>
     let transfers := layout.faces.map fun face => integrate face.area (pair face)
     advance dt transfers⟩
+  return (prepared, samples)
+
+/-- Preserve the existing native stage entry point and omit sample capture. -/
+def prepare {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
+    (coordinates : Components Float S) (policy : Policy S)
+    (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
+    (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
+    (lineMean : Nat → Nat → Line → S)
+    (advance : Float → Array S → Array S) : Except String (Prepared S) :=
+  Prod.fst <$> prepareInternal layout coordinates policy rate integrate u raw unlimited lineMean advance false
+
+/-- Capture the exact native samples consumed by the ordinary stage preparation. -/
+def prepareWithSamples {A S : Type} [Inhabited A] [Inhabited S] (layout : Layout A)
+    (coordinates : Components Float S) (policy : Policy S)
+    (rate : A → S → S → Float) (integrate : A → (Nat → S × S) → S)
+    (u : Array S) (raw : Array (Array (S × S))) (unlimited : Option (Array (Array (S × S))))
+    (lineMean : Nat → Nat → Line → S)
+    (advance : Float → Array S → Array S) : Except String (Prepared S × Array (CellSampleRecord S)) :=
+  prepareInternal layout coordinates policy rate integrate u raw unlimited lineMean advance true
 
 end CFDLean.Exec.FV.HighOrderNative

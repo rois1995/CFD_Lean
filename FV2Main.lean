@@ -1,10 +1,11 @@
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import CFDLean.Exec.FV.Contracts.EulerBoundary.Driver
+import CFDLean.Exec.FV.Contracts.EulerHO.Driver
 import CFDLean.Exec.FV.Contracts.Multidimensional.DirectionalNeighbors
 import FV2Burgers
 import RunOutput
 import CFDLean.Exec.PeriodicMUSCL
-import CaseFile.Indexed
+import CaseFile.IndexedTopology
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.CartesianBurgers
 import CFDLean.Exec.FV.CartesianEuler
@@ -18,12 +19,8 @@ open CFDLean.Exec.FV
 open CFDLean.Exec.FV.Contracts.Multidimensional
 
 private def indexedTopology (r : CaseFile.Indexed.Records) :
-    Indexed2D.Topology Float r.cells.size r.faces.size r.boundaries.size where
-  Node := Fin r.cells.size × Nat
-  Edge := Indexed2D.Face r.faces.size r.boundaries.size
-  nodePosition := fun (cell, vertex) => r.cells[cell].vertices[vertex]!
-  cellNodes := fun cell => Array.ofFn fun vertex : Fin r.cells[cell].vertices.size => (cell, vertex.val)
-  faceEdges := fun face => #[face]
+    Indexed2D.Topology Float r.cells.size r.faces.size r.boundaries.size :=
+  r.topology
 
 private def line (label : String) (xs : List Float) : IO Unit :=
   IO.println (String.intercalate " " (label :: xs.map toString))
@@ -869,11 +866,12 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
     | .error msg => return ← bad msg
   let bytes ← try IO.FS.readBinFile path catch e => return ← bad s!"cannot read {path}: {e}"
   let some text := String.fromUTF8? bytes | return ← bad s!"{path} is not valid UTF-8"
-  if F8Driver.selected text then
+  let f9 := F9Driver.selected text
+  if f9 || F8Driver.selected text then
     if cells.isSome || dump || budgetRequested || snapshot || nativeTrace.isSome ||
         f6Command.isSome || f7Verify.isSome then
-      return ← F8Driver.fail "incompatible-options"
-    return ← F8Driver.generate 2 bytes output
+      return ← if f9 then F9Driver.fail "incompatible-options" else F8Driver.fail "incompatible-options"
+    return ← if f9 then F9Driver.generate 2 bytes output else F8Driver.generate 2 bytes output
   match F7Driver.selection text with
   | .error reason => return ← F7Driver.fail reason
   | .ok (some selected) =>
@@ -966,6 +964,10 @@ private def hasInvariantDomainSelection (args : List String) : IO Bool := do
   catch _ => return false
 
 def main (args : List String) : IO UInt32 := do
+  if args.contains "--f9-spatial" then
+    return ← F9Driver.spatialCommand args
+  if args.contains "--f9-verify" then
+    return ← F9Driver.command 2 args
   if args.contains "--f8-face-check" || args.contains "--f8-verify" then
     return ← F8Driver.command 2 args
   if let ["--f7-face-check", path] := args then

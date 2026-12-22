@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1223 promised theorems, grouped by layer.
+1282 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -78,19 +78,19 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 102 | 0 | 70 | 4 | 28 |
+| Geometry | 111 | 0 | 79 | 4 | 28 |
 | Discrete operators | 144 | 10 | 115 | 19 | 0 |
-| Entropy framework | 58 | 0 | 48 | 0 | 10 |
+| Entropy framework | 62 | 0 | 52 | 0 | 10 |
 | Physics models | 104 | 0 | 5 | 0 | 99 |
 | Schemes | 175 | 7 | 150 | 7 | 11 |
-| Time | 147 | 0 | 120 | 0 | 27 |
-| Execution | 481 | 0 | 459 | 0 | 22 |
-| **Total** | 1223 | 17 | 967 | 30 | 209 |
+| Time | 152 | 0 | 125 | 0 | 27 |
+| Execution | 522 | 0 | 500 | 0 | 22 |
+| **Total** | 1282 | 17 | 1026 | 30 | 209 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 997 |
+| FVM | 1056 |
 | method-free | 209 |
 
 | Milestone | Status | Theorems |
@@ -143,6 +143,7 @@ that this file equals the generated text. Do not edit by hand.
 | MD64 | accepted | 25 |
 | F7 | candidate | 24 |
 | F8 | candidate | 32 |
+| F9 | candidate | 59 |
 
 ## Foundations (12)
 
@@ -161,7 +162,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (102)
+## Geometry (111)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -267,6 +268,15 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerEmbedding_agrees` | F8-GEOMETRY | FVM | candidate | A coordinate-aligned planar physical flux equals the embedded Euler line flux. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerFE_agrees` | F8-GEOMETRY | FVM | candidate | The planar transfer update commutes with the Euler line embedding. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.lineEulerTableau_agrees` | F8-GEOMETRY | FVM | candidate | Compatible embedded FE actions give the same result under the shared tableau. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.polygon_geometry_sound` | F9-INDEXED-POLYGON-GEOMETRY | FVM | candidate | Checked rational polygons give positive exact volumes, oriented incidence, an edge partition and closure. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.check_geometry_quad_projection` | F9-INDEXED-QUAD-PROJECTION | FVM | candidate | The quadrilateral witness wrapper returns the original geometric check result with the same error outcomes. |
+| `CaseFile.Indexed.indexed_topology_observations_eq` | F9-INDEXED-LEGACY-TOPOLOGY | FVM | candidate | The shared indexed topology preserves the legacy node locations, cell node order and face edge index. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_partition` | F9-QUAD-CHART-NORMALIZATION | FVM | candidate | The checked logical edge partition has exactly one occurrence after transporting each side to its raw corner label. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_area_map` | F9-QUAD-AFFINE-ROTATION | FVM | candidate | An affine chart transports an edge area vector by the cofactor matrix. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.affine_quad_volume` | F9-QUAD-AFFINE-ROTATION | FVM | candidate | The signed quadrilateral volume scales by the determinant of its affine chart. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.affine_chart_common_point` | F9-QUAD-AFFINE-ROTATION | FVM | candidate | Two checked incidences share the mapped quadrature point at the same transverse abscissa. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.affine_sample_moment_transport` | F9-QUAD-AFFINE-ROTATION | FVM | candidate | Affine coordinates preserve the weighted point on a segment. |
+| `CFDLean.Exec.FV.Contracts.EulerBoundary.affine_barth_jespersen_projection` | F9-QUAD-AFFINE-ROTATION | FVM | candidate | Projection of a logical covector equals the physical inverse-transpose projection on the mapped displacement. |
 
 ## Discrete operators (144)
 
@@ -417,7 +427,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.firstOrMuscl_repeatRow_advance` | MD64-B | FVM | accepted | Row-repeated first-order and directional MUSCL advances reduce to the corresponding line update. |
 | `CFDLean.Exec.FV.Contracts.Entropy.Cartesian.weno_repeatRow_advance` | MD64-B | FVM | accepted | Constant transverse data reduce Cartesian WENO to the shared line transfer with exact face quadrature. |
 
-## Entropy framework (58)
+## Entropy framework (62)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -479,6 +489,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceForward_entropy` | F8-ENTROPY | FVM | candidate | The checked stage geometry, face witnesses and states instantiate the real FE entropy balance. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.exactEntropy_sound` | F8-ENTROPY | FVM | candidate | The final outward interval encloses total Euler entropy on the decoded geometry and state. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceFE_budgetUpper_sound` | F8-ENTROPY | FVM | candidate | The specific rational upper bound emitted for the checked FE stage dominates its signed entropy balance. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_nonneg` | F9-BLEND-RECON-BUDGET | FVM | candidate | Positive reconstruction weights and the Euler supporting tangent give a nonnegative entropy allowance. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionAllowance_eq_gap_sub_moment` | F9-BLEND-RECON-BUDGET | FVM | candidate | With normalized weights the reconstruction allowance equals the entropy gap minus the signed moment correction. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_signed_budget` | F9-BLEND-RECON-FE | FVM | candidate | The sum of the checked local budgets cancels interior entropy transfers and retains the signed boundary term. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_convex_trial` | F9-BLEND-RECON-FE | FVM | candidate | Admissible endpoints and an affine signed charge yield a convex exact-real cell constraint. |
 
 ## Physics models (104)
 
@@ -769,7 +783,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.uniformPhysical_consistent` | F8-OPEN | FVM | candidate | All four open regimes return the physical transfer for matching uniform data. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.physicalLineTransfer_transverse` | F8-GEOMETRY | FVM | candidate | The physical boundary transfer preserves zero transverse momentum for line data. |
 
-## Time (147)
+## Time (152)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -920,8 +934,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.physicalSSP_component_balance` | F8-COMPONENTS | FVM | candidate | SSPRK3 weights its three outward component transfers by one sixth, one sixth and two thirds. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_entropy` | F8-ENTROPY | FVM | candidate | The checked three-stage and blend links instantiate the SSPRK3 entropy bound. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceSSP_budgetUpper_sound` | F8-ENTROPY | FVM | candidate | The specific rational upper bound emitted for the checked SSPRK3 step dominates its signed entropy balance. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk2` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK2 inequality weights the signed boundary terms and stage allowances by one half. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_ssprk3` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK3 inequality weights the signed boundary terms and stage allowances by one sixth, one sixth and two thirds. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk2` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK2 bound includes the signed arithmetic defect of its actual final combination. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionBlend_rounded_ssprk3` | F9-BLEND-RECON-SSP | FVM | candidate | The SSPRK3 bound weights its actual combination defects by two thirds and one. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.combinationEntropyWeighted_closed` | F9-BLEND-RECON-SSP | FVM | candidate | The volume-weighted cell defects sum to the signed difference of the corresponding total entropies. |
 
-## Execution (481)
+## Execution (522)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1406,3 +1425,44 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_FE_local` | F8-WINDOW | FVM | candidate | The ordered first-order line update at an interior cell uses only its three neighboring inputs. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.boundedLine_window` | F8-WINDOW | FVM | candidate | Two bounded-line FE evolutions with matching ancestor inputs agree on the measured window. |
 | `CFDLean.Exec.FV.Contracts.EulerBoundary.referenceAdvance_cast` | F8-COMPONENTS | FVM | candidate | The actual rational transfer update casts to the real forward Euler operator. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.first_order_face_trace_eq_mean` | F9-INDEXED-FIRST-TRACE | FVM | candidate | Both chart directions select the exact owning cell mean from the planar first-order sample group. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.evaluate_sound` | F9-BLEND-RECON-BUDGET | FVM | candidate | The outward decoded reconstruction calculation encloses the exact-real allowance under the normalized weights. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionUnbudgeted_sound` | F9-BLEND-RECON-FE | FVM | candidate | Outward arithmetic encloses the decoded entropy change plus the signed incident entropy transfer. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionDirectCharge_sound` | F9-BLEND-RECON-FE | FVM | candidate | The direct boundary charge enclosure uses the actual conserved transfer and the owner entropy variables. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.interpolateEntropyFlux_sound` | F9-BLEND-RECON-FE | FVM | candidate | One factor interpolates the two outward entropy transfer enclosures with the exact real weights. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.signedReconstructionFold_sound` | F9-BLEND-RECON-FE | FVM | candidate | The signed incident fold encloses the same oriented real face sum. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResolvedBound_sound` | F9-BLEND-RECON-FE | FVM | candidate | A resolved nonpositive upper endpoint implies the signed cell inequality. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionResidualSearch_sound` | F9-BLEND-RECON-FE | FVM | candidate | Acceptance at any rung of the precision ladder gives the same real cell bound. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionSameRecord_sound` | F9-BLEND-RECON-FE | FVM | candidate | Unchanged means with constant samples and zero net entropy charges give zero residual and allowance. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.evaluate_sound` | F9-BLEND-RECON-FE | FVM | candidate | A prepared node encloses its real paired entropy or direct-charge contribution. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyNode.zeroEntropy_sound` | F9-BLEND-RECON-FE | FVM | candidate | A verified zero node contributes exactly zero real entropy transfer. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedFlux_sound` | F9-BLEND-RECON-FE | FVM | candidate | The prepared face enclosure agrees with its weighted node charges or whole direct charge. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPairedValue_zero` | F9-BLEND-RECON-FE | FVM | candidate | The exact zero node predicates give a zero face value under the direct-charge condition. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.entropy_sound` | F9-BLEND-RECON-FE | FVM | candidate | The selected entropy flux encloses the real endpoint interpolation or direct charge on the applied transfer. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionEntropyFace.zeroAt_sound` | F9-BLEND-RECON-FE | FVM | candidate | A zero face classification gives an exact zero entropy value under the endpoint directness condition. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | An accepted decoded cell comparison gives its signed real inequality under the prepared flux and exact-zero hypotheses. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.evaluateCombinationEntropy_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The ledger encloses the output entropy minus the weighted input entropies of the recorded decoded states. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBudgetInput.validate_sound` | F9-BLEND-RECON-BUDGET | FVM | candidate | A validated reconstruction has positive normalized weights and admissible decoded means and nodes. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.WeakBudgetData.exactMeanEquality_sound` | F9-BLEND-RECON-FE | FVM | candidate | A checked uniform weak endpoint gives equality of the observed entropy and the existing weak target. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualWithEquality_sound` | F9-BLEND-RECON-FE | FVM | candidate | The weak comparator encloses its residual on the certified equality and the ordinary interval path. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_admissible` | F9-BLEND-RECON-FE | FVM | candidate | An accepted cell comparison validates the actual decoded output state. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.checkCell_sound` | F9-BLEND-RECON-FE | FVM | candidate | The executed trial comparator bounds the signed cell residual and validates the decoded output under its checked input and anchor premises. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.sumWeighted_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The native tableau accumulation encloses the weighted sum of its cell defects in the recorded order. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidence_sound` | F9-BLEND-RECON-FE | FVM | candidate | The successful weak endpoint batch encloses the admitted decoded residual in each cell and binds its exact witness. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionFEWeights_exact` | F9-BLEND-RECON-SSP | FVM | candidate | The computed FE contribution weights match the exact Shu–Osher coefficients. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionCombinationWeights_exact` | F9-BLEND-RECON-SSP | FVM | candidate | The computed combination-defect weights match the actual Shu–Osher propagation. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionPatchAddition_sound` | F9-BLEND-RECON-SSP | FVM | candidate | A weighted patch update encloses the real signed increment used by the executed ledger. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpper_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The ledger upper endpoint bounds the signed entropy change under the checked FE and combination hypotheses. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.verify_euler_ho_sound` | F9-REPLAY | FVM | candidate | A successful replay identifies the exact regenerated canonical report. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.collectExpandedStep_sound` | F9-REPLAY | FVM | candidate | The verified batch accumulator appends the unchanged full step before compact projection. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.reconstructionStepUpperJson_sound` | F9-BLEND-RECON-SSP | FVM | candidate | The completed step JSON binds its entropy upper endpoint to the two checked accumulators. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding` | F9-BLEND-RECON-NATIVE | FVM | candidate | The native low seed field serializes the box, precision and branch of the accepted weak comparison. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.radial_preserves_mean` | F9-RADIAL | FVM | candidate | A common radial factor preserves the reconstructed mean. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.radial_feasible_prefix` | F9-RADIAL | FVM | candidate | Every tested radial contraction inside the feasible prefix satisfies the radial hypotheses. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.subcell_entropy_budget` | F9-RADIAL | FVM | candidate | The subcell composition gives its signed entropy budget under the checked conditions. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetAt_sound` | F9-RADIAL | FVM | candidate | The computed weak budget encloses the sample and oriented face contributions. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.weakBudgetCeilings_sound` | F9-RADIAL | FVM | candidate | The cached per-cell enclosures contain the same real weak budget. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakMean_sound` | F9-RADIAL | FVM | candidate | The checked weak residual bounds the entropy of the decoded updated mean. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCache_sound` | F9-RADIAL | FVM | candidate | A checked weak step carries the same budget enclosure and its exact equality witness. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.combineInheritedEntropy_sound` | F9-RADIAL | FVM | candidate | The paired enclosure and exact identity describe the rational SSP combination budget. |
+| `CFDLean.Exec.FV.Contracts.EulerHO.radialIdentity_sound` | F9-RADIAL | FVM | candidate | A valid inherited identity and matching normalized trial samples give an exactly zero radial residual. |

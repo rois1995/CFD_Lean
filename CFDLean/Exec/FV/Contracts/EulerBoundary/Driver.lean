@@ -8,7 +8,7 @@ open Lean System
 open CFDLean.Exec CFDLean.Exec.FV.Contracts.EulerBoundary
 open CFDLean.Exec.FV.Contracts.Multidimensional.NativeReplay (rawWord fitSize)
 
-private def asJson (bytes : ByteArray) : Except String Json := do
+def asJson (bytes : ByteArray) : Except String Json := do
   let some text := String.fromUTF8? bytes | throw "invalid-utf8"
   Json.parse text
 
@@ -47,16 +47,18 @@ private def decode (dimension : Nat) (bytes : ByteArray) : Except String Physica
 
 private def captureFile (directory : FilePath) : FilePath := directory / "f8-trace.json"
 
-private def readBounded (path : FilePath) (limit : Nat) : IO ByteArray :=
+def readBounded (path : FilePath) (limit : Nat) : IO ByteArray :=
   IO.FS.withFile path .read fun handle => handle.read (limit+1).toUSize
 
-private def writeCapture (directory : FilePath) (result : Json) : IO FilePath := do
-  IO.FS.createDirAll directory
-  let path := captureFile directory
-  let temporary := directory / "f8-trace.json.part"
+def writeCaptureAt (path : FilePath) (result : Json) : IO FilePath := do
+  if let some directory := path.parent then IO.FS.createDirAll directory
+  let temporary : FilePath := ⟨path.toString ++ ".part"⟩
   IO.FS.writeFile temporary (result.compress ++ "\n")
   IO.FS.rename temporary path
   return path
+
+private def writeCapture (directory : FilePath) (result : Json) : IO FilePath :=
+  writeCaptureAt (captureFile directory) result
 
 def generate (dimension : Nat) (bytes : ByteArray) (options : Option RunOutput.Options) : IO UInt32 := do
   let some options := options | return ← fail "output-required"

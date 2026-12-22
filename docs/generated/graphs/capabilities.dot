@@ -52,6 +52,7 @@ digraph {
   "md_scalar_array" [docs="[\"references/MD-scalar-array.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Indexed scalar face traversal and exact-real refinement", parent="multidimensional", status="accepted"];
   "md_euler_fv2d" [docs="[\"references/MD-euler-fv2d.md\"]", evidence="[{\"id\": \"E2\", \"paths\": [\"specifications/MD-euler-fv2d-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="First-order fixed-mesh Euler and fv2d", parent="multidimensional", status="accepted"];
   "euler_physical_boundaries" [docs="[\"docs/guides/f8-euler-boundaries.md\"]", evidence="[{\"id\": \"F8\", \"paths\": [\"specifications/CONTRACTS-FV-EULER-BOUNDARY-bindings.json\"], \"status\": \"candidate\", \"type\": \"milestones\"}]", kind="execution", label="Physical Euler boundaries and patch replay in both drivers", parent="multidimensional", status="implemented"];
+  "euler_checked_indexed_polygons" [docs="[\"docs/guides/f9-euler-stages.md\", \"specifications/CONTRACTS-FV-EULER-HO-indexed-first-order.md\"]", evidence="[{\"id\": \"F9\", \"paths\": [\"specifications/CONTRACTS-FV-EULER-HO-results.json\"], \"status\": \"candidate\", \"type\": \"milestones\"}]", kind="execution", label="Checked first-order polygonal Euler stages and replay", parent="multidimensional", status="implemented"];
   "future" [docs="[]", evidence="[]", kind="group", label="Future refinement and backends", parent="cfd_lean"];
   "ale" [docs="[\"roadmap/FUTURE.md\"]", evidence="[]", kind="architecture", label="ALE", parent="future", status="planned"];
   "amr" [docs="[\"roadmap/FUTURE.md\"]", evidence="[]", kind="architecture", label="AMR", parent="future", status="planned"];
@@ -114,6 +115,7 @@ digraph {
   "multidimensional" -> "md_scalar_array" [kind="contains"];
   "multidimensional" -> "md_euler_fv2d" [kind="contains"];
   "multidimensional" -> "euler_physical_boundaries" [kind="contains"];
+  "multidimensional" -> "euler_checked_indexed_polygons" [kind="contains"];
   "cfd_lean" -> "future" [kind="contains"];
   "future" -> "ale" [kind="contains"];
   "future" -> "amr" [kind="contains"];

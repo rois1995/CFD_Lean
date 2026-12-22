@@ -16,6 +16,39 @@ import CFDLean.Verification.MD64Verify
 import CFDLean.Verification.F6Verify
 import CFDLean.Verification.F7Verify
 import CFDLean.Verification.F8Verify
+import CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage
+import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicLift
+import CFDLean.Exec.FV.Contracts.EulerHO.PeriodicRun
+import CFDLean.Exec.FV.Contracts.EulerHO.Driver
+import CFDLean.Exec.FV.Contracts.EulerHO.SampleEntropy
+import CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans
+import CFDLean.Exec.FV.Contracts.EulerHO.CorrectionSearch
+import CFDLean.Exec.FV.Contracts.EulerHO.CorrectedSamples
+import CFDLean.Exec.FV.Contracts.EulerHO.CoordinateStencils
+import CFDLean.Exec.FV.Contracts.EulerHO.EpoStage
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeRadial
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeSubcellRate
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeWeakBudget
+import CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection
+import CFDLean.Exec.FV.Contracts.EulerHO.WeakSubcellEntropy
+import CFDLean.Exec.FV.Contracts.EulerHO.BudgetEnclosure
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendBalance
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendBalance
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeReconstructionAllowance
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendCheck
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTrial
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution
+import CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendTableau
+import CFDLean.Exec.FV.Contracts.EulerBoundary.AffineFrame
+import CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeBlendTrial
+import CFDLean.Exec.FV.Contracts.EulerHO.NativeFaceBlend
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendCellCheck
+import CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution
+import CFDLean.Exec.FV.Contracts.EulerHO.SignedTableau
+import CFDLean.Exec.FV.Contracts.EulerHO.Options
+import CFDLean.Exec.FV.Contracts.Blocks.HO.SamplePolynomial
 import CFDLean.Exec.FV.Contracts.EulerFace.Driver
 import CFDLean.Verification.FVLongHorizon
 import CFDLean.Exec.FV.Contracts.LongHorizon.NativeRun
@@ -71,7 +104,8 @@ private def kind : ConstantInfo → String
 run_cmd do
   let env ← getEnv
   let kernel := env.checked.get
-  let owns := fun n : Name => n == `CFDLean || (`CFDLean).isPrefixOf n || n == `Integrity
+  let owns := fun n : Name => n == `CFDLean || (`CFDLean).isPrefixOf n || n == `Integrity ||
+    n == `CaseFile.IndexedTopology
   let allowed := [`propext, `Classical.choice, `Quot.sound]
   let mut roots : Array Name := #[]
   let mut modules : Array String := #[]

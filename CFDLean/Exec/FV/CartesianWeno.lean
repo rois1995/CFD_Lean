@@ -35,6 +35,22 @@ def smoothness (p : Polynomial α) : α :=
     square (2 * c + e) + square (3 * d) / 3 + square (2 * e) / 5 +
     square (6 * d) + square (12 * e) / 3 + square (24 * e)
 
+/-- Use the same nonlinear blend for cell-average fits on each transverse chart. -/
+def blendTransverse (epsilon : α) (opt left middle right : Polynomial α) : Polynomial α :=
+  let central : Polynomial α := _root_.Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
+  let a := epsilon + smoothness central
+  let b := epsilon + smoothness left
+  let c := epsilon + smoothness middle
+  let d := epsilon + smoothness right
+  let smallest := Scalar.min a (Scalar.min b (Scalar.min c d))
+  -- Divide by the smallest denominator first to avoid squaring tiny denominators.
+  let wa := 3 * square (smallest / a)
+  let wb := square (smallest / b)
+  let wc := square (smallest / c)
+  let wd := square (smallest / d)
+  let total := wa + wb + wc + wd
+  _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
+
 /-- Transverse CWENO. The three quadratic polynomials fit consecutive triples of cell averages.
 The fourth polynomial makes the positive ideal blend (1/2, 1/6, 1/6, 1/6) equal the quartic
 that fits all five averages. Coefficients use differences from the central mean. -/
@@ -51,19 +67,7 @@ def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
   let left : Polynomial α := #v[l₂ / 2 - 2 * l, l₂ / 2 - l, 0, 0]
   let middle : Polynomial α := #v[(r - l) / 2, (l + r) / 2, 0, 0]
   let right : Polynomial α := #v[2 * r - r₂ / 2, r₂ / 2 - r, 0, 0]
-  let central : Polynomial α := _root_.Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
-  let a := epsilon + smoothness central
-  let b := epsilon + smoothness left
-  let c := epsilon + smoothness middle
-  let d := epsilon + smoothness right
-  let smallest := Scalar.min a (Scalar.min b (Scalar.min c d))
-  -- Divide by the smallest denominator first to avoid squaring tiny denominators.
-  let wa := 3 * square (smallest / a)
-  let wb := square (smallest / b)
-  let wc := square (smallest / c)
-  let wd := square (smallest / d)
-  let total := wa + wb + wc + wd
-  _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
+  blendTransverse epsilon opt left middle right
 
 def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
     PeriodicMesh2D.Cell n → PeriodicMesh2D.Cell n :=
@@ -162,10 +166,15 @@ theorem lineMeans_component (coordinates : Components α S) (epsilon : α)
     rw [Vector.getElem_ofFn]
   simp only [lineMeans, Fin.getElem_fin, Vector.getElem_map, roundTrip, get, Vector.getElem_ofFn]
 
+/-- Fold the already evaluated oriented transfer at each quadrature occurrence. -/
+abbrev integratePoints {A : Type} {q : Nat} (model : Model α A S)
+    (weight : Fin q → α) (transfer : Fin q → S) : S :=
+  Fin.foldl q (fun total j => model.add total (model.scale (weight j) (transfer j))) model.zero
+
 /-- Integrate one oriented transfer, using the full face area at each quadrature point. -/
-def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
+abbrev integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
     (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
-  Fin.foldl 3 (fun total j => model.add total (model.scale quadrature[j].2 (flux area left[j] right[j]))) model.zero
+  integratePoints model (fun j => quadrature[j].2) (fun j => flux area left[j] right[j])
 
 /-- The oriented face transfers shared by the Cartesian update and its audits. -/
 def integratedTransfers (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)

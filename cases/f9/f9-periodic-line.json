@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "description": "Short periodic moving contact with binary64 WENO stage replay.",
+  "model": {
+    "name": "euler",
+    "gamma": 1.4
+  },
+  "mesh": {
+    "cells": 8,
+    "grading": {
+      "kind": "uniform"
+    }
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "center"
+    },
+    "density": "1 + sin(2*pi*x)/8",
+    "velocity": "0.25",
+    "pressure": "1"
+  },
+  "scheme": {
+    "reconstruction": "weno-js5",
+    "weno_epsilon": 1e-06
+  },
+  "time": {
+    "integrator": "ssprk3",
+    "policy": "fixed",
+    "steps": 1,
+    "dt": 0.000244140625,
+    "cfl_max": 0.5
+  },
+  "exact_solution": {
+    "sampling": {
+      "kind": "center"
+    },
+    "density": "1 + sin(2*pi*(x-t/4))/8",
+    "velocity": "0.25",
+    "pressure": "1"
+  },
+  "evidence": {
+    "kind": "f9-stage-v1"
+  }
+}

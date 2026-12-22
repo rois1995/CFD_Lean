@@ -76,7 +76,7 @@ def caseHeader (text : String) : D (Obj × Nat) := do
     throw "$.boundary_condition: unknown key"
   return (o, version)
 
-def decode2 (o : Obj) : D Case := do
+def decode2With (o : Obj) (affineEuler : Bool) : D Case := do
   if (o.get? "boundary_condition").isSome then throw "$.boundary_condition: unknown key"
   let _ ← (o.get? "description").mapM (str (o.at "description"))
   let model ← decodeModel (← o.req "model")
@@ -96,16 +96,17 @@ def decode2 (o : Obj) : D Case := do
   let modelName := match model with | .burgers => "burgers" | .euler _ => "euler" | .advection _ => "advection"
   let invariantDomain ← decodeInvariantDomain schemeJson modelName scheme (shear == 0)
   if let .euler _ := model then
-    if shear != 0 then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
+    if shear != 0 && !affineEuler then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
+  let extended := affineEuler && modelName == "euler"
   if let .muscl limiter := scheme then
     if limiter != "none" && limiter != "barth-jespersen" then
       if let .advection _ := model then
         throw "$.scheme.limiter: directional limiters are available for Burgers and Euler in 2D"
-      if shear != 0 then throw "$.mesh.shear: directional limiters require a Cartesian mesh"
+      if shear != 0 && !extended then throw "$.mesh.shear: directional limiters require a Cartesian mesh"
   if let .weno _ := scheme then
     if let .advection _ := model then
       throw "$.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
-    if shear != 0 then throw "$.mesh.shear: WENO requires a Cartesian mesh"
+    if shear != 0 && !extended then throw "$.mesh.shear: WENO requires a Cartesian mesh"
   let time ← decodeTime (← o.req "time")
   if flux == some .hll then checkContractCfl time
   if invariantDomain.isSome then checkInvariantDomainCfl time
@@ -115,6 +116,8 @@ def decode2 (o : Obj) : D Case := do
       let out ← obj "$.output" j ["snapshot_every"]
       (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
   return { model, constants, cells, shear, initial, exact, scheme, flux, invariantDomain, time, snapshotEvery }
+
+def decode2 (o : Obj) : D Case := decode2With o false
 
 def decode (text : String) : D Case := do
   let (o, version) ← caseHeader text

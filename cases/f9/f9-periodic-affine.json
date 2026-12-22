@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "description": "Short periodic moving contact on a sheared chart with binary64 WENO stage replay.",
+  "model": {
+    "name": "euler",
+    "gamma": 1.4
+  },
+  "mesh": {
+    "kind": "periodic-2d",
+    "cells": 8,
+    "shear": 0.25
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "gauss",
+      "points": 4
+    },
+    "density": "1 + 0.15*sin(2*pi*(x+0.75*y)) + 0.07*cos(2*pi*y)",
+    "velocity": [
+      "0.4",
+      "0.2"
+    ],
+    "pressure": "1"
+  },
+  "exact_solution": {
+    "sampling": {
+      "kind": "gauss",
+      "points": 4
+    },
+    "density": "1 + 0.15*sin(2*pi*(x+0.75*y-0.55*t)) + 0.07*cos(2*pi*(y-0.2*t))",
+    "velocity": [
+      "0.4",
+      "0.2"
+    ],
+    "pressure": "1"
+  },
+  "scheme": {
+    "reconstruction": "weno-js5",
+    "weno_epsilon": 1e-06
+  },
+  "time": {
+    "integrator": "ssprk3",
+    "policy": "fixed",
+    "steps": 1,
+    "dt": 0.000244140625,
+    "cfl_max": 0.5
+  },
+  "evidence": {
+    "kind": "f9-stage-v1"
+  }
+}

@@ -719,12 +719,8 @@ structure Plan where
   count : Option Nat
   dt : Option Float
 
-def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physics S)
-    (u : Array S) : Except String Plan := do
-  if let .fixedSteps 0 := options.schedule then
-    checkState physics 0 "initial" u
-    return ⟨some 0, none⟩
-  let (speed, _) ← checkedRadius physics 0 "initial" u
+/-- Use a rate supplied by the actual first stage when planning a shared schedule. -/
+def planFromRate (options : NumericalOptions) (h speed : Float) : Except String Plan := do
   let limit := options.cfl * h
   if !limit.isFinite || limit <= 0 then throw "CFL times minimum width must be finite and positive"
   let initialDt := limit / speed
@@ -741,6 +737,14 @@ def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physi
     let n ← stepCount (target / initialDt)
     if n > maxSteps then throw stepCapMessage
     return ⟨some n, some (target / n.toFloat)⟩
+
+def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physics S)
+    (u : Array S) : Except String Plan := do
+  if let .fixedSteps 0 := options.schedule then
+    checkState physics 0 "initial" u
+    return ⟨some 0, none⟩
+  let (speed, _) ← checkedRadius physics 0 "initial" u
+  planFromRate options h speed
 
 structure StageCfl where
   maximum : Float := 0

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "description": "F9 nonconstant Euler WENO on a bounded graded line",
+  "model": {
+    "name": "euler",
+    "gamma": 1.5
+  },
+  "mesh": {
+    "kind": "bounded-1d",
+    "left": 0,
+    "right": 1,
+    "cells": 8,
+    "patches": [
+      "wall",
+      "far"
+    ],
+    "grading": {
+      "kind": "widths",
+      "values": [
+        0.0625,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875,
+        0.125,
+        0.125,
+        0.0625
+      ]
+    }
+  },
+  "initial_condition": {
+    "fields": {
+      "rho": "1+x/16",
+      "p": 1,
+      "vx": 0
+    }
+  },
+  "boundary_condition": {
+    "kind": "euler-physical-v2",
+    "patches": [
+      {
+        "name": "wall",
+        "kind": "slip-wall",
+        "realization": "pressure"
+      },
+      {
+        "name": "far",
+        "kind": "far-field",
+        "fields": {
+          "rho": "1+x/16",
+          "p": 1,
+          "vx": 0
+        }
+      }
+    ]
+  },
+  "scheme": {
+    "reconstruction": "weno-js5"
+  },
+  "time": {
+    "policy": "fixed",
+    "integrator": "ssprk3",
+    "dt": 0.0009765625,
+    "steps": 2,
+    "cfl_max": 0.4
+  },
+  "evidence": {
+    "kind": "f9-stage-v1"
+  }
+}

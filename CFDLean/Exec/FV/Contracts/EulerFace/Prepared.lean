@@ -122,19 +122,19 @@ def waveReason : WaveRefusal → String
 private def selected {data : FaceData} {length : ℚ} (result : CheckedCoefficient data length) : Selection :=
   ⟨result.word, result.effectiveSpeed, result.evidence, result.precisions, none, [], #[]⟩
 
-private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
-    (hints : Option (Array ProbeHint)) :
+def selectSpeedUsing (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
+    (hints : Option (Array ProbeHint)) (seed : Unit → Except WaveRefusal (WaveChoice × List Nat)) :
     Except String Selection := do
   match policy with
   | .endpoints => return selected (← (checkCoefficient data length (endpoint ())).mapError faceReason)
   | .waveBound =>
-    let (choice, precisions) ← (waveSeed data length).mapError waveReason
+    let (choice, precisions) ← (seed ()).mapError waveReason
     let checked ← (checkCoefficient data length choice.coefficient).mapError faceReason
     return { selected checked with seed := some choice, seedPrecisions := precisions }
   | .greedy =>
     let operation := match hints with
-      | none => selectGreedy data length
-      | some observed => replayGreedy data length observed
+      | none => selectGreedyUsing data length (seed ())
+      | some observed => replayGreedyUsing data length observed (seed ())
     let choice ← operation.mapError fun
       | .wave reason => waveReason reason
       | .seed reason => faceReason reason
@@ -143,6 +143,10 @@ private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) 
       seed := some choice.seed
       seedPrecisions := choice.seedPrecisions
       probes := choice.probes }
+
+private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
+    (hints : Option (Array ProbeHint)) : Except String Selection :=
+  selectSpeedUsing policy data length endpoint hints (fun () => waveSeed data length)
 
 def decoded (x : Float) : Except String ℚ := (E1.value x).elim (.error "nonfinite-word") Except.ok
 
