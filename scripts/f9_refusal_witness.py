@@ -50,11 +50,13 @@ def capture_negative(install, target, case, row, keys):
     expected = expected_negative(row, digest_path(binary))
     if digest_path(path) != expected["case_sha256"]:
         raise ValueError("wrong original nominal refusal case")
-    status = invoke(binary, target, path, "--output", run, status=expected["exit_code"])
-    if status != expected["native"] or (run / "f9-trace.json").exists():
+    exit_code, status = invoke(binary, target, path, "--output", run,
+                               status=expected["exit_code"], return_exit=True)
+    observed = expected | {"exit_code": exit_code, "native": status}
+    if observed != expected or (run / "f9-trace.json").exists():
         raise ValueError("original nominal input did not reproduce its frozen refusal")
     envelope = target / "negative-status.json"
-    envelope.write_bytes(canonical(expected))
+    envelope.write_bytes(canonical(observed))
     return {"selectors": list(keys), "case_sha256": expected["case_sha256"],
             "executable_sha256": expected["executable_sha256"], "negative_status_sha256": digest_path(envelope)}
 

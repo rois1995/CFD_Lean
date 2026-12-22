@@ -174,7 +174,7 @@ def inspect(report, case, case_file, binary):
     return {"time": time, "max_independent_advance_defect": max_advance_defect}
 
 
-def invoke(binary, directory, case, *args, status=0, deadline=None):
+def invoke(binary, directory, case, *args, status=0, deadline=None, return_exit=False):
     remaining = 600 if deadline is None else deadline - monotonic()
     if remaining <= 0:
         raise TimeoutError(f"{case.name}: the installed case exceeded its 600-second budget")
@@ -184,7 +184,8 @@ def invoke(binary, directory, case, *args, status=0, deadline=None):
     )
     if completed.returncode != status:
         raise ValueError(f"{case.name}: exit {completed.returncode}: {completed.stdout}{completed.stderr}")
-    return json.loads(completed.stdout)
+    payload = json.loads(completed.stdout)
+    return (completed.returncode, payload) if return_exit else payload
 
 
 CAUSAL_CASES_PIN = ROOT/"specifications/fixtures/f09/causal-cases.sha256"

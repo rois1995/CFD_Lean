@@ -87,7 +87,7 @@ jobs:
           LEAN_NUM_THREADS: 2
           PYTHONPATH: scripts
         run: |
-          PYTHONPATH=.github/scripts:scripts python3 -m unittest test_f9_baseline_inventory test_f9_native_inventory test_f9_batch_plan
+          PYTHONPATH=.github/scripts:scripts python3 -m unittest test_f9_baseline_inventory test_f9_native_inventory test_f9_batch_plan test_f9_refusal_witness
           sha256sum --quiet -c specifications/fixtures/f09/causal-cases.sha256
           PYTHONPATH=scripts:benchmarks/ReviewCases python3 benchmarks/ReviewCases/f9_causal/self_check.py
           batch_fixtures=specifications/fixtures/f09/compact-batch

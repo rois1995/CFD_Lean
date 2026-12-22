@@ -7360,6 +7360,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         ".github/scripts/f9_compiled_amendment_routes.py",
         ".github/scripts/f9_batch_one_checkpoint.py", ".github/scripts/f9_batch_retry_select.py",
         ".github/scripts/f9_batch_companion_gates.py", ".github/scripts/test_f9_batch_plan.py",
+        ".github/scripts/test_f9_refusal_witness.py",
         "scripts/f9_batch_cases.py", "scripts/f9_batch_shard.py",
         "scripts/check_f9_batch_publication.py", "scripts/check_f9_batch_controls.py",
         "specifications/CONTRACTS-FV-EULER-HO-amendment-7.md",
