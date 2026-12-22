@@ -59,7 +59,14 @@ same fixed decoded node states, rates and timestep gives negative
 residuals. The direct subsonic inflow calculation includes the
 corresponding change in its entropy charge. This is a fixed-stage
 counterfactual. The reported original role is a binary64 refusal.
-No fixed-stage sign is transferred to a positive run.
+No fixed-stage sign is transferred to a positive run. Assign these rows
+the separate cause `transfer_rounding_individually_proved`. Its native
+reason is `entropy-budget-exceeded`. A strictly positive residual with
+the decoded native transfers and exact update, and a strictly negative
+residual with exact transfers on the same recorded operands, distinguish
+this cause from the last-update-only and strictly positive pair causes
+in A9. The original fixture and tuple remain mandatory for the negative
+role regardless of that classification.
 
 ### Positive role
 
@@ -111,6 +118,31 @@ file after masking precisely the permitted density fields. Before any
 combined credit, independently bind the original refusal and the
 positive case to one frozen group and the candidate's actual executable.
 
+Use a separately pinned A11 registry, following the A10 fixture
+reader. Map each preregistered `ordinal` to `archive_index`, and its
+full `selectors` to both `keys` and `credited_keys`. The latter
+sets contain exactly five distinct selectors in total. Check all six
+input digests and all five keys for disjointness with A9 and A10.
+Check the new cause and expected status against the pinned archival
+records. The combined registry contains 65 pairs. The
+`nominal-refusal-stage` family rises from 60 to 63 pairs
+(120 to 126 roles), and `nominal-refusal-compact` retains two pairs.
+Append the three pairs after the existing ordering in their stage
+family. The 32 nominal slots still receive at most four stage
+roles each. Preserve the existing separate checkpoint identities.
+
+Extend the independent density oracle to the preregistered
+`advected-affine-subsonic-contact` data with initial density
+`1+x/32`, external density `1+(x-t/4)/32`, velocity `1/4` and
+pressure 1. Reuse its decoded initial-cell and recorded
+boundary-sample checks. Require the exact case digest in each
+receipt, and compare the prescribed density to the oracle at
+the recorded position and clock. The high-order activity criterion
+is the existing `high_transfer_branches` check, with an actual
+high-order transfer in the visit and the required branch's
+available high endpoint. The signed boundary transfer has its
+separate existing comparator.
+
 | Original ordinal | Original SHA-256 | Prospective SHA-256 |
 | --- | --- | --- |
 | 13625 | `6c60cd094e8df2b248c216807046ba08c220663cc7137b188b5a058660684b7d` | `5f3448d3b0df01db25acd563dcc61574a44e0fcfd10ea60d136d50779b7ee868` |
@@ -125,6 +157,17 @@ Existing exact-binary negative diagnostic SHA-256
 `e67d774011acb9c93bdc48a31c1430f8bdc058a2f7a3a346c756496408ecfc37`.
 Its installed binary digest is
 `0069f08b63714fdc6b41be88276ee2d6a39b0745eed1c26344e609f0c9f6b42d`.
+
+The evidence manifests bind the fixed-input residual diagnostics,
+assignment ownership and preregistration independently.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| `SHARD25-EXACT-FLUX-SHA256SUMS` | `4accd174128076a8b678f9669002473c69d20519e3853e23b714b6561ade68f1` |
+| `f9-three-current-ordinary-assignment.json` | `0603e3bdc8dc5dc03e7fb86b6c8eb1408a1c25c1cb2091900518c15df2ab2f11` |
+| `SHARD25-TRANSFER-ROUNDING-FREEZE-SHA256SUMS` | `7c23a10b57a82ec34a80c7464a5a4645fff690c6f550e4c010e0baa77c203a45` |
+| `check-three-frozen-originals-installed-cgroup.py` | `47027fd96e26177d27fd5dd8dd5ffd78904b3d1b578c8143ea1b95bb11243915` |
+| Canonical encoding in `scripts/check_f9_installed.py` at B | `62bd08d3e043865f36cf584fdafbf1352c29f89f23ea748201faf6d26a3cfbab` |
 The original virtual-memory startup failures remain separately archived
 and have no scientific disposition. Reuse an original-role result only
 when tree, binary, case, environment and contract binding satisfy the
