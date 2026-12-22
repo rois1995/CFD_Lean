@@ -20,6 +20,7 @@ from check_f9_installed import ROOT, canonical, digest_path
 from f9_batch_cases import resolve_case
 from f9_batch_evidence import observed, verify_checkpoint
 from f9_batch_plan import REFUSAL_FAMILIES, initial, signed
+from f9_nominal_campaign import case_for
 from f9_nominal_campaign import cases, main
 from f9_refusal_witness import EPO_MEAN_SOURCE, capture_negative, check_epo_cell_factor, check_positive_data, density
 from f9_refusal_witness import expected_negative, registry, verify_epo_mean_source
@@ -37,6 +38,19 @@ def representative(family, install):
 
 
 class RefusalWitness(unittest.TestCase):
+    def test_nominal_shards_keep_the_old_order_without_constructing_skipped_cases(self):
+        chosen = [row for row in registry(ROOT).values()
+                  if "credited_keys" in row and row["positive_case"]["schema_version"] == 1][:8]
+        keys = {key for row in chosen for key in row["keys"]}
+        baseline = list(cases(keys, ROOT))
+        self.assertEqual(len(baseline), 8)
+        stride = 3
+        for start in range(stride):
+            with self.subTest(start=start), patch("f9_nominal_campaign.case_for", wraps=case_for) as factory:
+                result = list(cases(keys, ROOT, start=start, stride=stride))
+                self.assertEqual(result, baseline[start::stride])
+                self.assertEqual(factory.call_count, len(result))
+
     def test_epo_mean_diagnosis_rejects_a_changed_guard_path(self):
         relative = Path("CFDLean/Exec/FV/Contracts/EulerHO")
         with TemporaryDirectory() as work:
