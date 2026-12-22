@@ -14,6 +14,40 @@ from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions
 
 
 class NativeInventory(unittest.TestCase):
+    def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
+        from fractions import Fraction
+        from check_f8_installed import indexed_mesh, word
+        from check_f9_installed import decoded
+        from f9_affine_geometry import validate_geometry
+
+        mesh = indexed_mesh((2, 2), (("0", "1"), ("0", "1")), shear="1/4")
+        case = {"mesh": mesh, "boundary_condition": {"kind": "euler-physical-v2"}}
+
+        def words(values):
+            return [word(float(Fraction(value))) for value in values]
+
+        report = {"vertices": [[words(vertex) for vertex in cell["vertices"]] for cell in mesh["cells"]],
+                  "volumes": [words([cell["volume"]])[0] for cell in mesh["cells"]],
+                  "inside": [{"owner": face["owner"], "neighbour": face["neighbour"],
+                              "area_words": words(face["area"])} for face in mesh["faces"]],
+                  "outside": [{"owner": face["owner"], "patch": face["name"],
+                               "area_words": words(face["area"]), "sample_words": words(face["center"])}
+                              for face in mesh["boundaries"]]}
+        trace = {"run": {"mesh": report, "steps": []}}
+        self.assertEqual(validate_geometry(case, trace, decoded)["chart_shear"], Fraction(1, 4))
+        face = report["outside"][0]
+        area = face["area_words"]
+        face["area_words"] = words((9, 0))
+        with self.assertRaises(AssertionError):
+            validate_geometry(case, trace, decoded)
+        face["area_words"] = area
+        corners = mesh["cells"][0]["vertices"]
+        mesh["cells"][0]["vertices"] = corners[1:] + corners[:1]
+        corners = report["vertices"][0]
+        report["vertices"][0] = corners[1:] + corners[:1]
+        with self.assertRaisesRegex(ValueError, "requires a native tensor witness"):
+            validate_geometry(case, trace, decoded)
+
     def test_refusal_scope_follows_the_underlying_feature(self):
         self.assertEqual(refusal_dimensions("f9-stage-v1.historical-window-on-f9-path.na"), {1})
         self.assertEqual(refusal_dimensions("f9-stage-v1.invalid-affine-chart.na"), {2})
