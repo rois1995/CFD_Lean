@@ -253,7 +253,15 @@ FREEZE nor ACCEPT.
 ## Registered single-case revision after the frozen pilot
 
 Request a new FREEZE only for the positive case of group 37394 and
-its exact registry revision. The initial frozen H was
+its exact registry revision. This one exception applies to the
+37394 positive role under the owner's 22 December 2026 authorization
+to revise witness assignments for individually proved refusals,
+subject to a fresh independent FREEZE. The frozen one-input rule
+continues to apply to every other group. If this replacement
+refuses, that failure is final under amendment 9 and any further
+input requires a separate amendment.
+
+The initial frozen H was
 c5cdccff94588a9963d6f45dd2b065563222e48a. Preserve that registry and
 pilot outcome. On its isolated baseline, all 20 negatives matched
 and 19 positives completed, replayed and passed the independent
@@ -310,3 +318,11 @@ In the local pilot on the same installed binary, the unchanged
 A local check of the revised input, after FREEZE, may reference
 them by their original evidence identities. It cannot grant their
 credit to a future cumulative candidate with different provenance.
+
+For the local revision only, run-refusal-amendment-single-revision.py
+and its shared pilot helper run_refusal_amendment_pilot.py have SHA-256
+063b2ea4d14b21156640c10576127b6d46cd44c450ecdc3e5d199237261bbbc8
+and c1d346931e2ca7b99ab19e936e048be623b4c611279b517e7b6dc273fbb0e3e5.
+These bind the exact FREEZE, prior local receipt identities and
+the existing effective-slope condition. Enforce that condition
+in both the production producer and the recipient audit.
