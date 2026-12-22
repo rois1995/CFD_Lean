@@ -46,28 +46,30 @@ raw report schemas, and all other callers on their shared paths.
 - Cover: blend-weno-scale | Existing original blend WENO-JS5 FE witness | exact current full-stage hash against the original pin
 - Cover: legacy-epo-scale | Previously supported saved EPO receipts with exact full-stage digest | original replay and digest requirements retained
 - Cover: invalid-modern-scale | Changed stage bounds, state, transfers or invalid metadata and missing immutable bindings | full and projected paths reject
-- Cover: reconstruction-budget | Existing dynamic reconstruction-budget scale path | preserve older code and controls
+- Cover: reconstruction-budget | MUSCL and WENO-JS5 with --correction blend-reconstruction, via new_scale | preserve existing dynamic scale and controls
 
 ## Claims and hypotheses
 
-Let (S) be the complete replayed forward Euler witness and
-(pi(S)) the stage with exactly the three validated annotations
+Let `S` be the complete replayed forward Euler witness and
+`π(S)` the stage with exactly the three validated annotations
 removed from each EPO cell's budget residual. Every other field is
 copied unchanged. The projection applies only to a full EPO stage
 that passed the existing replay, schema, case hash, trace hash,
 identity, executable, mesh, initialization, dimension, tableau
 and step checks. Require the exact declared field sets and reuse
 the independent EPO audit to validate bounds, precision and witness
-hypotheses on the complete native stage before projection. A saved
-legacy stage can still satisfy the original full-digest condition.
+hypotheses on the complete native stage before projection. The projection
+accepts only an outward-interval witness with a null identity and a
+precision equal to the cell precision. Check the original
+full-stage digest first, so an exact saved legacy record does not enter
+the modern EPO audit.
 A partial modern annotation set, unknown key, altered residual
 bound, invalid identity or inconsistent precision must fail. Never
 use a projected stage as a native replay input or replace the
 full saved receipt or its digest.
 
-Confirm (operatorname{canonical}(pi(S)) =
-operatorname{canonical}(S_{mathrm{frozen}})) through the same
-historical stage SHA-256 binding. For the archived WENO pair,
+Compare the canonical bytes of `π(S)` with the original stage through
+the same historical SHA-256 binding. For the archived WENO pair,
 confirm exact bytes directly as well. If a surviving numerical field
 differs from the frozen stage, the existing hard failure applies.
 Use the same frozen scale and strict tenth-of-scale time threshold.
@@ -82,8 +84,8 @@ The shared scale verifier feeds both the installed campaign and the
 offline development summarizer. Keep the original `COMPACT_SCALES`
 binding for all four pairs, as well as native replay, case bytes,
 binary/mesh bindings and the 256, 512, and 1024 step denominators
-and common final time. Keep the production verifier independent
-of the projection. No new tests use modified scientific input
+and common final time. The drivers' native `--f9-verify` operation
+retains the full report check. No new tests use modified scientific input
 or confer trajectory credit on a different case. The in-flight
 candidate's artifacts and archived refusal remain evidence for that
 candidate. The next candidate requires exact CI and cumulative
