@@ -122,15 +122,18 @@ a638eb84c96974b0448aa90b7f50fb23b39250f19d88633c55a4a8b7d4fc2bea.
 The prior role, independent audit and diagnostic evidence manifest
 SHARD25-42-EVIDENCE-SHA256SUMS has SHA-256
 6dc7a3238c5669f00bbd8be21a62691f6d41e5530a592f54ac2c035bb2891e7d.
-SHARD25-OPEN-TEN-FREEZE-SHA256SUMS has SHA-256
-3b9294615d7d78747bf941eaffc27fdfa898ab94b7c7c513ba7ce2c234b922.
+SHARD25-OPEN-TEN-FREEZE-v2-SHA256SUMS has SHA-256
+10afc24b2c9947c22d6a677c0a1ac6daee0599456095c1dc033e1643c0d69cb7.
 It pins the five individual guard diagnoses and receipt digests by
 group, the underlying diagnostic manifest
 db86930aecc8373affcf00ccdc22acb1a13ef4223d5641d6f361eb04c8ab9546,
 the guard summary 1c43781fcd9f1c0ea17c6c44473d6cad5c1a07c91f5a5324f71439d43c1867af
 and the original pilot summary 05dcbdf76754d295a70176b9c7f9657b0204859f6a40f91f47717321492860c3
-used to select the ten groups. DriverProbe.lean and the source-overlay
-manifest are included.
+used to select the ten groups. DriverProbe.lean and the diagnostic
+manifest AMENDMENT-9-DIAGNOSTIC-SHA256SUMS are included. The compiled
+overlay loaded through LEAN_PATH is pinned by
+DERIVED-PROBE-OBJECTS-SHA256SUMS,
+7d969417661c66d073b1a849d753b024f0f195f9412b4a025231d4b8f3763a34.
 The local pilot must use the exact installed fv1d from run 51037405801
 on e6ed39d4d3fdb0a3e1b7cea68451dbf6ccd38114. Its SHA-256 is
 0069f08b63714fdc6b41be88276ee2d6a39b0745eed1c26344e609f0c9f6b42d.
