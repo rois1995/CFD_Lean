@@ -88,11 +88,13 @@ def resolve_case(install, family, group):
         from check_f9_installed import ROOT
         from f9_refusal_witness import ROLES, registry
         record = registry(ROOT)[group["pair"]]
-        (original, expected), = cases(keys, install)
-        assert set(expected) == set(keys) == set(record["keys"]) and group["role"] in ROLES
+        declared = record["keys"]
+        (original, expected), = cases(declared, install)
+        assert set(expected) == set(declared) and group["role"] in ROLES
+        assert keys == record.get("credited_keys", declared)
         assert sha256(canonical(original)).hexdigest() == record["original_sha256"]
         case = original if group["role"] == "negative" else record["positive_case"]
-        return case, keys, None, None, None
+        return case, declared, None, None, None
     if family in MUSCL_FAMILIES:
         from check_f9_installed import ROOT
         from f9_muscl_activity import ROLES, registry
@@ -134,7 +136,7 @@ def execute(install, target, family, group):
         from f9_refusal_witness import capture_negative, registry
         row = registry(ROOT)[group["pair"]]
         if group["role"] == "negative":
-            receipt = capture_negative(install,target,case,row,keys)
+            receipt = capture_negative(install,target,case,row,normalized)
             return receipt | {"pair":group["pair"], "role":group["role"]}
         receipt = verify_case(install,target,case,set(normalized),refusal_witness=row)
         receipt.update(pair=group["pair"], role=group["role"])

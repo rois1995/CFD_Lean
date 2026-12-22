@@ -12,6 +12,8 @@ from check_f9_installed import canonical, close, decoded, digest_path, invoke
 ROLES = ("negative", "positive")
 REGISTRY = "specifications/fixtures/f09/nominal-refusal-witnesses.jsonl"
 REGISTRY_SHA256 = "72a93e98c76ddc6889a8dfe69586273dbaeeae780ad7dc407611d25fbcd50c72"
+SHARD25_REGISTRY = "specifications/fixtures/f09/shard25-refusal-witnesses.jsonl"
+SHARD25_REGISTRY_SHA256 = "47d211cf63bf14c95a54e754ea389485e5d0d51242a51e3aed244ebafef5470c"
 
 
 @cache
@@ -25,7 +27,34 @@ def registry(root):
     case_digests = [row[field] for row in rows for field in ("original_sha256", "positive_sha256")]
     if len(records) != 20 or len(keys) != 33 or len(set(keys)) != len(keys) or len(set(case_digests)) != 40:
         raise ValueError("nominal refusal witness registry has missing or repeated roles")
-    for row in rows:
+    shard25 = (root / SHARD25_REGISTRY).read_bytes()
+    if sha256(shard25).hexdigest() != SHARD25_REGISTRY_SHA256:
+        raise ValueError("shard-25 refusal witness registry differs from its frozen digest")
+    scoped = sorted(map(json.loads, shard25.splitlines()), key=lambda row: row["archive_index"])
+    reasons = {"last_update_rounding_individually_proved": "entropy-budget-exceeded",
+               "strict_pair_sign_individually_proved": "positive-entropy-defect"}
+    required = set()
+    if (len(scoped) != 42 or len({row["archive_index"] for row in scoped}) != 42
+            or sum(len(row["keys"]) for row in scoped) != 78):
+        raise ValueError("shard-25 refusal witness registry omitted or repeated visits")
+    for row in scoped:
+        declared = set(row["keys"])
+        duplicate = declared & required
+        if (row["archive_index"] % 32 != 25 or declared.intersection(keys)
+                or row["positive_case"]["evidence"]["kind"] != "f9-stage-v1"
+                or not declared - required or len(declared) != len(row["keys"])
+                or row["credited_keys"] != sorted(declared - required)
+                or any(key.split(".")[3] != "symmetry" for key in duplicate)):
+            raise ValueError("shard-25 refusal visit or selector ownership mismatch")
+        required.update(declared)
+        row["reason"] = reasons[row["cause"]]
+    if len(required) != 71:
+        raise ValueError("shard-25 refusal witness registry omitted selector keys")
+    combined = rows + scoped
+    case_digests = [row[field] for row in combined for field in ("original_sha256", "positive_sha256")]
+    if len(set(case_digests)) != len(case_digests):
+        raise ValueError("shard-25 refusal witness registry repeated a datum")
+    for row in combined:
         case = row["positive_case"]
         profile = case["evidence"]["kind"]
         if (row["original_exit_code"] != 2 or row["expected_status"]["status"] != "refused"
@@ -35,7 +64,7 @@ def registry(root):
                 or {key.rsplit(".", 1)[1] for key in row["keys"]} != {profile}
                 or sha256(canonical(case)).hexdigest() != row["positive_sha256"]):
             raise ValueError("nominal refusal witness identities disagree")
-    return records
+    return {row["original_sha256"]: row for row in combined}
 
 
 def expected_negative(row, binary_sha256):
@@ -61,12 +90,12 @@ def capture_negative(install, target, case, row, keys):
             "executable_sha256": expected["executable_sha256"], "negative_status_sha256": digest_path(envelope)}
 
 
-def density(recipe, x, y, t, *, exterior):
+def density(recipe, x, y, t, *, exterior, inflow_edge=Fraction(11, 16)):
     if recipe == "line-far-field-quartic":
         z = x - t/4
         return 1 + (z + z**2 + z**4)/32
     if recipe == "supersonic-line-protected-inflow":
-        return Fraction(1) if exterior else 1 + max(x - Fraction(11, 16), 0)/4
+        return Fraction(1) if exterior else 1 + max(x - inflow_edge, 0)/4
     if recipe == "plane-far-field-quartic":
         z = x - t/4
         return 1 + (z + y)/16 + (z**4 + y**4)/32
@@ -82,18 +111,37 @@ def density(recipe, x, y, t, *, exterior):
 def check_positive_data(row, case, run):
     recipe = row["recipe"]
     dimension = case["schema_version"]
-    vx = Fraction(2) if any("supersonic-inflow" in key for key in row["keys"]) else Fraction(1, 4)
+    wall = recipe == "quartic_line_original_wall"
+    supersonic = any("supersonic-inflow" in key for key in row["keys"])
+    vx = Fraction(2) if supersonic else Fraction(1, 4)
+    if wall:
+        vx = Fraction(0)
+    original_recipe = {
+        "quartic_line_original_wall": "line-far-field-quartic",
+        "quartic_line_original_open_law": "line-far-field-quartic",
+        "protected_six_cell_inflow": "supersonic-line-protected-inflow",
+        "bivariate_quartic_original_far_field": "plane-far-field-quartic",
+        "transverse_quartic_original_open_law": "plane-open-transverse-quartic",
+    }.get(recipe, recipe)
+    inflow_edge = Fraction(11, 16)
+    if recipe == "protected_six_cell_inflow":
+        widths = case["mesh"].get("grading", {}).get("values")
+        inflow_edge = sum(map(Fraction, widths[:6])) if widths is not None else Fraction(6, case["mesh"]["cells"])
+
+    def rho_at(x, y, t, *, exterior):
+        return density(original_recipe, x, y, t, exterior=exterior, inflow_edge=inflow_edge)
+
     if dimension == 2:
         expected = []
         for cell in case["mesh"]["cells"]:
             x, y = (sum(Fraction(vertex[axis]) for vertex in cell["vertices"])/4 for axis in (0, 1))
-            rho = density(recipe, x, y, 0, exterior=False)
+            rho = rho_at(x, y, 0, exterior=False)
             expected.append([word(float(value)) for value in (rho, rho*vx, 0, 2 + rho*vx**2/2)])
         assert run["initial_words"] == expected, "initial indexed refusal witness data"
     else:
         faces = [Fraction(decoded(value)) for value in run["mesh"]["line_faces"]]
         for lo, hi, words in zip(faces[:-1], faces[1:], run["initial_words"], strict=True):
-            rho = density(recipe, (lo+hi)/2, 0, 0, exterior=False)
+            rho = rho_at((lo+hi)/2, 0, 0, exterior=False)
             for value, expected in zip(words, (rho, rho*vx, 0, 2 + rho*vx**2/2), strict=True):
                 close(decoded(value), float(expected), "initial line refusal witness datum")
 
@@ -106,12 +154,15 @@ def check_positive_data(row, case, run):
             for face in stage["boundary"]:
                 for node in face["nodes"]:
                     x, y = (Fraction(decoded(value)) for value in node["point_words"])
+                    if wall:
+                        assert not node["realized"]["samples"], "wall witness read prescribed data"
                     for sample in node["realized"]["samples"]:
                         kind = sample["field"]
                         if kind == "rho":
-                            expected = density(recipe, x, y, t, exterior=True)
+                            expected = rho_at(x, y, t, exterior=True)
                             sampled += 1
                         else:
                             expected = {"p": 1, "vx": vx, "vy": 0}[kind]
                         close(decoded(sample["word"]), float(expected), "prescribed refusal witness field")
-    assert sampled > 0, "positive refusal witness did not read prescribed density"
+    if not wall:
+        assert sampled > 0, "positive refusal witness did not read prescribed density"

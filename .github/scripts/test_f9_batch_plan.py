@@ -37,7 +37,10 @@ class BatchPlan(unittest.TestCase):
                                   for task in initial(root,"b"*40,"a"*40,"c"*40,family,"",i)["groups"]]
                          for family in REFUSAL_FAMILIES}
         self.assertEqual({family:len(tasks) for family,tasks in refusal_pairs.items()},
-                         {"nominal-refusal-compact":4,"nominal-refusal-stage":36})
+                         {"nominal-refusal-compact":4,"nominal-refusal-stage":120})
+        stage = refusal_pairs["nominal-refusal-stage"]
+        self.assertEqual(len(verified_pair_keys(stage, {task["id"] for task in stage},
+                                                ("negative", "positive"), unique_selectors=True)), 102)
         refusal_compact = [task for task in refusal_pairs["nominal-refusal-compact"] if task["role"]=="negative"]
         combined = groups + compact + refusal_compact
         self.assertEqual(len(combined), 54000)

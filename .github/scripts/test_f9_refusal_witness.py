@@ -17,6 +17,7 @@ add_f9_script_path()
 
 from check_f8_installed import word
 from check_f9_installed import ROOT, canonical, digest_path
+from f9_batch_cases import resolve_case
 from f9_batch_evidence import observed, verify_checkpoint
 from f9_batch_plan import REFUSAL_FAMILIES, initial, signed
 from f9_nominal_campaign import cases, main
@@ -28,13 +29,50 @@ def representative(family, install):
     manifest = next(plan for plan in plans if plan["groups"] and
                     any(".far-field." in key for key in plan["groups"][0]["selectors"]) and
                     ".segment." in plan["groups"][0]["selectors"][0])
-    negative,positive = manifest["groups"]
+    negative,positive = manifest["groups"][:2]
     (case, expected), = cases(negative["selectors"],install)
     assert expected==set(negative["selectors"])
     return manifest, negative, positive, case, registry(ROOT)[negative["pair"]]
 
 
 class RefusalWitness(unittest.TestCase):
+    def test_wall_datum_rejects_prescribed_density(self):
+        row = next(row for row in registry(ROOT).values() if row["recipe"] == "quartic_line_original_wall")
+        case = row["positive_case"]
+        mesh = case["mesh"]
+        n = mesh["cells"]
+        faces = [Fraction(0)]
+        for width in mesh.get("grading", {}).get("values", [Fraction(1, n)] * n):
+            faces.append(faces[-1] + Fraction(width))
+        initial_words = []
+        for lo, hi in zip(faces[:-1], faces[1:], strict=True):
+            x = (lo + hi) / 2
+            rho = 1 + (x + x**2 + x**4) / 32
+            initial_words.append([word(float(rho)), word(0), word(0), word(2)])
+        node = {"point_words": [word(0), word(0)], "realized": {"samples": []}}
+        stage = {"kind": "forward", "time_word": word(0), "boundary": [{"nodes": [node]}]}
+        run = {"mesh": {"line_faces": [word(float(x)) for x in faces]},
+               "initial_words": initial_words, "steps": [{"stages": [stage]}]}
+        check_positive_data(row, case, run)
+        node["realized"]["samples"] = [{"field": "rho", "word": word(1)}]
+        with self.assertRaisesRegex(AssertionError, "wall witness read prescribed data"):
+            check_positive_data(row, case, run)
+
+    def test_shard25_symmetry_remains_required_by_the_noncredit_owner(self):
+        family = "nominal-refusal-stage"
+        row = next(row for row in registry(ROOT).values()
+                   if "credited_keys" in row and row["credited_keys"] != row["keys"])
+        plans = (initial(ROOT, "b"*40, "a"*40, "c"*40, family, "", slot) for slot in range(32))
+        group = next(group for plan in plans for group in plan["groups"]
+                     if group["pair"] == row["original_sha256"] and group["role"] == "positive")
+        self.assertEqual(group["selectors"], row["credited_keys"])
+        case, declared, *_ = resolve_case(ROOT, family, group)
+        self.assertEqual(case, row["positive_case"])
+        self.assertEqual(declared, row["keys"])
+        self.assertTrue(any(".symmetry." in key for key in set(declared) - set(group["selectors"])))
+        with self.assertRaises(AssertionError):
+            resolve_case(ROOT, family, group | {"selectors": declared})
+
     def test_negative_archive_identity_and_role_are_checked_in_both_profiles(self):
         for family in REFUSAL_FAMILIES:
             with self.subTest(family=family), TemporaryDirectory() as work:

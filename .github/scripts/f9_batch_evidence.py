@@ -166,7 +166,7 @@ def observed(install, manifest, group, receipt, path):
                                   "case_sha256":expected["case_sha256"], "executable_sha256":executable,
                                   "negative_status_sha256":digest_path(status)}
                 assert not any(member.name == source+"/f9-trace.json" for member in archive.getmembers())
-                return {"selectors":keys, "controls":[]}
+                return {"selectors":group["selectors"], "controls":[]}
         extract_one(archive,source+"/f9-trace.json",native,64*1024**2+1)
         if companion is not None:
             saved = target/"companion.json"
@@ -247,6 +247,7 @@ def observed(install, manifest, group, receipt, path):
         assert set(evidence["realized_selectors"])==found
         assert set(group["selectors"]) <= found
         if refusal:
+            assert found == set(keys), "nominal refusal witness omitted a required realized branch"
             return {"selectors":group["selectors"],
                     "controls":refusal_positive_controls(archive,target,case,run,keys,evidence,replayed)}
         return group["selectors"]
