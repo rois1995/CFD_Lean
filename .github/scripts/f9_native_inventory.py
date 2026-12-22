@@ -209,29 +209,25 @@ def compact_coverage(expected, receipts, product):
     compact_root = receipts/"compact"
     published = product/"share/cfdlean/f9"
     binary = {d: digest_path(product/"bin"/f"fv{d}d") for d in (1, 2)}
-    for directory in sorted(compact_root.glob("f9-*")):
-        receipt = json.loads((directory/"receipt.json").read_bytes())
-        name = directory.name
-        ordinary_case = published/f"{name}.json"
-        compact_case = published/f"{compact_name(name)}.json"
+    def observe_overlap(ordinary_case, compact_case, ordinary, compact, receipt=None):
+        name = ordinary_case.stem
         config = json.loads(ordinary_case.read_bytes())
         dimension = config["schema_version"]
         if json.loads(compact_case.read_bytes()) != config | {"evidence": {"kind": KIND}}:
             raise ValueError(f"{name}: compact case changed the numerical input")
-        ordinary = json.loads((directory/"ordinary/f9-trace.json").read_bytes())
-        compact = json.loads((directory/"compact/f9-trace.json").read_bytes())
         run = ordinary["run"]
-        if (run["case_sha256"] != digest_path(ordinary_case) or ordinary["trace_sha256"] != digest(run)
+        if (ordinary["kind"] != "f9-stage-v1" or run["case_sha256"] != digest_path(ordinary_case)
+                or ordinary["trace_sha256"] != digest(run)
                 or run["executable_sha256"] != binary[dimension]):
             raise ValueError(f"{name}: ordinary overlap identity mismatch")
         body = run | {"steps": projected_steps(run), "case_sha256": digest_path(compact_case)}
         if compact != ordinary | {"kind": KIND, "run": body, "trace_sha256": digest(body)}:
             raise ValueError(f"{name}: ordinary and compact overlap mismatch")
         keys = executed_keys(config, ordinary, decoded)
-        if receipt["executed_selectors"] != keys or set(keys) - expected:
+        if set(keys) - expected or (receipt is not None and receipt["executed_selectors"] != keys):
             raise ValueError(f"{name}: compact overlap has an unrecognized ordinary selector")
         observed.update(set().union(*(compact_axes(key) for key in keys)))
-        if first_order_polygon_keys(keys) and "capture" in receipt:
+        if first_order_polygon_keys(keys) and receipt is not None and "capture" in receipt:
             if (receipt["capture"]["exit"], receipt["capture"]["status"],
                 receipt["replay"]["exit"], receipt["replay"]["status"]) != (0, "complete", 0, "verified"):
                 raise ValueError(f"{name}: no successful compact polygon execution receipt")
@@ -247,6 +243,34 @@ def compact_coverage(expected, receipts, product):
                 else:
                     mode = "epo" if "epo_stage_checks" in visit else "other"
                     observed.add((dimension, method, mode))
+
+    for directory in sorted(compact_root.glob("f9-*")):
+        name = directory.name
+        observe_overlap(
+            published/f"{name}.json", published/f"{compact_name(name)}.json",
+            json.loads((directory/"ordinary/f9-trace.json").read_bytes()),
+            json.loads((directory/"compact/f9-trace.json").read_bytes()),
+            json.loads((directory/"receipt.json").read_bytes()),
+        )
+
+    # The regime producer already captures and verifies both profiles on the same input.
+    regimes = receipts/"reconstruction-blend"/"regimes"
+    records = json.loads((regimes/"receipt.json").read_bytes())
+    for geometry in ("bounded-1d", "indexed-rectangular"):
+        prefix = f"regime.{geometry}.subsonic-inflow.supersonic-inflow"
+        ordinary_name, compact_case_name = f"{prefix}.f9-stage-v1", f"{prefix}.{KIND}"
+        ordinary, compact = (
+            json.loads((regimes/name/"f9-trace.json").read_bytes())
+            for name in (ordinary_name, compact_case_name)
+        )
+        for name, trace in ((ordinary_name, ordinary), (compact_case_name, compact)):
+            binding = {"trace_sha256": trace["trace_sha256"]}
+            binding.update({field: trace["run"][field] for field in ("case_sha256", "executable_sha256")})
+            if any(records[name][field] != value for field, value in binding.items()):
+                raise ValueError(f"{name}: compact overlap regime receipt identity mismatch")
+        observe_overlap(published/f"{ordinary_name}.json", published/f"{compact_case_name}.json",
+                        ordinary, compact)
+
     return sorted(required - observed, key=str) + sorted(polygon_keys - verified_polygons)
 
 
