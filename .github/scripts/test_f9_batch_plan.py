@@ -7,6 +7,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from f9_test_support import add_f9_script_path
+
+add_f9_script_path()
+
 from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages

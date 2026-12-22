@@ -9,6 +9,10 @@ from unittest.mock import patch
 
 from f9_baseline_inventory import proposed_keys
 import f9_native_inventory as inventory
+from f9_test_support import add_f9_script_path
+
+add_f9_script_path()
+
 from f9_native_inventory import check_active_options, missing_controls, native_coverage, native_keys
 from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions, report, supported_first_order_gaps
 

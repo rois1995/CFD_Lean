@@ -11,6 +11,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from f9_test_support import add_f9_script_path
+
+add_f9_script_path()
+
 from check_f8_installed import word
 from check_f9_installed import ROOT, canonical, digest_path
 from f9_batch_evidence import observed, verify_checkpoint
