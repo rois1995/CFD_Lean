@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from functools import partial
-from itertools import accumulate, product
+from itertools import accumulate, islice, product
 import json
 import re
 from time import monotonic
@@ -32,6 +32,22 @@ def rows(geometries, tableaux=LABELS):
     orders = [("muscl", limiter) for limiter in re.findall(r'"([^"]+)"', limiters)]
     orders.append(("weno-js5", "na"))
     return product(geometries, orders, ("legacy", "check", "epo", "blend", "blend-reconstruction"), POLICIES, tableaux, SCHEDULES)
+
+
+SHEARED_SSPRK3 = "periodic-sheared-ssprk3"
+SHEARED_SSPRK3_SHARDS = {f"{SHEARED_SSPRK3}-{slot}": slot for slot in range(2)}
+
+
+def group_selection(group):
+    canonical_group = SHEARED_SSPRK3 if group in SHEARED_SSPRK3_SHARDS else group
+    geometry, tableaux = GROUPS[canonical_group]
+    cases = rows((geometry,), tableaux)
+    if group not in SHEARED_SSPRK3_SHARDS:
+        return geometry, cases
+    selected = tuple(islice(cases, SHEARED_SSPRK3_SHARDS[group], None, len(SHEARED_SSPRK3_SHARDS)))
+    if len(selected) != 320:
+        raise ValueError(f"{group}: expected 320 frozen cases, found {len(selected)}")
+    return geometry, selected
 
 
 def name_for(geometry, order, correction, speed, integrator, schedule):
@@ -251,7 +267,7 @@ def check_install(install, target, group):
     from check_f9_compact import digest
     from check_f9_periodic_plane_samples import check_endpoints as check_plane_samples, check_geometry
 
-    geometry, tableaux = GROUPS[group]
+    geometry, selected = group_selection(group)
     planar = geometry in PLANAR
     binary = install/"bin"/("fv2d" if planar else "fv1d")
     executable_sha = digest_path(binary)
@@ -314,5 +330,5 @@ def check_install(install, target, group):
         (work/"receipt.json").write_bytes(canonical(receipt))
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for _ in pool.map(check, rows((geometry,), tableaux)):
+        for _ in pool.map(check, selected):
             pass
