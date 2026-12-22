@@ -18,6 +18,32 @@ from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions
 
 
 class NativeInventory(unittest.TestCase):
+    def test_sheared_ssprk3_jobs_partition_the_same_full_group(self):
+        from check_f9_periodic_reconstruction import GROUPS, SHEARED_SSPRK3, SHEARED_SSPRK3_SHARDS
+        from check_f9_periodic_reconstruction import group_selection, name_for
+
+        geometry, rows = group_selection(SHEARED_SSPRK3)
+        whole = [name_for(*row) for row in rows]
+        self.assertEqual(len(set(whole)), 640)
+        self.assertTrue(set(GROUPS).isdisjoint(SHEARED_SSPRK3_SHARDS))
+        shards = []
+        for alias, parity in SHEARED_SSPRK3_SHARDS.items():
+            shard_geometry, selected = group_selection(alias)
+            self.assertEqual(shard_geometry, geometry)
+            names = [name_for(*row) for row in selected]
+            self.assertEqual(len(names), 320)
+            self.assertEqual(names, whole[parity::2])
+            shards.append(set(names))
+        self.assertTrue(shards[0].isdisjoint(shards[1]))
+        self.assertEqual(shards[0] | shards[1], set(whole))
+
+        root = Path(__file__).resolve().parents[2]
+        workflow = (root / ".github/workflows/f9-samples.yml").read_text()
+        geometry_job = workflow.split("\n  geometry:\n", 1)[1].split("\n  affine:\n", 1)[0].splitlines()
+        self.assertNotIn(f"          - {SHEARED_SSPRK3}", geometry_job)
+        for alias in SHEARED_SSPRK3_SHARDS:
+            self.assertEqual(geometry_job.count(f"          - {alias}"), 1)
+
     def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
         from fractions import Fraction
         from check_f8_installed import indexed_mesh, word

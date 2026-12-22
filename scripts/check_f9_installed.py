@@ -416,14 +416,15 @@ if __name__ == "__main__":
     parser.add_argument("--binaries", type=Path, default=ROOT / ".lake/build/bin")
     parser.add_argument("--install", type=Path)
     parser.add_argument("--evidence", type=Path)
-    from check_f9_periodic_reconstruction import GROUPS, check_install as check_periodic_reconstruction
-    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed", *GROUPS),
-                        default="all")
+    from check_f9_periodic_reconstruction import GROUPS, SHEARED_SSPRK3_SHARDS
+    from check_f9_periodic_reconstruction import check_install as check_periodic_reconstruction
+    parser.add_argument("--group", choices=("all", "core", "physical", "triangular", "nonaffine", "mixed",
+                                            *GROUPS, *SHEARED_SSPRK3_SHARDS), default="all")
     args = parser.parse_args()
     if args.stage:
         stage(args.stage.resolve(), args.binaries.resolve())
     elif args.install and args.evidence:
-        if args.group in GROUPS:
+        if args.group in GROUPS or args.group in SHEARED_SSPRK3_SHARDS:
             check_periodic_reconstruction(args.install.resolve(), args.evidence.resolve(), args.group)
         elif args.group in {"all", "core"}:
             check_install(args.install.resolve(), args.evidence.resolve(), core_only=args.group == "core")
