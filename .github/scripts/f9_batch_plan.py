@@ -104,7 +104,7 @@ def nominal_partition(root):
 @cache
 def nominal_refusal_partition(root):
     from f9_amendment_inventory import campaign_keys
-    from f9_refusal_witness import ROLES, registry
+    from f9_refusal_witness import ROLES, registry, role_binding
     plain, activity_pairs = nominal_partition(root)
     from assignments import recipe
     compact = {tuple(group["selectors"]): group["recipe"] for group in plain}
@@ -129,6 +129,7 @@ def nominal_refusal_partition(root):
             factory = recipe("nominal", primary+".f9-stage-compact-v1")
         moved.update(credited)
         tasks[family].append([{"recipe": factory, "selectors": credited, "pair": identity, "role": role}
+                              | role_binding(entry, role)
                               for role in ROLES])
     return [group for group in plain if tuple(group["selectors"]) in compact], tasks
 

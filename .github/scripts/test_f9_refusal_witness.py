@@ -21,7 +21,7 @@ from f9_batch_cases import resolve_case
 from f9_batch_evidence import observed, verify_checkpoint
 from f9_batch_plan import REFUSAL_FAMILIES, initial, signed
 from f9_nominal_campaign import cases, main
-from f9_refusal_witness import capture_negative, check_positive_data, density, expected_negative, registry
+from f9_refusal_witness import capture_negative, check_epo_cell_factor, check_positive_data, density, expected_negative, registry
 
 
 def representative(family, install):
@@ -36,6 +36,58 @@ def representative(family, install):
 
 
 class RefusalWitness(unittest.TestCase):
+    def test_epo_mean_receipt_binds_the_original_group_guard_and_binary(self):
+        family = "nominal-refusal-stage"
+        records = {row["archive_index"]: row for row in registry(ROOT).values()
+                   if "mean_budget_diagnosis_sha256" in row}
+        row, other = (records[index] for index in (12889, 19801))
+        plans = (initial(ROOT,"b"*40,"a"*40,"c"*40,family,"",slot) for slot in range(32))
+        plan = next(plan for plan in plans if any(group["pair"] == row["original_sha256"] for group in plan["groups"]))
+        group = next(group for group in plan["groups"]
+                     if group["pair"] == row["original_sha256"] and group["role"] == "negative")
+        with TemporaryDirectory() as work:
+            target = Path(work)
+            (target/"bin").mkdir()
+            binary = target/"bin/fv1d"
+            binary.write_bytes(b"test-binary")
+            case, full, *_ = resolve_case(target,family,group)
+            negative, case_file = target/"negative-status.json", target/"case.json"
+            case_file.write_bytes(canonical(case))
+            executable = digest_path(binary)
+            status = expected_negative(row,executable)
+            evidence = {"selectors": full, "pair": group["pair"], "role": "negative",
+                        "case_sha256": status["case_sha256"], "executable_sha256": executable,
+                        "mean_budget_diagnosis_sha256": row["mean_budget_diagnosis_sha256"]}
+            archive = target/"role.tar.gz"
+
+            def audit(payload, binding):
+                negative.write_bytes(canonical(payload))
+                with tarfile.open(archive, "w:gz") as spool:
+                    spool.add(negative, arcname=negative.name)
+                    spool.add(case_file, arcname=case_file.name)
+                return observed(target,plan,group,{"evidence": binding | {
+                    "negative_status_sha256": digest_path(negative)}},archive)
+
+            self.assertEqual(audit(status,evidence), {"selectors": group["selectors"], "controls": ["mean-over-budget"]})
+            for label,payload,binding in (
+                ("swapped", expected_negative(other,executable), evidence),
+                ("guard", status, evidence | {"mean_budget_diagnosis_sha256": other["mean_budget_diagnosis_sha256"]}),
+                ("binary", status | {"executable_sha256": "0"*64}, evidence),
+            ):
+                with self.subTest(label=label), self.assertRaises(AssertionError):
+                    audit(payload, binding)
+
+    def test_compressive_epo_controls_require_a_fractional_factor_at_cell_three(self):
+        first = {"label": 0, "kind": "forward",
+                 "epo_factors": [{"cell": 3, "factor": "1/2"}, {"cell": 4, "factor": "1/4"}]}
+        run = {"steps": [{"stages": [first]}]}
+        self.assertEqual(check_epo_cell_factor(run), Fraction(1, 2))
+        for cell, other in (("0", "0"), ("1", "1"), ("1", "1/4")):
+            first["epo_factors"][0]["factor"] = cell
+            first["epo_factors"][1]["factor"] = other
+            with self.subTest(cell=cell, other=other), self.assertRaisesRegex(AssertionError, "cell-3 EPO radial factor"):
+                check_epo_cell_factor(run)
+
     def test_wall_datum_rejects_prescribed_density(self):
         row = next(row for row in registry(ROOT).values() if row["recipe"] == "quartic_line_original_wall")
         case = row["positive_case"]

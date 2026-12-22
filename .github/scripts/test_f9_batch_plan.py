@@ -88,6 +88,29 @@ class BatchPlan(unittest.TestCase):
             with self.assertRaises(ValueError):
                 refusal_batch_controls({"schema_version":1,"candidate":identity,"groups":roles},identity,[manifest])
 
+    def test_epo_mean_control_is_joined_only_from_the_checked_negative_role(self):
+        from f9_native_inventory import refusal_batch_controls
+
+        negative = {"id": "neg", "role": "negative", "pair": "matched", "selectors": ["wall"],
+                    "mean_budget_diagnosis_sha256": "a"*64}
+        positive = {"id": "pos", "role": "positive", "pair": "matched", "selectors": ["wall"]}
+        manifest = signed({"family": "nominal-refusal-stage", "groups": [negative, positive]})
+        identity = ("b", "h", "t")
+        role_controls = {"neg": ["mean-over-budget"], "pos": ["active-radial-factor"]}
+
+        def verify(controls, remaining=()):
+            status = {"checked": sorted(controls), "open": list(remaining), "terminal": [], "controls": controls}
+            evidence = {"schema_version": 1, "candidate": identity, "groups": {manifest["sha256"]: status}}
+            return refusal_batch_controls(evidence, identity, [manifest])
+
+        self.assertEqual(verify(role_controls), {"wall": {"active-radial-factor", "mean-over-budget"}})
+        self.assertEqual(verify({"neg": role_controls["neg"]}, ("pos",)), {})
+        self.assertEqual(verify({"pos": role_controls["pos"]}, ("neg",)), {})
+        with self.assertRaisesRegex(ValueError, "independently verified negative role"):
+            verify({"neg": [], "pos": ["active-radial-factor", "mean-over-budget"]})
+        with self.assertRaisesRegex(ValueError, "omitted the active radial factor"):
+            verify({"neg": ["mean-over-budget"], "pos": ["stage-clock"]})
+
     def test_paired_reconciliation_credits_only_a_checked_pair(self):
         def task(role):
             return {"id": role, "role": role, "pair": "matched", "selectors": ["wall"]}

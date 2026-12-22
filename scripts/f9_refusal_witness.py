@@ -14,6 +14,15 @@ REGISTRY = "specifications/fixtures/f09/nominal-refusal-witnesses.jsonl"
 REGISTRY_SHA256 = "72a93e98c76ddc6889a8dfe69586273dbaeeae780ad7dc407611d25fbcd50c72"
 SHARD25_REGISTRY = "specifications/fixtures/f09/shard25-refusal-witnesses.jsonl"
 SHARD25_REGISTRY_SHA256 = "47d211cf63bf14c95a54e754ea389485e5d0d51242a51e3aed244ebafef5470c"
+REPLACEMENT_REGISTRY = "specifications/fixtures/f09/shard25-open-ten-witnesses.jsonl"
+REPLACEMENT_REGISTRY_SHA256 = "962f540b8abd2755f3669274d5733ab33836889d59cd82182042446e7848b1d1"
+EPO_MEAN_DIAGNOSES = {
+    12889: "9b64261a1e307e089f9643096bdeba5bccd75fca83ed19a9d9c7c20567fea74d",
+    15193: "9265819bb3e54a1ecc48e11408c5e2374d0a5dc06dbaad12ede3ac4fbd2df6df",
+    17497: "3712516adc41df5f0f4dc5e4fa35993a58705b2291387c0d00dd0da81845d5f0",
+    19801: "762c3ba6066b11c15ae6d75a20f21bad70e6214a55098032be01e1b80a532ba6",
+    22105: "194a7b82d73b5f4f47c2a7e1627d1f137d1d5fcb228a751834426cd9abbdd538",
+}
 
 
 @cache
@@ -50,6 +59,7 @@ def registry(root):
         row["reason"] = reasons[row["cause"]]
     if len(required) != 71:
         raise ValueError("shard-25 refusal witness registry omitted selector keys")
+    apply_replacements(root, scoped)
     combined = rows + scoped
     case_digests = [row[field] for row in combined for field in ("original_sha256", "positive_sha256")]
     if len(set(case_digests)) != len(case_digests):
@@ -65,6 +75,42 @@ def registry(root):
                 or sha256(canonical(case)).hexdigest() != row["positive_sha256"]):
             raise ValueError("nominal refusal witness identities disagree")
     return {row["original_sha256"]: row for row in combined}
+
+
+def apply_replacements(root, scoped):
+    data = (root / REPLACEMENT_REGISTRY).read_bytes()
+    if sha256(data).hexdigest() != REPLACEMENT_REGISTRY_SHA256:
+        raise ValueError("shard-25 replacement registry differs from its frozen digest")
+    replacements = list(map(json.loads, data.splitlines()))
+    if len(replacements) != 10 or len({new["index"] for new in replacements}) != 10:
+        raise ValueError("shard-25 replacement registry omitted or repeated a group")
+    originals = {row["archive_index"]: row for row in scoped}
+    for new in replacements:
+        index = new["index"]
+        row = originals[index]
+        if (row["positive_sha256"] != new["previous_positive_sha256"]
+                or any(row[field] != new[field] for field in ("original_sha256", "keys", "credited_keys"))):
+            raise ValueError("replacement changed its original case or branch ownership")
+        proof = new["proof"]
+        if proof is not None:
+            expected = {"external": False, "fe_label": 0, "guarantee": False, "incidence": 1,
+                        "kind": "f9-stage-v1", "reason": "entropy-budget-exceeded",
+                        "schema_version": 1, "status": "refused", "step": 0}
+            if (proof["negative_control"] != "mean-over-budget"
+                    or new["positive_case"]["scheme"]["correction"] != "epo"
+                    or row["expected_status"] != expected):
+                raise ValueError("EPO mean guard cannot be bound to the original refusal")
+            row["mean_budget_diagnosis_sha256"] = EPO_MEAN_DIAGNOSES[index]
+        row["superseded_positive_sha256"] = row["positive_sha256"]
+        row.update({field: new[field] for field in ("positive_case", "positive_sha256", "recipe")})
+
+
+def role_binding(row, role):
+    if role == "negative" and "mean_budget_diagnosis_sha256" in row:
+        return {"mean_budget_diagnosis_sha256": row["mean_budget_diagnosis_sha256"]}
+    if role == "positive" and "superseded_positive_sha256" in row:
+        return {"replacement_case_sha256": row["positive_sha256"]}
+    return {}
 
 
 def expected_negative(row, binary_sha256):
@@ -87,10 +133,15 @@ def capture_negative(install, target, case, row, keys):
     envelope = target / "negative-status.json"
     envelope.write_bytes(canonical(observed))
     return {"selectors": list(keys), "case_sha256": expected["case_sha256"],
-            "executable_sha256": expected["executable_sha256"], "negative_status_sha256": digest_path(envelope)}
+            "executable_sha256": expected["executable_sha256"],
+            "negative_status_sha256": digest_path(envelope)} | role_binding(row, "negative")
 
 
 def density(recipe, x, y, t, *, exterior, inflow_edge=Fraction(11, 16)):
+    if recipe == "advected-affine-inflow":
+        return 1 + (x - 2*t)/32
+    if recipe == "compressive-superbee-interior":
+        return Fraction(1)
     if recipe == "line-far-field-quartic":
         z = x - t/4
         return 1 + (z + z**2 + z**4)/32
@@ -108,10 +159,21 @@ def density(recipe, x, y, t, *, exterior, inflow_edge=Fraction(11, 16)):
     return 1 + (z + z**2 + z**4)/16
 
 
+def check_epo_cell_factor(run):
+    first = run["steps"][0]["stages"][0]
+    assert first["kind"] == "forward" and first["label"] == 0
+    cell, = (row for row in first["epo_factors"] if row["cell"] == 3)
+    factor = Fraction(cell["factor"])
+    assert 0 < factor < 1, "cell-3 EPO radial factor is not strictly between zero and one"
+    return factor
+
+
 def check_positive_data(row, case, run):
     recipe = row["recipe"]
     dimension = case["schema_version"]
-    wall = recipe == "quartic_line_original_wall"
+    compression = recipe == "compressive-superbee-interior"
+    wall = recipe == "quartic_line_original_wall" or (
+        compression and any(".slip-wall-" in key for key in row["keys"]))
     supersonic = any("supersonic-inflow" in key for key in row["keys"])
     vx = Fraction(2) if supersonic else Fraction(1, 4)
     if wall:
@@ -140,10 +202,18 @@ def check_positive_data(row, case, run):
         assert run["initial_words"] == expected, "initial indexed refusal witness data"
     else:
         faces = [Fraction(decoded(value)) for value in run["mesh"]["line_faces"]]
-        for lo, hi, words in zip(faces[:-1], faces[1:], run["initial_words"], strict=True):
+        for i, (lo, hi, words) in enumerate(zip(faces[:-1], faces[1:], run["initial_words"], strict=True)):
             rho = rho_at((lo+hi)/2, 0, 0, exterior=False)
+            if compression:
+                v = vx + {2: Fraction(1, 4), 4: Fraction(-1, 4)}.get(i, 0)
+                pressure = Fraction(1, 512) if 2 <= i <= 4 else Fraction(1)
+                assert words == [word(float(q)) for q in (rho, rho*v, 0, 2*pressure+rho*v**2/2)], (
+                    "compressive EPO witness initial words", i)
+                continue
             for value, expected in zip(words, (rho, rho*vx, 0, 2 + rho*vx**2/2), strict=True):
                 close(decoded(value), float(expected), "initial line refusal witness datum")
+    if compression:
+        check_epo_cell_factor(run)
 
     sampled = 0
     for step in run["steps"]:

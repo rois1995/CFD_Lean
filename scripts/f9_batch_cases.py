@@ -86,12 +86,14 @@ def resolve_case(install, family, group):
     keys = group["selectors"]
     if family in REFUSAL_FAMILIES:
         from check_f9_installed import ROOT
-        from f9_refusal_witness import ROLES, registry
+        from f9_refusal_witness import ROLES, registry, role_binding
         record = registry(ROOT)[group["pair"]]
         declared = record["keys"]
         (original, expected), = cases(declared, install)
         assert set(expected) == set(declared) and group["role"] in ROLES
         assert keys == record.get("credited_keys", declared)
+        bindings = {"mean_budget_diagnosis_sha256", "replacement_case_sha256"}
+        assert {field: group[field] for field in bindings & group.keys()} == role_binding(record, group["role"])
         assert sha256(canonical(original)).hexdigest() == record["original_sha256"]
         case = original if group["role"] == "negative" else record["positive_case"]
         return case, declared, None, None, None
