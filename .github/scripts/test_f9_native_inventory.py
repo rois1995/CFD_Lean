@@ -69,6 +69,7 @@ class NativeInventory(unittest.TestCase):
             budget | {"witness": "exact-identity"},
             budget | {"identity_id": "same-entropy-record"},
             budget | {"precision_bits": 320},
+            budget | {"precision_bits": 160.0},
             {key: value for key, value in budget.items() if key != "identity_id"},
         )
         for bad in malformed:

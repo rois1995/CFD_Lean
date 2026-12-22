@@ -63,6 +63,7 @@ def legacy_epo_scale_stage(stage):
         budget = row["budget_residual"]
         assert set(budget) == {"lower", "upper", "precision_bits", "witness", "identity_id"}
         assert budget["witness"] == "outward-interval" and budget["identity_id"] is None
+        assert type(budget["precision_bits"]) is int
         assert budget["precision_bits"] == row["precision_bits"]
         bounds = {"lower": budget["lower"], "upper": budget["upper"]}
         cells.append(row | {"budget_residual": bounds})
