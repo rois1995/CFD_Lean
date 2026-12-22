@@ -121,7 +121,21 @@ def inadmissible_reconstruction(case):
     return damaged
 
 
-def verify_case(install, target, case, expected, *, assigned=False, witness_role=None):
+def check_nominal_alias(run, legacy_run):
+    for key in ("mesh_sha256","initial_words","final_words","t_final_word"):
+        assert legacy_run[key]==run[key], key
+    for now,prior in zip(run["steps"],legacy_run["steps"],strict=True):
+        for key in ("time_word","dt_word","next_time_word"):
+            assert now[key]==prior[key], key
+        for visit,other in zip(now["stages"],prior["stages"],strict=True):
+            for key in ("time_word","input_words","output_words","column_samples","row_samples"):
+                assert visit.get(key)==other.get(key), key
+            for group in ("interior","boundary"):
+                for face,reference in zip(visit.get(group,[]),other.get(group,[]),strict=True):
+                    assert face["transfer_words"]==reference["transfer_words"]
+
+
+def verify_case(install, target, case, expected, *, assigned=False, witness_role=None, refusal_witness=None):
     from check_f9_affine_open import batch_evidence, replay_full_receipt
     from check_f9_compact import digest
     from check_f9_installed import canonical, decoded, digest_path, invoke
@@ -144,7 +158,7 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
     output = target/'run'
     opts = ('--f9-spatial',) if profile=='f9-spatial-v1' else ()
     assert invoke(binary,target,path,*opts,'--output',output)['status']=='complete'
-    ordinary_status = target/"case-replay.json" if witness_role and profile == "f9-stage-v1" else None
+    ordinary_status = target/"case-replay.json" if (witness_role or refusal_witness) and profile == "f9-stage-v1" else None
     native, full = replay_full_receipt(binary, target, path, output, profile, ordinary_status=ordinary_status)
     run = full['run']
     assert native['kind']==profile
@@ -177,6 +191,11 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
         from f9_muscl_activity import has_muscl_slope
         changed = any(has_muscl_slope(visit) for step in run["steps"] for visit in step["stages"]
                       if visit["kind"] == "forward")
+    if refusal_witness:
+        from f9_refusal_witness import check_positive_data
+        check_positive_data(refusal_witness, case, run)
+        if refusal_witness["recipe"] == "plane-open-transverse-separated-mc":
+            assert changed, "positive refusal witness did not exercise a MUSCL slope"
     checks = {"stage-clock","mean-and-face-polynomial","realized-transfer"}
     if changed:
         checks.add("effective-slope" if order=="muscl" else "interior-sample")
@@ -205,21 +224,13 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
         legacy_path.write_bytes(canonical(legacy_case))
         legacy_output = target/"unchecked"
         assert invoke(binary,target,legacy_path,*opts,"--output",legacy_output)["status"]=="complete"
-        _,legacy_full = replay_full_receipt(binary,target,legacy_path,legacy_output,profile)
+        legacy_status = target/"unchecked-replay.json" if refusal_witness and profile == "f9-stage-v1" else None
+        _,legacy_full = replay_full_receipt(binary,target,legacy_path,legacy_output,profile,
+                                           ordinary_status=legacy_status)
         legacy_run = legacy_full["run"]
         assert legacy_run["executable_sha256"]==run["executable_sha256"]
         assert legacy_run["case_sha256"]==digest_path(legacy_path)
-        for key in ("mesh_sha256","initial_words","final_words","t_final_word"):
-            assert legacy_run[key]==run[key], key
-        for now,prior in zip(run["steps"],legacy_run["steps"],strict=True):
-            for key in ("time_word","dt_word","next_time_word"):
-                assert now[key]==prior[key], key
-            for visit,other in zip(now["stages"],prior["stages"],strict=True):
-                for key in ("time_word","input_words","output_words","column_samples","row_samples"):
-                    assert visit.get(key)==other.get(key), key
-                for group in ("interior","boundary"):
-                    for face,reference in zip(visit.get(group,[]),other.get(group,[]),strict=True):
-                        assert face["transfer_words"]==reference["transfer_words"]
+        check_nominal_alias(run,legacy_run)
         checks.add("historic-check-word-parity")
         invalid_path = target/"inadmissible-raw.json"
         invalid_path.write_bytes(canonical(inadmissible_reconstruction(case)))
@@ -236,7 +247,10 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
         stage = tampered["run"]["steps"][0]["stages"][0]
         clock = int(stage["time_word"])
         stage["time_word"] = str(clock ^ 1)
-        require_mutation_refusal(binary,target,path,output,tampered)
+        refusal = require_mutation_refusal(binary,target,path,output,tampered)
+        if refusal_witness:
+            (target/"clock-mutation-result.json").write_bytes(canonical(refusal | {
+                "case_sha256":digest_path(path), "executable_sha256":digest_path(binary)}))
         checks.add("changed-trace-word")
     if profile == "f9-stage-v1":
         geometry, = {key.split(".")[1] for key in expected}
@@ -256,7 +270,10 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
         columns = stage.get("raw_column_samples",stage["column_samples"])
         node = columns[0][0]["middle_words"]
         node[0] = word(2*decoded(node[0]))
-        require_mutation_refusal(binary,target,path,output,tampered)
+        refusal = require_mutation_refusal(binary,target,path,output,tampered)
+        if refusal_witness:
+            (target/"moment-mutation-result.json").write_bytes(canonical(refusal | {
+                "case_sha256":digest_path(path), "executable_sha256":digest_path(binary)}))
         checks.add("bad-moment")
     if witness_role == "companion":
         from f9_muscl_activity import check_pair_mutations
@@ -283,10 +300,16 @@ def main():
     parser.add_argument('--shard-count',type=int,required=True)
     parser.add_argument('--shard-index',type=int,required=True)
     parser.add_argument('--batch-owns-muscl-pairs', action='store_true')
+    parser.add_argument('--batch-owns-refusal-pairs', action='store_true')
     args = parser.parse_args()
     if not 0 <= args.shard_index < args.shard_count:
         parser.error('shard index must be in range')
     install,receipts = args.install.resolve(),args.receipts.resolve()
+    refused = {}
+    if args.batch_owns_refusal_pairs:
+        from check_f9_installed import ROOT, canonical
+        from f9_refusal_witness import registry
+        refused = {tuple(row["keys"]): identity for identity, row in registry(ROOT).items()}
     rows = cases(json.loads(args.keys.read_bytes()),install)
     failures = 0
     count = 0
@@ -294,6 +317,12 @@ def main():
     with ((receipts/'coverage.jsonl').open('w') as stream,
           tarfile.open(receipts/'native-runs.tar.gz','w:gz',compresslevel=3) as archive):
         for index,(case,expected) in islice(enumerate(rows),args.shard_index,None,args.shard_count):
+            identity = refused.get(tuple(sorted(expected)))
+            if identity is not None:
+                from hashlib import sha256
+                if sha256(canonical(case)).hexdigest() != identity:
+                    raise ValueError("nominal refusal redirect uses a different original datum")
+                continue
             if args.batch_owns_muscl_pairs:
                 from f9_muscl_activity import eligible
                 if eligible(case):

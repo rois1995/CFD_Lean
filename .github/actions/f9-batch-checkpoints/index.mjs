@@ -48,9 +48,14 @@ if (process.env.INPUT_METADATA) {
                 metadata: resolve(process.env.INPUT_METADATA), read, sha, deadline, index, writeIndex })
 } else {
   try {
-    for (const name of context) {
+    const plans = context.map((name) => {
       const file = join(manifests, name)
-      const manifest = read(file)
+      return [file, read(file)]
+    })
+    plans.sort((a, b) => Number(b[1].family.startsWith('nominal-refusal-'))
+      - Number(a[1].family.startsWith('nominal-refusal-')))
+    for (const [file, manifest] of plans) {
+      if (manifest.groups.length === 0) continue
       if (!/^[0-9a-f]{64}$/.test(manifest.sha256)) {
         throw new Error('Invalid assignment identity')
       }
@@ -73,7 +78,7 @@ if (process.env.INPUT_METADATA) {
         const target = join(shard, `checkpoint-${checkpoint}`)
         const result = spawnSync('/usr/bin/sudo', [
           'systemd-run', '--scope', '--quiet', '-p',
-          ['affine', 'nominal-muscl-stage'].includes(manifest.family) ? 'MemoryMax=4G' : 'MemoryMax=8G', '-p', 'MemorySwapMax=0',
+          ['affine', 'nominal-muscl-stage', 'nominal-refusal-stage'].includes(manifest.family) ? 'MemoryMax=4G' : 'MemoryMax=8G', '-p', 'MemorySwapMax=0',
           'sudo', '-u', username, '/usr/bin/env', '-i', ...Object.entries(childEnv)
             .map(([key, value]) => `${key}=${value}`),
           '/usr/bin/python3', join(root, 'scripts/f9_batch_shard.py'),

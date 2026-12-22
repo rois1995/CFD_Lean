@@ -10,8 +10,11 @@ import sys
 
 
 MUSCL_FAMILIES = {"nominal-muscl": ".f9-stage-compact-v1", "nominal-muscl-stage": ".f9-stage-v1"}
+REFUSAL_FAMILIES = {"nominal-refusal-compact": ".f9-stage-compact-v1",
+                    "nominal-refusal-stage": ".f9-stage-v1"}
+PAIR_FAMILIES = MUSCL_FAMILIES | REFUSAL_FAMILIES
 SHARDS = {"nominal": 32, "producer": 64, "affine": 8, "affine-first-order": 8,
-          "control": 1, "temporal": 1} | dict.fromkeys(MUSCL_FAMILIES, 32)
+          "control": 1, "temporal": 1} | dict.fromkeys(PAIR_FAMILIES, 32)
 
 
 def canonical(value):
@@ -98,26 +101,59 @@ def nominal_partition(root):
     ]
 
 
-def verified_pair_keys(groups, checked):
-    """Credit only pairs whose two independently assigned roles passed."""
-    from f9_muscl_activity import ROLES
+@cache
+def nominal_refusal_partition(root):
+    from f9_amendment_inventory import campaign_keys
+    from f9_refusal_witness import ROLES, registry
+    plain, activity_pairs = nominal_partition(root)
+    from assignments import recipe
+    compact = {tuple(group["selectors"]): group["recipe"] for group in plain}
+    activity = {key for pair in activity_pairs for key in pair[0]["selectors"]}
+    ordinary = campaign_keys(root, "installed")
+    families = {suffix: name for name, suffix in REFUSAL_FAMILIES.items()}
+    tasks = {family: [] for family in REFUSAL_FAMILIES}
+    moved = set()
+    for identity, entry in sorted(registry(root).items(), key=lambda item: item[1]["keys"]):
+        keys = entry["keys"]
+        family = families["."+entry["positive_case"]["evidence"]["kind"]]
+        if not set(keys) <= ordinary or activity.intersection(keys) or moved.intersection(keys):
+            raise ValueError("nominal refusal witness overlaps or escapes its native assignment")
+        if entry["positive_case"]["evidence"]["kind"] == "f9-stage-compact-v1":
+            factory = compact.pop(tuple(keys))
+        else:
+            primary = primary_selector(keys).removesuffix(".f9-stage-v1")
+            factory = recipe("nominal", primary+".f9-stage-compact-v1")
+        moved.update(keys)
+        tasks[family].append([{"recipe": factory, "selectors": keys, "pair": identity, "role": role}
+                              for role in ROLES])
+    return [group for group in plain if tuple(group["selectors"]) in compact], tasks
+
+
+def verified_pair_keys(groups, checked, roles=None, *, unique_selectors=False):
+    """Credit only fully verified, independently assigned witness pairs."""
+    if roles is None:
+        from f9_muscl_activity import ROLES
+        roles = ROLES
 
     paired = defaultdict(dict)
     for task in groups:
-        roles = paired[task["pair"]]
+        assigned = paired[task["pair"]]
         role = task["role"]
-        if role in roles:
-            raise ValueError("duplicate nominal MUSCL witness role")
-        roles[role] = task
+        if role in assigned:
+            raise ValueError("duplicate nominal witness role")
+        assigned[role] = task
     keys = set()
-    for roles in paired.values():
-        if set(roles) != set(ROLES):
-            raise ValueError("missing or foreign nominal MUSCL witness role")
-        original, companion = (roles[role] for role in ROLES)
-        if original["selectors"] != companion["selectors"]:
-            raise ValueError("nominal MUSCL witness role selectors disagree")
-        if {original["id"], companion["id"]} <= checked:
-            keys.update(original["selectors"])
+    for assigned in paired.values():
+        if set(assigned) != set(roles):
+            raise ValueError("missing or foreign nominal witness role")
+        left, right = (assigned[role] for role in roles)
+        selectors = left["selectors"]
+        if left["id"] == right["id"] or selectors != right["selectors"]:
+            raise ValueError("nominal witness pair assignments disagree")
+        if {left["id"], right["id"]} <= checked:
+            if unique_selectors and keys.intersection(selectors):
+                raise ValueError("nominal witness pair selector is credited more than once")
+            keys.update(selectors)
     return keys
 
 
@@ -135,7 +171,10 @@ def initial(root, base, head, tree, family, variant, slot):
     if not 0 <= slot < count:
         raise ValueError("slot outside frozen shard count")
     if family == "nominal":
-        selected = nominal_partition(root)[0][slot::count]
+        selected = nominal_refusal_partition(root)[0][slot::count]
+    elif family in REFUSAL_FAMILIES:
+        pairs = nominal_refusal_partition(root)[1][family]
+        selected = [task for pair in pairs[slot::count] for task in pair]
     elif family in MUSCL_FAMILIES:
         profile = MUSCL_FAMILIES[family]
         pairs = [pair for pair in nominal_partition(root)[1] if pair[0]["selectors"][0].endswith(profile)]

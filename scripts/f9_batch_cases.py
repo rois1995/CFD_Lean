@@ -15,7 +15,7 @@ from check_f9_speed_routes import check_stage
 from f9_affine_campaign import build, check_boundary_sites, noncontact_copy_owner, run_case
 from f9_affine_geometry import validate_first_order_geometry
 from f9_executed_keys import executed_keys
-from f9_batch_plan import MUSCL_FAMILIES
+from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES
 from f9_nominal_campaign import cases, verify_case
 
 
@@ -84,6 +84,15 @@ def first_order(case, keys, install, target, variant=None, companion=None):
 def resolve_case(install, family, group):
     config = group["recipe"]
     keys = group["selectors"]
+    if family in REFUSAL_FAMILIES:
+        from check_f9_installed import ROOT
+        from f9_refusal_witness import ROLES, registry
+        record = registry(ROOT)[group["pair"]]
+        (original, expected), = cases(keys, install)
+        assert set(expected) == set(keys) == set(record["keys"]) and group["role"] in ROLES
+        assert sha256(canonical(original)).hexdigest() == record["original_sha256"]
+        case = original if group["role"] == "negative" else record["positive_case"]
+        return case, keys, None, None, None
     if family in MUSCL_FAMILIES:
         from check_f9_installed import ROOT
         from f9_muscl_activity import ROLES, registry
@@ -120,7 +129,16 @@ def execute(install, target, family, group):
     case,normalized,variant,companion,producer = resolve_case(install,family,group)
     keys = group["selectors"]
     config = group["recipe"]
-    if family in MUSCL_FAMILIES:
+    if family in REFUSAL_FAMILIES:
+        from check_f9_installed import ROOT
+        from f9_refusal_witness import capture_negative, registry
+        row = registry(ROOT)[group["pair"]]
+        if group["role"] == "negative":
+            receipt = capture_negative(install,target,case,row,keys)
+            return receipt | {"pair":group["pair"], "role":group["role"]}
+        receipt = verify_case(install,target,case,set(normalized),refusal_witness=row)
+        receipt.update(pair=group["pair"], role=group["role"])
+    elif family in MUSCL_FAMILIES:
         receipt = verify_case(install, target, case, set(normalized), witness_role=group["role"])
         receipt.update(pair=group["pair"], role=group["role"])
     elif family=="affine":

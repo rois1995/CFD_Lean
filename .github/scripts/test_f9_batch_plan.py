@@ -10,7 +10,7 @@ from unittest.mock import patch
 from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
-from f9_batch_plan import MUSCL_FAMILIES, initial, nominal_partition, obligations, retry, signed, verified_pair_keys
+from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, initial, nominal_partition, obligations, retry, signed, verified_pair_keys
 from f9_native_inventory import affine_batch_keys, observed_affine_shards
 
 
@@ -19,7 +19,7 @@ class BatchPlan(unittest.TestCase):
         root=Path(__file__).resolve().parents[2]
         shard=[initial(root,"b"*40,"a"*40,"c"*40,"nominal","",i) for i in range(32)]
         groups=[group for manifest in shard for group in manifest["groups"]]
-        self.assertEqual(len(groups), 53040)
+        self.assertEqual(len(groups), 53038)
         pairs = {family: [initial(root, "b"*40, "a"*40, "c"*40, family, "", i)
                           for i in range(32)] for family in MUSCL_FAMILIES}
         for family, manifests in pairs.items():
@@ -29,11 +29,57 @@ class BatchPlan(unittest.TestCase):
             self.assertEqual(len(verified_pair_keys(tasks, {task["id"] for task in tasks})), 1536)
         compact = [task for manifest in pairs["nominal-muscl"] for task in manifest["groups"]
                    if task["role"] == "original"]
-        combined = groups + compact
+        refusal_pairs = {family: [task for i in range(32)
+                                  for task in initial(root,"b"*40,"a"*40,"c"*40,family,"",i)["groups"]]
+                         for family in REFUSAL_FAMILIES}
+        self.assertEqual({family:len(tasks) for family,tasks in refusal_pairs.items()},
+                         {"nominal-refusal-compact":4,"nominal-refusal-stage":36})
+        refusal_compact = [task for task in refusal_pairs["nominal-refusal-compact"] if task["role"]=="negative"]
+        combined = groups + compact + refusal_compact
         self.assertEqual(len(combined), 54000)
         selectors = [key for group in combined for key in group["selectors"]]
         self.assertEqual(len(selectors), 78048)
         self.assertEqual(set(selectors), {key for _, keys in obligations(root, "nominal", "") for key in keys})
+
+    def test_refusal_pair_requires_distinct_checked_roles(self):
+        roles = ("negative", "positive")
+        negative, positive = [{"id": role, "role": role, "pair": "identity", "selectors": ["wall"]}
+                              for role in roles]
+        tasks = [negative, positive]
+        self.assertEqual(verified_pair_keys(tasks, {"negative"}, roles), set())
+        self.assertEqual(verified_pair_keys(tasks, set(roles), roles), {"wall"})
+        with self.assertRaises(ValueError):
+            verified_pair_keys([negative, positive | {"id": "negative"}], {"negative"}, roles)
+        duplicates = tasks + [task | {"pair": "foreign", "id": task["id"]+"-foreign"} for task in tasks]
+        with self.assertRaises(ValueError):
+            verified_pair_keys(duplicates, set(roles) | {"negative-foreign", "positive-foreign"}, roles, unique_selectors=True)
+
+    def test_refusal_positive_controls_wait_for_the_matched_negative(self):
+        from f9_native_inventory import refusal_batch_controls
+        negative, positive = [{"id": role, "role": role, "pair": "matched", "selectors": ["wall"]}
+                              for role in ("negative", "positive")]
+        manifest = signed({"family": "nominal-refusal-stage", "groups": [negative, positive]})
+        identity = ("b", "h", "t")
+        with TemporaryDirectory() as work, patch("f9_batch_indices.roots", return_value=[manifest]):
+            folder = Path(work)
+            audit = {manifest["sha256"]: {0: {"committed": {
+                "negative": {"selectors":["wall"],"controls":[]}}, "terminal":[]}}}
+            roles = {}
+            totals = reconcile(folder, identity, audit, folder, muscl_coverage=roles)
+            self.assertEqual(totals["covered"], {"nominal-refusal-stage":0})
+            self.assertEqual(refusal_batch_controls(
+                {"schema_version":1,"candidate":identity,"groups":roles},identity,[manifest]), {})
+            retry_manifest, = retry(manifest, {"negative"}, set())
+            audit[retry_manifest["sha256"]] = {0: {"committed": {
+                "positive":{"selectors":["wall"],"controls":["stage-clock"]}}, "terminal":[]}}
+            totals = reconcile(folder, identity, audit, folder, muscl_coverage=roles)
+            self.assertEqual(totals["covered"], {"nominal-refusal-stage":1})
+            self.assertEqual(refusal_batch_controls(
+                {"schema_version":1,"candidate":identity,"groups":roles},identity,[manifest]),
+                {"wall":{"stage-clock"}})
+            roles[manifest["sha256"]]["controls"].pop("positive")
+            with self.assertRaises(ValueError):
+                refusal_batch_controls({"schema_version":1,"candidate":identity,"groups":roles},identity,[manifest])
 
     def test_paired_reconciliation_credits_only_a_checked_pair(self):
         def task(role):

@@ -467,6 +467,30 @@ def muscl_batch_keys(evidence, identity, manifests):
     return keys
 
 
+def refusal_batch_controls(evidence, identity, manifests):
+    from f9_batch_plan import verified_pair_keys
+    from f9_refusal_witness import ROLES
+
+    statuses = {key: {name: value for name, value in status.items() if name != "controls"}
+                for key, status in evidence["groups"].items()}
+    output = {}
+    for manifest, (groups, checked) in zip(
+            manifests, batch_outcomes(evidence | {"groups":statuses}, identity, manifests, "nominal refusal pair"),
+            strict=True):
+        controls = evidence["groups"][manifest["sha256"]]["controls"]
+        if set(controls) != checked:
+            raise ValueError("nominal refusal pair omitted or repeated checked role controls")
+        keys = verified_pair_keys(groups, checked, ROLES, unique_selectors=True)
+        for group in groups:
+            if group["role"] != "positive" or not set(group["selectors"]) <= keys:
+                continue
+            for key in group["selectors"]:
+                if key in output or not controls[group["id"]]:
+                    raise ValueError("nominal refusal pair duplicated or omitted positive controls")
+                output[key] = set(controls[group["id"]])
+    return output
+
+
 def observed_nominal_shards(directory, product):
     from check_f9_installed import digest_path
 
@@ -579,7 +603,7 @@ def main(argv=None):
     if args.nominal_shards is not None:
         declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
         if args.batch_muscl_coverage is not None:
-            from f9_batch_plan import MUSCL_FAMILIES, SHARDS, initial
+            from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, SHARDS, initial
             from f9_muscl_activity import STAGE_CONTROLS
 
             if args.candidate_base is None:
@@ -588,13 +612,23 @@ def main(argv=None):
             identity = (args.candidate_base, head, tree)
             manifests = [initial(args.root, *identity, family, "", slot)
                          for family in MUSCL_FAMILIES for slot in range(SHARDS[family])]
-            paired = {key for manifest in manifests for task in manifest["groups"] for key in task["selectors"]}
+            refusal_manifests = [initial(args.root, *identity, family, "", slot)
+                                 for family in REFUSAL_FAMILIES for slot in range(SHARDS[family])]
+            paired = {key for manifest in manifests + refusal_manifests
+                      for task in manifest["groups"] for key in task["selectors"]}
             if paired & declared_shards:
-                raise ValueError("nominal shard duplicated a paired MUSCL assignment")
+                raise ValueError("nominal shard duplicated a paired assignment")
             declared_shards.update(paired)
             if args.batch_muscl_coverage.exists():
                 audited = json.loads(args.batch_muscl_coverage.read_bytes())
-                verified_shards.update({key: STAGE_CONTROLS for key in muscl_batch_keys(audited, identity, manifests)})
+                old_roots = {manifest["sha256"] for manifest in manifests}
+                new_roots = {manifest["sha256"] for manifest in refusal_manifests}
+                if set(audited["groups"]) != old_roots | new_roots:
+                    raise ValueError("nominal pair audit omitted or added root assignments")
+                activity = audited | {"groups":{key:audited["groups"][key] for key in old_roots}}
+                refusals = audited | {"groups":{key:audited["groups"][key] for key in new_roots}}
+                verified_shards.update({key: STAGE_CONTROLS for key in muscl_batch_keys(activity, identity, manifests)})
+                verified_shards.update(refusal_batch_controls(refusals, identity, refusal_manifests))
         blend_declared = {key for key in declared_shards if ".blend-reconstruction." in key}
         blend_verified = {key for key in verified_shards if ".blend-reconstruction." in key}
         for key,controls in verified_shards.items():

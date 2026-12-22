@@ -9,11 +9,11 @@ import sys
 
 from f9_amendment_inventory import variant_classes
 from f9_batch_metadata import artifacts_by_id, published_checkpoints
-from f9_batch_plan import MUSCL_FAMILIES, SHARDS, canonical, initial, retry, verified_pair_keys
+from f9_batch_plan import PAIR_FAMILIES, REFUSAL_FAMILIES, SHARDS, canonical, initial, retry, verified_pair_keys
 
 
 def roots(root, identity):
-    for family in ("nominal", *MUSCL_FAMILIES, "producer", "affine", "affine-first-order"):
+    for family in ("nominal", *PAIR_FAMILIES, "producer", "affine", "affine-first-order"):
         variants = [variant for _,variant in variant_classes()] if family.startswith("affine") else [""]
         for variant in sorted(variants):
             for slot in range(SHARDS[family]):
@@ -49,7 +49,7 @@ def records(directory, artifacts):
     return uploads
 
 
-def verified(manifest, uploads):
+def verified(manifest, uploads, role_controls=None):
     checked,terminal = set(),set()
     for number,result in sorted(uploads.items()):
         assigned = manifest["groups"][number*16:(number+1)*16]
@@ -62,7 +62,18 @@ def verified(manifest, uploads):
             raise ValueError("checkpoint has duplicate, missing, or foreign group outcomes")
         for group in assigned:
             if group["id"] in result["committed"]:
-                if result["committed"][group["id"]]!=group["selectors"]:
+                record = result["committed"][group["id"]]
+                if manifest.get("family") in REFUSAL_FAMILIES:
+                    if set(record) != {"selectors", "controls"}:
+                        raise ValueError("invalid nominal refusal witness control receipt")
+                    controls = record["controls"]
+                    if (not isinstance(controls,list) or controls != sorted(set(controls))
+                            or bool(controls) != (group["role"] == "positive")):
+                        raise ValueError("invalid controls for nominal refusal witness role")
+                    if role_controls is not None:
+                        role_controls[group["id"]] = controls
+                    record = record["selectors"]
+                if record != group["selectors"]:
                     raise ValueError("downloaded checkpoint credited a different selector")
                 checked.add(group["id"])
         terminal.update(result["terminal"])
@@ -76,16 +87,16 @@ def reconcile(root, identity, uploads, retries, affine_coverage=None, muscl_cove
     terminal_count = defaultdict(int)
     paired_keys = defaultdict(set)
 
-    def visit(manifest):
+    def visit(manifest, role_controls):
         identity = manifest["sha256"]
         if identity in seen:
             raise ValueError("duplicate assignment identity")
         seen.add(identity)
-        checked,terminal = verified(manifest,uploads.get(identity,{}))
+        checked,terminal = verified(manifest,uploads.get(identity,{}),role_controls)
         children = retry(manifest,checked,terminal)
         for child in children:
             if child["sha256"] in uploads:
-                passed,failed = visit(child)
+                passed,failed = visit(child,role_controls)
                 checked.update(passed)
                 terminal.update(failed)
             else:
@@ -93,10 +104,11 @@ def reconcile(root, identity, uploads, retries, affine_coverage=None, muscl_cove
         return checked,terminal
 
     for manifest in roots(root,identity):
-        checked,terminal = visit(manifest)
+        role_controls = {}
+        checked,terminal = visit(manifest,role_controls)
         family = manifest["family"]
         output = {"affine": affine_coverage}.get(family)
-        if family in MUSCL_FAMILIES:
+        if family in PAIR_FAMILIES:
             output = muscl_coverage
         if output is not None:
             assigned = {group["id"] for group in manifest["groups"]}
@@ -104,10 +116,16 @@ def reconcile(root, identity, uploads, retries, affine_coverage=None, muscl_cove
                 "checked": sorted(checked), "open": sorted(assigned - checked - terminal),
                 "terminal": sorted(terminal),
             }
+            if family in REFUSAL_FAMILIES:
+                output[manifest["sha256"]]["controls"] = role_controls
         open_count[family] += len(manifest["groups"]) - len(checked)
         terminal_count[family] += len(terminal)
-        if family in MUSCL_FAMILIES:
-            paired_keys[family].update(verified_pair_keys(manifest["groups"], checked))
+        if family in PAIR_FAMILIES:
+            roles = None
+            if family in REFUSAL_FAMILIES:
+                from f9_refusal_witness import ROLES
+                roles = ROLES
+            paired_keys[family].update(verified_pair_keys(manifest["groups"], checked, roles, unique_selectors=roles is not None))
         else:
             counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
     counts.update({family: len(keys) for family, keys in paired_keys.items()})
