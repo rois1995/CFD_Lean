@@ -28,7 +28,7 @@ physical cause of a refusal in a solver or replay block.
 
 ## Block coverage
 
-- Inventory: 9bf35b3d87fe0404f82f51aea4ba9eb80df39b2c, enumerate f9_compiled_amendment_routes.installed_rows, match f9_nominal_campaign.cases by exact selector, data and profile, and match the compact owners through compact-batch/census.py, assignments.py and f9_batch_plan.nominal_partition. Join archived nominal rows and independently proved individual diagnoses by shard, ordinal, selector set and original case digest.
+- Inventory: 9bf35b3d87fe0404f82f51aea4ba9eb80df39b2c, enumerate f9_compiled_amendment_routes.installed_rows, match f9_amendment_inventory.campaign_keys and f9_nominal_campaign.cases by exact selector, data and profile, and match the compact owners through compact-batch/census.py, assignments.py and f9_batch_plan.nominal_partition. Join archived nominal rows and independently proved individual diagnoses by shard, ordinal, selector set and original case digest.
 - Cases: line-far-field, line-supersonic, plane-far-field, plane-open, unchanged-assignments
 - Cover: line-far-field | bounded fv1d geometry, graded and uniform, same far-field laws, F7 policy, MUSCL or WENO and native EulerHO tableau | pinned original refusal, independently diagnosed arithmetic, native positive trace and replay for the exact affected profile
 - Cover: line-supersonic | graded fv1d MUSCL original flux blending, greedy, both open regimes and all three frozen tableaux | pinned original positive finite-step defect, independent data and branch checks, native replay and unchanged budget on positive trace
@@ -148,15 +148,32 @@ case digest, native status and the signed diagnostic evidence.
 Where the negative path exposes no native Phi or updated-state
 trace, distinguish offline diagnosis from the native refusal tuple.
 
-Reuse the paired witness assignment and checkpoint lifecycle where
-applicable. Factor identity and join checks with the existing paired
-activity implementation. Keep role semantics explicit. For the
-nominal ordinary and nominal compact owners, map the registered
-original case and exact keys from the native census before changing
-their witness assignment. Preserve all owners of distinct provider,
-geometry and affine runs. Avoid a second simulation of the same
-positive or negative role where the same planned owner can supply
-it. Both independently verified roles must match case, profile,
+Reuse the paired witness assignment and checkpoint lifecycle. Factor
+identity and join checks with the existing paired activity
+implementation. Keep role semantics explicit. The two registered
+compact profiles are currently selected by both the ordinary
+blend-reconstruction inventory and the compact nominal inventory.
+Both consumers derive the same selector group, recipe bytes and
+native profiles. Their one complete pair is assigned to the compact
+checkpoint producer. Its independent audit must supply the union of
+controls needed by both existing consumers. The ordinary aggregator
+consumes the exact audited compact pair for its overlapping keys,
+and the batch reconciler consumes the same verified role identities.
+Reject overlap between direct execution and audited redirection,
+omission from either consumer, or any mismatch in ordinary controls.
+Only the two registered duplicate assignments are redirected.
+
+The 18 stage pairs use paired manifests in the existing nominal
+checkpoint jobs. Preserve the 4 GiB stage-producer cap independently
+of compact limits. Keep the existing ordinary aggregation and validate
+its exact redirection to the audited stage pair, with all controls
+preserved. The two profile manifests stay separate and share the
+existing job deadline without altering admission or retry guards.
+Schedule these small manifests before the plain nominal workload.
+No new job family is needed. Derive and verify the removal of the
+redirected cases from their original execution streams and preserve
+the exact same obligations in their original coverage aggregators.
+Preserve all owners of distinct provider, geometry and affine runs. Both independently verified roles must match case, profile,
 selector group, executable, candidate tree, environment, assignment
 and audit identity before credit is granted. One passing role leaves
 the other role explicitly open. Keep the two case digests distinct.
@@ -164,9 +181,11 @@ Regenerate the registry from original inputs, not from observed
 results. Pin the positive case bytes and the original refusal tuple
 before any positive invocation.
 
-The cohort contains 20 groups and 33 declared selector keys. Two groups
-belong to the compact nominal owner and 18 to the ordinary nominal
-owner. It contains the 17 feasibility cases and the three individually
+The cohort contains 20 groups and 33 declared selector keys. Two
+groups have identical compact case bytes and selectors in both
+current nominal execution inventories. Eighteen groups are stage
+cases in the ordinary inventory. The amended plan assigns each of
+the 20 groups to exactly one producer. It contains the 17 feasibility cases and the three individually
 proved historical shard 25 cases 89, 2073 and 29849. Cases 89 and 2073
 have the signed last-update comparison, while 29849 has a strictly
 positive pair at the stored endpoints coefficient. The offline checks
@@ -185,7 +204,7 @@ The index of the 1,741 prior residual rows has SHA-256
 34b68e4dcc0a27513bef1def6b421966a4627247fab790be26ea602828be1ff6.
 The post-generation inventory verifier, which queries both current
 owners from source, has SHA-256
-1cc5dd2c87a6b4c578b779d428d89e17cf13a9dbf341ed9e87f64a89c879cf8e.
+64d6cf194d1a99e6a9c12403ba8df3cebadb94c3440d69ef04030763ebe9fab2.
 No positive input in the registry was run before this proposal.
 
 ## Acceptance checks
