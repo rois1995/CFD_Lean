@@ -101,6 +101,26 @@ class RefusalWitness(unittest.TestCase):
             with self.subTest(cell=cell, other=other), self.assertRaisesRegex(AssertionError, "cell-3 EPO radial factor"):
                 check_epo_cell_factor(run)
 
+    def test_transfer_rounding_oracle_checks_the_prescribed_density_at_stage_time(self):
+        row = next(row for row in registry(ROOT).values()
+                   if row.get("recipe") == "advected-affine-subsonic-contact")
+        case = row["positive_case"]
+        faces = [Fraction(i, 8) for i in range(9)]
+        initial = []
+        for lo, hi in zip(faces[:-1], faces[1:], strict=True):
+            rho = 1 + (lo + hi) / 64
+            initial.append([word(float(value)) for value in (rho, rho / 4, 0, 2 + rho / 32)])
+        time = Fraction(1, 4096)
+        sample = {"field": "rho", "word": word(float(1 - time / 128))}
+        node = {"point_words": [word(0), word(0)], "realized": {"samples": [sample]}}
+        stage = {"kind": "forward", "time_word": word(float(time)), "boundary": [{"nodes": [node]}]}
+        run = {"mesh": {"line_faces": [word(float(x)) for x in faces]},
+               "initial_words": initial, "steps": [{"stages": [stage]}]}
+        check_positive_data(row, case, run)
+        sample["word"] = word(1)
+        with self.assertRaisesRegex(ValueError, "prescribed refusal witness field"):
+            check_positive_data(row, case, run)
+
     def test_wall_datum_rejects_prescribed_density(self):
         row = next(row for row in registry(ROOT).values() if row["recipe"] == "quartic_line_original_wall")
         case = row["positive_case"]

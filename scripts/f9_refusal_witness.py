@@ -1,5 +1,6 @@
 """Validate the individual native roles of a frozen F9 refusal witness pair."""
 
+from copy import deepcopy
 from fractions import Fraction
 from functools import cache
 from hashlib import sha256
@@ -16,6 +17,9 @@ SHARD25_REGISTRY = "specifications/fixtures/f09/shard25-refusal-witnesses.jsonl"
 SHARD25_REGISTRY_SHA256 = "47d211cf63bf14c95a54e754ea389485e5d0d51242a51e3aed244ebafef5470c"
 REPLACEMENT_REGISTRY = "specifications/fixtures/f09/shard25-open-ten-witnesses.jsonl"
 REPLACEMENT_REGISTRY_SHA256 = "962f540b8abd2755f3669274d5733ab33836889d59cd82182042446e7848b1d1"
+TRANSFER_REGISTRY = "specifications/fixtures/f09/shard25-transfer-rounding-witnesses.jsonl"
+TRANSFER_REGISTRY_SHA256 = "17cdbc009da6ddeae30da1e66e5f785f2a8ac21e43d370ba13dd9a1d5672b5c6"
+TRANSFER_ROUNDING = "transfer_rounding_individually_proved"
 EPO_MEAN_DIAGNOSES = {
     12889: "9b64261a1e307e089f9643096bdeba5bccd75fca83ed19a9d9c7c20567fea74d",
     15193: "9265819bb3e54a1ecc48e11408c5e2374d0a5dc06dbaad12ede3ac4fbd2df6df",
@@ -68,7 +72,7 @@ def registry(root):
     if len(required) != 71:
         raise ValueError("shard-25 refusal witness registry omitted selector keys")
     apply_replacements(root, scoped)
-    combined = rows + scoped
+    combined = rows + scoped + transfer_rounding_rows(root, required | set(keys))
     case_digests = [row[field] for row in combined for field in ("original_sha256", "positive_sha256")]
     if len(set(case_digests)) != len(case_digests):
         raise ValueError("shard-25 refusal witness registry repeated a datum")
@@ -83,6 +87,31 @@ def registry(root):
                 or sha256(canonical(case)).hexdigest() != row["positive_sha256"]):
             raise ValueError("nominal refusal witness identities disagree")
     return {row["original_sha256"]: row for row in combined}
+
+
+def transfer_rounding_rows(root, occupied):
+    data = (root / TRANSFER_REGISTRY).read_bytes()
+    if sha256(data).hexdigest() != TRANSFER_REGISTRY_SHA256:
+        raise ValueError("transfer-rounding registry differs from its frozen digest")
+    rows = list(map(json.loads, data.splitlines()))
+    keys = [key for row in rows for key in row["selectors"]]
+    if ([row["ordinal"] for row in rows] != [13625, 20505, 20537]
+            or len(keys) != 5 or len(set(keys)) != 5 or occupied.intersection(keys)):
+        raise ValueError("transfer-rounding witness selector ownership mismatch")
+    for row in rows:
+        original = row["original_case"]
+        expected = deepcopy(original)
+        expected["initial_condition"]["fields"]["rho"] = "1+x/32"
+        for patch in expected["boundary_condition"]["patches"]:
+            if patch["name"] == "west" or patch["kind"] == "far-field":
+                patch["fields"]["rho"] = "1+(x-t/4)/32"
+        if (row["positive_case"] != expected
+                or sha256(canonical(original)).hexdigest() != row["original_sha256"]):
+            raise ValueError("transfer-rounding witness changed its original or prescribed data")
+        row.update(archive_index=row["ordinal"], keys=row["selectors"],
+                   credited_keys=row["selectors"], cause=TRANSFER_ROUNDING,
+                   reason="entropy-budget-exceeded")
+    return rows
 
 
 def apply_replacements(root, scoped):
@@ -159,6 +188,8 @@ def capture_negative(install, target, case, row, keys):
 def density(recipe, x, y, t, *, exterior, inflow_edge=Fraction(11, 16)):
     if recipe == "advected-affine-inflow":
         return 1 + (x - 2*t)/32
+    if recipe == "advected-affine-subsonic-contact":
+        return 1 + (x - t/4)/32
     if recipe == "compressive-superbee-interior":
         return Fraction(1)
     if recipe == "line-far-field-quartic":
