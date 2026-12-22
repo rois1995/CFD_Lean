@@ -82,7 +82,7 @@ def check_fe_clock(case, run, step, stage):
     assert (stage["kind"], stage["label"], decoded(stage["time_word"])) == ("forward", 0, 0)
     dt = decoded(step["dt_word"])
     time = case["time"]
-    cfl_max = 1/8
+    cfl_max = time.get("cfl_max", 1/8)
     rate = max(map(decoded, stage["cell_rate_words"]))
     assert 0 < dt and 0 <= rate and dt * rate <= cfl_max
     plans = run["reconstruction_blend_plans"]
@@ -147,6 +147,7 @@ def check_activity(role, case, trace, expected):
     assert grading["kind"] in {"uniform", "widths"}
     check_grading(case, run, "widths-graded" if grading["kind"] == "widths" else "uniform")
     speed = Fraction(case["initial_condition"]["fields"]["vx"])
+    assert abs(speed * Fraction(decoded(step["dt_word"]))) <= Fraction(1, 512)
     for centre, words in zip(run["mesh"]["centres"], run["initial_words"], strict=True):
         x = Fraction(decoded(centre[0]))
         if role == "original":

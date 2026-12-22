@@ -137,11 +137,23 @@ def replay_full_receipt(binary, target, case, run, profile, *, ordinary_status=N
     if profile == "f9-stage-compact-v1":
         return full_receipt(binary,target,case,run,batch=lambda directory: invoke(
             binary,target,case,"--f9-verify",run,"--f9-expand-all-steps","--output",directory))
+    trace_path = run/"f9-trace.json"
+    if ordinary_status is not None:
+        before = (digest_path(case), digest_path(trace_path))
     verdict = invoke(binary, target, case, "--f9-verify", run)
     assert verdict["status"] == "verified"
+    native, full = full_receipt(binary, target, case, run)
     if ordinary_status is not None:
-        ordinary_status.write_bytes(canonical(verdict))
-    return full_receipt(binary,target,case,run)
+        assert before == (digest_path(case), digest_path(trace_path))
+        ordinary_status.write_bytes(canonical(ordinary_replay_record(verdict, native, before[1])))
+    return native, full
+
+
+def ordinary_replay_record(verdict, native, trace_file_sha256):
+    return {"verdict": verdict, "trace_file_sha256": trace_file_sha256,
+            "trace_sha256": native["trace_sha256"],
+            "case_sha256": native["run"]["case_sha256"],
+            "executable_sha256": native["run"]["executable_sha256"]}
 
 
 def batch_evidence(target,case,profile):

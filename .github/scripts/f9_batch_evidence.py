@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import tarfile
 
+from check_f9_affine_open import ordinary_replay_record
 from check_f9_compact import KIND, checked_batch_steps, digest
 from check_f9_installed import canonical, decoded, digest_path
 from f9_affine_geometry import validate_first_order_geometry, variant_selectors
@@ -52,7 +53,7 @@ def observed(install, manifest, group, receipt, path):
     evidence = receipt["evidence"]
     profile = case["evidence"]["kind"]
     if family in MUSCL_FAMILIES:
-        assert (evidence["pair"], evidence["role"]) == (group["pair"], group["role"])
+        assert (evidence["pair"], evidence["role"]) == (group["pair"], group["role"]), "paired witness role"
     else:
         assert profile == KIND
     name,source = ("case-0","run-0") if family=="affine" else ("case","run")
@@ -69,11 +70,11 @@ def observed(install, manifest, group, receipt, path):
             extract_one(archive,expected_name,saved,64*1024**2)
             assert saved.read_bytes()==canonical(companion)
         assert config.read_bytes()==canonical(case)
-        assert digest_path(config)==evidence["case_sha256"]
+        assert digest_path(config)==evidence["case_sha256"], "case digest differs from the issued receipt"
         executable_sha256=binary_digest(binary,executable_identity(binary))
         assert executable_sha256==evidence["executable_sha256"]
         native_trace = json.loads(native.read_bytes())
-        assert native_trace["kind"] == profile
+        assert native_trace["kind"] == profile, "native report profile differs from assignment"
         assert native_trace["trace_sha256"]==evidence["trace_sha256"]
         if profile == KIND:
             extract_one(archive,name+"-batch/f9-expanded-batch.json",batch,384*1024**2)
@@ -91,9 +92,9 @@ def observed(install, manifest, group, receipt, path):
             assert profile == "f9-stage-v1"
             extract_one(archive, name+"-replay.json", status, 1024**2)
             assert digest_path(status) == evidence["replay_status_sha256"]
-            assert json.loads(status.read_bytes()) == {"guarantee": False, "kind": profile,
-                                                        "level": "binary64-replay", "schema_version": 1,
-                                                        "status": "verified"}
+            verdict = {"guarantee": False, "kind": profile, "level": "binary64-replay",
+                       "schema_version": 1, "status": "verified"}
+            assert json.loads(status.read_bytes()) == ordinary_replay_record(verdict, native_trace, digest_path(native))
             run = native_trace["run"]
             assert native_trace["trace_sha256"] == digest(run)
             assert run["case_sha256"] == evidence["case_sha256"]

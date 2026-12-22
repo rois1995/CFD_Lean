@@ -75,7 +75,11 @@ def nominal_partition(root):
         compact_cases.add(identity)
         paired.append((identity, recipe, selectors))
 
-    if compact_cases != {key for key, row in registered.items() if row["declared"][0].endswith(compact)}:
+    expected_compact = {key for key, row in registered.items() if row["declared"][0].endswith(compact)}
+    expected_keys = {key for pair in expected_compact for key in registered[pair]["declared"]}
+    compact_keys = [key for _, _, selectors in paired for key in selectors]
+    if (compact_cases != expected_compact or set(compact_keys) != expected_keys
+            or len(compact_keys) != len(expected_keys)):
         raise ValueError("compact MUSCL paired cases differ from the frozen assignment")
     stage = ".f9-stage-v1"
     compact_recipes = {primary_selector(keys): recipe for _, recipe, keys in paired}

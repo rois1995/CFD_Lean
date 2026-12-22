@@ -10,7 +10,7 @@ from unittest.mock import patch
 from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
-from f9_batch_plan import MUSCL_FAMILIES, initial, obligations, retry, signed, verified_pair_keys
+from f9_batch_plan import MUSCL_FAMILIES, initial, nominal_partition, obligations, retry, signed, verified_pair_keys
 from f9_native_inventory import affine_batch_keys, observed_affine_shards
 
 
@@ -53,6 +53,80 @@ class BatchPlan(unittest.TestCase):
         for altered in ([original, original], [original], [original, companion | {"pair": "foreign"}]):
             with self.assertRaises(ValueError):
                 verified_pair_keys(altered, {"original", "companion"})
+
+    def test_paired_archive_refuses_swapped_role_case_digest_and_profile(self):
+        from f9_batch_cases import resolve_case
+        from f9_batch_evidence import observed
+        from hashlib import sha256
+        from f9_batch_plan import canonical
+        import tarfile
+
+        root = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as work:
+            scratch = Path(work)
+            (scratch/"bin").mkdir()
+            binary = scratch/"bin/fv1d"
+            binary.write_bytes(b"fixture executable")
+            for family, suffix in MUSCL_FAMILIES.items():
+                with self.subTest(family=family):
+                    manifest = initial(root, "b"*40, "a"*40, "c"*40, family, "", 0)
+                    task = manifest["groups"][0]
+                    case, *_ = resolve_case(scratch, family, task)
+                    profile = suffix[1:]
+                    wrong_profile = "f9-stage-v1" if profile == "f9-stage-compact-v1" else "f9-stage-compact-v1"
+                    evidence = {"case_sha256": sha256(canonical(case)).hexdigest(),
+                                "executable_sha256": sha256(binary.read_bytes()).hexdigest(),
+                                "role": task["role"], "pair": task["pair"]}
+                    (scratch/"case.json").write_bytes(canonical(case))
+                    (scratch/"f9-trace.json").write_bytes(canonical({"kind": wrong_profile}))
+                    archive_path = scratch/"archive.tar.gz"
+                    with tarfile.open(archive_path, "w:gz") as archive:
+                        archive.add(scratch/"case.json", arcname="case.json")
+                        archive.add(scratch/"f9-trace.json", arcname="run/f9-trace.json")
+                    for altered, reason in ((evidence | {"role": "companion"}, "paired witness role"),
+                                            (evidence | {"case_sha256": "0"*64}, "case digest differs"),
+                                            (evidence, "native report profile differs")):
+                        with self.assertRaisesRegex(AssertionError, reason):
+                            observed(scratch, manifest, task, {"evidence": altered}, archive_path)
+
+    def test_paired_coverage_rejects_foreign_candidate_parent_and_omissions(self):
+        from f9_native_inventory import muscl_batch_keys
+
+        identity = ("b"*40, "a"*40, "c"*40)
+        original = {"id": "original", "role": "original", "pair": "matched", "selectors": ["wall", "symmetry"]}
+        companion = original | {"id": "companion", "role": "companion"}
+        source = signed({"family": "nominal-muscl", "groups": [original, companion]})
+        expected = {"schema_version": 1, "candidate": identity,
+                    "groups": {source["sha256"]: {"checked": ["original", "companion"], "open": [], "terminal": []}}}
+        self.assertEqual(muscl_batch_keys(expected, identity, [source]), {"wall", "symmetry"})
+        for i in range(len(identity)):
+            altered = identity[:i] + ("d"*40,) + identity[i+1:]
+            with self.assertRaisesRegex(ValueError, "different candidate"):
+                muscl_batch_keys(expected | {"candidate": altered}, identity, [source])
+        first = {0: {"committed": {"original": original["selectors"]}, "terminal": []}}
+        child, = retry(source, {"original"}, set())
+        foreign = signed({key: value for key, value in child.items() if key != "sha256"} | {"parent": "f"*64})
+        omitted = signed({"family": source["family"],
+                          "groups": [item | {"selectors": ["wall"]} for item in source["groups"]]})
+        evidence = {0: {"committed": {"original": ["wall"], "companion": ["wall"]}, "terminal": []}}
+        with TemporaryDirectory() as work, patch("f9_batch_indices.roots", return_value=[source]):
+            root = Path(work)
+            with self.assertRaisesRegex(ValueError, "does not descend"):
+                reconcile(root, identity, {source["sha256"]: first, foreign["sha256"]: {}}, root)
+            with self.assertRaisesRegex(ValueError, "does not descend"):
+                reconcile(root, identity, {omitted["sha256"]: evidence}, root)
+
+    def test_paired_recipe_rejects_missing_compile_time_compact_symmetry(self):
+        root = Path(__file__).resolve().parents[2]
+        _, pairs = nominal_partition(root)
+        row = next(pair[0] for pair in pairs
+                   if any(".symmetry." in key and key.endswith(".f9-stage-compact-v1") for key in pair[0]["selectors"]))
+        source = obligations(root, "nominal", "")
+        altered = [(recipe, [key for key in keys if ".symmetry." not in key] if keys == row["selectors"] else keys)
+                   for recipe, keys in source]
+        with patch("f9_batch_plan.obligations", return_value=altered):
+            with self.assertRaisesRegex(ValueError, "differ from the frozen assignment"):
+                nominal_partition.__wrapped__(root)
 
     def test_checkpoint_does_not_credit_an_unexecuted_selector(self):
         manifest={"groups":[{"id":"a","selectors":["dispatch.a"]},{"id":"b","selectors":["dispatch.b"]}]}
