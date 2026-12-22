@@ -1,0 +1,217 @@
+# F9 nominal dispatch witnesses for individually proved refusals
+
+Request an independent FREEZE of the exact registry and the two-role
+acceptance rule. The owner authorized this assignment change on
+22 December 2026 after the independent feasibility verdict
+f467311c-d259-4078-ba4f-812b85c21dd7. The local baseline is
+9bf35b3d87fe0404f82f51aea4ba9eb80df39b2c, tree
+399983e74fac9598e0a66e2f6e278c6df5cd3eeb, over develop
+98f84d28d085af39997b4497ff01f4873f573c86. Amend only the nominal
+assignment described below under [amendment 7](CONTRACTS-FV-EULER-HO-amendment-7.md).
+The [paired MUSCL activity assignment](CONTRACTS-FV-EULER-HO-amendment-8.md),
+all other witness assignments and every numerical requirement remain
+in force.
+
+## Principles compliance
+
+Apply [composition and coverage](../roadmap/PRINCIPLES.md#coverage-before-freeze),
+[boundary separation](../roadmap/PRINCIPLES.md#6-physical-boundary-conditions-and-discrete-boundary-realizations-are-different-layers),
+[composable certificates](../roadmap/PRINCIPLES.md#7-certificates-should-remain-composable)
+and [provenance](../roadmap/PRINCIPLES.md#14-a-formally-meaningful-run-needs-provenance).
+Reuse the EulerHO driver, boundary laws, mesh, numerical blocks, run
+profiles, capture, replay, comparators and published theorem
+statements. The witness assignment, receipt join and nominal
+verification adapters are the only implementation scope. The same
+registry consumer must work for all evidence profiles in this
+amendment. Do not fork a numerical implementation or dispatch on the
+physical cause of a refusal in a solver or replay block.
+
+## Block coverage
+
+- Inventory: 9bf35b3d87fe0404f82f51aea4ba9eb80df39b2c, enumerate f9_compiled_amendment_routes.installed_rows, match f9_nominal_campaign.cases by exact selector, data and profile, and match the compact owners through compact-batch/census.py, assignments.py and f9_batch_plan.nominal_partition. Join archived nominal rows and independently proved individual diagnoses by shard, ordinal, selector set and original case digest.
+- Cases: line-far-field, line-supersonic, plane-far-field, plane-open, unchanged-assignments
+- Cover: line-far-field | bounded fv1d geometry, graded and uniform, same far-field laws, F7 policy, MUSCL or WENO and native EulerHO tableau | pinned original refusal, independently diagnosed arithmetic, native positive trace and replay for the exact affected profile
+- Cover: line-supersonic | graded fv1d MUSCL original flux blending, greedy, both open regimes and all three frozen tableaux | pinned original positive finite-step defect, independent data and branch checks, native replay and unchanged budget on positive trace
+- Cover: plane-far-field | indexed rectangular or sheared fv2d geometry, original F8 far-field, same endpoints policy, and existing MUSCL or WENO correction paths | pinned original positive pair residual, native complete report and dispatch, geometry and independent replay in the assigned profile
+- Cover: plane-open | indexed fv2d geometry, prescribed original open laws and symmetry, EulerHO MUSCL or WENO with original endpoints or legacy policy | pinned original positive pair residual, all obligated boundary branches on native positive trace, exact reported policy and replay
+- Cover: unchanged-assignments | all other compatible nominal, first-order, affine, producer, temporal, control and spatial obligations | current census plus exact original requirements, no change to dispatch, review, evidence or assignments unless explicitly registered and individually justified
+
+Inventory membership requires an original mandatory nominal group and
+individual, signed diagnostic evidence. The open historical archive
+is incomplete. Recurring status codes, matching requested selectors
+apart from profile, and a shared geometry or tableau cannot establish
+a mechanism on another datum. Timing, parsing, geometric, comparison
+or other implementation errors remain normal defects. An inconclusive
+interval remains unresolved. There is no inferred credit or bulk
+application to the 1,741 records originally unclassified. A new
+diagnosis can be considered under the owner's authority only after
+its per-case proof and through a separately frozen registry revision
+before any new execution. This proposal freezes one finite cohort.
+
+## Claims and hypotheses
+
+Reuse [the F9 results and replay map](CONTRACTS-FV-EULER-HO-results.json).
+A pair has one nominal selector-group assignment, and two disjoint
+roles. The original shows the selected executable refuses a datum for
+which the cited signed mechanism was independently demonstrated. The
+positive record shows the required configured blocks dispatch and
+the usual run certificate applies on its own input. It conveys no
+certificate for the original data. Distinguish the role receipt from
+the claim about the original arithmetic. The refusal tuple includes
+status, exit code, reason, step, FE label and incidence or cell when
+present. Require the candidate negative control to match the
+registered tuple and reason with guarantee false. A timeout, absent
+file, wrong policy, ambiguous interval or different reason gives no
+credit. The refusal must also produce no valid verified trajectory
+artifact for this assignment.
+
+The latest exact diagnostic covered five last-update rounding
+failures, three repetitions of a finite-step failure at the direct
+inflow and nine pairs failing with the stored speed coefficient. An
+ideal or next-up speed gives a different result on the latter
+arithmetic comparison. It cannot change the run, speed policy or
+required negative result. A repeated FE algebra argument is shared
+only after proving equality of its decoded operands, budget and
+signed update; a pair argument may also normalize a common positive
+area/coefficient scaling or reverse orientation and swap states.
+Neither argument merges case identities, replay, report profiles
+or declared keys.
+
+Positive line far-field data use rho = 1 + (x + x² + x⁴)/32 at the
+existing sample points, pressure 1 and the original velocity 1/4.
+Prescribed far-field density uses the same polynomial at x - t/4.
+The derivative is strictly positive on the sampled line; curvature
+gives unequal secants, and a quartic term avoids globally quadratic
+data on the WENO substencils. This input targets a finite nontrivial
+reconstruction after the former nearly inactive weak update, without
+a margin chosen from measured output. The same recipe is used for
+the originally sinusoidal EPO rows because the target is distinct
+sample data rather than inherited equality.
+
+Positive graded supersonic line data use rho = 1 for x less than
+11/16 and 1 + (x - 11/16)/4 thereafter. Inflow stays (1, 2, 1)
+in density, velocity, pressure. The threshold is the face before
+the last two cells in the original widths. Those cells have distinct
+states, and the first six begin at the inflow datum. This reduces
+the direct-inflow discrepancy for the short frozen schedule without
+removing the open branches or the interior variation. Stage checks
+must establish any actual preservation and the sign. Initial
+agreement alone gives no finite-step guarantee.
+
+Positive indexed open data preserve the mesh, provider, original
+velocity (1/4 or 2, 0), pressure and symmetry laws. For transverse
+row j, let y_j = (2j + 1)/16 and rho = 1 + (y_j + y_j² + y_j⁴)/16.
+The west exterior uses these values on the original eight transverse
+row strips. This varies the states in the direction of the failed
+pair and leaves the direct-inflow datum matched to the sampled row
+at initialization. Quartic variation supplies higher divided
+differences with the original geometry. A separate exact expression
+check derives exterior data at every visited point and time.
+
+Positive indexed far-field data instead use rho =
+1 + (x + y)/16 + (x⁴ + y⁴)/32 at existing affine cell centers.
+The exterior uses the translation x - t/4 in this expression.
+This distinguishes both axes, including sheared geometry, and
+preserves the original constant pressure and velocity. All indexed
+initial words use the existing conserved-variable builder with
+exact rational primitive inputs and binary64 word encoding. Stage
+checks reconstruct those words and the actual prescribed fields
+independently.
+
+The models preserve the original gamma, data sampler, mesh,
+provider, reconstruction, limiter, correction, time configuration
+and evidence profile. They preserve the original set of mandatory
+realized boundary branches. Validate actual regimes, realized
+selectors and the clock even if the configured boundary names match.
+The prospective perturbations give no assurance that any positive
+native run will pass. Freeze one input per group and treat a failed
+pilot as open. Do not tune, retry with different data, change the
+coefficient or switch to wave-bound for a requested endpoints key.
+Require every ordinary diagnostic, activity control, sign,
+conservation, positivity and boundary budget applicable under the
+original contract. The 90 percent refinement activity and order
+thresholds and the 48 historical causal negatives are unchanged.
+
+## Executable crosswalk and pins
+
+The positive role uses f9_nominal_campaign.verify_case with the
+original expected selector obligations and the matching complete
+stage or expanded compact replay. Reuse its native installed command
+and independent arithmetic checks, including standard negative
+fixtures and effective transfers where the original policy demands
+them. No episode of fallback satisfies an effective high-order
+obligation. Verify the input-to-expression crosswalk in a separate
+comparator. The negative role invokes the same executable at the
+same profile with the original canonical bytes. Store the exit code
+and native status independently of the role result. Compare original
+case digest, native status and the signed diagnostic evidence.
+Where the negative path exposes no native Phi or updated-state
+trace, distinguish offline diagnosis from the native refusal tuple.
+
+Reuse the paired witness assignment and checkpoint lifecycle where
+applicable. Factor identity and join checks with the existing paired
+activity implementation. Keep role semantics explicit. For the
+nominal ordinary and nominal compact owners, map the registered
+original case and exact keys from the native census before changing
+their witness assignment. Preserve all owners of distinct provider,
+geometry and affine runs. Avoid a second simulation of the same
+positive or negative role where the same planned owner can supply
+it. Both independently verified roles must match case, profile,
+selector group, executable, candidate tree, environment, assignment
+and audit identity before credit is granted. One passing role leaves
+the other role explicitly open. Keep the two case digests distinct.
+Regenerate the registry from original inputs, not from observed
+results. Pin the positive case bytes and the original refusal tuple
+before any positive invocation.
+
+The cohort contains 20 groups and 33 declared selector keys. Two groups
+belong to the compact nominal owner and 18 to the ordinary nominal
+owner. It contains the 17 feasibility cases and the three individually
+proved historical shard 25 cases 89, 2073 and 29849. Cases 89 and 2073
+have the signed last-update comparison, while 29849 has a strictly
+positive pair at the stored endpoints coefficient. The offline checks
+confirm that 2073 shares the entire weak arithmetic expression with
+sample 01 and that 29849 shares the pair expression with sample 13
+after common positive scaling. Case 89 shares the update operands with
+sample 00, but the ceiling differs and each residual was checked
+separately. The 1,738 other archived rows remain open.
+
+The private preregistered JSONL holds all original digests, expected
+negative statuses, selector groups and canonical positive cases.
+Its SHA-256 is 5f95b8ff310b469493c6027bb29c551afb587148e32dd22b3a8720d48ab431b9.
+The generator prepare-refusal-amendment.py has SHA-256
+5a9177350e523b24cb44329c7fbba16290d834fda8fcd0881ca3c9b5053bd3a1.
+The index of the 1,741 prior residual rows has SHA-256
+34b68e4dcc0a27513bef1def6b421966a4627247fab790be26ea602828be1ff6.
+The post-generation inventory verifier, which queries both current
+owners from source, has SHA-256
+1cc5dd2c87a6b4c578b779d428d89e17cf13a9dbf341ed9e87f64a89c879cf8e.
+No positive input in the registry was run before this proposal.
+
+## Acceptance checks
+
+From the exact isolated candidate, run the prescribed positive
+cases only after FREEZE. Use the existing six-hour shard window,
+7,500-second guards, command caps and memory limits. Stage and
+compact role producers and consumers must reject omitted membership
+in both declaration and receipt, duplicate assignments, changed or
+swapped roles or profiles, a mismatch between expected and observed
+refusal, missing native status, wrong case or binary, altered
+external words, and a forged verified receipt. Exercise actual
+interruption and audit of a partial pair. Resume only the open
+role and reject a foreign or unaudited checkpoint.
+
+Before the full campaign report per-family costs, the residual
+groups, complete and interrupted coverage and comparison with
+frozen capacity. Bind new group evidence to the exact candidate and
+keep the current limits. This amendment cannot authorize lowering
+either guard, accepting incomplete archives or reusing an artifact
+whose tree, executable, data, environment or contract differs.
+
+The independent reviewer must derive the affected nominal paths
+from native dispatch and both owner inventories, check the exact
+registry and diagnosis for every group, and verify that the input
+formulas preserve the numerical contract and required branches.
+The final candidate needs all ordinary F9 evidence, green exact
+CI and cumulative ACCEPT. A feasibility verdict grants neither
+FREEZE nor ACCEPT.
