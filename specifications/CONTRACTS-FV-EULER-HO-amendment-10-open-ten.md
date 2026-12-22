@@ -47,7 +47,10 @@ second derivative gamma/rho. Nonzero neighboring density jumps give
 strict Jensen slack for a genuine convex average. This explains the
 choice of nonzero slope throughout the interior. It provides no assertion
 about the signed native bound, direct inflow charge, or margin at later
-stages. The reregistered cases must pass the unchanged native and
+stages. The WENO regularization parameter is fixed, so componentwise
+reconstruction of the WENO states can depart from the exact contact
+manifold. Apply the Jensen argument to the exact contact data. The
+reregistered cases must pass the unchanged native and
 independent checks. The earlier diagnoses localized the native failure
 to the final update for 21401 and to flux evaluation at fixed decoded
 operands for the other four. Those earlier outcomes remain refusals.
@@ -58,8 +61,9 @@ Use uniform density 1. Number cells 0 through 7 from west to east.
 Retain the original boundary primitive data. In cells 2, 3 and 4 use
 pressure 1/512 and velocities v+a, v and v−a, respectively, with
 a=1/4 and the original baseline v in {0, 1/4, 2}. Elsewhere use pressure
-1 and velocity v. Breakpoints in x are 1/4, 3/8, 1/2 and 5/8. At both
-physical edges, two cells have the original constant primitive mean.
+1 and velocity v. Breakpoints in x are 1/4, 3/8, 1/2 and 5/8. The first
+two and last three cells have the original boundary primitive state
+(density 1, velocity v and pressure 1).
 This retains the intended characteristic regime in the boundary stencil
 at the first visit. The actual driver must still report the required
 boundary visits. Walls may read no prescribed data. Verify sampled
@@ -86,10 +90,16 @@ be strictly between 0 and 1 and retain all other positive controls.
 The existing negative receipt for each EPO group binds its original
 case digest, executable digest and exact tuple, including incidence 1
 at the first FE visit, exit 2, entropy-budget-exceeded and guarantee
-false. The independently reviewed diagnostic on those same bytes
-locates the EPO mean guard and proves the decoded residual strictly
-positive. Bind case, branch ownership, guard, location, profile and
-evidence digests. The rejection evidences mean-over-budget only.
+false. The independently reviewed diagnostic uses the same case bytes
+through DriverProbe.lean with Lean's run mode and an instrumented
+overlay on source 9bf35b3d87fe0404f82f51aea4ba9eb80df39b2c. It locates
+the EPO mean guard and proves the stored-state residual strictly
+positive. Exact update with the decoded transfers has a negative
+residual in all five cases. This distinguishes the native guard
+rejection from violation by the exact update. Bind the group index,
+case and executable digests, branch ownership, guard, location,
+profile and diagnostic digest together. The rejection evidences
+mean-over-budget only.
 It supplies neither an active factor nor a positive trajectory.
 The positive supplies active-radial-factor only through its own
 complete independent replay. Publish this combined negative control
@@ -112,6 +122,15 @@ a638eb84c96974b0448aa90b7f50fb23b39250f19d88633c55a4a8b7d4fc2bea.
 The prior role, independent audit and diagnostic evidence manifest
 SHARD25-42-EVIDENCE-SHA256SUMS has SHA-256
 6dc7a3238c5669f00bbd8be21a62691f6d41e5530a592f54ac2c035bb2891e7d.
+SHARD25-OPEN-TEN-FREEZE-SHA256SUMS has SHA-256
+3b9294615d7d78747bf941eaffc27fdfa898ab94b7c7c513ba7ce2c234b922.
+It pins the five individual guard diagnoses and receipt digests by
+group, the underlying diagnostic manifest
+db86930aecc8373affcf00ccdc22acb1a13ef4223d5641d6f361eb04c8ab9546,
+the guard summary 1c43781fcd9f1c0ea17c6c44473d6cad5c1a07c91f5a5324f71439d43c1867af
+and the original pilot summary 05dcbdf76754d295a70176b9c7f9657b0204859f6a40f91f47717321492860c3
+used to select the ten groups. DriverProbe.lean and the source-overlay
+manifest are included.
 The local pilot must use the exact installed fv1d from run 51037405801
 on e6ed39d4d3fdb0a3e1b7cea68451dbf6ccd38114. Its SHA-256 is
 0069f08b63714fdc6b41be88276ee2d6a39b0745eed1c26344e609f0c9f6b42d.
@@ -123,10 +142,12 @@ no swap and the existing per-case and workflow limits.
 
 Check every positive against its own decoded initial words, original
 route, transfer, clock, ledger, required control set and replay.
-Fail a boundary-regime change or missing required visit. For EPO fail
-a factor of 0 or 1 at the designated cell, a negative receipt from a
-different case, guard or binary, removal of either role, and attempted
-credit prior to independently matching the two roles. Retain existing
+Fail a boundary-regime change or missing required visit. Require a
+rejection test for each of the following EPO mutations: swap in the
+receipt from another group, replace the guard, use a different binary,
+omit either role, change the cell-3 factor to exactly 0 or 1, or leave
+a fractional factor at a different cell only. Attempted credit prior
+to independently matching the two roles must fail. Retain existing
 trace mutation and stencil controls. Both phases and their artifacts
 are independently reviewed before covered keys may be joined.
 Do not rerun the previous 32 positives or the five authenticated
