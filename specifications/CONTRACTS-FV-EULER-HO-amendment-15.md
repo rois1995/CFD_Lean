@@ -56,8 +56,14 @@ branch and checked pass when relevant, raw binary64 state and
 coefficient words, original area and orientation, the normalized
 pair (including effective speed) used by the checker, computed
 precision information and native typed bounds when available.
-The normalization identifies the axis-aligned route with unit normal
-and wave seed, or the oblique route with raw area and area seed.
+The speed-check route identifies the axis-aligned normalization
+with a unit normal, the oblique normalization with the raw area,
+or the direct EPO pair check. On axis-aligned and oblique wave-based
+policies record the selected wave or area seed. The seed is absent
+for endpoints and legacy. The direct EPO pair check records the raw
+oriented area and native rate word without reorientation. It uses
+the existing reference checker, EPO logarithm terms and the actual
+attempted precisions from 160, 320, 640 and 1024 bits.
 Location is a tagged interior face and node, boundary face and node,
 or chain cell, axis, sample, and edge. Obtain it at the check site.
 Do not infer it from the historical incidence field, which may contain
@@ -89,11 +95,14 @@ Provide an explicit F9 capture option `--f9-refusal-evidence FILE`
 in the `fv1d` and `fv2d` standard capture paths and the `fv2d`
 `--f9-spatial` capture path, through the shared F9 driver. Reject
 combinations with `--f9-verify`, either expand mode, F7/F8 cases or
-other non-F9 cases with the existing incompatible-options reason.
-When the option is absent, keep the same parsing and outputs.
+other non-F9 cases with the existing incompatible-options reason
+from the shared F9 driver. When the option is absent, keep the same
+parsing and outputs. A successful capture or pre-execution refusal
+produces no sidecar.
 
-Use the existing checked atomic artifact writing mechanism. Reject
-a sidecar path that resolves to the case file or a native trace
+Use the existing checked atomic artifact writing mechanism. Resolve
+symlinks when checking that neither the sidecar destination nor
+its temporary FILE.part aliases the case file or native trace
 destination. Write only after the refusal tuple has been fixed,
 with a separate error handler. On I/O failure report to stderr and
 clean up a possible partial sidecar. Retain the original stdout and
