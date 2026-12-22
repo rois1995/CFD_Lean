@@ -10,7 +10,7 @@ from unittest.mock import patch
 from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
-from f9_batch_plan import initial, retry, signed
+from f9_batch_plan import MUSCL_FAMILIES, initial, obligations, retry, signed, verified_pair_keys
 from f9_native_inventory import affine_batch_keys, observed_affine_shards
 
 
@@ -19,11 +19,40 @@ class BatchPlan(unittest.TestCase):
         root=Path(__file__).resolve().parents[2]
         shard=[initial(root,"b"*40,"a"*40,"c"*40,"nominal","",i) for i in range(32)]
         groups=[group for manifest in shard for group in manifest["groups"]]
-        self.assertEqual(len(groups),54000)
-        self.assertEqual(len({group["id"] for group in groups}),54000)
-        selectors=[key for group in groups for key in group["selectors"]]
-        self.assertEqual(len(selectors),78048)
-        self.assertEqual(len(set(selectors)),78048)
+        self.assertEqual(len(groups), 53040)
+        pairs = {family: [initial(root, "b"*40, "a"*40, "c"*40, family, "", i)
+                          for i in range(32)] for family in MUSCL_FAMILIES}
+        for family, manifests in pairs.items():
+            tasks = [task for manifest in manifests for task in manifest["groups"]]
+            self.assertEqual(len(tasks), 1920)
+            self.assertEqual(len({task["id"] for task in tasks}), 1920)
+            self.assertEqual(len(verified_pair_keys(tasks, {task["id"] for task in tasks})), 1536)
+        compact = [task for manifest in pairs["nominal-muscl"] for task in manifest["groups"]
+                   if task["role"] == "original"]
+        combined = groups + compact
+        self.assertEqual(len(combined), 54000)
+        selectors = [key for group in combined for key in group["selectors"]]
+        self.assertEqual(len(selectors), 78048)
+        self.assertEqual(set(selectors), {key for _, keys in obligations(root, "nominal", "") for key in keys})
+
+    def test_paired_reconciliation_credits_only_a_checked_pair(self):
+        def task(role):
+            return {"id": role, "role": role, "pair": "matched", "selectors": ["wall"]}
+
+        original, companion = map(task, ("original", "companion"))
+        manifest = signed({"family": "nominal-muscl", "groups": [original, companion]})
+        first = {0: {"committed": {"original": ["wall"]}, "terminal": []}}
+        resumed, = retry(manifest, verified(manifest, first)[0], set())
+        assert resumed["groups"] == [companion]
+        with TemporaryDirectory() as work, patch("f9_batch_indices.roots", return_value=[manifest]):
+            folder = Path(work)
+            audit = {manifest["sha256"]: first}
+            self.assertEqual(reconcile(folder, (), audit, folder)["covered"], {"nominal-muscl": 0})
+            audit[resumed["sha256"]] = {0: {"committed": {"companion": ["wall"]}, "terminal": []}}
+            self.assertEqual(reconcile(folder, (), audit, folder)["covered"], {"nominal-muscl": 1})
+        for altered in ([original, original], [original], [original, companion | {"pair": "foreign"}]):
+            with self.assertRaises(ValueError):
+                verified_pair_keys(altered, {"original", "companion"})
 
     def test_checkpoint_does_not_credit_an_unexecuted_selector(self):
         manifest={"groups":[{"id":"a","selectors":["dispatch.a"]},{"id":"b","selectors":["dispatch.b"]}]}

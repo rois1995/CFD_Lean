@@ -1,6 +1,7 @@
 """Resolve the frozen F9 compact case recipes and check their native batch visits."""
 
 from fractions import Fraction
+from hashlib import sha256
 from itertools import accumulate
 import json
 
@@ -14,6 +15,7 @@ from check_f9_speed_routes import check_stage
 from f9_affine_campaign import build, check_boundary_sites, noncontact_copy_owner, run_case
 from f9_affine_geometry import validate_first_order_geometry
 from f9_executed_keys import executed_keys
+from f9_batch_plan import MUSCL_FAMILIES
 from f9_nominal_campaign import cases, verify_case
 
 
@@ -82,6 +84,17 @@ def first_order(case, keys, install, target, variant=None, companion=None):
 def resolve_case(install, family, group):
     config = group["recipe"]
     keys = group["selectors"]
+    if family in MUSCL_FAMILIES:
+        from check_f9_installed import ROOT
+        from f9_muscl_activity import ROLES, registry
+
+        record = registry(ROOT)[group["pair"]]
+        role = group["role"]
+        assert role in ROLES and set(keys) <= set(record["declared"])
+        original = decode_case(config, keys, install)
+        assert sha256(canonical(original)).hexdigest() == record["historical_case_sha256"]
+        case = original if role == "original" else record["companion_case"]
+        return case, record["declared"], None, None, None
     if family in {"affine","affine-first-order"}:
         variant, normalized = indexed(config,group)
         companion,case = build(*config[1:])
@@ -107,7 +120,10 @@ def execute(install, target, family, group):
     case,normalized,variant,companion,producer = resolve_case(install,family,group)
     keys = group["selectors"]
     config = group["recipe"]
-    if family=="affine":
+    if family in MUSCL_FAMILIES:
+        receipt = verify_case(install, target, case, set(normalized), witness_role=group["role"])
+        receipt.update(pair=group["pair"], role=group["role"])
+    elif family=="affine":
         receipt = run_case(install,target,0,config[1:])
     else:
         if case["scheme"]["reconstruction"]=="first-order":

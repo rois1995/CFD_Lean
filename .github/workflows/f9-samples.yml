@@ -350,7 +350,7 @@ jobs:
           PYTHONPATH=.github/scripts:scripts python3 .github/scripts/f9_amendment_inventory.py . --family installed > "$RUNNER_TEMP/f9-nominal-keys.json"
           sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
             sudo -u "$(id -un)" /usr/bin/python3 scripts/f9_nominal_campaign.py --install "$product" \
-            --keys "$RUNNER_TEMP/f9-nominal-keys.json" --shard-count 32 --shard-index "$SHARD" \
+            --keys "$RUNNER_TEMP/f9-nominal-keys.json" --shard-count 32 --shard-index "$SHARD" --batch-owns-muscl-pairs \
             --receipts "$receipts"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -525,6 +525,7 @@ jobs:
           (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
           families=("$FAMILY")
           [[ "$FAMILY" != affine ]] || families+=(affine-first-order)
+          [[ "$FAMILY" != nominal ]] || families+=(nominal-muscl nominal-muscl-stage)
           if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
             for family in "${families[@]}"; do
               python3 .github/scripts/f9_batch_plan.py . "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" \
@@ -626,6 +627,7 @@ jobs:
           (cd "$product" && sha256sum --quiet -c BINARIES.SHA256)
           families=("$FAMILY")
           [[ "$FAMILY" != affine ]] || families+=(affine-first-order)
+          [[ "$FAMILY" != nominal ]] || families+=(nominal-muscl nominal-muscl-stage)
           for family in "${families[@]}"; do
             python3 .github/scripts/f9_batch_plan.py . "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" \
               "$family" "$VARIANT" "$SLOT" > "$manifests/$family.json"
@@ -706,6 +708,7 @@ jobs:
           python3 .github/scripts/f9_batch_indices.py --indices "$RUNNER_TEMP/f9-batch-index" \
             --artifact-metadata "$RUNNER_TEMP/f9-batch-artifacts.json" --retries "$RUNNER_TEMP/f9-batch-retries" \
             --affine-coverage "$RUNNER_TEMP/f9-affine-batch-coverage.json" \
+            --muscl-coverage "$RUNNER_TEMP/f9-muscl-batch-coverage.json" \
             --base "$CANDIDATE_BASE" --head "$CANDIDATE_HEAD" --tree "$tree" > "$RUNNER_TEMP/f9-batch-coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && github.head_ref == 'feat/f09-integrate'
@@ -775,6 +778,7 @@ jobs:
             options+=(--require-complete --affine-shards "$RUNNER_TEMP/f9-affine-results"
                       --nominal-shards "$RUNNER_TEMP/f9-nominal-results"
                       --batch-affine-coverage "$RUNNER_TEMP/f9-affine-batch-coverage.json"
+                      --batch-muscl-coverage "$RUNNER_TEMP/f9-muscl-batch-coverage.json"
                       --candidate-base "$CANDIDATE_BASE")
           fi
           PYTHONPATH=scripts python3 .github/scripts/f9_native_inventory.py . "$receipts" --install "$product" "${options[@]}" > "$receipts/selector-coverage.json"

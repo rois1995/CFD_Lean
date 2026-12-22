@@ -133,11 +133,14 @@ def full_receipt(binary, target, case, run, *, expand=None, batch=None):
     return trace, dict(trace, kind="f9-stage-v1",run=full,trace_sha256=digest(full))
 
 
-def replay_full_receipt(binary, target, case, run, profile):
+def replay_full_receipt(binary, target, case, run, profile, *, ordinary_status=None):
     if profile == "f9-stage-compact-v1":
         return full_receipt(binary,target,case,run,batch=lambda directory: invoke(
             binary,target,case,"--f9-verify",run,"--f9-expand-all-steps","--output",directory))
-    assert invoke(binary,target,case,"--f9-verify",run)["status"]=="verified"
+    verdict = invoke(binary, target, case, "--f9-verify", run)
+    assert verdict["status"] == "verified"
+    if ordinary_status is not None:
+        ordinary_status.write_bytes(canonical(verdict))
     return full_receipt(binary,target,case,run)
 
 

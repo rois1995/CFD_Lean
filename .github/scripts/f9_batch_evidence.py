@@ -1,6 +1,7 @@
 """Rebind downloaded F9 batch receipts to the assigned native cases and visits."""
 
 from functools import cache
+from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,8 +11,9 @@ from check_f9_compact import KIND, checked_batch_steps, digest
 from check_f9_installed import canonical, decoded, digest_path
 from f9_affine_geometry import validate_first_order_geometry, variant_selectors
 from f9_batch_cases import check_grading, resolve_case
-from f9_batch_plan import digest as manifest_digest
+from f9_batch_plan import MUSCL_FAMILIES, digest as manifest_digest
 from f9_executed_keys import executed_keys
+from f9_muscl_activity import STAGE_CONTROLS, check_activity
 
 
 def sealed(path):
@@ -48,6 +50,11 @@ def observed(install, manifest, group, receipt, path):
     family = manifest["family"]
     case,keys,variant,companion,producer = resolve_case(install,family,group)
     evidence = receipt["evidence"]
+    profile = case["evidence"]["kind"]
+    if family in MUSCL_FAMILIES:
+        assert (evidence["pair"], evidence["role"]) == (group["pair"], group["role"])
+    else:
+        assert profile == KIND
     name,source = ("case-0","run-0") if family=="affine" else ("case","run")
     binary = install/"bin"/f'fv{case["schema_version"]}d'
     with TemporaryDirectory() as temp, tarfile.open(path,"r:gz") as archive:
@@ -56,8 +63,6 @@ def observed(install, manifest, group, receipt, path):
                                                        "f9-expanded-batch.json","status.json")]
         extract_one(archive,name+".json",config,64*1024**2)
         extract_one(archive,source+"/f9-trace.json",native,64*1024**2+1)
-        extract_one(archive,name+"-batch/f9-expanded-batch.json",batch,384*1024**2)
-        extract_one(archive,name+"-batch/f9-expanded-batch-status.json",status,1024**2)
         if companion is not None:
             saved = target/"companion.json"
             expected_name = "companion-0.json" if family=="affine" else "companion.json"
@@ -65,19 +70,55 @@ def observed(install, manifest, group, receipt, path):
             assert saved.read_bytes()==canonical(companion)
         assert config.read_bytes()==canonical(case)
         assert digest_path(config)==evidence["case_sha256"]
-        assert digest_path(status)==evidence["batch_status_sha256"]
-        assert digest_path(batch)==evidence["batch_file_sha256"]
-        command = json.loads(status.read_bytes())
-        assert Path(command["batch"]).name==batch.name
-        assert command["batch_sha256"]==evidence["batch_sha256"]
         executable_sha256=binary_digest(binary,executable_identity(binary))
         assert executable_sha256==evidence["executable_sha256"]
         native_trace = json.loads(native.read_bytes())
+        assert native_trace["kind"] == profile
         assert native_trace["trace_sha256"]==evidence["trace_sha256"]
-        full = checked_batch_steps(command | {"batch":str(batch)},native_trace,config,binary,batch,
-                                   verified_executable=executable_sha256)
-        run = native_trace["run"] | {"steps":full}
-        replayed = native_trace | {"kind":"f9-stage-v1","run":run,"trace_sha256":digest(run)}
+        if profile == KIND:
+            extract_one(archive,name+"-batch/f9-expanded-batch.json",batch,384*1024**2)
+            extract_one(archive,name+"-batch/f9-expanded-batch-status.json",status,1024**2)
+            assert digest_path(status)==evidence["batch_status_sha256"]
+            assert digest_path(batch)==evidence["batch_file_sha256"]
+            command = json.loads(status.read_bytes())
+            assert Path(command["batch"]).name==batch.name
+            assert command["batch_sha256"]==evidence["batch_sha256"]
+            full = checked_batch_steps(command | {"batch":str(batch)},native_trace,config,binary,batch,
+                                       verified_executable=executable_sha256)
+            run = native_trace["run"] | {"steps":full}
+            replayed = native_trace | {"kind":"f9-stage-v1","run":run,"trace_sha256":digest(run)}
+        else:
+            assert profile == "f9-stage-v1"
+            extract_one(archive, name+"-replay.json", status, 1024**2)
+            assert digest_path(status) == evidence["replay_status_sha256"]
+            assert json.loads(status.read_bytes()) == {"guarantee": False, "kind": profile,
+                                                        "level": "binary64-replay", "schema_version": 1,
+                                                        "status": "verified"}
+            run = native_trace["run"]
+            assert native_trace["trace_sha256"] == digest(run)
+            assert run["case_sha256"] == evidence["case_sha256"]
+            assert run["executable_sha256"] == executable_sha256
+            replayed = native_trace
+        if family in MUSCL_FAMILIES:
+            from check_f9_reconstruction_blend import check_trace
+            assert check_trace(case, replayed) == 1
+            check_activity(group["role"], case, replayed, keys)
+            controls = STAGE_CONTROLS
+            if profile == KIND:
+                controls -= {"insufficient-stencil"}
+            if group["role"] == "original":
+                controls -= {"effective-slope"}
+            assert controls <= set(evidence["controls"])
+            if profile == "f9-stage-v1":
+                from f9_nominal_campaign import short_stencil
+                reduced, reason = short_stencil(case, keys[0].split(".")[1])
+                payload = target/"short-stencil-result.json"
+                extract_one(archive, payload.name, payload, 1024**2)
+                refusal = json.loads(payload.read_bytes())
+                assert refusal["status"] == "refused" and refusal["reason"] == reason
+                assert (refusal["step"], refusal["fe_label"]) == (0, 0)
+                assert refusal["executable_sha256"] == executable_sha256
+                assert refusal["case_sha256"] == sha256(canonical(reduced)).hexdigest()
         if family=="affine":
             seen = set(variant_selectors(variant,companion,case,replayed,decoded))
         else:
@@ -91,7 +132,7 @@ def observed(install, manifest, group, receipt, path):
             if producer:
                 check_grading(case,run,producer)
                 seen = {producer+"|"+key for key in seen}
-        found = {key.rsplit(".",1)[0]+"."+KIND for key in seen}
+        found = {key.rsplit(".",1)[0]+"."+profile for key in seen}
         assert set(evidence["realized_selectors"])==found
         assert set(group["selectors"]) <= found
         return group["selectors"]

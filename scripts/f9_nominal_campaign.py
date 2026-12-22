@@ -121,7 +121,7 @@ def inadmissible_reconstruction(case):
     return damaged
 
 
-def verify_case(install, target, case, expected, *, assigned=False):
+def verify_case(install, target, case, expected, *, assigned=False, witness_role=None):
     from check_f9_affine_open import batch_evidence, replay_full_receipt
     from check_f9_compact import digest
     from check_f9_installed import canonical, decoded, digest_path, invoke
@@ -144,7 +144,8 @@ def verify_case(install, target, case, expected, *, assigned=False):
     output = target/'run'
     opts = ('--f9-spatial',) if profile=='f9-spatial-v1' else ()
     assert invoke(binary,target,path,*opts,'--output',output)['status']=='complete'
-    native, full = replay_full_receipt(binary,target,path,output,profile)
+    ordinary_status = target/"case-replay.json" if witness_role and profile == "f9-stage-v1" else None
+    native, full = replay_full_receipt(binary, target, path, output, profile, ordinary_status=ordinary_status)
     run = full['run']
     assert native['kind']==profile
     assert native['trace_sha256']==digest(native['run'])
@@ -173,19 +174,20 @@ def verify_case(install, target, case, expected, *, assigned=False):
                     changed |= check_bounded_weno(case,run,stage)
     if not periodic and order=="muscl":
         check_closure(run)
-        changed = any(
-            row["left_words"] != visit["input_words"][i] or row["right_words"] != visit["input_words"][i]
-            for step in run["steps"] for visit in step["stages"] if visit["kind"]=="forward"
-            for axis in ("column_samples","row_samples") for i,groups in enumerate(visit.get("raw_"+axis,visit[axis]))
-            for row in groups
-        )
+        from f9_muscl_activity import has_muscl_slope
+        changed = any(has_muscl_slope(visit) for step in run["steps"] for visit in step["stages"]
+                      if visit["kind"] == "forward")
     checks = {"stage-clock","mean-and-face-polynomial","realized-transfer"}
     if changed:
         checks.add("effective-slope" if order=="muscl" else "interior-sample")
     if correction == "blend-reconstruction":
         assert check_trace(case,full)>0
-        active = high_transfer_branches(full)
-        assert {key.split(".")[3] for key in expected} <= active, "a required branch has no high-order visit"
+        if witness_role is None:
+            active = high_transfer_branches(full)
+            assert {key.split(".")[3] for key in expected} <= active, "a required branch has no high-order visit"
+        else:
+            from f9_muscl_activity import check_activity
+            check_activity(witness_role, case, full, expected)
         checks.update({"shared-face-factor","reconstruction-moment-budget","paired-entropy-transfer",
                        "actual-probe-prefix","rounded-tableau-ledger"})
     elif correction == "epo":
@@ -256,9 +258,15 @@ def verify_case(install, target, case, expected, *, assigned=False):
         node[0] = word(2*decoded(node[0]))
         require_mutation_refusal(binary,target,path,output,tampered)
         checks.add("bad-moment")
+    if witness_role == "companion":
+        from f9_muscl_activity import check_pair_mutations
+        checks.update(check_pair_mutations(binary, target, path, output, native, full, expected))
+    evidence = batch_evidence(target, path, profile)
+    if ordinary_status is not None:
+        evidence["replay_status_sha256"] = digest_path(ordinary_status)
     return {'selectors': sorted(keys), 'trace_sha256': native['trace_sha256'],
             'case_sha256': run['case_sha256'], 'executable_sha256': run['executable_sha256'],
-            'controls':sorted(checks)} | batch_evidence(target,path,profile)
+            'controls':sorted(checks)} | evidence
 
 
 def main():
@@ -274,6 +282,7 @@ def main():
     parser.add_argument('--receipts',type=Path,required=True)
     parser.add_argument('--shard-count',type=int,required=True)
     parser.add_argument('--shard-index',type=int,required=True)
+    parser.add_argument('--batch-owns-muscl-pairs', action='store_true')
     args = parser.parse_args()
     if not 0 <= args.shard_index < args.shard_count:
         parser.error('shard index must be in range')
@@ -285,6 +294,10 @@ def main():
     with ((receipts/'coverage.jsonl').open('w') as stream,
           tarfile.open(receipts/'native-runs.tar.gz','w:gz',compresslevel=3) as archive):
         for index,(case,expected) in islice(enumerate(rows),args.shard_index,None,args.shard_count):
+            if args.batch_owns_muscl_pairs:
+                from f9_muscl_activity import eligible
+                if eligible(case):
+                    continue
             with TemporaryDirectory(dir=receipts) as scratch:
                 try:
                     record = verify_case(install,Path(scratch),case,expected)

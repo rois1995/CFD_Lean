@@ -9,11 +9,11 @@ import sys
 
 from f9_amendment_inventory import variant_classes
 from f9_batch_metadata import artifacts_by_id, published_checkpoints
-from f9_batch_plan import SHARDS, canonical, initial, retry
+from f9_batch_plan import MUSCL_FAMILIES, SHARDS, canonical, initial, retry, verified_pair_keys
 
 
 def roots(root, identity):
-    for family in ("nominal","producer","affine","affine-first-order"):
+    for family in ("nominal", *MUSCL_FAMILIES, "producer", "affine", "affine-first-order"):
         variants = [variant for _,variant in variant_classes()] if family.startswith("affine") else [""]
         for variant in sorted(variants):
             for slot in range(SHARDS[family]):
@@ -69,11 +69,12 @@ def verified(manifest, uploads):
     return checked,terminal
 
 
-def reconcile(root, identity, uploads, retries, affine_coverage=None):
+def reconcile(root, identity, uploads, retries, affine_coverage=None, muscl_coverage=None):
     seen = set()
     counts = defaultdict(int)
     open_count = defaultdict(int)
     terminal_count = defaultdict(int)
+    paired_keys = defaultdict(set)
 
     def visit(manifest):
         identity = manifest["sha256"]
@@ -94,15 +95,22 @@ def reconcile(root, identity, uploads, retries, affine_coverage=None):
     for manifest in roots(root,identity):
         checked,terminal = visit(manifest)
         family = manifest["family"]
-        if affine_coverage is not None and family == "affine":
+        output = {"affine": affine_coverage}.get(family)
+        if family in MUSCL_FAMILIES:
+            output = muscl_coverage
+        if output is not None:
             assigned = {group["id"] for group in manifest["groups"]}
-            affine_coverage[manifest["sha256"]] = {
+            output[manifest["sha256"]] = {
                 "checked": sorted(checked), "open": sorted(assigned - checked - terminal),
                 "terminal": sorted(terminal),
             }
         open_count[family] += len(manifest["groups"]) - len(checked)
         terminal_count[family] += len(terminal)
-        counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
+        if family in MUSCL_FAMILIES:
+            paired_keys[family].update(verified_pair_keys(manifest["groups"], checked))
+        else:
+            counts[family] += sum(len(group["selectors"]) for group in manifest["groups"] if group["id"] in checked)
+    counts.update({family: len(keys) for family, keys in paired_keys.items()})
     if uploads.keys()-seen:
         raise ValueError("an upload does not descend from the current source-derived assignment")
     return dict(covered=counts,open_groups=open_count,terminal=terminal_count)
@@ -114,6 +122,7 @@ if __name__=="__main__":
     parser.add_argument("--artifact-metadata",required=True,type=Path)
     parser.add_argument("--retries",required=True,type=Path)
     parser.add_argument("--affine-coverage",type=Path)
+    parser.add_argument("--muscl-coverage", type=Path)
     parser.add_argument("--base",required=True)
     parser.add_argument("--head",required=True)
     parser.add_argument("--tree",required=True)
@@ -123,9 +132,11 @@ if __name__=="__main__":
     artifacts=artifacts_by_id(pages)
     identity = (args.base,args.head,args.tree)
     affine = {} if args.affine_coverage is not None else None
+    muscl = {} if args.muscl_coverage is not None else None
     result=reconcile(Path(__file__).resolve().parents[2],identity,
-                     records(args.indices,artifacts),args.retries,affine)
-    if args.affine_coverage is not None:
-        args.affine_coverage.write_bytes(canonical({"schema_version": 1, "candidate": identity, "groups": affine}) + b"\n")
+                     records(args.indices,artifacts),args.retries,affine,muscl)
+    for path, groups in ((args.affine_coverage, affine), (args.muscl_coverage, muscl)):
+        if path is not None:
+            path.write_bytes(canonical({"schema_version": 1, "candidate": identity, "groups": groups}) + b"\n")
     print(canonical(result).decode())
     sys.exit(int(any(result["open_groups"].values())))

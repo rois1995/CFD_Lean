@@ -9,8 +9,9 @@ import re
 import sys
 
 
+MUSCL_FAMILIES = {"nominal-muscl": ".f9-stage-compact-v1", "nominal-muscl-stage": ".f9-stage-v1"}
 SHARDS = {"nominal": 32, "producer": 64, "affine": 8, "affine-first-order": 8,
-          "control": 1, "temporal": 1}
+          "control": 1, "temporal": 1} | dict.fromkeys(MUSCL_FAMILIES, 32)
 
 
 def canonical(value):
@@ -53,16 +54,92 @@ def obligations(root, family, variant):
     return tuple(sorted(((case, sorted(keys)) for case,keys in kinds.items()),key=lambda row: row[1]))
 
 
+@cache
+def nominal_partition(root):
+    """Assign the paired cases once, with separate immutable retry tasks per role."""
+    from f9_muscl_activity import ROLES, registry
+
+    source = obligations(root, "nominal", "")
+    registered = registry(root)
+    compact = ".f9-stage-compact-v1"
+    by_primary = {primary_selector(row["declared"]): key for key, row in registered.items()}
+    plain, paired, compact_cases = [], [], set()
+    for recipe, selectors in source:
+        primary = primary_selector(selectors)
+        if primary not in by_primary:
+            plain.append({"recipe": recipe, "selectors": selectors})
+            continue
+        identity = by_primary[primary]
+        record = registered[identity]
+        assert set(selectors) <= set(record["declared"])
+        compact_cases.add(identity)
+        paired.append((identity, recipe, selectors))
+
+    if compact_cases != {key for key, row in registered.items() if row["declared"][0].endswith(compact)}:
+        raise ValueError("compact MUSCL paired cases differ from the frozen assignment")
+    stage = ".f9-stage-v1"
+    compact_recipes = {primary_selector(keys): recipe for _, recipe, keys in paired}
+    for identity, row in registered.items():
+        keys = row["declared"]
+        if keys[0].endswith(stage):
+            primary = primary_selector(keys).removesuffix(stage)+compact
+            paired.append((identity, compact_recipes[primary], keys))
+    if len(paired) != len(registered):
+        raise ValueError("missing or duplicate MUSCL pair assignment")
+
+    return plain, [
+        [{"recipe": recipe, "selectors": keys, "pair": identity, "role": role}
+         for role in ROLES]
+        for identity, recipe, keys in sorted(paired, key=lambda group: group[2])
+    ]
+
+
+def verified_pair_keys(groups, checked):
+    """Credit only pairs whose two independently assigned roles passed."""
+    from f9_muscl_activity import ROLES
+
+    paired = defaultdict(dict)
+    for task in groups:
+        roles = paired[task["pair"]]
+        role = task["role"]
+        if role in roles:
+            raise ValueError("duplicate nominal MUSCL witness role")
+        roles[role] = task
+    keys = set()
+    for roles in paired.values():
+        if set(roles) != set(ROLES):
+            raise ValueError("missing or foreign nominal MUSCL witness role")
+        original, companion = (roles[role] for role in ROLES)
+        if original["selectors"] != companion["selectors"]:
+            raise ValueError("nominal MUSCL witness role selectors disagree")
+        if {original["id"], companion["id"]} <= checked:
+            keys.update(original["selectors"])
+    return keys
+
+
+def primary_selector(selectors):
+    # The boundary owner recipe is selected by the ingress, not an attached
+    # symmetry or egress obligation. Other nominal groups have one selector.
+    return next(key for key in selectors
+                if key.split(".")[3] not in {"symmetry", "subsonic-outflow", "supersonic-outflow"})
+
+
 def initial(root, base, head, tree, family, variant, slot):
     if any(not re.fullmatch(r"[a-f0-9]{40}", value) for value in (base,head,tree)):
         raise ValueError("B, H and T must be full hexadecimal identities")
     count = SHARDS[family]
     if not 0 <= slot < count:
         raise ValueError("slot outside frozen shard count")
-    groups = []
-    for case,keys in obligations(root,family,variant)[slot::count]:
-        group = {"recipe":case,"selectors":keys}
-        groups.append(group | {"id":digest(group)})
+    if family == "nominal":
+        selected = nominal_partition(root)[0][slot::count]
+    elif family in MUSCL_FAMILIES:
+        profile = MUSCL_FAMILIES[family]
+        pairs = [pair for pair in nominal_partition(root)[1] if pair[0]["selectors"][0].endswith(profile)]
+        selected = [task for pair in pairs[slot::count] for task in pair]
+    else:
+        selected = [{"recipe": case, "selectors": keys}
+                    for case, keys in obligations(root,family,variant)[slot::count]]
+    groups = [group | {"id": digest(group)} for group in selected]
     return signed(dict(schema_version=1, base=base, head=head, tree=tree, family=family,
                        variant=variant, slot=slot, groups=groups))
 

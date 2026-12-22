@@ -426,30 +426,45 @@ def observed_affine_shards(directory, product, *, batch_owns_compact=False):
 
 
 
-def affine_batch_keys(evidence, identity, manifests):
+def batch_outcomes(evidence, identity, manifests, description):
     if evidence["schema_version"] != 1 or tuple(evidence["candidate"]) != identity:
-        raise ValueError("compact affine coverage came from a different candidate")
+        raise ValueError(f"{description} coverage came from a different candidate")
     recorded = evidence["groups"]
     if set(recorded) != {manifest["sha256"] for manifest in manifests}:
-        raise ValueError("compact affine coverage omitted or added a root assignment")
-    complete = True
-    keys = set()
+        raise ValueError(f"{description} coverage omitted or added a root assignment")
     for manifest in manifests:
         status = recorded[manifest["sha256"]]
-        groups = {group["id"]: group["selectors"] for group in manifest["groups"]}
-        if set(status) != {"checked","open","terminal"} or not all(isinstance(ids, list) for ids in status.values()):
-            raise ValueError("compact affine group outcomes are invalid")
+        groups = {group["id"] for group in manifest["groups"]}
+        if set(status) != {"checked", "open", "terminal"} or not all(isinstance(ids, list) for ids in status.values()):
+            raise ValueError(f"{description} group outcomes are invalid")
         classified = [group for ids in status.values() for group in ids]
-        if len(classified) != len(set(classified)) or set(classified) != groups.keys():
-            raise ValueError("compact affine coverage repeated, omitted or added a group")
-        complete &= not (status["open"] or status["terminal"])
-        for group in status["checked"]:
-            for key in groups[group]:
+        if len(classified) != len(set(classified)) or set(classified) != groups:
+            raise ValueError(f"{description} coverage repeated, omitted or added a group")
+        yield manifest["groups"], set(status["checked"])
+
+
+def affine_batch_keys(evidence, identity, manifests):
+    complete = True
+    keys = set()
+    for groups, checked in batch_outcomes(evidence, identity, manifests, "compact affine"):
+        complete &= len(checked) == len(groups)
+        for group in groups:
+            if group["id"] not in checked:
+                continue
+            for key in group["selectors"]:
                 if not key.endswith(".f9-stage-compact-v1") or key in keys:
                     raise ValueError("compact affine coverage repeated a selector or used the wrong profile")
                 keys.add(key)
     return keys if complete else set()
 
+
+def muscl_batch_keys(evidence, identity, manifests):
+    from f9_batch_plan import verified_pair_keys
+
+    keys = set()
+    for groups, checked in batch_outcomes(evidence, identity, manifests, "nominal MUSCL pair"):
+        keys.update(verified_pair_keys(groups, checked))
+    return keys
 
 
 def observed_nominal_shards(directory, product):
@@ -551,6 +566,7 @@ def main(argv=None):
     parser.add_argument("--batch-affine-coverage",type=Path)
     parser.add_argument("--candidate-base")
     parser.add_argument("--nominal-shards",type=Path)
+    parser.add_argument("--batch-muscl-coverage", type=Path)
     args = parser.parse_args(argv)
     catalog = args.root / "specifications/CONTRACTS-FV-EULER-HO-matrix.json"
     obligation = {row["id"]:set(row["controls"]) for row in classified(args.root, json.loads(catalog.read_bytes()))
@@ -562,6 +578,23 @@ def main(argv=None):
     blend_verified = set()
     if args.nominal_shards is not None:
         declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
+        if args.batch_muscl_coverage is not None:
+            from f9_batch_plan import MUSCL_FAMILIES, SHARDS, initial
+            from f9_muscl_activity import STAGE_CONTROLS
+
+            if args.candidate_base is None:
+                parser.error("--batch-muscl-coverage requires --candidate-base")
+            _, _, head, tree = (args.install/"revision.txt").read_text().splitlines()
+            identity = (args.candidate_base, head, tree)
+            manifests = [initial(args.root, *identity, family, "", slot)
+                         for family in MUSCL_FAMILIES for slot in range(SHARDS[family])]
+            paired = {key for manifest in manifests for task in manifest["groups"] for key in task["selectors"]}
+            if paired & declared_shards:
+                raise ValueError("nominal shard duplicated a paired MUSCL assignment")
+            declared_shards.update(paired)
+            if args.batch_muscl_coverage.exists():
+                audited = json.loads(args.batch_muscl_coverage.read_bytes())
+                verified_shards.update({key: STAGE_CONTROLS for key in muscl_batch_keys(audited, identity, manifests)})
         blend_declared = {key for key in declared_shards if ".blend-reconstruction." in key}
         blend_verified = {key for key in verified_shards if ".blend-reconstruction." in key}
         for key,controls in verified_shards.items():
