@@ -24,8 +24,8 @@ private def locatedJson (c : PhysicalConfig) (failure : LocatedStageFailure) : J
     ("label", toJson stage.label), ("face", toJson stage.face), ("node", toJson failure.node),
     ("patch", toJson patch)]
 
-private def locatedStage (located : LocatedStageFailure) : StageFailure :=
-  { located.stage with problem := { located.stage.problem with node := located.node } }
+private def locatedStage (pass : RefusalPass) (located : LocatedStageFailure) : StageFailure :=
+  { located.stage with problem := { located.stage.problem.inPass pass with node := located.node } }
 
 private def onlyHighUnavailable (problem : FaceFailure) : Bool :=
   ["sonic-open", "stagnant-open", "nonpositive-wall-pressure", "positive-entropy-defect"]
@@ -302,12 +302,12 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
     let means ← (decodedCells u).mapError fail
     let input ← (Vector.ofFnM (inputBudget raw weights means)).mapError fail
     let high ← (inspectPhysicalFaces c sites raw select integrate onlyHighUnavailable model label time)
-      |>.mapError locatedStage
+      |>.mapError (locatedStage .high)
     let lowSamples ← preparePhysicalSamples c
       (pure ∘ piecewiseConstantSamples (q := q) c.dimension lobatto) model label u
     let low ← (inspectPhysicalFaces c sites lowSamples select integrate (fun _ => false) model label time)
-      |>.mapError locatedStage
-    let (lowIn, lowOut) ← low.mapError locatedStage
+      |>.mapError (locatedStage .low)
+    let (lowIn, lowOut) ← low.mapError (locatedStage .low)
     let (highIn, highOut, failure) := match high with
       | .ok (inside, outside) => (inside, outside, none)
       | .error unavailable => (lowIn, lowOut, some unavailable)

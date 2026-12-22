@@ -39,9 +39,10 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
   let fail (problem : FaceFailure) : StageFailure := ⟨problem, stage.label, none, false⟩
   let step ← (exactWord dt).mapError fail
   let model := CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma)
+  let speedPolicy := policy.elim "legacy-endpoints" (·.name)
   let guard ← (checkEpoOccurrences c sites (physicalSpeed policy c.gammaExact model) lobatto weights
-    stage.prepared.applied stage.inside stage.outside step).mapError fun (cell, problem) =>
-      ⟨problem, stage.label, cell, false⟩
+    stage.prepared.applied stage.inside stage.outside step speedPolicy).mapError fun (cell, problem) =>
+      ⟨problem.atTime stage.time, stage.label, cell, false⟩
   let data ← (prepareWeakBudget c stage.input stage.output stage.inside stage.outside
     stage.prepared.applied).mapError fail
   let (cache, accepted) ← (checkWeakSeedEvidenceWithCache data step weights).mapError fun (cell, problem) =>

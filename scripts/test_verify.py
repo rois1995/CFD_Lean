@@ -101,7 +101,12 @@ class AuditChecks(unittest.TestCase):
         from unittest.mock import patch
 
         for path in verify.F9_DRIVER_PINS:
-            live = verify.f9d_pre_topology(path, (verify.ROOT / path).read_bytes())
+            actual = (verify.ROOT / path).read_bytes()
+            source = verify.f9_pre_refusal_entry(path, actual)
+            for mutation in (source, actual.replace(b"refusalCommand", b"command", 1), actual + b"\n"):
+                with self.assertRaisesRegex(ValueError, "exact successor"):
+                    verify.f9_pre_refusal_entry(path, mutation)
+            live = verify.f9d_pre_topology(path, source)
             active = verify.f9d_pre_entry(path, live)
             archived = verify.git_blob(verify.F9_NATIVE_BASE, path)
             self.assertEqual(verify.live_source_for_history(path), archived)
@@ -120,7 +125,8 @@ class AuditChecks(unittest.TestCase):
         from unittest.mock import patch
 
         path = verify.F9D_ENTRY_PATH
-        active = verify.f9d_pre_topology(path, (verify.ROOT / path).read_bytes())
+        source = verify.f9_pre_refusal_entry(path, (verify.ROOT / path).read_bytes())
+        active = verify.f9d_pre_topology(path, source)
         previous = verify.git_blob(verify.F9_DRIVER_SOURCE, path)
         self.assertEqual(verify.f9d_pre_entry(path, active), previous)
         self.assertEqual(verify.live_source_for_history(path), verify.git_blob(verify.F9_NATIVE_BASE, path))
@@ -145,7 +151,7 @@ class AuditChecks(unittest.TestCase):
         from unittest.mock import patch
 
         path = verify.F9D_ENTRY_PATH
-        current = (verify.ROOT / path).read_bytes()
+        current = verify.f9_pre_refusal_entry(path, (verify.ROOT / path).read_bytes())
         old = verify.git_blob(verify.F9D_TOPOLOGY_BASE, path)
         self.assertEqual(verify.f9d_pre_topology(path, current), old)
         for mutation in (current.replace(b"r.topology", b"r.invalid"),

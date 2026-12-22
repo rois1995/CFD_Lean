@@ -67,9 +67,11 @@ def prepareBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.me
           ).mapError FaceFailure.reason
         unless input.withinMomentBound do throw "reconstruction-moment-mismatch"
       return samples
-    let (highInside, highOutside, highSamples) ← preparePhysicalFaces c sites checkedLift select integrate model label time u
+    let (highInside, highOutside, highSamples) ←
+      (preparePhysicalFaces c sites checkedLift select integrate model label time u).mapError (·.inPass .high)
     let lowLift := pure ∘ piecewiseConstantSamples (q := q) c.dimension lobatto
-    let (lowInside, lowOutside, lowSamples) ← preparePhysicalFaces c sites lowLift select integrate model label time u
+    let (lowInside, lowOutside, lowSamples) ←
+      (preparePhysicalFaces c sites lowLift select integrate model label time u).mapError (·.inPass .low)
     let high : BlendTransfers c Float := ⟨highInside.map (·.transfer), highOutside.map (·.transfer)⟩
     let low : BlendTransfers c Float := ⟨lowInside.map (·.transfer), lowOutside.map (·.transfer)⟩
     let applied (transfer : BlendTransfers c Float) :

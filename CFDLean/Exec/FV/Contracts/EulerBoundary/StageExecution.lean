@@ -19,6 +19,9 @@ structure StageFailure where
   external : Bool := false
   deriving Repr
 
+def StageFailure.inPass (failure : StageFailure) (pass : RefusalPass) : StageFailure :=
+  { failure with problem := failure.problem.inPass pass }
+
 private def stageFail (label : Nat) (reason : String) : StageFailure :=
   { problem := { reason }, label }
 
@@ -218,7 +221,8 @@ def prepareNativeForward {I B P : Type} (c : PhysicalConfig) (prepare : NativeFa
   let model := nativeModel c.gamma
   unless u.toArray.all (fun cell => model.testAdmissible cell && admissibleWords c.gammaExact cell) do
     throw (stageFail label "inadmissible-fe-input")
-  let (inside, outside, prepared) ← prepare model label time u
+  let (inside, outside, prepared) ← (prepare model label time u).mapError fun failure =>
+    { failure with problem := failure.problem.atTime time }
   if c.dimension == 1 then
     unless u.toArray.all (fun value => value[2] == 0) &&
       inside.toArray.all (fun face => (internal.transfer face)[2] == 0) &&
