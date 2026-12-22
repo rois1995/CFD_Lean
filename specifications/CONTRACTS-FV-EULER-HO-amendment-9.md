@@ -249,3 +249,64 @@ formulas preserve the numerical contract and required branches.
 The final candidate needs all ordinary F9 evidence, green exact
 CI and cumulative ACCEPT. A feasibility verdict grants neither
 FREEZE nor ACCEPT.
+
+## Registered single-case revision after the frozen pilot
+
+Request a new FREEZE only for the positive case of group 37394 and
+its exact registry revision. The initial frozen H was
+c5cdccff94588a9963d6f45dd2b065563222e48a. Preserve that registry and
+pilot outcome. On its isolated baseline, all 20 negatives matched
+and 19 positives completed, replayed and passed the independent
+stage and exterior-data checks. The remaining positive refused at
+step 0, FE label 3, incidence 56, with positive-entropy-defect.
+The probe on the exact frozen failed case reproduces the same
+status. At the normalized face, only normal momentum differs
+between the two decoded states and the lower bound on Phi is
+strictly positive, about 5.7437054e-90. This is a demonstrated
+remaining failure of the original proposed positive input. Its
+case digest is
+d4e9daa7515cf52ce283548c166d8823bf9ee4e07de9cdcfa2bc7902a50cb372.
+Retain that attempted input and its failure as additional evidence.
+It cannot supply either of the assigned roles.
+
+The positive revision uses in each row j of the same rectangular
+mesh rho = 1 + q_j/64, where q = (0, 8, 2, 5, 10, 3, 9, 1).
+Keep pressure 1, velocity (2, 0), and prescribe the same row
+density in the west open patch at initialization. The positive
+input changes only the initial conserved words and the west
+prescribed density. The row pattern gives isolated extrema and
+one monotone stencil rather than making both reconstructions
+follow the same smooth transverse profile. In a piecewise-linear
+uniform MC stencil with constant reflected density at both ends,
+the interior row with data (2, 5, 10) has slope
+min(6, 4, 10) = 4 in these units. All other slopes vanish.
+The magnitudes of the differences between adjacent traces in
+row order are (8, 6, 1, 3, 7, 6, 8) divided by 64 at
+initialization. This scalar model motivates a nontrivial separated
+pair before machine reconstruction. It does not assert equality
+to the native stencils or preservation through later stages.
+The proposed positive run must exhibit a nonzero reconstructed
+slope as well as pass every existing stage, branch, clock,
+entropic, positivity and replay control. Use the existing
+effective-slope diagnostic. If it refuses, retain the refusal
+and leave the group open for scientific assessment.
+
+The revised complete registry has SHA-256
+72a93e98c76ddc6889a8dfe69586273dbaeeae780ad7dc407611d25fbcd50c72.
+Only the positive datum and its recipe and digest change for 37394.
+The revised case has SHA-256
+d97b5d427d99da67e12b2fabc1ca67f943dc4a0db2f479294c5965af60b321f3.
+The preregistration generator prepare-amendment-9-single-revision.py
+has SHA-256
+382dc1572447af97ef309be9fdba2974231869a867f97fe950d791057047fbd2.
+The pilot summary and its failed-face sign check have SHA-256
+7e42843ee325d9bf6c4deba62a07546ae22c8555bc805f40d9d3a468bc71f4c6
+and 1e04d306845cc66d459eddee30e569ac7f73a9f6b3b35ea80850ef96b8f9243a.
+The partial archive open.json retains the frozen amendment-8
+digest b7d8c402939b5c5ce3abfc6f9f342f60eb942aff16d0d43ecd31e58d2cc3eaa9.
+
+In the local pilot on the same installed binary, the unchanged
+39 roles keep their documented status and are not executed again.
+A local check of the revised input, after FREEZE, may reference
+them by their original evidence identities. It cannot grant their
+credit to a future cumulative candidate with different provenance.
