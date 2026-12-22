@@ -23,6 +23,14 @@ EPO_MEAN_DIAGNOSES = {
     19801: "762c3ba6066b11c15ae6d75a20f21bad70e6214a55098032be01e1b80a532ba6",
     22105: "194a7b82d73b5f4f47c2a7e1627d1f137d1d5fcb228a751834426cd9abbdd538",
 }
+EPO_MEAN_SOURCE = {
+    "Driver.lean": "fb9cae3962756e9b0ec8bf2aecb0f3ace3e4749401919a2e62dc50b836e8f91a",
+    "PhysicalRun.lean": "f496999ca93ff9f813b1a5ec2500a35dacdf3fa9ea1477389ea0bb795d88a2ab",
+    "EpoStage.lean": "5514be82d87e48de7fd6d30ea839cc5c114c51b5a2167ad6d4157943d70a461f",
+    "EpoOccurrences.lean": "1d698b877273872c949e5ffd32e3e37e3ea2d643bbdb9c84e1fb650d2196b71a",
+    "NativeRadial.lean": "238e254d226cc5bb966b88faee634d92d9e4c9bdd7304ed6a20cb67a8d2f416a",
+    "NativeWeakBudget.lean": "6ba00fd66f09765c6e0ac12941214cdfd4fcefe93adf106687cccc4483ffec3f",
+}
 
 
 @cache
@@ -84,6 +92,9 @@ def apply_replacements(root, scoped):
     replacements = list(map(json.loads, data.splitlines()))
     if len(replacements) != 10 or len({new["index"] for new in replacements}) != 10:
         raise ValueError("shard-25 replacement registry omitted or repeated a group")
+    if {new["index"] for new in replacements if new["proof"] is not None} != EPO_MEAN_DIAGNOSES.keys():
+        raise ValueError("replacement registry altered the original EPO mean assignments")
+    verify_epo_mean_source(root)
     originals = {row["archive_index"]: row for row in scoped}
     for new in replacements:
         index = new["index"]
@@ -103,6 +114,14 @@ def apply_replacements(root, scoped):
             row["mean_budget_diagnosis_sha256"] = EPO_MEAN_DIAGNOSES[index]
         row["superseded_positive_sha256"] = row["positive_sha256"]
         row.update({field: new[field] for field in ("positive_case", "positive_sha256", "recipe")})
+
+
+def verify_epo_mean_source(root):
+    # The refusal tuple reports a reason, not the guard that produced it.
+    directory = root / "CFDLean/Exec/FV/Contracts/EulerHO"
+    for path, digest in EPO_MEAN_SOURCE.items():
+        if digest_path(directory / path) != digest:
+            raise ValueError(f"{path}: the original EPO mean diagnosis requires a new guard-path check")
 
 
 def role_binding(row, role):

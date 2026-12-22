@@ -21,7 +21,8 @@ from f9_batch_cases import resolve_case
 from f9_batch_evidence import observed, verify_checkpoint
 from f9_batch_plan import REFUSAL_FAMILIES, initial, signed
 from f9_nominal_campaign import cases, main
-from f9_refusal_witness import capture_negative, check_epo_cell_factor, check_positive_data, density, expected_negative, registry
+from f9_refusal_witness import EPO_MEAN_SOURCE, capture_negative, check_epo_cell_factor, check_positive_data, density
+from f9_refusal_witness import expected_negative, registry, verify_epo_mean_source
 
 
 def representative(family, install):
@@ -36,6 +37,18 @@ def representative(family, install):
 
 
 class RefusalWitness(unittest.TestCase):
+    def test_epo_mean_diagnosis_rejects_a_changed_guard_path(self):
+        relative = Path("CFDLean/Exec/FV/Contracts/EulerHO")
+        with TemporaryDirectory() as work:
+            target = Path(work)
+            (target/relative).mkdir(parents=True)
+            for name in EPO_MEAN_SOURCE:
+                (target/relative/name).write_bytes((ROOT/relative/name).read_bytes())
+            verify_epo_mean_source(target)
+            (target/relative/"EpoStage.lean").write_text("-- changed stage guard\n")
+            with self.assertRaisesRegex(ValueError, "requires a new guard-path check"):
+                verify_epo_mean_source(target)
+
     def test_epo_mean_receipt_binds_the_original_group_guard_and_binary(self):
         family = "nominal-refusal-stage"
         records = {row["archive_index"]: row for row in registry(ROOT).values()
