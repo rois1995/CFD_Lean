@@ -7,8 +7,12 @@ Request an independent technical freeze on #431 head
 the sheared SSPRK3 replay for the Cartesian SSPRK3 group.
 
 The Cartesian monolith reached its timeout in the first
-[#428 F9 attempt](https://github.com/rois1995/CFD_Lean/actions/runs/51037405801)
-and again on [#430](https://github.com/rois1995/CFD_Lean/actions/runs/51122923190),
+[#428 F9 attempt](https://github.com/rois1995/CFD_Lean/actions/runs/51037405801),
+head `e6ed39d4d3fdb0a3e1b7cea68451dbf6ccd38114`. Its first
+attempt's Cartesian artifact 17544287798 has SHA-256
+`7fc2fcc0eee753702a24fb02558409c15a092a8439ae599174590b559b07efd0`
+and 606 complete receipts. The group reached its deadline again
+on [#430](https://github.com/rois1995/CFD_Lean/actions/runs/51122923190),
 head `134ca4b24a831c8f1fb27662f6a19a8d945b2863`, tree
 `ab00bfa9973f0b495747e1a9b1750c7df7d25dc3`. In #430 job
 157887656521 occupied 60 min 27 s and preserved 606 receipts
