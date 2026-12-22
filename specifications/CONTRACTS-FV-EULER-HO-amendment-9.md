@@ -321,8 +321,9 @@ credit to a future cumulative candidate with different provenance.
 
 For the local revision only, run-refusal-amendment-single-revision.py
 and its shared pilot helper run_refusal_amendment_pilot.py have SHA-256
-063b2ea4d14b21156640c10576127b6d46cd44c450ecdc3e5d199237261bbbc8
+67b7a9662243188260e319925750c3a92badfe0b5fe18569f55e0c7faf22dafc
 and c1d346931e2ca7b99ab19e936e048be623b4c611279b517e7b6dc273fbb0e3e5.
-These bind the exact FREEZE, prior local receipt identities and
+Supply the new review JSON and process exit record as explicit
+arguments. These bind the exact FREEZE, the pinned prior local receipt identities and
 the existing effective-slope condition. Enforce that condition
 in both the production producer and the recipient audit.
