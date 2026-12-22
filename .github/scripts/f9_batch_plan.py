@@ -104,7 +104,7 @@ def nominal_partition(root):
 @cache
 def nominal_refusal_partition(root):
     from f9_amendment_inventory import campaign_keys
-    from f9_refusal_witness import ROLES, registry, role_binding
+    from f9_refusal_witness import ROLES, TRANSFER_ROUNDING, registry, role_binding
     plain, activity_pairs = nominal_partition(root)
     from assignments import recipe
     compact = {tuple(group["selectors"]): group["recipe"] for group in plain}
@@ -114,7 +114,8 @@ def nominal_refusal_partition(root):
     tasks = {family: [] for family in REFUSAL_FAMILIES}
     moved = set()
     def assignment_order(item):
-        return "credited_keys" in item[1], item[1]["keys"]
+        row = item[1]
+        return row.get("cause") == TRANSFER_ROUNDING, "credited_keys" in row, row["keys"]
 
     for identity, entry in sorted(registry(root).items(), key=assignment_order):
         keys = entry["keys"]

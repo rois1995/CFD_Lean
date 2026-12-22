@@ -1,5 +1,6 @@
 """Check the frozen installed assignment and retry accounting."""
 
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ add_f9_script_path()
 from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
-from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, initial, nominal_partition, obligations, retry, signed, verified_pair_keys
+from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, canonical, initial, nominal_partition, nominal_refusal_partition, obligations, retry, signed, verified_pair_keys
 from f9_native_inventory import affine_batch_keys, observed_affine_shards
 
 
@@ -37,10 +38,15 @@ class BatchPlan(unittest.TestCase):
                                   for task in initial(root,"b"*40,"a"*40,"c"*40,family,"",i)["groups"]]
                          for family in REFUSAL_FAMILIES}
         self.assertEqual({family:len(tasks) for family,tasks in refusal_pairs.items()},
-                         {"nominal-refusal-compact":4,"nominal-refusal-stage":120})
+                         {"nominal-refusal-compact":4,"nominal-refusal-stage":126})
         stage = refusal_pairs["nominal-refusal-stage"]
         self.assertEqual(len(verified_pair_keys(stage, {task["id"] for task in stage},
-                                                ("negative", "positive"), unique_selectors=True)), 102)
+                                                ("negative", "positive"), unique_selectors=True)), 107)
+        ordered_stage = nominal_refusal_partition(root)[1]["nominal-refusal-stage"]
+        prior_slots = [[position % 32, pair[0]["pair"]]
+                       for position, pair in enumerate(ordered_stage[:60])]
+        self.assertEqual(sha256(canonical(prior_slots) + b"\n").hexdigest(),
+                         "881c8a19cea12f1a46eefdd71014e259792b6925ec9835d967114d6d01766f02")
         refusal_compact = [task for task in refusal_pairs["nominal-refusal-compact"] if task["role"]=="negative"]
         combined = groups + compact + refusal_compact
         self.assertEqual(len(combined), 54000)
