@@ -1,15 +1,17 @@
 # F9 · Individually diagnosed analogous refusals in historical shard 25
 
-This proposal requests independent FREEZE for the assignment of 45
-archived originals and 45 prospective positive dispatch witnesses.
-The owner authorized separate amendments for individually proved
-analogous refusals on 22 December 2026. Reuse
+This proposal requests independent FREEZE for the assignment of 42
+archived originals and 42 prospective positive dispatch witnesses.
+The owner authorized individually proved strictly analogous cases
+on 22 December 2026 after the initial feasibility-only instruction.
+The full case-by-case crosswalk identifies the corresponding A9 cause.
+Three distinct transfer-arithmetic diagnoses stay outside this freeze. Reuse
 [amendment 9](CONTRACTS-FV-EULER-HO-amendment-9.md), which retains the
 original as a mandatory negative and checks the positive case on its
 own trajectory. Keep the two scopes disjoint. The base is the local
 F9 amendment 9 implementation candidate
-d62d2785ce2f8504433d1687b9ddee928913f3f6, tree
-16d51f6a973a254c1f607cd549c08a9d8a3a052b, over develop
+e6ed39d4d3fdb0a3e1b7cea68451dbf6ccd38114, tree
+3ec771a1d9f9d676cce5cbab0a814d80f673e38f, over develop
 98f84d28d085af39997b4497ff01f4873f573c86. The predecessor has focused independent acceptance with exact CI pending.
 The full F9 candidate still requires cumulative acceptance.
 
@@ -29,18 +31,18 @@ execute and report their own realized visits.
 
 ## Block coverage
 
-- Inventory: d62d2785ce2f8504433d1687b9ddee928913f3f6, reconstruct historical nominal stage ownership using f9_amendment_inventory.campaign_keys and f9_nominal_campaign.cases, derive the joint native scope through f9_compiled_amendment_routes.installed_rows, and join 45 original archived shard 25 cases and their signed diagnoses by index, full key set, input digest and native location.
+- Inventory: e6ed39d4d3fdb0a3e1b7cea68451dbf6ccd38114, reconstruct historical nominal stage ownership using f9_amendment_inventory.campaign_keys and f9_nominal_campaign.cases, derive the joint native scope through f9_compiled_amendment_routes.installed_rows, and join 42 original archived shard 25 cases and their signed diagnoses by index, full key set, input digest and native location.
 - Cases: line-wall, line-open, line-supersonic, plane-far-field, plane-supersonic, unchanged-assignments
 - Cover: line-wall | 14 bounded fv1d cases with original pressure or reflected wall and symmetry, MUSCL or WENO and native EulerHO tableau | pinned historical rounding refusal, realized original law and transfer, ordinary replay with independent initial and wall data checks
-- Cover: line-open | 18 bounded fv1d cases with original far-field or subsonic open laws and the original solver options | pinned historical update or transfer arithmetic refusal, original physical branch set and clock, positive ordinary replay
+- Cover: line-open | 15 bounded fv1d cases with original far-field or subsonic open laws and the original solver options | pinned historical last-update rounding refusal, original physical branch set and clock, positive ordinary replay
 - Cover: line-supersonic | 6 bounded fv1d cases with original supersonic in and out, original step and correction | pinned historical rounding refusal, unchanged direct transfer law and paired budget, positive ordinary replay
 - Cover: plane-far-field | 3 indexed fv2d cases keeping original geometry provider, WENO, far-field, endpoints and tableau | pinned original strict pair sign, positive ordinary replay and actual geometric provider
 - Cover: plane-supersonic | 4 indexed fv2d cases keeping original geometry, WENO, open and symmetry laws, endpoints and tableau | pinned original strict pair sign, positivity and boundary terms under the ordinary replay contract
 - Cover: unchanged-assignments | all other compatible claims and native owners, including other archived residuals and all compact variants | preserve their current assignments, compatible contexts and checks
 
 The cohort is selected only from the archive bytes and independently
-checked individual causes. It has 45 groups and 83 required branch
-occurrences, comprising 76 distinct selector keys. Seven symmetry
+checked individual causes. It has 42 groups and 78 required branch
+occurrences, comprising 71 distinct selector keys. Seven symmetry
 keys each occur under two original wall-law groups. Preserve both
 runs, both realized symmetry-branch checks and both negative case
 digests. Award credit for the shared symmetry key only to the group
@@ -64,17 +66,14 @@ exceeds it. The seven pair cases have strictly positive Phi at
 the actual stored coefficient, with endpoints selected as originally
 requested. Neither argument establishes an invariant for the whole
 class of possible inputs. Each original stays pinned and must
-reproduce its refusal with guarantee false. The three original cases 13625, 20505 and 20537 have a separate
-diagnosis. Their residual stays positive after exact update of the
-decoded native transfers. It turns strictly negative when the
-conserved transfers are also evaluated exactly at the same decoded
-stage states, nodal weights, selected coefficients and dt. The two
-direct boundary charges use the same entropy variables and the
-corrected conserved flux in W(owner)·F. A paired far-field entropy
-flux needs no corresponding correction. These are one-stage
-comparisons with negative margins at or below 1e-20, not claims
-about an entirely exact run. The native binary64 negatives are
-still mandatory. A different datum earns a positive receipt only
+reproduce its refusal with guarantee false. The archived cases
+13625, 20505 and 20537 still have positive residuals after exact
+update of the decoded native transfers. Their separate diagnosis
+requires exact reevaluation of the transferred quantities, including
+the direct boundary entropy charge where applicable. These cases are
+outside the strictly analogous scope of this proposal. Their current
+assignments and archived diagnostics are preserved.
+A different datum earns a positive receipt only
 when the unchanged binary64 method passes its own complete budget
 and replay checks. The exact counterfactual supplies no margin to
 the new native trajectory.
@@ -147,13 +146,16 @@ evidence manifest SHARD25-DIAGNOSIS-SHA256SUMS has SHA-256
 db86930aecc8373affcf00ccdc22acb1a13ef4223d5641d6f361eb04c8ab9546.
 Its summary has SHA-256
 cb40387bfa6775dd288c775f57f9b67802312664f3e6afc375523db22e8c17d1.
-The independent transfer arithmetic diagnosis is bound to
-SHARD25-EXACT-FLUX-SHA256SUMS at
-4accd174128076a8b678f9669002473c69d20519e3853e23b714b6561ade68f1.
+The mandate crosswalk shard25-mandate-equivalence.tsv has SHA-256
+0ca1859b7213217eade19df75f7070cee350f4edad3e54cbd9ed5a6f15e7a8a7.
+For each original it records the sign test, the matching A9 cause
+or the exclusion, the archived case digest, the requested
+route and full branch keys, and the proposed digest and unique
+credit keys where applicable.
 The proposed registry SHA-256 is
-7f71a6374162137c5ad8420e5c02201d4d5ecdfa73e258f7c04aa493dfe29302.
-Its generator prepare-shard25-analogous-draft.py has SHA-256
-94a43a0d3767e4eb7d2f270ce63ba1873da8343a56b52523334c6d6c7c5fb9ce.
+47d211cf63bf14c95a54e754ea389485e5d0d51242a51e3aed244ebafef5470c.
+Its generator prepare-shard25-42-draft.py has SHA-256
+56d8612dcf7aaeef707cd9962cb510ed9461205a72a6d6807d8823f5174efaa2.
 No input in this proposed registry was executed before FREEZE.
 
 ## Acceptance checks
