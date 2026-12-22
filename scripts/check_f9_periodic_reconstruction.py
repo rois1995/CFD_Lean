@@ -34,17 +34,20 @@ def rows(geometries, tableaux=LABELS):
     return product(geometries, orders, ("legacy", "check", "epo", "blend", "blend-reconstruction"), POLICIES, tableaux, SCHEDULES)
 
 
-SHEARED_SSPRK3 = "periodic-sheared-ssprk3"
-SHEARED_SSPRK3_SHARDS = {f"{SHEARED_SSPRK3}-{slot}": slot for slot in range(2)}
+SSPRK3_SHARDS = {
+    f"{group}-{parity}": (group, parity)
+    for group in ("periodic-cartesian-ssprk3", "periodic-sheared-ssprk3")
+    for parity in range(2)
+}
 
 
 def group_selection(group):
-    canonical_group = SHEARED_SSPRK3 if group in SHEARED_SSPRK3_SHARDS else group
+    canonical_group, parity = SSPRK3_SHARDS.get(group, (group, None))
     geometry, tableaux = GROUPS[canonical_group]
     cases = rows((geometry,), tableaux)
-    if group not in SHEARED_SSPRK3_SHARDS:
+    if parity is None:
         return geometry, cases
-    selected = tuple(islice(cases, SHEARED_SSPRK3_SHARDS[group], None, len(SHEARED_SSPRK3_SHARDS)))
+    selected = tuple(islice(cases, parity, None, 2))
     if len(selected) != 320:
         raise ValueError(f"{group}: expected 320 frozen cases, found {len(selected)}")
     return geometry, selected
