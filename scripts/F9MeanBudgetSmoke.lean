@@ -41,14 +41,71 @@ private def publicationChecks : IO Unit := IO.FS.withTempDir fun directory => do
   require ((← IO.FS.readFile path) == existing &&
     !(← (directory / "diagnostic.json.part").pathExists)) "publication failure damaged the committed file"
 
+private def readCase (path : System.FilePath) : IO Json := do
+  IO.ofExcept (Json.parse (← IO.FS.readFile path) |>.mapError IO.userError)
+
+private def boundaryProjection (options : PhysicalOptions) (refusal : FaceFailure) : IO Unit := do
+  let c := options.config
+  let sites ← IO.ofExcept (PhysicalSites.line c.mesh |>.mapError IO.userError)
+  let model := FV.CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma)
+  let boundaryCases : List (FV.CartesianEuler.State Float × Fin 2 × String × String) := [
+    (#v[2, 0, 0, 2], 0, "wall", "direct"),
+    (#v[1, 0, 0, 2], 0, "wall", "zero-direct"),
+    (#v[1, 0, 0, 2], 1, "far", "nodes")]
+  for (state, boundaryIndex, patch, law) in boundaryCases do
+    let means := Vector.replicate c.mesh.cells state
+    let (inside, outside, samples) ← IO.ofExcept ((preparePhysicalFaces c sites
+      (pure ∘ liftFirstSamples 1) (physicalSpeed none c.gammaExact) integratePoint model 0 0 means)
+      |>.mapError (fun failure => IO.userError failure.problem.reason))
+    let weak ← IO.ofExcept (prepareWeakBudget c means means inside outside samples true
+      |>.mapError (fun failure => IO.userError failure.reason))
+    let some face := outside.toArray[boundaryIndex.val]? | throw (IO.userError "missing boundary")
+    let detailed := withWeakMeanRefusal weak .classicLow 1 0 #[1/2, 1/2] means means inside outside samples
+      face.geometry.owner.cell refusal
+    let some record := detailed.evidence.meanBudget | throw (IO.userError "no typed boundary record")
+    let incidences ← IO.ofExcept ((← field record.operands "incidences").getArr? |>.mapError IO.userError)
+    let some row := incidences.find? (fun row => (row.getObjVal? "patch").toOption == some (toJson patch))
+      | throw (IO.userError s!"missing boundary {patch}")
+    require ((← field row "entropy_kind") == toJson law) s!"boundary projection {patch}: expected {law}"
+    let nodes ← IO.ofExcept ((← field row "entropy_nodes").getArr? |>.mapError IO.userError)
+    require (nodes.size == if law == "nodes" then 1 else 0) "boundary entropy operand count"
+
+-- Fault injection through the existing quadrature capability keeps face checks intact
+-- while deliberately making the updated mean disagree with its weak budget.
+private def perturbedIntegration : FaceIntegration 3 := fun model weights transfers =>
+  let base := FV.CartesianWeno.integratePoints model weights.get transfers.get
+  let energy := base[3] + (8 : Float) * base[0] * base[0]
+  #v[base[0], base[1], base[2], energy]
+
+private def dispatchChecks : IO Unit := do
+  for (path, physical) in [("cases/f9/f9-physical-graded-sheared.json", true),
+      ("cases/f9/f9-periodic-affine.json", false)] do
+    let fixture ← readCase path
+    for (correction, site) in [("epo", MeanBudgetSite.epoForward), ("blend", .classicLow)] do
+      let scheme := (← field fixture "scheme").setObjVal! "correction" (toJson correction)
+      let json := fixture.setObjVal! "scheme" scheme
+      let result : Except PhysicalRunFailure StageRun := if physical then do
+          let options ← (decodePhysicalStage 2 json).mapError fun reason => ⟨0, ⟨{ reason }, 0, none, false⟩⟩
+          runPhysical options perturbedIntegration true
+        else
+          runPeriodic (fun root => CaseFile.Planar.decode2With root true) 2 json
+            perturbedIntegration .stage none false true
+      let .error refusal := result | throw (IO.userError s!"{path}, {correction}: synthetic fault accepted")
+      let some record := refusal.stage.problem.evidence.meanBudget
+        | throw (IO.userError s!"{path}, {correction}: {refusal.stage.problem.reason} before mean budget")
+      let matches := match record.site, site with
+        | .epoForward, .epoForward | .classicLow, .classicLow => true
+        | _, _ => false
+      require matches s!"{path}, {correction}: unexpected mean site"
+      require (refusal.step == 0) "synthetic quadrature fault was not rejected in the first step"
+
 def main : IO Unit := do
   ladderChecks
   publicationChecks
   let profiles : List (Nat × StageProfile) :=
     [(1,.stage), (1,.compact), (2,.stage), (2,.compact), (2,.spatial)]
   let sites : List (MeanBudgetSite × String) := [(.epoForward,"epo-forward"), (.classicLow,"classic-low")]
-  let initial ← IO.ofExcept (Json.parse (← IO.FS.readFile "cases/f9/f9-physical-graded-line.json")
-    |>.mapError IO.userError)
+  let initial ← readCase "cases/f9/f9-physical-graded-line.json"
   let config ← IO.ofExcept (decodePhysicalStage 1 initial |>.mapError IO.userError)
   let zero := #v[(0 : ℚ), 0, 0, 0]
   let node : NodalEntropyData := ⟨(1, 0), 1, 1, zero, zero, none⟩
@@ -70,6 +127,11 @@ def main : IO Unit := do
     "the input precheck produced a diagnostic"
   require (weakMeanDecisionRecorded { reason := "infeasible-epo-mean" } outputAdmitted)
     "the output admissibility refusal lost its typed diagnostic"
+  let .error positive := checkNonpositive ⟨fun p => ⟨round p 1 1⟩⟩ true
+    | throw (IO.userError "bad synthetic positive comparison")
+  boundaryProjection config positive
+  dispatchChecks
+  IO.println "A18 typed boundaries and both mean budget sites through physical and periodic dispatch verified"
   let base : PhysicalRunFailure := ⟨0, ⟨{ reason := "entropy-budget-exceeded" }, 0, some 1, false⟩⟩
   for (dimension, profile) in profiles do
     require (F9Driver.refusalReport profile base "case" "binary" |>.isNone) "missing time published"
