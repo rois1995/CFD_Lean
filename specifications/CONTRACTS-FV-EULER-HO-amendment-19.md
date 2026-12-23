@@ -191,9 +191,10 @@ The producer keys are `geometric-one`, `geometric-graded`,
 roles of the pair selected by the smallest normalized companion SHA, one per
 profile, for same-binary successful trace parity and existing native replay.
 Numbers from a previous binary are historical evidence. Same-binary
-flag parity must use the exact installed amendment candidate. An unchanged
-original case that completes or fails at another site is reported as an
-observed difference and receives no inferred historical or new credit.
+flag parity must use the exact installed amendment candidate. Require the ten companion inputs to reproduce the pinned native
+refusal tuple and the two originals to retain accepting trace parity.
+If a candidate deviates from the pinned stdout or exit, record the
+discrepancy and leave that comparison open without repeating it.
 
 ## Acceptance checks
 
@@ -209,8 +210,15 @@ acceptance, missing record, internal absorbed refusal and fatal errors.
 Independently recompute the conditional signs from the bound report and
 retain distinct statuses for exhausted precision and bad input. Mutate
 site, profile, sample source, signed incidence, applied factor, factor
-digest and executable identity with new envelope digests. Test rejection of
-the sidecar as a trajectory. Measure acquisition and independent checking
-separately. Do not select additional historical probes after seeing the
+digest and executable identity with new envelope digests. The two
+`map-identity` companions in the pinned group
+`1f0f77701e8df5c8d058f1d123c69537a91f9e9a54a198f2ded566a9b940c413`
+are the two negative native replay controls. Invoke the ordinary
+`--f9-verify` command once per available P2 sidecar masquerading
+as a trajectory and require exit 2 with `f9-report-schema`.
+Record an unavailable sidecar as a missing control, with no substitute.
+The maximum is 24 captures, two successful replays and two
+negative replay checks. Measure acquisition and independent
+checking separately. Do not select additional historical probes after seeing the
 initial results without a reviewed proposal. The 777 groups and separate
 face-defect inventory remain preserved. A16 stays outside this amendment.
