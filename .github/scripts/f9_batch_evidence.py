@@ -231,11 +231,11 @@ def observed(install, manifest, group, receipt, path):
                 reduced, reason = short_stencil(case, keys[0].split(".")[1])
                 payload = target/"short-stencil-result.json"
                 extract_one(archive, payload.name, payload, 1024**2)
-                refusal = json.loads(payload.read_bytes())
-                assert refusal["status"] == "refused" and refusal["reason"] == reason
-                assert (refusal["step"], refusal["fe_label"]) == (0, 0)
-                assert refusal["executable_sha256"] == executable_sha256
-                assert refusal["case_sha256"] == sha256(canonical(reduced)).hexdigest()
+                stencil_refusal = json.loads(payload.read_bytes())
+                assert stencil_refusal["status"] == "refused" and stencil_refusal["reason"] == reason
+                assert (stencil_refusal["step"], stencil_refusal["fe_label"]) == (0, 0)
+                assert stencil_refusal["executable_sha256"] == executable_sha256
+                assert stencil_refusal["case_sha256"] == sha256(canonical(reduced)).hexdigest()
         if family=="affine":
             seen = set(variant_selectors(variant,companion,case,replayed,decoded))
         else:

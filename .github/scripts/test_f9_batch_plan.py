@@ -256,6 +256,94 @@ class BatchPlan(unittest.TestCase):
                               set(), {task["id"] for task in tasks})
                 self.assertEqual(child, [])
 
+    def test_producer_pair_rejects_foreign_label_or_missing_profile(self):
+        from f9_batch_cases import resolve_case
+        from f9_batch_plan import SHARDS
+
+        root = Path(__file__).resolve().parents[2]
+        for family in PRODUCER_MUSCL_FAMILIES:
+            examples = {}
+            for slot in range(SHARDS[family]):
+                manifest = initial(root, "b"*40, "a"*40, "c"*40, family, "", slot)
+                for group in manifest["groups"]:
+                    examples.setdefault(group["recipe"][-1], group)
+            self.assertEqual(len(examples), 5)
+            for producer, group in examples.items():
+                with self.subTest(family=family, producer=producer):
+                    resolve_case(None, family, group)
+                    invented = list(group["recipe"])
+                    invented[-1] = "foreign-producer"
+                    with self.assertRaises(AssertionError):
+                        resolve_case(None, family, group | {"recipe": invented})
+                    missing = [key.rsplit(".", 1)[0] for key in group["validation_selectors"]]
+                    with self.assertRaises(AssertionError):
+                        resolve_case(None, family, group | {"validation_selectors": missing})
+
+    def test_rounded_companion_rejects_rehashed_exterior_word(self):
+        from check_f8_installed import word
+        from check_f9_compact import digest
+        from f9_muscl_activity import check_companion_fields, producer_registry, round_binary64
+
+        root = Path(__file__).resolve().parents[2]
+        case = next(row["companion_case"] for row in producer_registry(root).values()
+                    if row["producer"] == "geometric-graded" and row["recipe"][2] == "far-field")
+        field = {"field": "rho", "word": word(9/8)}
+        node = {"site_word_pairs": [word(1.0), word(0.0)], "fields": [field]}
+        endpoint = {"status": "available", "node_records": [node]}
+        stage = {"time_word": word(0.0), "boundary": [],
+                 "reconstruction_blend": {"boundary": [{"low": endpoint, "high": deepcopy(endpoint)}]}}
+        check_companion_fields(case, stage, round_word=round_binary64)
+        original_hash = digest(stage)
+        field["word"] = str(int(field["word"]) ^ 1)
+        rehashed = {"stage": stage, "stage_sha256": digest(stage)}
+        self.assertNotEqual(rehashed["stage_sha256"], original_hash)
+        with self.assertRaisesRegex(AssertionError, "companion exterior field"):
+            check_companion_fields(case, rehashed["stage"], round_word=round_binary64)
+
+    def test_producer_compact_rejects_rehashed_wrong_face_order(self):
+        from check_f9_compact import KIND, checked_batch_steps, digest, projected_steps
+        from check_f9_installed import digest_path
+        from f9_muscl_activity import producer_registry
+
+        root = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            executable, config, expanded = (folder/name for name in ("fv1d", "case.json", "batch.json"))
+            executable.write_bytes(b"fixture executable")
+            for producer in {row["producer"] for row in producer_registry(root).values()}:
+                case = next(row["companion_case"] for row in producer_registry(root).values()
+                            if row["producer"] == producer and row["profile"] == KIND)
+                config.write_bytes(canonical(case))
+                mesh = {"inside": [{}, {}], "outside": []}
+                stage = {"input_words": ["0"], "output_words": ["1"], "label": 0, "kind": "forward",
+                         "time_word": "0", "cell_rate_words": ["0"], "mean_entropy_ledger": {},
+                         "interior": [{"face": 0, "transfer_words": ["1"]}, {"face": 1, "transfer_words": ["2"]}],
+                         "boundary": []}
+                step = {"step": 0, "time_word": "0", "dt_word": "1", "next_time_word": "1", "components": [],
+                        "stages": [stage], "reconstruction_blend_total": {}}
+                run = {"mesh": mesh, "mesh_sha256": digest(mesh), "case_sha256": digest_path(config),
+                       "executable_sha256": digest_path(executable), "correction": "blend-reconstruction",
+                       "initial_words": ["0"], "final_words": ["1"], "steps": [step]}
+                run = run | {"steps": projected_steps(run)}
+                native = {"kind": KIND, "schema_version": 1, "trace_sha256": digest(run), "run": run}
+                for malformed in (False, True):
+                    candidate = deepcopy(step)
+                    if malformed:
+                        candidate["stages"][0]["interior"].reverse()
+                    scope = {key: run[key] for key in ("mesh_sha256", "case_sha256", "executable_sha256")}
+                    verified = {"status": "verified", "level": "binary64-replay", "guarantee": False,
+                                "schema_version": 1}
+                    batch = verified | scope | {"kind": "f9-stage-expanded-batch-v1", "trace_sha256": digest(run),
+                                               "step_count": 1, "steps": [
+                                                   {"step_index": 0, "step": candidate, "step_sha256": digest(candidate)}]}
+                    expanded.write_bytes(canonical(batch) + b"\n")
+                    command = verified | {"kind": KIND, "batch": str(expanded), "batch_sha256": digest(batch)}
+                    if malformed:
+                        with self.assertRaises(AssertionError):
+                            checked_batch_steps(command, native, config, executable, expanded)
+                    else:
+                        self.assertEqual(checked_batch_steps(command, native, config, executable, expanded), [step])
+
     def test_refusal_pair_requires_distinct_checked_roles(self):
         roles = ("negative", "positive")
         negative, positive = [{"id": role, "role": role, "pair": "identity", "selectors": ["wall"]}
