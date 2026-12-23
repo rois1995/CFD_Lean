@@ -84,8 +84,46 @@ and `u` the unchanged A8 transport speed. The A8 one-visit and
 realized centers the exact consecutive secant slopes are
 `(1 + x_left + x_right - 2*u*t)/16`. This supports the preregistered
 input independently of uniform spacing. It does not imply activation
-or an accepted entropy budget in binary64. Require the existing A8
-`high_transfer_branches` activity predicate after the independent
+or an accepted entropy budget in binary64.
+
+Retain the original exact-field check for A8 and for the exact
+producer companions `widths-equal`, `geometric-one`, `map-identity`
+and `map-graded`. The original plateau stays exact on every
+producer. For the `geometric-graded` companion, independently derive
+the realized binary64 center words from the producer and bounded
+line geometry. Round the geometric cumulative sums and quotients
+in the existing `CaseFile.resolveMesh` order, decode the width
+words and normalize their exact rational prefix sums on the physical
+line. Round the exact physical midpoints with the `physicalFloat`
+round-to-nearest-even rule. The checked trace must agree with those
+center words. This also distinguishes a correctly rounded field
+sample on a wrong geometry from an acceptable sample.
+
+At each bound center word x, compute the expected density with
+`RN(1 + RN(RN(x + RN(x*x))/16))`, where RN rounds an exact rational
+operation to binary64, ties to even. For prescribed exterior density
+first form `y = RN(x - RN(u*t))` from the exact patch-site and stage
+time words and use the same staged polynomial. A8's only accepted
+visit remains at t=0. Verify pressure and velocity from their
+prescribed values and every conserved word of the initial state.
+In the order of `BoundaryPrimitive.conserved`, form `mx = RN(rho*vx)`,
+`my = RN(rho*vy)` and
+`E = RN(RN(p/RN(gamma-1)) + RN(RN(RN(mx*vx) + RN(my*vy))/2))`.
+Every checked word must match exactly. No tolerance is introduced
+and no arithmetic path is substituted. Reject a one-bit mutation of
+a correct rounded center, density or conserved word and a rehashed
+exterior sample mutation. The exact A8 check is retained where the
+expression is exactly representable. Independent rational rounding
+and the full-word comparison bind the same declared datum on the
+non-dyadic geometry with equal discrimination against altered words.
+The static oracle SHA-256 is
+`29eb768672eeb23fc23c7aca27167d6b86adcc2f4204ce6778f66411b31e160a`.
+It matches archived center words for all five producers and shows
+rounding at all eight `geometric-graded` centers for the companion.
+This concerns all 960 recipe–profile pairs for that producer, 192
+per boundary family. No companion was executed to obtain these words.
+
+Require the existing A8 `high_transfer_branches` activity predicate after the independent
 validation of the new trace, with all specified branches on the
 same accepted visit. On that visit, the effective transfer predicate
 requires a changed applied transfer somewhere at the required
@@ -150,7 +188,9 @@ in it. The recipient reconstructs both sets before joining the roles.
 Name the new canonical `producer-muscl` registry and pin it separately
 from A8 `REGISTRY_SHA256`. It carries producer identity, profile,
 `credited_selectors` from the census,
-`role_validation_selectors` from `cases`, and both case digests. The
+`role_validation_selectors` from `cases`, and both case digests. It
+must reproduce the pinned `fa8258d4…` registry byte for byte from
+the source inventory. The
 `producer-muscl` and `producer-muscl-stage` logical families share
 the existing producer jobs and use the respective compact and
 ordinary replay checks. Place the split and role identities before
@@ -158,10 +198,10 @@ sharding. Remove the plain single-role assignment where a pair owns
 the existing compact offer. Include the ordinary role family in the
 source-derived compatibility and completion checks.
 
-For a companion terminal refusal before activity comparison, the
-producer records the preserved driver status, reason, exit and
-location, tied to the assigned role and the original, positive and
-executable identities. Use the existing terminal refusal record and
+For a terminal refusal on either the original or the companion
+before activity comparison, the producer records the preserved
+driver status, reason, exit and location. Bind the assigned role and
+the original, companion and executable identities. Use the existing terminal refusal record and
 A15 diagnostics, where available under the applicable diagnostic
 contract. Absence of a typed sidecar does not change the preserved
 process refusal. The independent checkpoint recipient verifies the
