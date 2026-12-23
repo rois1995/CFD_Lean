@@ -21,19 +21,33 @@ baseline pins, memory scopes, comparators and release gate. Never infer dispatch
 - Evidence: frozen matrix rows and installed receipts, dependency closure and negative controls below.
 - Preflight: python3 .github/scripts/ci_plan.py with stage and changed paths, reject excess before expansion.
 - Push: jobs=2 runs=0 runner-min=90
-- Component: jobs=100 runs=10000 runner-min=3000
-- Candidate: jobs=100 runs=10000 runner-min=3000
-- Release: jobs=200 runs=30000 runner-min=9000
+- Component: jobs=120 runs=30000 runner-min=43200
+- Candidate: jobs=120 runs=30000 runner-min=43200
+- Release: jobs=200 runs=60000 runner-min=72000
 
 These are admission ceilings, including builds, independent audit, aggregation and zero automatic
 retries. Replan every retry. A branch push alone costs zero, a develop push includes docs and cache.
-For three simultaneous components reserve at most 300 jobs, 30000 invocations and 9000 runner-min.
+For three simultaneous components reserve at most 360 jobs, 90000 invocations and 129600 runner-min.
 A new block must declare incremental cost against the same base (default ceiling 1 job,
 10 invocations and 30 runner-min within the total, otherwise refreeze). Split generation from
 replay and report verifier work separately. Include unchanged workflows in event totals.
 Use conservative bounds for nested controls and unknowns block expansion outside a bounded pilot.
-Retain existing timeouts, storage and memory limits per case, budget batches by summed deadlines
-with setup margin. No extra parallel processes. Report measured resource data where available.
+Retain existing timeouts, storage and memory limits per case. No extra parallel processes.
+Reserve up to 360 minutes per hosted job for event accounting. Report unchanged workflows
+in full, including BLK-HO (8 studies and existing cases). Keep required checks unconditional.
+Enforce admission on the grouped work before expansion. An excess fails visibly and requires
+redesign. No skip can satisfy an obligation. The pilot has separate tighter estimates.
+
+Pack at most six rows and 90 minutes of row deadlines per batch, plus ten minutes setup.
+F6 short and campaign stay separate. Frozen row sums are 1020, 220 and 620 minutes.
+With at most 48 batches, three 130-minute builds, three comparators and three audits
+at 360 minutes each, full serial upper estimate is 4890 runner-min before docs and integration.
+For pilot estimation use 60 min per comparator and audit and 90 min for docs and integration
+based on #426, giving 3180 min serial, below the 4500 ceiling. Report actual elapsed time
+including queue separately. Allow 4 GiB per row resident, 16 GiB build envelope.
+Estimate storage using 59 × 256 MiB trace + 98 × 64 MiB report allowances plus
+three 2 GiB installs and 4 GiB for receipts and logs, below 32 GiB per installed event.
+These are planning estimates, measure actual artifact bytes before repeating.
 
 ## Historical measurements
 
@@ -66,16 +80,21 @@ f6_matrix.py --identify short and campaign, f7_matrix.py --identify and
 scripts/check_f8_installed.py --identify. Group sequentially with distinct fresh installs,
 receipts and per-ID exit status. Missing, duplicate, stale and cancelled rows fail reconciliation.
 Preserve separate build per distinct installation including baseline, share across batches.
-No cross-run scientific credit. Reuse requires trusted equality of source and transitive imports,
+Reuse only the single staged build within its producing run, verified against revision and archive
+digest. No scientific result from another run is accepted. A future amendment to enable results
+reuse would need trusted equality of source and transitive imports,
 dependencies, toolchain, platform, binary, input, configuration, arithmetic, workflow and verifier.
 
 Retain existing PR trigger coverage, include shared build inputs, imported Lean modules and
 runner dependencies transitively. Unknown dependencies expand conservatively or block.
 Keep component selection at contract granularity. Cumulative reconciliation covers all affected
 contracts and prior mandatory checks. Release calls every existing release workflow.
+Test that benchmarks/ReviewCases/f7_matrix.py reaches F7, F8 and qualified-release.yml,
+and that benchmarks/ReviewCases/f6_qualified_capture.py and euler_qualified_matrix.py
+in that directory each reach qualified-release.yml. Preserve the F6 capture path exclusion.
 Keep unrelated fixed checks and archived manual workflows intact. No new scientific axis.
 The migration pilot measures the new bounded installed groups on this PR against historical jobs,
-without redispatching any old matrix or F9. Limit to one attempt, 100 jobs and 3000 runner-min
+without redispatching any old matrix or F9. Limit to one attempt, 60 jobs and 4500 runner-min
 estimated, excluding unrelated campaigns. Check all direct and reusable triggers before push.
 
 For every new coverage ID require dependencies, compatible route, theorem with domain and
@@ -96,4 +115,7 @@ science, batch and audit assignments with the original workflow and compact cens
 checkpoint action, retry semantics, artifact and audit dependencies. The future F9 owner must
 replace both PR and develop push triggers before publication, reconcile historical proposal
 records by immutable identity, budget the full campaign afresh and prove installed outcomes.
+The local expansion predicts 748 unique names, all 747 observed names matched and
+F9 installed composition coverage absent. Preserve the nine frozen proposal/amendment
+paths by exact content digest for budget adoption only. Changed content needs a budget.
 The old F9 run exceeds admission limits. Block it. No F9 source, campaign or approval here.
