@@ -1,0 +1,171 @@
+# F9 A17 · Paired MUSCL activity across grading producers
+
+Request scientific FREEZE of the witness assignment and its acceptance
+criteria. The proposal base is 7b337e67607807f8a5a3095d9082ca1697ff901a,
+tree 1255010085b4b1dedcd4035b60b4f222190907d1, on develop base
+98f84d28d085af39997b4497ff01f4873f573c86. The motivating evidence is
+from cumulative candidate 7f2d5382fb7daa1a6556d7455899ed67546caacb,
+run 51162051798, attempt 1. This amendment extends the paired witness
+assignment of [A8](CONTRACTS-FV-EULER-HO-amendment-8.md) to alternate
+producers of the same bounded line capabilities. A17 concerns the
+verification layer. The accepted F9 calculations and A8 assignments
+remain in force.
+
+## Principles compliance
+
+Apply [block composition and coverage](../roadmap/PRINCIPLES.md#block-composition-and-conflicts),
+[boundary separation](../roadmap/PRINCIPLES.md#6-physical-boundary-conditions-and-discrete-boundary-realizations-are-different-layers),
+[composable certificates](../roadmap/PRINCIPLES.md#7-certificates-should-remain-composable)
+and [run provenance](../roadmap/PRINCIPLES.md#14-a-formally-meaningful-run-needs-provenance).
+Use the installed `fv1d` decoder, existing mesh producers, MUSCL,
+Rusanov, physical boundary laws, face transfer and scatter, FE
+update, replay, and the shared A8 role checks. A17 makes the witness
+role independent of the geometry producer. Keep the existing
+partition for nominal A8 and extend the same assignment and receipt
+join to every compatible alternate producer. Extend the capability
+only in verification. No solver, theorem, arithmetic, precision,
+scientific threshold or release interface changes are proposed.
+
+## Block coverage
+
+- Inventory: 7b337e67607807f8a5a3095d9082ca1697ff901a, intersect CaseFile/Schema.lean and `f9_compiled_amendment_routes.installed_rows` bounded Euler axes with `compact-batch/census.py` producer spellings, independently group via `assignments.recipe`, and bind both ordinary and compact profiles through `f9_affine_campaign.replay_full_receipt` and the A8 pair registry.
+- Cases: widths-equal-ordinary, widths-equal-compact, geometric-one-ordinary, geometric-one-compact, map-identity-ordinary, map-identity-compact, geometric-graded-ordinary, geometric-graded-compact, map-graded-ordinary, map-graded-compact, incompatible-activity-contract
+- Cover: widths-equal-ordinary | shared widths producer and ordinary pair checking | prove actual equal widths, keep original plateau control and require activity on the registered companion
+- Cover: widths-equal-compact | same native producer and checked full expansion | bind both roles and reject foreign or reordered chunks
+- Cover: geometric-one-ordinary | shared ratio-one producer and ordinary pair checking | exercise geometric normalization, both roles and the geometry check
+- Cover: geometric-one-compact | same native ratio-one producer and checked full expansion | compare actual volumes and clocks in both expanded receipts
+- Cover: map-identity-ordinary | shared identity-map producer and ordinary pair checking | check face coordinates, dispatch and both activity roles
+- Cover: map-identity-compact | same native identity-map producer and checked full expansion | bind geometry and both role-specific expanded visits
+- Cover: geometric-graded-ordinary | shared positive graded widths producer and ordinary pair checking | check actual nonuniform widths and both roles on that geometry
+- Cover: geometric-graded-compact | same native graded widths producer and checked full expansion | reject mismatch with uniform and bind both weighted checks
+- Cover: map-graded-ordinary | shared monotone graded map and ordinary pair checking | check actual nonuniform coordinates and both roles on that geometry
+- Cover: map-graded-compact | same native graded map and checked full expansion | reject changed grading, preserve geometry and branch receipts for both roles
+- Exclude: incompatible-activity-contract | A8 activity roles concern bounded physical Euler lines using limited MUSCL reconstruction-budget blending and one FE visit | reject out-of-cohort role claims and retain all other F9 witness assignments including periodic, affine, first-order, other integrators and spatial-only controls
+
+Each route contains 480 recipes and 768 distinct branch selectors.
+The joint axes are six active limiters, four speed policies, four FE
+schedules and five boundary recipe families. Both profiles accept
+these case files through their existing installed entry points. The
+ordinary routes are explicit work in this amendment. Existing
+compact producer obligations alone are insufficient to establish
+ordinary replay. The implicit uniform and canonical width-list
+baseline cases retain A8. The 120 greedy supersonic native recipes
+are included. The already observed failures of the A8 positive role
+remain open. Their outcome cannot remove any recipe from this cohort.
+
+## Claims and hypotheses
+
+Reuse F9-REPLAY, F9-BLEND-RECON-FE, F9-BLEND-RECON-NATIVE and
+F9-BLEND-RECON-CAMPAIGN from the
+[F9 result map](CONTRACTS-FV-EULER-HO-results.json). Keep claims
+at the level of the existing replay profile and actual installed
+trajectory. For the original, verify the realized geometry, branches,
+clock, samples, budget and replay, and verify that the applied
+transfer words equal the corresponding low transfer words. Preserve
+the existing outcome and immutable archive for each original. A
+historical missing-activity record may contain a verified native
+trace, while its receipt remains open on its historical contract.
+Re-evaluate that trace as an original-role witness only through a
+verified binding to the same executable, data, environment, checked
+geometry and applicable contract. Otherwise earn a new receipt on
+its required candidate. The original does not supply companion credit.
+
+For the companion apply the A8 density expression to the case after
+constructing the selected producer. Preserve the grading declaration,
+Euler gas, pressure, velocity, sampling, boundary policies, flux,
+reconstruction, limiter, integrator and time inputs. Change only the
+initial density to `1 + (x + x*x)/16` and the existing prescribed
+exterior density expressions to `1 + (y + y*y)/16`, with `y = x - u*t`
+and `u` the unchanged A8 transport speed. The A8 one-visit and
+`abs(u*dt) <= 1/512` conditions remain. For any strictly ordered
+realized centers the exact consecutive secant slopes are
+`(1 + x_left + x_right - 2*u*t)/16`. This supports the preregistered
+input independently of uniform spacing. It does not imply activation
+or an accepted entropy budget in binary64. Require the existing A8
+`high_transfer_branches` activity predicate after the independent
+validation of the new trace, with all specified branches on the
+same accepted visit. A failing native input, rejected budget,
+missing incidence, unavailable high transfer or missing bound leaves
+the corresponding role open. Keep the F9 90 percent refinement
+activity floor, all measured order floors and negative campaigns.
+
+Equal widths from different producers do not imply exact runtime
+equivalence. The current geometric tolerance is not a proof of
+word identity. No credit is transferred across producers or profiles
+by this proposal. A later equivalence proof would have to bind the
+geometry words used by the numerical path, inputs, execution order,
+arithmetic and report mapping, and independently exercise the
+producer dispatch with negative controls.
+
+## Executable crosswalk and pins
+
+Generalize the existing role partition and join before sharding,
+using producer identity as part of the parent obligation. Reuse
+`f9_batch_cases.resolve_case`, the grading adapter,
+`f9_muscl_activity.companion` and `check_activity`,
+`f9_nominal_campaign.verify_case`, and the ordinary and compact
+replay paths. Preserve the original bytes and independently verify
+which producer is exercised, which geometry is realized and which
+boundary and transfer visits actually occurred. `producer` candidates
+must not classify membership from observed failures or a fixture
+lookup alone. Derive the membership independently from dispatch
+and reject simultaneous omission from declaration and receipts.
+Both roles bind the producer, recipe, case bytes, profile, exact
+candidate, executable, trace, checked scope and role before any join.
+Use the existing compact checkpoint and independently verified retry
+mechanism for both profiles. No substitution by another producer or
+another policy is allowed.
+
+The private source inventory contains 2,400 distinct native recipes,
+4,800 recipe–profile pairs and 7,680 selector–profile bindings.
+The source-cohort JSONL SHA-256 is
+`d48b6da89992b41ffd516df5d524d1e00975490c680d7b096300cda6ac6bf059`.
+The canonical preregistered original and companion digest pairs have
+SHA-256 `bab0b90b7ec943d74af2ba6ba3fbc532364d323ff4f1d30a4f23e4d50ea2ea90`.
+The registrar generates the historical case through the existing
+producer resolver, applies the existing A8 companion transform,
+then reverses the allowed density fields and demands byte equality
+with the original. It reads no new numerical output.
+
+The bounded pilot has 20 pairs, two per producer and profile. Pick the
+lexicographically least SHA-256 of the canonical compact recipe in
+each of two strata, greedy supersonic and its complement. Resolve
+identities by the ordered selector list for equal hashes. The pinned
+selection SHA-256 is
+`a0c60b43853be8d8758efbe172805f1f5cabdd063d473b7bb99ace1bfc9ac62e`.
+Freeze exact identity and selection with the reviewer. No alternate
+inputs are selected in response to a failure. The pilot measures and
+can expose open obligations; it is not acceptance of the full cohort.
+
+## Acceptance checks
+
+Use existing Lean and native proofs, with installed case and replay
+checks on the exact candidate. Check both receipt consumers against
+omitted source axes, omitted profile, invented producer, swapped or
+missing roles, wrong input or mesh, foreign binary, copied receipt,
+rehashed changed exterior sample, two declarations with the same
+selector, incorrect compact order, and positive-factor verdicts with
+unchanged transfers. Check the original negative condition on the
+actual data. Check both profiles at the normal entry point from an
+isolated install. Existing convergence and discontinuity checks
+remain required and independent.
+
+The bound before verified reuse is 9,600 roles for 4,800 pairs.
+Against the old 2,400 compact single-role recipes, the worst case
+adds 7,200 role executions. The 1,192 observed inactive originals
+are archival inputs, not an estimate of all failed roles. Before
+launching a complete run, measure the pilot capture, replay, audit,
+artifact volume, memory, wall time and runner-minutes by producer
+and profile. Keep the existing per-case limits, six-hour shard window
+and 7,500-second checkpoint reservation. If the measured plan does
+not fit, use audited resume without completed or terminal group
+re-execution, or obtain approval for a separately reviewed equivalent
+partition. Interrupt the pilot between roles and verify that a checked
+original is skipped, a terminal refusal is preserved, and only the
+audited remainder can start. Do not waive terminal failures to achieve
+a green aggregate.
+
+Require independent FREEZE on the exact proposal head before any
+new witness execution or coverage implementation, independent
+reconstruction of the full inventory, and independent cumulative
+ACCEPT with green CI on the exact F9 integration candidate.
