@@ -6,7 +6,9 @@ from fractions import Fraction as Q
 from hashlib import sha256
 import json
 from pathlib import Path
+from subprocess import TimeoutExpired
 from time import monotonic
+from traceback import format_exc
 
 from check_f8_installed import audit_eta, audit_pair, audit_sum, decode, exact_words, word
 from check_f9_epo import nodal_terms, normal_momentum
@@ -173,9 +175,12 @@ def audit_checked_cell(case, refusal, observation):
 
 def diagnose(case_path, binary, sidecar, expected):
     value = json.loads(sidecar.read_bytes())
+    assert set(value) == {"kind", "schema_version", "guarantee", "refusal_evidence", "refusal_evidence_sha256"}
     assert value["kind"] == RECONSTRUCTION_BUDGET_REFUSAL_KIND and value["schema_version"] == 1
     assert value["guarantee"] is False
     payload = value["refusal_evidence"]
+    assert set(payload) == {"profile", "case_sha256", "executable_sha256", "time_word", "refusal", "site",
+                            "pass", "branch", "pair", "reconstruction_budget"}
     assert value["refusal_evidence_sha256"] == sha256(canonical(payload)).hexdigest()
     assert digest_path(case_path) == payload["case_sha256"] == expected["case_sha256"]
     assert digest_path(binary) == payload["executable_sha256"]
@@ -188,13 +193,15 @@ def diagnose(case_path, binary, sidecar, expected):
     assert exact_words([payload["time_word"]]) == (Q(0),)
     observation = payload["reconstruction_budget"]
     site = observation["budget_site"]
+    assert site in {"reconstruction-low-weak", "reconstruction-constant-low", "reconstruction-high-unavailable",
+                    "reconstruction-search-baseline", "reconstruction-selected"}
     case = json.loads(case_path.read_bytes())
     if site == "reconstruction-low-weak":
         # At the pinned first visit x=t=0 on the west boundary.
         west = case["boundary_condition"]["patches"][0]["fields"]
         assert west["rho"] == "1+((x-(2)*t)+(x-(2)*t)*(x-(2)*t))/16"
         west["rho"] = 1
-        checked = audit_operands(case, refusal, observation, grid_check=check_pinned_line)
+        checked = audit_operands(case, refusal, observation, grid_check=check_pinned_line, site=site)
         assert checked["signs"]["native_residual"] == "positive"
     else:
         checked = audit_checked_cell(case, refusal, observation)
@@ -234,6 +241,9 @@ def reject_mutations(case, binary, sidecar, expected, target):
 def check_install(install, target):
     binary = install / "bin/fv1d"
     fixtures = install / "share/cfdlean/f9"
+    cases = reconstruction_budget_cases()
+    for name, (digest, _) in cases.items():
+        assert digest_path(fixtures / f"{name}.json") == digest
     target.mkdir(parents=True)
     (target / "fv1d.sha256").write_text(digest_path(binary)+"\n")
     timings_log = target / "timings.jsonl"
@@ -245,37 +255,70 @@ def check_install(install, target):
 
     def invoke(work, args, expected_exit, name):
         start = monotonic()
-        result = native_command(binary, work, args, expected_exit, name)
-        note_timing(work.name, name, start)
-        return result
+        try:
+            return native_command(binary, work, args, expected_exit, name)
+        except TimeoutExpired as exc:
+            (work / f"{name}.stdout").write_bytes(exc.stdout or b"")
+            (work / f"{name}.stderr").write_bytes(exc.stderr or b"")
+            raise
+        finally:
+            note_timing(work.name, name, start)
 
-    for name, (digest, pin) in reconstruction_budget_cases().items():
+    def audit_refusal(work, case, sidecar, pin, plain, recorded):
+        assert plain is not None and plain == recorded
+        assert sha256(recorded).hexdigest() == pin["historical_stdout_sha256"]
+        start = monotonic()
+        try:
+            result = diagnose(case, binary, sidecar, pin)
+            (work/"independent-reconstruction-budget.json").write_text(json.dumps(result, indent=2, default=str)+"\n")
+            reject_mutations(case, binary, sidecar, pin, work)
+        finally:
+            note_timing(work.name, "independent-audit", start)
+
+    def check_replay(work, case, flags):
+        assert json.loads(invoke(work, ("--case",case,"--f9-verify",flags), 0, "replay"))["status"] == "verified"
+
+    def check_exclusion(work, case, sidecar):
+        wrong = work / "sidecar-as-trajectory"
+        wrong.mkdir()
+        (wrong/"f9-trace.json").write_bytes(sidecar.read_bytes())
+        assert json.loads(invoke(work, ("--case",case,"--f9-verify",wrong), 2, "wrong-report"))["reason"] == "f9-report-schema"
+
+    discrepancies = 0
+    for name, (_, pin) in cases.items():
         case = fixtures / f"{name}.json"
-        assert digest_path(case) == digest
         work = target / name
         work.mkdir()
         off, on = work / "flag-off", work / "flag-on"
         sidecar = work / "refusal.json"
         expected_exit = pin.get("historical_exit", 0)
-        plain = invoke(work, ("--case",case,"--output",off), expected_exit, "flag-off")
-        recorded = invoke(work, ("--case",case,"--output",on,"--f9-refusal-evidence",sidecar), expected_exit, "flag-on")
+        deviations = {}
+
+        def attempt(label, check, *args):
+            try:
+                return check(*args)
+            except (AssertionError, LookupError, TypeError, ValueError, ArithmeticError, OSError, TimeoutExpired):
+                deviations[label] = format_exc()
+                (work / "discrepancies.json").write_text(json.dumps(deviations, indent=2)+"\n")
+                return None
+
+        plain = attempt("flag-off", invoke, work, ("--case",case,"--output",off), expected_exit, "flag-off")
+        recorded = attempt("flag-on", invoke, work,
+                           ("--case",case,"--output",on,"--f9-refusal-evidence",sidecar), expected_exit, "flag-on")
         if expected_exit == 0:
-            assert not sidecar.exists()
-            assert (off/"f9-trace.json").read_bytes() == (on/"f9-trace.json").read_bytes()
-            result = invoke(work, ("--case",case,"--f9-verify",on), 0, "replay")
-            assert json.loads(result)["status"] == "verified"
-            continue
-        assert plain == recorded and sha256(recorded).hexdigest() == pin["historical_stdout_sha256"]
-        start = monotonic()
-        result = diagnose(case, binary, sidecar, pin)
-        (work/"independent-reconstruction-budget.json").write_text(json.dumps(result, indent=2, default=str)+"\n")
-        reject_mutations(case,binary,sidecar,pin,work)
-        note_timing(name, "independent-audit", start)
-        if pin["producer"] == "map-identity":
-            wrong = work / "sidecar-as-trajectory"
-            wrong.mkdir()
-            (wrong/"f9-trace.json").write_bytes(sidecar.read_bytes())
-            assert json.loads(invoke(work, ("--case",case,"--f9-verify",wrong), 2, "wrong-report"))["reason"] == "f9-report-schema"
+            def check_parity():
+                assert plain is not None and recorded is not None and not sidecar.exists()
+                assert (off/"f9-trace.json").read_bytes() == (on/"f9-trace.json").read_bytes()
+            attempt("trace-parity", check_parity)
+            if recorded is not None:
+                attempt("replay", check_replay, work, case, on)
+        else:
+            attempt("refusal-audit", audit_refusal, work, case, sidecar, pin, plain, recorded)
+            if pin["producer"] == "map-identity":
+                attempt("wrong-report", check_exclusion, work, case, sidecar)
+        discrepancies += len(deviations)
+    if discrepancies:
+        raise ValueError(f"{discrepancies} A19 checks remain open in {target}")
 
 
 if __name__ == "__main__":

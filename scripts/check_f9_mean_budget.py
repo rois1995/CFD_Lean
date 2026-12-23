@@ -127,7 +127,7 @@ def check_uniform_step(case, observation, dt, volume, exact_volume):
     assert volume == exact_volume == (Q(mesh["right"]) - Q(mesh["left"])) / mesh["cells"] > 0
 
 
-def audit_operands(case, refusal, observation, *, grid_check=check_uniform_step):
+def audit_operands(case, refusal, observation, *, grid_check=check_uniform_step, site=None):
     assert observation["dimension"] == 1 and case["mesh"]["kind"] == "bounded-1d"
     mesh = case["mesh"]
     cell = observation["cell"]
@@ -142,7 +142,8 @@ def audit_operands(case, refusal, observation, *, grid_check=check_uniform_step)
     output = exact_words(observation["output_words"])
     assert observation["output_admissible"] and admissible(gamma, output)
     mean = states[cell]
-    site = observation.get("weak_mean_site", observation.get("budget_site"))
+    if site is None:
+        site = observation["weak_mean_site"]
     assert site == {"epo": "epo-forward", "blend": "classic-low",
                     "blend-reconstruction": "reconstruction-low-weak"}[case["scheme"]["correction"]]
     points = list(map(exact_words, observation["sample_words"]))

@@ -829,8 +829,12 @@
       "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-19.md",
       "prior_bindings": "F9-BLEND-RECON-NATIVE; F9-P1-EPO; F9-P1-LADDER; F9-REPLAY",
       "hypotheses": "The same weak mean guard is reached after preparing the actual low FE update.",
-      "declarations": [],
-      "planned_declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCacheRecorded_erases"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCacheRecorded_erases"
+      ],
       "route": [
         "fv1d",
         "fv2d"

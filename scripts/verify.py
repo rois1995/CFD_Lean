@@ -2562,6 +2562,9 @@ F9_AMENDMENT_BINDINGS = {
     "F9-P1-LADDER": (
         "CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive_reason_projection",
     ),
+    "F9-P2-WEAK": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkWeakSeedEvidenceWithCacheRecorded_erases",
+    ),
     "F9-P2-CELL": (
         "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_recorded_erases",
     ),
