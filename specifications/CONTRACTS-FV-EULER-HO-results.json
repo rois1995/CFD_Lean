@@ -677,6 +677,149 @@
       "open_obligation": "The isolated a7fe13ed candidate met the frozen localized response for WENO-JS5 on the line. The two MUSCL routes had no qualifying probe and the WENO plane fixed-vector audit reached its cap. Final installed evidence and cumulative independent acceptance remain open.",
       "exact_real": "Conditional mathematical budget and signed conservation.",
       "native_binary64": "Attempted only on the line and checked tensor providers."
+    },
+    {
+      "id": "F9-P1-EPO",
+      "stage": "9D",
+      "claim": "Record the terminal forward EPO weak mean-budget decision while retaining the accepted cache witness.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-18.md",
+      "prior_bindings": "F9-EPO; F9-BLEND; F9-REPLAY",
+      "hypotheses": "The forward Euler visit reached the inherited EPO weak mean guard with the actual step and corrected samples.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCacheRecorded_sound"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCacheRecorded_sound"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "--f9-refusal-evidence PATH; applicable F9 profiles",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The source entropy theorem applies under its stated admissibility and enclosure hypotheses.",
+      "native_binary64": "Report of one refused mean-budget visit. Diagnostic output grants no trajectory credit."
+    },
+    {
+      "id": "F9-P1-CLASSIC",
+      "stage": "9D",
+      "claim": "Record the terminal classic blend low mean-budget decision.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-18.md",
+      "prior_bindings": "F9-EPO; F9-BLEND; F9-REPLAY",
+      "hypotheses": "The realized step formed the low update before factor selection. The independent sign check requires admissibility of all input means.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "--f9-refusal-evidence PATH; applicable F9 profiles",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The source entropy theorem applies under its stated admissibility and enclosure hypotheses.",
+      "native_binary64": "Report of one refused mean-budget visit. Diagnostic output grants no trajectory credit."
+    },
+    {
+      "id": "F9-P1-STATUS",
+      "stage": "9D",
+      "claim": "Bind the refusal kind, stage identity and machine operands to exact case and binary digests.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-18.md",
+      "prior_bindings": "F9-EPO; F9-BLEND; F9-REPLAY",
+      "hypotheses": "The selected typed refusal has an actual stage time and the existing publisher can atomically write its destination.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "--f9-refusal-evidence PATH; applicable F9 profiles",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The source entropy theorem applies under its stated admissibility and enclosure hypotheses.",
+      "native_binary64": "Report of one refused mean-budget visit. Diagnostic output grants no trajectory credit."
+    },
+    {
+      "id": "F9-P1-IDENTITY",
+      "stage": "9D",
+      "claim": "Retain the exact equality predicates and independently compare native and rational updates.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-18.md",
+      "prior_bindings": "F9-EPO; F9-BLEND; F9-REPLAY",
+      "hypotheses": "For EPO use the exact sample weights and the recorded weak entropy transfers; CLASSIC disables the identity branch.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "--f9-refusal-evidence PATH; applicable F9 profiles",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The source entropy theorem applies under its stated admissibility and enclosure hypotheses.",
+      "native_binary64": "Report of one refused mean-budget visit. Diagnostic output grants no trajectory credit."
+    },
+    {
+      "id": "F9-P1-LADDER",
+      "stage": "9D",
+      "claim": "Retain each visited original precision rung and preserve the decision's reason.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-18.md",
+      "prior_bindings": "F9-EPO; F9-BLEND; F9-REPLAY",
+      "hypotheses": "The original mean comparator supplies the same residual evaluator and ordered precision ladder.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive_reason_projection"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive_reason_projection"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "--f9-refusal-evidence PATH; applicable F9 profiles",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The source entropy theorem applies under its stated admissibility and enclosure hypotheses.",
+      "native_binary64": "Report of one refused mean-budget visit. Diagnostic output grants no trajectory credit."
     }
   ]
 }

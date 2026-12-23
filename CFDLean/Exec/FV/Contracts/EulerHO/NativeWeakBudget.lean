@@ -27,12 +27,19 @@ theorem stateEntropy_sound (p terms : Nat) (gamma : ℚ) (u : ExactState) :
     simpa [interval] using Eval.fitsConstant p 0
   · exact (evaluateSampleEntropy_sound p terms gamma u (#v[] : Values ℚ 0) #v[]).1
 
+structure NodalEntropyOperands where
+  left : NativeState
+  right : NativeState
+  weight : Float
+  coefficient : Float
+
 structure NodalEntropyData where
   area : Area ℚ
   coefficient : ℚ
   weight : ℚ
   left : ExactState
   right : ExactState
+  nativeOperands : Option NodalEntropyOperands
 
 def NodalEntropyData.flux (node : NodalEntropyData) (p terms : Nat) (gamma : ℚ) : Eval p :=
   let ηL := stateEntropy p terms gamma node.left
@@ -139,23 +146,24 @@ private def faceFlux {q : Nat} (nodes : Values NodalEntropyData q) (p terms : Na
     Eval p :=
   nodes.toArray.foldl (fun total node => total + node.flux p terms gamma) 0
 
-def decodeNode (area : Area ℚ) (weight rate : Float) (left right : NativeState) :
-    Except FaceFailure NodalEntropyData := do
+def decodeNode (area : Area ℚ) (weight rate : Float) (left right : NativeState)
+    (record : Bool := false) : Except FaceFailure NodalEntropyData := do
   let coefficient ← exactWord rate
   let multiplier ← exactWord weight
   unless 0 < coefficient && 0 < multiplier do throw { reason := "invalid-epo-occurrence-rate" }
   return ⟨area, coefficient, multiplier, CartesianEuler.pack (← exactState left),
-    CartesianEuler.pack (← exactState right)⟩
+    CartesianEuler.pack (← exactState right), if record then some ⟨left, right, weight, rate⟩ else none⟩
 
-def interiorData {n q : Nat} {E : Type} (face : IntegratedFace n q (InteriorNode E)) :
+def interiorData {n q : Nat} {E : Type} (face : IntegratedFace n q (InteriorNode E))
+    (record : Bool := false) :
     Except FaceFailure (Values NodalEntropyData q) := do
   let area ← exactArea face.geometry.area
   Vector.ofFnM fun j : Fin q =>
     let node := face.nodes[j]
-    decodeNode area face.geometry.weights[j] node.realized.rate node.left node.right
+    decodeNode area face.geometry.weights[j] node.realized.rate node.left node.right record
 
 private def exteriorData {n q : Nat} {E : Type} (gamma : Float)
-    (face : IntegratedFace n q (BoundaryNode E)) :
+    (face : IntegratedFace n q (BoundaryNode E)) (record : Bool) :
     Except FaceFailure (Option (Values NodalEntropyData q)) := do
   let area ← exactArea face.geometry.area
   let states ← Vector.ofFnM fun j : Fin q => do
@@ -163,7 +171,7 @@ private def exteriorData {n q : Nat} {E : Type} (gamma : Float)
     match boundaryTransfer gamma face.geometry.area node.owner node.realized.coefficient node.realized.resolved with
     | .prescribed _ => return none
     | .exterior exterior =>
-      some <$> decodeNode area face.geometry.weights[j] node.realized.coefficient node.owner exterior
+      some <$> decodeNode area face.geometry.weights[j] node.realized.coefficient node.owner exterior record
   if states.toArray.all Option.isNone then return none
   let decoded ← states.mapM fun node =>
     node.elim (.error { reason := "mixed-epo-boundary-realization" }) Except.ok
@@ -203,14 +211,16 @@ def prepareWeakBudget {q : Nat} {E : Type} (c : PhysicalConfig)
     (before after : Cells Float c.mesh.cells)
     (inside : Values (IntegratedFace c.mesh.cells q (InteriorNode E)) c.mesh.inside)
     (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside)
-    (samples : PhysicalSamples NativeState q) : Except FaceFailure (WeakBudgetData c q) := do
+    (samples : PhysicalSamples NativeState q) (record : Bool := false) :
+    Except FaceFailure (WeakBudgetData c q) := do
   let input ← decodedCells before
   let output ← decodedCells after
   let sampled ← Vector.ofFnM fun i : Fin c.mesh.cells => do
     let some x := samples.columns[i.val]? | throw { reason := "missing-sample-column" }
     let y := samples.rows[i.val]?.map (·.toArray) |>.getD #[]
     (recordedSampleValues (x.toArray ++ y)).mapM fun state => CartesianEuler.pack <$> exactState state
-  return ⟨input, output, sampled, ← inside.mapM interiorData, ← outside.mapM (exteriorData c.gamma),
+  return ⟨input, output, sampled, ← inside.mapM (interiorData · record),
+    ← outside.mapM (exteriorData c.gamma · record),
     ← decodedCells (inside.map (·.transfer)), ← decodedCells (outside.map (·.transfer))⟩
 
 private def sampleTerms (weights : Array ℚ) (samples : Array ExactState) := weights.zip samples
@@ -220,13 +230,15 @@ private def sampleAverage (p terms : Nat) (gamma : ℚ) (weights : Array ℚ) (s
   (sampleTerms weights samples).foldl (fun total (weight, u) =>
     total + interval p weight * stateEntropy p terms gamma u) 0
 
+private def weakDirectIsZero {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (f : Fin c.mesh.outside) : Bool :=
+  let (owner, area) := c.mesh.exact.boundary[f]
+  zeroDirect c.gammaExact area data.input[owner] data.outsideTransfer[f]
+
 private def weakOutside {q p : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (direct : Values (Eval p) c.mesh.outside) (terms : Nat) (f : Fin c.mesh.outside) : Eval p :=
   match data.exterior[f] with
-  | none =>
-    let (owner, area) := c.mesh.exact.boundary[f]
-    if zeroDirect c.gammaExact area data.input[owner] data.outsideTransfer[f] then interval p 0
-    else direct[f]
+  | none => if weakDirectIsZero data f then interval p 0 else direct[f]
   | some nodes => faceFlux nodes p terms c.gammaExact
 
 /-- This budget is fixed by the input states and performed transfers.
@@ -283,10 +295,7 @@ private def weakOutsideMultiplier {q : Nat} {c : PhysicalConfig} (data : WeakBud
     (mean : ExactState) (f : Fin c.mesh.outside) : Option ℚ :=
   match data.exterior[f] with
   | some nodes => entropyMultiplierSum (·.constantMultiplier mean) nodes.toArray.toList
-  | none =>
-    let (owner, area) := c.mesh.exact.boundary[f]
-    if zeroDirect c.gammaExact area data.input[owner] data.outsideTransfer[f] then some 0
-    else none
+  | none => if weakDirectIsZero data f then some 0 else none
 
 private def weakFluxMultiplier {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (mean : ExactState) (i : Fin c.mesh.cells) : Option ℚ :=
@@ -298,13 +307,16 @@ private def weakFluxMultiplier {q : Nat} {c : PhysicalConfig} (data : WeakBudget
 private def weakSampleMultiplier (mean : ExactState) (item : ℚ × ExactState) : Option ℚ :=
   if item.2 == mean then some item.1 else none
 
+private def weakSampleFactor {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (weights : Array ℚ) (i : Fin c.mesh.cells) : Option ℚ :=
+  entropyMultiplierSum (weakSampleMultiplier data.input[i]) (sampleTerms weights data.samples[i]).toList
+
 /-- Decide equality on the recorded weak endpoint without subtracting independent enclosures. -/
 def WeakBudgetData.exactMeanEquality {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (weights : Array ℚ) (i : Fin c.mesh.cells) : Bool :=
   let mean := data.input[i]
   data.output[i] == mean && weights.size == data.samples[i].size &&
-    entropyMultiplierSum (weakSampleMultiplier mean) (sampleTerms weights data.samples[i]).toList == some 1 &&
-    weakFluxMultiplier data mean i == some 0
+    weakSampleFactor data weights i == some 1 && weakFluxMultiplier data mean i == some 0
 
 set_option maxHeartbeats 600000 in
 theorem WeakBudgetData.exactMeanEquality_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
@@ -326,7 +338,7 @@ theorem WeakBudgetData.exactMeanEquality_sound {q : Nat} {c : PhysicalConfig} (d
       nodes.toArray.toList a success
   have boundary (f : Fin c.mesh.outside) :
       rel (weakOutsideMultiplier data mean f) (realOutside data f) := by
-    unfold weakOutsideMultiplier realOutside
+    unfold weakOutsideMultiplier weakDirectIsZero realOutside
     cases data.exterior[f] with
     | some nodes => exact paired nodes
     | none =>
@@ -361,7 +373,7 @@ theorem WeakBudgetData.exactMeanEquality_sound {q : Nat} {c : PhysicalConfig} (d
     intro a ha
     change some 0 = some a at ha
     simp [← Option.some.inj ha]
-  simp only [WeakBudgetData.exactMeanEquality, Bool.and_eq_true, beq_iff_eq] at checked
+  simp only [WeakBudgetData.exactMeanEquality, weakSampleFactor, Bool.and_eq_true, beq_iff_eq] at checked
   obtain ⟨⟨⟨states, _⟩, samples⟩, flux⟩ := checked
   let inside : Values (Option ℚ) c.mesh.inside := data.interior.map fun nodes =>
     entropyMultiplierSum (·.constantMultiplier mean) nodes.toArray.toList
@@ -410,7 +422,7 @@ private theorem weakOutside_sound {q p : Nat} {c : PhysicalConfig} (data : WeakB
     (weakOutside data
       (evaluateMeanStageEntropy p terms c dt data.input data.output data.insideTransfer
         data.outsideTransfer).boundary terms f).Fits (realOutside data f) := by
-  unfold weakOutside realOutside
+  unfold weakOutside weakDirectIsZero realOutside
   cases h : data.exterior[f] with
   | some nodes => exact faceFlux_sound c.gammaExact nodes p terms
   | none =>
@@ -482,6 +494,27 @@ def WeakBudgetCache.ceiling {n : Nat} (cache : WeakBudgetCache n) (i : Fin n) : 
     else if h : 640 = p then h ▸ budgetCell cache.at640 i
     else if h : 1024 = p then h ▸ budgetCell cache.at1024 i
     else ⟨.error .invalidParameters⟩⟩
+
+private def cachedBudgetError {p n : Nat}
+    (get : Thunk (Except FaceFailure (Values (Eval p) n))) : Option String :=
+  match get.get with
+  | .error problem => some problem.reason
+  | .ok _ => none
+
+def WeakBudgetCache.retainConstructionErrors {n : Nat} (cache : WeakBudgetCache n)
+    (problem : FaceFailure) : FaceFailure :=
+  let errors := problem.evidence.budgetRungs.filterMap fun (p, result) =>
+    match result with
+    | .ok _ => none
+    | .error _ =>
+      let reason := match p with
+        | 160 => cachedBudgetError cache.at160
+        | 320 => cachedBudgetError cache.at320
+        | 640 => cachedBudgetError cache.at640
+        | 1024 => cachedBudgetError cache.at1024
+        | _ => none
+      reason.map (p, ·)
+  { problem with evidence := { problem.evidence with budgetConstructionErrors := errors } }
 
 private theorem cachedBudget_sound {q p : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
@@ -560,18 +593,18 @@ def weakMeanResidualJson (row : WeakMeanEvidence) : Json :=
     (if row.exactIdentity then some "same-entropy-record" else none)
 
 private def checkWeakMeanEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
-    (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ)) :
+    (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ)) (record : Bool) :
     Except FaceFailure WeakMeanEvidence := do
   unless admissibleQ c.gammaExact data.output[i].get do throw { reason := "infeasible-epo-mean" }
   let (identity, residual) := weakMeanBranch data exactWeights i budget
-  let checked ← checkNonpositive residual
+  let checked ← checkNonpositive residual record
   return ⟨checked.precision, checked.box, identity⟩
 
-private theorem checkWeakMeanEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+private theorem checkWeakMeanEvidence_sound {record : Bool} {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (i : Fin c.mesh.cells)
     (valid : ∀ j : Fin c.mesh.cells, admissibleQ c.gammaExact data.input[j].get = true)
     (row : WeakMeanEvidence)
-    (checked : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) =
+    (checked : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) record =
       .ok row) :
     let residual := Multidimensional.physicalEulerEntropy c.gammaExact
       (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
@@ -583,15 +616,15 @@ private theorem checkWeakMeanEvidence_sound {q : Nat} {c : PhysicalConfig} (data
   split at checked
   · rename_i admitted
     let branch := weakMeanBranch data (some weights) i ((weakBudgetCache data dt weights).ceiling i)
-    cases h : checkNonpositive branch.2 with
+    cases h : checkNonpositive branch.2 record with
     | error problem =>
       have : checkNonpositive (weakMeanBranch data (some weights) i
-        ((weakBudgetCache data dt weights).ceiling i)).2 = .error problem := h
+        ((weakBudgetCache data dt weights).ceiling i)).2 record = .error problem := h
       rw [this] at checked
       cases checked
     | ok witness =>
       have : checkNonpositive (weakMeanBranch data (some weights) i
-        ((weakBudgetCache data dt weights).ceiling i)).2 = .ok witness := h
+        ((weakBudgetCache data dt weights).ceiling i)).2 record = .ok witness := h
       rw [this] at checked
       cases checked
       have contained := weakMeanResidualWithEquality_sound data dt weights i valid witness.precision
@@ -612,7 +645,7 @@ private theorem checkWeakMeanEvidence_sound {q : Nat} {c : PhysicalConfig} (data
 def checkWeakMean {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (budget : EntropyCeiling) (i : Fin c.mesh.cells) (exactWeights : Option (Array ℚ) := none) :
     Except FaceFailure (Nat × E1.Interval.Dyadic) := do
-  let evidence ← checkWeakMeanEvidence data budget i exactWeights
+  let evidence ← checkWeakMeanEvidence data budget i exactWeights false
   return (evidence.precision, evidence.box)
 
 /-- Check admissibility and the weak mean inequality before re-reconstructing. -/
@@ -620,6 +653,12 @@ def checkWeakMeans {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (budget : Fin c.mesh.cells → EntropyCeiling) (exactWeights : Option (Array ℚ) := none) :
     Except (Fin c.mesh.cells × FaceFailure) (Values (Nat × E1.Interval.Dyadic) c.mesh.cells) :=
   Vector.ofFnM fun i => (checkWeakMean data (budget i) i exactWeights).mapError (i, ·)
+
+def checkWeakMeansRecorded {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (budget : Fin c.mesh.cells → EntropyCeiling) :
+    Except (Fin c.mesh.cells × FaceFailure) (Values (Nat × E1.Interval.Dyadic) c.mesh.cells) :=
+  Vector.ofFnM fun i => ((checkWeakMeanEvidence data (budget i) i none true).map
+    (fun evidence => (evidence.precision, evidence.box))).mapError (i, ·)
 
 private theorem ofFnM_accepted {ε α : Type} {n : Nat}
     (f : Fin n → Except ε α) (rows : Values α n)
@@ -640,30 +679,35 @@ private theorem ofFnM_accepted {ε α : Type} {n : Nat}
         · simpa using last
         · simpa using ih (fun j : Fin n => f j.castSucc) preceding previous j
 
-def checkWeakSeedEvidenceWithCache {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
-    (dt : ℚ) (weights : Array ℚ) :
+private def weakSeedRow {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (weights : Array ℚ) (cache : WeakBudgetCache c.mesh.cells) (record : Bool)
+    (i : Fin c.mesh.cells) : Except (Fin c.mesh.cells × FaceFailure) WeakMeanEvidence :=
+  (checkWeakMeanEvidence data (cache.ceiling i) i (some weights) record).mapError fun problem =>
+    (i, if record then cache.retainConstructionErrors problem else problem)
+
+private def checkWeakSeedEvidenceWithCacheUsing {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (record : Bool) :
     Except (Fin c.mesh.cells × FaceFailure) (WeakBudgetCache c.mesh.cells × Values WeakMeanEvidence c.mesh.cells) :=
   match (List.finRange c.mesh.cells).find? fun i => !(admissibleQ c.gammaExact data.input[i].get) with
   | some i => .error (i, { reason := "infeasible-epo-input-mean" })
   | none =>
     let cache := weakBudgetCache data dt weights
-    (Vector.ofFnM fun i => (checkWeakMeanEvidence data (cache.ceiling i) i (some weights)).mapError (i, ·))
-      |>.map (cache, ·)
+    (Vector.ofFnM (weakSeedRow data weights cache record)).map (cache, ·)
 
-def checkWeakSeedEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
-    (dt : ℚ) (weights : Array ℚ) :
+private def checkWeakSeedEvidenceUsing {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (record : Bool) :
     Except (Fin c.mesh.cells × FaceFailure) (Values WeakMeanEvidence c.mesh.cells) :=
-  (checkWeakSeedEvidenceWithCache data dt weights).map Prod.snd
+  (checkWeakSeedEvidenceWithCacheUsing data dt weights record).map Prod.snd
 
-theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+private theorem checkWeakSeedEvidenceUsing_sound {record : Bool} {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (rows : Values WeakMeanEvidence c.mesh.cells)
-    (accepted : checkWeakSeedEvidence data dt weights = .ok rows) (i : Fin c.mesh.cells) :
+    (accepted : checkWeakSeedEvidenceUsing data dt weights record = .ok rows) (i : Fin c.mesh.cells) :
     let row := rows[i]
     let residual := Multidimensional.physicalEulerEntropy c.gammaExact
       (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
     admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
       (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) := by
-  unfold checkWeakSeedEvidence checkWeakSeedEvidenceWithCache at accepted
+  unfold checkWeakSeedEvidenceUsing checkWeakSeedEvidenceWithCacheUsing at accepted
   split at accepted
   · cases accepted
   · rename_i valid
@@ -672,8 +716,7 @@ theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakB
       cases h : admissibleQ c.gammaExact data.input[j].get
       · exact False.elim (valid j (congrArg Bool.not h))
       · rfl
-    let compare (j : Fin c.mesh.cells) :=
-      (checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling j) j (some weights)).mapError (j, ·)
+    let compare := weakSeedRow data weights (weakBudgetCache data dt weights) record
     have checked : Vector.ofFnM compare = .ok rows := by
       change ((Vector.ofFnM compare).map (weakBudgetCache data dt weights, ·)).map Prod.snd = .ok rows at accepted
       cases h : Vector.ofFnM compare with
@@ -682,25 +725,25 @@ theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakB
         simp [h, Except.map] at accepted ⊢
         exact accepted
     have result := ofFnM_accepted _ rows checked i
-    dsimp only [compare] at result
-    cases h : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) with
+    dsimp only [compare, weakSeedRow] at result
+    cases h : checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling i) i (some weights) record with
     | error cause => simp [h, Except.mapError] at result
     | ok evidence =>
       simp [h, Except.mapError] at result
       exact checkWeakMeanEvidence_sound data dt weights i admitted rows[i] (h.trans (congrArg Except.ok result))
 
-theorem checkedWeakCache_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+private theorem checkedWeakCacheUsing_sound {record : Bool} {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (cache : WeakBudgetCache c.mesh.cells)
     (rows : Values WeakMeanEvidence c.mesh.cells)
-    (checked : checkWeakSeedEvidenceWithCache data dt weights = .ok (cache, rows))
+    (checked : checkWeakSeedEvidenceWithCacheUsing data dt weights record = .ok (cache, rows))
     (i : Fin c.mesh.cells) :
     (⟨cache.ceiling i, if rows[i].exactIdentity then some data.output[i] else none⟩ :
       InheritedEntropyBudget).Sound c.gammaExact (weakBudgetValue data dt weights i) := by
-  have mapped : checkWeakSeedEvidence data dt weights = .ok rows := by
-    simp [checkWeakSeedEvidence, checked, Except.map]
-  have equality := (checkWeakSeedEvidence_sound data dt weights rows mapped i).2.2.2
+  have mapped : checkWeakSeedEvidenceUsing data dt weights record = .ok rows := by
+    simp [checkWeakSeedEvidenceUsing, checked, Except.map]
+  have equality := (checkWeakSeedEvidenceUsing_sound data dt weights rows mapped i).2.2.2
   have admitted (j : Fin c.mesh.cells) : admissibleQ c.gammaExact data.input[j].get = true := by
-    unfold checkWeakSeedEvidenceWithCache at checked
+    unfold checkWeakSeedEvidenceWithCacheUsing at checked
     split at checked
     · contradiction
     · rename_i valid
@@ -709,11 +752,10 @@ theorem checkedWeakCache_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudget
       · exact False.elim (valid j (congrArg Bool.not h))
       · rfl
   have cache_eq : cache = weakBudgetCache data dt weights := by
-    unfold checkWeakSeedEvidenceWithCache at checked
+    unfold checkWeakSeedEvidenceWithCacheUsing at checked
     split at checked
     · contradiction
-    · cases h : Vector.ofFnM (fun j =>
-        (checkWeakMeanEvidence data ((weakBudgetCache data dt weights).ceiling j) j (some weights)).mapError (j, ·)) with
+    · cases h : Vector.ofFnM (weakSeedRow data weights (weakBudgetCache data dt weights) record) with
       | error _ => simp [h, Except.map] at checked
       | ok _ =>
         simp [h, Except.map] at checked
@@ -726,5 +768,146 @@ theorem checkedWeakCache_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudget
     cases same
     exact (sub_eq_zero.mp result).symm
   · contradiction
+
+private def meanEntropyNodeJson (node : NodalEntropyData) : Json :=
+  Json.mkObj [
+    ("left", exactValues node.left), ("right", exactValues node.right),
+    ("area", toJson #[toString node.area.1, toString node.area.2]),
+    ("coefficient", toJson (toString node.coefficient)), ("weight", toJson (toString node.weight)),
+    ("native", (node.nativeOperands.map fun raw => Json.mkObj [
+      ("left_words", toJson (nativeWords raw.left)), ("right_words", toJson (nativeWords raw.right)),
+      ("coefficient_word", toJson (CaseFile.word raw.coefficient)),
+      ("weight_word", toJson (CaseFile.word raw.weight))]).getD .null)]
+
+private def budgetRungJson (construction : Array (Nat × String)) (rung : Nat × Result) : Json :=
+  let (p, value) := rung
+  let fields := [("precision_bits", toJson p)]
+  match value with
+  | .error problem => Json.mkObj (fields ++ [
+    ("decision", toJson "evaluation-error"), ("interval_error", toJson (reprStr problem)),
+    ("budget_error", toJson ((construction.find? (fun row => row.1 == p)).map Prod.snd))])
+  | .ok box => Json.mkObj (fields ++ [
+    ("decision", toJson (if box.hi ≤ 0 then "nonpositive" else if 0 < box.lo then "positive" else "touches-zero")),
+    ("residual", boundsJson box)])
+
+private def weakIdentityJson {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (site : MeanBudgetSite) (weights : Array ℚ) (cell : Fin c.mesh.cells) : Json :=
+  match site with
+  | .classicLow => Json.mkObj [("status", "not-tested")]
+  | .epoForward =>
+    let mean := data.input[cell]
+    let same := data.output[cell] == mean
+    let count := weights.size == data.samples[cell].size
+    let sampled := weakSampleFactor data weights cell
+    let flux := weakFluxMultiplier data mean cell
+    let first := if !same then some "output-equals-mean"
+      else if !count then some "sample-count"
+      else if sampled != some 1 then some "sample-multiplier"
+      else if flux != some 0 then some "flux-multiplier" else none
+    Json.mkObj [
+      ("status", toJson (if first.isNone then "true" else "false")),
+      ("first_failed", toJson first), ("same_mean", toJson same), ("matching_sample_count", toJson count),
+      ("sample_multiplier", toJson (sampled.map toString)), ("flux_multiplier", toJson (flux.map toString))]
+
+/-- Capture the two weak-mean refusal sites from the same prepared data
+and ordered faces that produced the failed update. -/
+def withWeakMeanRefusal {q : Nat} {c : PhysicalConfig} {E : Type}
+    (data : WeakBudgetData c q) (site : MeanBudgetSite) (dt time : Float) (weights : Array ℚ)
+    (before after : Cells Float c.mesh.cells)
+    (inside : Values (IntegratedFace c.mesh.cells q (InteriorNode E)) c.mesh.inside)
+    (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside)
+    (samples : PhysicalSamples NativeState q) (cell : Fin c.mesh.cells) (problem : FaceFailure) : FaceFailure := Id.run do
+  let admissible := admissibleQ c.gammaExact data.output[cell].get
+  unless !admissible || !problem.evidence.budgetRungs.isEmpty do return problem
+  let fields := [("cell", toJson cell.val), ("dimension", toJson c.dimension),
+    ("all_input_means_admissible", toJson (data.input.toArray.all fun state => admissibleQ c.gammaExact state.get)),
+    ("output_admissible", toJson admissible)]
+  let payload ← if !admissible then pure (Json.mkObj fields) else do
+    let mut incidences := #[]
+    let native := Indexed2D.mesh c.mesh.native c.mesh.nativeTopology
+    let areaWords (area : Area Float) := toJson #[CaseFile.word area.1, CaseFile.word area.2]
+    for face in native.orderedFaces do
+      match face with
+      | .inl f =>
+        let geometry := c.mesh.exact.interior[f]
+        let included := fun incoming => if incoming then geometry.neighbor == cell else geometry.owner == cell
+        for incoming in [false, true] do
+          if included incoming then
+            incidences := incidences.push (Json.mkObj [
+              ("kind", "interior"), ("face", toJson f.val), ("incoming", toJson incoming),
+              ("owner", toJson geometry.owner.val), ("neighbor", toJson geometry.neighbor.val),
+              ("area_words", areaWords inside[f].geometry.area),
+              ("state_transfer_words", toJson (nativeWords inside[f].transfer)),
+              ("entropy_kind", "nodes"), ("entropy_nodes", .arr (data.interior[f].toArray.map meanEntropyNodeJson))])
+      | .inr f =>
+        let (owner, area) := c.mesh.exact.boundary[f]
+        if owner == cell then
+          let nodes := data.exterior[f]
+          let law := if nodes.isSome then "nodes" else if weakDirectIsZero data f then "zero-direct" else "direct"
+          incidences := incidences.push (Json.mkObj [
+            ("kind", "boundary"), ("face", toJson f.val), ("incoming", toJson false),
+            ("owner", toJson owner.val), ("patch", toJson (c.patch f).name),
+            ("regimes", toJson (outside[f].nodes.toArray.map fun node => node.realized.resolved.name)),
+            ("area", toJson #[toString area.1, toString area.2]), ("area_words", areaWords outside[f].geometry.area),
+            ("state_transfer_words", toJson (nativeWords outside[f].transfer)),
+            ("entropy_kind", toJson law), ("entropy_nodes", .arr ((nodes.map (·.toArray)).getD #[] |>.map meanEntropyNodeJson))])
+    let columns := (samples.columns[cell.val]?.map (·.toArray)).getD #[]
+    let rows := (samples.rows[cell.val]?.map (·.toArray)).getD #[]
+    let pointWords := (recordedSampleValues (columns ++ rows)).map nativeWords
+    pure (Json.mkObj (fields ++ [
+      ("gamma", toJson (toString c.gammaExact)), ("dt_word", toJson (CaseFile.word dt)),
+      ("native_volume_word", toJson (CaseFile.word c.mesh.native.volume[cell])),
+      ("exact_volume", toJson (toString c.mesh.exact.volume[cell])),
+      ("input_words", .arr (before.toArray.map fun state => toJson (nativeWords state))),
+      ("output_words", toJson (nativeWords after[cell])),
+      ("sample_words", toJson pointWords), ("sample_weights", toJson (weights.map toString)),
+      ("identity", weakIdentityJson data site weights cell),
+      ("incidences", .arr incidences),
+      ("rungs", .arr (problem.evidence.budgetRungs.map (budgetRungJson problem.evidence.budgetConstructionErrors)))]))
+  let timed := problem.atTime time
+  return { timed with evidence := { timed.evidence with meanBudget := some ⟨site, payload⟩ } }
+
+def checkWeakSeedEvidenceWithCache {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) :
+    Except (Fin c.mesh.cells × FaceFailure) (WeakBudgetCache c.mesh.cells × Values WeakMeanEvidence c.mesh.cells) :=
+  checkWeakSeedEvidenceWithCacheUsing data dt weights false
+
+def checkWeakSeedEvidence {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) :
+    Except (Fin c.mesh.cells × FaceFailure) (Values WeakMeanEvidence c.mesh.cells) :=
+  checkWeakSeedEvidenceUsing data dt weights false
+
+theorem checkWeakSeedEvidence_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (rows : Values WeakMeanEvidence c.mesh.cells)
+    (accepted : checkWeakSeedEvidence data dt weights = .ok rows) (i : Fin c.mesh.cells) :
+    let row := rows[i]
+    let residual := Multidimensional.physicalEulerEntropy c.gammaExact
+      (EulerFace.castState data.output[i].get) - weakBudgetValue data dt weights i
+    admissibleQ c.gammaExact data.output[i].get = true ∧ row.box.hi ≤ 0 ∧ row.box.Contains residual ∧
+      (row.exactIdentity = true → data.exactMeanEquality weights i = true ∧ residual = 0) :=
+  checkWeakSeedEvidenceUsing_sound data dt weights rows accepted i
+
+theorem checkedWeakCache_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (cache : WeakBudgetCache c.mesh.cells)
+    (rows : Values WeakMeanEvidence c.mesh.cells)
+    (checked : checkWeakSeedEvidenceWithCache data dt weights = .ok (cache, rows))
+    (i : Fin c.mesh.cells) :
+    (⟨cache.ceiling i, if rows[i].exactIdentity then some data.output[i] else none⟩ :
+      InheritedEntropyBudget).Sound c.gammaExact (weakBudgetValue data dt weights i) :=
+  checkedWeakCacheUsing_sound data dt weights cache rows checked i
+
+def checkWeakSeedEvidenceWithCacheRecorded {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) :
+    Except (Fin c.mesh.cells × FaceFailure) (WeakBudgetCache c.mesh.cells × Values WeakMeanEvidence c.mesh.cells) :=
+  checkWeakSeedEvidenceWithCacheUsing data dt weights true
+
+theorem checkedWeakCacheRecorded_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
+    (dt : ℚ) (weights : Array ℚ) (cache : WeakBudgetCache c.mesh.cells)
+    (rows : Values WeakMeanEvidence c.mesh.cells)
+    (checked : checkWeakSeedEvidenceWithCacheRecorded data dt weights = .ok (cache, rows))
+    (i : Fin c.mesh.cells) :
+    (⟨cache.ceiling i, if rows[i].exactIdentity then some data.output[i] else none⟩ :
+      InheritedEntropyBudget).Sound c.gammaExact (weakBudgetValue data dt weights i) :=
+  checkedWeakCacheUsing_sound data dt weights cache rows checked i
 
 end CFDLean.Exec.FV.Contracts.EulerHO

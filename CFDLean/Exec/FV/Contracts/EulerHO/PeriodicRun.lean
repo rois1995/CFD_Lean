@@ -53,7 +53,7 @@ private def periodicGeometric {n : Nat} (widths : Values Float n)
   if side.2 then r else l
 
 private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeIntegrator)
-    (schedule : Schedule) (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) :
+    (schedule : Schedule) (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) (recordMeanRefusal : Bool) :
     Except PhysicalRunFailure StageRun := do
   let c ← (CaseFile.decode input.compress).mapError refusal
   let .euler gamma := c.model | throw (refusal "f9-euler-required")
@@ -80,6 +80,7 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
   match scheme.reconstruction with
   | .firstOrder =>
     runScheduled requested sites (pure ∘ liftFirstSamples 1) integratePoint false reference
+      (recordMeanRefusal := recordMeanRefusal)
   | .muscl name =>
     let reconstruction : ScalarReconstruction (Periodic1D.mesh widths.get (1 : Float)) ←
       if name == "barth-jespersen" then pure (periodicGeometric widths) else do
@@ -90,6 +91,7 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
       return periodicLineSamples widths reconstruction false states
     runScheduled requested sites lift integratePoint false reference
       (some (periodicLineRange config.gammaExact config.mesh.exact.volume false))
+      (recordMeanRefusal := recordMeanRefusal)
   | .weno epsilon =>
     unless 5 ≤ c.cells do throw (refusal "insufficient-periodic-weno-cells")
     let lift (u : Cells Float config.mesh.cells) := do
@@ -97,10 +99,12 @@ private def periodicLine (input : Json) (scheme : Scheme) (method : FV1D.TimeInt
       return periodicLineSamples widths (Periodic1D.wenoJS5 epsilon) true states
     runScheduled requested sites lift integratePoint true reference
       (some (periodicLineRange config.gammaExact config.mesh.exact.volume true))
+      (recordMeanRefusal := recordMeanRefusal)
 
 private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json) (scheme : Scheme)
     (method : FV1D.TimeIntegrator) (schedule : Schedule) (integrateGauss : FaceIntegration 3)
-    (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) : Except PhysicalRunFailure StageRun := do
+    (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool)
+    (recordMeanRefusal : Bool) : Except PhysicalRunFailure StageRun := do
   let (root, version) ← (CaseFile.Planar.caseHeader input.compress).mapError refusal
   unless version == 2 do throw (refusal "f9-planar-schema")
   let c ← (read root).mapError refusal
@@ -128,6 +132,7 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
   | .firstOrder =>
     let sites ← (periodicTensorSites config.mesh native.grid midpointRule).mapError refusal
     runScheduled requested sites (pure ∘ liftFirstSamples 2) integratePoint false reference
+      (recordMeanRefusal := recordMeanRefusal)
   | .muscl name =>
     let lift : ScalarReconstruction (Indexed2D.mesh native.grid.mesh topology) ←
       if name == "barth-jespersen" then
@@ -142,6 +147,7 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
       let states ← Multidimensional.NativeReplay.fitSize (c.cells*c.cells) u.toArray
       return periodicTensorMusclSamples native.grid topology lift states
     runScheduled requested sites reconstruct integratePoint false reference (some (range false))
+      (recordMeanRefusal := recordMeanRefusal)
   | .weno epsilon =>
     unless 5 ≤ c.cells do throw (refusal "insufficient-periodic-weno-cells")
     let sites ← (periodicTensorSites config.mesh native.grid gaussRule).mapError refusal
@@ -149,9 +155,10 @@ private def periodicPlane (read : Obj → D CaseFile.Planar.Case) (input : Json)
       let states ← Multidimensional.NativeReplay.fitSize (c.cells*c.cells) u.toArray
       return periodicTensorWenoSamples native.grid epsilon states
     runScheduled requested sites lift integrateGauss true reference (some (range true))
+      (recordMeanRefusal := recordMeanRefusal)
 
 def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) (json : Json)
-    (integrateGauss : FaceIntegration 3) (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) :
+    (integrateGauss : FaceIntegration 3) (profile : StageProfile) (expansion : Option Nat) (expandAll : Bool) (recordMeanRefusal : Bool := false) :
     Except PhysicalRunFailure StageRun := do
   let root ← (CaseFile.obj "$" json ["schema_version", "description", "constants", "model", "mesh",
     "initial_condition", "exact_solution", "scheme", "time", "evidence"]).mapError refusal
@@ -165,8 +172,8 @@ def runPeriodic (readPlanar : Obj → D CaseFile.Planar.Case) (dimension : Nat) 
     | .muscl "barth-jespersen" => true
     | _ => false)
   let input ← (inputJson root method schedule geometricLine).mapError refusal
-  let result ← if dimension == 1 then periodicLine input scheme method schedule profile expansion expandAll
-    else periodicPlane readPlanar input scheme method schedule integrateGauss profile expansion expandAll
+  let result ← if dimension == 1 then periodicLine input scheme method schedule profile expansion expandAll recordMeanRefusal
+    else periodicPlane readPlanar input scheme method schedule integrateGauss profile expansion expandAll recordMeanRefusal
   return { result with body := result.body.setObjVal! "boundary_mode" (toJson "periodic") }
 
 end CFDLean.Exec.FV.Contracts.EulerHO

@@ -34,8 +34,8 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
     (sites : PhysicalSites c.mesh q) (lobatto : Bool) (policy : Option EulerFace.SpeedPolicy)
     (dt : Float) (previous : EpoLedger c.mesh.cells) (stage : NativeForward c.mesh
       (IntegratedFace c.mesh.cells q (InteriorNode (Option PhysicalSpeedSelection)))
-      (IntegratedFace c.mesh.cells q (BoundaryNode (Option PhysicalSpeedSelection))) (RadialSelection (q := q))) :
-    Except StageFailure (EpoLedger c.mesh.cells) := do
+      (IntegratedFace c.mesh.cells q (BoundaryNode (Option PhysicalSpeedSelection))) (RadialSelection (q := q)))
+    (recordMeanRefusal : Bool := false) : Except StageFailure (EpoLedger c.mesh.cells) := do
   let fail (problem : FaceFailure) : StageFailure := ⟨problem, stage.label, none, false⟩
   let step ← (exactWord dt).mapError fail
   let model := CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma)
@@ -44,9 +44,15 @@ def advanceEpoLedger {q : Nat} (c : PhysicalConfig) (weights : Array ℚ)
     stage.prepared.applied stage.inside stage.outside step speedPolicy).mapError fun (cell, problem) =>
       ⟨problem.atTime stage.time, stage.label, cell, false⟩
   let data ← (prepareWeakBudget c stage.input stage.output stage.inside stage.outside
-    stage.prepared.applied).mapError fail
-  let (cache, accepted) ← (checkWeakSeedEvidenceWithCache data step weights).mapError fun (cell, problem) =>
-    ⟨problem, stage.label, some cell.val, false⟩
+    stage.prepared.applied (record := recordMeanRefusal)).mapError fail
+  let checked := if recordMeanRefusal then checkWeakSeedEvidenceWithCacheRecorded data step weights
+    else checkWeakSeedEvidenceWithCache data step weights
+  let (cache, accepted) ← checked.mapError fun (cell, problem) =>
+    let detailed := if recordMeanRefusal then
+      withWeakMeanRefusal data .epoForward dt stage.time weights stage.input stage.output
+        stage.inside stage.outside stage.prepared.applied cell problem
+      else problem
+    ⟨detailed, stage.label, some cell.val, false⟩
   let rows := (guard.zip accepted.toArray).map fun (cell, evidence) =>
     let occurrences := cell.occurrences.map fun row =>
       Json.mkObj [("node", toJson row.node.val), ("weight", toJson (toString row.multiplier)),

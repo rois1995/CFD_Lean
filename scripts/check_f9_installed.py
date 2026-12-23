@@ -21,6 +21,12 @@ ROWS = ((1, "f9-physical-graded-line"), (2, "f9-physical-graded-sheared"),
         (1, "f9-periodic-line"), (2, "f9-periodic-affine"), (2, "f9-indexed-copy-owner"))
 SPATIAL_FIXTURE = "f9-spatial-smooth-square"
 F8_SELECTOR_ROWS = ((1, "mobile-shock-1d"), (2, "channel-2d-ssprk3"))
+MEAN_BUDGET_FIXTURES = {
+    "17623880996": "f9-mean-budget-epo-uniform",
+    "17622004256": "f9-mean-budget-epo-graded",
+    "17624343179": "f9-mean-budget-blend-greedy",
+    "17626201795": "f9-mean-budget-blend-endpoints",
+}
 TOL = 2 ** -40
 
 
@@ -78,8 +84,18 @@ def check_samples(stage, means):
     assert len(stage["sample_observations"]) == len(means)
 
 
+MEAN_BUDGET_REFUSAL_KIND = "f9-mean-budget-refusal-evidence-v1"
+REFUSAL_KINDS = frozenset({"f9-refusal-evidence-v1", MEAN_BUDGET_REFUSAL_KIND})
+
+
+def require_trajectory(report):
+    if report.get("kind") in REFUSAL_KINDS:
+        raise ValueError("refusal evidence cannot supply selector credit")
+    return report
+
+
 def inspect(report, case, case_file, binary):
-    result = report["run"]
+    result = require_trajectory(report)["run"]
     assert report["trace_sha256"] == hashlib.sha256(canonical(result)).hexdigest()
     assert result["case_sha256"] == digest_path(case_file)
     assert result["executable_sha256"] == digest_path(binary)
@@ -237,6 +253,7 @@ def stage(destination, binaries):
     fixtures = {path.stem: path for path in (ROOT / "cases" / "f9").glob("*.json")}
     expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None} | {SPATIAL_FIXTURE}
     expected.update(causal_case_pins())
+    expected.update(MEAN_BUDGET_FIXTURES.values())
     if set(fixtures) != expected:
         raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
     for path in fixtures.values():

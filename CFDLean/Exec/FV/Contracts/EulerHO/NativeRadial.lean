@@ -62,14 +62,29 @@ structure Nonpositive (residual : EntropyCeiling) where
   binding : (residual.evaluate precision).result = .ok box
   nonpositive : box.hi ≤ 0
 
-def checkNonpositive (residual : EntropyCeiling) : Except FaceFailure (Nonpositive residual) := do
+private def checkNonpositiveWithRungs (residual : EntropyCeiling) (record : Bool) :
+    Except (FaceFailure × Array (Nat × Result)) (Nonpositive residual) := do
+  let mut visited : Array (Nat × Result) := #[]
   for p in [160, 320, 640, 1024] do
     match hb : (residual.evaluate p).result with
-    | .error _ => pure ()
+    | .error problem =>
+      if record then visited := visited.push (p, .error problem)
     | .ok box =>
       if h : box.hi ≤ 0 then return ⟨p, box, hb, h⟩
-      else if 0 < box.lo then throw { reason := "entropy-budget-exceeded" }
-  throw { reason := "interval-inconclusive-entropy-budget" }
+      else
+        if record then visited := visited.push (p, .ok box)
+        if 0 < box.lo then throw ({ reason := "entropy-budget-exceeded" }, visited)
+  throw ({ reason := "interval-inconclusive-entropy-budget" }, visited)
+
+def checkNonpositive (residual : EntropyCeiling) (record : Bool := false) :
+    Except FaceFailure (Nonpositive residual) :=
+  (checkNonpositiveWithRungs residual record).mapError fun (problem, visited) =>
+    { problem with evidence := { problem.evidence with budgetRungs := visited } }
+
+theorem checkNonpositive_reason_projection (residual : EntropyCeiling) (record : Bool) :
+    (checkNonpositive residual record).mapError (·.reason) =
+      (checkNonpositiveWithRungs residual record).mapError (fun failure => failure.1.reason) := by
+  cases h : checkNonpositiveWithRungs residual record <;> simp [checkNonpositive, h, Except.mapError]
 
 theorem Nonpositive.sound {residual : EntropyCeiling} {value : ℝ} (checked : Nonpositive residual)
     (encloses : ∀ p, (residual.evaluate p).Fits value) : value ≤ 0 := by

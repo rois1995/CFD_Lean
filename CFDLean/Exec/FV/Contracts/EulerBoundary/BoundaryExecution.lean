@@ -23,12 +23,24 @@ inductive RefusalPass where
   | low
   deriving Repr
 
+inductive MeanBudgetSite where
+  | epoForward
+  | classicLow
+  deriving Repr
+
+structure MeanBudgetRefusal where
+  site : MeanBudgetSite
+  operands : Lean.Json
+
 structure RefusalEvidence where
   pair : Option Lean.Json := none
   site : Option RefusalSite := none
   pass : Option RefusalPass := none
   branch : Option String := none
   timeWord : Option String := none
+  budgetRungs : Array (Nat × E1.Interval.Result) := #[]
+  budgetConstructionErrors : Array (Nat × String) := #[]
+  meanBudget : Option MeanBudgetRefusal := none
 
 instance : Repr RefusalEvidence where
   reprPrec data _ := repr (data.pair.map Lean.Json.compress, data.site, data.pass, data.branch, data.timeWord)

@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 from check_f8_installed import indexed_mesh
-from check_f9_installed import SPATIAL_FIXTURE, canonical
+from check_f9_installed import SPATIAL_FIXTURE, canonical, require_trajectory
 from f9_smooth_contact import make_case
 
 
@@ -108,7 +108,7 @@ def check_install(install, target):
             assert receipt["status"] == "complete"
             assert receipt["kind"] == cfg["evidence"]["kind"]
             assert invoke(binary, target, case, "--f9-verify", output)["status"] == "verified"
-            report = json.loads((output / "f9-trace.json").read_bytes())["run"]
+            report = require_trajectory(json.loads((output / "f9-trace.json").read_bytes()))["run"]
             del report["case_sha256"]
             variants.append(report)
         assert variants[0] == variants[1], order
@@ -145,7 +145,7 @@ def check_install(install, target):
     invoke(binary, target, changed_case, "--f9-verify", study_trace, status=2, reason="case-mismatch")
 
     trace = study_trace / "f9-trace.json"
-    original = json.loads(trace.read_bytes())
+    original = require_trajectory(json.loads(trace.read_bytes()))
     for name in ("identity", "transfer"):
         changed = copy.deepcopy(original)
         if name == "identity":
