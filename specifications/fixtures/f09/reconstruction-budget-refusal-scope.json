@@ -1,0 +1,38 @@
+{
+  "affine_by_profile": {
+    "f9-spatial-v1": 5120,
+    "f9-stage-compact-v1": 69120,
+    "f9-stage-v1": 69120
+  },
+  "affine_selector_count": 143360,
+  "affine_selector_list_sha256": "ba3bc89b2748197023e35881b8240f67cdd42fecf94b881b1abe8b65d365c13b",
+  "base_by_geometry": {
+    "bounded-1d": 6144,
+    "bounded-1d-graded": 6144,
+    "indexed-copy-owner-rectangular": 768,
+    "indexed-copy-owner-sheared": 768,
+    "indexed-rectangular": 6400,
+    "indexed-sheared": 6400,
+    "periodic-cartesian": 768,
+    "periodic-line": 768,
+    "periodic-line-equal-widths": 768,
+    "periodic-line-graded": 768,
+    "periodic-sheared": 768
+  },
+  "base_by_profile": {
+    "f9-spatial-v1": 512,
+    "f9-stage-compact-v1": 14976,
+    "f9-stage-v1": 14976
+  },
+  "base_selector_count": 30464,
+  "base_selector_list_sha256": "71ec4ff4982ee9b59df77e5b54e3f6ba7e10e97667825a1642696c13cc94b366",
+  "earlier_head_with_same_census": "0f3af3002c65599b2bf09f0479a28d5e6c03ad1b",
+  "head": "f902b8c67dd26e44f62ed69500cdebb82d5a00b8",
+  "limitation": "Compiled applicability, before run conditions determining whether a terminal cell comparison is reached. Base, affine and producer expansions are distinct; counts are not simulations or credit.",
+  "one_dimensional_producer_selector_count": 33792,
+  "one_dimensional_producer_selector_list_sha256": "7ef992b833ce5379ad8f60b27c2a850dcec7b137b2604854eaf8d13a6ee4a89b",
+  "producer_by_profile": {
+    "f9-stage-compact-v1": 16896,
+    "f9-stage-v1": 16896
+  }
+}
