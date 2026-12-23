@@ -138,9 +138,22 @@ Retain A15's pair-only bytes. The mean sidecar uses JSON kind
 preserving `refusal_evidence_sha256` for exactly the same payload.
 Reuse atomic publication for both kinds, with the original exit and
 stdout for the rejected case.
-Only produce that variant through the two named callers.
-Mark the actual time with `atTime`, and preserve the diagnostic in
-existing error-prefix and location conversions. Attach the failure
+
+Publication rules for the two pinned terminal observations:
+
+| Site | Baseline B with the flag and a free PATH | Candidate with the flag and a free PATH |
+| --- | --- | --- |
+| EPO forward mean | No file. This failure does not reach the existing reporter with a stage time. | One mean-kind file at PATH with the actual FE time. No v1 file is emitted from this added timestamp. |
+| Classic low mean | One A15 v1 file at PATH with `pair:null`, since `prepareNativeForward` carries the stage time. | The mean-kind file replaces that legacy empty-pair envelope at PATH. It does not accompany, replace or alter any existing A15 pair-bearing report. |
+
+Both sites leave PATH absent with the flag absent or on success.
+Unrelated failures retain the baseline publication rules, including
+the original v1 bytes whenever the A15 pair payload is present.
+The shared reporter chooses at most one variant for PATH from the
+typed evidence. It does not emit v1 merely because a mean record
+supplies a time. Mark the actual time with `atTime`, and preserve
+the diagnostic in existing error-prefix and location conversions.
+Attach the failure
 payload from values already computed by the original comparator, with
 no second interval pass or new precision branch. Add an exact accepted source-pin set
 in `EPO_MEAN_SOURCE` for the reviewed candidate after independent
@@ -152,9 +165,15 @@ their input bytes against the SHA-256 values before invocation. Keep
 the original artifact identities in the evidence record. The
 [archive pins](fixtures/f09/mean-budget-archive-pins.json) freeze
 artifacts 17623880996, 17622004256, 17624343179 and 17626201795,
-their group, receipt and archive digests and the trace and batch
-files of both successful controls. Preserve durable copies of all
-four checksum-verified artifacts.
+their group, receipt, canonical manifest-body and archive digests
+and the trace and batch files of both successful controls. The
+historical producer head is
+`7f2d5382fb7daa1a6556d7455899ed67546caacb`, tree
+`fc77e092561d6843704c26bf23c44c21511092bb`; the recorded `fv1d`
+is `0069f08b63714fdc6b41be88276ee2d6a39b0745eed1c26344e609f0c9f6b42d`.
+Preserve durable copies of all four checksum-verified artifacts.
+The historical manifest self-hash is over the canonical compact object
+with the `sha256` field removed, not over the stored file bytes.
 
 The two historical captures preserved only their case inside the
 role archives. The surrounding sealed checkpoint receipts preserve
@@ -183,8 +202,14 @@ Require an independent FREEZE on the exact proposal head before
 implementation. Build and install the implementation candidate in
 isolation. For each frozen input use one native capture with the
 diagnostic flag and one with it absent, as a parity control. The
-positive controls also use the existing native replay. Do not retry
-a terminal or inconclusive acquisition and do not substitute another
+positive controls also use the existing native replay. In addition,
+use one diagnostic-flag invocation on the exact already built B
+installation for each of the two frozen refused inputs, solely to
+check the baseline publication rules in the table. The two B
+invocations have their own binary and input digests. Preserve the
+legacy empty-pair file on the CLASSIC baseline and the observed
+absence of that file on the EPO baseline. Do not retry a terminal
+or inconclusive acquisition and do not substitute another
 scientific input. The first experiment uses the existing 600-second
 per-case command cap, 4 GiB and one Lean thread. Retain all original
 archive bytes and report the two actual stage results and their
@@ -194,10 +219,10 @@ Require parity of the original exit and stdout, and successful trace
 parity with and without the flag on the same installed executable.
 Compare each new refused observation to the parsed historical receipt
 tuple and require exact flag-on versus flag-off stdout parity within the
-new executable. The two successful historical controls also fix the
-numerical words, order and effective paths where the runtime
-assumptions match; compare the two flag routes on the new binary
-including their binary-bound trace digest. Independently check the two
+new executable. The two successful historical controls establish the provenance and
+selection of those inputs. The pass/fail check for successful trace
+parity is the flag-on versus flag-off comparison on the same candidate
+binary, including the complete trace and its binary-bound digest. Independently check the two
 disclosed residuals. Use bound recorded
 outputs and synthetic mutations for cell, time, order, weight, transfer
 word, patch, profile and binary identity. Rehash mutated envelopes
@@ -215,8 +240,9 @@ the same two sites, and exercise the nodal, prescribed and direct-zero
 boundary classifications in the typed projection without new
 scientific inputs. Preserve stage behaviors for callers outside the
 two named sites. The four installed scientific inputs are all 1D
-physical compact captures; the broader guarantee is the shared
-projection and its synthetic dispatch tests.
+physical compact captures. The synthetic checks establish schema and
+dispatch only. They do not establish numerical operand correctness
+for a real 2D, spatial or ordinary-profile run.
 
 A reported classification applies to the actual case and operands.
 The 777 reconstruction-blend refusals, A15 inconclusive outcomes,
