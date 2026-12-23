@@ -52,6 +52,7 @@ def audit_incidence(case, gamma, cell, state, row):
         assert row["patch"] == patch["name"] == case["mesh"]["patches"][face]
         assert area == (2*face - 1, 0) == tuple(map(Q, row["area"]))
         samples = {name: Q(value) for name, value in patch.get("fields", {}).items()}
+        samples.setdefault("vy", Q(0))
         regime, = row["regimes"]
         check_branch(gamma, area, state, patch, samples, regime)
         if regime in ("far-field", "copy-owner"):
