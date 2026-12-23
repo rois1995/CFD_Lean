@@ -269,9 +269,10 @@ writes no diagnostic file. Use `--f9-verify` with the original
 trajectory directory to verify a completed run.
 Use a destination on a filesystem that supports hard links. An occupied
 destination or a write error leaves the existing files intact.
-The archived EPO mean-refusal diagnoses bind the complete historical
-guard-path sources or the exact A15 diagnostic generation. The mean
-budget and acceptance check carry the same data in both generations.
+The archived EPO mean-refusal diagnoses pin six guard-path files.
+The receipt checker accepts the pinned historical set and the exact
+A15 set. The reviewed A15 path passes the same data to the mean budget
+and acceptance check.
 
 ## Reconstruction mean and quadrature
 

@@ -3,7 +3,9 @@
 Freeze the input assignment and evidence requirements for the 24 exact
 originals with a strictly positive face defect in the
 [A15 diagnostic contract](CONTRACTS-FV-EULER-HO-amendment-15.md).
-The proposal base is A15 at 58a8a7bd45e5eaf586715de1089e0aea10feb67b.
+The proposal base is A15 at 26b0d7e46e716679e823296189cca72ae43c5c89.
+Its native sources match the installed diagnostic head
+58a8a7bd45e5eaf586715de1089e0aea10feb67b byte for byte.
 Its [diagnostic PR](https://github.com/rois1995/CFD_Lean/pull/434)
 records the installed review. The 24 positive-defect originals remain
 mandatory negative controls. Up to one preregistered positive input
@@ -57,7 +59,7 @@ The [preregistered manifest](fixtures/f09/a16-affine-endpoints-witnesses.jsonl)
 binds the archived originals, the exact companion, the only proposed
 new input and the complete ordered configuration for each path.
 
-- Inventory: 58a8a7bd45e5eaf586715de1089e0aea10feb67b, enumerate scripts/f9_affine_campaign.py rows_from_keys and declared_selectors, filter the A15 digest map by the independently confirmed positive native defect, compare the complete configuration and evidence bindings against authenticated completed receipts
+- Inventory: 26b0d7e46e716679e823296189cca72ae43c5c89, enumerate scripts/f9_affine_campaign.py rows_from_keys and declared_selectors, filter the A15 digest map by the independently confirmed positive native defect, compare the complete configuration and evidence bindings against authenticated completed receipts
 - Cases: a16-5833, a16-5937, a16-5993, a16-6017, a16-6041, a16-7921, a16-8025, a16-8073, a16-8105, a16-8129, a16-8809, a16-8913, a16-5834, a16-5938, a16-5994, a16-6018, a16-6042, a16-7922, a16-8026, a16-8074, a16-8106, a16-8130, a16-8810, a16-8914, a15-5850, a15-7962, a15-7937, a15-7961
 - Cover: a16-5833 | rectangular.graded.identity.cyclic, weno-js5, na, blend-reconstruction, endpoints, ssprk2, cfl-adaptive-final, f9-stage-v1, pressure | exact original refusal and at most one preregistered positive with independent geometry, stage, transfer, entropy and replay checks
 - Cover: a16-5937 | rectangular.graded.identity.cyclic, weno-js5, na, check, endpoints, ssprk2, cfl-adaptive-final, f9-stage-v1, pressure | exact original refusal and at most one preregistered positive with independent geometry, stage, transfer, entropy and replay checks
@@ -116,7 +118,8 @@ increments are $2/512$ and $7/512$, with density in
 $[1,35/32]$. This controls elementary input differences without
 introducing a new pressure or boundary regime. Static word checking
 confirms these properties and exact equality of every field outside
-the initial word array. No native or reconstructed stage result
+the initial word array. In the even columns the y-profile is the
+old profile plus a constant. No native or reconstructed stage result
 was used to choose the formula or amplitude.
 
 For equal pressure and velocity, exact Euler conservative states
@@ -138,9 +141,22 @@ preserves the contact line at later stages.
 ## Executable crosswalk and pins
 
 Use the compiled fv2d standard F9 stage entry, the existing
-affine selector receipt and the A15 diagnostic option. Bind
-the original refusal to the archived input and signed pair
-enclosure with its actual binary. If a distinct candidate binary
+affine selector receipt and the A15 diagnostic option. In
+scripts/f9_affine_campaign.py add the one optional pinned-case
+adapter to run_case. It must check the case digest and full
+configuration against the manifest and take the companion from
+the existing build. Use the same run_case for both assignments,
+including replay_full_receipt, check_weak_seed_trace,
+high_transfer_branches, check_boundary_sites and variant_selectors
+under their current conditions. A copied runner is outside the
+amendment. The existing affine inventory must check the original
+role and the positive case binding before adding selectors from
+the positive receipt.
+
+Bind the original refusal to the archived input and signed pair
+enclosure with its actual binary. The pinned A15 sidecar links
+each original and its observed pair to the local fv2d digest
+6e72daa3e82184d38ce21ead44293e5f0e66dfa330d227010174b9c65b55d278. If a distinct candidate binary
 must be tested, preserve the original negative expectation and bind
 any necessary new negative receipt to the candidate package. Reuse an
 existing negative only when the exact original bytes, binary,
