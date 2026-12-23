@@ -1,23 +1,6 @@
 name: F6 installed native matrix
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**', 'proposal/**']
-    paths:
-      - '.github/workflows/f6-installed-matrix.yml'
-      - '.github/actions/native-dependency-cache/action.yml'
-      - 'benchmarks/ReviewCases/f6_*.py'
-      - '!benchmarks/ReviewCases/f6_qualified_capture.py'
-      - 'CFDLean/Exec/FV/Contracts/LongHorizon/**'
-      - 'CFDLean/Verification/F6*.lean'
-      - 'Challenges/F6*'
-      - 'specifications/CONTRACTS-FV-LONG-HORIZON-*.json'
-      - 'specifications/fixtures/f06/**'
-      - 'FV1DUnifiedDriver.lean'
-      - 'FVMain.lean'
-      - 'FV2Main.lean'
-      - 'F6ReplayMain.lean'
-      - 'lakefile.toml'
   workflow_dispatch:
   workflow_call:
 
@@ -47,8 +30,7 @@ jobs:
       - id: matrix
         name: Validate installed coverage and generate the job matrix
         run: |
-          echo "short=$(python3 benchmarks/ReviewCases/f6_matrix.py --identify short)" >> "$GITHUB_OUTPUT"
-          echo "campaign=$(python3 benchmarks/ReviewCases/f6_matrix.py --identify campaign)" >> "$GITHUB_OUTPUT"
+          /usr/bin/python3 .github/scripts/ci_plan.py f6 >> "$GITHUB_OUTPUT"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           auto-config: false
@@ -85,15 +67,15 @@ jobs:
           if-no-files-found: error
 
   installed:
-    name: Installed F6 / ${{ matrix.row }}
+    name: Installed F6 / ${{ strategy.job-index }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        row: ${{ fromJSON(needs.build.outputs.short) }}
+        rows: ${{ fromJSON(needs.build.outputs.short) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -102,30 +84,27 @@ jobs:
         with:
           name: f6-build-test-only
           path: ${{ runner.temp }}
-      - name: Run isolated installed row
+      - name: Execute isolated installed rows
         env:
-          ROW: ${{ matrix.row }}
-        run: |
-          (cd "$RUNNER_TEMP" && sha256sum -c f6-installed.tar.sha256 && tar -xf f6-installed.tar)
-          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f6-installed/revision.txt")"
-          python3 benchmarks/ReviewCases/f6_matrix.py --row "$ROW" --install "$RUNNER_TEMP/f6-installed" --evidence "$RUNNER_TEMP/receipt"
+          ROWS: ${{ matrix.rows }}
+        run: python3 .github/scripts/ci_batch.py f6
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: f6-receipt-${{ matrix.row }}
-          path: ${{ runner.temp }}/receipt
+          name: f6-receipt-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/receipts
           if-no-files-found: warn
 
   campaign:
-    name: F6 long horizon / ${{ matrix.row }}
+    name: F6 long horizon / ${{ strategy.job-index }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        row: ${{ fromJSON(needs.build.outputs.campaign) }}
+        rows: ${{ fromJSON(needs.build.outputs.campaign) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -134,18 +113,15 @@ jobs:
         with:
           name: f6-build-test-only
           path: ${{ runner.temp }}
-      - name: Run the frozen long-horizon case
+      - name: Execute isolated installed rows
         env:
-          ROW: ${{ matrix.row }}
-        run: |
-          (cd "$RUNNER_TEMP" && sha256sum -c f6-installed.tar.sha256 && tar -xf f6-installed.tar)
-          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f6-installed/revision.txt")"
-          python3 benchmarks/ReviewCases/f6_matrix.py --row "$ROW" --install "$RUNNER_TEMP/f6-installed" --evidence "$RUNNER_TEMP/receipt"
+          ROWS: ${{ matrix.rows }}
+        run: python3 .github/scripts/ci_batch.py f6
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: f6-receipt-${{ matrix.row }}
-          path: ${{ runner.temp }}/receipt
+          name: f6-receipt-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/receipts
           if-no-files-found: warn
 
   coverage:

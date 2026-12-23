@@ -100,6 +100,12 @@ may receive editorial maintenance. Changes to frozen scope still require a new a
 Integration CI also checks for a non-empty `principles` list on each new result-map entry.
 It checks declared sets only. The reviewer must independently verify completeness and applicability.
 
+Follow the [CI cost and coverage rule](roadmap/PRINCIPLES.md#ci-cost-and-coverage). New proposals
+and amendments must include the template's CI budget section. Existing records keep their historical
+format until they adopt a budget. A change to a frozen plan requires an amendment. The proposal check
+validates the declared records, not cost estimates or runtime enforcement. For work outside a milestone
+record the same analysis in the PR before expanding CI.
+
 Before recording any independent freeze, the reviewer must complete these checklist items in the freeze record.
 
 - [ ] Principles compliance checked against the exact proposal head. The proposal identifies the layers and
@@ -107,6 +113,9 @@ Before recording any independent freeze, the reviewer must complete these checkl
 - [ ] Record the independent inventory query, base revision, differences from the proposal and disposition
   of each exclusion. Check both new producers and new consumers. At acceptance repeat on the candidate
   and link the actual dispatch, proof obligations and test results for each compatible row.
+- [ ] Recompute the planned matrix size and check the cost basis, reuse conditions, independent audit
+  and per-event limits. At acceptance compare actual totals and evidence to the frozen plan. Test an
+  omitted obligation and an over-budget plan before accepting an expanded matrix.
 - [ ] Every new model is a capability instance and every new mesh is a mesh instance. Check for per-model,
   per-mesh or per-dimension copies of any generic limiter, reconstruction, lift, transfer, residual/scatter or
   time layer. Check combinations of flux, boundary, limiter, reconstruction and backend as well.
@@ -146,6 +155,21 @@ is covered by [evidence/SHA256SUMS](evidence/SHA256SUMS), regenerate the manifes
 For `develop` PRs that only add or edit ordinary Markdown in `docs/`, `roadmap/`, `AGENTS.md`, `ARCHITECTURE.md`,
 `CONTRIBUTING.md`, or `TODO.md`, Integration CI runs the link, anchor, whitespace, and checksum checks without building
 Lean. Other changes use the active integration profile. Release PRs use the full release gate.
+
+### Installed contract planning
+
+Use `python3 .github/scripts/ci_plan.py Candidate --base origin/develop` on a clean committed
+candidate. For uncommitted changes supply paths instead of `--base`. Use Component for a
+stacked change, Push for the develop cache and documentation, Release for the full gate.
+Run `python3 -m unittest discover -s .github/scripts` with Python 3.10+ and Ruby.
+The [frozen plan](specifications/Modular-CI-proposal.md) gives the ceilings and measurement
+method. The [PR planner](.github/workflows/installed.yml) selects whole installed contracts,
+follows local Python imports and includes both drivers' Lean dependencies conservatively.
+Each reusable build rechecks the budget and the native inventory before emitting any batch.
+Check external workflow costs separately. The installed operation counters cover planned
+row commands and supplemental controls. Compare actual receipts and all other job logs before
+making any claim about total solver work. Always preserve separate comparator results.
+Never use a branch name or a prior success to transfer a scientific result.
 
 ### CI first
 

@@ -1,22 +1,6 @@
 name: F8 installed Euler boundary matrix
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**', 'proposal/**']
-    paths:
-      - '.github/workflows/f8-installed-matrix.yml'
-      - 'scripts/check_f8_installed.py'
-      - 'scripts/F8ReportLimit.lean'
-      - 'benchmarks/ReviewCases/f7_matrix.py'
-      - 'CFDLean/Exec/FV/Contracts/EulerBoundary/**'
-      - 'CFDLean/Exec/E1/LogInterval.lean'
-      - 'CFDLean/Physics/Euler/Thermodynamics.lean'
-      - 'CFDLean/Verification/F8*.lean'
-      - 'Challenges/F8*'
-      - 'specifications/CONTRACTS-FV-EULER-BOUNDARY-*.json'
-      - 'CaseFile/Indexed.lean'
-      - 'FVMain.lean'
-      - 'FV2Main.lean'
   workflow_dispatch:
   workflow_call:
 
@@ -45,7 +29,7 @@ jobs:
       - id: matrix
         name: Bind the installed rows and comparison base
         run: |
-          echo "rows=$(python3 scripts/check_f8_installed.py --identify)" >> "$GITHUB_OUTPUT"
+          /usr/bin/python3 .github/scripts/ci_plan.py f8 >> "$GITHUB_OUTPUT"
           echo "base=$(jq -er .baseline specifications/CONTRACTS-FV-EULER-BOUNDARY-matrix.json)" >> "$GITHUB_OUTPUT"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -131,15 +115,15 @@ jobs:
           if-no-files-found: warn
 
   installed:
-    name: Installed F8 / ${{ matrix.row }}
+    name: Installed F8 / ${{ strategy.job-index }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        row: ${{ fromJSON(needs.build.outputs.rows) }}
+        rows: ${{ fromJSON(needs.build.outputs.rows) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -148,20 +132,15 @@ jobs:
         with:
           name: f8-install-test-only
           path: ${{ runner.temp }}
-      - name: Run isolated installed row
+      - name: Execute isolated installed rows
         env:
-          ROW: ${{ matrix.row }}
-        run: |
-          (cd "$RUNNER_TEMP" && sha256sum -c f8-product.tar.sha256 && tar -xf f8-product.tar)
-          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f8-product/revision.txt")"
-          sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
-            sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f8_installed.py --row "$ROW" --install "$RUNNER_TEMP/f8-product" \
-            --baseline-binaries "$RUNNER_TEMP/f8-product/baseline" --evidence "$RUNNER_TEMP/f8-receipt"
+          ROWS: ${{ matrix.rows }}
+        run: python3 .github/scripts/ci_batch.py f8
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: f8-receipt-${{ matrix.row }}
-          path: ${{ runner.temp }}/f8-receipt
+          name: f8-receipt-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/receipts
           if-no-files-found: warn
 
   compare:
@@ -180,7 +159,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/f8-checks"
           for entry in "$RUNNER_TEMP"/f8-evidence/f8-receipt-*; do
-            mv "$entry"/* "$RUNNER_TEMP/f8-checks/"
+            mv "$entry"/*/ "$RUNNER_TEMP/f8-checks/"
           done
           python3 scripts/check_f8_installed.py --compare --evidence "$RUNNER_TEMP/f8-checks"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
