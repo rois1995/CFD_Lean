@@ -210,7 +210,10 @@ def audit_operands(case, refusal, observation):
 
 def diagnose(case_path, binary, sidecar, artifact):
     raw = json.loads(sidecar.read_bytes())
+    assert set(raw) == {"kind", "schema_version", "guarantee", "refusal_evidence", "refusal_evidence_sha256"}
     payload = raw["refusal_evidence"]
+    assert set(payload) == {"profile", "case_sha256", "executable_sha256", "time_word", "refusal", "site",
+                            "pass", "branch", "pair", "mean_budget"}
     frozen = json.loads(PIN_FILE.read_bytes())[artifact]
     assert raw["kind"] == MEAN_BUDGET_REFUSAL_KIND and raw["schema_version"] == 1 and raw["guarantee"] is False
     assert sha256(canonical(payload)).hexdigest() == raw["refusal_evidence_sha256"]

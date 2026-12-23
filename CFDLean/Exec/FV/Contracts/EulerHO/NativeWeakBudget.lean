@@ -809,6 +809,10 @@ private def weakIdentityJson {q : Nat} {c : PhysicalConfig} (data : WeakBudgetDa
       ("first_failed", toJson first), ("same_mean", toJson same), ("matching_sample_count", toJson count),
       ("sample_multiplier", toJson (sampled.map toString)), ("flux_multiplier", toJson (flux.map toString))]
 
+def weakMeanDecisionRecorded (problem : FaceFailure) (outputAdmissible : Bool) : Bool :=
+  if outputAdmissible then !problem.evidence.budgetRungs.isEmpty
+  else problem.reason == "infeasible-epo-mean"
+
 /-- Capture the two weak-mean refusal sites from the same prepared data
 and ordered faces that produced the failed update. -/
 def withWeakMeanRefusal {q : Nat} {c : PhysicalConfig} {E : Type}
@@ -818,7 +822,7 @@ def withWeakMeanRefusal {q : Nat} {c : PhysicalConfig} {E : Type}
     (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside)
     (samples : PhysicalSamples NativeState q) (cell : Fin c.mesh.cells) (problem : FaceFailure) : FaceFailure := Id.run do
   let admissible := admissibleQ c.gammaExact data.output[cell].get
-  unless !admissible || !problem.evidence.budgetRungs.isEmpty do return problem
+  unless weakMeanDecisionRecorded problem admissible do return problem
   let fields := [("cell", toJson cell.val), ("dimension", toJson c.dimension),
     ("all_input_means_admissible", toJson (data.input.toArray.all fun state => admissibleQ c.gammaExact state.get)),
     ("output_admissible", toJson admissible)]

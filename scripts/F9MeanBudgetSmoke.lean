@@ -47,6 +47,29 @@ def main : IO Unit := do
   let profiles : List (Nat × StageProfile) :=
     [(1,.stage), (1,.compact), (2,.stage), (2,.compact), (2,.spatial)]
   let sites : List (MeanBudgetSite × String) := [(.epoForward,"epo-forward"), (.classicLow,"classic-low")]
+  let initial ← IO.ofExcept (Json.parse (← IO.FS.readFile "cases/f9/f9-physical-graded-line.json")
+    |>.mapError IO.userError)
+  let config ← IO.ofExcept (decodePhysicalStage 1 initial |>.mapError IO.userError)
+  let zero := #v[(0 : ℚ), 0, 0, 0]
+  let node : NodalEntropyData := ⟨(1, 0), 1, 1, zero, zero, none⟩
+  let data : WeakBudgetData config.config 1 := {
+    input := Vector.replicate _ zero
+    output := Vector.replicate _ zero
+    samples := Vector.replicate _ #[]
+    interior := Vector.replicate _ #v[node]
+    exterior := Vector.replicate _ none
+    insideTransfer := Vector.replicate _ zero
+    outsideTransfer := Vector.replicate _ zero }
+  let .error (cell, inputRefusal) := checkWeakSeedEvidenceWithCacheRecorded data 1 #[1]
+    | throw (IO.userError "the invalid input mean passed the EPO precheck")
+  let outputAdmitted := admissibleQ config.config.gammaExact data.output[cell].get
+  require (!outputAdmitted && !weakMeanDecisionRecorded inputRefusal outputAdmitted)
+    "the input precheck was mistaken for a recorded mean decision"
+  let unrecordedPrecheck : PhysicalRunFailure := ⟨0, ⟨inputRefusal, 0, some cell.val, false⟩⟩
+  require (F9Driver.refusalReport .compact unrecordedPrecheck "case" "binary" |>.isNone)
+    "the input precheck produced a diagnostic"
+  require (weakMeanDecisionRecorded { reason := "infeasible-epo-mean" } outputAdmitted)
+    "the output admissibility refusal lost its typed diagnostic"
   let base : PhysicalRunFailure := ⟨0, ⟨{ reason := "entropy-budget-exceeded" }, 0, some 1, false⟩⟩
   for (dimension, profile) in profiles do
     require (F9Driver.refusalReport profile base "case" "binary" |>.isNone) "missing time published"
