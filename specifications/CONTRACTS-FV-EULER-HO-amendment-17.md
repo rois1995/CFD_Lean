@@ -42,7 +42,10 @@ scientific threshold or release interface changes are proposed.
 - Cover: map-graded-compact | same native graded map and checked full expansion | reject changed grading, preserve geometry and branch receipts for both roles
 - Exclude: incompatible-activity-contract | A8 activity roles concern bounded physical Euler lines using limited MUSCL reconstruction-budget blending and one FE visit | reject out-of-cohort role claims and retain all other F9 witness assignments including periodic, affine, first-order, other integrators and spatial-only controls
 
-Each route contains 480 recipes and 768 distinct branch selectors.
+Each route contains 480 recipes, 768 independently derived creditable
+selectors and 864 role validation selector occurrences. Both counts
+are required. The former counts the unique owners in the source
+census. The latter counts the complete dispatch set on each recipe.
 The joint axes are six active limiters, four speed policies, four FE
 schedules and five boundary recipe families. Both profiles accept
 these case files through their existing installed entry points. The
@@ -84,7 +87,12 @@ input independently of uniform spacing. It does not imply activation
 or an accepted entropy budget in binary64. Require the existing A8
 `high_transfer_branches` activity predicate after the independent
 validation of the new trace, with all specified branches on the
-same accepted visit. A failing native input, rejected budget,
+same accepted visit. On that visit, the effective transfer predicate
+requires a changed applied transfer somewhere at the required
+positive factor and available endpoint, and the A8 branch predicate
+identifies the available positive-factor boundary branches. Preserve
+that predicate and do not infer a change on every boundary transfer.
+A failing native input, rejected budget,
 missing incidence, unavailable high transfer or missing bound leaves
 the corresponding role open. Keep the F9 90 percent refinement
 activity floor, all measured order floors and negative campaigns.
@@ -116,12 +124,61 @@ Use the existing compact checkpoint and independently verified retry
 mechanism for both profiles. No substitution by another producer or
 another policy is allowed.
 
+Resolve the bounded nominal case once with `cases` and retain its
+returned branch set. Apply the bound producer with the existing
+`grading` adapter before checking the original digest or deriving the
+companion. Extend `resolve_case` at this shared point. A `decode_case`
+call without applying the producer tail cannot supply this role. Pass
+the producer label itself to the shared activity geometry check and
+check the exact grading declaration and realized faces, centers and
+volumes with `check_grading`. Maintain A8’s mapping for its nominal
+`uniform` and `widths-graded` inputs. Never infer `widths-graded` from
+the generic case kind `widths`.
+
+Verify each role against the complete branch set returned by `cases`.
+The reflected-wall pair must exercise both reflected wall and
+symmetry. The pressure-wall pair must exercise pressure wall and
+symmetry. Publication projects these validated roles onto the distinct
+source-census credit owners. The reflected-wall pair has no symmetry
+credit to publish, while its symmetry role obligation remains required.
+There are 960 added symmetry validation occurrences across both
+profiles. An adjustment to the owned selector set cannot remove
+these obligations. The preregistrar independently calls `cases` to
+obtain the complete branch set and checks the owned set is contained
+in it. The recipient reconstructs both sets before joining the roles.
+
+Name the new canonical `producer-muscl` registry and pin it separately
+from A8 `REGISTRY_SHA256`. It carries producer identity, profile,
+`credited_selectors` from the census,
+`role_validation_selectors` from `cases`, and both case digests. The
+`producer-muscl` and `producer-muscl-stage` logical families share
+the existing producer jobs and use the respective compact and
+ordinary replay checks. Place the split and role identities before
+sharding. Remove the plain single-role assignment where a pair owns
+the existing compact offer. Include the ordinary role family in the
+source-derived compatibility and completion checks.
+
+For a companion terminal refusal before activity comparison, the
+producer records the preserved driver status, reason, exit and
+location, tied to the assigned role and the original, positive and
+executable identities. Use the existing terminal refusal record and
+A15 diagnostics, where available under the applicable diagnostic
+contract. Absence of a typed sidecar does not change the preserved
+process refusal. The independent checkpoint recipient verifies the
+terminal role binding and leaves that parent open. The ordinary and
+compact producers must not retry a terminal refusal as a missing
+checkpoint or join it as a positive role. This applies to greedy
+supersonic and any other native refusal. The common cause of the
+supersonic companion failures remains a separate investigation.
+
 The private source inventory contains 2,400 distinct native recipes,
-4,800 recipe–profile pairs and 7,680 selector–profile bindings.
+4,800 recipe–profile pairs, 7,680 selector–profile credit bindings and
+8,640 validation selector occurrences. The first hash below pins the
+credit census and the second pins both selector sets.
 The source-cohort JSONL SHA-256 is
 `d48b6da89992b41ffd516df5d524d1e00975490c680d7b096300cda6ac6bf059`.
 The canonical preregistered original and companion digest pairs have
-SHA-256 `bab0b90b7ec943d74af2ba6ba3fbc532364d323ff4f1d30a4f23e4d50ea2ea90`.
+SHA-256 `fa8258d40cd9a41ad83b4578cdb10dde142ad73cd914139295bddb90b185f51f`.
 The registrar generates the historical case through the existing
 producer resolver, applies the existing A8 companion transform,
 then reverses the allowed density fields and demands byte equality
@@ -132,7 +189,7 @@ lexicographically least SHA-256 of the canonical compact recipe in
 each of two strata, greedy supersonic and its complement. Resolve
 identities by the ordered selector list for equal hashes. The pinned
 selection SHA-256 is
-`a0c60b43853be8d8758efbe172805f1f5cabdd063d473b7bb99ace1bfc9ac62e`.
+`38548c8fac971d54f613fa3537fd934a6408b8071bab7f6f5800d540307e4035`.
 Freeze exact identity and selection with the reviewer. No alternate
 inputs are selected in response to a failure. The pilot measures and
 can expose open obligations; it is not acceptance of the full cohort.
@@ -142,10 +199,13 @@ can expose open obligations; it is not acceptance of the full cohort.
 Use existing Lean and native proofs, with installed case and replay
 checks on the exact candidate. Check both receipt consumers against
 omitted source axes, omitted profile, invented producer, swapped or
-missing roles, wrong input or mesh, foreign binary, copied receipt,
-rehashed changed exterior sample, two declarations with the same
-selector, incorrect compact order, and positive-factor verdicts with
-unchanged transfers. Check the original negative condition on the
+missing roles, wrong input or mesh, a `widths-equal` case claimed as `widths-graded`,
+foreign binary, copied receipt, rehashed changed exterior sample,
+removal of reflected-wall symmetry from the role validation set,
+double publication of symmetry credit, incorrect compact order, and
+positive-factor verdicts with unchanged transfers. Execute the
+unchanged-transfer mutation in both ordinary and compact recipients
+and for nominal A8 and alternate producer routes. Check the original negative condition on the
 actual data. Check both profiles at the normal entry point from an
 isolated install. Existing convergence and discontinuity checks
 remain required and independent.
