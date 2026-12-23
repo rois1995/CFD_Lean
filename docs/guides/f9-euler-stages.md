@@ -249,7 +249,7 @@ checks the exact signed bounds for the isolated and joint changes
 and requires exit 2 with `f9-stage-ledger-mismatch` after substituting
 the refused factor in the rehashed trace.
 
-## Inspect a refused face check
+## Inspect a terminal refusal
 
 For a case whose stage is refused, request a separate diagnostic
 file using a fresh path.
@@ -263,15 +263,40 @@ The same option applies to `fv1d` and to `fv2d --f9-spatial` capture.
 Put `--f9-refusal-evidence FILE` last. The driver's original refusal
 and exit code remain available. The file identifies the terminal
 check, stage clock, case and executable, and the actual operands
-and bounds when available. It has kind `f9-refusal-evidence-v1` and
-`guarantee:false`. A successful capture uses the ordinary output and
-writes no diagnostic file. Use `--f9-verify` with the original
+and bounds when available. A successful capture uses the ordinary
+output and writes no diagnostic file. The diagnostic has
+`guarantee:false`. Use `--f9-verify` with the original
 trajectory directory to verify a completed run.
 Use a destination on a filesystem that supports hard links. An occupied
 destination or a write error leaves the existing files intact.
+Face and subcell diagnostics use `f9-refusal-evidence-v1`. A
+terminal forward EPO mean check or the classical blend's terminal
+low-order mean check uses `f9-mean-budget-refusal-evidence-v1`.
+That file contains the cell, stage time, native and exact volumes,
+decoded input and output operands, and separate state transfer and
+entropy flux data. For a budget decision it also records the
+precision rungs visited, the identity test and each available
+residual enclosure. For an inadmissible output it records the
+admissibility status. `--f9-verify` requires a trajectory report
+and rejects either diagnostic kind as trajectory input.
+
 The archived EPO mean-refusal diagnoses bind the complete historical
-guard-path sources or the exact A15 diagnostic generation. The mean
-budget and acceptance check carry the same data in both generations.
+guard path. The current diagnostic generation records the existing
+decision and its inputs. See [the mean-budget amendment](../../specifications/CONTRACTS-FV-EULER-HO-amendment-18.md)
+for the scope of the independent check.
+
+An installed package includes the frozen cases. This example requests
+the uniform-grid EPO refusal.
+
+```sh
+"$prefix/bin/fv1d" --case "$prefix/share/cfdlean/f9/f9-mean-budget-epo-uniform.json" \
+  --output run-mean-check --f9-refusal-evidence mean-refusal.json
+```
+
+The example returns exit 2 with `entropy-budget-exceeded` at FE
+label 0, cell 1. The classical blend case
+`f9-mean-budget-blend-greedy.json` reports its low-order refusal at
+cell 0.
 
 ## Reconstruction mean and quadrature
 

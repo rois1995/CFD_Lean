@@ -2556,6 +2556,12 @@ F9_AMENDMENT_BINDINGS = {
     "F9-BLEND-RECON-NATIVE": (
         "CFDLean.Exec.FV.Contracts.EulerHO.weakMeanResidualJson_binding",
     ),
+    "F9-P1-EPO": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkedWeakCacheRecorded_sound",
+    ),
+    "F9-P1-LADDER": (
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkNonpositive_reason_projection",
+    ),
 }
 
 
@@ -7387,12 +7393,16 @@ open CFDLean.Exec.FV.Contracts.Certification
         "specifications/CONTRACTS-FV-EULER-HO-amendment-7.md",
         "specifications/CONTRACTS-FV-EULER-HO-amendment-17.md",
         "specifications/fixtures/f09/producer-muscl-companion-word-oracle.json",
+        "specifications/CONTRACTS-FV-EULER-HO-amendment-18.md",
+        "specifications/fixtures/f09/mean-budget-archive-pins.json",
+        "scripts/F9MeanBudgetSmoke.lean", "scripts/check_f9_mean_budget.py",
         "reviews/CONTRACTS/FV-Euler-HO-Batch-Freeze.md",
         "reviews/CONTRACTS/FV-Euler-HO-Causal-Freeze.md",
         "specifications/fixtures/f09/causal-cases.sha256"))
     files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.py"))
     files.extend((ROOT / "specifications/fixtures/f09/compact-batch").glob("*.tsv"))
     files.extend((ROOT / "cases/f9").glob("f9-causal-*.json"))
+    files.extend((ROOT / "cases/f9").glob("f9-mean-budget-*.json"))
     files.extend((ROOT / "benchmarks/ReviewCases/f9_causal").glob("*.py"))
     files.append(ROOT / "benchmarks/ReviewCases/f9_causal/influence-manifest.json")
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,

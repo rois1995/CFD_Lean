@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from check_f9_installed import canonical, decoded, digest_path
+from check_f9_installed import canonical, decoded, digest_path, require_trajectory
 
 
 CORRECTION = "blend-reconstruction"
@@ -559,7 +559,7 @@ def check_step_total(integrator,step,run):
 
 
 def check_trace(case, trace):
-    run = trace["run"]
+    run = require_trajectory(trace)["run"]
     assert run["correction"] == CORRECTION
     assert sha256(canonical(run)).hexdigest() == trace["trace_sha256"]
     with localcontext() as context:

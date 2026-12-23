@@ -42,6 +42,15 @@ EPO_MEAN_A15_SOURCE = EPO_MEAN_SOURCE | {
 }
 
 
+EPO_MEAN_A18_SOURCE = EPO_MEAN_A15_SOURCE | {
+    "Driver.lean": "66d13c3f38928f685fd3a28b826fe29550bc3c682c890546a83317b56a574baf",
+    "PhysicalRun.lean": "2a732d15ce2149d74cb8b18261f763e4c90bb92bc596a9ec38c3ea461f672975",
+    "EpoStage.lean": "8104792f54629cbc8b746cb37d95d0f398d945bb09d905370529fe2342602f4d",
+    "NativeRadial.lean": "218be07a089daa95d363dfa58e75e11e52eadb7f86244abfda9e37f95c9ff61d",
+    "NativeWeakBudget.lean": "f607d695753b24455d46ba15197546d8f5d94d0bf8a251dd7420c7ead950e32e",
+}
+
+
 @cache
 def registry(root):
     data = (root / REGISTRY).read_bytes()
@@ -154,7 +163,7 @@ def verify_epo_mean_source(root):
     # The refusal tuple reports a reason, not the guard that produced it.
     directory = root / "CFDLean/Exec/FV/Contracts/EulerHO"
     observed = {path: digest_path(directory / path) for path in EPO_MEAN_SOURCE}
-    if observed not in (EPO_MEAN_SOURCE, EPO_MEAN_A15_SOURCE):
+    if observed not in (EPO_MEAN_SOURCE, EPO_MEAN_A15_SOURCE, EPO_MEAN_A18_SOURCE):
         raise ValueError("the original EPO mean diagnosis requires a new guard-path check")
 
 

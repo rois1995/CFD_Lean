@@ -86,9 +86,19 @@ class NativeInventory(unittest.TestCase):
             receipt = root/"receipts/refused/receipt.json"
             trace = receipt.parent/"run/f9-trace.json"
             trace.parent.mkdir(parents=True)
-            trace.write_text('{"kind":"f9-refusal-evidence-v1","guarantee":false}')
-            with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
-                inventory.check_trace(receipt, {"case": "refused"}, root/"install", {})
+            from check_f9_installed import REFUSAL_KINDS, inspect
+            from check_f9_reconstruction_blend import check_trace
+
+            for kind in sorted(REFUSAL_KINDS):
+                report = {"kind": kind, "guarantee": False}
+                trace.write_text(json.dumps(report))
+                with self.subTest(kind=kind):
+                    with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
+                        inventory.check_trace(receipt, {"case": "refused"}, root/"install", {})
+                    with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
+                        inspect(report, {}, case, root/"install/bin/fv2d")
+                    with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
+                        check_trace({}, report)
 
     def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
         from fractions import Fraction

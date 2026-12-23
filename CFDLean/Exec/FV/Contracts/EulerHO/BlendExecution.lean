@@ -49,7 +49,7 @@ private def observation (c : PhysicalConfig)
 def prepareBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.mesh q)
     (lift : Cells Float c.mesh.cells → Except String (PhysicalSamples NativeState q))
     (select : FaceModel → FaceSelector ChosenSpeed) (integrate : FaceIntegration q)
-    (weights : Array ℚ) (lobatto : Bool) (dt : Option Float) :
+    (weights : Array ℚ) (lobatto : Bool) (dt : Option Float) (recordMeanRefusal : Bool := false) :
     NativeFacePreparation c (IntegratedFace c.mesh.cells q (InteriorNode ChosenSpeed))
       (IntegratedFace c.mesh.cells q (BoundaryNode ChosenSpeed)) (RadialSelection (q := q)) :=
   fun model label time u => do
@@ -84,13 +84,19 @@ def prepareBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.me
         return (inside, outside, ⟨highSamples, highSamples, #[], none⟩)
     let stepExact ← (exactWord step).mapError fail
     let output := Fixed2D.advanceFromTransfers c.mesh.native c.mesh.nativeTopology model 1 step u low.inside low.outside
-    let data ← (prepareWeakBudget c u output lowInside lowOutside lowSamples).mapError fail
+    let data ← (prepareWeakBudget c u output lowInside lowOutside lowSamples
+      (record := recordMeanRefusal)).mapError fail
     let lowBudget := weakBudgetCache data stepExact weights
-    let baseline ← (checkWeakMeans data lowBudget.ceiling).mapError
-      fun (cell, problem) =>
-        let reason := if problem.reason.startsWith "interval-inconclusive" then problem.reason ++ "-blend-low-order"
-          else "blend-low-order-" ++ problem.reason
-        ⟨{ reason }, label, some cell.val, false⟩
+    let checked := if recordMeanRefusal then checkWeakMeansRecorded data lowBudget.ceiling
+      else checkWeakMeans data lowBudget.ceiling
+    let baseline ← checked.mapError fun (cell, problem) =>
+      let reason := if problem.reason.startsWith "interval-inconclusive" then problem.reason ++ "-blend-low-order"
+        else "blend-low-order-" ++ problem.reason
+      let detailed := if recordMeanRefusal then
+        withWeakMeanRefusal data .classicLow step time weights u output
+          lowInside lowOutside lowSamples cell (lowBudget.retainConstructionErrors problem)
+        else problem
+      ⟨{ detailed with reason }, label, some cell.val, false⟩
     let selected ← (chooseBlendTransfers c step u low high (pure ())).mapError fail
     let transfers := blendTransfers selected.factors low high
     let (inside, outside) := applied transfers

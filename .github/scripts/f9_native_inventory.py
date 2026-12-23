@@ -42,16 +42,14 @@ def selected_candidate_paths(receipts):
 
 
 def check_trace(receipt_path, receipt, product, executables):
-    from check_f9_installed import canonical, decoded, digest_path
+    from check_f9_installed import canonical, decoded, digest_path, require_trajectory
     from f9_executed_keys import executed_keys
 
     name = receipt["case"]
     case_path = product / "share/cfdlean/f9" / (name + ".json")
     case = json.loads(case_path.read_bytes())
     trace_path = receipt_path.parent / "run/f9-trace.json"
-    trace = json.loads(trace_path.read_bytes())
-    if trace.get("kind") == "f9-refusal-evidence-v1":
-        raise ValueError(f"{receipt_path}: refusal evidence cannot supply selector credit")
+    trace = require_trajectory(json.loads(trace_path.read_bytes()))
     bound = trace["run"]
     for field, digest in (("case_sha256", digest_path(case_path)),
                           ("executable_sha256", executables[case["schema_version"]])):

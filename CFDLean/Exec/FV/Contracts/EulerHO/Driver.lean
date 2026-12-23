@@ -7,7 +7,7 @@ namespace F9Driver
 
 open Lean System
 open CFDLean.Exec.FV.Contracts.EulerHO
-open CFDLean.Exec.FV.Contracts.EulerBoundary (RefusalSite RefusalPass)
+open CFDLean.Exec.FV.Contracts.EulerBoundary (RefusalSite RefusalPass MeanBudgetSite)
 
 
 def selected : String → Bool := stageCaseSelected
@@ -57,10 +57,14 @@ private def passName : RefusalPass → String
   | .high => "high"
   | .low => "low"
 
-private def writeRefusalEvidence (path : FilePath) (profile : StageProfile) (error : PhysicalRunFailure)
-    (caseSha binarySha : String) : IO Unit := do
+private def meanSiteName : MeanBudgetSite → String
+  | .epoForward => "epo-forward"
+  | .classicLow => "classic-low"
+
+def refusalReport (profile : StageProfile) (error : PhysicalRunFailure)
+    (caseSha binarySha : String) : Option Json := do
   let data := error.stage.problem.evidence
-  let some time := data.timeWord | return
+  let time ← data.timeWord
   let reason := error.stage.problem.reason
   let (status, code) := failureOutcome profile reason
   let refusal := Json.mkObj ([("reason", toJson reason), ("status", toJson status),
@@ -70,10 +74,17 @@ private def writeRefusalEvidence (path : FilePath) (profile : StageProfile) (err
     ("executable_sha256", toJson binarySha), ("time_word", toJson time), ("refusal", refusal),
     ("site", (data.site.map siteJson).getD .null), ("pass", toJson (data.pass.map passName)),
     ("branch", toJson data.branch), ("pair", data.pair.getD .null)]
-  let report := Json.mkObj [
-    ("kind", toJson "f9-refusal-evidence-v1"), ("schema_version", toJson (1 : Nat)),
+  let (kind, payload) := match data.meanBudget with
+    | none => ("f9-refusal-evidence-v1", payload)
+    | some diagnostic =>
+      let mean := diagnostic.operands.setObjVal! "weak_mean_site" (toJson (meanSiteName diagnostic.site))
+      ("f9-mean-budget-refusal-evidence-v1", payload.setObjVal! "mean_budget" mean)
+  return Json.mkObj [
+    ("kind", toJson kind), ("schema_version", toJson (1 : Nat)),
     ("guarantee", toJson false), ("refusal_evidence", payload),
     ("refusal_evidence_sha256", toJson (CaseFile.Sha256.hash payload.compress.toUTF8))]
+
+def publishRefusalReport (path : FilePath) (report : Json) : IO Unit := do
   let temporary : FilePath := ⟨path.toString ++ ".part"⟩
   try
     if let some parent := path.parent then IO.FS.createDirAll parent
@@ -93,6 +104,11 @@ private def writeRefusalEvidence (path : FilePath) (profile : StageProfile) (err
       IO.eprintln s!"f9-refusal-evidence: {error}"
     catch _ => pure ()
 
+private def writeRefusalEvidence (path : FilePath) (profile : StageProfile) (error : PhysicalRunFailure)
+    (caseSha binarySha : String) : IO Unit := do
+  let some report := refusalReport profile error caseSha binarySha | return
+  publishRefusalReport path report
+
 private def captureFile (directory : FilePath) : FilePath := directory / "f9-trace.json"
 
 private def prepare (bytes : ByteArray) : Except String Json := do
@@ -103,16 +119,17 @@ private def prepare (bytes : ByteArray) : Except String Json := do
 
 private def execute (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     (gauss : FaceIntegration 3) (dimension : Nat) (profile : StageProfile)
-    (json : Json) (expansion : Option Nat := none) (expandAll : Bool := false) :
+    (json : Json) (expansion : Option Nat := none) (expandAll : Bool := false)
+    (recordMeanRefusal : Bool := false) :
     Except PhysicalRunFailure StageRun := do
   let refuse (reason : String) : PhysicalRunFailure := ⟨0, ⟨{ reason }, 0, none, false⟩⟩
   if profile == .spatial && (dimension != 2 || !(json.getObjVal? "boundary_condition").isOk) then
     throw (refuse "f9-spatial-requires-indexed-plane")
   if (json.getObjVal? "boundary_condition").isOk then
     let config ← (decodePhysicalStageWith dimension profile json).mapError fun reason => ⟨0, ⟨{ reason }, 0, none, false⟩⟩
-    runPhysical { config with expansion, expandAll } gauss
+    runPhysical { config with expansion, expandAll } gauss recordMeanRefusal
   else
-    runPeriodic readPlanar dimension json gauss profile expansion expandAll
+    runPeriodic readPlanar dimension json gauss profile expansion expandAll recordMeanRefusal
 
 private def report (profile : StageProfile) (run : Json) (caseSha binarySha : String) : Json :=
   let payload := (run.setObjVal! "case_sha256" (toJson caseSha)).setObjVal!
@@ -137,7 +154,7 @@ private def generateProfile (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.P
   unless profile == selected do return ← refuse "f9-report-schema"
   try
     let binarySha ← F7Driver.binaryDigest
-    let body ← match execute readPlanar gauss dimension profile config with
+    let body ← match execute readPlanar gauss dimension profile config (recordMeanRefusal := refusalPath.isSome) with
       | .error error =>
         if let some path := refusalPath then
           writeRefusalEvidence path profile error (CaseFile.Sha256.hash bytes) binarySha

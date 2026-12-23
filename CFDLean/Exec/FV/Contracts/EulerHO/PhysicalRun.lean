@@ -120,7 +120,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     (integrate : FaceIntegration q) (lobatto : Bool)
     (reference : Float → Except String (Option Json) := fun _ => .ok none)
     (epoRange : Option (EpoRange requested.config.mesh.cells) := none)
-    (musclClosure : Array Json := #[]) :
+    (musclClosure : Array Json := #[]) (recordMeanRefusal : Bool := false) :
     Except PhysicalRunFailure StageRun := do
   let c := requested.config
   let tableau := stageTableau (α := Float) requested.method
@@ -133,7 +133,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let quadrature := sampleWeights c.dimension q lobatto
   if epo && epoRange.isNone then throw (refuse "missing-epo-stencil")
   let prepare (step : Option Float) (ledger : EpoLedger c.mesh.cells) :=
-    if blend then prepareBlendStage c sites lift select integrate quadrature lobatto step
+    if blend then prepareBlendStage c sites lift select integrate quadrature lobatto step recordMeanRefusal
     else if reconstructionBlend then
       prepareReconstructionBlendStage c sites lift select integrate quadrature lobatto step
         (fun evidence => (speed, speedEvidence evidence))
@@ -145,7 +145,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let inspect (ledger : EpoLedger c.mesh.cells) (time : Float) (u : Cells Float c.mesh.cells) :=
     prepareNativeForward c (prepare none ledger) IntegratedFace.access IntegratedFace.access 0 time u
   let forwardLedger dt ledger stage :=
-    if epo then advanceEpoLedger c quadrature sites lobatto requested.scheme.speed dt ledger stage
+    if epo then advanceEpoLedger c quadrature sites lobatto requested.scheme.speed dt ledger stage recordMeanRefusal
     else .ok ledger
   let blendLedger label a left b right output :=
     if epo then blendEpoLedger c requested.method label a left b right output
@@ -324,14 +324,15 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
   let body := if reconstructionBlend then body.setObjVal! "reconstruction_blend_plans" (.arr plans) else body
   return ⟨body, expandedStep, expandedBatch⟩
 
-def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3) :
+def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 3)
+    (recordMeanRefusal : Bool := false) :
     Except PhysicalRunFailure StageRun := do
   let c := requested.config
   match requested.scheme.reconstruction with
   | .firstOrder =>
     let sites ← (if c.dimension == 1 then PhysicalSites.line c.mesh
       else PhysicalSites.indexedMidpoint c.mesh).mapError refuse
-    runScheduled requested sites (pure ∘ liftFirstSamples c.dimension) integratePoint false
+    runScheduled requested sites (pure ∘ liftFirstSamples c.dimension) integratePoint false (recordMeanRefusal := recordMeanRefusal)
   | .muscl "barth-jespersen" =>
     if c.dimension == 1 then
       let widths := c.mesh.exact.volume.toArray
@@ -340,6 +341,7 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       let sites ← (PhysicalSites.line c.mesh).mapError refuse
       runScheduled requested sites (liftGeometricLineSamples line) integratePoint false
         (epoRange := some (boundedLineRange c.gammaExact (.muscl line))) (musclClosure := musclClosureJson (.muscl line))
+        (recordMeanRefusal := recordMeanRefusal)
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
       let some chart := requested.chart.orElse (fun _ =>
@@ -350,6 +352,7 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       runScheduled requested sites (liftGeometricTensorSamples lift) integratePoint false
         (epoRange := some (boundedTensorRange c.gammaExact lift))
         (musclClosure := musclClosureJson lift.columns.normal (some lift.rows.normal))
+        (recordMeanRefusal := recordMeanRefusal)
   | reconstruction =>
     let (weno, limiter, epsilon) ← match reconstruction with
       | .muscl name =>
@@ -362,6 +365,7 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
       let sites ← (PhysicalSites.line c.mesh).mapError refuse
       runScheduled requested sites (liftLineSamples line limiter epsilon) integratePoint weno
         (epoRange := some (boundedLineRange c.gammaExact line)) (musclClosure := musclClosureJson line)
+        (recordMeanRefusal := recordMeanRefusal)
     else
       let some vertices := c.mesh.exactVertices | throw (refuse "missing-physical-vertices")
       let some chart := requested.chart.orElse (fun _ =>
@@ -372,10 +376,12 @@ def runPhysical (requested : PhysicalOptions) (integrateGauss : FaceIntegration 
         let sites ← (PhysicalSites.tensor c.mesh chart gaussRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift gaussRule limiter epsilon)
           integrateGauss true (epoRange := some (boundedTensorRange c.gammaExact lift))
+          (recordMeanRefusal := recordMeanRefusal)
       else
         let sites ← (PhysicalSites.tensor c.mesh chart midpointRule).mapError refuse
         runScheduled requested sites (liftTensorSamples lift midpointRule limiter epsilon)
           integratePoint false (epoRange := some (boundedTensorRange c.gammaExact lift))
           (musclClosure := musclClosureJson lift.columns.normal (some lift.rows.normal))
+          (recordMeanRefusal := recordMeanRefusal)
 
 end CFDLean.Exec.FV.Contracts.EulerHO
