@@ -12,13 +12,47 @@ open Mesh2D.Euler (State normalMomentum pressure)
 open CartesianEuler (pack)
 open scoped E1
 
+inductive RefusalSite where
+  | interior (face node : Nat)
+  | boundary (face node : Nat)
+  | chain (cell : Nat) (axis : String) (sample edge : Nat) (areaReversed : Bool)
+  deriving Repr
+
+inductive RefusalPass where
+  | high
+  | low
+  deriving Repr
+
+structure RefusalEvidence where
+  pair : Option Lean.Json := none
+  site : Option RefusalSite := none
+  pass : Option RefusalPass := none
+  branch : Option String := none
+  timeWord : Option String := none
+
+instance : Repr RefusalEvidence where
+  reprPrec data _ := repr (data.pair.map Lean.Json.compress, data.site, data.pass, data.branch, data.timeWord)
+
 structure FaceFailure where
   reason : String
   field : Option ExteriorField := none
   attempts : Array ExteriorField := #[]
   node : Option Nat := none
   cell : Option Nat := none
+  evidence : RefusalEvidence := {}
   deriving Repr
+
+def FaceFailure.atSite (problem : FaceFailure) (site : RefusalSite) : FaceFailure :=
+  { problem with evidence := { problem.evidence with site := some site } }
+
+def FaceFailure.inPass (problem : FaceFailure) (pass : RefusalPass) : FaceFailure :=
+  { problem with evidence := { problem.evidence with pass := some pass } }
+
+def FaceFailure.atBranch (problem : FaceFailure) (branch : String) : FaceFailure :=
+  { problem with evidence := { problem.evidence with branch := some branch } }
+
+def FaceFailure.atTime (problem : FaceFailure) (time : Float) : FaceFailure :=
+  { problem with evidence := { problem.evidence with timeWord := some (CaseFile.word time) } }
 
 private def sampleReason : SampleRefusal → String
   | .missingInflow => "missing-inflow-data"
@@ -152,7 +186,7 @@ def prepareNativeBoundaryWith {E : Type} (model : Model Float (Area Float) (Cart
     throw { reason := "inadmissible-native-boundary-exterior", attempts := resolved.samples.map Prod.fst }
   let (rate, selected) ← match resolved with
     | .farField _ | .copyOwner =>
-      let (rate, evidence) ← select area owner opposite
+      let (rate, evidence) ← (select area owner opposite).mapError (·.atBranch resolved.name)
       pure (rate, some evidence)
     | _ => pure (model.speed area owner opposite, none)
   let exactRate ← exactWord rate

@@ -14,25 +14,40 @@ structure CheckedCoefficient (data : FaceData) (length : ℚ) where
   binding : ∃ q, E1.value word = some q ∧ effectiveSpeed = q / length
   checked : (checkNativeFace {data with speed := effectiveSpeed}).result = .ok evidence
 
-private def checkCoefficientUsing (data : FaceData) (checker : PreparedNativeFace data)
+structure CheckedCoefficientRefusal where
+  word : Float
+  reason : FaceRefusal
+  precisions : List Nat := []
+
+private def checkCoefficientEvidenceUsing (data : FaceData) (checker : PreparedNativeFace data)
     (length : ℚ) (coefficient : Float) :
-    Except FaceRefusal (CheckedCoefficient data length) :=
+    Except CheckedCoefficientRefusal (CheckedCoefficient data length) :=
   if hl : 0 < length then
     match decoded : E1.value coefficient with
-    | none => .error (.interval .nonfinite)
+    | none => .error { word := coefficient, reason := .interval .nonfinite }
     | some q =>
       if hq : 0 < q then
         let s := q / length
         let report := checker.evaluate s
         match h : report.result with
         | .ok proof => .ok ⟨coefficient, s, proof, report.precisions, div_pos hq hl, ⟨q, decoded, rfl⟩, by simpa only [report, checker.agrees] using h⟩
-        | .error reason => .error reason
-      else .error .nonpositiveRate
-  else .error (.interval .invalidParameters)
+        | .error reason => .error ⟨coefficient, reason, report.precisions⟩
+      else .error { word := coefficient, reason := .nonpositiveRate }
+  else .error { word := coefficient, reason := .interval .invalidParameters }
+
+private def checkCoefficientUsing (data : FaceData) (checker : PreparedNativeFace data)
+    (length : ℚ) (coefficient : Float) :
+    Except FaceRefusal (CheckedCoefficient data length) :=
+  (checkCoefficientEvidenceUsing data checker length coefficient).mapError (·.reason)
+
+def checkCoefficientEvidence (data : FaceData) (length : ℚ) (coefficient : Float) :
+    Except CheckedCoefficientRefusal (CheckedCoefficient data length) :=
+  checkCoefficientEvidenceUsing data
+    ⟨fun a => checkNativeFace {data with speed := a}, fun _ => rfl⟩ length coefficient
 
 def checkCoefficient (data : FaceData) (length : ℚ) (coefficient : Float) :
     Except FaceRefusal (CheckedCoefficient data length) :=
-  checkCoefficientUsing data ⟨fun a => checkNativeFace {data with speed := a}, fun _ => rfl⟩ length coefficient
+  (checkCoefficientEvidence data length coefficient).mapError (·.reason)
 
 theorem CheckedCoefficient.sound {data : FaceData} {length : ℚ} (result : CheckedCoefficient data length) :
     Multidimensional.RusanovFaceEntropy (FV.Contracts.Blocks.euler2DDomain data.gamma)
@@ -111,12 +126,17 @@ def waveSeed (data : FaceData) (length : ℚ) : Except WaveRefusal (WaveChoice �
     (selectWaveBound 320 data length).map fun picked => (picked, [160, 320])
   | .error error => .error error
 
-def selectGreedyUsing (data : FaceData) (length : ℚ)
+inductive GreedySelectionRefusal where
+  | wave (reason : WaveRefusal)
+  | seed (choice : WaveChoice) (precisions : List Nat) (problem : CheckedCoefficientRefusal)
+
+def selectGreedyEvidenceUsing (data : FaceData) (length : ℚ)
     (seedResult : Except WaveRefusal (WaveChoice × List Nat)) :
-    Except GreedyRefusal (GreedyChoice data length) := do
+    Except GreedySelectionRefusal (GreedyChoice data length) := do
   let (seed, precisions) ← seedResult.mapError .wave
   let checker := prepareNativeFace data
-  let start ← (checkCoefficientUsing data checker length seed.coefficient).mapError .seed
+  let start ← (checkCoefficientEvidenceUsing data checker length seed.coefficient).mapError
+    (.seed seed precisions)
   let hi := 4 * reciprocal start.effectiveSpeed
   let (edge, candidate) := probe data checker length hi start
   match candidate with
@@ -124,6 +144,13 @@ def selectGreedyUsing (data : FaceData) (length : ℚ)
   | none =>
     let (selected, records) := search data checker length start hi #[edge] 24
     return ⟨seed, precisions, selected, records⟩
+
+def selectGreedyUsing (data : FaceData) (length : ℚ)
+    (seedResult : Except WaveRefusal (WaveChoice × List Nat)) :
+    Except GreedyRefusal (GreedyChoice data length) :=
+  (selectGreedyEvidenceUsing data length seedResult).mapError fun
+    | .wave reason => .wave reason
+    | .seed _ _ problem => .seed problem.reason
 
 def selectGreedy (data : FaceData) (length : ℚ) : Except GreedyRefusal (GreedyChoice data length) :=
   selectGreedyUsing data length (waveSeed data length)

@@ -10,19 +10,34 @@ namespace CFDLean.Exec.FV.Contracts.EulerHO
 open EulerBoundary Blocks
 open Mesh2D (Area Values)
 
-private def checkPair (gamma : ℚ) (a : Area Float) (rate : Float) (left right : NativeState) :
-    Except FaceFailure Nat := do
+private def checkPair (gamma : ℚ) (a : Area Float) (rate : Float) (left right : NativeState)
+    (site : RefusalSite) (policy : String) : Except FaceFailure Nat := do
   let data : EulerFace.FaceData := ⟨gamma, ← exactArea a, ← exactWord rate, ← exactState left, ← exactState right⟩
+  let coefficientSource := match site with
+    | .interior _ _ => "interior-rate"
+    | .boundary _ _ => "boundary-coefficient"
+    | .chain _ _ _ _ _ => "chain-rate"
+  let failure (reason : String) (refused : EulerFace.FaceRefusal)
+      (precisions : List Nat) : FaceFailure :=
+    let pair := pairRefusalJson .epoDirect policy a left right data 1 false
+      ⟨rate, refused, precisions⟩ coefficientSource
+    { reason, evidence := { site := some site, pair := some pair } }
+  let mut precisions := []
+  let mut recent := none
   for p in [160, 320, 640, 1024] do
+    precisions := precisions ++ [p]
     match EulerFace.verifyReferenceFace p (epoLogTerms p) data with
     | .ok _ => return p
-    | .error .ambiguousAdmissibility | .error (.ambiguousDefect _) => continue
-    | .error (.interval _) => continue
-    | .error .inadmissibleBar => throw { reason := "inadmissible-epo-subcell-bar" }
-    | .error (.positiveDefect _) => throw { reason := "positive-epo-subcell-entropy-defect" }
-    | .error .nonpositiveRate => throw { reason := "invalid-epo-occurrence-rate" }
-    | .error .inadmissibleEndpoint => throw { reason := "inadmissible-epo-node" }
-  throw { reason := "interval-inconclusive-epo-subcell-pair" }
+    | .error problem =>
+      recent := some problem
+      match problem with
+      | .ambiguousAdmissibility | .ambiguousDefect _ | .interval _ => continue
+      | .inadmissibleBar => throw (failure "inadmissible-epo-subcell-bar" problem precisions)
+      | .positiveDefect _ => throw (failure "positive-epo-subcell-entropy-defect" problem precisions)
+      | .nonpositiveRate => throw (failure "invalid-epo-occurrence-rate" problem precisions)
+      | .inadmissibleEndpoint => throw (failure "inadmissible-epo-node" problem precisions)
+  let reason := "interval-inconclusive-epo-subcell-pair"
+  throw (recent.elim { reason } fun problem => failure reason problem precisions)
 
 private structure ChainEnd where
   area : Area Float
@@ -30,6 +45,7 @@ private structure ChainEnd where
   rate : Float
   direct : Bool
   precision : Nat
+  areaReversed : Bool
 
 private abbrev EndIndex := Std.HashMap (Nat × Nat × Nat × Bool) ChainEnd
 
@@ -45,8 +61,8 @@ private def insertEnd {n q : Nat} (index : EndIndex) (side : Side n) (j : Fin q)
 private def indexEnds {q : Nat} {E : Type} (c : PhysicalConfig)
     (sites : PhysicalSites c.mesh q)
     (inside : Values (IntegratedFace c.mesh.cells q (InteriorNode E)) c.mesh.inside)
-    (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside) :
-    Except FaceFailure (EndIndex) := do
+    (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside)
+    (policy : String) : Except FaceFailure EndIndex := do
   let mut result := {}
   for f in List.finRange c.mesh.inside do
     let face := inside[f]
@@ -55,9 +71,10 @@ private def indexEnds {q : Nat} {E : Type} (c : PhysicalConfig)
     for j in List.finRange q do
       let node := face.nodes[j]
       let precision ← checkPair c.gammaExact area node.realized.rate node.left node.right
-      let endpoint := ⟨area, face.geometry.weights[j], node.realized.rate, false, precision⟩
+        (.interior f.val j.val) policy
+      let endpoint := ⟨area, face.geometry.weights[j], node.realized.rate, false, precision, false⟩
       result ← insertEnd result face.geometry.owner j endpoint
-      result ← insertEnd result other j { endpoint with area := (-area.1, -area.2) }
+      result ← insertEnd result other j { endpoint with area := (-area.1, -area.2), areaReversed := true }
   for f in List.finRange c.mesh.outside do
     let face := outside[f]
     let area := face.geometry.area
@@ -65,14 +82,17 @@ private def indexEnds {q : Nat} {E : Type} (c : PhysicalConfig)
       let node := face.nodes[j]
       let rate := node.realized.coefficient
       let (direct, precision) ← match boundaryTransfer c.gamma area node.owner rate node.realized.resolved with
-        | .exterior exterior => (checkPair c.gammaExact area rate node.owner exterior).map (false, ·)
+        | .exterior exterior =>
+          ((checkPair c.gammaExact area rate node.owner exterior (.boundary f.val j.val) policy).map
+            (false, ·)).mapError (·.atBranch node.realized.resolved.name)
         | .prescribed _ => pure (true, 0)
-      result ← insertEnd result face.geometry.owner j ⟨area, face.geometry.weights[j], rate, direct, precision⟩
+      result ← insertEnd result face.geometry.owner j ⟨area, face.geometry.weights[j], rate, direct, precision, false⟩
   return result
 
 private def cellOccurrences {n q : Nat} (p : ChainNodes) (weights : Array ℚ)
     (cell : Fin n) (columns rows : Array (Values (HighOrderNative.Samples NativeState) q))
-    (index : EndIndex) (select : FaceSelector (Option PhysicalSpeedSelection)) (gamma : ℚ) :
+    (index : EndIndex) (select : FaceSelector (Option PhysicalSpeedSelection)) (gamma : ℚ)
+    (policy : String) :
     Except FaceFailure (Array (RateOccurrence weights.size) × Bool × Nat) := do
   let mut rates := #[]
   let mut direct := false
@@ -109,8 +129,12 @@ private def cellOccurrences {n q : Nat} (p : ChainNodes) (weights : Array ℚ)
           let r := p.auxiliaryNode e true
           let some before := point[l.val]? | throw { reason := "missing-epo-auxiliary-left" }
           let some after := point[r.val]? | throw { reason := "missing-epo-auxiliary-right" }
-          let (speed, _) ← select upper.area before after
-          precision := max precision (← checkPair gamma upper.area speed before after)
+          let axisName := match axis with
+            | .alongColumns => "columns"
+            | .alongRows => "rows"
+          let site := RefusalSite.chain cell.val axisName j.val e.val upper.areaReversed
+          let (speed, _) ← (select upper.area before after).mapError (·.atSite site)
+          precision := max precision (← checkPair gamma upper.area speed before after site policy)
           rates := rates.push (← occurrence l speed) |>.push (← occurrence r speed)
         offset := offset + p.count
   unless offset == weights.size do throw { reason := "invalid-epo-subcell-count" }
@@ -127,13 +151,13 @@ def checkEpoOccurrences {q : Nat} {E : Type} (c : PhysicalConfig) (sites : Physi
     (samples : PhysicalSamples NativeState q)
     (inside : Values (IntegratedFace c.mesh.cells q (InteriorNode E)) c.mesh.inside)
     (outside : Values (IntegratedFace c.mesh.cells q (BoundaryNode E)) c.mesh.outside)
-    (dt : ℚ) : Except (Option Nat × FaceFailure) (Array (CheckedEpoCell weights.size)) := do
-  let index ← (indexEnds c sites inside outside).mapError (none, ·)
+    (dt : ℚ) (policy : String) : Except (Option Nat × FaceFailure) (Array (CheckedEpoCell weights.size)) := do
+  let index ← (indexEnds c sites inside outside policy).mapError (none, ·)
   let p := if lobatto then ChainNodes.lobatto else ChainNodes.endpoints
   (List.finRange c.mesh.cells).toArray.mapM fun i => do
     let fail := (some i.val, ·)
     let (occurrences, direct, precision) ←
-      (cellOccurrences p weights i samples.columns samples.rows index select c.gammaExact).mapError fail
+      (cellOccurrences p weights i samples.columns samples.rows index select c.gammaExact policy).mapError fail
     let checked ← (checkSubcellRates weights.toVector occurrences dt c.mesh.exact.volume[i]).mapError fail
     return ⟨occurrences, Array.ofFn fun node => (checked node).margin, direct, precision⟩
 

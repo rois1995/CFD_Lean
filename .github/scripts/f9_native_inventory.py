@@ -50,6 +50,8 @@ def check_trace(receipt_path, receipt, product, executables):
     case = json.loads(case_path.read_bytes())
     trace_path = receipt_path.parent / "run/f9-trace.json"
     trace = json.loads(trace_path.read_bytes())
+    if trace.get("kind") == "f9-refusal-evidence-v1":
+        raise ValueError(f"{receipt_path}: refusal evidence cannot supply selector credit")
     bound = trace["run"]
     for field, digest in (("case_sha256", digest_path(case_path)),
                           ("executable_sha256", executables[case["schema_version"]])):

@@ -77,6 +77,19 @@ class NativeInventory(unittest.TestCase):
                 altered = stage | {"epo_stage_checks": {"cells": [row | {"budget_residual": bad}]}}
                 legacy_epo_scale_stage(altered)
 
+    def test_coverage_rejects_a_refusal_sidecar_as_a_trajectory(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            case = root/"install/share/cfdlean/f9/refused.json"
+            case.parent.mkdir(parents=True)
+            case.write_text('{"schema_version":2}')
+            receipt = root/"receipts/refused/receipt.json"
+            trace = receipt.parent/"run/f9-trace.json"
+            trace.parent.mkdir(parents=True)
+            trace.write_text('{"kind":"f9-refusal-evidence-v1","guarantee":false}')
+            with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
+                inventory.check_trace(receipt, {"case": "refused"}, root/"install", {})
+
     def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
         from fractions import Fraction
         from check_f8_installed import indexed_mesh, word

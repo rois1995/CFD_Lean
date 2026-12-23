@@ -767,6 +767,8 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   runCase path bytes content res cells snapshotOverride dump output args request nativeTrace f6
 
 def main (args : List String) : IO UInt32 := do
+  if args.contains "--f9-refusal-evidence" then
+    return ← F9Driver.refusalCommand 1 args
   if args.contains "--f9-verify" then
     return ← F9Driver.command 1 args
   if args.contains "--f8-face-check" || args.contains "--f8-verify" then

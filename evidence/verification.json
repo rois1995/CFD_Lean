@@ -1368,7 +1368,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.BoundaryExecution": {
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/BoundaryExecution.lean",
-      "sha256": "17bc22b817bcb5df3cee080ee9ecce65041b7baf23f7b4f27ac5bb92014931ac"
+      "sha256": "d08ab66c0c38c00b2d24f82dadd0e0879c7338cf87ef711f517451c587bd278b"
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.Diagnostics": {
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/Diagnostics.lean",
@@ -1412,7 +1412,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.StageExecution": {
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/StageExecution.lean",
-      "sha256": "ac599b9616181e2c78d702f98ad6ebc9e0e1f558d84f1434345ade98c6c3d3c2"
+      "sha256": "9a7f67f6b5b074a201b29b0728c340819a60b7c4bfb2c2720711184ccb2b704b"
     },
     "CFDLean.Exec.FV.Contracts.EulerBoundary.StageLedger": {
       "path": "CFDLean/Exec/FV/Contracts/EulerBoundary/StageLedger.lean",
@@ -1452,11 +1452,11 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerFace.NativeGreedy": {
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/NativeGreedy.lean",
-      "sha256": "752eba8697fc96acef2ff7284cbebffeac9e66bce749ba8a4653c10cc6655a90"
+      "sha256": "17e8763019732e16c224c05354a1d67a39c7b5d9893673c591ee4c1d04797842"
     },
     "CFDLean.Exec.FV.Contracts.EulerFace.Prepared": {
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/Prepared.lean",
-      "sha256": "b68061dec6adf2eff73711553bff353464063c07af055f95b60f7306ac336370"
+      "sha256": "ff6ab9f8536b7f83e49602a8dbb909d52ed77b3e341be23cd82464df157eb501"
     },
     "CFDLean.Exec.FV.Contracts.EulerFace.ReciprocalEntropy": {
       "path": "CFDLean/Exec/FV/Contracts/EulerFace/ReciprocalEntropy.lean",
@@ -1488,7 +1488,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.BlendExecution": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/BlendExecution.lean",
-      "sha256": "223832bf03470e0df3f9894a6a8446a6ccc8709c366775c9ebc587046d19e150"
+      "sha256": "c47ea0dbdd987b57158320eec4cbeb18454c56a684de5e5fe6c63e6151b34688"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.BoundedMeans": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/BoundedMeans.lean",
@@ -1512,15 +1512,15 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.Driver": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/Driver.lean",
-      "sha256": "fb9cae3962756e9b0ec8bf2aecb0f3ace3e4749401919a2e62dc50b836e8f91a"
+      "sha256": "ea45933766b3fde146f602a6e5e28ad5cb9eefc8076cfb8cb5652683a3247d8a"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoOccurrences": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoOccurrences.lean",
-      "sha256": "1d698b877273872c949e5ffd32e3e37e3ea2d643bbdb9c84e1fb650d2196b71a"
+      "sha256": "2b33626c286463c8823b84c3ef3f38c2e9ddd811a5ea4d6fdf3b58801e8787e5"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.EpoStage": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/EpoStage.lean",
-      "sha256": "5514be82d87e48de7fd6d30ea839cc5c114c51b5a2167ad6d4157943d70a461f"
+      "sha256": "c6463c8f8940ae7af83ede647e35fa38a3d38bcbb230fed8c8963ee10e533956"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.FaceFactorPass": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/FaceFactorPass.lean",
@@ -1580,11 +1580,11 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalSpeed": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalSpeed.lean",
-      "sha256": "a08e93a5b7625cdb7d0d6ada024f36078c04a3d50ed2dc68323264382e8d3832"
+      "sha256": "541dc28e674610a583b1e540dca33da9970f0553c2737a7bacfb8d1158cc9456"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.PhysicalStage": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/PhysicalStage.lean",
-      "sha256": "7a0a6c846a55b84f132f53b61549b2e873353b83ba365f74b30804bfd490a9d0"
+      "sha256": "461957302b474d2f193bf60970b5091eae4cc3381c2e46d4ec235ae1c007efdf"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.RadialCorrection": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/RadialCorrection.lean",
@@ -1600,7 +1600,7 @@
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendExecution": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendExecution.lean",
-      "sha256": "841238c943ba9a8fbaa4ff52fdfa906fa20ed37c470aea56b340cf48a0bc97e4"
+      "sha256": "ca00a21e2d8c200c091cbd11fa3cc61ae6429f777b8d05fe7aa265daee492680"
     },
     "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionBlendFlux": {
       "path": "CFDLean/Exec/FV/Contracts/EulerHO/ReconstructionBlendFlux.lean",

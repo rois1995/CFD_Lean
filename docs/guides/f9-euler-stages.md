@@ -249,6 +249,30 @@ checks the exact signed bounds for the isolated and joint changes
 and requires exit 2 with `f9-stage-ledger-mismatch` after substituting
 the refused factor in the rehashed trace.
 
+## Inspect a refused face check
+
+For a case whose stage is refused, request a separate diagnostic
+file using a fresh path.
+
+```sh
+"$prefix/bin/fv2d" --case "$case2" --output run-face-check \
+  --f9-refusal-evidence face-refusal.json
+```
+
+The same option applies to `fv1d` and to `fv2d --f9-spatial` capture.
+Put `--f9-refusal-evidence FILE` last. The driver's original refusal
+and exit code remain available. The file identifies the terminal
+check, stage clock, case and executable, and the actual operands
+and bounds when available. It has kind `f9-refusal-evidence-v1` and
+`guarantee:false`. A successful capture uses the ordinary output and
+writes no diagnostic file. Use `--f9-verify` with the original
+trajectory directory to verify a completed run.
+Use a destination on a filesystem that supports hard links. An occupied
+destination or a write error leaves the existing files intact.
+The archived EPO mean-refusal diagnoses bind the complete historical
+guard-path sources or the exact A15 diagnostic generation. The mean
+budget and acceptance check carry the same data in both generations.
+
 ## Reconstruction mean and quadrature
 
 For EPO and conservative face blending, the driver checks the weighted

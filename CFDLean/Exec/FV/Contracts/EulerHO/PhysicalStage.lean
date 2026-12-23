@@ -82,11 +82,12 @@ private def boundaryAccess {e : Type} : NativeFaceAccess (BoundaryNode e) :=
   ⟨fun node => node.realized.coefficient, fun node => node.realized.transfer⟩
 
 private def interiorEvaluator {n q : Nat} {e : Type} (model : FaceModel) (select : FaceSelector e)
-    (geometry : FaceNodes n q) (left right : Values NativeState q)
+    (geometry : FaceNodes n q) (face : Nat) (left right : Values NativeState q)
     (j : Fin q) : Except FaceFailure (InteriorNode e) := do
   let l := left[j]
   let r := right[j]
-  let (realized, selection) ← nativeInteriorWith model select geometry.area l r
+  let (realized, selection) ← (nativeInteriorWith model select geometry.area l r).mapError
+    fun problem => problem.atSite (.interior face j.val)
   return ⟨l, r, realized, selection⟩
 
 private def boundaryEvaluator {q : Nat} {e : Type} (c : PhysicalConfig)
@@ -94,8 +95,9 @@ private def boundaryEvaluator {q : Nat} {e : Type} (c : PhysicalConfig)
     (face : Fin c.mesh.outside) (time : Float) (owner : Values NativeState q)
     (j : Fin q) : Except FaceFailure (BoundaryNode e) := do
   let u := owner[j]
-  let (realized, selection) ← prepareNativeBoundaryWith model select c.gamma geometry.area u
-    (c.patch face).policy (c.sampleAt face geometry.locations[j] time)
+  let (realized, selection) ← (prepareNativeBoundaryWith model select c.gamma geometry.area u
+    (c.patch face).policy (c.sampleAt face geometry.locations[j] time)).mapError
+      fun problem => problem.atSite (.boundary face.val j.val)
   return ⟨u, realized, selection⟩
 
 /-- Read the final owner and neighbor traces once per face. The boundary law
@@ -114,7 +116,7 @@ def preparePhysicalFaces {e : Type} {q : Nat} (c : PhysicalConfig) (sites : Phys
       let left ← (traces.trace geometry.owner).mapError fail
       let right ← (traces.trace other).mapError fail
       (assembleFace model integrate geometry interiorAccess
-        (interiorEvaluator model select geometry left right)).mapError
+        (interiorEvaluator model select geometry f.val left right)).mapError
           fun problem => ⟨problem, label, some f.val, false⟩
     let outside ← Vector.ofFnM fun f : Fin c.mesh.outside => do
       let geometry := sites.boundary[f]
@@ -167,7 +169,7 @@ def inspectPhysicalFaces {e : Type} {q : Nat} (c : PhysicalConfig) (sites : Phys
       let left ← (traces.trace geometry.owner).mapError fun reason => locate { reason } none
       let right ← (traces.trace other).mapError fun reason => locate { reason } none
       scanFace model integrate geometry interiorAccess
-        (interiorEvaluator model select geometry left right) locate recoverable
+        (interiorEvaluator model select geometry f.val left right) locate recoverable
     let outside ← Vector.ofFnM fun f : Fin c.mesh.outside => do
       let geometry := sites.boundary[f]
       let locate problem node : LocatedStageFailure := ⟨⟨problem, label, some f.val, true⟩, node⟩

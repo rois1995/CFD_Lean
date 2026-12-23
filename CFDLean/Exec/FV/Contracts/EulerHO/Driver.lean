@@ -7,6 +7,7 @@ namespace F9Driver
 
 open Lean System
 open CFDLean.Exec.FV.Contracts.EulerHO
+open CFDLean.Exec.FV.Contracts.EulerBoundary (RefusalSite RefusalPass)
 
 
 def selected : String → Bool := stageCaseSelected
@@ -16,15 +17,17 @@ private def caseLimit : Nat := 64 * 1024 * 1024
 /-- Capture persists the minified bytes and a single LF. -/
 def captureFits (diskLimit payloadBytes : Nat) : Bool := withinStageLimit diskLimit payloadBytes
 
+private def failureOutcome (profile : StageProfile) (reason : String) : String × UInt32 :=
+  if reason.startsWith "interval-inconclusive" ||
+      ["wave-bound-vacuum-inconclusive", "speed-rounding-inconclusive"].contains reason then
+    ("inconclusive", 3)
+  else if ["report-limit", "polygon-geometry-scope", "physical-step-scope", "wave-bound-pressure-budget"].contains reason ||
+      (profile == .spatial && ["physical-mesh-scope", "f9-spatial-chart-scope"].contains reason) then
+    ("resource-exhausted", 4)
+  else ("refused", 2)
+
 private def failure (profile : StageProfile) (reason : String) (extra : List (String × Json)) : IO UInt32 := do
-  let (status, code) :=
-    if reason.startsWith "interval-inconclusive" ||
-        ["wave-bound-vacuum-inconclusive", "speed-rounding-inconclusive"].contains reason then
-      ("inconclusive", 3)
-    else if ["report-limit", "polygon-geometry-scope", "physical-step-scope", "wave-bound-pressure-budget"].contains reason ||
-        (profile == .spatial && ["physical-mesh-scope", "f9-spatial-chart-scope"].contains reason) then
-      ("resource-exhausted", 4)
-    else ("refused", 2)
+  let (status, code) := failureOutcome profile reason
   IO.println (Json.mkObj (extra ++ [
     ("schema_version", toJson (1 : Nat)), ("kind", toJson profile.evidence), ("status", toJson status),
     ("guarantee", toJson false), ("reason", toJson reason)])).compress
@@ -32,12 +35,63 @@ private def failure (profile : StageProfile) (reason : String) (extra : List (St
 
 def fail (reason : String) : IO UInt32 := failure .stage reason []
 
-private def runFailure (profile : StageProfile) (error : PhysicalRunFailure) : IO UInt32 :=
-  let location := (error.stage.problem.node.toList.map fun j => ("node", toJson j)) ++
+private def failureLocation (error : PhysicalRunFailure) : List (String × Json) :=
+  [("step", toJson error.step), ("fe_label", toJson error.stage.label),
+   ("incidence", toJson error.stage.face), ("external", toJson error.stage.external)] ++
+    (error.stage.problem.node.toList.map fun j => ("node", toJson j)) ++
     (error.stage.problem.cell.toList.map fun i => ("cell", toJson i))
-  failure profile error.stage.problem.reason ([
-    ("step", toJson error.step), ("fe_label", toJson error.stage.label),
-    ("incidence", toJson error.stage.face), ("external", toJson error.stage.external)] ++ location)
+
+private def runFailure (profile : StageProfile) (error : PhysicalRunFailure) : IO UInt32 :=
+  failure profile error.stage.problem.reason (failureLocation error)
+
+private def siteJson : RefusalSite → Json
+  | .interior face node =>
+    Json.mkObj [("kind", toJson "interior"), ("face", toJson face), ("node", toJson node)]
+  | .boundary face node =>
+    Json.mkObj [("kind", toJson "boundary"), ("face", toJson face), ("node", toJson node)]
+  | .chain cell axis sample edge reversed =>
+    Json.mkObj [("kind", toJson "chain"), ("cell", toJson cell), ("axis", toJson axis),
+      ("sample", toJson sample), ("edge", toJson edge), ("area_reversed", toJson reversed)]
+
+private def passName : RefusalPass → String
+  | .high => "high"
+  | .low => "low"
+
+private def writeRefusalEvidence (path : FilePath) (profile : StageProfile) (error : PhysicalRunFailure)
+    (caseSha binarySha : String) : IO Unit := do
+  let data := error.stage.problem.evidence
+  let some time := data.timeWord | return
+  let reason := error.stage.problem.reason
+  let (status, code) := failureOutcome profile reason
+  let refusal := Json.mkObj ([("reason", toJson reason), ("status", toJson status),
+    ("exit_code", toJson code.toNat)] ++ failureLocation error)
+  let payload := Json.mkObj [
+    ("profile", toJson profile.evidence), ("case_sha256", toJson caseSha),
+    ("executable_sha256", toJson binarySha), ("time_word", toJson time), ("refusal", refusal),
+    ("site", (data.site.map siteJson).getD .null), ("pass", toJson (data.pass.map passName)),
+    ("branch", toJson data.branch), ("pair", data.pair.getD .null)]
+  let report := Json.mkObj [
+    ("kind", toJson "f9-refusal-evidence-v1"), ("schema_version", toJson (1 : Nat)),
+    ("guarantee", toJson false), ("refusal_evidence", payload),
+    ("refusal_evidence_sha256", toJson (CaseFile.Sha256.hash payload.compress.toUTF8))]
+  let temporary : FilePath := ⟨path.toString ++ ".part"⟩
+  try
+    if let some parent := path.parent then IO.FS.createDirAll parent
+    IO.FS.createDir temporary
+    let staging := temporary / "report"
+    try
+      discard <| F8Driver.writeCaptureAt staging report
+      -- Publish complete bytes without replacing a file created after validation.
+      IO.FS.hardLink staging path
+    finally
+      let partialFile : FilePath := ⟨staging.toString ++ ".part"⟩
+      if ← partialFile.pathExists then IO.FS.removeFile partialFile
+      if ← staging.pathExists then IO.FS.removeFile staging
+      IO.FS.removeDir temporary
+  catch error =>
+    try
+      IO.eprintln s!"f9-refusal-evidence: {error}"
+    catch _ => pure ()
 
 private def captureFile (directory : FilePath) : FilePath := directory / "f9-trace.json"
 
@@ -70,7 +124,7 @@ private def report (profile : StageProfile) (run : Json) (caseSha binarySha : St
 
 private def generateProfile (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.Planar.Case)
     (gauss : FaceIntegration 3) (dimension : Nat) (profile : StageProfile) (bytes : ByteArray)
-    (options : Option RunOutput.Options) : IO UInt32 := do
+    (options : Option RunOutput.Options) (refusalPath : Option FilePath := none) : IO UInt32 := do
   let refuse reason := failure profile reason []
   let some options := options | return ← refuse "output-required"
   let config ← match prepare bytes with
@@ -84,7 +138,10 @@ private def generateProfile (readPlanar : CaseFile.Obj → CaseFile.D CaseFile.P
   try
     let binarySha ← F7Driver.binaryDigest
     let body ← match execute readPlanar gauss dimension profile config with
-      | .error error => return ← runFailure profile error
+      | .error error =>
+        if let some path := refusalPath then
+          writeRefusalEvidence path profile error (CaseFile.Sha256.hash bytes) binarySha
+        return ← runFailure profile error
       | .ok body => pure body
     let trace := report profile body.body (CaseFile.Sha256.hash bytes) binarySha
     unless captureFits profile.diskLimit trace.compress.utf8ByteSize do return ← refuse "report-limit"
@@ -236,6 +293,48 @@ private def productionQuadrature : FaceIntegration 3 :=
 def generate := generateWith productionReadPlanar productionQuadrature
 
 def command := commandWith productionReadPlanar productionQuadrature
+
+private partial def resolvedDestination (path : FilePath) : IO FilePath := do
+  if (← path.pathExists) then return ← IO.FS.realPath path
+  let some name := path.fileName | return ← IO.FS.realPath path
+  let parent ← match path.parent with
+    | none => IO.currentDir
+    | some dir => resolvedDestination dir
+  return (parent / name).normalize
+
+private def distinctRefusalPath (file output sidecar : FilePath) : IO Bool := do
+  let temporary : FilePath := ⟨sidecar.toString ++ ".part"⟩
+  let casePath ← IO.FS.realPath file
+  let trace ← resolvedDestination (captureFile output)
+  let tracePart ← resolvedDestination ⟨(captureFile output).toString ++ ".part"⟩
+  for path in [sidecar, temporary] do
+    if (← path.symlinkMetadata.toBaseIO).isOk then return false
+    let target ← resolvedDestination path
+    if [casePath, trace, tracePart].contains target then return false
+  return true
+
+private def refusalCapture (dimension : Nat) (profile : StageProfile)
+    (file directory sidecar : String) : IO UInt32 := do
+  let refuse reason := failure profile reason []
+  if [file, directory, sidecar].any (·.startsWith "--") then return ← refuse "incompatible-options"
+  let input : FilePath := ⟨file⟩
+  let output : FilePath := ⟨directory⟩
+  let evidence : FilePath := ⟨sidecar⟩
+  let bytes ← try F8Driver.readBounded input caseLimit catch error =>
+    return ← failure profile "f9-input-error" [("detail", toJson (toString error))]
+  unless (prepare bytes).isOk do return ← refuse "incompatible-options"
+  let safe ← try distinctRefusalPath input output evidence catch _ => pure false
+  unless safe do return ← refuse "incompatible-options"
+  generateProfile productionReadPlanar productionQuadrature dimension profile bytes
+    (some { directory := output, every := 1, e1Budget := none, e1sBudget := none }) (some evidence)
+
+def refusalCommand (dimension : Nat) : List String → IO UInt32
+  | ["--case", file, "--output", directory, "--f9-refusal-evidence", evidence] =>
+    refusalCapture dimension .stage file directory evidence
+  | ["--case", file, "--f9-spatial", "--output", directory, "--f9-refusal-evidence", evidence] =>
+    if dimension == 2 then refusalCapture dimension .spatial file directory evidence
+    else fail "incompatible-options"
+  | _ => fail "incompatible-options"
 
 /-- The spatial study enters before the driver's historical unbounded case read. -/
 def spatialCommand : List String → IO UInt32

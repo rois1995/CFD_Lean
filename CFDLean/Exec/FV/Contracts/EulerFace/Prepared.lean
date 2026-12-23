@@ -122,27 +122,47 @@ def waveReason : WaveRefusal → String
 private def selected {data : FaceData} {length : ℚ} (result : CheckedCoefficient data length) : Selection :=
   ⟨result.word, result.effectiveSpeed, result.evidence, result.precisions, none, [], #[]⟩
 
-def selectSpeedUsing (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
-    (hints : Option (Array ProbeHint)) (seed : Unit → Except WaveRefusal (WaveChoice × List Nat)) :
-    Except String Selection := do
+structure SelectionRefusal where
+  reason : String
+  coefficient : Option CheckedCoefficientRefusal := none
+  seed : Option WaveChoice := none
+  seedPrecisions : List Nat := []
+
+def selectSpeedEvidenceUsing (policy : SpeedPolicy) (data : FaceData) (length : ℚ)
+    (endpoint : Unit → Float) (hints : Option (Array ProbeHint))
+    (seed : Unit → Except WaveRefusal (WaveChoice × List Nat)) :
+    Except SelectionRefusal Selection := do
+  let checkedFailure (problem : CheckedCoefficientRefusal) (choice : Option WaveChoice)
+      (precisions : List Nat) : SelectionRefusal :=
+    ⟨faceReason problem.reason, some problem, choice, precisions⟩
   match policy with
-  | .endpoints => return selected (← (checkCoefficient data length (endpoint ())).mapError faceReason)
+  | .endpoints =>
+    let result ← (checkCoefficientEvidence data length (endpoint ())).mapError fun problem =>
+      checkedFailure problem none []
+    return selected result
   | .waveBound =>
-    let (choice, precisions) ← (seed ()).mapError waveReason
-    let checked ← (checkCoefficient data length choice.coefficient).mapError faceReason
+    let (choice, precisions) ← (seed ()).mapError fun reason => { reason := waveReason reason }
+    let checked ← (checkCoefficientEvidence data length choice.coefficient).mapError fun problem =>
+      checkedFailure problem (some choice) precisions
     return { selected checked with seed := some choice, seedPrecisions := precisions }
   | .greedy =>
-    let operation := match hints with
-      | none => selectGreedyUsing data length (seed ())
-      | some observed => replayGreedyUsing data length observed (seed ())
-    let choice ← operation.mapError fun
-      | .wave reason => waveReason reason
-      | .seed reason => faceReason reason
-      | .trace => "face-evidence-mismatch"
+    let choice ← match hints with
+      | none => (selectGreedyEvidenceUsing data length (seed ())).mapError fun
+        | .wave reason => { reason := waveReason reason }
+        | .seed seed precisions problem => checkedFailure problem (some seed) precisions
+      | some observed => (replayGreedyUsing data length observed (seed ())).mapError fun
+        | .wave reason => { reason := waveReason reason }
+        | .seed reason => { reason := faceReason reason }
+        | .trace => { reason := "face-evidence-mismatch" }
     return { selected choice.selected with
       seed := some choice.seed
       seedPrecisions := choice.seedPrecisions
       probes := choice.probes }
+
+def selectSpeedUsing (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
+    (hints : Option (Array ProbeHint)) (seed : Unit → Except WaveRefusal (WaveChoice × List Nat)) :
+    Except String Selection :=
+  (selectSpeedEvidenceUsing policy data length endpoint hints seed).mapError (·.reason)
 
 private def selectSpeed (policy : SpeedPolicy) (data : FaceData) (length : ℚ) (endpoint : Unit → Float)
     (hints : Option (Array ProbeHint)) : Except String Selection :=

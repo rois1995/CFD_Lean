@@ -703,8 +703,28 @@ def f9d_pre_topology(path, active):
     return previous
 
 
+F9_REFUSAL_FREEZE = "fd5ea9cbe5d6d7c059e15356e73acdabdeb031fe"
+F9_REFUSAL_SCOPE = "specifications/CONTRACTS-FV-EULER-HO-amendment-15.md"
+
+
+def f9_pre_refusal_entry(path, active):
+    dimension = {"FVMain.lean": 1, "FV2Main.lean": 2}.get(path)
+    if dimension is None:
+        return active
+    if (subprocess.run(["git", "merge-base", "--is-ancestor", F9_REFUSAL_FREEZE, "HEAD"]).returncode
+            or (ROOT / F9_REFUSAL_SCOPE).read_bytes() != git_blob(F9_REFUSAL_FREEZE, F9_REFUSAL_SCOPE)):
+        raise ValueError("F9 refusal source ancestry or frozen diagnostic contract differs")
+    previous = git_blob(F9_REFUSAL_FREEZE, path)
+    dispatch = ('  if args.contains "--f9-refusal-evidence" then\n'
+                f'    return ← F9Driver.refusalCommand {dimension} args\n').encode()
+    if (previous.count(F9D_ENTRY_START) != 1
+            or active != previous.replace(F9D_ENTRY_START, F9D_ENTRY_START + dispatch, 1)):
+        raise ValueError(f"F9 refusal dispatch differs from its exact successor: {path}")
+    return previous
+
+
 def live_source_for_history(path):
-    active = f9d_pre_topology(path, (ROOT / path).read_bytes())
+    active = f9d_pre_topology(path, f9_pre_refusal_entry(path, (ROOT / path).read_bytes()))
     live = f9a_pre_fold_transparency(path, f9d_pre_entry(path, active))
     active = f9a_pre_fold(path, live)
     return f9_pre_native(path, f9a_pre_transverse(path, active))
