@@ -116,6 +116,22 @@ checkpoint action, retry semantics, artifact and audit dependencies. The future 
 replace both PR and develop push triggers before publication, reconcile historical proposal
 records by immutable identity, budget the full campaign afresh and prove installed outcomes.
 The local expansion predicts 748 unique names, all 747 observed names matched and
-F9 installed composition coverage absent. Preserve the nine frozen proposal/amendment
-paths by exact content digest for budget adoption only. Changed content needs a budget.
+the sole missing job was `F9 installed composition coverage`. Preserve the following nine
+historical paths for budget adoption only, matching SHA-256 from 7f2d5382. Changed
+content needs a budget. CONTRACTS-FV-EULER-HO-amendment-10-open-ten.md is a
+supplementary record of open cases. Its suffix does not match is_proposal in
+.github/scripts/check_proposals.py and it receives no exemption or closure credit.
+
+```text
+6eeeb45ca2a18e9df0579d658570432a89a426b8ca6dd996f6cc4e77109ac746  specifications/CONTRACTS-FV-EULER-HO-amendment-10.md
+1f15fdd35381a632c47156c2364ce7a19a5616a0de8ac9db759c24e1d2bcdd54  specifications/CONTRACTS-FV-EULER-HO-amendment-11.md
+e5961bd8409226644438fceebd28f846eb6922c09c0b412dd81d4c4e355a3d1d  specifications/CONTRACTS-FV-EULER-HO-amendment-12.md
+418f2839029e1629b34410678dfcecdf0fa9c96b88599d24dfb3c7f1d9a6e485  specifications/CONTRACTS-FV-EULER-HO-amendment-13.md
+7571bde49541e9b4c0bb130605b6005a4a20e8da18076488ddcba1e99f2389e2  specifications/CONTRACTS-FV-EULER-HO-amendment-5.md
+a4781af695b37f05f26d252fce6230da7ff0dc1e741586adfdddad6f5b009ba7  specifications/CONTRACTS-FV-EULER-HO-amendment-7.md
+90777414e581c743414a7155e8a696f7badb60141355751dddcf51bc6b8a41d9  specifications/CONTRACTS-FV-EULER-HO-amendment-8.md
+d22e1facedeb4e37bc73f7954ee19e009ae2cbbde66957c29e17ac04d72b114b  specifications/CONTRACTS-FV-EULER-HO-amendment-9.md
+0d8dd60c269de2bd70f728c203547a15ee0c91663e4b306e16feae909626644e  specifications/CONTRACTS-FV-EULER-HO-proposal.md
+```
+
 The old F9 run exceeds admission limits. Block it. No F9 source, campaign or approval here.
