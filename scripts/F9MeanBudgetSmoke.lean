@@ -93,10 +93,10 @@ private def dispatchChecks : IO Unit := do
       let .error refusal := result | throw (IO.userError s!"{path}, {correction}: synthetic fault accepted")
       let some record := refusal.stage.problem.evidence.meanBudget
         | throw (IO.userError s!"{path}, {correction}: {refusal.stage.problem.reason} before mean budget")
-      let matches := match record.site, site with
+      let siteMatches := match record.site, site with
         | .epoForward, .epoForward | .classicLow, .classicLow => true
         | _, _ => false
-      require matches s!"{path}, {correction}: unexpected mean site"
+      require siteMatches s!"{path}, {correction}: unexpected mean site"
       require (refusal.step == 0) "synthetic quadrature fault was not rejected in the first step"
 
 def main : IO Unit := do
