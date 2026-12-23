@@ -159,24 +159,63 @@ theorem reconstructionSameRecord_sound {n : Nat} (data : ReconstructionBudgetInp
         (fun j : Fin n => (data.weights[j] : ℝ)) (fun j => EulerFace.castState data.samples[j].get) := by
   simp [same, constant, zero, reconstructionAllowance_constant]
 
-/-- A certified low endpoint spends no reconstruction allowance. Any
-nonzero incident proposal checks the actual FE words and the signed ledger. -/
-def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
+private abbrev DecodedBlendIncidence (c : PhysicalConfig) :=
+  BlendFace c × Bool × CartesianEuler.State ℚ
+
+private def decodeBlendIncidence {c : PhysicalConfig} (transfer : BlendFace c → NativeState)
+    (entry : BlendIncidence c) : Except FaceFailure (DecodedBlendIncidence c × NativeState) := do
+  let native := transfer entry.1
+  let value ← CartesianEuler.pack <$> exactState native
+  return ((entry.1, entry.2, value), native)
+
+private theorem decodedIncidences_erase {c : PhysicalConfig} (rows : Array (BlendIncidence c))
+    (transfer : BlendFace c → NativeState) :
+    (rows.mapM (decodeBlendIncidence transfer)).map (·.map Prod.fst) =
+      rows.mapM (fun (face, incoming) => do
+        let value ← CartesianEuler.pack <$> exactState (transfer face)
+        return (face, incoming, value)) := by
+  simp only [Array.mapM_eq_mapM_toList]
+  generalize rows.toList = entries
+  induction entries with
+  | nil => simp [Functor.map, Except.map, Pure.pure, Except.pure]
+  | cons entry entries ih =>
+    obtain ⟨face, incoming⟩ := entry
+    cases checked : exactState (transfer face) with
+    | error problem =>
+      simp [List.mapM_cons, decodeBlendIncidence, checked, Functor.map, Except.map, Bind.bind, Except.bind]
+    | ok value =>
+      cases rest : entries.mapM (decodeBlendIncidence transfer) with
+      | error problem =>
+        simp only [Functor.map, Except.map, rest] at ih
+        cases rhs : entries.mapM (fun (face, incoming) => do
+            let value ← CartesianEuler.pack <$> exactState (transfer face)
+            return (face, incoming, value)) <;>
+          simp_all [List.mapM_cons, decodeBlendIncidence, Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure]
+      | ok words =>
+        cases rhs : entries.mapM (fun (face, incoming) => do
+            let value ← CartesianEuler.pack <$> exactState (transfer face)
+            return (face, incoming, value)) <;>
+          simp_all [List.mapM_cons, decodeBlendIncidence, Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure]
+
+private def reconstructionIncidences {c : PhysicalConfig} (rows : Array (BlendIncidence c))
+    (transfer : BlendFace c → NativeState) (record : Bool) :
+    Except FaceFailure (Array (DecodedBlendIncidence c) × Option (Array NativeState)) := do
+  if record then
+    let decoded ← rows.mapM (decodeBlendIncidence transfer)
+    return (decoded.map Prod.fst, some (decoded.map Prod.snd))
+  else
+    let decoded ← rows.mapM fun (face, incoming) => do
+      let value ← CartesianEuler.pack <$> exactState (transfer face)
+      return (face, incoming, value)
+    return (decoded, none)
+
+private def compareReconstructionResidual {c : PhysicalConfig} {n : Nat}
     (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
-    (transfer : BlendFace c → NativeState)
     (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
-    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
-    (cell : Fin c.mesh.cells) : Except FaceFailure ReconstructionCellCheck := do
-  let next := localBlendState base transfer cell
-  let exact ← CartesianEuler.pack <$> exactState next
-  let rho := exact[0]
-  let pressure := Mesh2D.Euler.pressure c.gammaExact exact.get
-  let row : ReconstructionCellCheck := ⟨next, rho, pressure, none, none, none, none, none, none⟩
-  unless admissibleQ c.gammaExact exact.get && admissibleFloat c.gamma next do
-    return { row with reason := some "inadmissible-blended-update" }
-  let incident ← base.rows[cell].mapM fun (face, incoming) => do
-    let transfer ← CartesianEuler.pack <$> exactState (transfer face)
-    return (face, incoming, transfer)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (DecodedBlendIncidence c) → Bool)
+    (cell : Fin c.mesh.cells) (exact : CartesianEuler.State ℚ)
+    (incident : Array (DecodedBlendIncidence c)) (row : ReconstructionCellCheck) :
+    Except FaceFailure ReconstructionCellCheck := do
   if exact == data.mean && data.samples == Vector.replicate n data.mean &&
       zeroOutgoing data.mean incident then
     let .ok zero := round 160 0 0 | throw { reason := "interval-inconclusive-entropy-budget" }
@@ -190,6 +229,82 @@ def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
     ((data.evaluate c.gammaExact p).budget, unbudgeted)
   return searchReconstructionResidual row boundsAt
     { row with reason := some "interval-inconclusive-entropy-budget" } [160, 320, 640, 1024]
+
+private def attachReconstructionWords (comparison : Except FaceFailure ReconstructionCellCheck)
+    (applied : Option (Array NativeState)) :
+    Except FaceFailure (ReconstructionCellCheck × Option (Array NativeState)) :=
+  comparison.map fun row => (row, if row.reason.isSome then applied else none)
+
+private def checkReconstructionBlendCellUsing {c : PhysicalConfig} {n : Nat}
+    (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
+    (transfer : BlendFace c → NativeState)
+    (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
+    (cell : Fin c.mesh.cells) (record : Bool) : Except FaceFailure (ReconstructionCellCheck × Option (Array NativeState)) := do
+  let next := localBlendState base transfer cell
+  let exact ← CartesianEuler.pack <$> exactState next
+  let rho := exact[0]
+  let pressure := Mesh2D.Euler.pressure c.gammaExact exact.get
+  let row : ReconstructionCellCheck := ⟨next, rho, pressure, none, none, none, none, none, none⟩
+  unless admissibleQ c.gammaExact exact.get && admissibleFloat c.gamma next do
+    return ({ row with reason := some "inadmissible-blended-update" }, none)
+  let (incident, applied) ← reconstructionIncidences base.rows[cell] transfer record
+  attachReconstructionWords (compareReconstructionResidual base data entropy zeroOutgoing cell exact incident row) applied
+
+/-- A certified low endpoint spends no reconstruction allowance. Any
+nonzero incident proposal checks the actual FE words and the signed ledger. -/
+def checkReconstructionBlendCell {c : PhysicalConfig} {n : Nat}
+    (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
+    (transfer : BlendFace c → NativeState)
+    (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
+    (cell : Fin c.mesh.cells) : Except FaceFailure ReconstructionCellCheck :=
+  (checkReconstructionBlendCellUsing base data transfer entropy zeroOutgoing cell false).map Prod.fst
+
+/-- On a checked refusal retain the applied words from the existing incidence decode. -/
+def checkReconstructionBlendCellRecorded {c : PhysicalConfig} {n : Nat}
+    (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
+    (transfer : BlendFace c → NativeState)
+    (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
+    (cell : Fin c.mesh.cells) : Except FaceFailure (ReconstructionCellCheck × Option (Array NativeState)) :=
+  checkReconstructionBlendCellUsing base data transfer entropy zeroOutgoing cell true
+
+/-- The extra raw words do not change any decision or its selected interval. -/
+theorem checkReconstructionBlendCell_recorded_erases {c : PhysicalConfig} {n : Nat}
+    (base : LocalBlendBase c) (data : ReconstructionBudgetInput n)
+    (transfer : BlendFace c → NativeState)
+    (entropy : (p : Nat) → BlendFace c → CartesianEuler.State ℚ → Eval p)
+    (zeroOutgoing : CartesianEuler.State ℚ → Array (BlendFace c × Bool × CartesianEuler.State ℚ) → Bool)
+    (cell : Fin c.mesh.cells) :
+    (checkReconstructionBlendCellRecorded base data transfer entropy zeroOutgoing cell).map Prod.fst =
+      checkReconstructionBlendCell base data transfer entropy zeroOutgoing cell := by
+  have erased := decodedIncidences_erase base.rows[cell] transfer
+  unfold checkReconstructionBlendCellRecorded checkReconstructionBlendCell checkReconstructionBlendCellUsing
+  simp only [reconstructionIncidences, Bool.false_eq_true, ↓reduceIte]
+  rw [← erased]
+  cases hUpdate : exactState (localBlendState base transfer cell) with
+  | error problem => simp [Functor.map, Except.map, Bind.bind, Except.bind]
+  | ok exact =>
+    by_cases admitted : (admissibleQ c.gammaExact (CartesianEuler.pack exact).get &&
+        admissibleFloat c.gamma (localBlendState base transfer cell)) = true
+    · simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure,
+        admitted, ↓reduceIte]
+      cases base.rows[cell].mapM (decodeBlendIncidence transfer) with
+      | error problem => rfl
+      | ok words =>
+        let state := CartesianEuler.pack exact
+        let seed : ReconstructionCellCheck := ⟨localBlendState base transfer cell, state[0],
+          Mesh2D.Euler.pressure c.gammaExact state.get, none, none, none, none, none, none⟩
+        cases status : compareReconstructionResidual base data entropy zeroOutgoing cell state
+            (words.map Prod.fst) seed with
+        | error problem =>
+          dsimp only [state, seed] at status
+          simp [status, attachReconstructionWords, Except.map]
+        | ok row =>
+          dsimp only [state, seed] at status
+          simp [status, attachReconstructionWords, Except.map]
+    · simp [admitted, Functor.map, Except.map, Bind.bind, Except.bind]
 
 /-- A successful cell receipt bounds the residual on the decoded update
 and the actual signed incidence list. The endpoint provider supplies
@@ -223,21 +338,36 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
     residue ≤ reconstructionAllowance c.gammaExact (EulerFace.castState data.mean.get)
       (fun j : Fin n => (data.weights[j] : ℝ)) (fun j => EulerFace.castState data.samples[j].get) := by
   dsimp only
-  unfold checkReconstructionBlendCell at successful
+  unfold checkReconstructionBlendCell checkReconstructionBlendCellUsing at successful
   dsimp only at successful
   rw [updateDecoded] at successful
-  simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure] at successful
-  split at successful
-  · simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure] at incidencesDecoded
+  by_cases admitted : (admissibleQ c.gammaExact (CartesianEuler.pack decoded).get &&
+      admissibleFloat c.gamma (localBlendState base transfer cell)) = true
+  · simp only [reconstructionIncidences, Bool.false_eq_true, ↓reduceIte] at successful
     rw [incidencesDecoded] at successful
-    dsimp only at successful
-    split at successful
+    simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure,
+      admitted, ↓reduceIte] at successful
+    let state := CartesianEuler.pack decoded
+    let seed : ReconstructionCellCheck := ⟨localBlendState base transfer cell, state[0],
+      Mesh2D.Euler.pressure c.gammaExact state.get, none, none, none, none, none, none⟩
+    have compared : compareReconstructionResidual base data entropy zeroOutgoing cell state incident seed =
+        .ok receipt := by
+      cases status : compareReconstructionResidual base data entropy zeroOutgoing cell state incident seed with
+      | error problem =>
+        dsimp only [state, seed] at status
+        simp [status, attachReconstructionWords, Except.map] at successful
+      | ok row =>
+        dsimp only [state, seed] at status
+        simpa [status, attachReconstructionWords, Except.map] using successful
+    unfold compareReconstructionResidual at compared
+    split at compared
     · rename_i same
       simp only [Bool.and_eq_true, beq_iff_eq] at same
       obtain ⟨⟨exact, raw⟩, z⟩ := same
       rw [zeroSound data.mean incident z]
       exact le_of_eq (reconstructionSameRecord_sound data c.gammaExact _ (CartesianEuler.pack decoded) 0 exact raw rfl)
-    · have checked := congrArg ReconstructionCellCheck.reason (Except.ok.inj successful)
+    · change Except.ok _ = Except.ok receipt at compared
+      have checked := congrArg ReconstructionCellCheck.reason (Except.ok.inj compared)
       rw [accepted] at checked
       apply reconstructionResidualSearch_sound _ _ _ _
         (fun p => data.evaluate_sound c.gammaExact p normalized) _ (by simp) checked
@@ -245,8 +375,10 @@ theorem checkReconstructionBlendCell_sound {c : PhysicalConfig} {n : Nat}
       exact reconstructionUnbudgeted_sound p c.gammaExact _ data.mean (CartesianEuler.pack decoded) _
         (signedReconstructionFold_sound incident (fun it => it.2.1)
           (fun it => entropy p it.1 it.2.2) (fun it => realTransfer it.1 it.2.2) (fun it => fluxFits p it.1 it.2.2))
-  · cases successful
-    cases accepted
+  · simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure,
+      admitted] at successful
+    have reason := congrArg ReconstructionCellCheck.reason (Except.ok.inj successful)
+    simp [accepted] at reason
 
 theorem checkReconstructionBlendCell_admissible {c : PhysicalConfig} {n : Nat}
     (base : LocalBlendBase c) (data : ReconstructionBudgetInput n) (transfer : BlendFace c → NativeState)
@@ -259,15 +391,16 @@ theorem checkReconstructionBlendCell_admissible {c : PhysicalConfig} {n : Nat}
     (accepted : receipt.reason = none) :
     EulerFace.castState decoded ∈ Blocks.euler2DDomain (c.gammaExact : ℝ) := by
   apply admissibleQ_real
-  unfold checkReconstructionBlendCell at success
+  unfold checkReconstructionBlendCell checkReconstructionBlendCellUsing at success
   dsimp only at success
   rw [updateDecoded] at success
-  simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure] at success
-  split at success
-  · rename_i valid
-    simp only [Bool.and_eq_true] at valid
-    exact valid.1
-  · cases success
-    simp at accepted
+  by_cases admitted : (admissibleQ c.gammaExact (CartesianEuler.pack decoded).get &&
+      admissibleFloat c.gamma (localBlendState base transfer cell)) = true
+  · simp only [Bool.and_eq_true] at admitted
+    exact admitted.1
+  · simp only [Functor.map, Except.map, Bind.bind, Except.bind, Pure.pure, Except.pure,
+      admitted] at success
+    have reason := congrArg ReconstructionCellCheck.reason (Except.ok.inj success)
+    simp [accepted] at reason
 
 end CFDLean.Exec.FV.Contracts.EulerHO

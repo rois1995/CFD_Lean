@@ -130,7 +130,7 @@ jobs:
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true --run scripts/F9SampleMomentSmoke.lean
           sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
             sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true --run scripts/F9MeanBudgetSmoke.lean
-          for fixture in F9CorrectionSearchSmoke F9NativeRadialSmoke F9NativeSubcellRateSmoke F9FaceFactorPassSmoke F9ReconstructionAllowanceSmoke F9SpatialLimitSmoke; do
+          for fixture in F9CorrectionSearchSmoke F9NativeRadialSmoke F9NativeSubcellRateSmoke F9FaceFactorPassSmoke F9ReconstructionAllowanceSmoke F9ReconstructionBudgetSmoke F9SpatialLimitSmoke; do
             sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
               sudo --preserve-env=LEAN_NUM_THREADS -u "$(id -un)" ~/.elan/bin/lake env lean -DwarningAsError=true "scripts/$fixture.lean"
           done
@@ -191,6 +191,9 @@ jobs:
           sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
             sudo -u "$(id -un)" env LEAN_NUM_THREADS=1 /usr/bin/python3 scripts/check_f9_mean_budget.py \
             --install "$product" --evidence "$receipts/mean-budget"
+          sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
+            sudo -u "$(id -un)" env LEAN_NUM_THREADS=1 /usr/bin/python3 scripts/check_f9_reconstruction_refusal.py \
+            --install "$product" --evidence "$receipts/reconstruction-budget"
           sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
             sudo -u "$(id -un)" /usr/bin/python3 scripts/check_f9_installed.py --install "$product" --evidence "$receipts" --group core
           sudo systemd-run --scope --quiet -p MemoryMax=8192M -p MemorySwapMax=0 \

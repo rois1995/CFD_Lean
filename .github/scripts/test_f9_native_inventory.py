@@ -88,6 +88,7 @@ class NativeInventory(unittest.TestCase):
             trace.parent.mkdir(parents=True)
             from check_f9_installed import REFUSAL_KINDS, inspect
             from check_f9_reconstruction_blend import check_trace
+            from check_f9_spatial import require_trajectory as require_spatial_trajectory
 
             for kind in sorted(REFUSAL_KINDS):
                 report = {"kind": kind, "guarantee": False}
@@ -99,6 +100,8 @@ class NativeInventory(unittest.TestCase):
                         inspect(report, {}, case, root/"install/bin/fv2d")
                     with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
                         check_trace({}, report)
+                    with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
+                        require_spatial_trajectory(report)
 
     def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
         from fractions import Fraction

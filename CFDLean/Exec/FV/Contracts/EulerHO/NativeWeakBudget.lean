@@ -769,7 +769,7 @@ private theorem checkedWeakCacheUsing_sound {record : Bool} {q : Nat} {c : Physi
     exact (sub_eq_zero.mp result).symm
   · contradiction
 
-private def meanEntropyNodeJson (node : NodalEntropyData) : Json :=
+def meanEntropyNodeJson (node : NodalEntropyData) : Json :=
   Json.mkObj [
     ("left", exactValues node.left), ("right", exactValues node.right),
     ("area", toJson #[toString node.area.1, toString node.area.2]),
@@ -793,8 +793,7 @@ private def budgetRungJson (construction : Array (Nat × String)) (rung : Nat ×
 private def weakIdentityJson {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (site : MeanBudgetSite) (weights : Array ℚ) (cell : Fin c.mesh.cells) : Json :=
   match site with
-  | .classicLow => Json.mkObj [("status", "not-tested")]
-  | .epoForward =>
+  | .epoForward | .reconstructionLowWeak =>
     let mean := data.input[cell]
     let same := data.output[cell] == mean
     let count := weights.size == data.samples[cell].size
@@ -808,6 +807,7 @@ private def weakIdentityJson {q : Nat} {c : PhysicalConfig} (data : WeakBudgetDa
       ("status", toJson (if first.isNone then "true" else "false")),
       ("first_failed", toJson first), ("same_mean", toJson same), ("matching_sample_count", toJson count),
       ("sample_multiplier", toJson (sampled.map toString)), ("flux_multiplier", toJson (flux.map toString))]
+  | _ => Json.mkObj [("status", "not-tested")]
 
 def weakMeanDecisionRecorded (problem : FaceFailure) (outputAdmissible : Bool) : Bool :=
   if outputAdmissible then !problem.evidence.budgetRungs.isEmpty

@@ -51,21 +51,21 @@ private def inputBudget {c : PhysicalConfig} {q : Nat}
 
 private def prepareTrial {q n : Nat} (c : PhysicalConfig) (base : LocalBlendBase c)
     (input : Values (ReconstructionBudgetInput n) c.mesh.cells)
-    (lowIn highIn : Inside c q) (lowOut highOut : Outside c q) :
+    (lowIn highIn : Inside c q) (lowOut highOut : Outside c q) (record : Bool) :
     Except FaceFailure (ReconstructionTrialData c q n) := do
   let interior ← Vector.ofFnM fun f : Fin c.mesh.inside => do
     let low := lowIn[f]
     let high := highIn[f]
     let geometry := c.mesh.exact.interior[f]
-    return ⟨← reconstructionInteriorData low, ← reconstructionInteriorData high,
+    return ⟨← reconstructionInteriorData low record, ← reconstructionInteriorData high record,
       CartesianEuler.pack (← exactState low.transfer), CartesianEuler.pack (← exactState high.transfer),
       base.decoded[geometry.owner], geometry.area, none⟩
   let exterior ← Vector.ofFnM fun f : Fin c.mesh.outside => do
     let low := lowOut[f]
     let high := highOut[f]
     let (owner, area) := c.mesh.exact.boundary[f]
-    let lowData ← reconstructionExteriorData c.gamma low
-    let highData ← reconstructionExteriorData c.gamma high
+    let lowData ← reconstructionExteriorData c.gamma low record
+    let highData ← reconstructionExteriorData c.gamma high record
     let mismatch := (List.finRange q).find? fun j =>
       low.nodes[j].realized.resolved.name != high.nodes[j].realized.resolved.name ||
         lowData[j].isDirect != highData[j].isDirect
@@ -290,10 +290,32 @@ private def nativeReceipt {c : PhysicalConfig} {q n : Nat} (data : Reconstructio
     ("interior", .arr inside), ("boundary", .arr outside), ("cells", .arr cells), ("patches", .arr patchRows),
     ("endpoint_speed_evidence", .arr (lowEvidence ++ highEvidence)), ("trials", .arr probes)]
 
+private def reconstructionFailureAt (site : MeanBudgetSite) (problem : FaceFailure) : FaceFailure :=
+  { problem with evidence := { problem.evidence with meanBudget := problem.evidence.meanBudget.map fun observation =>
+    { observation with site } } }
+
+private def terminalReconstructionFailure (failure : FaceFailure × Json) : FaceFailure :=
+  let (problem, comparison) := failure
+  { problem with evidence := { problem.evidence with meanBudget := problem.evidence.meanBudget.map fun observation =>
+    { observation with operands := observation.operands.setObjVal! "trial_comparison" comparison } } }
+
+private def erasedTrialFailure (failure : Option (FaceFailure × Json)) : Option FaceFailure :=
+  failure.map Prod.fst
+
+theorem reconstructionTrialPair_erases {α : Type} (outcome : Except FaceFailure α) (comparison : Json) :
+    ((outcome.mapError (fun problem => (problem, comparison))).mapError Prod.fst) = outcome := by
+  cases outcome <;> rfl
+
+theorem reconstructionTerminalFailure_location (problem : FaceFailure) (comparison : Json) :
+    let published := terminalReconstructionFailure (problem, comparison)
+    published.reason = problem.reason ∧ published.cell = problem.cell ∧ published.node = problem.node := by
+  exact ⟨rfl, rfl, rfl⟩
+
 def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : PhysicalSites c.mesh q)
     (lift : Cells Float c.mesh.cells → Except String (PhysicalSamples NativeState q))
     (select : FaceModel → FaceSelector Speed) (integrate : FaceIntegration q)
-    (weights : Array ℚ) (lobatto : Bool) (dt : Option Float) (selectionJson : Speed → String × Json) :
+    (weights : Array ℚ) (lobatto : Bool) (dt : Option Float) (selectionJson : Speed → String × Json)
+    (record : Bool := false) :
     NativeFacePreparation c (IntegratedFace c.mesh.cells q (InteriorNode Speed))
       (IntegratedFace c.mesh.cells q (BoundaryNode Speed)) (RadialSelection (q := q)) :=
   fun model label time u => do
@@ -319,41 +341,65 @@ def prepareReconstructionBlendStage {q : Nat} (c : PhysicalConfig) (sites : Phys
       | let (inside, outside) := applied (FaceFactors.uniform c.mesh.inside c.mesh.outside 1)
         return (inside, outside, ⟨raw, raw, #[], some (Json.mkObj [("high_failure", highFailure)])⟩)
     let base ← (prepareLocalBase c u (endpointTransfer lowIn lowOut) step).mapError fail
-    let weak ← (prepareWeakBudget c u base.lowState lowIn lowOut lowSamples).mapError fail
-    let weakChecked ← (checkWeakSeedEvidence weak base.step weights).mapError fun (cell, problem) =>
-      ⟨{ problem with cell := some cell.val }, label, none, false⟩
-    let data ← (prepareTrial c base input lowIn highIn lowOut highOut).mapError fail
+    let weak ← (prepareWeakBudget c u base.lowState lowIn lowOut lowSamples record).mapError fail
+    let weakResult := if record then (checkWeakSeedEvidenceWithCacheRecorded weak base.step weights).map Prod.snd
+      else checkWeakSeedEvidence weak base.step weights
+    let weakChecked ← weakResult.mapError fun (cell, problem) =>
+      let detailed := if record then
+        withWeakMeanRefusal weak .reconstructionLowWeak step time weights u base.lowState
+          lowIn lowOut lowSamples cell problem
+        else problem
+      ⟨{ detailed with cell := some cell.val }, label, none, false⟩
+    let data ← (prepareTrial c base input lowIn highIn lowOut highOut record).mapError fail
     unless data.validateAnchors do throw (fail { reason := "inadmissible-blend-reconstruction-anchor" })
     let zero := FaceFactors.uniform c.mesh.inside c.mesh.outside 0
     let lowChecked ← Vector.ofFnM fun i : Fin c.mesh.cells => do
-      let record := input[i]
-      let constant := { record with samples := Vector.replicate weights.size record.mean }
+      let original := input[i]
+      let constant := { original with samples := Vector.replicate weights.size original.mean }
       let atCell (problem : FaceFailure) : StageFailure :=
         ⟨{ problem with cell := some i.val }, label, none, false⟩
       (constant.validate c.gammaExact).mapError atCell
-      let row ← (data.checkCell zero constant i).mapError atCell
-      if let some reason := row.reason then throw (atCell { reason })
+      let (row, appliedWords) ← (if record then data.checkCellRecorded zero constant i
+        else (data.checkCell zero constant i).map (·, none)) |>.mapError atCell
+      if let some reason := row.reason then
+        let problem := if record then
+          withReconstructionCellRefusal data zero constant (Array.replicate weights.size u[i])
+            .reconstructionConstantLow label time i row appliedWords { reason }
+          else { reason }
+        throw (atCell problem)
       unless row.unbudgeted.isSome && row.budget.any (fun box => box.lo == 0 && box.hi == 0) do
         throw (atCell { reason := "missing-zero-credit-residual" })
       unless nativeWords row.output == nativeWords base.lowState[i] do
         throw (atCell { reason := "blend-low-update-disagrees-with-scatter" })
       return row
-    let check := fun factors => checkReconstructionTrial data factors label none
+    let sampleWords (cell : Fin c.mesh.cells) :=
+      let columns := (raw.columns[cell.val]?.map (·.toArray)).getD #[]
+      let rows := (raw.rows[cell.val]?.map (·.toArray)).getD #[]
+      recordedSampleValues (columns ++ rows)
+    let check := fun factors => do
+      let (candidate, observation) ← checkReconstructionTrial data factors label none time
+        (if record then some sampleWords else none)
+      let phase : MeanBudgetSite := if factors.interior.toArray.all (· == 0) && factors.boundary.toArray.all (· == 0)
+        then .reconstructionSearchBaseline else .reconstructionSelected
+      return (candidate.mapError (fun problem => (reconstructionFailureAt phase problem, observation)),
+        observation)
     let selectionResult : FaceFactors c.mesh.inside c.mesh.outside ×
       Array (Fin c.mesh.cells × ReconstructionCellCheck) × Array Json × String ← (do
       if failure.isSome then
         let factors := FaceFactors.uniform c.mesh.inside c.mesh.outside 0
         let (candidate, _) ← check factors
-        return (factors, ← candidate, (#[] : Array Json), "high-unavailable")
+        let accepted ← candidate.mapError fun (problem, receipt) =>
+          terminalReconstructionFailure (reconstructionFailureAt .reconstructionHighUnavailable problem, receipt)
+        return (factors, accepted, (#[] : Array Json), "high-unavailable")
       let chosen ← faceFactorPassObserving check
         (fun factors face => do
           let (cell, report) ← checkReconstructionTrial data factors label (some face)
-          return (cell.map (fun _ => ()), report)) (pure ()) id
-      let whole := trialJson (c := c) none 1 chosen.choice.highFailure chosen.whole
+          return ((cell.map (fun _ => ())).mapError (·, report), report)) (pure ()) terminalReconstructionFailure
+      let whole := trialJson (c := c) none 1 (erasedTrialFailure chosen.choice.highFailure) chosen.whole
       let mut probes := #[whole]
       for (probe, observations) in chosen.choice.probes.zip chosen.localObservations do
         for (trial, observation) in probe.trials.zip observations do
-          probes := probes.push (trialJson (some probe.face) trial.value trial.failure observation)
+          probes := probes.push (trialJson (some probe.face) trial.value (erasedTrialFailure trial.failure) observation)
       let factors := chosen.choice.factors
       let positive := factors.interior.toArray.any (0 < ·) || factors.boundary.toArray.any (0 < ·)
       let selection := if !positive then "all-zero-certified"

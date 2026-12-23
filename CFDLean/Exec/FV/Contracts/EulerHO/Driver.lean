@@ -57,9 +57,14 @@ private def passName : RefusalPass → String
   | .high => "high"
   | .low => "low"
 
-private def meanSiteName : MeanBudgetSite → String
-  | .epoForward => "epo-forward"
-  | .classicLow => "classic-low"
+private def budgetSiteName : MeanBudgetSite → String × Bool
+  | .epoForward => ("epo-forward", false)
+  | .classicLow => ("classic-low", false)
+  | .reconstructionLowWeak => ("reconstruction-low-weak", true)
+  | .reconstructionConstantLow => ("reconstruction-constant-low", true)
+  | .reconstructionHighUnavailable => ("reconstruction-high-unavailable", true)
+  | .reconstructionSearchBaseline => ("reconstruction-search-baseline", true)
+  | .reconstructionSelected => ("reconstruction-selected", true)
 
 def refusalReport (profile : StageProfile) (error : PhysicalRunFailure)
     (caseSha binarySha : String) : Option Json := do
@@ -77,8 +82,13 @@ def refusalReport (profile : StageProfile) (error : PhysicalRunFailure)
   let (kind, payload) := match data.meanBudget with
     | none => ("f9-refusal-evidence-v1", payload)
     | some diagnostic =>
-      let mean := diagnostic.operands.setObjVal! "weak_mean_site" (toJson (meanSiteName diagnostic.site))
-      ("f9-mean-budget-refusal-evidence-v1", payload.setObjVal! "mean_budget" mean)
+      let (name, reconstruction) := budgetSiteName diagnostic.site
+      if reconstruction then
+        let observation := diagnostic.operands.setObjVal! "budget_site" (toJson name)
+        ("f9-reconstruction-budget-refusal-evidence-v1", payload.setObjVal! "reconstruction_budget" observation)
+      else
+        let mean := diagnostic.operands.setObjVal! "weak_mean_site" (toJson name)
+        ("f9-mean-budget-refusal-evidence-v1", payload.setObjVal! "mean_budget" mean)
   return Json.mkObj [
     ("kind", toJson kind), ("schema_version", toJson (1 : Nat)),
     ("guarantee", toJson false), ("refusal_evidence", payload),

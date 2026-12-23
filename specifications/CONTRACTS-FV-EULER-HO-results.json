@@ -7,7 +7,7 @@
       "stage": "9A",
       "level": "exact-real",
       "claim": "Nonnegative weights with sum one reproduce the actual cell mean and agree with every used oriented sample. On admissible states their entropy average bounds the entropy of the mean.",
-      "source": "EPO Prop. 3.5, Assumptions 3.7–3.8, Thm. 8.4; BLK-HO CartesianSamples",
+      "source": "EPO Prop. 3.5, Assumptions 3.7\u20133.8, Thm. 8.4; BLK-HO CartesianSamples",
       "reuses": "ReconstructionContract; chain_reconstructionContract",
       "open_obligation": "The generic mean and entropy results are bound below. Actual ordered sample and moment checks across the complete applicable inventory remain open.",
       "declarations": [
@@ -112,7 +112,7 @@
       "claim": "The admitted tableau stages compose signed transfers with actual clocks under the checked forward-stage assumptions.",
       "source": "EPO Thm. 7.2; F8-COMPONENTS and F8-ENTROPY",
       "reuses": "runTableau; ssprk2Tableau; StageSafety",
-      "open_obligation": "Both high-order methods and dimensions exercised all three tableaux and all four time policies with independently checked exterior sampling and mutation. The full composition matrix and 8×8 equal-time refinement remain open.",
+      "open_obligation": "Both high-order methods and dimensions exercised all three tableaux and all four time policies with independently checked exterior sampling and mutation. The full composition matrix and 8\u00d78 equal-time refinement remain open.",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.EulerHO.signedTableau_state",
         "CFDLean.Exec.FV.Contracts.EulerHO.ssprk_signed_balance"
@@ -143,7 +143,7 @@
       "stage": "9B",
       "level": "exact-real",
       "claim": "A common factor in [0,1] applied about a feasible mean preserves that mean. All corrected points satisfy separately checked domain, entropy and oscillation constraints.",
-      "source": "EPO Thm. 3.3, equations (3.10)–(3.11) and (8.19)–(8.20), Assumption 3.7 and Props. 5.4–5.5",
+      "source": "EPO Thm. 3.3, equations (3.10)\u2013(3.11) and (8.19)\u2013(8.20), Assumption 3.7 and Props. 5.4\u20135.5",
       "reuses": "ReconstructionSamples; HighOrderNative.Policy.scale",
       "open_obligation": "Selected installed cases exercise both dimensions and methods. Check the remaining conditional pair, CFL and stage budgets in the joint inventory.",
       "declarations": [
@@ -255,7 +255,7 @@
       "claim": "Compare the observed errors at common physical times across four refinements, separately for interior and boundary-adjacent cells.",
       "source": "LIU observation 3.25 and Table 2; EPO Thm. 7.2",
       "reuses": "Installed acceptance harnesses",
-      "open_obligation": "The EPO line and 2D smooth four-grid spatial witnesses pass both methods. Strict 1D blend witnesses fail the frozen order and transfer-activity conditions. The 8×8 equal-time comparison and the full 2D strict-blend refinement remain open.",
+      "open_obligation": "The EPO line and 2D smooth four-grid spatial witnesses pass both methods. Strict 1D blend witnesses fail the frozen order and transfer-activity conditions. The 8\u00d78 equal-time comparison and the full 2D strict-blend refinement remain open.",
       "declarations": [],
       "principles": [
         6,
@@ -820,6 +820,130 @@
       "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
       "exact_real": "The source entropy theorem applies under its stated admissibility and enclosure hypotheses.",
       "native_binary64": "Report of one refused mean-budget visit. Diagnostic output grants no trajectory credit."
+    },
+    {
+      "id": "F9-P2-WEAK",
+      "stage": "9D",
+      "claim": "Observe the refused weak mean of the low reconstruction-blend candidate.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-19.md",
+      "prior_bindings": "F9-BLEND-RECON-NATIVE; F9-P1-EPO; F9-P1-LADDER; F9-REPLAY",
+      "hypotheses": "The same weak mean guard is reached after preparing the actual low FE update.",
+      "declarations": [],
+      "planned_declarations": [],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "blend-reconstruction; --f9-refusal-evidence PATH",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The existing reconstruction budget and sign theorems apply with the hypotheses of the referenced comparator.",
+      "native_binary64": "One observed terminal check. The diagnostic carries guarantee:false."
+    },
+    {
+      "id": "F9-P2-CELL",
+      "stage": "9D",
+      "claim": "Retain the first terminal checked reconstruction cell with its ordered operands.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-19.md",
+      "prior_bindings": "F9-BLEND-RECON-NATIVE; F9-P1-EPO; F9-P1-LADDER; F9-REPLAY",
+      "hypotheses": "The comparator returns a checked row rather than a fatal error before a comparison.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_recorded_erases"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.checkReconstructionBlendCell_recorded_erases"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "blend-reconstruction; --f9-refusal-evidence PATH",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The existing reconstruction budget and sign theorems apply with the hypotheses of the referenced comparator.",
+      "native_binary64": "One observed terminal check. The diagnostic carries guarantee:false."
+    },
+    {
+      "id": "F9-P2-ZERO",
+      "stage": "9D",
+      "claim": "A passed constant baseline at equal incident transfers excludes a strictly positive residual.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-19.md",
+      "prior_bindings": "F9-BLEND-RECON-NATIVE; F9-P1-EPO; F9-P1-LADDER; F9-REPLAY",
+      "hypotheses": "Admissible mean and nodes, nonnegative weights, accepted constant baseline and zero incident factors.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.zeroIncidentOperators",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionConstantAccepted_notPositive"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.ReconstructionTrialData.zeroIncidentOperators",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionConstantAccepted_notPositive"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "blend-reconstruction; --f9-refusal-evidence PATH",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The existing reconstruction budget and sign theorems apply with the hypotheses of the referenced comparator.",
+      "native_binary64": "One observed terminal check. The diagnostic carries guarantee:false."
+    },
+    {
+      "id": "F9-P2-PARITY",
+      "stage": "9D",
+      "claim": "Erase failure observations and preserve the decision and location.",
+      "level": "conditional diagnostic",
+      "source": "specifications/CONTRACTS-FV-EULER-HO-amendment-19.md",
+      "prior_bindings": "F9-BLEND-RECON-NATIVE; F9-P1-EPO; F9-P1-LADDER; F9-REPLAY",
+      "hypotheses": "The same deterministic search consumes the paired failure type and its original comparator observation.",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionTrialPair_erases",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionTerminalFailure_location"
+      ],
+      "planned_declarations": [
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionTrialPair_erases",
+        "CFDLean.Exec.FV.Contracts.EulerHO.reconstructionTerminalFailure_location"
+      ],
+      "route": [
+        "fv1d",
+        "fv2d"
+      ],
+      "configuration": "blend-reconstruction; --f9-refusal-evidence PATH",
+      "principles": [
+        6,
+        7,
+        9,
+        10,
+        14,
+        18
+      ],
+      "open_obligation": "Installed evidence and cumulative independent acceptance pending.",
+      "exact_real": "The existing reconstruction budget and sign theorems apply with the hypotheses of the referenced comparator.",
+      "native_binary64": "One observed terminal check. The diagnostic carries guarantee:false."
     }
   ]
 }

@@ -119,26 +119,32 @@ def sign(interval):
     return "inconclusive"
 
 
-def audit_operands(case, refusal, observation):
-    assert observation["dimension"] == 1 and case["mesh"]["kind"] == "bounded-1d"
+def check_uniform_step(case, observation, dt, volume, exact_volume):
     mesh = case["mesh"]
     if "grading" in mesh:
         assert mesh["grading"] == {"kind": "geometric", "ratio": 1}
+    assert dt == Q(case["time"]["dt"]) > 0
+    assert volume == exact_volume == (Q(mesh["right"]) - Q(mesh["left"])) / mesh["cells"] > 0
+
+
+def audit_operands(case, refusal, observation, *, grid_check=check_uniform_step):
+    assert observation["dimension"] == 1 and case["mesh"]["kind"] == "bounded-1d"
+    mesh = case["mesh"]
     cell = observation["cell"]
     states = list(map(exact_words, observation["input_words"]))
-    assert len(states) == mesh["cells"] and cell == refusal["incidence"]
+    assert len(states) == mesh["cells"] and cell == refusal.get("cell", refusal["incidence"])
     gamma = Q(observation["gamma"])
     assert gamma == Q(case["model"]["gamma"]) > 1
     dt, volume = exact_words((observation["dt_word"], observation["native_volume_word"]))
     exact_volume = Q(observation["exact_volume"])
-    assert dt == Q(case["time"]["dt"]) > 0
-    assert volume == exact_volume == (Q(mesh["right"]) - Q(mesh["left"])) / len(states) > 0
+    grid_check(case, observation, dt, volume, exact_volume)
     assert observation["all_input_means_admissible"] and all(admissible(gamma, state) for state in states)
     output = exact_words(observation["output_words"])
     assert observation["output_admissible"] and admissible(gamma, output)
     mean = states[cell]
-    site = observation["weak_mean_site"]
-    assert site == {"epo": "epo-forward", "blend": "classic-low"}[case["scheme"]["correction"]]
+    site = observation.get("weak_mean_site", observation.get("budget_site"))
+    assert site == {"epo": "epo-forward", "blend": "classic-low",
+                    "blend-reconstruction": "reconstruction-low-weak"}[case["scheme"]["correction"]]
     points = list(map(exact_words, observation["sample_words"]))
     weights = list(map(Q, observation["sample_weights"]))
     assert len(points) == 2 and weights == [Q(1, 2)]*2
@@ -185,7 +191,7 @@ def audit_operands(case, refusal, observation):
 
     native_identity = dict(observation["identity"])
     ideal_identity = {"status": "not-tested"}
-    if site == "epo-forward":
+    if site != "classic-low":
         for key in ("sample_multiplier", "flux_multiplier"):
             if native_identity[key] is not None:
                 native_identity[key] = Q(native_identity[key])
