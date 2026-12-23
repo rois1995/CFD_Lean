@@ -1,9 +1,12 @@
 """Check the frozen installed assignment and retry accounting."""
 
+from copy import deepcopy
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import tarfile
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -15,7 +18,7 @@ add_f9_script_path()
 from f9_amendment_inventory import check_affine_compact_partition
 from f9_batch_indices import reconcile, records, verified
 from f9_batch_metadata import artifacts_by_id, audit_scope, published_checkpoints, stable_pages
-from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, canonical, initial, nominal_partition, nominal_refusal_partition, obligations, retry, signed, verified_pair_keys
+from f9_batch_plan import MUSCL_FAMILIES, NOMINAL_MUSCL_FAMILIES, PRODUCER_MUSCL_FAMILIES, REFUSAL_FAMILIES, canonical, initial, nominal_partition, nominal_refusal_partition, obligations, retry, signed, verified_pair_keys
 from f9_native_inventory import affine_batch_keys, observed_affine_shards
 
 
@@ -26,7 +29,7 @@ class BatchPlan(unittest.TestCase):
         groups=[group for manifest in shard for group in manifest["groups"]]
         self.assertEqual(len(groups), 53038)
         pairs = {family: [initial(root, "b"*40, "a"*40, "c"*40, family, "", i)
-                          for i in range(32)] for family in MUSCL_FAMILIES}
+                          for i in range(32)] for family in NOMINAL_MUSCL_FAMILIES}
         for family, manifests in pairs.items():
             tasks = [task for manifest in manifests for task in manifest["groups"]]
             self.assertEqual(len(tasks), 1920)
@@ -53,6 +56,158 @@ class BatchPlan(unittest.TestCase):
         selectors = [key for group in combined for key in group["selectors"]]
         self.assertEqual(len(selectors), 78048)
         self.assertEqual(set(selectors), {key for _, keys in obligations(root, "nominal", "") for key in keys})
+
+    def test_producer_pair_partition_preserves_source_credit_and_full_validation(self):
+        from f9_batch_cases import resolve_case
+
+        root = Path(__file__).resolve().parents[2]
+        identity = ("b"*40, "a"*40, "c"*40)
+        old = obligations(root, "producer", "")
+        counts = {family: 0 for family in PRODUCER_MUSCL_FAMILIES}
+        for slot in range(64):
+            plain = initial(root, *identity, "producer", "", slot)["groups"]
+            original_keys = {key for _, keys in old[slot::64] for key in keys}
+            moved = set()
+            for family, suffix in PRODUCER_MUSCL_FAMILIES.items():
+                tasks = initial(root, *identity, family, "", slot)["groups"]
+                complete = verified_pair_keys(tasks, {task["id"] for task in tasks}, unique_selectors=True)
+                self.assertEqual(len({task["id"] for task in tasks}), len(tasks))
+                counts[family] += len(complete)
+                for task in tasks:
+                    self.assertTrue(set(task["selectors"]) <= set(task["validation_selectors"]))
+                    self.assertEqual(len(task["validation_selectors"])-len(task["selectors"]),
+                                     int(task["recipe"][2] == "reflected"))
+                    self.assertTrue(all(key.endswith(suffix) for key in task["selectors"]))
+                    if len(task["validation_selectors"]) > len(task["selectors"]):
+                        with self.assertRaises(AssertionError):
+                            resolve_case(root, family, task | {"validation_selectors": task["selectors"]})
+                current = {key.removesuffix(suffix)+".f9-stage-compact-v1" for key in complete}
+                if moved:
+                    self.assertEqual(current, moved)
+                moved = current
+            plain_keys = {key for task in plain for key in task["selectors"]}
+            self.assertFalse(plain_keys & moved)
+            self.assertEqual(plain_keys | moved, original_keys)
+        self.assertEqual(counts, {"producer-muscl": 3840, "producer-muscl-stage": 3840})
+
+    def test_producer_word_oracle_and_one_bit_mutants(self):
+        from check_f8_installed import word
+        from check_f9_installed import decoded
+        from f9_muscl_activity import PRODUCER_ORACLE_SHA256, check_initial_state, geometric_companion_centres, producer_registry
+
+        root = Path(__file__).resolve().parents[2]
+        oracle = root/"specifications/fixtures/f09/producer-muscl-companion-word-oracle.json"
+        self.assertEqual(sha256(oracle.read_bytes()).hexdigest(), PRODUCER_ORACLE_SHA256)
+        for producer, data in json.loads(oracle.read_bytes()).items():
+            rows = data["rows"]
+            for speed in ("0", "1/4", "2"):
+                case = next(row["companion_case"] for row in producer_registry(root).values()
+                            if row["producer"] == producer
+                            and Fraction(row["companion_case"]["initial_condition"]["fields"]["vx"]) == Fraction(speed))
+                run = {"mesh": {"centres": [[row["center_word"], "0"] for row in rows]},
+                       "initial_words": [row["expected_initial_words_by_velocity"][speed] for row in rows]}
+                check_initial_state("companion", case, run, producer=producer)
+                if producer != "geometric-graded":
+                    continue
+                self.assertEqual([word(float(x)) for x in geometric_companion_centres(case)],
+                                 [row["center_word"] for row in rows])
+                moved = deepcopy(run)
+                moved["mesh"]["centres"][1][0] = str(int(moved["mesh"]["centres"][1][0]) ^ 1)
+                with self.assertRaisesRegex(AssertionError, "paired producer centre"):
+                    check_initial_state("companion", case, moved, producer=producer)
+                for component in (0, 3):
+                    changed = deepcopy(run)
+                    changed["initial_words"][1][component] = str(int(changed["initial_words"][1][component]) ^ 1)
+                    with self.assertRaisesRegex(AssertionError, "paired initial state"):
+                        check_initial_state("companion", case, changed, producer=producer)
+                self.assertTrue(all(Fraction(decoded(row["rho_word"])) !=
+                                    1+(Fraction(decoded(row["center_word"]))+Fraction(decoded(row["center_word"]))**2)/16
+                                    for row in rows))
+
+    def test_activity_mutation_rejected_for_both_roles_consumers(self):
+        from check_f8_installed import word
+        from f9_muscl_activity import check_activity, companion_initial_state, identity, producer_registry
+
+        root = Path(__file__).resolve().parents[2]
+        for profile in ("f9-stage-v1", "f9-stage-compact-v1"):
+            binding = next(row for row in producer_registry(root).values()
+                           if row["producer"] == "widths-equal" and row["profile"] == profile
+                           and row["recipe"][2] == "reflected" and row["recipe"][8] == "fixed-dt")
+            for producer in (None, "widths-equal"):
+                with self.subTest(profile=profile, producer=producer):
+                    case = deepcopy(binding["companion_case"])
+                    if producer is None:
+                        case["mesh"].pop("grading")
+                    keys = [key.split("|",1)[1] for key in binding["role_validation_selectors"]]
+                    speed = Fraction(case["initial_condition"]["fields"]["vx"])
+                    centres = [Fraction(2*i+1,16) for i in range(8)]
+                    words = [[word(float(q)) for q in companion_initial_state(x, speed, identity)] for x in centres]
+                    transfer = {"factor":"1","high":{"status":"available",
+                                 "node_records":[{"regime":"slip-wall-reflected","fields":[],"site_word_pairs":["0","0"]},
+                                                 {"regime":"symmetry","fields":[],"site_word_pairs":["0","0"]}]},
+                                "applied_transfer_words":["1"],"low":{"status":"available","transfer_words":["0"],
+                                                                     "node_records":[]}}
+                    dt = word(case["time"]["dt"])
+                    mesh = {"line_faces":[word(i/8) for i in range(9)],
+                            "centres":[[word(float(x)),"0"] for x in centres]}
+                    stage = {"kind":"forward","label":0,"time_word":"0","input_words":words,
+                             "output_words":words,"cell_rate_words":[word(1.0)]*8,
+                             "boundary":[{"nodes":[{"realized":{"samples":[]},"point_words":["0","0"]}]}],
+                             "column_samples":[[{"left_words":["1"],"right_words":["2"]}]],
+                             "row_samples":[],"reconstruction_blend":{"selection_reason":"all-high",
+                                "interior":[],"boundary":[transfer]}}
+                    run = {"initial_words":words,"final_words":words,"mesh":mesh,"reference_volumes":["1/8"]*8,
+                           "t_final_word":dt,"reconstruction_blend_plans":[],
+                           "steps":[{"time_word":"0","dt_word":dt,"next_time_word":dt,"stages":[stage]}]}
+                    trace = {"kind":profile, "run":run}
+                    check_activity("companion", case, trace, keys, producer=producer)
+                    transfer["applied_transfer_words"] = transfer["low"]["transfer_words"]
+                    with self.assertRaisesRegex(AssertionError, "a required branch has no high-order visit"):
+                        check_activity("companion", case, trace, keys, producer=producer)
+                    if producer:
+                        with self.assertRaisesRegex(AssertionError, "paired producer grading"):
+                            check_activity("companion", case, trace, keys, producer="widths-graded")
+
+    def test_producer_terminal_receipt_preserves_role_and_stays_open(self):
+        from f9_batch_cases import resolve_case
+        from f9_batch_evidence import check_producer_terminal
+        from f9_muscl_activity import producer_refusal, producer_registry
+
+        root = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as work:
+            target = Path(work)
+            (target/"bin").mkdir()
+            binary = target/"bin"/"fv1d"
+            binary.write_bytes(b"fixture executable")
+            for family, suffix in PRODUCER_MUSCL_FAMILIES.items():
+                manifest = initial(root, "b"*40, "a"*40, "c"*40, family, "", 0)
+                tasks = manifest["groups"][:2]
+                self.assertEqual({group["role"] for group in tasks}, {"original", "companion"})
+                status = {"kind":suffix[1:],"status":"refused","guarantee":False,"schema_version":1,
+                          "reason":"entropy-budget-exceeded","step":0,"fe_label":0,"incidence":0}
+                stdout = canonical(status).decode() + "\n"
+                for group in tasks:
+                    case, *_ = resolve_case(target, family, group)
+                    row = producer_registry(root)[group["pair"]]
+                    receipt = producer_refusal(case, row, group["role"], binary, 2, stdout)
+                    (target/"case.json").write_bytes(canonical(case))
+                    archive_path = target/"terminal.tar.gz"
+                    error = f"ValueError: case.json: exit 2: {stdout}"
+                    for replacement in (receipt, receipt | {"companion_sha256":"0"*64}):
+                        sidecar = target/"producer-muscl-refusal.json"
+                        sidecar.write_bytes(canonical(replacement))
+                        with tarfile.open(archive_path, "w:gz") as archive:
+                            archive.add(target/"case.json", arcname="case.json")
+                            archive.add(sidecar, arcname=sidecar.name)
+                        if replacement == receipt:
+                            check_producer_terminal(target, family, group, archive_path, error)
+                        else:
+                            with self.assertRaises(AssertionError):
+                                check_producer_terminal(target, family, group, archive_path, error)
+                self.assertEqual(verified_pair_keys(tasks, set()), set())
+                child = retry(signed({k:v for k,v in manifest.items() if k != "sha256"} | {"groups":tasks}),
+                              set(), {task["id"] for task in tasks})
+                self.assertEqual(child, [])
 
     def test_refusal_pair_requires_distinct_checked_roles(self):
         roles = ("negative", "positive")

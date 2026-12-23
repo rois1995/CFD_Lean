@@ -136,7 +136,8 @@ def check_nominal_alias(run, legacy_run):
                     assert face["transfer_words"]==reference["transfer_words"]
 
 
-def verify_case(install, target, case, expected, *, assigned=False, witness_role=None, refusal_witness=None):
+def verify_case(install, target, case, expected, *, assigned=False, witness_role=None, refusal_witness=None,
+                activity_producer=None, capture_refusal=None):
     from check_f9_affine_open import batch_evidence, replay_full_receipt
     from check_f9_compact import digest
     from check_f9_installed import canonical, decoded, digest_path, invoke
@@ -158,7 +159,7 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
     path.write_bytes(canonical(case))
     output = target/'run'
     opts = ('--f9-spatial',) if profile=='f9-spatial-v1' else ()
-    assert invoke(binary,target,path,*opts,'--output',output)['status']=='complete'
+    assert invoke(binary,target,path,*opts,'--output',output,capture_refusal=capture_refusal)['status']=='complete'
     ordinary_status = target/"case-replay.json" if (witness_role or refusal_witness) and profile == "f9-stage-v1" else None
     native, full = replay_full_receipt(binary, target, path, output, profile, ordinary_status=ordinary_status)
     run = full['run']
@@ -207,7 +208,7 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
             assert {key.split(".")[3] for key in expected} <= active, "a required branch has no high-order visit"
         else:
             from f9_muscl_activity import check_activity
-            check_activity(witness_role, case, full, expected)
+            check_activity(witness_role, case, full, expected, producer=activity_producer)
         checks.update({"shared-face-factor","reconstruction-moment-budget","paired-entropy-transfer",
                        "actual-probe-prefix","rounded-tableau-ledger"})
     elif correction == "epo":
@@ -278,7 +279,8 @@ def verify_case(install, target, case, expected, *, assigned=False, witness_role
         checks.add("bad-moment")
     if witness_role == "companion":
         from f9_muscl_activity import check_pair_mutations
-        checks.update(check_pair_mutations(binary, target, path, output, native, full, expected))
+        checks.update(check_pair_mutations(binary, target, path, output, native, full, expected,
+                                           producer=activity_producer))
     evidence = batch_evidence(target, path, profile)
     if ordinary_status is not None:
         evidence["replay_status_sha256"] = digest_path(ordinary_status)

@@ -78,7 +78,7 @@ if (process.env.INPUT_METADATA) {
         const target = join(shard, `checkpoint-${checkpoint}`)
         const result = spawnSync('/usr/bin/sudo', [
           'systemd-run', '--scope', '--quiet', '-p',
-          ['affine', 'nominal-muscl-stage', 'nominal-refusal-stage'].includes(manifest.family) ? 'MemoryMax=4G' : 'MemoryMax=8G', '-p', 'MemorySwapMax=0',
+          ['affine', 'nominal-muscl-stage', 'nominal-refusal-stage', 'producer-muscl-stage'].includes(manifest.family) ? 'MemoryMax=4G' : 'MemoryMax=8G', '-p', 'MemorySwapMax=0',
           'sudo', '-u', username, '/usr/bin/env', '-i', ...Object.entries(childEnv)
             .map(([key, value]) => `${key}=${value}`),
           '/usr/bin/python3', join(root, 'scripts/f9_batch_shard.py'),

@@ -15,7 +15,7 @@ from check_f9_speed_routes import check_stage
 from f9_affine_campaign import build, check_boundary_sites, noncontact_copy_owner, run_case
 from f9_affine_geometry import validate_first_order_geometry
 from f9_executed_keys import executed_keys
-from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES
+from f9_batch_plan import MUSCL_FAMILIES, PRODUCER_MUSCL_FAMILIES, REFUSAL_FAMILIES
 from f9_nominal_campaign import cases, verify_case
 
 
@@ -48,6 +48,14 @@ def check_grading(case, run, label):
                             ([(a+b)/2 for a,b in zip(faces,faces[1:])],centres)):
         assert all(abs(a-b)<=Fraction(1,2**44) for a,b in zip(expected,actual,strict=True))
     assert all(r>l for l,r in zip(observed,observed[1:])) and min(volumes)>0
+
+
+def apply_producer_grading(case, producer):
+    variant = grading(producer)
+    if producer == "widths-equal":
+        n = case["mesh"]["cells"]
+        variant["values"] = [1/n]*n
+    case["mesh"]["grading"] = variant
 
 
 def first_order(case, keys, install, target, variant=None, companion=None):
@@ -97,6 +105,19 @@ def resolve_case(install, family, group):
         assert sha256(canonical(original)).hexdigest() == record["original_sha256"]
         case = original if group["role"] == "negative" else record["positive_case"]
         return case, declared, None, None, None
+    if family in PRODUCER_MUSCL_FAMILIES:
+        from check_f9_installed import ROOT
+        from f9_muscl_activity import ROLES, producer_registry
+
+        binding = producer_registry(ROOT)[group["pair"]]
+        role = group["role"]
+        assert role in ROLES and tuple(config) == tuple(binding["recipe"])
+        assert keys == binding["credited_selectors"]
+        assert group["validation_selectors"] == binding["role_validation_selectors"]
+        assert binding["profile"] == PRODUCER_MUSCL_FAMILIES[family].lstrip(".")
+        case = binding[f"{role}_case"]
+        validation = [key.split("|",1)[1] for key in binding["role_validation_selectors"]]
+        return case, validation, None, None, binding["producer"]
     if family in MUSCL_FAMILIES:
         from check_f9_installed import ROOT
         from f9_muscl_activity import ROLES, registry
@@ -121,11 +142,7 @@ def resolve_case(install, family, group):
         keys = [key.split("|",1)[1] for key in keys]
     case = decode_case(config,keys,install)
     if producer:
-        variant_grading = grading(producer)
-        if producer=="widths-equal":
-            n = case["mesh"]["cells"]
-            variant_grading["values"] = [1/n]*n
-        case["mesh"]["grading"] = variant_grading
+        apply_producer_grading(case, producer)
     return case, keys, None, None, producer
 
 
@@ -143,8 +160,25 @@ def execute(install, target, family, group):
         receipt = verify_case(install,target,case,set(normalized),refusal_witness=row)
         receipt.update(pair=group["pair"], role=group["role"])
     elif family in MUSCL_FAMILIES:
-        receipt = verify_case(install, target, case, set(normalized), witness_role=group["role"])
+        capture_refusal = None
+        if producer:
+            from check_f9_installed import ROOT
+            from f9_muscl_activity import producer_refusal, producer_registry
+
+            pair = producer_registry(ROOT)[group["pair"]]
+            binary = install/"bin/fv1d"
+
+            def capture_refusal(exit_code, stdout):
+                if exit_code not in (2, 3, 4):
+                    return
+                refusal = producer_refusal(case, pair, group["role"], binary, exit_code, stdout)
+                (target/"producer-muscl-refusal.json").write_bytes(canonical(refusal)+b"\n")
+
+        receipt = verify_case(install, target, case, set(normalized), witness_role=group["role"],
+                              activity_producer=producer,capture_refusal=capture_refusal)
         receipt.update(pair=group["pair"], role=group["role"])
+        if producer:
+            receipt["selectors"] = [producer+"|"+key for key in receipt["selectors"]]
     elif family=="affine":
         receipt = run_case(install,target,0,config[1:])
     else:

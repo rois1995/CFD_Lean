@@ -9,12 +9,14 @@ import re
 import sys
 
 
-MUSCL_FAMILIES = {"nominal-muscl": ".f9-stage-compact-v1", "nominal-muscl-stage": ".f9-stage-v1"}
+NOMINAL_MUSCL_FAMILIES = {"nominal-muscl": ".f9-stage-compact-v1", "nominal-muscl-stage": ".f9-stage-v1"}
+PRODUCER_MUSCL_FAMILIES = {"producer-muscl": ".f9-stage-compact-v1", "producer-muscl-stage": ".f9-stage-v1"}
+MUSCL_FAMILIES = NOMINAL_MUSCL_FAMILIES | PRODUCER_MUSCL_FAMILIES
 REFUSAL_FAMILIES = {"nominal-refusal-compact": ".f9-stage-compact-v1",
                     "nominal-refusal-stage": ".f9-stage-v1"}
 PAIR_FAMILIES = MUSCL_FAMILIES | REFUSAL_FAMILIES
 SHARDS = {"nominal": 32, "producer": 64, "affine": 8, "affine-first-order": 8,
-          "control": 1, "temporal": 1} | dict.fromkeys(PAIR_FAMILIES, 32)
+          "control": 1, "temporal": 1} | dict.fromkeys(PAIR_FAMILIES, 32) | dict.fromkeys(PRODUCER_MUSCL_FAMILIES, 64)
 
 
 def canonical(value):
@@ -170,6 +172,20 @@ def primary_selector(selectors):
                 if key.split(".")[3] not in {"symmetry", "subsonic-outflow", "supersonic-outflow"})
 
 
+@cache
+def producer_pairs(root):
+    from f9_muscl_activity import ROLES, producer_registry
+
+    return {
+        (row["recipe"], row["profile"]): [
+            {"recipe": row["recipe"], "selectors": row["credited_selectors"],
+             "validation_selectors": row["role_validation_selectors"], "pair": identity, "role": role}
+            for role in ROLES
+        ]
+        for identity,row in producer_registry(root).items()
+    }
+
+
 def initial(root, base, head, tree, family, variant, slot):
     if any(not re.fullmatch(r"[a-f0-9]{40}", value) for value in (base,head,tree)):
         raise ValueError("B, H and T must be full hexadecimal identities")
@@ -181,10 +197,22 @@ def initial(root, base, head, tree, family, variant, slot):
     elif family in REFUSAL_FAMILIES:
         pairs = nominal_refusal_partition(root)[1][family]
         selected = [task for pair in pairs[slot::count] for task in pair]
-    elif family in MUSCL_FAMILIES:
-        profile = MUSCL_FAMILIES[family]
+    elif family in NOMINAL_MUSCL_FAMILIES:
+        profile = NOMINAL_MUSCL_FAMILIES[family]
         pairs = [pair for pair in nominal_partition(root)[1] if pair[0]["selectors"][0].endswith(profile)]
         selected = [task for pair in pairs[slot::count] for task in pair]
+    elif family in PRODUCER_MUSCL_FAMILIES or family == "producer":
+        from f9_muscl_activity import producer_activity_recipe
+
+        source = obligations(root,"producer",variant)[slot::count]
+        if family == "producer":
+            selected = [{"recipe": recipe, "selectors": keys}
+                        for recipe,keys in source if not producer_activity_recipe(recipe)]
+        else:
+            profile = PRODUCER_MUSCL_FAMILIES[family].lstrip(".")
+            pairs = producer_pairs(root)
+            selected = [task for recipe,_ in source if producer_activity_recipe(recipe)
+                        for task in pairs[recipe,profile]]
     else:
         selected = [{"recipe": case, "selectors": keys}
                     for case, keys in obligations(root,family,variant)[slot::count]]

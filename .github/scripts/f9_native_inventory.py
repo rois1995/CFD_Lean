@@ -484,12 +484,15 @@ def affine_batch_keys(evidence, identity, manifests):
     return keys if complete else set()
 
 
-def muscl_batch_keys(evidence, identity, manifests):
+def muscl_batch_keys(evidence, identity, manifests, *, unique_selectors=False):
     from f9_batch_plan import verified_pair_keys
 
     keys = set()
     for groups, checked in batch_outcomes(evidence, identity, manifests, "nominal MUSCL pair"):
-        keys.update(verified_pair_keys(groups, checked))
+        observed = verified_pair_keys(groups, checked, unique_selectors=unique_selectors)
+        if unique_selectors and observed & keys:
+            raise ValueError("producer MUSCL pair selector is credited more than once")
+        keys.update(observed)
     return keys
 
 
@@ -637,7 +640,7 @@ def main(argv=None):
     if args.nominal_shards is not None:
         declared_shards,verified_shards = observed_nominal_shards(args.nominal_shards,args.install)
         if args.batch_muscl_coverage is not None:
-            from f9_batch_plan import MUSCL_FAMILIES, REFUSAL_FAMILIES, SHARDS, initial
+            from f9_batch_plan import NOMINAL_MUSCL_FAMILIES, PRODUCER_MUSCL_FAMILIES, REFUSAL_FAMILIES, SHARDS, initial
             from f9_muscl_activity import STAGE_CONTROLS
 
             if args.candidate_base is None:
@@ -645,9 +648,14 @@ def main(argv=None):
             _, _, head, tree = (args.install/"revision.txt").read_text().splitlines()
             identity = (args.candidate_base, head, tree)
             manifests = [initial(args.root, *identity, family, "", slot)
-                         for family in MUSCL_FAMILIES for slot in range(SHARDS[family])]
+                         for family in NOMINAL_MUSCL_FAMILIES for slot in range(SHARDS[family])]
+            producer_manifests = [initial(args.root, *identity, family, "", slot)
+                                  for family in PRODUCER_MUSCL_FAMILIES for slot in range(SHARDS[family])]
             refusal_manifests = [initial(args.root, *identity, family, "", slot)
                                  for family in REFUSAL_FAMILIES for slot in range(SHARDS[family])]
+            producer_expected = {key for manifest in producer_manifests
+                                 for task in manifest["groups"] for key in task["selectors"]}
+            producer_verified = set()
             paired = {key for manifest in manifests + refusal_manifests
                       for task in manifest["groups"] for key in task["selectors"]}
             if paired & declared_shards:
@@ -657,18 +665,24 @@ def main(argv=None):
                 audited = json.loads(args.batch_muscl_coverage.read_bytes())
                 old_roots = {manifest["sha256"] for manifest in manifests}
                 new_roots = {manifest["sha256"] for manifest in refusal_manifests}
-                if set(audited["groups"]) != old_roots | new_roots:
-                    raise ValueError("nominal pair audit omitted or added root assignments")
+                producer_roots = {manifest["sha256"] for manifest in producer_manifests}
+                if set(audited["groups"]) != old_roots | new_roots | producer_roots:
+                    raise ValueError("pair audit omitted or added root assignments")
                 activity = audited | {"groups":{key:audited["groups"][key] for key in old_roots}}
+                producer = audited | {"groups":{key:audited["groups"][key] for key in producer_roots}}
                 refusals = audited | {"groups":{key:audited["groups"][key] for key in new_roots}}
                 verified_shards.update({key: STAGE_CONTROLS for key in muscl_batch_keys(activity, identity, manifests)})
                 verified_shards.update(refusal_batch_controls(refusals, identity, refusal_manifests))
+                producer_verified = muscl_batch_keys(producer, identity, producer_manifests, unique_selectors=True)
+            producer_pairs = report(producer_expected, producer_verified)
         blend_declared = {key for key in declared_shards if ".blend-reconstruction." in key}
         blend_verified = {key for key in verified_shards if ".blend-reconstruction." in key}
         for key,controls in verified_shards.items():
             if key.endswith(".f9-stage-v1"):
                 observed.setdefault(key,set()).update(controls)
     coverage = report(set(obligation), set(observed))
+    if args.nominal_shards is not None and args.batch_muscl_coverage is not None:
+        coverage["producer_muscl_pairs"] = producer_pairs
     coverage["periodic_line_provider_gaps"] = line_provider_coverage(args.root,args.receipts,args.install)
     coverage["missing_controls"] = missing_controls(obligation, observed)
     coverage["missing_supported_first_order"] = supported_first_order_gaps(obligation, observed)
@@ -714,13 +728,14 @@ def main(argv=None):
     amendments_pending = any(row.get("coverage") or row.get("checks") for row in amendments.values())
     amendments_unexpected = any(row["unexpected"] for row in amendments.values())
     print(json.dumps(coverage, indent=2, sort_keys=True))
-    unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"]
+    producer_pairs = coverage.get("producer_muscl_pairs", {"missing": [], "unexpected": []})
+    unexpected = coverage["unexpected"] or coverage["refusals"]["unexpected"] or producer_pairs["unexpected"]
     missing = coverage["missing"] or coverage["missing_controls"]
     raise SystemExit(1 if unexpected or coverage["refusals"]["missing"] or coverage["periodic_line_provider_gaps"] or
                      coverage["missing_supported_first_order"] or coverage["missing_periodic_reconstruction"] or
                      coverage["missing_compact_overlap"] or
                      amendments_unexpected or
-                     (args.require_complete and (missing or amendments_pending or member_gap)) else 0)
+                     (args.require_complete and (missing or amendments_pending or member_gap or producer_pairs["missing"])) else 0)
 
 
 if __name__ == "__main__":

@@ -174,7 +174,7 @@ def inspect(report, case, case_file, binary):
     return {"time": time, "max_independent_advance_defect": max_advance_defect}
 
 
-def invoke(binary, directory, case, *args, status=0, deadline=None, return_exit=False):
+def invoke(binary, directory, case, *args, status=0, deadline=None, return_exit=False, capture_refusal=None):
     remaining = 600 if deadline is None else deadline - monotonic()
     if remaining <= 0:
         raise TimeoutError(f"{case.name}: the installed case exceeded its 600-second budget")
@@ -183,6 +183,8 @@ def invoke(binary, directory, case, *args, status=0, deadline=None, return_exit=
         cwd=directory, text=True, capture_output=True, timeout=remaining, check=False,
     )
     if completed.returncode != status:
+        if capture_refusal is not None:
+            capture_refusal(completed.returncode, completed.stdout)
         raise ValueError(f"{case.name}: exit {completed.returncode}: {completed.stdout}{completed.stderr}")
     payload = json.loads(completed.stdout)
     return (completed.returncode, payload) if return_exit else payload
