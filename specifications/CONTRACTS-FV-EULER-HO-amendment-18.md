@@ -3,7 +3,7 @@
 Freeze the diagnostic payload, inherited behavior checks and four archived
 inputs below before implementing or invoking the extension. Baseline
 `607daaf8e063f4465966e6d0c3abf6e59fa1974f`. The
-[F9 contract](CONTRACTS-FV-EULER-HO.md) and
+[F9 contract](CONTRACTS-FV-EULER-HO-proposal.md) and
 [refused-face evidence](CONTRACTS-FV-EULER-HO-amendment-15.md) remain the
 scientific and executable baselines. This amendment gives no selector
 credit and introduces no entropy allowance, replacement input or method.
