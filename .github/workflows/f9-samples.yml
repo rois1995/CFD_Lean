@@ -524,6 +524,7 @@ jobs:
           families=("$FAMILY")
           [[ "$FAMILY" != affine ]] || families+=(affine-first-order)
           [[ "$FAMILY" != nominal ]] || families+=(nominal-muscl nominal-muscl-stage nominal-refusal-compact nominal-refusal-stage)
+          [[ "$FAMILY" != producer ]] || families+=(producer-muscl producer-muscl-stage)
           if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
             for family in "${families[@]}"; do
               python3 .github/scripts/f9_batch_plan.py . "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" \
@@ -626,6 +627,7 @@ jobs:
           families=("$FAMILY")
           [[ "$FAMILY" != affine ]] || families+=(affine-first-order)
           [[ "$FAMILY" != nominal ]] || families+=(nominal-muscl nominal-muscl-stage nominal-refusal-compact nominal-refusal-stage)
+          [[ "$FAMILY" != producer ]] || families+=(producer-muscl producer-muscl-stage)
           for family in "${families[@]}"; do
             python3 .github/scripts/f9_batch_plan.py . "$CANDIDATE_BASE" "$CANDIDATE_HEAD" "$tree" \
               "$family" "$VARIANT" "$SLOT" > "$manifests/$family.json"

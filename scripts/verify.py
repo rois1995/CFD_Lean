@@ -7385,6 +7385,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "scripts/f9_batch_cases.py", "scripts/f9_batch_shard.py",
         "scripts/check_f9_batch_publication.py", "scripts/check_f9_batch_controls.py",
         "specifications/CONTRACTS-FV-EULER-HO-amendment-7.md",
+        "specifications/CONTRACTS-FV-EULER-HO-amendment-17.md",
+        "specifications/fixtures/f09/producer-muscl-companion-word-oracle.json",
         "reviews/CONTRACTS/FV-Euler-HO-Batch-Freeze.md",
         "reviews/CONTRACTS/FV-Euler-HO-Causal-Freeze.md",
         "specifications/fixtures/f09/causal-cases.sha256"))

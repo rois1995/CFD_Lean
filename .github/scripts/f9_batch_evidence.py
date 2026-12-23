@@ -13,7 +13,7 @@ from check_f9_compact import KIND, checked_batch_steps, digest
 from check_f9_installed import canonical, decoded, digest_path
 from f9_affine_geometry import validate_first_order_geometry, variant_selectors
 from f9_batch_cases import check_grading, resolve_case
-from f9_batch_plan import MUSCL_FAMILIES, PAIR_FAMILIES, REFUSAL_FAMILIES, digest as manifest_digest
+from f9_batch_plan import MUSCL_FAMILIES, PAIR_FAMILIES, PRODUCER_MUSCL_FAMILIES, REFUSAL_FAMILIES, digest as manifest_digest
 from f9_executed_keys import executed_keys
 from f9_muscl_activity import STAGE_CONTROLS, check_activity
 
@@ -213,8 +213,13 @@ def observed(install, manifest, group, receipt, path):
                            if visit["kind"] == "forward")
         if family in MUSCL_FAMILIES:
             from check_f9_reconstruction_blend import check_trace
+            from f9_muscl_activity import reject_inactive_companion
             assert check_trace(case, replayed) == 1
-            check_activity(group["role"], case, replayed, keys)
+            check_activity(group["role"], case, replayed, keys, producer=producer)
+            if group["role"] == "companion":
+                reject_inactive_companion(case, replayed, keys, producer=producer)
+                if producer:
+                    assert "paired-inactive-transfer" in evidence["controls"]
             controls = STAGE_CONTROLS
             if profile == KIND:
                 controls -= {"insufficient-stencil"}
@@ -226,11 +231,11 @@ def observed(install, manifest, group, receipt, path):
                 reduced, reason = short_stencil(case, keys[0].split(".")[1])
                 payload = target/"short-stencil-result.json"
                 extract_one(archive, payload.name, payload, 1024**2)
-                refusal = json.loads(payload.read_bytes())
-                assert refusal["status"] == "refused" and refusal["reason"] == reason
-                assert (refusal["step"], refusal["fe_label"]) == (0, 0)
-                assert refusal["executable_sha256"] == executable_sha256
-                assert refusal["case_sha256"] == sha256(canonical(reduced)).hexdigest()
+                stencil_refusal = json.loads(payload.read_bytes())
+                assert stencil_refusal["status"] == "refused" and stencil_refusal["reason"] == reason
+                assert (stencil_refusal["step"], stencil_refusal["fe_label"]) == (0, 0)
+                assert stencil_refusal["executable_sha256"] == executable_sha256
+                assert stencil_refusal["case_sha256"] == sha256(canonical(reduced)).hexdigest()
         if family=="affine":
             seen = set(variant_selectors(variant,companion,case,replayed,decoded))
         else:
@@ -247,11 +252,37 @@ def observed(install, manifest, group, receipt, path):
         found = {key.rsplit(".",1)[0]+"."+profile for key in seen}
         assert set(evidence["realized_selectors"])==found
         assert set(group["selectors"]) <= found
+        if family in PRODUCER_MUSCL_FAMILIES:
+            assert found == set(group["validation_selectors"]), "producer pair omitted a realized branch"
         if refusal:
             assert found == set(keys), "nominal refusal witness omitted a required realized branch"
             return {"selectors":group["selectors"],
                     "controls":refusal_positive_controls(archive,target,case,run,keys,evidence,replayed)}
         return group["selectors"]
+
+
+def check_producer_terminal(install, family, group, archive_path, error):
+    from check_f9_installed import ROOT
+    from f9_muscl_activity import producer_refusal, producer_registry
+
+    name = "producer-muscl-refusal.json"
+    with TemporaryDirectory() as folder, tarfile.open(archive_path, "r:gz") as archive:
+        if not any(member.name == name for member in archive.getmembers()):
+            assert not error.startswith(tuple(f"ValueError: case.json: exit {code}:" for code in (2, 3, 4))), (
+                "native producer refusal is missing its role binding")
+            return
+        target = Path(folder)
+        config, payload = target/"case.json", target/name
+        extract_one(archive, config.name, config, 64*1024**2)
+        extract_one(archive, payload.name, payload, 1024**2)
+        case, _, _, _, _ = resolve_case(install, family, group)
+        row = producer_registry(ROOT)[group["pair"]]
+        assert config.read_bytes() == canonical(case)
+        result = json.loads(payload.read_bytes())
+        assert result == producer_refusal(case, row, group["role"], install/"bin/fv1d",
+                                          result["exit_code"], result["stdout"])
+        assert error.startswith(f'ValueError: case.json: exit {result["exit_code"]}: {result["stdout"]}')
+        assert not any(member.name == "run/f9-trace.json" for member in archive.getmembers())
 
 
 def verify_checkpoint(install, manifest, path):
@@ -274,6 +305,8 @@ def verify_checkpoint(install, manifest, path):
         assert (record["manifest_sha256"],record["group"])==(manifest["sha256"],group)
         assert digest_path(archive_path)==record["archive_sha256"]
         if record["status"]=="open":
+            if manifest["family"] in PRODUCER_MUSCL_FAMILIES:
+                check_producer_terminal(install, manifest["family"], assigned[group], archive_path, record["error"])
             terminal.add(group)
             continue
         assert (record["status"],record["phase"],record["command_exit"],record["native"],record["recipient"])==(
