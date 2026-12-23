@@ -156,6 +156,21 @@ For `develop` PRs that only add or edit ordinary Markdown in `docs/`, `roadmap/`
 `CONTRIBUTING.md`, or `TODO.md`, Integration CI runs the link, anchor, whitespace, and checksum checks without building
 Lean. Other changes use the active integration profile. Release PRs use the full release gate.
 
+### Installed contract planning
+
+Use `python3 .github/scripts/ci_plan.py Candidate --base origin/develop` on a clean committed
+candidate. For uncommitted changes supply paths instead of `--base`. Use Component for a
+stacked change, Push for the develop cache and documentation, Release for the full gate.
+Run `python3 -m unittest discover -s .github/scripts` with Python 3.10+ and Ruby.
+The [frozen plan](specifications/Modular-CI-proposal.md) gives the ceilings and measurement
+method. The [PR planner](.github/workflows/installed.yml) selects whole installed contracts,
+follows local Python imports and includes both drivers' Lean dependencies conservatively.
+Each reusable build rechecks the budget and the native inventory before emitting any batch.
+Check external workflow costs separately. The installed operation counters cover planned
+row commands and supplemental controls. Compare actual receipts and all other job logs before
+making any claim about total solver work. Always preserve separate comparator results.
+Never use a branch name or a prior success to transfer a scientific result.
+
 ### CI first
 
 Use GitHub CI as the main check for Lean, contracts and verification tooling. Push the task branch and open a draft PR

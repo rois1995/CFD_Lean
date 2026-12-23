@@ -1,20 +1,6 @@
 name: F7 installed Euler face matrix
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**', 'proposal/**']
-    paths:
-      - '.github/workflows/f7-installed-matrix.yml'
-      - 'benchmarks/ReviewCases/f7_matrix.py'
-      - 'CFDLean/Exec/FV/Contracts/EulerFace/**'
-      - 'CFDLean/Exec/E1/LogInterval.lean'
-      - 'CFDLean/Physics/Euler/Thermodynamics.lean'
-      - 'CFDLean/Verification/F7*.lean'
-      - 'Challenges/F7*'
-      - 'specifications/CONTRACTS-FV-EULER-FACE-*.json'
-      - 'specifications/fixtures/f07/**'
-      - 'FVMain.lean'
-      - 'FV2Main.lean'
   workflow_dispatch:
   workflow_call:
 
@@ -43,7 +29,7 @@ jobs:
       - id: matrix
         name: Bind the installed rows and comparison base
         run: |
-          echo "rows=$(python3 benchmarks/ReviewCases/f7_matrix.py --identify)" >> "$GITHUB_OUTPUT"
+          /usr/bin/python3 .github/scripts/ci_plan.py f7 >> "$GITHUB_OUTPUT"
           echo "base=$(jq -er .baseline specifications/CONTRACTS-FV-EULER-FACE-matrix.json)" >> "$GITHUB_OUTPUT"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -127,15 +113,15 @@ jobs:
           if-no-files-found: warn
 
   installed:
-    name: Installed F7 / ${{ matrix.row }}
+    name: Installed F7 / ${{ strategy.job-index }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        row: ${{ fromJSON(needs.build.outputs.rows) }}
+        rows: ${{ fromJSON(needs.build.outputs.rows) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -144,20 +130,15 @@ jobs:
         with:
           name: f7-install-test-only
           path: ${{ runner.temp }}
-      - name: Run isolated installed row
+      - name: Execute isolated installed rows
         env:
-          ROW: ${{ matrix.row }}
-        run: |
-          (cd "$RUNNER_TEMP" && sha256sum -c f7-product.tar.sha256 && tar -xf f7-product.tar)
-          test "$(git rev-parse HEAD)" = "$(head -n 1 "$RUNNER_TEMP/f7-product/revision.txt")"
-          sudo systemd-run --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0 \
-            sudo -u "$(id -un)" /usr/bin/python3 benchmarks/ReviewCases/f7_matrix.py --row "$ROW" --install "$RUNNER_TEMP/f7-product" \
-            --baseline-binaries "$RUNNER_TEMP/f7-product/baseline" --evidence "$RUNNER_TEMP/f7-receipt"
+          ROWS: ${{ matrix.rows }}
+        run: python3 .github/scripts/ci_batch.py f7
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: f7-receipt-${{ matrix.row }}
-          path: ${{ runner.temp }}/f7-receipt
+          name: f7-receipt-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/receipts
           if-no-files-found: warn
 
   compare:
@@ -176,7 +157,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/f7-checks"
           for entry in "$RUNNER_TEMP"/f7-evidence/f7-receipt-*; do
-            mv "$entry" "$RUNNER_TEMP/f7-checks/$(basename "$entry" | cut -c12-)"
+            mv "$entry"/*/ "$RUNNER_TEMP/f7-checks/"
           done
           python3 benchmarks/ReviewCases/f7_matrix.py --compare --evidence "$RUNNER_TEMP/f7-checks"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

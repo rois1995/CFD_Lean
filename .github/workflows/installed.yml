@@ -1,0 +1,45 @@
+name: Installed contract checks
+on:
+  pull_request:
+    branches: [develop, 'feat/**', 'proposal/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installed-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      f6: ${{ steps.plan.outputs.f6 }}
+      f7: ${{ steps.plan.outputs.f7 }}
+      f8: ${{ steps.plan.outputs.f8 }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          STAGE: ${{ github.base_ref == 'develop' && 'Candidate' || 'Component' }}
+        run: /usr/bin/python3 .github/scripts/ci_plan.py "$STAGE" --base "$BASE" >> "$GITHUB_OUTPUT"
+
+  f6:
+    needs: plan
+    if: needs.plan.outputs.f6 == 'true'
+    uses: ./.github/workflows/f6-installed-matrix.yml
+
+  f7:
+    needs: plan
+    if: needs.plan.outputs.f7 == 'true'
+    uses: ./.github/workflows/f7-installed-matrix.yml
+
+  f8:
+    needs: plan
+    if: needs.plan.outputs.f8 == 'true'
+    uses: ./.github/workflows/f8-installed-matrix.yml

@@ -13,7 +13,8 @@ enumeration and differences at freeze, then the executed coverage comparison at 
 
 <!-- Link the coverage map and CI budget or explain why the current plan is unchanged.
 Report baseline and planned jobs, executions and runner-minutes across affected PRs, reuse and
-invalidation rules, and the preflight limit check. At acceptance link actual costs and coverage. -->
+invalidation rules, and the preflight limit check. List marginal cost, open premises and per-ID controls.
+At acceptance link actual costs, queue time, cancellations, failed IDs and receipt coverage. -->
 
 ## Checks and review
 

@@ -1,5 +1,6 @@
 """Check declared block coverage, CI budgets and milestone principle references."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,38 @@ def no_block_impact(records):
     return len(records) == 1 and re.fullmatch(r"- No block impact: (?!<)\S.*", records[0])
 
 
+def historical_budget(path):
+    if path.parent != Path("specifications") or not path.name.startswith("CONTRACTS-FV-EULER-HO-"):
+        return False
+    frozen = Path("specifications/Modular-CI-proposal.md").read_bytes()
+    if hashlib.sha256(frozen).hexdigest() != "824cbaa0fe0e60b00a7589629b7756b7407e17a5a2b347443be6dfd1ce34de99":
+        return False
+    return f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path}" in frozen.decode().splitlines()
+
+
+def bindings(records, blocks):
+    expected = {line.split()[2] for line in blocks if line.startswith(("- Cover: ", "- Exclude: "))
+                and len(line.split()) >= 3}
+    for line in records:
+        fields = [v.strip() for v in line.removeprefix("- Bind: ").split("|")]
+        if len(fields) != 12 or fields[0] not in expected or not all(fields):
+            yield f"invalid, duplicate or unlisted CI binding: {line}"
+            continue
+        case, level, theorem, domain, premises, route, binary, rounding, result, negative, stage, deps = fields
+        expected.remove(case)
+        if level not in ("experiment", "checked", "conditional", "certified") or stage not in (
+                "Push", "Component", "Candidate", "Release"):
+            yield f"{case}: unknown evidence level or stage"
+        if premises != "closed" and not premises.startswith("open "):
+            yield f"{case}: declare closed or open premises"
+        if level == "certified" and (premises != "closed" or not all(
+                re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", name) for name in theorem.split(","))
+                or any(v.lower() in ("none", "unknown", "gap", "pending") for v in fields[2:])):
+            yield f"{case}: incomplete certification chain"
+    if expected:
+        yield "missing CI bindings for " + ", ".join(sorted(expected))
+
+
 def ci_budget(lines, blocks):
     if lines.count(CI_BUDGET) != 1:
         yield "expected one CI budget section"
@@ -43,6 +76,9 @@ def ci_budget(lines, blocks):
     if (no_block_impact(blocks) and len(records) == 1
             and re.fullmatch(r"- Unchanged CI: (?!<)\S.*", records[0])):
         return
+    claims = [line for line in records if line.startswith("- Bind: ")]
+    yield from bindings(claims, blocks)
+    records = [line for line in records if line not in claims]
     for field in ("Baseline", "Evidence", "Preflight"):
         if sum(bool(re.fullmatch(rf"- {field}: (?!<)\S.*", line)) for line in records) != 1:
             yield f"expected one CI {field} record"
@@ -102,7 +138,7 @@ def issues(path, predecessor=None):
         blocks = section_records(lines, BLOCK_COVERAGE)
         for error in coverage(blocks):
             yield f"{path}: {error}"
-        if predecessor is None or CI_BUDGET in lines or CI_BUDGET in old:
+        if CI_BUDGET in lines or CI_BUDGET in old or (predecessor is None and not historical_budget(path)):
             for error in ci_budget(lines, blocks):
                 yield f"{path}: {error}"
     elif path.name.endswith("-results.json"):

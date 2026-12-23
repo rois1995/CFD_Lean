@@ -66,6 +66,14 @@ justify grouping when the reviewed equivalence covers the claimed property. Reta
 parameters, boundaries, arithmetic and refusal behavior wherever they differ. Sampling alone cannot
 discharge a universal claim. Keep any explicitly required exhaustive campaign until its contract changes.
 
+**Bound the claim.** Follow the specification through its domain, hypotheses, algorithm, selected
+implementation, installed digest, rounding and actual result. Record open premises even when an
+external estimate appears conservative. A theorem conditional on a local bound cannot certify
+an externally computed bound without an inclusion proof. Check this distinction with unequal
+spatial and temporal increments in the P2 mixed derivative example. Keep the general theorem,
+verification of one output and empirical observations separate. A declaration check cannot
+prove a formula. Execute the controls for every remaining gap.
+
 **Plan the smallest sufficient run.** Count jobs after matrix expansion across all triggered workflows,
 including build, retry allowance, replay, independent audit and aggregation. Separately estimate solver
 invocations, total runner-minutes, elapsed time, peak memory and artifact bytes. Compare against a
@@ -91,6 +99,12 @@ by measured runtime, memory and artifact limits. Group short checks and reuse on
 target when safe. Keep independent audit separate from production of evidence. On missing inputs,
 unknown cost or excess, stop the expansion and report it. Use a bounded pilot or a reviewed amendment.
 Never truncate a matrix, grant a success on timeout or drop scientific thresholds to meet a budget.
+
+**Bind production to consumption.** Share one verified build within an installed workflow.
+Start each case with a fresh installation and preserve the ID, outcome and receipt. Failure of
+one case fails its batch. An interrupted or absent case remains incomplete. Independent audits
+reconcile the whole inventory before acceptance. The installed planner grants no cross-run
+scientific credit. Any future extension must meet the following conditions.
 
 **Reuse across runs.** Treat a cache hit as an optimization only. Reuse an accepted result only when
 the contract permits it and the consumer verifies trusted provenance, source tree, executable digest,

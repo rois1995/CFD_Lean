@@ -6,6 +6,7 @@ import unittest
 from check_proposals import issues
 
 
+BIND = "- Bind: fo | conditional | P2.mixed | dx != dt | open external inclusion | check | digest | exact | bound | unequal steps | Candidate | P2.lean\n"
 BUDGET = """## CI budget
 - Baseline: run 123, 8 jobs, 20 runs, 35 runner-minutes
 - Evidence: reuse unchanged flux proof, rerun on input changes
@@ -14,7 +15,7 @@ BUDGET = """## CI budget
 - Component: jobs=2 runs=4 runner-min=6
 - Candidate: jobs=8 runs=20 runner-min=35
 - Release: jobs=9 runs=21 runner-min=40
-"""
+""" + BIND
 UNCHANGED = "## CI budget\n- Unchanged CI: spelling only\n"
 
 
@@ -32,7 +33,7 @@ class ProposalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             for filename in ["wall-proposal.md", "wall-amendment.md", "wall-amendment-2.md"]:
                 path = Path(work) / filename
-                intro = BUDGET + "## Principles compliance\n## Block coverage\n"
+                intro = BUDGET + BIND.replace("fo |", "muscl |") + BIND.replace("fo |", "incompatible |") + "## Principles compliance\n## Block coverage\n"
                 inventory = "- Inventory: base, inspect boundary dispatch\n- Cases: fo, muscl, incompatible\n"
                 first = "- Cover: fo | wall transfer | replay and reversed normal\n"
                 second = "- Cover: muscl | limited trace | replay and changed trace\n"
@@ -72,7 +73,8 @@ class ProposalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             for name in ("wall-proposal.md", "wall-amendment-2.md"):
                 path = Path(work) / name
-                for bad in ("", UNCHANGED, BUDGET * 2, "```\n" + BUDGET + "```\n",
+                for bad in ("", UNCHANGED, BUDGET.replace(BIND, ""), BUDGET + BIND,
+                            BUDGET.replace("conditional", "certified"), BUDGET * 2, "```\n" + BUDGET + "```\n",
                             BUDGET.replace("jobs=2", "jobs=-1"), BUDGET.replace("runs=4", "runs=N"),
                             BUDGET.replace("jobs=2", "jobs=0"), BUDGET.replace("runner-min=6", "runner-min=0"),
                             BUDGET.replace("jobs=8 runs=20 runner-min=35", "jobs=0 runs=0 runner-min=0"),

@@ -37,12 +37,19 @@ with records outside code fences. Cite measured baseline costs and the evidence 
 invalidation rules and planning check. Use whole per-event ceilings for all triggered workflows,
 including unchanged checks. Round estimates up. Use zero only for an absent stage or cost and
 explain it. Active stages require positive job and minute limits. The candidate stage is mandatory.
-Include the total across concurrent PRs, expected elapsed time, peak memory and storage.
+Include simultaneous PR totals, marginal block cost, expected elapsed time, peak memory and
+storage. Run `python3 .github/scripts/ci_plan.py template PATH ...` with the changed files.
+Supply one Bind line per Cover or Exclude ID. Replace all examples. The fields are ID, level
+(experiment, checked, conditional or certified), theorem or gap, domain, premises (closed or
+open with a reason), executed route, binary identity, rounding, result, negative control,
+earliest stage and invalidating dependencies. Reserve certified for complete chains with
+qualified declarations and closed premises. Reviewers verify every link independently.
 
 ```text
 - Baseline: <run or bounded pilot, jobs, executions and runner-minutes>
 - Evidence: <coverage map, reused proofs, new controls and invalidation>
 - Preflight: <planning command, cost model and overrun test>
+- Bind: wall-fo | conditional | Wall.transfer | subsonic | open inclusion | wall test | build receipt | binary64 | transfer | reversed normal | Component | wall driver and oracle
 - Push: jobs=N runs=N runner-min=N
 - Component: jobs=N runs=N runner-min=N
 - Candidate: jobs=N runs=N runner-min=N
