@@ -49,38 +49,82 @@ rules without treating the listed counts as input.
   candidate from `advanceFromTransfers`. This caller passes no exact
   weights to the identity test. Preserve its refusal prefix and stage
   location.
-- **F9-P1-STATUS.** The new typed optional payload observes the terminal
-  path only. It records binary and case digests, step, FE label, cell,
-  time, weights, volumes, gamma, binary64 sample and state words,
-  actual internal and external transfers, incidence order and sign,
-  the boundary projection and the exact-identity branch. Its
-  precision and dyadic interval are the ones used by the original
-  checker. Keep the sequence 160, 320, 640, 1024 and its stopping
-  rules. Identify separately a strictly positive lower endpoint,
-  an interval that intersects zero and a failed interval evaluation.
-  If no enclosure exists, record that fact without manufacturing bounds.
+- **F9-P1-STATUS.** The typed optional payload observes only the terminal
+  path. It records binary and case digests, step, FE label, typed site,
+  cell, time word, step word, gamma, native and exact cell volumes and
+  admissibility of inputs and output. It includes binary64 sample and
+  state words and their decoded values, sample weights and the exact
+  state transfer words in native incidence order with sign. Separately
+  it records the nodal terms of the entropy flux used in the budget,
+  with owner and neighbor or realized exterior words, effective
+  coefficient, area, quadrature weight, orientation and node order.
+  Each external face identifies patch, regime and the actual
+  `weakOutside` branch (nodal entropy flux, `zeroDirect`, or
+  `direct.boundary`). The direct branch retains the owner state,
+  oriented area and applied state transfer from which its entropy
+  contribution was evaluated.
+- **F9-P1-IDENTITY.** For EPO, factor the existing exact equality
+  test into its four predicates and show that their conjunction is
+  the original test. Preserve the output-equals-mean predicate,
+  sample count, sample multiplier and scattered flux multiplier.
+  Expose the first failing predicate and the values of all predicates
+  available from the original decision. CLASSIC reports `not-tested`,
+  distinct from `false`. If the output is inadmissible
+  (`infeasible-epo-mean`), return admissibility status alone with
+  the failure binding. Such a record contains no residual or rung.
+- **F9-P1-LADDER.** Use one interval evaluation ladder with a
+  theorem that projects to the original `checkNonpositive`
+  decision. Preserve all accepting witnesses, the same precision
+  sequence (160, 320, 640, 1024) and all stopping rules. For a terminal
+  result keep every visited rung: error, interval whose upper
+  endpoint is positive and lower endpoint nonpositive, interval
+  with positive lower endpoint, or interval with nonpositive upper
+  endpoint. Preserve the type and original reason of a budget
+  construction error before `budgetCell` projects it to `.shape`.
+  A failed evaluation has no box. Do not invent a selected interval
+  for an inconclusive trace. `BlendCellCheck`,
+  `checkRadialTrial` and `blendEpoLedger` retain the old
+  decision and serialized results.
 
-Principles for all three result bindings are block composition, arithmetic
+Principles for all five result bindings are block composition, arithmetic
 refinement and executable evidence traceability. The instrumented check
 must preserve the projection to the old decision, including error
 reason, and preserve the existing soundness theorem on the accepted
 branch. Output metadata on a rejection grants no result about a
 trajectory, an unvisited cell or the PDE.
 
-For an admissible terminal output and a well-defined budget, independently
-reconstruct the signed residual `H(U64) - C` on the decoded words.
-Here `C` is the weighted entropy of the same sampled states minus
-`dt / volume` times the outward scattered entropy transfer. Reconstruct
-`UQ = Uin - (dt / volume) * outwardSum(decodedTransfers)` exactly in
-rational arithmetic. Compare `H(UQ) - C` using the same `C`;
-`weakBudgetAt_output_irrelevant` justifies keeping the budget fixed
-for this change. Enclose the entropy terms with independent outward
-logarithms. Keep update rounding, incident internal flux and incident
-external terms distinct. For face-level attribution, use the same
-shared factorization of `weakBudgetAt` for the diagnostic and checker
-and preserve its output-irrelevance proof. When terms cannot be
-separated or the relevant comparison encloses zero, report the
-corresponding classification as inconclusive.
+For the conditional sign claim, the independent checker verifies
+admissibility of all input means as required by the existing soundness
+theorems, admissibility of the output under evaluation and well-defined
+entropy terms. EPO checks input mean admissibility in the native cache
+consumer. CLASSIC does not perform that same whole-array precheck:
+the independent checker must supply it before making the sign claim.
+
+Independently reconstruct the signed residual `H(U64) - C` on the
+decoded words. Here `C` is the weighted entropy of the same sampled
+states minus `dt / exact_volume` times the outward scattered
+**entropy flux**. At the same recorded step word reconstruct
+`UQ = Uin - (dt / native_volume) * outwardSum(decodedStateTransfers)`
+exactly in rational arithmetic. The **state transfers**, not the entropy
+flux terms, construct this reference. Independently reconstruct the
+same arithmetic expression with the exact geometric volume and report
+the volume-induced difference as a separate geometry contribution.
+Keep `C` fixed in either replacement:
+`weakBudgetAt_output_irrelevant` justifies that substitution.
+
+Evaluate the identical rational equality predicates for `UQ` with
+that state substituted as output when the EPO weight branch applies.
+A satisfied identity gives exact zero under the existing theorem.
+The classic branch continues to distinguish the disabled native
+identity from any independently proved simplification. Enclose the
+remaining entropy terms using an independent outward rational log
+enclosure with at most 1024 bits in the first experiment. Reuse the
+same shared factorization of `weakBudgetAt` for term separation in
+the checker and diagnostic and preserve the output-irrelevance proof.
+If a comparison includes zero without an exact identity, or if an
+operand for a component is unavailable, report that component as
+inconclusive. Keep update rounding, geometry, internal flux and
+external terms separate.
 
 ## Executable crosswalk and pins
 
@@ -88,19 +132,43 @@ Use `fv1d` and `fv2d` through the existing
 `--case FILE --output DIRECTORY --f9-refusal-evidence PATH` command.
 For the spatial profile use the existing `--f9-spatial` modifier.
 Use the atomic publication path in `EulerHO.Driver.writeRefusalEvidence`.
-Retain A15's pair-only bytes. Give the optional mean payload a distinct
-typed variant with the original exit and stdout, and `guarantee:false`.
+Retain A15's pair-only bytes. The mean sidecar uses JSON kind
+`f9-mean-budget-refusal-evidence-v1`, schema version 1 and
+`guarantee:false`. The A15 report omits the mean key entirely,
+preserving `refusal_evidence_sha256` for exactly the same payload.
+Reuse atomic publication for both kinds, with the original exit and
+stdout for the rejected case.
 Only produce that variant through the two named callers.
 Mark the actual time with `atTime`, and preserve the diagnostic in
 existing error-prefix and location conversions. Attach the failure
 payload from values already computed by the original comparator, with
-no second interval pass or new precision branch. An explicit accepted
-source-pin set for the subsequently reviewed exact bytes may be added
-to `EPO_MEAN_SOURCE`; preserve all existing exact alternatives.
+no second interval pass or new precision branch. Add an exact accepted source-pin set
+in `EPO_MEAN_SOURCE` for the reviewed candidate after independent
+verification that the original EPO guard path is preserved. Keep
+the existing exact alternatives valid.
 
 Use only the following archived inputs in the first experiment. Check
 their input bytes against the SHA-256 values before invocation. Keep
-the original artifact identities in the evidence record.
+the original artifact identities in the evidence record. The
+[archive pins](fixtures/f09/mean-budget-archive-pins.json) freeze
+artifacts 17623880996, 17622004256, 17624343179 and 17626201795,
+their group, receipt and archive digests and the trace and batch
+files of both successful controls. Preserve durable copies of all
+four checksum-verified artifacts.
+
+The two historical captures preserved only their case inside the
+role archives. The surrounding sealed checkpoint receipts preserve
+the original exit code and stdout as the native command failure
+embedded in the host error. The fixture pins the decoded tuple
+from each receipt, whose SHA-256 it also records. Both refusals
+have exit 2, schema version 1, kind `f9-stage-compact-v1`,
+status `refused`, `guarantee:false`, `external:false`, step 0
+and FE label 0. EPO records incidence 1 and
+`entropy-budget-exceeded`; CLASSIC records incidence 0 and
+`blend-low-order-entropy-budget-exceeded`. At these two sites
+the historic incidence field denotes a cell. It must remain that
+way on the original stdout even when the new payload uses a typed
+cell field.
 
 | Role | Expected observation | SHA-256 |
 | --- | --- | --- |
@@ -124,16 +192,31 @@ resource costs with content digests.
 
 Require parity of the original exit and stdout, and successful trace
 parity with and without the flag on the same installed executable.
-Compare archived successful controls on matching runtime assumptions
-and verify that the numerical words, order and effective paths agree.
-Independently check the two disclosed residuals. Use bound recorded
+Compare each new refused observation to the parsed historical receipt
+tuple and require exact flag-on versus flag-off stdout parity within the
+new executable. The two successful historical controls also fix the
+numerical words, order and effective paths where the runtime
+assumptions match; compare the two flag routes on the new binary
+including their binary-bound trace digest. Independently check the two
+disclosed residuals. Use bound recorded
 outputs and synthetic mutations for cell, time, order, weight, transfer
 word, patch, profile and binary identity. Rehash mutated envelopes
 where necessary. Test destination collision and non-writable destination on an already
 captured or synthetic typed error in the shared publisher. Test that `--f9-verify` rejects the
 mean sidecar as a trajectory, and that absent, partial and malformed
-sidecars grant no coverage. Preserve stage behaviors for callers
-outside the two named sites.
+sidecars grant no coverage. Test explicit exclusion of the new kind
+in `f9_native_inventory.py`, and reject substitution through
+`check_f9_installed.py`, `check_f9_spatial.py`,
+`check_f9_reconstruction_blend.py` and native `--f9-verify`.
+Use a common synthetic typed-refusal control for each applicable
+dimension/profile combination (1D ordinary and compact; 2D ordinary,
+compact and spatial). Check that physical and periodic dispatch reach
+the same two sites, and exercise the nodal, prescribed and direct-zero
+boundary classifications in the typed projection without new
+scientific inputs. Preserve stage behaviors for callers outside the
+two named sites. The four installed scientific inputs are all 1D
+physical compact captures; the broader guarantee is the shared
+projection and its synthetic dispatch tests.
 
 A reported classification applies to the actual case and operands.
 The 777 reconstruction-blend refusals, A15 inconclusive outcomes,
