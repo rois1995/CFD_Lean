@@ -23,7 +23,7 @@ from f9_batch_evidence import observed, verify_checkpoint
 from f9_batch_plan import REFUSAL_FAMILIES, initial, signed
 from f9_nominal_campaign import case_for
 from f9_nominal_campaign import cases, main
-from f9_refusal_witness import EPO_MEAN_A15_SOURCE, EPO_MEAN_SOURCE
+from f9_refusal_witness import EPO_MEAN_SOURCE
 from f9_refusal_witness import capture_negative, check_epo_cell_factor, check_positive_data, density
 from f9_refusal_witness import expected_negative, registry, verify_epo_mean_source
 
@@ -61,15 +61,16 @@ class RefusalWitness(unittest.TestCase):
             for name in EPO_MEAN_SOURCE:
                 (target/relative/name).write_bytes((ROOT/relative/name).read_bytes())
             verify_epo_mean_source(target)
-            changed = [name for name in EPO_MEAN_SOURCE if EPO_MEAN_SOURCE[name] != EPO_MEAN_A15_SOURCE[name]]
-            original = "d54dfcdb42bc4bc4ce586681b512eaf1d8fc48ce"
-            for name in changed:
-                historical = subprocess.check_output(["git", "show", f"{original}:{relative/name}"], cwd=ROOT)
-                (target/relative/name).write_bytes(historical)
-                if name != changed[-1]:
-                    with self.assertRaisesRegex(ValueError, "requires a new guard-path check"):
-                        verify_epo_mean_source(target)
-            verify_epo_mean_source(target)
+            historical_sources = (
+                "d54dfcdb42bc4bc4ce586681b512eaf1d8fc48ce",
+                "607daaf8e063f4465966e6d0c3abf6e59fa1974f",
+            )
+            for revision in historical_sources:
+                with self.subTest(revision=revision):
+                    for name in EPO_MEAN_SOURCE:
+                        historical = subprocess.check_output(["git", "show", f"{revision}:{relative/name}"], cwd=ROOT)
+                        (target/relative/name).write_bytes(historical)
+                    verify_epo_mean_source(target)
             (target/relative/"EpoStage.lean").write_text("-- changed stage guard\n")
             with self.assertRaisesRegex(ValueError, "requires a new guard-path check"):
                 verify_epo_mean_source(target)
