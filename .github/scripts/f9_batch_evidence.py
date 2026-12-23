@@ -268,6 +268,8 @@ def check_producer_terminal(install, family, group, archive_path, error):
     name = "producer-muscl-refusal.json"
     with TemporaryDirectory() as folder, tarfile.open(archive_path, "r:gz") as archive:
         if not any(member.name == name for member in archive.getmembers()):
+            assert not error.startswith(tuple(f"ValueError: case.json: exit {code}:" for code in (2, 3, 4))), (
+                "native producer refusal is missing its role binding")
             return
         target = Path(folder)
         config, payload = target/"case.json", target/name

@@ -183,9 +183,13 @@ def invoke(binary, directory, case, *args, status=0, deadline=None, return_exit=
         cwd=directory, text=True, capture_output=True, timeout=remaining, check=False,
     )
     if completed.returncode != status:
+        failure = ValueError(f"{case.name}: exit {completed.returncode}: {completed.stdout}{completed.stderr}")
         if capture_refusal is not None:
-            capture_refusal(completed.returncode, completed.stdout)
-        raise ValueError(f"{case.name}: exit {completed.returncode}: {completed.stdout}{completed.stderr}")
+            try:
+                capture_refusal(completed.returncode, completed.stdout)
+            except Exception as error:
+                raise failure from error
+        raise failure
     payload = json.loads(completed.stdout)
     return (completed.returncode, payload) if return_exit else payload
 

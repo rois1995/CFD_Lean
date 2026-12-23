@@ -5,6 +5,7 @@ from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
+from subprocess import CompletedProcess
 import re
 import tarfile
 from tempfile import TemporaryDirectory
@@ -90,6 +91,49 @@ class BatchPlan(unittest.TestCase):
             self.assertEqual(plain_keys | moved, original_keys)
         self.assertEqual(counts, {"producer-muscl": 3840, "producer-muscl-stage": 3840})
 
+    def test_pilot_manifest_checks_frozen_subset_and_role_order(self):
+        from f9_batch_shard import validate_manifest
+        from f9_muscl_activity import producer_registry
+
+        root = Path(__file__).resolve().parents[2]
+        family = "producer-muscl-stage"
+        manifest = initial(root, "b"*40, "a"*40, "c"*40, family, "", 0)
+        tasks = manifest["groups"][:2]
+        row = producer_registry(root)[tasks[0]["pair"]]
+        selection = {key: value for key, value in row.items() if not key.endswith("_case")}
+        selection_bytes = canonical(selection) + b"\n"
+        body = {key: value for key, value in manifest.items() if key not in {"sha256", "groups"}}
+        pilot = signed(body | {"groups": tasks})
+        with TemporaryDirectory() as work:
+            frozen = Path(work)/"selection.jsonl"
+            frozen.write_bytes(selection_bytes)
+            with self.assertRaisesRegex(ValueError, "native census"):
+                validate_manifest(root, pilot)
+            with self.assertRaisesRegex(ValueError, "frozen pin"):
+                validate_manifest(root, pilot, frozen)
+            with patch("f9_batch_shard.PILOT_SELECTION_SHA256", sha256(selection_bytes).hexdigest()):
+                validate_manifest(root, pilot, frozen)
+                with self.assertRaisesRegex(ValueError, "native census"):
+                    validate_manifest(root, signed(body | {"groups": tasks[::-1]}), frozen)
+                with self.assertRaisesRegex(ValueError, "frozen census"):
+                    validate_manifest(root, signed(body | {"groups": manifest["groups"][2:4]}), frozen)
+                with self.assertRaisesRegex(ValueError, "exactly two roles"):
+                    validate_manifest(root, signed(body | {"groups": tasks[:1]}), frozen)
+
+    def test_refusal_capture_failure_preserves_original_driver_output(self):
+        from check_f9_installed import invoke
+
+        completed = CompletedProcess([], 3, "malformed output", "driver stderr")
+
+        def failed_capture(exit_code, stdout):
+            self.assertEqual((exit_code, stdout), (3, "malformed output"))
+            raise OSError("no sidecar")
+
+        with patch("check_f9_installed.subprocess.run", return_value=completed):
+            with self.assertRaisesRegex(ValueError, "case.json: exit 3: malformed outputdriver stderr") as raised:
+                invoke(Path("fv1d"), Path("."), Path("case.json"), capture_refusal=failed_capture)
+        self.assertIsInstance(raised.exception.__cause__, OSError)
+
     def test_producer_word_oracle_and_one_bit_mutants(self):
         from check_f8_installed import word
         from check_f9_installed import decoded
@@ -115,7 +159,7 @@ class BatchPlan(unittest.TestCase):
                 moved["mesh"]["centres"][1][0] = str(int(moved["mesh"]["centres"][1][0]) ^ 1)
                 with self.assertRaisesRegex(AssertionError, "paired producer centre"):
                     check_initial_state("companion", case, moved, producer=producer)
-                for component in (0, 3):
+                for component in ((0, 3) if speed == "0" else (0, 1, 3)):
                     changed = deepcopy(run)
                     changed["initial_words"][1][component] = str(int(changed["initial_words"][1][component]) ^ 1)
                     with self.assertRaisesRegex(AssertionError, "paired initial state"):
@@ -193,12 +237,15 @@ class BatchPlan(unittest.TestCase):
                     (target/"case.json").write_bytes(canonical(case))
                     archive_path = target/"terminal.tar.gz"
                     error = f"ValueError: case.json: exit 2: {stdout}"
-                    for replacement in (receipt, receipt | {"companion_sha256":"0"*64}):
+                    for replacement in (receipt, receipt | {"companion_sha256":"0"*64},
+                                        receipt | {"executable_sha256":"0"*64},
+                                        receipt | {"role":"foreign"}, None):
                         sidecar = target/"producer-muscl-refusal.json"
-                        sidecar.write_bytes(canonical(replacement))
                         with tarfile.open(archive_path, "w:gz") as archive:
                             archive.add(target/"case.json", arcname="case.json")
-                            archive.add(sidecar, arcname=sidecar.name)
+                            if replacement is not None:
+                                sidecar.write_bytes(canonical(replacement))
+                                archive.add(sidecar, arcname=sidecar.name)
                         if replacement == receipt:
                             check_producer_terminal(target, family, group, archive_path, error)
                         else:
