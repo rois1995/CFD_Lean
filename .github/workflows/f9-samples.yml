@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/f9-samples.yml'
       - '.github/actions/f9-batch-checkpoints/**'
+      - '.github/actions/f9-archive-readback/**'
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
@@ -37,6 +38,7 @@ on:
     paths:
       - '.github/workflows/f9-samples.yml'
       - '.github/actions/f9-batch-checkpoints/**'
+      - '.github/actions/f9-archive-readback/**'
       - 'CFDLean/Exec/FV/**'
       - 'scripts/F9*'
       - 'scripts/check_f9_*.py'
@@ -304,25 +306,18 @@ jobs:
             ${{ runner.temp }}/f9-affine/*/revision.txt
           if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: affine-native-archive
         if: always()
         with:
           name: f9-affine-native-${{ matrix.base }}.${{ matrix.spacing }}.${{ matrix.frame }}.${{ matrix.cycle }}.${{ matrix.shard }}
           path: ${{ runner.temp }}/f9-affine/*/native-runs.tar.gz
           if-no-files-found: warn
           retention-days: 7
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: f9-affine-native-${{ matrix.base }}.${{ matrix.spacing }}.${{ matrix.frame }}.${{ matrix.cycle }}.${{ matrix.shard }}
-          path: ${{ runner.temp }}/f9-archive-readback
       - name: Verify the native archive bytes after upload
-        run: |
-          PYTHONPATH=.github/scripts:scripts python3 - "$RUNNER_TEMP/f9-affine" "$RUNNER_TEMP/f9-archive-readback" <<'PY'
-          import sys
-          from pathlib import Path
-          from f9_native_inventory import check_shard_artifact_digests
-          manifest, = Path(sys.argv[1]).rglob("coverage.jsonl")
-          check_shard_artifact_digests(manifest, Path(sys.argv[2]))
-          PY
+        uses: ./.github/actions/f9-archive-readback
+        with:
+          artifact-id: ${{ steps.affine-native-archive.outputs.artifact-id }}
+          receipt-directory: ${{ runner.temp }}/f9-affine
 
 
   nominal:
@@ -372,25 +367,18 @@ jobs:
             ${{ runner.temp }}/f9-nominal/*/revision.txt
           if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: nominal-native-archive
         if: always()
         with:
           name: f9-nominal-native-${{ matrix.shard }}
           path: ${{ runner.temp }}/f9-nominal/*/native-runs.tar.gz
           if-no-files-found: warn
           retention-days: 7
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: f9-nominal-native-${{ matrix.shard }}
-          path: ${{ runner.temp }}/f9-archive-readback
       - name: Verify the native archive bytes after upload
-        run: |
-          PYTHONPATH=.github/scripts:scripts python3 - "$RUNNER_TEMP/f9-nominal" "$RUNNER_TEMP/f9-archive-readback" <<'PY'
-          import sys
-          from pathlib import Path
-          from f9_native_inventory import check_shard_artifact_digests
-          manifest, = Path(sys.argv[1]).rglob("coverage.jsonl")
-          check_shard_artifact_digests(manifest, Path(sys.argv[2]))
-          PY
+        uses: ./.github/actions/f9-archive-readback
+        with:
+          artifact-id: ${{ steps.nominal-native-archive.outputs.artifact-id }}
+          receipt-directory: ${{ runner.temp }}/f9-nominal
 
   science:
     name: Installed Euler convergence / ${{ matrix.chart }} / ${{ matrix.method }} / ${{ matrix.correction }}

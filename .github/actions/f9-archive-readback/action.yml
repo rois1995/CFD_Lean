@@ -1,0 +1,47 @@
+name: Verify the uploaded F9 shard archive
+description: Read back the exact uploaded artifact and validate its recorded native archive digest
+inputs:
+  artifact-id:
+    description: Numeric ID returned by the native archive upload
+    required: true
+  receipt-directory:
+    description: Directory containing the shard receipt and digest manifest
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check the upload identity
+      shell: bash
+      env:
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
+      run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+    - name: Read back the uploaded archive
+      id: first
+      continue-on-error: true
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        artifact-ids: ${{ inputs.artifact-id }}
+        path: ${{ runner.temp }}/f9-archive-readback/first
+    - name: Allow the upload to become visible
+      if: steps.first.outcome == 'failure'
+      shell: bash
+      run: sleep 20
+    - name: Retry the same archive readback
+      if: steps.first.outcome == 'failure'
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        artifact-ids: ${{ inputs.artifact-id }}
+        path: ${{ runner.temp }}/f9-archive-readback/retry
+    - name: Check the downloaded archive digest against the shard receipt
+      shell: bash
+      env:
+        RECEIPT_DIRECTORY: ${{ inputs.receipt-directory }}
+        DOWNLOAD_ATTEMPT: ${{ steps.first.outcome == 'success' && 'first' || 'retry' }}
+      run: |
+        PYTHONPATH=.github/scripts:scripts python3 - "$RECEIPT_DIRECTORY" "$RUNNER_TEMP/f9-archive-readback/$DOWNLOAD_ATTEMPT" <<'PY'
+        import sys
+        from pathlib import Path
+        from f9_native_inventory import check_shard_artifact_digests
+        manifest, = Path(sys.argv[1]).rglob("coverage.jsonl")
+        check_shard_artifact_digests(manifest, Path(sys.argv[2]))
+        PY
