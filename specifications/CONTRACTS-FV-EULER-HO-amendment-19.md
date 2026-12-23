@@ -149,13 +149,15 @@ receipt presence before it inspects the reason text.
 
 ## Factor-pass projection
 
-Adapt the global check at the caller to return the same observation
-and a failure paired with that visit's receipt, so the existing
-`failedBound` can recover the terminal receipt. Preserve the high
-failure stored in a successful face search by projecting to its original
-failure before serializing it. Leave local probes in their existing
-order and scope. Prove erasure of the paired receipt on the first fatal
-or global terminal result and on successful output, retaining the original
+Adapt both the global check and the local probe callback at the caller
+to use the same paired failure type. Pair each checked failure with
+the receipt of that exact call and preserve the original observation.
+The existing `failedBound` can recover the receipt of the terminal
+global failure. Project both `highFailure` and every local probe trial
+failure back to the original `FaceFailure` before `trialJson`.
+Leave all checks and local probes in their existing order and scope.
+Prove erasure of the paired receipt on the first fatal or global
+terminal result and on successful output, retaining the original
 candidate, status and arithmetic.
 
 S3 is identified at its direct caller outside the generic pass. Inside
@@ -175,8 +177,14 @@ paths. Keep A15 and A18 bytes and the original stdout/exit. Use the distinct
 leave the sidecar absent on success. Link to case and binary
 digest, profile, site, actual label and time, and the original native
 status without confusing a cell index and a face incidence. Never infer a
-factor from the first high-order failure. Refused observations must be
-excluded from trajectory verification and all credit collectors.
+factor from the first high-order failure. Register the kind in the shared
+`REFUSAL_KINDS` list in `scripts/check_f9_installed.py`. Test explicit
+exclusion in `f9_native_inventory.py` and rejection of substitution
+through `check_f9_installed.py`, `check_f9_spatial.py`,
+`check_f9_reconstruction_blend.py` and native `--f9-verify`. Exercise
+destination collision and non-writable destination on an existing
+or synthetic typed refusal through the shared publisher, with the
+original status preserved.
 
 For a bounded first experiment, bind the five archived A17 configurations
 and their ten original companion case bytes from the existing frozen pilot.
