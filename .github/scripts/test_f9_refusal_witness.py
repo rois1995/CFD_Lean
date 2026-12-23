@@ -64,6 +64,7 @@ class RefusalWitness(unittest.TestCase):
             historical_sources = (
                 "d54dfcdb42bc4bc4ce586681b512eaf1d8fc48ce",
                 "607daaf8e063f4465966e6d0c3abf6e59fa1974f",
+                "e675a275eed5d46dda76a539410fdc8c5c7969cd",
             )
             for revision in historical_sources:
                 with self.subTest(revision=revision):
