@@ -136,7 +136,7 @@ def runScheduled {q : Nat} (requested : PhysicalOptions)
     if blend then prepareBlendStage c sites lift select integrate quadrature lobatto step recordMeanRefusal
     else if reconstructionBlend then
       prepareReconstructionBlendStage c sites lift select integrate quadrature lobatto step
-        (fun evidence => (speed, speedEvidence evidence))
+        (fun evidence => (speed, speedEvidence evidence)) recordMeanRefusal
     else match epoRange.filter (fun _ => epo) with
       | some range => prepareEpoStage c sites lift select integrate quadrature range ledger
       | none => fun model label time u => do

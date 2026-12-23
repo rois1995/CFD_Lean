@@ -62,10 +62,11 @@ structure Nonpositive (residual : EntropyCeiling) where
   binding : (residual.evaluate precision).result = .ok box
   nonpositive : box.hi ≤ 0
 
-private def checkNonpositiveWithRungs (residual : EntropyCeiling) (record : Bool) :
+private def checkNonpositiveRungs (residual : EntropyCeiling) (rungs : List Nat) (record : Bool)
+    (initial : Array (Nat × Result)) :
     Except (FaceFailure × Array (Nat × Result)) (Nonpositive residual) := do
-  let mut visited : Array (Nat × Result) := #[]
-  for p in [160, 320, 640, 1024] do
+  let mut visited := initial
+  for p in rungs do
     match hb : (residual.evaluate p).result with
     | .error problem =>
       if record then visited := visited.push (p, .error problem)
@@ -76,6 +77,9 @@ private def checkNonpositiveWithRungs (residual : EntropyCeiling) (record : Bool
         if 0 < box.lo then throw ({ reason := "entropy-budget-exceeded" }, visited)
   throw ({ reason := "interval-inconclusive-entropy-budget" }, visited)
 
+private def checkNonpositiveWithRungs (residual : EntropyCeiling) (record : Bool) :=
+  checkNonpositiveRungs residual [160, 320, 640, 1024] record #[]
+
 def checkNonpositive (residual : EntropyCeiling) (record : Bool := false) :
     Except FaceFailure (Nonpositive residual) :=
   (checkNonpositiveWithRungs residual record).mapError fun (problem, visited) =>
@@ -85,6 +89,34 @@ theorem checkNonpositive_reason_projection (residual : EntropyCeiling) (record :
     (checkNonpositive residual record).mapError (·.reason) =
       (checkNonpositiveWithRungs residual record).mapError (fun failure => failure.1.reason) := by
   cases h : checkNonpositiveWithRungs residual record <;> simp [checkNonpositive, h, Except.mapError]
+
+private theorem checkNonpositiveRungs_erases (residual : EntropyCeiling) (rungs : List Nat)
+    (first second : Array (Nat × Result)) :
+    (checkNonpositiveRungs residual rungs true first).mapError (fun failure => failure.1.reason) =
+      (checkNonpositiveRungs residual rungs false second).mapError (fun failure => failure.1.reason) := by
+  induction rungs generalizing first second with
+  | nil => rfl
+  | cons p tail ih =>
+    simp only [checkNonpositiveRungs, List.forIn_cons, ite_true, Bool.false_eq_true, ite_false]
+    split
+    · rename_i problem h
+      simpa only [checkNonpositiveRungs, h, ite_true, Bool.false_eq_true, ite_false,
+        bind, Except.bind, pure, Except.pure] using ih (first.push (p, .error problem)) second
+    · rename_i box h
+      by_cases accept : box.hi ≤ 0
+      · simp [accept, bind, Except.bind, pure, Except.pure]
+      · by_cases positive : 0 < box.lo
+        · simp only [accept, positive, dite_false, ite_true, bind, Except.bind, pure, Except.pure]
+          rfl
+        · simpa only [checkNonpositiveRungs, h, accept, positive, dite_false, ite_true,
+            Bool.false_eq_true, ite_false, bind, Except.bind, pure, Except.pure] using
+            ih (first.push (p, .ok box)) second
+
+theorem checkNonpositive_recorded_erases (residual : EntropyCeiling) :
+    (checkNonpositive residual true).mapError (·.reason) =
+      (checkNonpositive residual false).mapError (·.reason) := by
+  rw [checkNonpositive_reason_projection, checkNonpositive_reason_projection]
+  exact checkNonpositiveRungs_erases residual [160, 320, 640, 1024] #[] #[]
 
 theorem Nonpositive.sound {residual : EntropyCeiling} {value : ℝ} (checked : Nonpositive residual)
     (encloses : ∀ p, (residual.evaluate p).Fits value) : value ≤ 0 := by

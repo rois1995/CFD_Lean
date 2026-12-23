@@ -278,7 +278,7 @@ entropy flux data. For a budget decision it also records the
 precision rungs visited, the identity test and each available
 residual enclosure. For an inadmissible output it records the
 admissibility status. `--f9-verify` requires a trajectory report
-and rejects either diagnostic kind as trajectory input.
+and rejects refusal receipts as trajectory input.
 
 The archived EPO mean-refusal diagnoses bind the complete historical
 guard path. The current diagnostic generation records the existing
@@ -297,6 +297,29 @@ The example returns exit 2 with `entropy-budget-exceeded` at FE
 label 0, cell 1. The classical blend case
 `f9-mean-budget-blend-greedy.json` reports its low-order refusal at
 cell 0.
+
+For `blend-reconstruction`, terminal diagnostics use
+`f9-reconstruction-budget-refusal-evidence-v1`. Its
+`reconstruction_budget.budget_site` identifies the low weak mean,
+constant baseline, high-order-unavailable check, factor-search
+baseline or final selected-factor check. The checked cell records
+its allowance, residual before allowance, net residual, incident
+factors and the operands used for the entropy charge. A precision
+limit identifies whether an interval touching zero was computed
+or evaluation failed at the final rung.
+
+```sh
+"$prefix/bin/fv1d" \
+  --case "$prefix/share/cfdlean/f9/f9-reconstruction-budget-map-identity-compact-companion.json" \
+  --output run-reconstruction-check --f9-refusal-evidence reconstruction-refusal.json
+```
+
+This case exercises the bounded first-step refusal under the greedy
+speed policy. The report binds the case and executable digests and
+carries `guarantee:false`. The stage's terminal stdout and exit
+status are preserved. See the [reconstruction budget
+amendment](../../specifications/CONTRACTS-FV-EULER-HO-amendment-19.md)
+for the scope of the independent check.
 
 ## Reconstruction mean and quadrature
 

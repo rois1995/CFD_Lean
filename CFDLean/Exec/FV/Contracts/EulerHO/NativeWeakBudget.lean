@@ -769,7 +769,7 @@ private theorem checkedWeakCacheUsing_sound {record : Bool} {q : Nat} {c : Physi
     exact (sub_eq_zero.mp result).symm
   · contradiction
 
-private def meanEntropyNodeJson (node : NodalEntropyData) : Json :=
+def meanEntropyNodeJson (node : NodalEntropyData) : Json :=
   Json.mkObj [
     ("left", exactValues node.left), ("right", exactValues node.right),
     ("area", toJson #[toString node.area.1, toString node.area.2]),
@@ -793,8 +793,7 @@ private def budgetRungJson (construction : Array (Nat × String)) (rung : Nat ×
 private def weakIdentityJson {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (site : MeanBudgetSite) (weights : Array ℚ) (cell : Fin c.mesh.cells) : Json :=
   match site with
-  | .classicLow => Json.mkObj [("status", "not-tested")]
-  | .epoForward =>
+  | .epoForward | .reconstructionLowWeak =>
     let mean := data.input[cell]
     let same := data.output[cell] == mean
     let count := weights.size == data.samples[cell].size
@@ -808,6 +807,7 @@ private def weakIdentityJson {q : Nat} {c : PhysicalConfig} (data : WeakBudgetDa
       ("status", toJson (if first.isNone then "true" else "false")),
       ("first_failed", toJson first), ("same_mean", toJson same), ("matching_sample_count", toJson count),
       ("sample_multiplier", toJson (sampled.map toString)), ("flux_multiplier", toJson (flux.map toString))]
+  | _ => Json.mkObj [("status", "not-tested")]
 
 def weakMeanDecisionRecorded (problem : FaceFailure) (outputAdmissible : Bool) : Bool :=
   if outputAdmissible then !problem.evidence.budgetRungs.isEmpty
@@ -904,6 +904,48 @@ def checkWeakSeedEvidenceWithCacheRecorded {q : Nat} {c : PhysicalConfig} (data 
     (dt : ℚ) (weights : Array ℚ) :
     Except (Fin c.mesh.cells × FaceFailure) (WeakBudgetCache c.mesh.cells × Values WeakMeanEvidence c.mesh.cells) :=
   checkWeakSeedEvidenceWithCacheUsing data dt weights true
+
+private theorem ofFnM_eraseError {ε δ α : Type} {n : Nat}
+    (f g : Fin n → Except ε α) (erase : ε → δ)
+    (same : ∀ i, (f i).mapError erase = (g i).mapError erase) :
+    (Vector.ofFnM f).mapError erase = (Vector.ofFnM g).mapError erase := by
+  induction n with
+  | zero => simp [Vector.ofFnM_zero]
+  | succ n ih =>
+    rw [Vector.ofFnM_succ, Vector.ofFnM_succ]
+    have previous := ih (fun i => f i.castSucc) (fun i => g i.castSucc) (fun i => same i.castSucc)
+    have last := same (Fin.last n)
+    cases a : Vector.ofFnM (fun i : Fin n => f i.castSucc) <;>
+      cases b : Vector.ofFnM (fun i : Fin n => g i.castSucc) <;>
+      cases x : f (Fin.last n) <;> cases y : g (Fin.last n) <;>
+      simp_all [bind, Except.bind, pure, Except.pure, Except.mapError]
+
+/-- Recording the ladder preserves the weak decision, including the first refusing cell and reason. -/
+theorem checkWeakSeedEvidenceWithCacheRecorded_erases {q : Nat} {c : PhysicalConfig}
+    (data : WeakBudgetData c q) (dt : ℚ) (weights : Array ℚ) :
+    (checkWeakSeedEvidenceWithCacheRecorded data dt weights).mapError (fun p => (p.1, p.2.reason)) =
+      (checkWeakSeedEvidenceWithCache data dt weights).mapError (fun p => (p.1, p.2.reason)) := by
+  unfold checkWeakSeedEvidenceWithCacheRecorded checkWeakSeedEvidenceWithCache
+    checkWeakSeedEvidenceWithCacheUsing
+  split
+  · rfl
+  · let cache := weakBudgetCache data dt weights
+    let erase := fun p : Fin c.mesh.cells × FaceFailure => (p.1, p.2.reason)
+    have same := ofFnM_eraseError (weakSeedRow data weights cache true) (weakSeedRow data weights cache false)
+      erase (fun i => by
+        let branch := weakMeanBranch data (some weights) i (cache.ceiling i)
+        have equal := checkNonpositive_recorded_erases branch.2
+        by_cases admitted : admissibleQ c.gammaExact data.output[i].get = true
+        · cases a : checkNonpositive branch.2 true <;> cases b : checkNonpositive branch.2 false <;>
+            simp_all [weakSeedRow, checkWeakMeanEvidence, Except.mapError, erase,
+              WeakBudgetCache.retainConstructionErrors, bind, Except.bind, pure, Except.pure, branch]
+        · simp only [weakSeedRow, checkWeakMeanEvidence, bind, Except.bind, admitted]
+          rfl)
+    change (Except.map (cache, ·) (Vector.ofFnM (weakSeedRow data weights cache true))).mapError erase =
+      (Except.map (cache, ·) (Vector.ofFnM (weakSeedRow data weights cache false))).mapError erase
+    cases a : Vector.ofFnM (weakSeedRow data weights cache true) <;>
+      cases b : Vector.ofFnM (weakSeedRow data weights cache false) <;>
+      simp_all [Except.map, Except.mapError]
 
 theorem checkedWeakCacheRecorded_sound {q : Nat} {c : PhysicalConfig} (data : WeakBudgetData c q)
     (dt : ℚ) (weights : Array ℚ) (cache : WeakBudgetCache c.mesh.cells)

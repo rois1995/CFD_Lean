@@ -18,6 +18,44 @@ from f9_native_inventory import periodic_reconstruction_gaps, refusal_dimensions
 
 
 class NativeInventory(unittest.TestCase):
+    def test_reconstruction_pilot_records_a_deviation_and_runs_each_remaining_capture_once(self):
+        import check_f9_reconstruction_refusal as pilot
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            cases = root / "install/share/cfdlean/f9"
+            cases.mkdir(parents=True)
+            binary = root / "install/bin/fv1d"
+            binary.parent.mkdir()
+            binary.write_bytes(b"synthetic executable identity")
+            pins = {}
+            for name in ("deviation", "following"):
+                fixture = cases / f"{name}.json"
+                fixture.write_text("{}")
+                pins[name] = (pilot.digest_path(fixture), {})
+
+            def invoke(binary, target, args, expected_exit, name):
+                if target.name == "deviation" and name == "flag-off":
+                    raise ValueError("synthetic unexpected exit")
+                if name == "replay":
+                    return b'{"status":"verified"}'
+                output = args[3]
+                output.mkdir()
+                (output / "f9-trace.json").write_text("{}")
+                return b""
+
+            evidence = root / "evidence"
+            with patch.object(pilot, "reconstruction_budget_cases", return_value=pins), \
+                    patch.object(pilot, "native_command", side_effect=invoke) as native:
+                with self.assertRaisesRegex(ValueError, "A19 checks remain open"):
+                    pilot.check_install(root / "install", evidence)
+            self.assertEqual([(call.args[1].name, call.args[-1]) for call in native.call_args_list], [
+                (fixture, role) for fixture in pins for role in ("flag-off", "flag-on", "replay")
+            ])
+            deviations = json.loads((evidence / "deviation/discrepancies.json").read_text())
+            self.assertEqual(set(deviations), {"flag-off", "trace-parity"})
+            self.assertFalse((evidence / "following/discrepancies.json").exists())
+
     def test_ssprk3_jobs_partition_the_same_full_groups(self):
         from check_f9_periodic_reconstruction import GROUPS, SSPRK3_SHARDS, group_selection, name_for
 
@@ -88,6 +126,7 @@ class NativeInventory(unittest.TestCase):
             trace.parent.mkdir(parents=True)
             from check_f9_installed import REFUSAL_KINDS, inspect
             from check_f9_reconstruction_blend import check_trace
+            from check_f9_spatial import require_trajectory as require_spatial_trajectory
 
             for kind in sorted(REFUSAL_KINDS):
                 report = {"kind": kind, "guarantee": False}
@@ -99,6 +138,8 @@ class NativeInventory(unittest.TestCase):
                         inspect(report, {}, case, root/"install/bin/fv2d")
                     with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
                         check_trace({}, report)
+                    with self.assertRaisesRegex(ValueError, "refusal evidence cannot supply selector credit"):
+                        require_spatial_trajectory(report)
 
     def test_ordered_quadrilateral_geometry_without_tensor_extension(self):
         from fractions import Fraction

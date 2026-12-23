@@ -261,6 +261,14 @@ def ReconstructionTrialData.checkCell {c : PhysicalConfig} {q n : Nat}
     (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied)
     (data.zeroOutgoing factors) cell
 
+def ReconstructionTrialData.checkCellRecorded {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (input : ReconstructionBudgetInput n) (cell : Fin c.mesh.cells) :
+    Except FaceFailure (ReconstructionCellCheck × Option (Array NativeState)) :=
+  checkReconstructionBlendCellRecorded data.base input (data.transfer factors)
+    (fun p f applied => (data.face f).entropy c.gammaExact p (factors.get f) applied)
+    (data.zeroOutgoing factors) cell
+
 theorem ReconstructionTrialData.checkCell_sound {c : PhysicalConfig} {q n : Nat} (data : ReconstructionTrialData c q n)
     (factors : FaceFactors c.mesh.inside c.mesh.outside)
     (input : ReconstructionBudgetInput n) (cell : Fin c.mesh.cells)
@@ -303,9 +311,75 @@ theorem ReconstructionTrialData.checkCell_sound {c : PhysicalConfig} {q n : Nat}
       (data.zeroOutgoing_sound factors)
       receipt ready accepted
 
+private theorem foldListOn {α β : Type} (entries : List α) (left right : β → α → β)
+    (base : β) (same : ∀ entry ∈ entries, ∀ b, left b entry = right b entry) :
+    entries.foldl left base = entries.foldl right base := by
+  induction entries generalizing base with
+  | nil => rfl
+  | cons entry rest ih =>
+    simp only [List.foldl_cons]
+    rw [same entry (by simp)]
+    exact ih _ (fun x hx => same x (by simp [hx]))
+
+/-- Faces outside the ordered incidence row cannot alter this updated state
+or the entropy charge of any of its incident faces. -/
+theorem ReconstructionTrialData.zeroIncidentOperators {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (cell : Fin c.mesh.cells)
+    (zeros : ∀ entry ∈ data.base.rows[cell].toList, factors.get entry.1 = 0) :
+    let low := FaceFactors.uniform c.mesh.inside c.mesh.outside 0
+    localBlendState data.base (data.transfer factors) cell =
+      localBlendState data.base (data.transfer low) cell ∧
+    ∀ entry ∈ data.base.rows[cell].toList, ∀ state,
+      (data.face entry.1).value c.gammaExact (factors.get entry.1) state =
+        (data.face entry.1).value c.gammaExact (low.get entry.1) state := by
+  dsimp only
+  have uniform (face : BlendFace c) : (FaceFactors.uniform c.mesh.inside c.mesh.outside 0).get face = 0 := by
+    cases face <;> simp [FaceFactors.get, FaceFactors.uniform]
+  have transfer (entry) (mem : entry ∈ data.base.rows[cell].toList) :
+      data.transfer factors entry.1 = data.transfer (FaceFactors.uniform c.mesh.inside c.mesh.outside 0) entry.1 := by
+    have equality := (zeros entry mem).trans (uniform entry.1).symm
+    rcases entry with ⟨face, incoming⟩
+    cases face <;> simp only [ReconstructionTrialData.transfer] <;> rw [equality]
+  constructor
+  · let model := CartesianEuler.model c.gamma Float.abs Float.sqrt max (admissibleFloat c.gamma)
+    let low := FaceFactors.uniform c.mesh.inside c.mesh.outside 0
+    have sameFlow :
+        sumBlendRow model.add model.sub model.zero (data.transfer factors) data.base.rows[cell] =
+        sumBlendRow model.add model.sub model.zero (data.transfer low) data.base.rows[cell] := by
+      unfold sumBlendRow
+      rw [← Array.foldl_toList, ← Array.foldl_toList]
+      apply foldListOn
+      intro entry mem state
+      rcases entry with ⟨face, incoming⟩
+      simp only [transfer (face, incoming) mem, low]
+    unfold localBlendState
+    dsimp only
+    rw [sameFlow]
+  · intro entry mem state
+    rw [zeros entry mem, uniform]
+
+/-- With the same already admissible update and signed charge, a passed
+constant check and nonnegative original allowance exclude a strict residual. -/
+theorem reconstructionConstantAccepted_notPositive {N : Type} [Fintype N]
+    (gamma : ℝ) (mean : Fin 4 → ℝ) (weight : N → ℝ) (samples : N → Fin 4 → ℝ)
+    (residue otherResidue : ℝ) (hg : 1 < gamma)
+    (meanAdmitted : mean ∈ Blocks.euler2DDomain gamma)
+    (samplesAdmitted : ∀ j, samples j ∈ Blocks.euler2DDomain gamma)
+    (weightsNonnegative : ∀ j, 0 ≤ weight j)
+    (constantAccepted : residue ≤ reconstructionAllowance gamma mean weight (fun _ => mean))
+    (same : otherResidue = residue) :
+    ¬ 0 < otherResidue - reconstructionAllowance gamma mean weight samples := by
+  rw [reconstructionAllowance_constant] at constantAccepted
+  have nonneg := reconstructionAllowance_nonneg hg meanAdmitted samplesAdmitted weightsNonnegative
+  rw [same]
+  exact not_lt.mpr (sub_nonpos.mpr (constantAccepted.trans nonneg))
+
+private def factorWords {ni nb : Nat} (factors : FaceFactors ni nb) : Array String :=
+  (factors.interior.toArray ++ factors.boundary.toArray).map rationalString
+
 private def factorDigest {ni nb : Nat} (factors : FaceFactors ni nb) : String :=
-  let values := factors.interior.toArray ++ factors.boundary.toArray
-  CaseFile.Sha256.hash (toJson (values.map rationalString)).compress.toUTF8
+  CaseFile.Sha256.hash (toJson (factorWords factors)).compress.toUTF8
 
 private def cellRow (label cell : Nat) (row : ReconstructionCellCheck) : Json :=
   let witness := if row.reason == some "inadmissible-blended-update" then "admissibility-refusal"
@@ -318,6 +392,52 @@ private def cellRow (label cell : Nat) (row : ReconstructionCellCheck) : Json :=
     ("budget_residual", blendIntervalJson row.precision row.residual row.identity),
     ("witness", Json.mkObj [("kind", toJson witness), ("precision_bits", toJson row.precision),
       ("identity_id", toJson row.identity)]), ("reason", toJson row.reason)]
+
+private def reconstructionNodeJson : ReconstructionEntropyNode → Json
+  | .paired node => (meanEntropyNodeJson node).setObjVal! "kind" "paired"
+  | .direct (a, b) weight transfer => Json.mkObj [
+    ("kind", "direct"), ("area", toJson #[rationalString a, rationalString b]),
+    ("weight", toJson (rationalString weight)), ("transfer", exactValues transfer)]
+
+def withReconstructionCellRefusal {c : PhysicalConfig} {q n : Nat}
+    (data : ReconstructionTrialData c q n) (factors : FaceFactors c.mesh.inside c.mesh.outside)
+    (input : ReconstructionBudgetInput n) (sampleWords : Array NativeState)
+    (site : MeanBudgetSite) (label : Nat) (time : Float) (cell : Fin c.mesh.cells)
+    (row : ReconstructionCellCheck) (appliedWords : Option (Array NativeState)) (problem : FaceFailure) : FaceFailure := Id.run do
+  let fields := [("cell", toJson cell.val), ("dimension", toJson c.dimension),
+    ("comparison", cellRow label cell.val row), ("output_words", toJson (nativeWords row.output))]
+  let mut payload := Json.mkObj fields
+  if let some applied := appliedWords then
+    let incidences := data.base.rows[cell].zip applied |>.map fun ((face, incoming), transfer) =>
+      let charge := data.face face
+      let (a, b) := charge.area
+      let location := match face with
+        | .inl f => [("kind", "interior"), ("face", toJson f.val),
+            ("owner", toJson c.mesh.exact.interior[f].owner.val),
+            ("neighbor", toJson c.mesh.exact.interior[f].neighbor.val)]
+        | .inr f => [("kind", "boundary"), ("face", toJson f.val),
+            ("owner", toJson c.mesh.exact.boundary[f].1.val), ("patch", toJson (c.patch f).name)]
+      Json.mkObj (location ++ [
+        ("incoming", toJson incoming), ("factor", toJson (rationalString (factors.get face))),
+        ("area", toJson #[rationalString a, rationalString b]), ("anchor", exactValues charge.anchor),
+        ("applied_transfer_words", toJson (nativeWords transfer)), ("low_transfer", exactValues charge.lowTransfer),
+        ("high_transfer", exactValues charge.highTransfer),
+        ("low_nodes", .arr (charge.low.toArray.map reconstructionNodeJson)),
+        ("high_nodes", .arr (charge.high.toArray.map reconstructionNodeJson))])
+    let decision := if row.reason == some "entropy-budget-exceeded" then "positive"
+      else if row.residual.isSome then "interval-touches-zero-at-cap" else "evaluation-error-at-cap"
+    payload := Json.mkObj (fields ++ [
+      ("gamma", toJson (rationalString c.gammaExact)), ("dt_word", toJson (CaseFile.word data.base.dt)),
+      ("native_volume_word", toJson (CaseFile.word c.mesh.native.volume[cell])),
+      ("exact_volume", toJson (rationalString c.mesh.exact.volume[cell])),
+      ("input_words", toJson (nativeWords data.base.input[cell])),
+      ("sample_words", toJson (sampleWords.map nativeWords)),
+      ("sample_weights", toJson (input.weights.toArray.map rationalString)),
+      ("factors", toJson (factorWords factors)), ("factors_sha256", toJson (factorDigest factors)),
+      ("inside_count", toJson c.mesh.inside), ("incidences", .arr incidences),
+      ("decision", toJson decision)])
+  let timed := problem.atTime time
+  return { timed with evidence := { timed.evidence with meanBudget := some ⟨site, payload⟩ } }
 
 private def comparatorReceipt {ni nb : Nat} (label : Nat) (factors : FaceFactors ni nb)
     (kind : String) (rows representative location : Json) : Json :=
@@ -348,7 +468,8 @@ private def checkRegime {c : PhysicalConfig} {q n : Nat} (data : ReconstructionT
 
 def checkReconstructionTrial {c : PhysicalConfig} {q n : Nat} (data : ReconstructionTrialData c q n)
     (factors : FaceFactors c.mesh.inside c.mesh.outside) (label : Nat)
-    (face : Option (BlendFace c)) :
+    (face : Option (BlendFace c)) (time : Float := 0)
+    (samples : Option (Fin c.mesh.cells → Array NativeState) := none) :
     Except FaceFailure (Except FaceFailure (Array (Fin c.mesh.cells × ReconstructionCellCheck)) × Json) := do
   if let some (f, j) := checkRegime data factors face then
     let location := Json.mkObj [("face", toJson f.val), ("node", toJson j), ("patch", toJson (c.patch f).name)]
@@ -358,12 +479,16 @@ def checkReconstructionTrial {c : PhysicalConfig} {q n : Nat} (data : Reconstruc
   let mut representative : Option (Fin c.mesh.cells × ReconstructionCellCheck) := none
   let mut firstFailure := none
   for i in inspectedCells (c := c) face do
-    let row ← data.checkCell factors data.input[i] i
+    let (row, appliedWords) ← if samples.isSome then data.checkCellRecorded factors data.input[i] i
+      else (data.checkCell factors data.input[i] i).map (·, none)
     checked := checked.push (i, row)
     let upper := fun (row : ReconstructionCellCheck) => row.residual.map (·.hi)
     if let some reason := row.reason then
       representative := some (i, row)
-      firstFailure := some { reason, cell := some i.val }
+      let problem : FaceFailure := { reason, cell := some i.val }
+      firstFailure := some (samples.elim problem fun nodes =>
+        withReconstructionCellRefusal data factors data.input[i] (nodes i)
+          .reconstructionSelected label time i row appliedWords problem)
       break
     if representative.all (fun (_, best) =>
         match upper best, upper row with

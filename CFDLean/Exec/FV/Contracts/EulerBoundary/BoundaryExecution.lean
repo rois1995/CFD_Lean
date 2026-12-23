@@ -26,6 +26,11 @@ inductive RefusalPass where
 inductive MeanBudgetSite where
   | epoForward
   | classicLow
+  | reconstructionLowWeak
+  | reconstructionConstantLow
+  | reconstructionHighUnavailable
+  | reconstructionSearchBaseline
+  | reconstructionSelected
   deriving Repr
 
 structure MeanBudgetRefusal where

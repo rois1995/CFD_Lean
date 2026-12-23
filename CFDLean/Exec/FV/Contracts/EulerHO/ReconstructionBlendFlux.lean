@@ -92,18 +92,20 @@ theorem ReconstructionEntropyNode.zeroEntropy_sound (gamma : ℚ)
       simp [ReconstructionEntropyNode.value, zeroDirect_sound gamma area mean transfer zero]
 
 def reconstructionInteriorData {n q : Nat} {E : Type}
-    (face : IntegratedFace n q (InteriorNode E)) : Except FaceFailure (Values ReconstructionEntropyNode q) :=
-  (interiorData face).map (·.map .paired)
+    (face : IntegratedFace n q (InteriorNode E)) (record : Bool := false) :
+    Except FaceFailure (Values ReconstructionEntropyNode q) :=
+  (interiorData face record).map (·.map .paired)
 
 def reconstructionExteriorData {n q : Nat} {E : Type} (gamma : Float)
-    (face : IntegratedFace n q (BoundaryNode E)) : Except FaceFailure (Values ReconstructionEntropyNode q) := do
+    (face : IntegratedFace n q (BoundaryNode E)) (record : Bool := false) :
+    Except FaceFailure (Values ReconstructionEntropyNode q) := do
   let area ← exactArea face.geometry.area
   Vector.ofFnM fun j : Fin q => do
     let node := face.nodes[j]
     let weight := face.geometry.weights[j]
     let realized := node.realized
     match boundaryTransfer gamma face.geometry.area node.owner realized.coefficient realized.resolved with
-    | .exterior exterior => return .paired (← decodeNode area weight realized.coefficient node.owner exterior)
+    | .exterior exterior => return .paired (← decodeNode area weight realized.coefficient node.owner exterior record)
     | .prescribed transfer =>
       return .direct area (← exactWord weight) (CartesianEuler.pack (← exactState transfer))
 

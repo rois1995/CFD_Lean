@@ -85,7 +85,28 @@ def check_samples(stage, means):
 
 
 MEAN_BUDGET_REFUSAL_KIND = "f9-mean-budget-refusal-evidence-v1"
-REFUSAL_KINDS = frozenset({"f9-refusal-evidence-v1", MEAN_BUDGET_REFUSAL_KIND})
+RECONSTRUCTION_BUDGET_REFUSAL_KIND = "f9-reconstruction-budget-refusal-evidence-v1"
+RECONSTRUCTION_BUDGET_PINS = ROOT / "specifications/fixtures/f09/reconstruction-budget-refusal-pins.json"
+
+
+def reconstruction_budget_cases():
+    payload = RECONSTRUCTION_BUDGET_PINS.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != "4f36abe4916887bc9820b650844a4c20c2c85ee31085b8ecf7e3ffe12e603558":
+        raise ValueError("the reconstruction budget case pins differ from the frozen proposal")
+    pins = json.loads(payload)
+    names = {}
+    for digest, pin in pins.items():
+        profile = "compact" if pin["profile"] == "f9-stage-compact-v1" else "stage"
+        role = pin["role"].split("-")[0]
+        names[f"f9-reconstruction-budget-{pin['producer']}-{profile}-{role}"] = (digest, pin)
+    if len(names) != 12:
+        raise ValueError("the reconstruction budget fixtures require twelve distinct bindings")
+    return names
+
+
+REFUSAL_KINDS = frozenset({
+    "f9-refusal-evidence-v1", MEAN_BUDGET_REFUSAL_KIND, RECONSTRUCTION_BUDGET_REFUSAL_KIND,
+})
 
 
 def require_trajectory(report):
@@ -254,6 +275,7 @@ def stage(destination, binaries):
     expected = {key for _, key in ROWS} | {key for _, key, parent in EPO_CASES if parent is None} | {SPATIAL_FIXTURE}
     expected.update(causal_case_pins())
     expected.update(MEAN_BUDGET_FIXTURES.values())
+    expected.update(reconstruction_budget_cases())
     if set(fixtures) != expected:
         raise ValueError(f"F9 fixture coverage: missing {expected - fixtures.keys()}, extra {fixtures.keys() - expected}")
     for path in fixtures.values():
